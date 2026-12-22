@@ -16,7 +16,7 @@ void vertex() {
 	vec3 o = MODEL_MATRIX[3].xyz; float d = distance(o.xz, player_pos.xz); VERTEX *= step(near_limit, d) * smoothstep(far_limit, far_limit * 0.92, d);
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; wn = normalize(mat3(MODEL_MATRIX) * NORMAL); vc = COLOR;
 	vec2 uv = (wp.xz + 1600.0) / 3202.0 + 0.5 / 1601.0; grass = textureLod(ground_tex, uv, 0.0).rgb; stone = textureLod(rock_tex, uv, 0.0).rgb;
-	cloud = mix(0.50, 1.0, smoothstep(0.40, 0.56, textureLod(noise_tex, wp.xz * 0.00115 + TIME * vec2(0.0016, 0.0009), 0.0).r));
+	cloud = mix(0.62, 1.0, smoothstep(0.40, 0.56, textureLod(noise_tex, wp.xz * 0.00115 + TIME * vec2(0.0016, 0.0009), 0.0).r));
 }
 void fragment() {
 	vec3 n = normalize(wn); vec3 q = wp - CAMERA_POSITION_WORLD; float d = length(q);
@@ -25,7 +25,9 @@ void fragment() {
 	vec2 w2 = n.xz * n.xz; w2 /= w2.x + w2.y + 1e-5; bool side = w2.x > w2.y; vec2 uf = side ? vec2(wp.z, -wp.y) : vec2(wp.x, -wp.y); if (n.y > 0.75) uf = wp.xz;
 	float near = 1.0 - smoothstep(25.0, 110.0, d); vec4 a = texture(rockp_tex, uf * 0.048 + 0.13); vec4 c = texture(rockp_tex, uf * 0.21 + 0.4);
 	float val = 0.55 + (a.r - 0.55) * 0.80 + (c.r - 0.55) * 0.45 * near; float crev = mix(1.0, a.g, 0.38) * mix(1.0, c.g, 0.18 * near);
-	vec3 s = stone * mix(0.58, 1.44, clamp(val, 0.0, 1.0)); s = mix(s * vec3(0.50, 0.50, 0.56), s, crev * smoothstep(0.25, 0.85, vc.r)); s *= mix(0.62, 1.12, vc.r) * mix(vec3(0.95, 0.98, 1.05), vec3(1.10, 1.05, 0.95), smoothstep(0.0, 0.8, n.y));
+	vec3 s = stone * mix(0.70, 1.30, clamp(val, 0.0, 1.0)); s = mix(s * vec3(0.56, 0.52, 0.55), s, crev * smoothstep(0.20, 0.80, vc.r)); s *= mix(0.70, 1.12, vc.r) * mix(vec3(0.97, 0.98, 1.02), vec3(1.10, 1.05, 0.95), smoothstep(0.0, 0.8, n.y));
+	s = mix(s, s * mix(vec3(0.86, 0.90, 0.94), vec3(1.10, 1.02, 0.90), texture(noise_tex, uf * 0.017 + 0.2).r), 0.85); // broad warm and cool washes
+	s = mix(s, s * vec3(0.80, 0.92, 0.66), smoothstep(0.52, 0.72, texture(noise_tex, uf * vec2(0.055, 0.021)).r) * 0.45 * step(grass.b, grass.g)); // lichen runs down where rain does
 	float tf = mix(vc.g, smoothstep(0.70, 0.98, n.y) * 0.50, boulder);
 	float g = smoothstep(0.35, 0.62, tf + (c.r - 0.5) * 0.7 + (a.r - 0.5) * 0.5) * step(0.01, tf);
 	ALBEDO = soft_bright(mix(s, grass * (0.92 + (c.r - 0.5) * 0.5), g));
