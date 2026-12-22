@@ -78,6 +78,27 @@ def lump(M,c,R,axis,col,w,rng,seg=9,ring=6,rough=.10,line=.8,glow=0.):
         for k in range(seg): q,r=i*seg+k,i*seg+(k+1)%seg; F+=[(q,r,q+seg),(r,r+seg,q+seg)]
     closed(M,P,F,N,C,w,glow,0.,line)
 
+def puff(M,c,r,w,col,flut=.12,glow=.5,seg=8,rn=6):
+    """one soft round cloud: no outline, pale and nearly unlit, a shade cooler underneath"""
+    P=[];N=[];C=[]
+    for i in range(rn+1):
+        th=np.pi*i/rn
+        for k in range(seg):
+            ph=2*np.pi*k/seg; o=V(np.sin(th)*np.cos(ph),np.cos(th),np.sin(th)*np.sin(ph)); P.append(c+o*r*V(1,.86,1)); N.append(o); C.append(mix(col,col*V(.86,.88,.95),smooth(0.,1.,-o[1])))
+    F=[]
+    for i in range(rn):
+        for k in range(seg): q,q2=i*seg+k,i*seg+(k+1)%seg; F+=[(q,q2,q+seg),(q2,q2+seg,q+seg)]
+    P=np.array(P); N=np.array(N); M.add(P,M._orient(P,np.array(F),N),N,np.array(C),np.tile((glow,flut),(len(P),1)),w=np.tile(w,(len(P),1)),line=0.)
+
+def smoke(M,o,h,R,w,col,drift=(.10,0,.06),sizes=(.5,.82,1.0,.72,.46,.28),phase=0.):
+    """a rising run of puffs that swells, then thins away as it climbs. Call it after finish(), so it stays unlit"""
+    o=V(*o); d=V(*drift); n=len(sizes); y=0.; prev=0.
+    for i,k in enumerate(sizes):
+        t=i/max(1,n-1); y+=R*(prev+k)*(.55+.55*t); prev=k
+        c=o+V(0,y*h,0)+d*(t*t*2.0)+V(np.sin(i*2.1+phase),0,np.cos(i*1.7+phase))*R*.45*t
+        cc=mix(col,hexc("#cfe0f0"),t*.6); puff(M,c,R*k,w,cc,.06+.22*t)
+        if 0<i<3: puff(M,c+V(np.cos(i*2.4+phase)*R*k*.75,-R*k*.2,np.sin(i*2.4+phase)*R*k*.5),R*k*.6,w,cc,.06+.22*t,seg=6,rn=4)
+
 def sheet(M,grid,cols,w,thick,glow=0.,flut=0.,line=.8,under=None):
     """a membrane from a grid of points (rows x cols x 3): a top and an underside, with its own weights per point"""
     g=np.asarray(grid,float); nr,nc=g.shape[:2]; du=np.gradient(g,axis=0); dv=np.gradient(g,axis=1); n=norm(np.cross(du,dv))
@@ -577,9 +598,11 @@ HAND.update(hand18.HAND)
 import hand19
 import hand20
 import hand21
+import hand22
 HAND.update(hand19.HAND)
 HAND.update(hand20.HAND)
 HAND.update(hand21.HAND)
+HAND.update(hand22.HAND)
 
 def wants(b): return b["id"] in HAND
 def build(b):

@@ -4,7 +4,7 @@ import numpy as np
 from sculpt import V, norm, mix, smooth, hexc
 import faces
 from hero import leaf, tuft, ear, shape, bake, _one, add
-from hand import INK, WHITE, cmap, paint_on, part, face, brow, chain, pipe, lump, sheet, finish, cols_of, tube
+from hand import INK, WHITE, cmap, paint_on, part, face, brow, chain, pipe, lump, sheet, finish, cols_of, tube, puff
 from hand2 import wmix, edge, bird_leg, claws, beak, toes, hoof_leg
 from hand3 import on, mouth, fan
 from hand5 import limb, rings, circle
@@ -296,7 +296,7 @@ def puffs(M,o,n,R,w,col,rng,spread=(.25,.2,.25)):
     """soft round clouds of fog"""
     for k in range(n):
         p=o+V(*(rng.uniform(-1,1,3)*spread)); r=R*rng.uniform(.6,1.15)
-        lump(M,p,V(r,r*.85,r),V(0,1,0),col,w,rng,8,5,.08,.35,.12)
+        puff(M,p,r,w,col,.14,.4)
 
 def whisk(M,o,q,L,w,col):
     for k,dy in enumerate((.0,-.045,-.09)):
@@ -375,7 +375,7 @@ def miasmaw(b,s,J,M,rng):
     # a mane of fog round the neck
     for k in range(13):
         a=(k/12-.5)*5.0; c=V(0,.82,J["neck"][2]+.10); d=norm(V(np.sin(a),np.cos(a),.12)); p,n=on(s,c,d)
-        lump(M,p+n*.035,V(.115,.095,.115)*rng.uniform(.85,1.15),n,fog if k%2==0 else mix(fog,khaki,.25),wn,rng,8,5,.08,.6,.12)
+        puff(M,p+n*.02,.145*rng.uniform(.7,1.2),wn,fog if k%2==0 else mix(fog,khaki,.25),.08,.3,8,6)
     # a grove of bell-caps on its back that breathes out more fog
     for x,y,z,r,h,w_ in((-.31,.74,.02,.24,.34,wc),(-.17,.70,.40,.16,.20,wr),(.27,.70,.32,.14,.18,wr),(.02,.64,.55,.11,.13,wr)):
         base=V(x,y-.14,z); top=V(x*1.25,y+h,z+.05)

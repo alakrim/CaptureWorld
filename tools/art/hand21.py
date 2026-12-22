@@ -4,7 +4,7 @@ import numpy as np
 from sculpt import V, norm, mix, smooth, hexc
 import faces
 from hero import bake, _one, closed
-from hand import INK, WHITE, cmap, paint_on, part, face, brow, pipe, lump, sheet, finish, cols_of
+from hand import INK, WHITE, cmap, paint_on, part, face, brow, pipe, lump, sheet, finish, cols_of, smoke
 from hand2 import toes
 from hand15 import ring
 from hand16 import lids
@@ -68,11 +68,11 @@ def gelipeep(b,s,J,M,rng):
         M.crystal(V(x,y-.06,z),norm(V(x*1.2,1,(z-.25)*.8)),L,.055,"chest",blue,WHITE*.95,.35,5)
     for q in(-1,1):
         for y,z,L in((.34,.06,.16),(.30,.36,.20),(.36,.60,.13)): M.crystal(V(q*.34,y,z),norm(V(q*.5,-1,0)),L,.040,"chest",mix(blue,ice,.5),WHITE*.95,.3,4)
-    for k,x in enumerate((-.07,.06,.0)):   # its breath of cold rising off the shell
-        o=V(x,1.14,.30); pipe(M,[o,o+V(x*1.5,.14,.04),o+V(-x*.8,.27,.10),o+V(x*2,.37,.18)],[.014,.022,.013,.002],lambda p:wc,(ice,WHITE*.95),4,glow=.6,flut=.55,line=0,rings=9)
-    face(M,s,skin,H+V(0,.12,0),.082,blue,"bright",aim=(.56,.34,-.75),lidc=dk)
+    eyes=face(M,s,skin,H+V(0,.12,0),.082,blue,"gentle",aim=(.52,.22,-.80),lidc=mix(bark,dk,.55))
+    for p in eyes: brow(M,skin,p,.082,mix(bark,dk,.5),-.34,H+V(0,.12,0),1.34)
     faces.stroke(M,skin,[s.surf(H+V(0,-.04,0),norm(V(x,-.20+.5*x*x,-1))) for x in np.linspace(-.55,.55,11)],V(0,0,-1),.011,"head",dk,lift=.008)
     finish(M,s,low=.3,stroke=.35)
+    smoke(M,(0,1.17,.28),.8,.070,wc,hexc("#e4f6ff"),drift=(.05,0,.14),sizes=(.55,.9,1.0,.66,.4))
 
 # ------------------------------------------------------------------ gustle: gulps air into a striped balloon and spreads four parachute feet
 def gustle(b,s,J,M,rng):
@@ -113,7 +113,7 @@ def gustle(b,s,J,M,rng):
         for p in tips:
             pipe(M,[an,(an+p)*.5+V(0,.085,0),p],[.040,.026,.022],lambda p_:w,(orange,orange),5,line=.9,rings=6)
             lump(M,p,V(.040,.032,.040),V(0,1,0),cream,w,rng,7,5,.0,.8)
-    face(M,s,skin,H+V(0,.09,0),.070,mix(teal,WHITE,.15),"bright",aim=(.55,.34,-.76),lidc=dk)
+    face(M,s,skin,H+V(0,.09,0),.070,mix(teal,WHITE,.15),"gentle",aim=(.52,.20,-.82),lidc=mix(orange,dk,.6))
     faces.stroke(M,skin,[s.surf(H,norm(V(x,-.30+.7*x*x,-1))) for x in np.linspace(-.5,.5,10)],V(0,0,-1),.010,"head",dk,lift=.008)
     finish(M,s,low=.3,stroke=.35)
 
@@ -128,38 +128,46 @@ def ashmaw(b,s,J,M,rng):
         x,y,z=v[:,0],v[:,1],v[:,2]; c=cmap(m,sulphur); blot=np.sin(x*11+z*5)*np.sin(z*13-y*7)+np.sin(x*23-z*19)*.4
         c=paint_on(c,smooth(.45,.62,blot)*smooth(.3,.5,y),crust); c=paint_on(c,smooth(-.35,-.6,blot)*smooth(.35,.55,y),pale)
         c=paint_on(c,smooth(.24,.14,y),mix(pale,crust,.25)); return paint_on(c,part(m,"foot"),crust)
-    m=bake(M,s,1900,.020,colour); skin=faces.Skin(s,m["v"],m["f"])
-    # the open mouth: a wide bowl below, a lip of crust above, the dark of the gullet behind
-    nr,na=6,21; A=np.linspace(-np.pi/2,np.pi/2,na); T=np.linspace(0,1,nr)
-    low=lambda r,a: V(np.sin(a)*(.30+.36*r),.15+.15*r*r,-.36-np.cos(a)*.52*r)
-    up =lambda r,a: V(np.sin(a)*(.30+.32*r),.62+.05*r*r,-.37-np.cos(a)*.44*r)
-    for f,w,inner,outer,sgn in((low,wj,[gullet,gullet,gullet,mix(gullet,teal,.5),teal,pale],sulphur,-1),(up,wh,[gullet,gullet,gullet,gullet,mix(gullet,teal,.6),pale],sulphur,1)):
-        grid=np.array([[f(r,a) for a in A] for r in T])
-        ci=[[inner[i] for a in A] for i in range(nr)]
-        co=[[mix(outer,crust,.8*(np.sin(a*9+i*2)>.5)) if i<nr-1 else crust for a in A] for i in range(nr)]
-        if sgn<0: sheet(M,grid,ci,np.tile(w,(nr,na,1)),.055,0.,0.,1.0,co)
-        else: sheet(M,grid,co,np.tile(w,(nr,na,1)),.055,0.,0.,1.0,ci)
-        pipe(M,[f(1.02,a) for a in np.linspace(-np.pi/2,np.pi/2,9)],[.024]*9,lambda p:w,(mix(sulphur,crust,.55),)*2,7,line=1.0,rings=26)
-        for a in np.linspace(-1.35,1.35,9):   # teeth
-            p=f(.93,a); M.crystal(p,V(0,-sgn,0),.10 if abs(a)<.9 else .07,.026,"jaw" if sgn<0 else "head",pale,WHITE*.95,.05,4)
-    wall=np.array([[low(0,a)*(1-t)+up(0,a)*t for a in A] for t in T]); wc_=[[mix(gullet,crust,.0) for a in A] for i in range(nr)]
-    sheet(M,wall,wc_,np.tile(wh,(nr,na,1)),.02,0.,0.,.5,wc_)
-    for a in(-np.pi/2,np.pi/2):   # the cheeks close the corners of the mouth
-        cheek=np.array([[low(r,a)*(1-t)+up(r,a)*t for r in np.linspace(0,.6,4)] for t in T])
-        cc=[[mix(sulphur,crust,.3*(k%2)) for k in range(4)] for i in range(nr)]
-        gc=[[gullet]*4 for i in range(nr)]; cw=np.tile(wj,(nr,4,1))*np.linspace(1,0,nr)[:,None,None]+np.tile(wh,(nr,4,1))*np.linspace(0,1,nr)[:,None,None]
-        sheet(M,cheek,cc if a>0 else gc,cw,.04,0.,0.,.8,gc if a>0 else cc)
-    pipe(M,[V(0,.22,-.34),V(0,.27,-.55),V(0,.31,-.70)],[.090,.080,.030],lambda p:wj,(mix(teal,WHITE,.2),mix(teal,WHITE,.45)),8,glow=.3,line=.6,rings=8)
+    m=bake(M,s,1000,.024,colour); skin=faces.Skin(s,m["v"],m["f"])
+    # the gape: one curved throat from lip to lip, corners closed, darkening to a deep red-brown
+    na,nr=19,9; A=np.linspace(-np.pi/2,np.pi/2,na); S=np.linspace(0,1,nr)
+    op=lambda a: max(0.,np.cos(a))
+    U=lambda a: V(np.sin(a)*.66,.40+.24*op(a)**.7,-.36-.50*op(a))
+    L=lambda a: V(np.sin(a)*.66,.40-.24*op(a)**.7,-.36-.50*op(a))
+    wmix=lambda t: wh*(1-t)+wj*t
+    throat=np.array([[U(a)*(1-t)+L(a)*t+V(0,0,.56*op(a)*np.sin(np.pi*t)**.7) for a in A] for t in S])
+    flesh,deep=hexc("#b4503a"),hexc("#380a08")
+    tc=[[mix(flesh,deep,smooth(0.,.75,np.sin(np.pi*t)*(.35+.65*op(a)))) for a in A] for t in S]
+    tw=np.array([[wmix(.5+(t-.5)*op(a)) for a in A] for t in S])
+    sheet(M,throat,tc,tw,.012,0.,0.,0.,tc)
+    # the skin of both jaws, back from the lips into the head and the belly
+    R_=lambda a: V(np.sin(a)*.54,.60+.08*op(a),-.24*op(a)-.16)
+    B_=lambda a: V(np.sin(a)*.52,.17,-.24*op(a)-.12)
+    hide=lambda p: mix(mix(sulphur,crust,smooth(.3,.7,np.sin(p[0]*11+p[2]*5)*np.sin(p[2]*13-p[1]*7))),pale,.6*smooth(.26,.16,p[1]))
+    for lipf,back,w_,up_ in((U,R_,wh,1),(L,B_,wj,-1)):
+        grid=np.array([[lipf(a)*(1-t)+back(a)*t+V(0,up_*.075*np.sin(np.pi*t)*op(a)**.5,0) for a in A] for t in np.linspace(0,1,6)])
+        gc=[[hide(p) for p in row] for row in grid]
+        sheet(M,grid,gc,np.tile(w_,(6,na,1)),.030,0.,0.,.7,gc)
+    for q in(-1,1):   # the cheek behind each corner
+        a=q*np.pi/2; C_=U(a); grid=np.array([[C_*(1-t)+(R_(a)*(1-u)+B_(a)*u)*t for u in np.linspace(0,1,4)] for t in np.linspace(0,1,4)])
+        gc=[[hide(p) for p in row] for row in grid]
+        sheet(M,grid,gc,np.array([[wmix(u) for u in np.linspace(0,1,4)] for t in range(4)]),.030,0.,0.,.6,gc)
+    for lipf,w_,dy in((U,wh,.014),(L,wj,-.014)):   # lips that swell in the middle and thin to nothing at the corners
+        pts=[lipf(a)+V(0,dy*op(a),-.008*op(a)) for a in np.linspace(-np.pi/2,np.pi/2,11)]
+        pipe(M,pts,[.012,.030,.050,.064,.073,.077,.073,.064,.050,.030,.012],lambda p:w_,(mix(sulphur,crust,.45),)*3,8,line=.9,rings=22)
+    for a in np.linspace(-1.0,1.0,6):
+        for lipf,w_,sg,bone in((U,wh,-1,"head"),(L,wj,1,"jaw")):
+            p=lipf(a)+V(0,sg*.035,.05); M.crystal(p,V(0,sg,.1),.085,.026,bone,pale,WHITE*.95,.05,4)
+    for q in(-1,1): lump(M,U(q*np.pi/2),V(.048,.040,.048),V(0,1,0),mix(sulphur,crust,.45),wmix(.5),rng,9,6,.0,.7)
+    pipe(M,[V(0,.24,-.36),V(0,.22,-.54),V(0,.21,-.70),V(0,.19,-.78)],[.085,.100,.072,.020],lambda p:wj,(hexc("#7a2620"),hexc("#d8705a")),9,line=.5,rings=10)
     # chimneys, open at the top and smoking
-    for x,z,y0,hgt,r,lean in((-.30,.16,.50,.42,.15,-.18),(.20,.30,.48,.54,.17,.12),(.34,-.02,.50,.28,.11,.30)):
+    chim=((-.30,.16,.50,.42,.15,-.18),(.20,.30,.48,.54,.17,.12),(.34,-.02,.50,.28,.11,.30))
+    for x,z,y0,hgt,r,lean in chim:
         base=V(x,y0,z); top=base+norm(V(lean,1,.10))*hgt; w=wc
         pipe(M,[base-V(0,.08,0),base+(top-base)*.4,top],[r*1.25,r*.85,r*.70],lambda p:w,(sulphur,rock),10,line=1.0,rings=9)
         ring(M,top,r*.72,norm(top-base),.040,w,crust,6,18)
         ring(M,base+(top-base)*.5,r*.82,norm(top-base),.022,w,pale,4,16)
         lump(M,top-V(0,.015,0),V(r*.62,.02,r*.62),norm(top-base),hexc("#2c1606"),w,rng,10,4,.0,0)
-        for k in range(2):
-            o=top+V((k-.5)*r*.5,.02,0); sw=(-1)**k*.07
-            pipe(M,[o,o+V(sw,.14,.02),o+V(-sw*.8,.28,.07),o+V(sw*1.6,.40,.15)],[.030,.062-.02*k,.040,.004],lambda p:w,(pale,hexc("#cfd8c0")),5,glow=.25,flut=.6,line=0,rings=10)
     for k in range(14):   # crust nodules
         d=norm(V(rng.normal(),abs(rng.normal())+.4,abs(rng.normal())*.8)); p=s.surf(V(0,.33,.14),d)
         lump(M,p,V(.075,.040,.075)*rng.uniform(.6,1.1),d,(crust,pale,rock)[k%3],wc,rng,6,4,.25,.9)
@@ -169,10 +177,13 @@ def ashmaw(b,s,J,M,rng):
         faces.eye(M,skin,p,d,.082,teal,"eyes","sleepy",V(0,.70,-.36),dk)
     s.bones["eyes"]=(np.mean(eyes,0),"head")
     finish(M,s,low=.3,stroke=.45)
+    for i,(x,z,y0,hgt,r,lean) in enumerate(chim):
+        base=V(x,y0,z); top=base+norm(V(lean,1,.10))*hgt
+        smoke(M,top+V(0,.02,0),.8,r*.62,wc,hexc("#fbf3cc"),drift=(.10*(-1)**i,0,.08),sizes=(.65,1.0,.82,.52,.3),phase=i*2.0)
 
 # ------------------------------------------------------------------ blorp: a little muck-snuffler under its swelling stink bladder
 def blorp(b,s,J,M,rng):
-    olive,cream,pink=cols_of(b); dk=lids(olive); deep=mix(pink,hexc("#4a0c3c"),.5); light=mix(pink,WHITE,.45); murk=mix(olive,hexc("#1c2408"),.5)
+    olive,cream,pink=cols_of(b); dk=lids(olive); murk=mix(olive,hexc("#1c2408"),.5)
     wh=_one(M,"head"); wc=_one(M,"chest"); wr=_one(M,"root")
     H=J["head"]+V(0,-.10,-.08)
     s.ell(V(0,.20,.08),V(.32,.17,.38),"chest","body",.08); s.cone(V(0,.18,.30),J["tail1"],.17,.10,"tail1","body",.08); s.cone(J["tail1"],J["tail2"],.10,.045,"tail2","body",.05)
@@ -183,28 +194,47 @@ def blorp(b,s,J,M,rng):
         c=paint_on(c,smooth(-.12,-.26,z)*smooth(.80,.62,y)*smooth(.20,.10,np.abs(x))+smooth(.10,.04,y),cream)
         return paint_on(c,smooth(.6,.85,np.sin(x*27+z*9)*np.sin(z*23-y*13))*smooth(.2,.3,y),murk)
     m=bake(M,s,1500,.016,colour); skin=faces.Skin(s,m["v"],m["f"])
-    # the bladder: a tight veined sack with a puckered spout
-    C=V(0,.62,.20); R=V(.43,.41,.41); n_,nr=28,13
+    # the bladder: a tea-brown leather bag slung askew over the back, like the bag of a bagpipe
+    tea=hexc("#8c5c34"); tan=mix(tea,hexc("#d8a86c"),.55); plum=pink; umber=mix(tea,hexc("#20100a"),.55)
+    C=V(.07,.54,.17); R=V(.44,.30,.45); roll=-.38; turn=.30
+    def rot(o):
+        x,y,z=o; x,y=x*np.cos(roll)-y*np.sin(roll),x*np.sin(roll)+y*np.cos(roll)
+        return V(x*np.cos(turn)+z*np.sin(turn),y,-x*np.sin(turn)+z*np.cos(turn))
+    n_,nr=26,12
     def on(th,a,out=0.):
-        sc=1+.06*np.abs(np.cos(a*3))*np.sin(th)
-        return C+V(np.sin(th)*np.sin(a)*(R[0]+out)*sc,np.cos(th)*(R[1]+out),np.sin(th)*np.cos(a)*(R[2]+out)*sc)
-    TH=np.linspace(.10,2.75,nr)
-    P=np.array([on(t,2*np.pi*k/n_) for t in TH for k in range(n_)]); Nn=norm((P-C)/(R*R))
-    Cc=np.array([mix(mix(light,pink,smooth(0,.55,j/nr)),deep,smooth(.55,1,j/nr)*.8) for j in range(nr) for k in range(n_)])
+        sag=1+.10*np.sin(a*2+1.0)*np.sin(th)**2+.05*np.sin(a*5+th*4)
+        return C+rot(V(np.sin(th)*np.sin(a)*(R[0]*sag+out),np.cos(th)*(R[1]+out),np.sin(th)*np.cos(a)*(R[2]*sag+out)))
+    TH=np.linspace(.02,np.pi-.02,nr)
+    P=np.array([on(t,2*np.pi*k/n_) for t in TH for k in range(n_)])
+    Cc=np.array([mix(mix(tan,tea,smooth(.05,.55,j/nr)),umber,smooth(.5,.9,j/nr)) for j in range(nr) for k in range(n_)])
     F=[]
     for j in range(nr-1):
         for k in range(n_): q0,q1=j*n_+k,j*n_+(k+1)%n_; F+=[(q0,q1,q0+n_),(q1,q1+n_,q0+n_)]
-    M.add(P,M._orient(P,np.array(F),Nn),Nn,Cc,np.tile((.08,0.),(len(P),1)),w=np.tile(wc,(len(P),1)),line=1.0)
-    for k in range(6):   # veins down the sack
-        a=2*np.pi*(k+.5)/6
-        pipe(M,[on(th,a+.12*np.sin(th*5+k),.006) for th in np.linspace(.3,2.3,8)],[.022,.019,.017,.016,.014,.012,.010,.005],lambda p:wc,(deep,deep),4,line=0,rings=12)
-    for th,a in((1.0,.6),(1.4,-2.3),(.8,2.2),(1.7,1.7),(1.2,-.9),(.6,-1.8)): lump(M,on(th,a,.0),V(.055,.035,.055),norm(on(th,a)-C),light,wc,rng,7,4,.1,.8)
-    top=on(0,0); tip=top+V(0,.17,.07)
-    pipe(M,[top-V(0,.06,0),top+V(0,.08,.02),tip],[.17,.075,.095],lambda p:wc,(pink,deep),10,line=1.0,rings=9)
-    ring(M,tip,.085,norm(V(0,1,.45)),.038,wc,light,6,18)
-    lump(M,tip,V(.062,.02,.062),norm(V(0,1,.45)),hexc("#2a0820"),wc,rng,9,4,.0,0)
-    for dx,dy,dz,r in((0,.14,.05,.075),(.10,.25,.11,.095),(-.05,.36,.20,.070),(.06,.44,.30,.048)):   # the last sneeze, still hanging
-        lump(M,tip+V(dx,dy,dz),V(r,r*.85,r),V(0,1,0),mix(olive,cream,.55),wc,rng,8,6,.18,.6,.3)
+    Fa=np.array(F); Nn=np.zeros_like(P)
+    for tri in Fa:
+        nn=np.cross(P[tri[1]]-P[tri[0]],P[tri[2]]-P[tri[0]])
+        if np.dot(nn,P[tri].mean(0)-C)<0: nn=-nn
+        Nn[tri]+=nn
+    Nn=norm(Nn+(P-C)*1e-6)
+    M.add(P,M._orient(P,Fa,Nn),Nn,Cc,np.zeros((len(P),2)),w=np.tile(wc,(len(P),1)),line=1.0)
+    for off,w0 in((.0,.024),(2.1,.019),(4.0,.021)):   # plum veins wandering over the leather
+        pipe(M,[on(th,off+.45*np.sin(th*3.1+off),.008) for th in np.linspace(.15,2.3,9)],[w0*k for k in(.6,1,1,.9,.8,.7,.6,.45,.2)],lambda p:wc,(plum,plum),4,line=0,rings=16)
+        pipe(M,[on(1.1+.5*t,off+.45*np.sin(3.4+off)+t*.8,.008) for t in np.linspace(0,1,4)],[w0*.7,w0*.55,w0*.4,.003],lambda p:wc,(plum,plum),4,line=0,rings=7)
+    for th,a,sz,col in((.75,.95,.18,plum),(1.15,-2.0,.20,tan),(.9,2.9,.14,plum)):   # patches, stitched on
+        corner=[on(th+dt*sz*1.8,a+da*sz*1.6,.012) for dt,da in((-1,-1),(-1,1),(1,1),(1,-1))]
+        g=np.array([[ (corner[0]*(1-u)+corner[1]*u)*(1-t)+(corner[3]*(1-u)+corner[2]*u)*t for u in np.linspace(0,1,4)] for t in np.linspace(0,1,4)])
+        g=np.array([[on(th+(t*2-1)*sz*1.8,a+(u*2-1)*sz*1.6,.014) for u in np.linspace(0,1,4)] for t in np.linspace(0,1,4)])
+        sheet(M,g,[[col]*4 for i in range(4)],np.tile(wc,(4,4,1)),.012,0.,0.,.7)
+        for t in np.linspace(.1,.9,4):
+            for tt,aa in((-1,t*2-1),(1,t*2-1),(t*2-1,-1),(t*2-1,1)):
+                p=on(th+tt*sz*1.8,a+aa*sz*1.6,.028); lump(M,p,V(.014,.014,.014),p-C,hexc("#f2e2bc"),wc,rng,5,3,.0,0.)
+    # one long spout, bent sideways and down, with a soft rolled rim
+    top=on(.35,1.5,-.02); end=V(.80,.34,-.02)
+    path=[top,V(.52,.93,.10),V(.72,.86,.04),V(.83,.62,.0),end]
+    pipe(M,path,[.130,.080,.062,.055,.062],lambda p:wc,(tea,umber),10,line=1.0,rings=16)
+    for p in(path[1],path[3]): ring(M,p,.084 if p[1]>.8 else .064,norm(path[2]-path[0]) if p[1]>.8 else norm(end-path[2]),.016,wc,plum,4,14)
+    d=norm(end-path[3]); ring(M,end,.068,d,.036,wc,hexc("#e2bc8c"),7,18)
+    lump(M,end,V(.055,.016,.055),d,hexc("#1c0c06"),wc,rng,9,4,.0,0)
     for i,q in enumerate((-1,1)):   # fat little flippers
         w=_one(M,f"wing{i}"); a=J[f"wing{i}"]; end=a+V(q*.20,-.19,-.05)
         pipe(M,[a-V(q*.04,0,0),a+V(q*.13,-.08,-.01),end],[.085,.070,.052],lambda p:w,(olive,murk),9,line=1.0,rings=7)
@@ -215,8 +245,9 @@ def blorp(b,s,J,M,rng):
             o=H+V(q*.09,-.07+dy,-.19); pipe(M,[o,o+V(q*.11,-.01,-.02),o+V(q*.19,-.07-k*.02,.0)],[.008,.006,.002],lambda p:wh,(cream,WHITE*.95),3,line=0,rings=5)
         pipe(M,[H+V(q*.09,.15,.0),H+V(q*.17,.29,-.02),H+V(q*.25,.32,-.07)],[.020,.014,.012],lambda p:wh,(olive,murk),5,line=.8,rings=7)
         lump(M,H+V(q*.25,.32,-.07),V(.038,.038,.038),V(0,1,0),pink,wh,rng,7,5,.0,.8,.25)
-    face(M,s,skin,H+V(0,.025,0),.072,mix(pink,hexc("#601030"),.3),"bright",aim=(.52,.14,-.84),lidc=dk)
+    face(M,s,skin,H+V(0,.025,0),.072,mix(pink,hexc("#601030"),.3),"gentle",aim=(.52,.14,-.84),lidc=dk)
     finish(M,s,low=.3,stroke=.35)
+    smoke(M,end+V(.07,-.02,0),.7,.064,wc,hexc("#d6dca0"),drift=(.26,0,.04),sizes=(.55,.8,1.0,.72,.46))
 
 # ------------------------------------------------------------------ atollar: the body is a ring of reef with its own lagoon inside
 def atollar(b,s,J,M,rng):
