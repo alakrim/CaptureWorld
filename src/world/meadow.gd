@@ -3,6 +3,7 @@ class_name Meadow extends Node3D
 
 var layers: Array = []         # MultiMesh of each layer, nearest first
 var _r := RandomNumberGenerator.new()
+var _bare := true
 
 func build(W: World) -> void:
 	_r.seed = 4
@@ -17,6 +18,22 @@ func mow(spots: PackedVector4Array) -> void:
 	spots.resize(4)
 	for mm in get_children():
 		if mm is MultiMeshInstance3D: mm.material_override.set_shader_parameter("mown", spots)
+
+## A dark pool in the grass under the nearest beasts, so that they stand in the meadow and not on it.
+func _process(_dt: float) -> void:
+	if Game.world == null or Game.world.eco == null or Game.world.main.player == null: return
+	var at: Vector3 = Game.world.main.player.global_position; var near: Array = []
+	for b in Game.world.eco.beasts:
+		if is_instance_valid(b) and b.model and b.is_inside_tree():
+			var d: float = b.global_position.distance_squared_to(at)
+			if d < 420.0: near.append([d, b])
+	if near.size() > 6: near.sort_custom(func(u, v): return u[0] < v[0])
+	var spots := PackedVector4Array()
+	for q in near.slice(0, 6):
+		var p: Vector3 = q[1].global_position; var up := clampf(1.0 - (p.y - Game.world.height_at(p.x, p.z)) * 0.45, 0.0, 1.0); spots.append(Vector4(p.x, p.y, p.z, (q[1].model.radius() * 1.25 + 0.30) * up))
+	if spots.is_empty() and _bare: return
+	_bare = spots.is_empty(); spots.resize(6)
+	for mm in get_children(): mm.material_override.set_shader_parameter("shade", spots)
 
 ## Thins the meadow on a device that struggles.
 func thin() -> void:

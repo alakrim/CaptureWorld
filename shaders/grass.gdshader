@@ -11,6 +11,7 @@ uniform sampler2D aux_tex : filter_linear, repeat_disable;
 uniform sampler2D noise_tex : filter_linear, repeat_enable;
 uniform float area = 50.0;
 uniform vec4 mown[4];          // fights flatten the grass: centre and radius, so marks and small beasts show
+uniform vec4 shade[6];         // who stands in the grass: place and half width, for the dark pool underneath
 uniform float bloom = 0.0;     // 1: a flower that only stands in the drifts painted on the far ground
 varying vec3 col; varying float cloud;
 float hgt(ivec2 p) { vec2 c = texelFetch(height_tex, clamp(p, ivec2(0), ivec2(1600)), 0).rg; return (c.r * 255.0 + c.g * 65280.0) / 200.0 - 30.0; }
@@ -58,6 +59,9 @@ void vertex() {
 		vec3 petal = which < 0.44 ? vec3(0.93, 0.93, 0.88) : (which < 0.54 ? vec3(0.96, 0.80, 0.26) : (which < 0.62 ? vec3(0.90, 0.62, 0.80) : vec3(0.62, 0.60, 0.92)));
 		col = COLOR.g > 0.75 ? mix(petal * 0.82, petal, COLOR.b) : vec3(0.93, 0.66, 0.16);
 	}
+	float dim = mix(0.62, 1.0, smoothstep(0.10, 0.85, pd));
+	for (int i = 0; i < 6; i++) { if (shade[i].w > 0.0) dim = min(dim, mix(0.50, 1.0, smoothstep(0.25, 1.0, distance(o, shade[i].xz) / shade[i].w))); }
+	col *= mix(vec3(dim * 0.94, dim, mix(dim, 1.0, 0.12)), vec3(1.0), smoothstep(0.35, 1.0, h) * 0.45);
 	cloud = mix(0.60, 1.0, smoothstep(0.40, 0.56, textureLod(noise_tex, o * 0.00115 + TIME * vec2(0.0016, 0.0009), 0.0).r));
 }
 void fragment() { ALBEDO = col; ROUGHNESS = 1.0; NORMAL = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz); }
