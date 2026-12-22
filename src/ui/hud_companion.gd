@@ -9,10 +9,12 @@ func _draw() -> void:
 	if not st.has("name"): return
 	var el: Color = st.tint
 	var hp: float = st.hp
+	# in runs for the renderer: what lies under the face, the face, then every other shape from the
+	# sheet, the health arc, and last the pictures and the writing
 	UI.glow(self, c + Vector2(0, 4), r * 1.5, r * 1.5, Color(0, 0.04, 0.02, 0.5))
 	if st.on: UI.glow(self, c, r * 1.7, r * 1.7, Color(1.0, 0.82, 0.4, 0.55))
 	if _glow > 0.0: UI.glow(self, c, r * 1.8, r * 1.8, Color(UI.CREAM, 0.6 * _glow))
-	draw_circle(c, R - 3.0, Color(el.darkened(0.55), 0.95))
+	UI.disc(self, c, R - 3.0, Color(el.darkened(0.55), 0.95))
 	UI.glow(self, c + Vector2(0, 4), R, R, Color(el.lightened(0.35), 0.6))
 	if tex:
 		var pts := PackedVector2Array()
@@ -22,23 +24,28 @@ func _draw() -> void:
 			pts.append(c + d * (R - 4.0))
 			uvs.append(Vector2(0.5, 0.5) + d * 0.47)
 		draw_colored_polygon(pts, Color.WHITE if hp > 0.0 else Color(0.35, 0.38, 0.36), uvs, tex)
-	draw_arc(c, R - 3.5, 0, TAU, 56, Color(UI.DEEP, 0.55), 2.0, true)
-	draw_arc(c, R + 0.5, 0, TAU, 64, Color(UI.DEEP, 0.75), 5.0, true)
-	if hp > 0.0:
-		var hc := UI.AIR if hp > 0.5 else (UI.STAMINA if hp > 0.22 else UI.HP)
-		draw_arc(c, R + 0.5, -PI / 2, -PI / 2 + TAU * hp, 64, hc, 4.0, true)
-	draw_arc(c, R + 4.0, 0, TAU, 64, UI.BRASS if st.on else Color(UI.BRASS, 0.6), 1.3, true)
-	var next: float = st.get("next", -1.0)
-	if next >= 0.0: draw_arc(c, R + 6.0 + next * 9.0, 0, TAU, 64, Color(1.0, 0.88, 0.5, 1.0 - next * 0.8), 3.0 - next * 1.5, true)
-	# ribbon
+	UI.ring(self, c, R - 3.5, Color(UI.DEEP, 0.55))
+	UI.ring(self, c, R + 0.5, Color(UI.DEEP, 0.75), true)
+	# the ribbon under it: two half diamonds and a bar, edged above and below
 	var w := maxf(72.0, UI.width(st.name, 17, UI.display()) + 14.0)
 	var at := c + Vector2(0, R + 7.0)
-	UI.ribbon(self, at, w, 23.0)
-	UI.text(self, at + Vector2(0, 6), st.name, 17, UI.CREAM, 1, UI.display())
-	# bond: a small rose thread under the name
-	UI.icon(self, "heart", at + Vector2(-32, 18), 10.0, UI.BOND)
-	UI.bar(self, Rect2(at.x - 23, at.y + 16, 56, 4), st.bond, UI.BOND)
 	var lv := c + Vector2(R * 0.74, R * 0.56)
-	UI.diamond(self, lv, 13.0, Color(UI.INK, 0.96), UI.BRASS)
+	if hp > 0.0:
+		var hc := UI.AIR if hp > 0.5 else (UI.STAMINA if hp > 0.22 else UI.HP)
+		draw_arc(c, R + 0.5, -PI / 2, -PI / 2 + TAU * hp, 48, hc, 4.0, true)
+	UI.hair_ring(self, c, R + 4.0, UI.BRASS if st.on else Color(UI.BRASS, 0.6))
+	for side in [-1.0, 1.0]:
+		UI.gem(self, at + Vector2(side * w * 0.5, 0), 11.5, Color(UI.INK, 0.94), Color(UI.BRASS, 0.6))
+	UI.block(self, Rect2(at.x - w * 0.5, at.y - 11.5, w, 23.0), Color(UI.INK, 0.94))
+	for side in [-12.1, 10.9]: UI.block(self, Rect2(at.x - w * 0.5, at.y + side, w, 1.2), Color(UI.BRASS, 0.6))
+	# bond: a small rose thread under the name
+	UI.block(self, Rect2(at.x - 24.5, at.y + 14.5, 59, 7), Color(UI.DEEP, 0.72))
+	var bond := clampf(st.bond, 0.0, 1.0)
+	if bond > 0.001: UI.block(self, Rect2(at.x - 23, at.y + 16, 56.0 * bond, 4), UI.BOND.lightened(0.12))
+	UI.gem(self, lv, 13.0, Color(UI.INK, 0.96), UI.BRASS)
+	var next: float = st.get("next", -1.0)
+	if next >= 0.0: draw_arc(c, R + 6.0 + next * 9.0, 0, TAU, 64, Color(1.0, 0.88, 0.5, 1.0 - next * 0.8), 3.0 - next * 1.5, true)
+	UI.icon(self, "heart", at + Vector2(-32, 18), 10.0, UI.BOND)
+	UI.text(self, at + Vector2(0, 6), st.name, 17, UI.CREAM, 1, UI.display())
 	UI.text(self, lv + Vector2(0, 5), str(st.level), 13, UI.CREAM, 1, UI.bold(), false)
 	if hp <= 0.0: UI.text(self, c + Vector2(0, 5), "resting", 15, UI.BAD, 1, UI.bold())

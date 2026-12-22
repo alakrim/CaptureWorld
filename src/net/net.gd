@@ -54,7 +54,7 @@ func _process(dt: float) -> void:
 		for id in multiplayer.get_peers():
 			if not Game.world.eco.persons.has(id): continue
 			var q: Vector3 = Game.world.eco.persons[id].global_position; var L := []
-			for b in Game.world.eco.beasts: if is_instance_valid(b) and b.kind == Beast.WILD and b.global_position.distance_to(q) < 130.0: L.append([b.nid, b.def.num, b.global_position, b.yaw, b.state, b.hp_ratio(), int(b.data.level), b.dead, b.status.keys(), b.bait if b.bait_t > 0 else "", b.stagger > 0, b.bonding, b.echo])
+			for b in Game.world.eco.beasts: if is_instance_valid(b) and b.kind == Beast.WILD and b.global_position.distance_to(q) < 130.0: L.append([b.nid, b.def.num, b.global_position, b.yaw, b.state, b.hp_ratio(), int(b.data.level), b.dead, b.status.keys(), b.bait if b.bait_t > 0 else "", b.stagger > 0 or b.winded > 0.0, b.bonding, b.echo])
 			for i in range(0, maxi(1, L.size()), 7): wild.rpc_id(id, L.slice(i, i + 7), i == 0, L.map(func(x): return x[0]) if i == 0 else [])
 @rpc("any_peer", "unreliable_ordered") func me_state(pos: Vector3, yaw: float, cr: bool, dn: bool, cb: Array) -> void:
 	var id := multiplayer.get_remote_sender_id(); if Game.world == null or not Game.world.eco.persons.has(id): return

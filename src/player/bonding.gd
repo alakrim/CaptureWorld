@@ -21,7 +21,7 @@ const MARK := 0.32
 
 static func context(b: Beast, stone_id: String) -> Dictionary:
 	var pl: Player = Game.world.main.player
-	return {"hp": b.hp_ratio(), "status": top_status(b), "bait": b.bait if b.bait_t > 0.0 else "", "condition": condition(b), "unseen": b.state in ["graze", "eat", "idle", "wander", "sleep"] and b.senses(pl, b.global_position.distance_to(pl.global_position)) < 0.65, "staggered": b.stagger > 0.0, "stone": stone_id, "warden": int(Game.P.level), "wary": b.wary, "familiarity": int(Game.P.fam.get(b.data.id, 0))}
+	return {"hp": b.hp_ratio(), "status": top_status(b), "bait": b.bait if b.bait_t > 0.0 else "", "condition": condition(b), "unseen": b.state in ["graze", "eat", "idle", "wander", "sleep"] and b.senses(pl, b.global_position.distance_to(pl.global_position)) < 0.65, "staggered": b.stagger > 0.0 or b.winded > 0.0, "stone": stone_id, "warden": int(Game.P.level), "wary": b.wary, "familiarity": int(Game.P.fam.get(b.data.id, 0))}
 static func top_status(b: Beast) -> String:
 	if b.asleep(): return "sleep"
 	for s in ["stun", "root", "chill", "daze", "poison", "burn", "soak", "bleed", "blind", "fear"]: if b.status.has(s): return s

@@ -211,6 +211,7 @@ func _process(dt: float) -> void:
 	_strip.refresh(pl, stone, size, size.x - 318.0, bonding != null and is_instance_valid(bonding))
 	if is_instance_valid(_toasts): _toasts.lift = _strip.size.y + 4.0 if _strip.visible else 0.0
 	_feed_buttons(dt)
+	_make_way(dt)
 	_touchp.stick_on = stick_id != -1
 	_touchp.stick_o = stick_o
 	_touchp.stick_p = stick_p
@@ -225,6 +226,31 @@ func _process(dt: float) -> void:
 	_touchp.pressed = "use" in held.values()
 	_touchp.refresh(dt)
 	hints.refresh(dt)
+
+# Whatever of the HUD lies over a fighting beast turns sheer until it has moved out from under it.
+func _make_way(dt: float) -> void:
+	var boxes: Array = []
+	if _war:
+		var fighters: Array = CombatMarks.attackers(pl)
+		for b in [pl.lock, pl.companion]:
+			if b != null and is_instance_valid(b) and not b.dead and not b in fighters: fighters.append(b)
+		var cam := pl.cam
+		for b: Beast in fighters:
+			if cam.is_position_behind(b.mid()): continue
+			var side := cam.global_basis.x * b.model.radius() * 0.8
+			var box := Rect2(cam.unproject_position(b.global_position) - position, Vector2.ZERO)
+			for p in [b.mid() + side, b.mid() - side, b.global_position + Vector3(0, b.model.crown(), 0)]: box = box.expand(cam.unproject_position(p) - position)
+			boxes.append(box)
+	var items: Array = [[_compass, Rect2(size.x * 0.5 - 230.0, 10, 460, 44)]]
+	if _strip.visible: items.append([_strip, Rect2(_strip.position, _strip.size)])
+	for k in _b:
+		if _b[k].visible: items.append([_b[k], Rect2(_b[k].position, _b[k].size).grow(-_b[k].r * 0.25)])
+	for it in items:
+		var n: Control = it[0]
+		var r: Rect2 = it[1]
+		var covers := boxes.any(func(box: Rect2): var both := box.intersection(r).get_area(); return both > 0.2 * r.get_area() or both > 0.07 * box.get_area())
+		var held_down: bool = n is HudButton and (n as HudButton).down
+		n.self_modulate.a = move_toward(n.self_modulate.a, 0.4 if covers and not held_down else 1.0, dt * 4.0)
 
 # The slow beat of whatever asks to be pressed, 0..1.
 func _beat() -> float: return snappedf(fmod(_flash_t, 0.9) / 0.9, 0.05)

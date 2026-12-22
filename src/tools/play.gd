@@ -70,6 +70,19 @@ func _ready() -> void:
 			# duel <foe> <x,z,yaw> [frames] : a fight with any foe at any place, after so many frames
 			var dp := Array(a[3].split(",")).map(func(x): return float(x)); tp(dp[0], dp[1], dp[2]); Game.P.party[0] = Rules.new_beast("ignis", 14); for id in DB.order: Game.P.seen[id] = true
 			M.summon(); await w(20); var df := foe(arg, 14, 8.0, 1.0); df.yaw = M.player.cam_yaw + PI * 0.8; await w(3); M.player.set_lock(df); M.order_toggle(); await w(int(a[4]) if a.size() > 4 else 90)
+		"chase":
+			# chase <foe> <x,z,yaw> [seconds] : a foe that runs, the Warden and the companion after it; prints who is where every second
+			var cp := Array(a[3].split(",")).map(func(x): return float(x)); tp(cp[0], cp[1], cp[2]); Game.P.party[0] = Rules.new_beast("ignis", 14); for id in DB.order: Game.P.seen[id] = true
+			M.summon(); await w(20); var cf := foe(arg, 14, 7.0, 1.0); await w(3); M.player.set_lock(cf); M.order_toggle(); cf.data.hp = cf.max_hp() * 0.34; cf._provoked(M.player.companion); var film: Array[Image] = []
+			for sec in int(a[4]) if a.size() > 4 else 14:
+				if not is_instance_valid(cf) or cf.dead or not is_instance_valid(M.player.companion): print("all gone at %d: foe %s, companion %s, its health %d" % [sec, is_instance_valid(cf) and not cf.dead, is_instance_valid(M.player.companion), int(Game.P.party[0].hp)]); break
+				var cd := cf.global_position.distance_to(M.player.global_position); print("all %02d %s breath %.2f winded %.1f | warden %.1f companion %.1f | hp %d, ours %d" % [sec, cf.state, cf.breath, maxf(0.0, cf.winded), cd, cf.global_position.distance_to(M.player.companion.global_position), int(cf.data.hp), int(M.player.companion.data.hp)])
+				if sec % 2 == 0: film.append(await grab())
+				for i in 30:
+					var to := cf.global_position - M.player.global_position if is_instance_valid(cf) else Vector3.ZERO; M.player.sprint = to.length() > 7.0; M.player.drive = Vector2(0, -1) if to.length() > 6.0 else Vector2.ZERO; Game.P.stamina = 100.0; await w(1)
+			M.player.drive = Vector2.ZERO; var fw := film[0].get_width(); var fh := film[0].get_height(); var all := Image.create(fw * 4, fh * ceili(film.size() / 4.0), false, Image.FORMAT_RGB8)
+			for i in film.size(): film[i].convert(Image.FORMAT_RGB8); all.blit_rect(film[i], Rect2i(0, 0, fw, fh), Vector2i((i % 4) * fw, (i / 4) * fh))
+			all.save_jpg(a[0].replace(".jpg", "_film.jpg"), 0.9)
 		"menu":
 			for i in ["sowkin", "ewerlin", "orrowen"]: var b := Rules.new_beast(i, 22); Game.P.party.append(b)
 			Game.P.party[0].level = 17; Game.P.party[0].bond = 60.0; for i in ["wood", "stone", "fiber", "sweet_berry", "ember_heart"]: if DB.items.has(i): Game.P.inv[i] = 40

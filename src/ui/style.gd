@@ -135,6 +135,37 @@ static func ring(ci: CanvasItem, p: Vector2, r: float, c: Color, bold := false) 
 	if sheet == null: ci.draw_arc(p, r, 0, TAU, 48, c, 2.4 if bold else 1.0, true)
 	else: ci.draw_texture_rect_region(sheet, Rect2(p - Vector2(r, r) * 64.0 / 60.0, Vector2(r, r) * 128.0 / 60.0), Rect2(384 if bold else 256, 0, 128, 128), c)
 
+## A diamond and a filled rectangle from the same sheet, so they join the run of discs and rings.
+static func gem(ci: CanvasItem, c: Vector2, r: float, fill: Color, edge := Color(0, 0, 0, 0)) -> void:
+	var sheet := _round_sheet()
+	if sheet == null: diamond(ci, c, r, fill, edge); return
+	var at := Rect2(c - Vector2(r, r) * 64.0 / 60.0, Vector2(r, r) * 128.0 / 60.0)
+	if fill.a > 0.0: ci.draw_texture_rect_region(sheet, at, Rect2(0, 128, 128, 128), fill)
+	if edge.a > 0.0: ci.draw_texture_rect_region(sheet, at, Rect2(128, 128, 128, 128), edge)
+static func block(ci: CanvasItem, r: Rect2, c: Color) -> void:
+	var sheet := _round_sheet()
+	if sheet == null: ci.draw_rect(r, c)
+	else: ci.draw_texture_rect_region(sheet, r, Rect2(288, 160, 64, 64), c)
+## A hairline from `from`, `len` long (leftward if negative), that fades away at its far end.
+static func fade_line(ci: CanvasItem, from: Vector2, len: float, c: Color, w := 1.3) -> void:
+	var sheet := _round_sheet()
+	if sheet == null: ci.draw_line(from, from + Vector2(len, 0), c, w)
+	else: ci.draw_texture_rect_region(sheet, Rect2(from + Vector2(0, -w * 0.5), Vector2(len, w)), Rect2(385, 160, 126, 64), c)
+static func hair_ring(ci: CanvasItem, p: Vector2, r: float, c: Color) -> void:
+	var sheet := _round_sheet()
+	if sheet == null: ci.draw_arc(p, r, 0, TAU, 48, c, 1.3, true)
+	else: ci.draw_texture_rect_region(sheet, Rect2(p - Vector2(r, r) * 64.0 / 60.0, Vector2(r, r) * 128.0 / 60.0), Rect2(512, 128, 128, 128), c)
+## Several labels at once, [p, text, size, colour, font] each, centred: all the halos first, then all
+## the letters, so that labels of one face and size are drawn together.
+static func labels(ci: CanvasItem, items: Array) -> void:
+	for pass_ in 2:
+		for t in items:
+			var f: Font = t[4]
+			var c: Color = t[3]
+			var o: Vector2 = (t[0] - Vector2(width(t[1], t[2], f) * 0.5, 0)).round()
+			if pass_ == 0: ci.draw_string_outline(f, o + Vector2(0, 1), t[1], HORIZONTAL_ALIGNMENT_LEFT, -1, t[2], 4, Color(DEEP, 0.55 * c.a))
+			else: ci.draw_string(f, o, t[1], HORIZONTAL_ALIGNMENT_LEFT, -1, t[2], c)
+
 static var _rounds: ImageTexture
 static func _round_sheet() -> ImageTexture:
 	if _rounds != null: return _rounds
@@ -142,7 +173,7 @@ static func _round_sheet() -> ImageTexture:
 	if glow_im == null or glow_im.is_empty(): return null
 	if glow_im.is_compressed(): glow_im.decompress()
 	glow_im.convert(Image.FORMAT_RGBA8); glow_im.resize(128, 128, Image.INTERPOLATE_BILINEAR)
-	var im := Image.create(512, 128, false, Image.FORMAT_RGBA8); im.fill(Color(1, 1, 1, 0))
+	var im := Image.create(640, 256, false, Image.FORMAT_RGBA8); im.fill(Color(1, 1, 1, 0))
 	im.blit_rect(glow_im, Rect2i(0, 0, 128, 128), Vector2i.ZERO)
 	for y in 128:
 		for x in 128:
@@ -150,6 +181,16 @@ static func _round_sheet() -> ImageTexture:
 			im.set_pixel(128 + x, y, Color(1, 1, 1, clampf((61.0 - d) / 1.6 + 0.5, 0.0, 1.0)))
 			im.set_pixel(256 + x, y, Color(1, 1, 1, clampf((1.9 - absf(d - 60.0)) / 1.4 + 0.3, 0.0, 1.0)))
 			im.set_pixel(384 + x, y, Color(1, 1, 1, clampf((3.6 - absf(d - 60.0)) / 1.4 + 0.3, 0.0, 1.0)))
+	# the lower row: a diamond, its edge, plain white, a line that fades out, a hairline ring
+	for y in 128:
+		for x in 128:
+			var q := Vector2(x + 0.5 - 64.0, y + 0.5 - 64.0)
+			var m := (absf(q.x) + absf(q.y) - 60.0) * 0.707
+			im.set_pixel(x, 128 + y, Color(1, 1, 1, clampf(0.5 - m, 0.0, 1.0)))
+			im.set_pixel(128 + x, 128 + y, Color(1, 1, 1, clampf((3.4 - absf(m)) / 1.4 + 0.3, 0.0, 1.0)))
+			im.set_pixel(256 + x, 128 + y, Color(1, 1, 1, 1))
+			im.set_pixel(384 + x, 128 + y, Color(1, 1, 1, clampf((127.0 - x) / 100.0, 0.0, 1.0)))
+			im.set_pixel(512 + x, 128 + y, Color(1, 1, 1, clampf((0.9 - absf(q.length() - 60.0)) / 1.4 + 0.3, 0.0, 1.0)))
 	im.generate_mipmaps()
 	_rounds = ImageTexture.create_from_image(im)
 	return _rounds

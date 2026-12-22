@@ -41,6 +41,7 @@ func _watch(dt: float) -> void:
 	if _walked > 4.0: Guide.did("move")
 	if _ran > 0.7: Guide.did("run")
 	if pl.roll > 0.0: Guide.did("dodge")
+	if is_instance_valid(pl.lock) and pl.lock.winded > 0.0: Guide.did("chase")
 	if pl.crouching and Game.world.eco.near(pl.global_position, 22.0).any(func(b): return b.kind == Beast.WILD): Guide.did("crouch")
 	var c: Beast = pl.companion
 	if c != null and is_instance_valid(c):
@@ -75,8 +76,9 @@ func _need() -> Dictionary:
 		"bait": calm and reach < 12.0 and Game.count(hud.bait_i) > 0,
 		"command": hud._war and out and locked and c.order_target == null,
 		"skill": hud._war and out and c.order_target != null,
+		"chase": locked and pl.lock.state == "flee" and pl.lock.hunted(),
 		"dodge": CombatMarks.attackers(pl).any(func(b): return b.target == pl and b._cast > 0.0),
-		"bond": locked and (pl.lock.hp_ratio() < 0.45 or pl.lock.asleep()) and Game.count(hud.stone) > 0,
+		"bond": locked and pl.lock.state != "flee" and (pl.lock.hp_ratio() < 0.45 or pl.lock.asleep()) and Game.count(hud.stone) > 0,
 		"camp": main.build_spot("campfire")[1] == "" and quests.has("m01") and quests.m01.prog[3] < 1 and Game.count("wood") >= int(DB.structures.campfire.cost.wood) and Game.count("stone") >= int(DB.structures.campfire.cost.get("stone", 0)),
 		"craft": hud.hint == "Craft" and quests.has("m02"),
 		"map": not Game.P.done.is_empty() or pl.global_position.distance_to(village) > 130.0,
@@ -91,7 +93,7 @@ func _anchor(id: String) -> Array:
 	var button := {"dodge": "dodge", "bond": "throw", "skill": "m0", "command": "beast", "call": "beast", "talk": "use", "crouch": "crouch",
 		"bait": "bait", "berry": "use", "camp": "menu", "craft": "use", "map": "menu"}
 	if id == "look": return [Vector2(size.x * 0.66, size.y * 0.68), 24.0]      # low and small: the middle is for the land
-	if id in ["move", "run"]: return [Vector2(136, size.y - 122), 62.0]
+	if id in ["move", "run", "chase"]: return [Vector2(136, size.y - 122), 62.0]
 	var k: String = button[id]
 	if not hud.btns.has(k): return []
 	if hud._b.has(k) and not hud._b[k].visible: return []
@@ -146,7 +148,7 @@ func _draw() -> void:
 	var row := Guide.row(current)
 	var a := smoothstep(0.0, 1.0, _show)
 	# a key or a stick is not a place on the screen: the tag stands alone, low in the middle
-	var free: bool = device != "touch" and current in ["look", "move", "run"]
+	var free: bool = device != "touch" and current in ["look", "move", "run", "chase"]
 	var breath := 0.5 - 0.5 * cos(_t * 3.4)
 	var ring := _r + 6.0 + breath * 6.0
 	var wide: bool = current in ["talk", "berry", "craft"] and hud.btns.has("use")

@@ -66,7 +66,7 @@ static func frame(from: Vector3, yaw: float, a: Vector3, b: Vector3, half_tan: f
 	return [(x + y) * 0.5, false]
 
 ## The swing and pull to use, staying with the present ones unless another is clearly better.
-static func pick(focus: Vector3, yaw: float, pitch: float, shift: float, dist: float, half_tan: float, targets: Array, things: Array, swing: float, pull: float) -> Vector2:
+static func pick(focus: Vector3, yaw: float, pitch: float, shift: float, dist: float, half_tan: float, targets: Array, things: Array, swing: float, pull: float, duel := 0.0) -> Vector2:
 	var best := Vector2(0.0, 1.0)
 	var low := 1e9
 	for s in SWINGS:
@@ -74,9 +74,9 @@ static func pick(focus: Vector3, yaw: float, pitch: float, shift: float, dist: f
 		for p in PULLS:
 			var from := eye(focus, q, shift, dist, p)
 			from.y = maxf(from.y, Game.world.height_at(from.x, from.z) + 0.4)
-			var cost: float = absf(s) * 2.6 + absf(p - 1.0) * 2.0 + absf(s - swing) * 0.8 + absf(p - pull)
+			var cost: float = absf(s) * (2.6 + 9.0 * duel) + absf(p - 1.0) * (2.0 + 9.0 * duel) + absf(s - swing) * 0.8 + absf(p - pull)
 			if targets.size() > 1:
-				var f := frame(from, yaw + s, targets[0][0], targets[1][0], half_tan)
+				var f := frame(from, yaw + s, targets[0][0], targets[1][0], half_tan, lerpf(MIDDLE, 0.86, duel), 0.45 * (1.0 - duel))
 				cost += absf(f[0]) * 1.5 + (0.0 if f[1] else 40.0)
 			for t in targets:
 				if hidden(from, t[0], things): cost += t[1]
@@ -84,3 +84,16 @@ static func pick(focus: Vector3, yaw: float, pitch: float, shift: float, dist: f
 				low = cost
 				best = Vector2(s, p)
 	return best
+
+# Points are (where across, how near the lens, how far out of the middle it may stand at one metre).
+## How far back the lens must stand for every low point to be inside its edge and every high one inside the other.
+static func fit(lows: Array, highs: Array) -> float:
+	var back := 0.0
+	for a: Vector3 in lows: for b: Vector3 in highs: back = maxf(back, (b.x - a.x + b.z * b.y + a.z * a.y) / (a.z + b.z))
+	return back
+## From there, the smallest step across that brings them all in.
+static func shift(lows: Array, highs: Array, back: float) -> float:
+	var least := -INF; var most := INF
+	for b: Vector3 in highs: least = maxf(least, b.x - b.z * (back - b.y))
+	for a: Vector3 in lows: most = minf(most, a.x + a.z * (back - a.y))
+	return (least + most) * 0.5 if least > most else clampf(0.0, least, most)

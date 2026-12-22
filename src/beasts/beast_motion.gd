@@ -78,6 +78,7 @@ var _duty := 0.5
 var _amp := 0.0
 var _lift := 0.0
 var freeze := 0.0              # a blow holds both sides still for an instant
+var pant := 0.0               # out of breath: quick deep breathing, the head low
 var tell := 0.0               # 0..1 through a wild wind-up: the last of it shows red, the moment to get out
 var _back := Vector3.ZERO      # how far the back moves, so riders move with it
 var _lin := Vector3.ZERO       # how the body travels, in its own frame and unscaled
@@ -203,6 +204,7 @@ func step(dt: float) -> void:
 
 	var pitch := A[0] + rc * 0.22 + _lag.x * 0.35; var y := A[1] * L; var z := A[2] * maxf(L, 0.35) - rc * 0.55; var roll := A[3] + rc * _recoil_side * 0.25; var yaw := A[4]; var chest := A[5]; var chest_y := 0.0; var sq := A[13] + _sq * 0.12
 	var br := sin(t * (1.3 if sl > 0.5 else 2.3)); y += br * 0.010; sq += br * 0.008 * (1.0 + sl)
+	if pant > 0.0: var pb := sin(t * 10.0); sq += pb * 0.030 * pant; y += pb * 0.018 * L * pant; pitch -= 0.10 * pant
 	var air := 0.0; var hopk := 0.0
 	if hop:
 		var p := phase - floorf(phase); var gnd := 0.34

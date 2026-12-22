@@ -7,6 +7,7 @@ const LIST := [
 	["dodge", "dodge", "Dodge the blow", "Ctrl", "B"],
 	["bond", "bondstone", "Throw a bondstone now", "F", "RB"],
 	["skill", "paw", "Use a move", "1", "D-pad"],
+	["chase", "sprint", "Keep up, it will tire", "Shift", "Left stick"],
 	["command", "paw", "Send {beast} in", "X", "Y"],
 	["look", "lock", "Drag to look around", "Right drag", "Right stick"],
 	["move", "sprint", "Drag here to walk", "WASD", "Left stick"],

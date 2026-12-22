@@ -58,8 +58,21 @@ func shapes() -> void:
 		var st: Vector3 = m.seat(); if DB.beasts[id].ride != null: ok(st.x > 0.12 * m.size and st.x < m.crown() + 0.05 and absf(st.z) < 0.8 * m.size, id + " has a seat on its back")
 		m.queue_free()
 	ok(stale.is_empty(), "stored shapes match the models, else run tools/shapes.sh: " + ", ".join(stale))
+## Something that runs from a hunter tires, stands, and is easier to bond while it pants; left alone it gets its breath back.
+func chase() -> void:
+	await goto(95, 260); var pl: Player = M.player; Game.P.hp = 9999.0; Game.P.level = 14; Game.P.party = [Rules.new_beast("ignis", 14)]; Game.P.active = 0; M.summon(); await frames(2)
+	for id in ["nubbin", "flora_grazor"]:
+		var f: Beast = Game.world.eco.spawn(id, 14, pl.global_position + Vector3(5, 0, -5)); pl.set_lock(f); await frames(1); f.data.hp = f.max_hp() * 0.34; f._provoked(pl); var k := 0; var top := 0.0
+		ok(f.state == "flee", id + " runs when it is hurt")
+		while is_instance_valid(f) and f.winded <= 0.0 and k < 20 * 14:
+			var to := f.global_position - pl.global_position; to.y = 0.0; pl.global_position += to.normalized() * minf(0.42, maxf(0.0, to.length() - 5.0)); pl.global_position.y = Game.world.height_at(pl.global_position.x, pl.global_position.z); top = maxf(top, f.vel.length()); k += 1; await frames(1)
+		ok(f.winded > 0.0 and k > 20 * 3 and k < 20 * 12, "%s is out of breath after a chase (%.1f s, %.1f m/s)" % [id, k / 20.0, top])
+		ok(Bonding.context(f, "stone_rough").staggered, "and easier to bond"); var at := f.global_position; await frames(30); ok(is_instance_valid(f) and at.distance_to(f.global_position) < 4.0, "it stands")
+		if M.player.companion: M.player.companion.hold_fire = true
+		pl.set_lock(null); f.state = "idle"; f.target = null; f.enraged = 0.0; f.data.hp = f.max_hp(); pl.global_position += Vector3(60, 0, 0); await frames(20 * 7); ok(is_instance_valid(f) and f.winded <= 0.0 and f.breath > 0.6, "left alone it gets its breath back"); if is_instance_valid(f): f.queue_free()
+
 func fights() -> void:
-	await boot(); calm(); goto(40, 250); var R := {}; var W := {}; var N := {}
+	await boot(); calm(); await chase(); goto(40, 250); var R := {}; var W := {}; var N := {}
 	# moves are picked at random and the true odds against weaker foes are about 60%, so one round of seven is a
 	# coin toss near the limit: after a poor first round two more are fought and all 21 are judged together
 	var rounds := [-3, 0, 4]; var again := false
