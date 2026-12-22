@@ -92,6 +92,11 @@ func _measure(b: Dictionary) -> Dictionary:
 		var o := bind[B[i * per + best]]; own[i] = o; low[o] = minf(low.get(o, 9.0), V[i].y)
 		if o in trunkish: xs.append(absf(V[i].x)); if absf(V[i].x) < 0.14: ys.append(V[i].y)
 	ys.sort(); xs.sort(); var tip := {}
+	# a back heaped with trees or bells can push the belly estimate above the hips: then only what hangs below them counts
+	if ys.size() and ys[int(ys.size() * 0.03)] > rest_root.y:
+		var under := PackedFloat32Array()
+		for y in ys: if y < rest_root.y: under.append(y)
+		if under.size(): ys = under
 	for i in V.size():
 		var o := own[i]; if V[i].y < low[o] + 0.05: var e: Array = tip.get(o, [Vector3.ZERO, 0]); e[0] += V[i]; e[1] += 1; tip[o] = e
 	var out := {"legs": [], "leg": 0.0, "hind": rest_root.y, "belly": ys[int(ys.size() * 0.03)] if ys.size() else 0.1, "half": xs[int(xs.size() * 0.9)] if xs.size() else 0.3, "root": rest_root.y, "sit": 0.62}; var fz := -0.3; var bz := 0.3; var count := 0
@@ -126,7 +131,7 @@ func draught() -> float: return clampf(rest_root.y * size * 0.92, height() * 0.2
 ## Highest point of the model in its rest pose: antlers, crests and all.
 func crown() -> float: return maxf(float(geo.crown) * size, height()) * scale.y
 ## Shapes the rule below cannot read: a bell tower, a skirt of tentacles, a neck full of wool.
-const SEATS := {"campanox": Vector3(0.92, 0.6, -0.42), "dirgebell": Vector3(0.92, 0.6, 0.30), "sonnavar": Vector3(0.86, 0.75, -0.26)}
+const SEATS := {"campanox": Vector3(0.92, 0.6, -0.42), "dirgebell": Vector3(0.92, 0.6, 0.30), "sonnavar": Vector3(0.86, 0.75, -0.26), "obeliskar": Vector3(1.76, 0.6, 0.34), "orrowen": Vector3(1.16, 2.3, -0.46), "miasmaw": Vector3(0.92, 0.9, 0.12), "sailbrim": Vector3(0.74, 1.2, -0.30), "nimbray": Vector3(0.82, 2.2, -0.08), "oculmere": Vector3(1.25, 0.6, 0.02), "panacell": Vector3(1.68, 0.7, 0.26), "pyrelle": Vector3(1.18, 0.8, 0.54)}
 ## Where a rider sits: height of the back, how far the body reaches behind it, how far behind the middle the seat is.
 func seat() -> Vector3: return SEATS.get(id, geo.seat) * size
 ## Level backs carry the rider between hip and shoulder; upright bodies carry them piggyback. Heads, crests and tails do not count.

@@ -548,6 +548,16 @@ import hand6
 HAND.update(hand6.HAND)
 import hand7
 HAND.update(hand7.HAND)
+import hand8
+HAND.update(hand8.HAND)
+import hand9
+HAND.update(hand9.HAND)
+import hand10
+HAND.update(hand10.HAND)
+import hand11
+HAND.update(hand11.HAND)
+import hand12
+HAND.update(hand12.HAND)
 
 def wants(b): return b["id"] in HAND
 def build(b):

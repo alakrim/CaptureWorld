@@ -377,7 +377,7 @@ def miasmaw(b,s,J,M,rng):
         a=(k/12-.5)*5.0; c=V(0,.82,J["neck"][2]+.10); d=norm(V(np.sin(a),np.cos(a),.12)); p,n=on(s,c,d)
         lump(M,p+n*.035,V(.115,.095,.115)*rng.uniform(.85,1.15),n,fog if k%2==0 else mix(fog,khaki,.25),wn,rng,8,5,.08,.6,.12)
     # a grove of bell-caps on its back that breathes out more fog
-    for x,y,z,r,h,w_ in((0,.80,.06,.25,.34,wc),(-.27,.72,.28,.16,.20,wr),(.27,.70,.32,.14,.18,wr),(.02,.64,.55,.11,.13,wr)):
+    for x,y,z,r,h,w_ in((-.31,.74,.02,.24,.34,wc),(-.17,.70,.40,.16,.20,wr),(.27,.70,.32,.14,.18,wr),(.02,.64,.55,.11,.13,wr)):
         base=V(x,y-.14,z); top=V(x*1.25,y+h,z+.05)
         pipe(M,[base,top],[r*.34,r*.24],lambda p,w_=w_:w_,(khaki,ivory),7,line=.9,rings=4)
         lump(M,top,V(r,r*.62,r),norm(top-base),pink,w_,rng,13,7,.04,1.0)
