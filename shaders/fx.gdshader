@@ -4,15 +4,20 @@ render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, fog_d
 // x = velocity, y = (start size, end size, birth time), z = (life, gravity, drag), origin = birthplace.
 // Motion is worked out from the age, so a live particle costs the processor nothing.
 uniform sampler2D atlas : filter_linear_mipmap;
+uniform sampler2D height_tex : filter_nearest, repeat_disable;
+uniform float drape = 0.0;   // 1 for ground marks, which follow the terrain
 uniform float now = 0.0;
 varying flat vec2 cell;
 varying flat vec4 tint;
 varying flat float age;
 varying flat float special;
+float hgt(ivec2 p) { vec2 c = texelFetch(height_tex, clamp(p, ivec2(0), ivec2(1600)), 0).rg; return (c.r * 255.0 + c.g * 65280.0) / 200.0 - 30.0; }
+float ground(vec2 xz) { vec2 g = (xz + 1600.0) / 2.0; ivec2 i = ivec2(floor(g)); vec2 f = fract(g); return mix(mix(hgt(i), hgt(i + ivec2(1, 0)), f.x), mix(hgt(i + ivec2(0, 1)), hgt(i + ivec2(1, 1)), f.x), f.y); }
 void vertex() {
 	vec3 v = MODEL_MATRIX[0].xyz; vec3 a = MODEL_MATRIX[1].xyz; vec3 b = MODEL_MATRIX[2].xyz; vec3 p = MODEL_MATRIX[3].xyz;
 	float t = now - a.z; age = t / max(b.x, 0.001); tint = COLOR;
 	float id = floor(INSTANCE_CUSTOM.x + 0.5); float mode = floor(id / 32.0); id -= mode * 32.0; cell = vec2(mod(id, 8.0), floor(id / 8.0)); special = id;
+	vec2 q = drape > 0.5 ? vec2(VERTEX.x, -VERTEX.z) : VERTEX.xy;
 	if (t < 0.0 || age >= 1.0) { VERTEX = vec3(0.0, 0.0, 10.0); }
 	else {
 		float dr = b.z; float d = abs(dr) < 0.01 ? t : (1.0 - exp(-dr * t)) / dr;
@@ -25,7 +30,8 @@ void vertex() {
 		} else if (mode < 2.5) {
 			u = normalize(v * exp(-dr * t) + vec3(0.0, b.y * t, 0.0) + vec3(0.0, 1e-5, 0.0)); r = normalize(cross(u, look) + vec3(1e-5, 0.0, 0.0));
 		} else { u = vec3(0.0, 1.0, 0.0); r = normalize(cross(u, look)); p.y += l * 0.92; }
-		p += r * VERTEX.x * w + u * VERTEX.y * l + look * pull;
+		p += r * q.x * w + u * q.y * l + look * pull;
+		if (drape > 0.5) { float gy = ground(p.xz); p.y = max(p.y - 1.2, gy > -0.1 ? gy : 0.0) + 0.05; p += normalize(cam - p) * 0.12; }
 		VERTEX = (VIEW_MATRIX * vec4(p, 1.0)).xyz;
 	}
 	NORMAL = vec3(0.0, 0.0, 1.0);
@@ -33,7 +39,7 @@ void vertex() {
 void fragment() {
 	vec3 t = texture(atlas, (cell + mix(vec2(0.02), vec2(0.98), UV)) * vec2(0.125, 0.25)).rgb;
 	float burn = max(0.0, age - 0.3) / 0.7 * 1.12; float a = t.r * smoothstep(burn - 0.10, burn + 0.02, t.b + 0.02) * smoothstep(0.0, 0.05, age + 0.02);
-	vec3 c = mix(tint.rgb, mix(tint.rgb, vec3(1.0), 0.78), t.g * (1.0 - age * 0.5));
+	vec3 hot = tint.rgb + (1.0 - tint.rgb) * (0.30 + 0.45 * tint.rgb); vec3 c = mix(tint.rgb, hot, t.g * (1.0 - age * 0.6)); c = mix(c, c * c * vec3(0.92, 0.88, 0.96), smoothstep(0.35, 1.0, age) * (1.0 - tint.a) * 0.55);
 	if (special > 30.5) { float rr = 1.0 - t.b; a = t.r * (0.55 + 0.75 * step(rr, age)) * step(rr, 0.995) * (0.85 + 0.15 * sin(now * 18.0)); c = tint.rgb; }
 	c = OUTPUT_IS_SRGB ? c : pow(c, vec3(2.2));
 	ALBEDO = c * a; ALPHA = a * (1.0 - tint.a);

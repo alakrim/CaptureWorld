@@ -1,0 +1,34 @@
+shader_type spatial;
+render_mode specular_disabled;
+// Cliff faces and boulders: stone colour from the land around them, painted blocks projected from two sides,
+// grass or snow resting on whatever is flat. COLOR.r is baked light and occlusion, COLOR.g where turf may lie.
+#include "res://shaders/toon.gdshaderinc"
+global uniform vec3 player_pos;
+uniform sampler2D ground_tex : source_color, filter_linear_mipmap, repeat_disable;
+uniform sampler2D rock_tex : source_color, filter_linear, repeat_disable;
+uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
+uniform sampler2D rockp_tex : filter_linear_mipmap, repeat_enable;
+uniform float near_limit = 0.0;
+uniform float far_limit = 4000.0;
+uniform float turf = 1.0;
+varying vec3 wp; varying vec3 wn; varying vec3 stone; varying vec3 grass; varying vec4 vc; varying float cloud;
+void vertex() {
+	vec3 o = MODEL_MATRIX[3].xyz; float d = distance(o.xz, player_pos.xz); VERTEX *= step(near_limit, d) * smoothstep(far_limit, far_limit * 0.92, d);
+	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; wn = normalize(mat3(MODEL_MATRIX) * NORMAL); vc = COLOR;
+	vec2 uv = (wp.xz + 1600.0) / 3202.0 + 0.5 / 1601.0; grass = textureLod(ground_tex, uv, 0.0).rgb; stone = textureLod(rock_tex, uv, 0.0).rgb;
+	cloud = mix(0.50, 1.0, smoothstep(0.40, 0.56, textureLod(noise_tex, wp.xz * 0.00115 + TIME * vec2(0.0016, 0.0009), 0.0).r));
+}
+void fragment() {
+	vec3 n = normalize(wn); vec3 q = wp - CAMERA_POSITION_WORLD; float d = length(q);
+	vec3 ax = player_pos + vec3(0.0, 1.2, 0.0) - CAMERA_POSITION_WORLD; float t = dot(q, ax) / max(dot(ax, ax), 0.01);
+	if (t < 0.86) { float off = length(q - ax * clamp(t, 0.0, 1.0)); float keep = max(smoothstep(0.7, 1.5, off), smoothstep(0.70, 0.86, t)); vec2 p = mod(floor(FRAGCOORD.xy), 4.0); if (keep < fract(dot(p, vec2(0.25, 0.5625)) + 0.03)) discard; }
+	vec2 w2 = n.xz * n.xz; w2 /= w2.x + w2.y + 1e-5; bool side = w2.x > w2.y; vec2 uf = side ? vec2(wp.z, -wp.y) : vec2(wp.x, -wp.y); if (n.y > 0.75) uf = wp.xz;
+	float near = 1.0 - smoothstep(25.0, 110.0, d); vec4 a = texture(rockp_tex, uf * 0.060 + 0.13); vec4 c = texture(rockp_tex, uf * 0.21 + 0.4);
+	float val = 0.55 + (a.r - 0.55) * 0.75 + (c.r - 0.55) * 0.8 * near; float crev = mix(1.0, a.g, 0.45) * mix(1.0, c.g, 0.40 * near);
+	vec3 s = stone * mix(0.58, 1.44, clamp(val, 0.0, 1.0)); s = mix(s * vec3(0.46, 0.50, 0.62), s, crev * smoothstep(0.25, 0.85, vc.r)); s *= mix(0.62, 1.12, vc.r) * mix(vec3(0.95, 0.98, 1.05), vec3(1.10, 1.05, 0.95), smoothstep(0.0, 0.8, n.y));
+	float g = smoothstep(0.35, 0.62, vc.g * turf + (c.r - 0.5) * 0.7 + (a.r - 0.5) * 0.5) * step(0.01, vc.g);
+	ALBEDO = soft_bright(mix(s, grass * (0.92 + (c.r - 0.5) * 0.5), g));
+	vec2 b = (a.ba - 0.5) * 0.7 + (c.ba - 0.5) * 0.75 * near; vec3 nn = normalize(n + (1.0 - g) * ((side ? vec3(0.0, 0.0, b.x) : vec3(b.x, 0.0, 0.0)) + vec3(0.0, -b.y * 0.7, 0.0)));
+	NORMAL = normalize((VIEW_MATRIX * vec4(nn, 0.0)).xyz); ROUGHNESS = 1.0;
+}
+void light() { toon_light(NORMAL, LIGHT, VIEW, ATTENUATION * cloud, LIGHT_COLOR, ALBEDO, LIGHT_IS_DIRECTIONAL, 0.25, DIFFUSE_LIGHT, SPECULAR_LIGHT); }

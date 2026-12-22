@@ -20,19 +20,24 @@ IDS=[b[0] for b in B]
 wx=X+70*fbm(1/260,3,5); wz=Z+70*fbm(1/260,3,9)
 D=np.stack([np.hypot(wx-c[0],wz-c[1])/s for _,c,s in B]); W=np.exp(-(D-D.min(0))/34); W/=W.sum(0); bid=D.argmin(0)
 n1=fbm(1/240,4,21); n2=fbm(1/64,3,33); n3=fbm(1/170,3,47); n4=fbm(1/150,3,58); rd=fbm(1/330,5,71,ridge=True); fine=fbm(1/22,2,90)
-scarp=lambda n,t,w,h:h*ss(t,t+w,n)
-cliff=scarp(n3,.10,.055,13)+scarp(n4,.22,.05,15)
+LEDGE=[]                                        # scarps are kept apart, so that rounding the hills leaves cliffs sharp
+def scarp(n,t,w,h,k): LEDGE.append((k,h*ss(t+w*.35,t+w*.62,n))); return 0*n
+cliff=scarp(n3,.10,.055,12,0)+scarp(n4,.22,.05,15,0)
 hv=13+11*n1+2.6*n2+cliff
-hw=16+12*n1+3.5*n2+scarp(n3,.16,.06,9)
-hl=4.5+13*n1+2.5*n2-7*ss(.05,.35,-n4)+scarp(n3,.24,.05,12)
-du=np.hypot(X-1010,Z+20); dw=X*.055+Z*.03+2.2*n1; hd=13+8*n1+6.5*(1-np.abs(np.sin(dw)))**1.3+scarp(n4,.27,.04,20)
+hw=16+12*n1+3.5*n2+scarp(n3,.16,.06,9,1)
+hl=4.5+13*n1+2.5*n2-7*ss(.05,.35,-n4)+scarp(n3,.24,.05,12,2)
+du=np.hypot(X-1010,Z+20); dw=X*.055+Z*.03+2.2*n1; hd=13+8*n1+6.5*(1-np.abs(np.sin(dw)))**1.3+scarp(n4,.27,.04,20,3)
 hg=1.1+2.6*n2+4*n1
-hs=38+62*np.clip(rd*.7+.35,0,None)**1.5+16*n1+scarp(n3,.06,.05,20)+scarp(n4,.12,.05,18)
-hf=30+16*n1+3*n2+scarp(n3,.08,.05,19)+scarp(n4,.18,.05,16)
-cv=np.hypot(X-600,Z+930); cone=130*np.clip(1-cv/430,0,1)**1.7; crater=ss(70,38,cv)*42; hc=22+9*n1+5*n2+cone-crater+scarp(n3,.15,.05,12)
-hk=4+7*n1+2*n2+scarp(n4,.2,.05,11)
-hh=np.hypot(wx-480,wz+270); hp=62-56*ss(205,150,hh)+2.5*n2+scarp(n4,.2,.04,15)*ss(170,120,hh)
+hs=38+62*np.clip(rd*.7+.35,0,None)**1.5+16*n1+scarp(n3,.06,.05,20,5)+scarp(n4,.12,.05,18,5)
+hf=30+16*n1+3*n2+scarp(n3,.08,.05,19,6)+scarp(n4,.18,.05,16,6)
+cv=np.hypot(X-600,Z+930); cone=130*np.clip(1-cv/430,0,1)**1.7; crater=ss(70,38,cv)*42; hc=22+9*n1+5*n2+cone-crater+scarp(n3,.15,.05,12,7)
+hk=4+7*n1+2*n2+scarp(n4,.2,.05,11,8)
+hh=np.hypot(wx-480,wz+270); hp=62-56*ss(205,150,hh)+2.5*n2+scarp(n4,.2,.04,15,9)*ss(170,120,hh)
 Hs=np.stack([hv,hw,hl,hd,hg,hs,hf,hc,hk,hp]); h=(Hs*W).sum(0)
+for _ in range(14):                             # light thermal erosion rounds the hills
+    for axis in(0,1):
+        d=np.diff(h,axis=axis); m=np.clip(np.abs(d)-2.6,0,None)*np.sign(d)*.22; pad=[(0,0),(0,0)]; pad[axis]=(0,1); a=np.pad(m,pad); pad[axis]=(1,0); b=np.pad(m,pad); h=h+a-b
+h=h+sum(W[k]*q for k,q in LEDGE)
 r=np.hypot(X,Z*1.02)/1500+.09*n1+.05*n3; h=h*(1-ss(.84,1.0,r))+(-22)*ss(.86,1.02,r)
 def place(x,z): return int(round((x+H)/S)),int(round((z+H)/S))
 SITES={"hearthwall":(0,360,46),"verdant_vale":(170,170,20),"whisperwood":(700,520,20),"mirror_lakes":(-690,330,20),"sunscar_dunes":(1090,60,20),"gloomfen":(-1090,100,20),"stormcrest":(-160,-420,20),"frostveil":(-520,-980,20),"cinderlands":(395,-1010,20),"sunken_coast":(120,1130,20),"hollow_deep":(470,-260,20)}
@@ -42,33 +47,57 @@ for k,(x,z,R) in SITES.items():
 # paths from the village to every altar, bending with noise
 P=np.full_like(h,1e9); vx,vz=0,360
 order=[("hearthwall","verdant_vale"),("hearthwall","whisperwood"),("hearthwall","mirror_lakes"),("hearthwall","sunken_coast"),("mirror_lakes","gloomfen"),("verdant_vale","stormcrest"),("stormcrest","frostveil"),("whisperwood","sunscar_dunes"),("verdant_vale","hollow_deep"),("hollow_deep","cinderlands")]
-px=X+26*fbm(1/120,2,140); pz=Z+26*fbm(1/120,2,150)
+vd=np.hypot(X,Z-360); wan=ss(44,150,vd); px=X+30*fbm(1/120,2,140)*wan; pz=Z+30*fbm(1/120,2,150)*wan
 for a,b in order:
     A,Bb=np.array(SITES[a][:2],float),np.array(SITES[b][:2],float); d=Bb-A; t=np.clip(((px-A[0])*d[0]+(pz-A[1])*d[1])/(d@d),0,1); P=np.minimum(P,np.hypot(px-A[0]-t*d[0],pz-A[1]-t*d[1]))
 low=gaussian_filter(h,7); pk=ss(9,2.5,P)*(h>.8); h=h*(1-pk)+np.maximum(low,1.3)*pk
-# light thermal erosion rounds noise but keeps scarps
-for _ in range(14):
-    for axis in(0,1):
-        d=np.diff(h,axis=axis); m=np.clip(np.abs(d)-2.6,0,None)*np.sign(d)*.22; pad=[(0,0),(0,0)]; pad[axis]=(0,1); a=np.pad(m,pad); pad[axis]=(1,0); b=np.pad(m,pad); h=h+a-b
 h=np.clip(h,-24,250); np.round((h+30)*200).astype("<u2").tofile(OUT/"height.bin"); h=np.round((h+30)*200)/200-30
 gz,gx=np.gradient(h,S); nl=np.sqrt(gx**2+gz**2+1); nrm=np.stack([-gx/nl,1/nl,-gz/nl],-1); slope=1/nl
 def png(a,name): Image.fromarray(np.clip(np.round(a),0,255).astype("u1")).save(b:=io.BytesIO(),"PNG",compress_level=9); (OUT/name).write_bytes(b.getvalue())
 png((nrm*.5+.5)*255,"normal.bin")
 hx=lambda s:np.array([int(s[i:i+2],16) for i in(1,3,5)],float)
 #            ground A    ground B    rock       grass density, spare
-PAL=dict(verdant_vale=("#66893a","#84a24a","#97958b",1.),whisperwood=("#4f7a40","#6f9348","#7f8578",.8),mirror_lakes=("#5f9048","#80a456","#a4aaa8",.95),sunscar_dunes=("#cda566","#d9b87c","#b67f54",.04),gloomfen=("#6b7446","#827d4c","#6b6a62",.55),
+PAL=dict(verdant_vale=("#6b8b3a","#93a94c","#97958b",1.),whisperwood=("#4f7a40","#6f9348","#7f8578",.8),mirror_lakes=("#668f45","#8aa754","#a4aaa8",.95),sunscar_dunes=("#cda566","#d9b87c","#b67f54",.04),gloomfen=("#6b7446","#827d4c","#6b6a62",.55),
  stormcrest=("#728f62","#93a478","#848a9c",.6),frostveil=("#c0d1df","#a9c0d6","#86a0b8",.06),cinderlands=("#57494a","#6f5852","#4b4146",.05),sunken_coast=("#6f9a50","#c2b07c","#b9ab95",.6),hollow_deep=("#4a4668","#5c5a84","#4d4870",.25))
 col=np.zeros((N,N,3)); rock=np.zeros((N,N,3)); g=np.zeros((N,N)); mixn=np.clip(.5+1.1*n2+.5*fine,0,1)[...,None]
 for k,b in enumerate(IDS): a,c,q,d=PAL[b]; w=W[k][...,None]; col+=w*(hx(a)*(1-mixn)+hx(c)*mixn); rock+=w*hx(q); g+=W[k]*d
 steep=ss(.80,.68,slope); g*=1-ss(.9,.78,slope)
 snow=ss(105,125,h+8*n2)*(1-W[7]); col=col*(1-snow[...,None])+hx("#c9d8e6")*snow[...,None]; g*=1-snow
 sand=ss(2.6,1.2,h+.8*fine)*(1-W[4]*.8)*(1-W[9]); sc=hx("#d0bb88")*(1-W[6][...,None])+hx("#b4c8d8")*W[6][...,None]; sc=sc*(1-W[7][...,None])+hx("#4a4043")*W[7][...,None]; col=col*(1-sand[...,None])+sc*sand[...,None]; g*=1-sand
-pth=ss(4.4,2.0,P+1.6*fine)*(h>.8); cold=np.clip(W[5]+W[6]+W[7]+W[9],0,1)[...,None]; pc=hx("#b8935f")*(1-cold)+(col*.74+hx("#8a7a66")*.12)*cold; col=col*(1-pth[...,None]*.85)+pc*pth[...,None]*.85; g*=1-ss(5.2,2.6,P+1.6*fine)
-for k,(x,z,R) in SITES.items(): d=np.hypot(X-x,Z-z); q=ss(R*.75,R*.4,d+4*fine)*(.75 if k=="hearthwall" else .45); col=col*(1-q[...,None])+hx("#b59a70")*q[...,None]; g*=1-ss(R*.8,R*.5,d)
+cold=np.clip(W[5]+W[6]+W[7]+W[9],0,1)[...,None]; ang=np.arctan2(Z-360,X)
+trod=ss(4.8,1.2,P+1.3*fine)                                             # trodden ways, blended in by the terrain shader
+house=np.min([np.where(np.cos(ang-a)>0,np.abs(np.sin(ang-a))*vd,99) for a in [i*2*np.pi/6+.45 for i in range(6)]],0)
+trod=np.maximum(trod,np.maximum(ss(13,8.5,vd+1.6*fine),np.maximum(ss(2.9,1.0,np.abs(vd-17.5+1.2*n2)+.8*fine)*.95,ss(2.6,1.0,house+.7*fine)*ss(25,23,vd))))
+for k,(x,z,R) in SITES.items():
+    if k!="hearthwall": trod=np.maximum(trod,ss(9,5,np.hypot(X-x,Z-z)+2*fine)*.9)
+trod*=h>.8; g*=1-ss(.34,.62,trod); g*=1-.45*ss(40,34,vd); painted=trod[...,None]*.85
 lava=ss(.035,.0,np.abs(fbm(1/110,2,200))-.012)*ss(.45,.7,W[7])*ss(.86,.93,slope)*(cv>150)*ss(12,20,P); lava=np.maximum(lava,ss(44,36,cv)*ss(110,100,h)); h_l=lava[...,None]; col=col*(1-h_l)+hx("#ff7a1e")*h_l; g*=1-lava
 under=ss(0,-7,h)[...,None]; col=col*(1-under)+hx("#4d8f93")*under; g*=h>.5
 ao=np.clip((h-gaussian_filter(h,5))/7,-1,1)[...,None]; col*=1+.16*ao; shade=1+.05*fine[...,None]
-png(col*shade,"ground.bin"); png(np.stack([g*255,lava*255,(sand+pth).clip(0,1)*255],-1),"aux.bin"); png(rock[::4,::4],"rock.bin"); bid[::4,::4].astype("u1").tofile(OUT/"biome.bin")
+colm=col*(1-painted)+((hx("#b8935f")*(1-cold)+col*.8*cold))*painted; png(col*shade,"ground.bin"); png(np.stack([g*255,lava*255,trod*255,(1-cold[...,0])*255],-1),"aux.bin"); png(rock[::4,::4],"rock.bin"); bid[::4,::4].astype("u1").tofile(OUT/"biome.bin")
+# ---- cliff faces: pieces of hewn rock stand in front of every scarp, looking downhill
+hs1=gaussian_filter(h,.8); qz,qx=np.gradient(hs1,S); qm=np.hypot(qx,qz); cand=np.argwhere((qm>1.05)&(h>-4)&(P>7)); cand=cand[np.argsort(-qm[cand[:,0],cand[:,1]])]; taken=np.zeros((N,N),bool); cl=[]; big=np.zeros((N,N),bool); rc=np.random.default_rng(5)
+def hl_(x,z): u=np.clip((x+H)/S,0,N-1.001); v=np.clip((z+H)/S,0,N-1.001); i=int(u); j=int(v); a=u-i; b=v-j; return (h[j,i]*(1-a)+h[j,i+1]*a)*(1-b)+(h[j+1,i]*(1-a)+h[j+1,i+1]*a)*b
+disk=[(a,b) for a in range(-2,3) for b in range(-2,3) if a*a+b*b<=6]
+for j,i in cand:
+    if taken[j,i]: continue
+    dx,dz=-qx[j,i]/qm[j,i],-qz[j,i]/qm[j,i]; x,z=i*S-H,j*S-H; lo=hi=h[j,i]; sb=st=0.
+    if any((x-a)**2+(z-b)**2<(R*1.05)**2 for a,b,R in SITES.values()): continue
+    for k in range(1,20):
+        q=hl_(x+dx*k*.7,z+dz*k*.7)
+        if lo-q<.42: break
+        lo=q; sb=k*.7
+    for k in range(1,20):
+        q=hl_(x-dx*k*.7,z-dz*k*.7)
+        if q-hi<.42: break
+        hi=q; st=k*.7
+    if hi-lo<2.8 or lo<-2.5: continue
+    long=sb+st>8.5                              # a mountainside, not a scarp: only a few large outcrops
+    if long and (rc.random()>.10 or big[max(0,j-5):j+6,max(0,i-5):i+6].any()): continue
+    if long: big[j,i]=True; sb=min(sb,3.); lo=hl_(x+dx*sb,z+dz*sb); hi=min(hi,lo+17)
+    for a,b in disk: taken[min(N-1,max(0,j+a)),min(N-1,max(0,i+b))]=True
+    T=hi-lo+.35; t=0 if T<6 else 1 if T<10.8 else 2; base=(4,8,13)[t]; cl.append((x+dx*(sb-1.5),lo-.15,z+dz*(sb-1.5),np.arctan2(dx,dz),np.clip(T/base,.78,1.15)*(1.45 if long else 1.),T/base,t*2+(i*7+j*13)%2))
+np.array(cl,"<f4").tofile(OUT/"cliffs.bin"); print("cliffs",len(cl),np.bincount([int(c[6]) for c in cl]))
 # ---- scatter:  type table must match src/world/props.gd
 TY=["oak","birch","pine","giant","mushtree","palm","cactus","deadtree","snowpine","charred","crystal","coral","stormpine","bush","rock_a","rock_b","rock_c","reeds","fern","berrybush","oreknob","flowerpatch"]
 MIXT=dict(verdant_vale=dict(oak=5,birch=2,bush=7,rock_a=2.2,rock_b=1.6,rock_c=.7,berrybush=1.4,flowerpatch=9),whisperwood=dict(giant=4,oak=6,mushtree=3,fern=12,bush=4,rock_a=1.5,rock_b=1,berrybush=1,flowerpatch=2),mirror_lakes=dict(birch=6,oak=1.5,bush=4,reeds=9,rock_a=2,rock_b=1,berrybush=1,flowerpatch=6),
@@ -96,6 +125,6 @@ C=64; q=np.array(recs); cx=((q[:,1]+H)//C).astype(int); cz=((q[:,2]+H)//C).astyp
 rec=np.zeros(len(q),dtype=[("x","<u2"),("z","<u2"),("t","u1"),("s","u1"),("r","u1"),("p","u1")]); rec["x"]=(q[:,1]+H)*20; rec["z"]=(q[:,2]+H)*20; rec["t"]=q[:,0]; rec["s"]=(q[:,3]*100).clip(0,255); rec["r"]=q[:,4]*255
 rec.tofile(OUT/"props.bin"); off=np.searchsorted(key,np.arange(nc*nc+1)).astype("<u4"); off.tofile(OUT/"props_index.bin")
 # map image
-L=np.clip((nrm@(np.array([-.5,.75,-.45])))/1.0,0,1.2)[...,None]; mp=(col*(1-steep[...,None])+rock*steep[...,None])*(.45+.6*L); wat=(h<0)[...,None]; mp=mp*(1-wat)+(hx("#3f93c8")*(1+np.clip(h[...,None],-14,0)/30))*wat; Image.fromarray(mp[::2,::2].clip(0,255).astype("u1")).resize((800,800)).save(OUT/"map.png")
+L=np.clip((nrm@(np.array([-.5,.75,-.45])))/1.0,0,1.2)[...,None]; mp=(colm*(1-steep[...,None])+rock*steep[...,None])*(.45+.6*L); wat=(h<0)[...,None]; mp=mp*(1-wat)+(hx("#3f93c8")*(1+np.clip(h[...,None],-14,0)/30))*wat; Image.fromarray(mp[::2,::2].clip(0,255).astype("u1")).resize((800,800)).save(OUT/"map.png")
 json.dump(dict(size=3200,n=N,step=S,chunk=C,biomes=IDS,centers={b[0]:b[1] for b in B},sites=sites,prop_types=TY),open(OUT/"world.json","w"),indent=1)
 print("height",h.min().round(1),h.max().round(1),"props",len(q),{TY[k]:int(v) for k,v in zip(*np.unique(q[:,0].astype(int),return_counts=True))}); print({b:round(float((bid==i)[h>0].mean()*100),1) for i,b in enumerate(IDS)},sites)

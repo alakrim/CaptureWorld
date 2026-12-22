@@ -103,6 +103,7 @@ func _rot(i: int, x := 0.0, y := 0.0, z := 0.0) -> void: if i >= 0: m.skel.set_b
 func _ease(i: int, on: bool, dt: float, rate: float) -> float: _w[i] = move_toward(_w[i], 1.0 if on else 0.0, dt * rate); return smoothstep(0.0, 1.0, _w[i])
 
 func step(dt: float) -> void:
+	_flash = maxf(0.0, _flash - dt * 9.0)
 	if freeze > 0.0: freeze -= dt; dt *= 0.06
 	var body := m.body; var sz := m.size; var G := m.geo; var pose := m.pose; var speed := m.speed; t += dt
 	var hover := body in HOVER; var hop := body == "hopper" or body == "frog" or body == "blob"; var bird := body in BIRDS; var up := body in UPRIGHT; var splay := body in BeastModel.SPLAY; var water := body in BeastModel.SWIM
@@ -212,8 +213,7 @@ func step(dt: float) -> void:
 	_rot(m.b_jaw, -clampf(A[8], -0.05, 1.0) * 0.62 - nib * 0.22 - al * 0.06 - rc * 0.35 - dn * 0.25 - run * mv * (0.16 + 0.08 * sin(c)))
 	blink -= dt; if blink < -0.13: blink = randf_range(1.4, 5.0) if randf() > 0.2 else 0.12
 	if m.b_eyes >= 0: m.skel.set_bone_pose_scale(m.b_eyes, Vector3(1, clampf((1.0 + al * 0.10 - 0.35 * clampf(_wind, 0.0, 1.0) - (1.0 if blink < 0.0 else 0.0) - clampf(rc * 2.2, 0.0, 0.85) - (0.85 * e if emote == "yawn" or emote == "shake" else 0.0)) * (1.0 - sl) * (1.0 - dn), 0.07, 1.12), 1))
-	_flash = maxf(0.0, _flash - dt * 7.0)
-	m.mat.set_shader_parameter("flash", Color(1, 1, 1, _flash * 0.55))
+	m.mat.set_shader_parameter("flash", Color(1.0, 0.96, 0.88, _flash * _flash * 0.62))
 
 	# ---- legs
 	if splay: _splay_legs(c, mv, sl, fl if hover else 0.0, dn, al)

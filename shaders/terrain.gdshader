@@ -4,11 +4,13 @@ render_mode specular_disabled;
 uniform sampler2D height_tex : filter_nearest, repeat_disable;
 uniform sampler2D ground_tex : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D normal_tex : filter_linear_mipmap, repeat_disable;
-uniform sampler2D aux_tex : filter_linear_mipmap, repeat_disable;
+uniform sampler2D aux_tex : filter_linear_mipmap, repeat_disable;   // grass, lava, trodden path, how sandy the path is
 uniform sampler2D rock_tex : source_color, filter_linear, repeat_disable;
 uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
+uniform sampler2D rockp_tex : filter_linear_mipmap, repeat_enable;   // painted blocks: value, crevice, normal
+uniform sampler2D groundp_tex : filter_linear_mipmap, repeat_enable; // painted strokes: grass, earth, pebbles, patches
 uniform float wet = 0.0;
-varying vec3 wp;
+varying vec3 wp; varying float cloud;
 float hgt(ivec2 p) { vec2 c = texelFetch(height_tex, clamp(p, ivec2(0), ivec2(1600)), 0).rg; return (c.r * 255.0 + c.g * 65280.0) / 200.0 - 30.0; }
 void vertex() {
 	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -18,21 +20,34 @@ void vertex() {
 void fragment() {
 	vec2 uv = (wp.xz + 1600.0) / 3202.0 + 0.5 / 1601.0;
 	vec3 n = normalize(texture(normal_tex, uv).rgb * 2.0 - 1.0);
-	float d = distance(wp, CAMERA_POSITION_WORLD);
-	float n1 = texture(noise_tex, wp.xz * 0.043).r; float n2 = texture(noise_tex, wp.xz * 0.19).r;
-	vec3 g = texture(ground_tex, uv).rgb * mix(0.86, 1.13, smoothstep(0.35, 0.65, mix(n1, n2, 0.5)));
-	vec3 fn = normalize(cross(dFdy(wp), dFdx(wp)));
-	vec2 ruv = abs(n.x) > abs(n.z) ? wp.zy : wp.xy;
-	float strata = texture(noise_tex, ruv * vec2(0.022, 0.060)).r; float crack = texture(noise_tex, ruv * vec2(0.085, 0.022)).r;
-	vec3 rock = texture(rock_tex, uv).rgb * mix(1.0, mix(0.80, 1.12, smoothstep(0.30, 0.70, strata)) * mix(0.72, 1.0, smoothstep(0.36, 0.46, crack)), smoothstep(520.0, 60.0, d) * 0.85 + 0.1);
-	float slope = n.y + (n2 - 0.5) * 0.12;
-	float r = 1.0 - smoothstep(0.70, 0.78, slope);
-	vec3 aux = texture(aux_tex, uv).rgb;
+	float d = distance(wp, CAMERA_POSITION_WORLD); float near = 1.0 - smoothstep(30.0, 170.0, d);
+	vec4 s1 = texture(groundp_tex, wp.xz * 0.27); vec4 s2 = texture(groundp_tex, wp.zx * 0.059 + 0.37); vec3 aux = vec3(0.0); vec4 ax = texture(aux_tex, uv); aux = ax.rgb;
+	// meadow: strokes near by, warm and cool patches further out
+	float st = (s1.r - 0.5) * 0.55 * near + (s2.r - 0.5) * 0.62;
+	vec3 g = texture(ground_tex, uv).rgb; vec3 g0 = g; g *= 1.0 + st * 0.62;
+	g = mix(g, g * vec3(1.17, 1.08, 0.72), smoothstep(0.48, 0.80, s2.a) * 0.55); g = mix(g, g * vec3(0.76, 0.93, 0.90), smoothstep(0.50, 0.18, s2.a) * 0.55);
+	// trodden earth with a ragged grassy edge
+	float m = aux.b + (s1.r - 0.5) * 0.42 * near + (s2.g - 0.5) * 0.30; float path = smoothstep(0.44, 0.56, m);
+	vec3 e = mix(g0 * 0.80 + vec3(0.07, 0.06, 0.05), vec3(0.70, 0.565, 0.385), ax.a) * (1.0 + (s1.g - 0.5) * 0.42 * near + (s2.g - 0.5) * 0.46); e = mix(e, vec3(0.74, 0.70, 0.63) * (0.55 + s1.b * 0.75), step(0.02, s1.b) * near * 0.85);
+	g = mix(g, e, path); g *= 1.0 - 0.20 * smoothstep(0.30, 0.46, m) * smoothstep(0.62, 0.50, m);
+	// cliffs: hewn blocks from two sides, larger ones for the distance
+	vec2 w2 = n.xz * n.xz; w2 *= w2; w2 /= w2.x + w2.y + 1e-5; vec2 ux = vec2(wp.z, -wp.y); vec2 uz = vec2(wp.x, -wp.y);
+	float slope = 1.0 - smoothstep(0.60, 0.82, n.y);
+	vec3 rock = texture(rock_tex, uv).rgb; vec3 nn = n; float ledge = 0.0;
+	if (slope > 0.001) {
+		vec4 a = texture(rockp_tex, ux * 0.071) * w2.x + texture(rockp_tex, uz * 0.071) * w2.y; vec2 uf = w2.x > w2.y ? ux : uz; vec4 b = texture(rockp_tex, uf * 0.0195 + 0.21); vec4 c = texture(rockp_tex, uf * 0.24 + 0.4);
+		float far = smoothstep(90.0, 420.0, d); float val = mix(a.r, b.r, 0.30 + far * 0.55) + (c.r - 0.55) * 0.5 * near; float crev = mix(a.g, 1.0, far * 0.7) * mix(1.0, b.g, 0.35 + far * 0.45) * mix(1.0, c.g, 0.35 * near);
+		rock *= mix(0.50, 1.52, clamp(val, 0.0, 1.0)); rock = mix(rock * vec3(0.40, 0.44, 0.58), rock, crev); rock *= mix(vec3(0.93, 0.97, 1.06), vec3(1.07, 1.02, 0.94), smoothstep(0.1, 0.7, n.y));
+		vec2 bump = (a.ba - 0.5) * 1.7 * (1.0 - far * 0.6) + (b.ba - 0.5) * 1.1 + (c.ba - 0.5) * 0.8 * near; nn = normalize(n + (w2.x > w2.y ? vec3(0.0, 0.0, bump.x) : vec3(bump.x, 0.0, 0.0)) + vec3(0.0, -bump.y * 0.8, 0.0)); ledge = (val - 0.55) * 0.34 + (crev - 1.0) * 0.10;
+	}
+	float r = 1.0 - smoothstep(0.69, 0.75, n.y + ledge * 0.7 + (s2.r - 0.5) * 0.10);
+	rock = mix(rock, g0 * 0.86, smoothstep(0.52, 0.74, n.y + ledge) * 0.55);
+	g *= 1.0 - 0.30 * smoothstep(0.90, 0.76, n.y) * (1.0 - r);
 	ALBEDO = soft_bright(mix(g, rock, r)) * mix(1.0, 0.72, wet * (1.0 - r * 0.5));
-	vec3 nn = normalize(mix(n, normalize(mix(n, fn, 0.55)), r * smoothstep(160.0, 40.0, d)));
-	NORMAL = normalize((VIEW_MATRIX * vec4(nn, 0.0)).xyz);
-	float lava = smoothstep(0.35, 0.7, aux.g + (n2 - 0.5) * 0.3);
+	NORMAL = normalize((VIEW_MATRIX * vec4(mix(normalize(mix(n, vec3(0.0, 1.0, 0.0), 0.25)), nn, r), 0.0)).xyz);
+	float lava = smoothstep(0.35, 0.7, aux.g + (s2.r - 0.5) * 0.4);
 	EMISSION = mix(vec3(0.0), mix(vec3(1.0, 0.16, 0.02), vec3(1.0, 0.72, 0.2), smoothstep(0.4, 0.7, texture(noise_tex, wp.xz * 0.05 + TIME * 0.008).r)), lava) * 1.3;
 	ALBEDO *= 1.0 - lava; ROUGHNESS = 1.0;
+	cloud = mix(0.50, 1.0, smoothstep(0.40, 0.56, texture(noise_tex, wp.xz * 0.00115 + TIME * vec2(0.0016, 0.0009)).r));
 }
-void light() { toon_light(NORMAL, LIGHT, VIEW, ATTENUATION, LIGHT_COLOR, ALBEDO, LIGHT_IS_DIRECTIONAL, 0.0, DIFFUSE_LIGHT, SPECULAR_LIGHT); }
+void light() { toon_light(NORMAL, LIGHT, VIEW, ATTENUATION * cloud, LIGHT_COLOR, ALBEDO, LIGHT_IS_DIRECTIONAL, 0.0, DIFFUSE_LIGHT, SPECULAR_LIGHT); }

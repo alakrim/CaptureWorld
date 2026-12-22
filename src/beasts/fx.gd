@@ -13,6 +13,10 @@ var on := false                # false on servers and in tests: nothing is drawn
 var shake := 0.0               # 0..1, read by the camera
 var _mm: MultiMesh
 var _mat: ShaderMaterial
+var _gmat: ShaderMaterial
+var _gm: MultiMesh             # ground marks: small grids that drape over the terrain
+var _gi := 0
+const GROUND := 48
 var _cap := 0
 var _i := 0
 var _rich := 1.0               # share of particles kept on simpler settings
@@ -20,6 +24,7 @@ var _shots: Array = []
 var _later: Array = []         # [time, callable]
 var _flash: OmniLight3D
 var _flash_e := 0.0
+var _has_ground := false
 
 func _init() -> void: one = self
 func _ready() -> void:
@@ -28,13 +33,21 @@ func _ready() -> void:
 	_cap = [420, 800, 1300][Game.quality]; _rich = [0.5, 0.8, 1.0][Game.quality]; _mat = ShaderMaterial.new(); _mat.shader = load("res://shaders/fx.gdshader"); _mat.set_shader_parameter("atlas", load("res://assets/fx/atlas.png")); _mat.render_priority = 2
 	var q := QuadMesh.new(); q.size = Vector2(2, 2); _mm = MultiMesh.new(); _mm.transform_format = MultiMesh.TRANSFORM_3D; _mm.use_colors = true; _mm.use_custom_data = true; _mm.mesh = q; _mm.instance_count = _cap
 	var m := MultiMeshInstance3D.new(); m.multimesh = _mm; m.material_override = _mat; m.custom_aabb = AABB(Vector3(-4000, -4000, -4000), Vector3(8000, 8000, 8000)); m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(m)
-	for i in _cap: _mm.set_instance_transform(i, Transform3D(Basis(Vector3.ZERO, Vector3(0, 0, -99), Vector3(0.01, 0, 0)), Vector3.ZERO)); _mm.set_instance_color(i, Color.BLACK); _mm.set_instance_custom_data(i, Color.BLACK)
+	for i in _cap: _clear(_mm, i)
+	var pm := PlaneMesh.new(); pm.size = Vector2(2, 2); pm.subdivide_width = 9; pm.subdivide_depth = 9; _gm = MultiMesh.new(); _gm.transform_format = MultiMesh.TRANSFORM_3D; _gm.use_colors = true; _gm.use_custom_data = true; _gm.mesh = pm; _gm.instance_count = GROUND
+	var gm := _mat.duplicate() as ShaderMaterial; gm.set_shader_parameter("drape", 1.0); gm.render_priority = 1; _gmat = gm
+	var g := MultiMeshInstance3D.new(); g.multimesh = _gm; g.material_override = gm; g.custom_aabb = m.custom_aabb; g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(g)
+	for i in GROUND: _clear(_gm, i)
 	if Game.quality > 0: _flash = OmniLight3D.new(); _flash.omni_range = 9.0; _flash.light_energy = 0.0; _flash.visible = false; add_child(_flash)
 
+func _clear(m: MultiMesh, i: int) -> void: m.set_instance_transform(i, Transform3D(Basis(Vector3.ZERO, Vector3(0, 0, -99), Vector3(0.01, 0, 0)), Vector3.ZERO)); m.set_instance_color(i, Color.BLACK); m.set_instance_custom_data(i, Color.BLACK)
 ## One sprite. `add` 0 covers what is behind it, 1 only adds light. Negative drag speeds it up.
 func put(sprite: int, p: Vector3, v: Vector3, life: float, s0: float, s1: float, c: Color, add := 0.0, grav := 0.0, drag := 0.0, spin := 0.0, stretch := 1.0, angle := 0.0, delay := 0.0) -> void:
 	if not on: return
-	_mm.set_instance_transform(_i, Transform3D(Basis(v, Vector3(s0, s1, clock + delay), Vector3(life, grav, drag)), p)); _mm.set_instance_color(_i, Color(c.r, c.g, c.b, add)); _mm.set_instance_custom_data(_i, Color(sprite, spin, stretch, angle)); _i = (_i + 1) % _cap
+	var drape := sprite >= FLAT and sprite < ALONG and maxf(s0, s1) > 0.5; var m := _gm if drape else _mm; var i := _gi if drape else _i
+	m.set_instance_transform(i, Transform3D(Basis(v, Vector3(s0, s1, clock + delay), Vector3(life, grav, drag)), p)); m.set_instance_color(i, Color(c.r, c.g, c.b, add)); m.set_instance_custom_data(i, Color(sprite, spin, stretch, angle))
+	if drape: _gi = (_gi + 1) % GROUND
+	else: _i = (_i + 1) % _cap
 func count(n: float) -> int: return maxi(1, int(ceil(n * _rich)))
 func seen(p: Vector3, far := 95.0) -> bool:
 	if not on: return false
@@ -45,7 +58,8 @@ func after(secs: float, f: Callable) -> void: _later.append([clock + secs, f])
 func _process(dt: float) -> void:
 	clock += dt; shake = maxf(0.0, shake - dt * 1.9)
 	if on:
-		_mat.set_shader_parameter("now", clock)
+		_mat.set_shader_parameter("now", clock); _gmat.set_shader_parameter("now", clock)
+		if not _has_ground and Game.world._tex.has("height"): _has_ground = true; _gmat.set_shader_parameter("height_tex", Game.world._tex.height)
 		if _flash and _flash.visible: _flash_e = maxf(0.0, _flash_e - dt * 9.0); _flash.light_energy = _flash_e; _flash.visible = _flash_e > 0.0
 	if not _later.is_empty():
 		for q in _later.duplicate(): if clock >= q[0]: _later.erase(q); if q[1].is_valid(): q[1].call()
@@ -54,7 +68,8 @@ func _process(dt: float) -> void:
 # Large clock values lose precision in the shader, so it starts over now and then.
 func _rewind() -> void:
 	clock = 1.0; if not on: return
-	for i in _cap: _mm.set_instance_transform(i, Transform3D(Basis(Vector3.ZERO, Vector3(0, 0, -99), Vector3(0.01, 0, 0)), Vector3.ZERO))
+	for i in _cap: _clear(_mm, i)
+	for i in GROUND: _clear(_gm, i)
 
 ## Camera trembles less the further away it happens.
 func quake(p: Vector3, power: float) -> void:

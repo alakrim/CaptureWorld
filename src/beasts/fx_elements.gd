@@ -3,9 +3,9 @@ class_name FXElements
 
 ## main, light, dark
 const COL := {
-	"ember": ["#ff6a1f", "#ffd24a", "#6a3a30"], "tide": ["#2f9bee", "#c8f2ff", "#1c5fb0"], "flora": ["#6cc23c", "#e4f58a", "#3a7a34"], "stone": ["#b39a78", "#f0e0bc", "#7a6852"],
-	"gale": ["#8fe6d6", "#f2fffb", "#4fa89c"], "volt": ["#ffd23a", "#fffbd0", "#b98a10"], "frost": ["#8fdcff", "#f4fdff", "#4f9ad0"], "venom": ["#a854d0", "#c8f060", "#5a2a7a"],
-	"shade": ["#5a3f98", "#c79cff", "#241a3c"], "lumen": ["#ffd977", "#fffdf0", "#d89a3a"], "mind": ["#f07ac0", "#ffe0f6", "#8a4ac0"], "brawn": ["#e0683a", "#ffe6c0", "#8a5040"]}
+	"ember": ["#ff6a1f", "#ffd24a", "#6a3a30"], "tide": ["#2488e8", "#8edcff", "#1656a8"], "flora": ["#6cc23c", "#e4f58a", "#3a7a34"], "stone": ["#a48860", "#dcc496", "#6a5640"],
+	"gale": ["#4fd0bc", "#b8f6e4", "#2f9488"], "volt": ["#ffc21a", "#fff08a", "#c07a08"], "frost": ["#58bcf4", "#c4eeff", "#2f7cc4"], "venom": ["#a854d0", "#c8f060", "#5a2a7a"],
+	"shade": ["#5a3f98", "#c79cff", "#241a3c"], "lumen": ["#ffc84a", "#fff2b8", "#d08a28"], "mind": ["#ee5cb4", "#ffb4e4", "#8238c0"], "brawn": ["#e0602e", "#ffd08a", "#84462e"]}
 const SHOT := {"ember": {"speed": 21.0, "arc": 0.05}, "tide": {"speed": 23.0, "arc": 0.06}, "flora": {"speed": 20.0, "arc": 0.10}, "stone": {"speed": 19.0, "arc": 0.15}, "gale": {"speed": 28.0, "arc": 0.0}, "volt": {"speed": 0.0, "arc": 0.0}, "frost": {"speed": 27.0, "arc": 0.03}, "venom": {"speed": 17.0, "arc": 0.18}, "shade": {"speed": 18.0, "arc": 0.04}, "lumen": {"speed": 0.0, "arc": 0.0}, "mind": {"speed": 20.0, "arc": 0.0}, "brawn": {"speed": 25.0, "arc": 0.02}}
 ## [sprite, how many, outward speed, upward speed, start size, end size, seconds, gravity, drag, light, colour 0-2, stretch, spin, upright]
 const HIT := {
@@ -49,8 +49,8 @@ static func muzzle(F: FX, p: Vector3, dir: Vector3, el: String, sz: float) -> vo
 
 ## Called every frame while a shot flies: draws its head and leaves its trail.
 static func trail(F: FX, s: Dictionary, was: Vector3, dt: float) -> void:
-	var p: Vector3 = s.p; if not F.seen(p, 80.0): return
-	var el: String = s.el; var z: float = 0.30 * s.sz; var v := (p - was) / maxf(dt, 0.004); var vd := v.normalized(); var c := col(el); var c1 := col(el, 1); var c2 := col(el, 2); s.out += dt * 60.0 * F._rich; var t: float = F.clock
+	var p: Vector3 = s.p; var el: String = s.el; if el in ["volt", "lumen"] or not F.seen(p, 80.0): return
+	var z: float = 0.30 * s.sz; var v := (p - was) / maxf(dt, 0.004); var vd := v.normalized(); var c := col(el); var c1 := col(el, 1); var c2 := col(el, 2); s.out += dt * 60.0 * F._rich; var t: float = F.clock
 	var n := int(s.out); s.out -= n
 	match el:
 		"ember":

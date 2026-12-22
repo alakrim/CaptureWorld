@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled, specular_disabled, shadows_disabled;
+#include "res://shaders/toon.gdshaderinc"
 global uniform vec3 player_pos;
 global uniform float wind;
 uniform sampler2D height_tex : filter_nearest, repeat_disable;
@@ -31,4 +32,4 @@ void vertex() {
 	vec3 g = textureLod(ground_tex, uv, 0.0).rgb; g *= mix(1.0, 0.80, smoothstep(0.50, 0.88, max(g.r, max(g.g, g.b)))); vec3 tone = mix(vec3(0.84, 0.92, 0.84), vec3(1.16, 1.07, 0.92), fract(r * 7.31)); col = g * tone * mix(0.66, mix(1.18, 1.62, smoothstep(0.35, 0.7, gust)), h * h * 0.6 + h * 0.4); tipv = h;
 }
 void fragment() { ALBEDO = col; ROUGHNESS = 1.0; NORMAL = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz); }
-void light() { float d = clamp(dot(NORMAL, LIGHT), 0.0, 1.0) * 0.5 + 0.5; if (LIGHT_IS_DIRECTIONAL) { DIFFUSE_LIGHT += 0.31831 * LIGHT_COLOR * (0.20 * d + smoothstep(0.42, 0.6, d) * mix(0.12, 1.0, ATTENUATION) * 0.7); } else { DIFFUSE_LIGHT += 0.31831 * LIGHT_COLOR * ATTENUATION * 0.8; } }
+void light() { toon_light(NORMAL, LIGHT, VIEW, ATTENUATION, LIGHT_COLOR, ALBEDO, LIGHT_IS_DIRECTIONAL, 0.0, DIFFUSE_LIGHT, SPECULAR_LIGHT); }

@@ -104,6 +104,8 @@ func _ready() -> void:
 	var ht := Image.create_from_data(1601, 1601, false, Image.FORMAT_RG8, h_raw); _tex.height = ImageTexture.create_from_image(ht)
 	for n in ["ground", "normal", "aux", "rock"]:
 		var im := Image.new(); im.load_png_from_buffer(FileAccess.get_file_as_bytes("res://assets/world/%s.bin" % n)); im.generate_mipmaps(); _tex[n] = ImageTexture.create_from_image(im)
+	for n in ["rockp", "groundp", "clouds"]:
+		var im2 := Image.new(); im2.load_png_from_buffer(FileAccess.get_file_as_bytes("res://assets/paint/%s.bin" % n)); im2.generate_mipmaps(); _tex[n] = ImageTexture.create_from_image(im2)
 	var nz := FastNoiseLite.new(); nz.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH; nz.frequency = 0.012; nz.fractal_octaves = 4; var ni := nz.get_seamless_image(256, 256); ni.generate_mipmaps(); _tex.noise = ImageTexture.create_from_image(ni)
 	_terrain_mat = _mat("terrain"); _grass_mat = _mat("grass"); _water_mat = _mat("water")
 	for s in [2, 4, 8, 16]: _grids.append(_grid(s))
@@ -117,7 +119,7 @@ func _ready() -> void:
 		m.custom_aabb = AABB(Vector3(0, lo - 14, 0), Vector3(CHUNK, hi - lo + 24, CHUNK)); add_child(m); _chunks.append(m)
 	_merge_far()
 	_water = MeshInstance3D.new(); var pm := PlaneMesh.new(); pm.size = Vector2(2600, 2600); pm.subdivide_width = 60; pm.subdivide_depth = 60; _water.mesh = pm; _water.material_override = _water_mat; _water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(_water)
-	_build_grass(); _build_sky(); _build_weather(); _build_altars()
+	_build_cliffs(); _build_grass(); _build_sky(); _build_weather(); _build_altars()
 
 func _merge_far() -> void:
 	_slod.resize(169); _slod.fill(255)
@@ -155,6 +157,21 @@ func prop_mat(kind: String) -> ShaderMaterial:
 			"solid": m.set_shader_parameter("far_limit", 900.0); m.set_shader_parameter("sway", 0.0)
 		_mats[kind] = m
 	return _mats[kind]
+# Hewn rock in front of the scarps: full detail near by, one light mesh per larger tile further away.
+func _build_cliffs() -> void:
+	var f := FileAccess.get_file_as_bytes("res://assets/world/cliffs.bin").to_float32_array(); var near := {}; var far := {}; var mat := _mat("rock"); var reach: float = [90.0, 130.0, 180.0][Game.quality]
+	for i in range(0, f.size(), 7):
+		var p := Vector3(f[i], f[i + 1], f[i + 2]); var t := Transform3D(Basis(Vector3.UP, f[i + 3]).scaled_local(Vector3(f[i + 4], f[i + 5], f[i + 4])), p); var k := int(f[i + 6])
+		var a := Vector3i(int((p.x + HALF) / 100.0), int((p.z + HALF) / 100.0), k); var b := Vector3i(int((p.x + HALF) / 200.0), int((p.z + HALF) / 200.0), k / 2)
+		if not near.has(a): near[a] = []
+		if not far.has(b): far[b] = []
+		near[a].append(t); far[b].append(t)
+	for set_ in [near, far]:
+		for k in set_:
+			var L: Array = set_[k]; var mid := Vector3.ZERO; for t in L: mid += t.origin
+			mid /= L.size(); var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = prop_mesh("cliff_%d_%d" % [[4, 8, 13][k.z / 2], k.z % 2] if set_ == near else "cliff_%d_0_far" % [4, 8, 13][k.z]); mm.instance_count = L.size()
+			for i in L.size(): mm.set_instance_transform(i, Transform3D(L[i].basis, L[i].origin - mid))
+			var m := MultiMeshInstance3D.new(); m.multimesh = mm; m.material_override = mat; m.position = mid; m.visibility_range_begin = 0.0 if set_ == near else reach; m.visibility_range_end = reach if set_ == near else [500.0, 800.0, 1200.0][Game.quality]; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if set_ == near else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(m)
 func _build_grass() -> void:
 	var n: int = [3200, 7200, 18000][Game.quality]; var mm := MultiMesh.new(); grass_mm = mm; mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = prop_mesh("grass"); mm.instance_count = n; var r := RandomNumberGenerator.new(); r.seed = 4; var side := int(ceil(sqrt(n))); var a: float = [38.0, 50.0, 70.0][Game.quality]; var ord := range(n)
 	for i in range(n - 1, 0, -1): var j := r.randi() % (i + 1); var o: int = ord[i]; ord[i] = ord[j]; ord[j] = o
@@ -168,7 +185,7 @@ func place_static(n: String, p: Vector3, rot: float, sc := 1.0, parent: Node = n
 	var m := MeshInstance3D.new(); m.mesh = prop_mesh(n) if not headless else null; m.material_override = prop_mat("solid") if not headless else null; m.position = p; m.rotation.y = rot; m.scale = Vector3.ONE * sc; (parent if parent else self).add_child(m); return m
 
 func _build_sky() -> void:
-	var we := WorldEnvironment.new(); env = Environment.new(); we.environment = env; add_child(we); sky_mat = ShaderMaterial.new(); sky_mat.shader = load("res://shaders/sky.gdshader"); sky_mat.set_shader_parameter("noise_tex", _tex.noise)
+	var we := WorldEnvironment.new(); env = Environment.new(); we.environment = env; add_child(we); sky_mat = ShaderMaterial.new(); sky_mat.shader = load("res://shaders/sky.gdshader"); sky_mat.set_shader_parameter("noise_tex", _tex.noise); sky_mat.set_shader_parameter("cloud_tex", _tex.clouds)
 	var sk := Sky.new(); sk.sky_material = sky_mat; sk.radiance_size = Sky.RADIANCE_SIZE_32; sk.process_mode = Sky.PROCESS_MODE_INCREMENTAL; env.sky = sk; env.background_mode = Environment.BG_SKY; env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	env.fog_enabled = true; env.fog_mode = Environment.FOG_MODE_DEPTH; env.fog_sky_affect = 0.0; env.fog_aerial_perspective = 0.0; env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 
@@ -251,11 +268,13 @@ func _process(dt: float) -> void:
 	var hor: Color = (_mix.fog as Color).lerp(Color("#9aa6b0"), o * 0.6).lerp(Color("#ffb880"), gold * 0.55 * (1.0 - o)).lerp(night * 0.9, 1.0 - day); var top: Color = (_mix.sky as Color).lerp(Color("#76828e"), o * 0.8).lerp(Color("#6a70b8"), gold * 0.4).lerp(Color("#0a1230"), 1.0 - day)
 	_flash = maxf(0.0, _flash - dt * 3.5)
 	if weather == "storm" and randf() < dt * 0.14: _flash = 1.0; Sfx.play("thunder")
-	sky_mat.set_shader_parameter("top", top); sky_mat.set_shader_parameter("horizon", hor); sky_mat.set_shader_parameter("cover", 0.42 + o * 0.5); sky_mat.set_shader_parameter("stars", (1.0 - day) * (1.0 - o)); sky_mat.set_shader_parameter("aurora", _mix.au)
-	sky_mat.set_shader_parameter("cloud_lit", Color("#ffffff").lerp(Color("#ffd9b0"), gold * 0.8).lerp(Color("#98a0a8"), o * 0.7) * lerpf(0.16, 1.0, day)); sky_mat.set_shader_parameter("cloud_dark", Color("#a4c0e4").lerp(Color("#c89aa8"), gold * 0.6).lerp(Color("#6c747c"), o * 0.8) * lerpf(0.14, 1.0, day))
+	sky_mat.set_shader_parameter("top", top); sky_mat.set_shader_parameter("horizon", hor); sky_mat.set_shader_parameter("grey", smoothstep(0.35, 0.95, o)); sky_mat.set_shader_parameter("stars", (1.0 - day) * (1.0 - o)); sky_mat.set_shader_parameter("aurora", _mix.au)
+	sky_mat.set_shader_parameter("cloud_lit", Color("#ffffff").lerp(Color("#ffd9b0"), gold * 0.8).lerp(Color("#98a0a8"), o * 0.7) * lerpf(0.16, 1.0, day)); sky_mat.set_shader_parameter("cloud_dark", Color("#b4cfe8").lerp(Color("#c89aa8"), gold * 0.6).lerp(Color("#6c747c"), o * 0.8) * lerpf(0.14, 1.0, day))
 	var up := alt > -0.04; var a2 := ang if up else ang + PI; var dir := Vector3(cos(a2) * 0.85, maxf(absf(sin(a2)), 0.22), 0.42 + 0.2 * sin(a2)).normalized(); sun.look_at_from_position(dir * 10.0, Vector3.ZERO, Vector3.UP); sky_mat.set_shader_parameter("sun_dir", dir); sky_mat.set_shader_parameter("sun_col", Color("#fff0c8") if up else Color("#c8d8ff") * 0.5)
-	sun.light_color = Color("#fff3dc").lerp(Color("#ffb070"), gold * 0.7) if up else Color("#8aa8f0"); sun.light_energy = lerpf(0.20, 0.54, day) * (1.0 - o * 0.45) * (1.0 - _mix.dark * 0.62) + _flash * 1.4
-	env.ambient_light_color = (_mix.amb as Color).lerp(Color("#5a70b8"), 1.0 - day); env.ambient_light_energy = lerpf(0.36, 0.60, day) + _flash * 0.5; env.fog_light_color = hor; env.fog_light_energy = 1.0; env.fog_density = 1.0; env.fog_depth_begin = _mix.fogd * 0.05; env.fog_depth_end = _mix.fogd; env.fog_depth_curve = 1.15; env.fog_sky_affect = 0.0
+	sun.light_color = Color("#fff3dc").lerp(Color("#ffb070"), gold * 0.7) if up else Color("#8aa8f0"); sun.light_energy = lerpf(0.22, 0.70, day) * (1.0 - o * 0.45) * (1.0 - _mix.dark * 0.62) + _flash * 1.4
+	var amb: Color = (_mix.amb as Color).lerp(Color("#4a62b8"), 1.0 - day); var fill: float = lerpf(0.30, 0.45, day) * (1.0 - _mix.dark * 0.25) + o * 0.10 + _flash * 0.5; var sf: Color = amb.lerp(Color("#b2c2e4"), 0.62) * fill; var gf: Color = amb.lerp(Color("#d0b478"), 0.5) * fill * 0.62
+	RenderingServer.global_shader_parameter_set("sky_fill", Vector3(sf.r, sf.g, sf.b)); RenderingServer.global_shader_parameter_set("ground_fill", Vector3(gf.r, gf.g, gf.b))
+	env.ambient_light_color = amb; env.ambient_light_energy = 0.04; env.fog_light_color = hor.lerp(top, 0.42 * day * (1.0 - o)) * (1.0 - 0.06 * day); env.fog_light_energy = 1.0; env.fog_density = lerpf(0.86, 1.0, o); env.fog_depth_begin = _mix.fogd * 0.03; env.fog_depth_end = _mix.fogd; env.fog_depth_curve = 0.92; env.fog_sky_affect = 0.0
 	_wet = move_toward(_wet, 1.0 if weather in ["rain", "storm"] else 0.0, dt * 0.1); _terrain_mat.set_shader_parameter("wet", _wet); _water_mat.set_shader_parameter("sky_col", hor); _water_mat.set_shader_parameter("murk", lerpf(_water_mat.get_shader_parameter("murk") if _water_mat.get_shader_parameter("murk") != null else 0.0, 1.0 if Game.biome == "gloomfen" else 0.0, k))
 	RenderingServer.global_shader_parameter_set("wind", {"storm": 2.4, "sandstorm": 2.4, "rain": 1.4, "fog": 0.5}.get(weather, 1.0))
 	for q in _fx: _fx[q].emitting = q == weather or (q == "rain" and weather == "storm") or (q == "motes" and (day < 0.5 or dark > 0.0) and weather in ["clear", "fog"])

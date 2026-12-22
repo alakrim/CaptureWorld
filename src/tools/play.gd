@@ -68,11 +68,32 @@ func _ready() -> void:
 			var w3: int = ims2[0].get_width() / 2; var h3: int = ims2[0].get_height() / 2; var o3 := Image.create(w3 * 4, h3 * 2, false, Image.FORMAT_RGB8)
 			for k in 8: ims2[k].resize(w3, h3); ims2[k].convert(Image.FORMAT_RGB8); o3.blit_rect(ims2[k], Rect2i(0, 0, w3, h3), Vector2i((k % 4) * w3, (k / 4) * h3))
 			o3.save_jpg(a[0], 0.9); get_tree().quit(); return
+		"elements":
+			# elements <melee|projectile|area|buff> : every element's move, four moments each
+			Game.world.eco.set_process(false); for b in Game.world.eco.beasts: if b.kind == Beast.WILD: b.queue_free()
+			Game.P.party[0] = Rules.new_beast("ignirath", 30); tp(230, 336, 0.9); await w(2); M.hud.visible = false; var c5 := M.player.companion; var f5 := foe("bramlet", 20, 8.0, 2.0); f5.set_process(false); c5.set_process(false); var fw5 := Basis(Vector3.UP, 0.9); M.player.set_process(false); M.player.model.visible = false
+			var gap: float = {"melee": 1.9, "area": 3.0}.get(arg, 6.0); c5.global_position = f5.global_position - fw5.x * gap; c5.global_position.y = Game.world.height_at(c5.global_position.x, c5.global_position.z); c5._face(f5.global_position - c5.global_position, 1.0); c5.model.rotation.y = c5.yaw; f5.yaw = c5.yaw + PI * 0.85; f5.model.rotation.y = f5.yaw; var mid5 := (c5.global_position + f5.global_position) * 0.5; M.player.cam.global_position = mid5 + fw5.z * (5.2 if arg != "area" else 8.0) + Vector3(0, 2.0 if arg != "area" else 4.0, 0); M.player.cam.look_at(mid5 + Vector3(0, 0.8, 0))
+			Game.world.set_process(false); for q in Game.world.find_children("*", "MultiMeshInstance3D", true, false): if not q.get_parent() is FX: q.visible = false
+			var pics: Array = []; var at5: Array = {"projectile": [0.04, 0.20, 0.30, 0.44], "melee": [0.04, 0.10, 0.18, 0.32], "area": [0.08, 0.20, 0.36, 0.60]}.get(arg, [0.1, 0.3, 0.6, 0.9])
+			var half := int(a[3]) if a.size() > 3 else 0
+			for el in FXElements.COL.keys().slice(half * 6, half * 6 + 6):
+				FX.one._rewind(); FX.one._later.clear(); FX.one._shots.clear()
+				var id5 := ""; for k in DB.moves: if DB.moves[k].element == el and DB.moves[k].kind == arg: id5 = k
+				if id5 == "": id5 = "tackle"
+				var M5: Dictionary = DB.moves[id5].duplicate(); f5.data.hp = 9999.0; f5.dead = false; f5.status.clear(); c5.model.windup(arg, 0.3); if arg != "melee": FXElements.charge(FX.one, c5, el, arg, 0.3)
+				for z in 9: c5.model.animate(0.033); f5.model.animate(0.033); if z % 3 == 2: await w(1)
+				c5.model.strike(); c5.model.animate(0.033); f5.bonding = false; Combat._go(c5, id5, M5, f5); var tt := 0.0; var n5 := 0
+				while n5 < 4:
+					tt += 0.0333; c5.model.animate(0.033); f5.model.animate(0.033); await w(1)
+					if tt >= at5[n5]: await RenderingServer.frame_post_draw; pics.append(get_viewport().get_texture().get_image()); n5 += 1
+			var w5: int = pics[0].get_width() / 2; var h5: int = pics[0].get_height() / 2; var o5 := Image.create(w5 * 4, h5 * 6, false, Image.FORMAT_RGB8)
+			for k in pics.size(): pics[k].resize(w5, h5); pics[k].convert(Image.FORMAT_RGB8); o5.blit_rect(pics[k], Rect2i(0, 0, w5, h5), Vector2i((k % 4) * w5, (k / 4) * h5))
+			o5.save_jpg(a[0], 0.9); get_tree().quit(); return
 		"film":
 			# film <move id> [attacker] : eight moments of one attack, side by side
 			var mv: String = arg; var who: String = a[3] if a.size() > 3 else "ignis"; Game.world.eco.set_process(false)
 			for b in Game.world.eco.beasts: if b.kind == Beast.WILD: b.queue_free()
-			Game.P.party[0] = Rules.new_beast(who, 30); tp(-60, 470, 0.9); await w(2); M.hud.visible = false; var c2 := M.player.companion; var f2 := foe("flora_grazor", 20, 9.0, 2.5); f2.set_process(false); var fw := Basis(Vector3.UP, 0.9)
+			Game.P.party[0] = Rules.new_beast(who, 30); tp(230, 336, 0.9); await w(2); M.hud.visible = false; var c2 := M.player.companion; var f2 := foe("flora_grazor", 20, 9.0, 2.5); f2.set_process(false); var fw := Basis(Vector3.UP, 0.9)
 			c2.global_position = f2.global_position - fw.x * 5.2; c2.global_position.y = Game.world.height_at(c2.global_position.x, c2.global_position.z); c2.yaw = atan2(-(f2.global_position.x - c2.global_position.x), -(f2.global_position.z - c2.global_position.z)); c2.order_target = f2; c2.hold_fire = true; M.player.model.visible = false; f2.yaw = c2.yaw + PI; f2.model.rotation.y = f2.yaw
 			var reach: float = float(DB.moves[mv].range); if reach < 5.0: c2.global_position = f2.global_position - fw.x * (reach * 0.6 + f2.model.radius() + c2.model.radius())
 			M.player.set_process(false); var mid := (c2.global_position + f2.global_position) * 0.5; M.player.cam.global_position = mid + fw.z * 8.5 + Vector3(0, 2.6, 0); M.player.cam.look_at(mid + Vector3(0, 0.9, 0)); await w(4); c2.set_process(false); f2.data.hp = 9999.0; Combat.use(c2, mv, f2); var ims: Array = []
