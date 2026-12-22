@@ -20,6 +20,9 @@ void vertex() {
 void fragment() {
 	// never let a trunk or canopy hide the Warden: dither away what stands between camera and player
 	vec3 ax = player_pos + vec3(0.0, 1.2, 0.0) - CAMERA_POSITION_WORLD; vec3 q = wv - CAMERA_POSITION_WORLD; float t = dot(q, ax) / max(dot(ax, ax), 0.01);
+	// inside a tree crown: clear everything close to the lens, more so for a camera pulled back behind a big mount
+	float near = smoothstep(0.0, 1.0, (length(q) - clamp(length(ax) * 0.42, 1.6, 6.5)) / 2.2);
+	if (near < fract(dot(mod(floor(FRAGCOORD.xy), 4.0), vec2(0.25, 0.5625)) + 0.03)) discard;
 	if (t < 0.86) { float off = length(q - ax * clamp(t, 0.0, 1.0)); float keep = max(smoothstep(0.9, 2.0, off), smoothstep(0.70, 0.86, t)); vec2 p = mod(floor(FRAGCOORD.xy), 4.0); if (keep < fract(dot(p, vec2(0.25, 0.5625)) + 0.03)) discard; }
 	vec3 c = (OUTPUT_IS_SRGB ? COLOR.rgb : pow(COLOR.rgb, vec3(2.2))) * tint.rgb; ALBEDO = c; EMISSION = c * glow * glow_mul; ROUGHNESS = 1.0;
 }

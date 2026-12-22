@@ -16,7 +16,7 @@ void vertex() {
 }
 void fragment() {
 	vec3 c = (OUTPUT_IS_SRGB ? COLOR.rgb : pow(COLOR.rgb, vec3(2.2))) * tint.rgb;
-	ALBEDO = mix(c, flash.rgb, flash.a);
+	ALBEDO = mix(soft_bright(c), flash.rgb, flash.a);
 	ROUGHNESS = 1.0;
 	if (cd < 2.4) { vec2 p = mod(floor(FRAGCOORD.xy), 4.0); if (smoothstep(0.9, 2.4, cd) < fract(dot(p, vec2(0.25, 0.5625)) + 0.03)) discard; }
 	EMISSION = c * glow * glow_mul * 0.75 + flash.rgb * flash.a * 0.4;

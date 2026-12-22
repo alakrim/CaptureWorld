@@ -49,6 +49,21 @@ func setup(beast_id: String) -> void:
 		if _b.has("arm%d" % i): _arms.append([_b["arm%d" % i], _b.get("arm%db" % i, -1), -1.0 if i == 0 else 1.0])
 	_legy = (_rest["root"] as Vector3).y
 func height() -> float: return size * {"sauropod": 2.2, "strider": 1.6, "cervine": 1.6, "serpent": 1.2, "treant": 1.4, "jelly": 1.2}.get(body, 1.25)
+static var _seats := {}
+## Where a rider sits, read from the mesh: x = height of the back, y = how far the body reaches behind it.
+func seat(id: String) -> Vector2:
+	if not _seats.has(id):
+		var top := 0.0; var tail := 0.0; var all := 0.0
+		for mi in find_children("*", "MeshInstance3D", true, false):
+			if mi.mesh == null: continue
+			var V: PackedVector3Array = mi.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]; var ys := PackedFloat32Array()
+			for v in V:
+				tail = maxf(tail, v.z); all = maxf(all, v.y)
+				if absf(v.x) < 0.10 and absf(v.z) < 0.16: ys.append(v.y)
+			ys.sort()
+			if ys.size() > 0: top = maxf(top, ys[int(ys.size() * 0.86)])
+		_seats[id] = Vector2(top if top > 0.0 else all * 0.7, tail)
+	return _seats[id] * size
 func radius() -> float: return size * 0.55 + 0.15
 func attack() -> void: _atk = 1.0
 func hurt() -> void:

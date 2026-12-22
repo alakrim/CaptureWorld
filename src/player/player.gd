@@ -12,6 +12,7 @@ var cam: Camera3D
 var cam_yaw := 0.0
 var cam_pitch := -0.22
 var cam_dist := 5.2
+var seat_back := 0.0
 var move_in := Vector2.ZERO    # from HUD stick or keys
 var sprint := false
 var crouching := false
@@ -106,7 +107,7 @@ func _move(dt: float) -> void:
 	if vel.length() > 0.3 and (lock == null or sprint or roll > 0): yaw = lerp_angle(yaw, atan2(-vel.x, -vel.z), minf(1.0, dt * 10.0))
 	elif lock and act > 0.0: var d := lock.global_position - np; yaw = lerp_angle(yaw, atan2(-d.x, -d.z), minf(1.0, dt * 10.0))
 	model.rotation.y = yaw
-	if mount: companion.global_position = np; companion.yaw = yaw; companion.model.rotation.y = yaw; companion.model.speed = speed_now; companion.alt = 0.0; companion.model.pose = "fly" if rk == "flying" and not grounded else ("swim" if rk == "water" and gh < 0 else "idle"); model.position.y = companion.model.size * {"avian": 0.55, "raptor": 0.7, "sauropod": 0.85, "beetle": .85, "crab": .75, "ray": .5}.get(companion.def.visual.body, 0.92) - 0.75
+	if mount: companion.global_position = np; companion.yaw = yaw; companion.model.rotation.y = yaw; companion.model.speed = speed_now; companion.alt = 0.0; companion.model.pose = "fly" if rk == "flying" and not grounded else ("swim" if rk == "water" and gh < 0 else "idle"); var st: Vector2 = companion.model.seat(companion.data.id); model.position.y = st.x - 0.72; model.position.z = 0.0; seat_back = st.y
 	else: model.position.y = 0.0
 var jump_held := false
 func jump() -> void:
@@ -143,9 +144,9 @@ func nearest_prop() -> Dictionary:
 func swing() -> void: act = 1.0
 
 func _camera(dt: float) -> void:
-	var r := model.position.y; var focus := global_position + Vector3(0, 1.55 + r * 0.8, 0); var dist := cam_dist + (companion.model.size * 1.2 if riding and companion else 0.0)
+	var r := model.position.y; var focus := global_position + Vector3(0, 1.55 + r * 0.8, 0); var dist := cam_dist + ((1.0 + seat_back * 1.05) if riding and companion else 0.0)
 	if lock and not busy: var d := lock.global_position - global_position; if d.length() > 1.0: cam_yaw = lerp_angle(cam_yaw, atan2(-d.x, -d.z), minf(1.0, dt * 1.7)); dist += minf(3.5, lock.model.size)
-	var q := Basis.from_euler(Vector3(cam_pitch, cam_yaw, 0)); focus += q.x * 0.55; var want := focus + q.z * dist
+	var q := Basis.from_euler(Vector3(cam_pitch - (clampf(seat_back * 0.05, 0.05, 0.22) if riding else 0.0), cam_yaw, 0)); focus += q.x * 0.55; var want := focus + q.z * dist
 	for k in 5: var s := focus.lerp(want, (k + 1) / 5.0); var h: float = Game.world.height_at(s.x, s.z) + 0.35; if s.y < h: want = focus.lerp(want, float(k) / 5.0 + 0.08); want.y = maxf(want.y, Game.world.height_at(want.x, want.z) + 0.4); break
 	cam.global_position = cam.global_position.lerp(want, minf(1.0, dt * 14.0)) if cam.global_position.distance_to(want) < 20.0 else want; cam.global_basis = q; cam.fov = lerpf(cam.fov, 70.0 if speed_now > 7.0 else 62.0, dt * 3.0)
 func _r(n: String, x := 0.0, y := 0.0, z := 0.0) -> void: skel.set_bone_pose_rotation(_b[n], Quaternion.from_euler(Vector3(x, y, z)))
