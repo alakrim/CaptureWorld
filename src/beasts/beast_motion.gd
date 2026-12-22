@@ -6,6 +6,7 @@ const HOVER := ["wisp", "cluster", "eyeling", "jelly", "bat", "moth", "dragonfly
 const BIRDS := ["avian", "raptor", "strider"]
 const UPRIGHT := ["biped", "ape", "golem", "treant", "wisp", "eyeling", "cluster", "blob", "octopus", "jelly", "bat", "seahorse"]
 const CURLERS := ["canine", "feline", "rodent", "hedgehog"]
+const LOW_HEADS := ["flora_grazor", "bramlet"]   # heavy heads carried low: asleep they rest on the ground, not in it
 const SWAYERS := ["fish", "serpent", "centipede", "seal", "worm", "lizard"]
 const INSECT := ["moth", "dragonfly", "beetle"]
 const GRAZE_DROP := {"bovine": -1.2, "elephant": -0.25, "sauropod": -1.35, "cervine": -1.55, "strider": -1.9, "turtle": -0.5, "hedgehog": -0.3}
@@ -252,8 +253,8 @@ func step(dt: float) -> void:
 	var nd: float = GRAZE_DROP.get(body, -0.35 if up else -0.95); var nib := maxf(0.0, sin(t * 5.5)) * gz; var calm := (1.0 - mv) * (1.0 - gz) * (1.0 - sl) * (1.0 - al)
 	var steady := -(pitch * 0.55 + chest * 0.7) * (0.0 if up else 1.0) * (1.0 - sl) * (1.0 - dn) * (1.0 if _style == "" else 0.25)
 	var ny := m.look_yaw * 0.45 + clampf(yr * 0.14, -0.55, 0.55) + hyaw * 0.5 + sin(t * 0.45) * 0.10 * calm + curl * 1.5; var bob := sin(c * 2.0 + 0.5) * (0.14 if bird else 0.045) * mv * (1.0 - run * 0.5)
-	_rot(m.b_neck, nd * gz + nib * 0.10 - (-0.16 if m.id == "floestoke" else (0.0 if up else 0.42)) * sl + al * 0.14 + br * 0.018 + A[6] + steady * 0.6 + bob - rc * 0.55 - dn * 0.3 - si * G.sit * 0.35 - rock - absf(inch) * 0.06 - cos(c) * 0.13 * mv * float(body == "snail"), ny, -keel)
-	_rot(m.b_head, _tip.x * 0.16 - nd * 0.35 * gz - 0.18 * sl + A[7] + steady * 0.4 + (0.08 * sl if m.id == "floestoke" else 0.0) - bob * 0.8 + sin(t * 0.7) * 0.03 + rc * 0.25 - si * G.sit * 0.25, _tip.y * 0.18 + m.look_yaw * 0.45 + hyaw * 0.6 + sin(t * 0.45 - 0.5) * 0.12 * calm + curl * 0.8, hroll + _lag.z * 0.4 + _recoil_side * rc * 0.3)
+	_rot(m.b_neck, nd * gz + nib * 0.10 - (-0.16 if m.id == "floestoke" else (0.0 if up else (0.12 if m.id in LOW_HEADS else 0.42))) * sl + al * 0.14 + br * 0.018 + A[6] + steady * 0.6 + bob - rc * 0.55 - dn * 0.3 - si * G.sit * 0.35 - rock - absf(inch) * 0.06 - cos(c) * 0.13 * mv * float(body == "snail"), ny, -keel)
+	_rot(m.b_head, _tip.x * 0.16 - nd * 0.35 * gz - (0.0 if m.id in LOW_HEADS else 0.18) * sl + A[7] + steady * 0.4 + (0.08 * sl if m.id == "floestoke" else 0.0) - bob * 0.8 + sin(t * 0.7) * 0.03 + rc * 0.25 - si * G.sit * 0.25, _tip.y * 0.18 + m.look_yaw * 0.45 + hyaw * 0.6 + sin(t * 0.45 - 0.5) * 0.12 * calm + curl * 0.8, hroll + _lag.z * 0.4 + _recoil_side * rc * 0.3)
 	_rot(m.b_jaw, -clampf(A[8], -0.05, 1.0) * 0.62 - nib * 0.22 - al * 0.06 - rc * 0.35 - dn * 0.25 - run * mv * (0.16 + 0.08 * sin(c)))
 	blink -= dt; if blink < -0.13: blink = randf_range(1.4, 5.0) if randf() > 0.2 else 0.12
 	if m.b_eyes >= 0: m.skel.set_bone_pose_scale(m.b_eyes, Vector3(1, clampf((1.0 + al * 0.10 - 0.35 * clampf(_wind, 0.0, 1.0) - (1.0 if blink < 0.0 else 0.0) - clampf(rc * 2.2, 0.0, 0.85) - (0.85 * e if emote == "yawn" or emote == "shake" else 0.0)) * (1.0 - sl) * (1.0 - dn), 0.07, 1.12), 1))
