@@ -45,6 +45,7 @@ var _cast_cb := Callable()
 var _tick := 0.0
 var _warned := false
 var _still := 0.0
+var fight_t := 0.0           # long fights heat up, so none of them stalls
 
 func setup(d: Dictionary, k: int, p: Vector3) -> void:
 	data = d; def = DB.beasts[d.id]; kind = k; loco = def.ecology.locomotion; model = BeastModel.new(); add_child(model); model.setup(d.id); home = p; goal = p; global_position = p; net_pos = p; if loco in ["flying", "hover"]: alt = rest_alt(); alt_goal = alt
@@ -94,6 +95,7 @@ func _process(dt: float) -> void:
 		_tick = 0.0; hunger = minf(1.0, hunger + 0.004)
 		for s in ["burn", "poison", "bleed"]: if status.has(s): _dot(max_hp() * {"burn": 0.018, "poison": 0.022, "bleed": 0.015}[s] * (0.4 if echo else 1.0), s)
 		if kind == WILD and state in ["graze", "sleep", "idle"] and data.hp > 0: data.hp = minf(max_hp(), data.hp + max_hp() * 0.006)
+	fight_t = fight_t + dt if state == "fight" else maxf(0.0, fight_t - dt * 3.0)
 	if _cast > 0.0:
 		_cast -= dt
 		if _cast <= 0.0 and can_act() and _cast_cb.is_valid(): _cast_cb.call()

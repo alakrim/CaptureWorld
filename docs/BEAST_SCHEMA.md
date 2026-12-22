@@ -50,14 +50,15 @@ beast's *primary* home. Run `python3 tools/validate_data.py` after every edit. T
   "drops": [{"item":"ember_tuft","chance":0.5}],  // 1-3, ids from material list
   "ride": null,                  // null | "ground" | "flying" | "water"  (only if size >= 1.5)
   "visual": {                    // drives the procedural 3D model
-    "body": "canine",            // one of the 40 body plans listed under "Body plans"
+    "body": "canine",            // one of the 42 body plans listed under "Body plans"
     "shape": {"head":1.0,"neck":1.0,"legs":1.0,"length":1.0,"width":1.0,"tail":1.0},
                                  // proportion multipliers, 0.6 .. 1.6; omit a key for 1.0. Use these boldly.
     "size": 1.0,                 // shoulder height in metres 0.3 .. 6.0
     "bulk": 1.0,                 // 0.6 slim .. 1.6 heavy
     "colors": {"main":"#d8481f","belly":"#f6d9a5","accent":"#ffb02e"},
     "features": ["horns_curved","mane_flame","tail_flame","ears_pointed"],  // 2-5 from list below
-    "glow": 0.4                  // 0..1 emissive strength of the accent
+    "glow": 0.4,                 // 0..1 emissive strength of the accent
+    "hook": "One sentence."      // 20-220 characters: the single thing a player remembers about how it looks or behaves
   }
 }
 ```
