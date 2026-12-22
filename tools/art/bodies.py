@@ -7,7 +7,7 @@ def toes(s,at,foot,bone,n=3):
         q=(k/(n-1)-.5)*2
         s.ell(at+V(q*foot*.66,-foot*.2,-foot*(1.0-.22*q*q)),V(foot*.42,foot*.42,foot*.55),bone,"paw",.018)
 
-def legs4(s,fx,bx,fz,bz,top_f,top_b,r,bulk,style,foot):
+def legs4(s,fx,bx,fz,bz,top_f,top_b,r,bulk,style,foot,soft=False):
     """style: digit (canine), hoof, plant (bear)"""
     for i,(x,z,t,back) in enumerate(((-fx,fz,top_f,0),(fx,fz,top_f,0),(-bx,bz,top_b,1),(bx,bz,top_b,1))):
         sx=np.sign(x); hip=V(x*.86,t,z)
@@ -26,6 +26,16 @@ def legs4(s,fx,bx,fz,bz,top_f,top_b,r,bulk,style,foot):
         else:
             s.cone(hip,knee,r*1.55,r*1.08,u,"body",.08); s.cone(knee,ank,r*1.05,r*.76,l,"sock",.05); s.cone(ank,toe,r*.76,r*.86,l,"sock",.04)
             s.ell(toe+V(0,0,-foot*.35),V(foot*1.0,foot*.64,foot*1.3),l,"paw",.035); toes(s,toe+V(0,0,-foot*.2),foot,l)
+        if not soft:   # the joints that make a leg read: point of the elbow, hock, haunch muscle, a clear break above the foot
+            if back:
+                s.cone(ank+V(0,.015,r*.2),ank+V(0,.05,r*1.25),r*.62,r*.2,l,"sock",.025)
+                s.ell(hip+V(sx*.012,-.09,.02),V(r*1.75,r*2.8,r*2.5),u,"body",.04,pitch=-.35)
+                s.cone(knee+V(0,.03,-r*.1),knee+V(0,.02,-r*.85),r*.55,r*.25,u,"body",.03)
+            else:
+                s.cone(knee+V(0,.02,r*.2),knee+V(0,.05,r*1.35),r*.62,r*.18,u,"body",.025)
+                s.ell(hip+V(sx*.01,-.02,-.035),V(r*1.5,r*2.2,r*1.65),u,"body",.035,pitch=.3)
+            if style=="hoof": s.cone(toe+V(0,foot*.52,-foot*.2),toe+V(0,foot*.36,-foot*.24),foot*.86,foot*.92,l,"paw",.006)
+            else: s.cone(toe+V(0,foot*.85,foot*.02),toe+V(0,foot*.55,-foot*.08),foot*.6,foot*.72,l,"sock",.012)
         s.anchor.setdefault("feet",[]).append((toe+V(0,-foot*.15,-foot*1.45),l,foot,style))
 
 def tailchain(s,pts,rads,parent="root",part="body",pre="tail"):
@@ -45,7 +55,7 @@ def head(s,c,r,parent,muzzle=(.3,.12,.09),drop=.1,eye=.24,eyedir=(.8,.28,-.75),c
 
 def quad(L=1.05,cr=.27,hr=.23,wid=.82,nl=.36,na=.95,head_r=.19,muz=(.24,.12,.08),drop=.15,leg=.075,foot=.085,style="digit",tail=((.0,.05,.2),(.02,.0,.24),(.06,-.02,.24)),tr=(.06,.07,.05,.03),fx=.17,bx=.16,
          neck_r=(.19,.14),cheek=0,eye=.25,eyedir=(.8,.28,-.75),wide=1.,belly_sag=0,hump=0,h=1.,flat=1.,jaw=True,waist=.78,keel=0.):
-    def f(b,tail=tail,tr=tr):
+    def f(b,tail=tail,tr=tr,soft=False):
         s=Sculpt(); w=wid*(.55+.45*b); c=cr*(.6+.4*b); hh=hr*(.6+.4*b); yb=h-c*.95; zf,zb=-L*.3,L*.3; yh=h-hh*1.1
         s.bone("root",V(0,yh,zb*.6)); s.bone("chest",V(0,yb,0),"root")
         s.ell(V(0,yb,zf),V(c*w,c*1.02,c*1.2),"chest","body",.12); s.ell(V(0,yh,zb),V(hh*w*1.02,hh,hh*1.25),"root","body",.12)
@@ -56,7 +66,9 @@ def quad(L=1.05,cr=.27,hr=.23,wid=.82,nl=.36,na=.95,head_r=.19,muz=(.24,.12,.08)
         d=V(0,np.sin(na),-np.cos(na)); n0=V(0,yb+c*.35,zf-c*.45); n1=n0+d*nl
         s.bone("neck",n0,"chest"); s.tube([n0,(n0+n1)/2,n1],[neck_r[0]*(.7+.3*b),(neck_r[0]+neck_r[1])/2*(.7+.3*b),neck_r[1]],["neck","neck"],"body",.11)
         head(s,n1+d*head_r*.35+V(0,.0,-head_r*.35),head_r,"neck",muz,drop,eye,eyedir,cheek,wide,flat=flat,jaw=jaw)
-        legs4(s,fx*(.6+.4*b),bx*(.6+.4*b),zf-.01,zb+.02,yb-.02,yh-.02,leg*(.65+.35*b),b,style,foot)
+        legs4(s,fx*(.6+.4*b),bx*(.6+.4*b),zf-.01,zb+.02,yb-.02,yh-.02,leg*(.65+.35*b),b,style,foot,soft)
+        if not soft:
+            for q in(-1,1): s.ell(V(q*c*w*.36,yb-c*.3,zf-c*.82),V(c*w*.46,c*.55,c*.42),"chest","body",.05)   # two breast muscles with a hollow between
         p=[V(0,yh+hh*.45,zb+hh*.85)]
         for t in tail: p.append(p[-1]+V(*t))
         tailchain(s,p,tr); s.anchor.update(neck=[n0,n1],neck_r=neck_r,back=[V(0,yb+c*.2,zf-.02),V(0,(yb+yh)/2,0),V(0,yh+.02,zb)],body_r=c,chest=V(0,yb-.02,zf-c*.6),side=V(c*w,yb,zf+.06),chest_bone="chest")
@@ -78,7 +90,7 @@ def bird(up=.55,body=(.27,.26,.42),y=.62,nl=.12,head_r=.2,beak=.0,leg=.5,tail=.3
         return s
     return f
 
-def lizard(b): return quad(L=1.5,cr=.25,hr=.23,wid=1.1,nl=.28,na=.45,head_r=.2,muz=(.24,.15,.1),drop=.05,leg=.085,foot=.1,style="plant",tail=((0,-.08,.34),(0,-.12,.36),(0,-.04,.36)),tr=(.17,.13,.08,.03),fx=.27,bx=.27,neck_r=(.2,.17),eye=.25,eyedir=(.8,.5,-.45),h=.86,flat=.82,wide=1.05)(b)
+def lizard(b): return quad(L=1.5,cr=.25,hr=.23,wid=1.1,nl=.3,na=.55,head_r=.255,muz=(.24,.15,.1),drop=.05,leg=.085,foot=.1,style="plant",tail=((0,-.08,.34),(0,-.12,.36),(0,-.04,.36)),tr=(.17,.13,.08,.03),fx=.27,bx=.27,neck_r=(.2,.17),eye=.3,eyedir=(.7,.4,-.65),h=.86,flat=.82,wide=1.05)(b)
 def turtle(b):
     s=quad(L=1.0,cr=.3,hr=.3,wid=1.25,nl=.25,na=.5,head_r=.2,muz=(.1,.13,.11),drop=.0,leg=.11,foot=.12,style="plant",tail=((0,-.05,.12),(0,-.05,.1),(0,-.02,.08)),tr=(.08,.06,.04,.02),fx=.34,bx=.33,neck_r=(.15,.14),eye=.27,h=.74)(b); s.anchor["auto_shell"]=True; return s
 def frog(b):
@@ -97,7 +109,7 @@ def frog(b):
 def serpent(b):
     s=Sculpt(); r=.15*(.65+.35*b); s.bone("root",V(0,r,.1)); s.bone("chest",V(0,.35,-.22),"root"); s.bone("neck",V(0,.72,-.2),"chest")
     up=[V(0,r,.12),V(0,r+.05,-.12),V(0,.38,-.26),V(0,.66,-.2),V(0,.92,-.22)]; s.tube(up,[r*1.15,r*1.2,r*1.12,r,r*.92],["root","chest","chest","neck"],"body",.07)
-    head(s,V(0,1.02,-.3),.19,"neck",(.17,.15,.1),.12,.25,(.8,.35,-.6),wide=1.08,flat=.85)
+    head(s,V(0,1.06,-.32),.265,"neck",(.17,.17,.12),.12,.3,(.62,.3,-.8),wide=1.1,flat=.86)
     pts=[V(0,r,.12)]; 
     for i in range(1,7): pts.append(V(np.sin(i*1.05)*.3*(1-.04*i),r*(1-.1*i)+.01,.12+i*.24))
     tailchain(s,pts,[r*1.15,r*1.12,r*1.02,r*.88,r*.7,r*.48,r*.2]); s.anchor.update(neck=[V(0,.5,-.24),V(0,.9,-.22)],neck_r=(r,r),back=[V(0,.8,-.2),V(0,.4,-.24),V(0,r,.1),pts[1],pts[2],pts[3]],body_r=r,chest=V(0,.45,-.35),side=V(r,.6,-.2),chest_bone="chest"); return s
@@ -127,7 +139,7 @@ def crab(b):
     s.anchor.update(neck=[V(0,y,-.1),V(0,y,-.2)],neck_r=(.25,.2),back=[V(0,y+.08,-.15),V(0,y+.1,0),V(0,y+.06,.22)],body_r=.27,chest=V(0,y-.1,-.3),side=V(.4,y,0),tail=[V(0,y,.3),V(0,y,.4),V(0,y+.02,.5)],tail_r=[.1,.08,.05],tail_bone="root",chest_bone="chest"); return s
 def beetle(b):
     s=Sculpt(); y=.52; s.bone("root",V(0,y,.1)); s.bone("chest",V(0,y,-.2),"root"); s.ell(V(0,y+.04,.2),V(.38*b**.5,.33,.5),"root","shell",.05); s.ell(V(0,y-.12,.18),V(.33*b**.5,.2,.44),"root","belly",.05); s.ell(V(0,y,-.28),V(.3*b**.5,.25,.22),"chest","body",.05); s.bone("neck",V(0,y,-.42),"chest")
-    head(s,V(0,y-.02,-.54),.18,"neck",(.02,.1,.08),.2,.3,(.95,.25,-.45),jaw=False,nose=False,wide=1.1)
+    head(s,V(0,y+.04,-.58),.235,"neck",(.02,.13,.1),.2,.33,(.62,.2,-.85),jaw=False,nose=False,wide=1.1)
     n=0
     for z in(-.3,.0,.3):
         for q in(-1,1):
@@ -163,9 +175,9 @@ def biped(b):
 
 BODY=dict(
  canine=quad(L=1.0,cr=.298,hr=.232,wid=.8,nl=.3,na=1.0,head_r=.208,muz=(.165,.115,.064),drop=.14,leg=.07,foot=.094,waist=.58,keel=1.0,tail=((0,.03,.2),(0,.1,.24),(0,.18,.2)),tr=(.055,.075,.07,.03),fx=.15,bx=.15,neck_r=(.175,.13),eyedir=(.68,.26,-.8),eye=.27),
- feline=quad(L=1.08,cr=.225,hr=.2,wid=.8,nl=.27,na=.85,head_r=.185,muz=(.09,.105,.075),drop=.25,leg=.066,foot=.082,tail=((0,-.05,.25),(0,.03,.28),(0,.16,.24)),tr=(.045,.042,.04,.036),fx=.15,bx=.15,neck_r=(.16,.13),cheek=.42,eye=.27,eyedir=(.66,.2,-.85),h=.95),
+ feline=quad(L=1.08,cr=.225,hr=.2,wid=.8,nl=.27,na=.85,head_r=.185,muz=(.09,.105,.075),drop=.25,leg=.075,foot=.09,tail=((0,-.05,.25),(0,.03,.28),(0,.16,.24)),tr=(.045,.042,.04,.036),fx=.15,bx=.15,neck_r=(.16,.13),cheek=.42,eye=.27,eyedir=(.66,.2,-.85),h=.95),
  bovine=quad(L=1.18,cr=.345,hr=.265,wid=.82,nl=.3,na=.62,head_r=.228,muz=(.19,.135,.105),drop=.42,leg=.1,foot=.102,waist=.72,keel=.9,style="hoof",tail=((0,-.03,.12),(0,-.2,.13),(0,-.24,.05)),tr=(.045,.03,.026,.025),fx=.21,bx=.2,neck_r=(.24,.18),belly_sag=.05,hump=.8,eye=.2,eyedir=(.95,.2,-.35),h=1.05),
- cervine=quad(L=1.02,cr=.21,hr=.2,wid=.78,nl=.48,na=1.05,head_r=.135,muz=(.2,.085,.055),drop=.28,leg=.05,foot=.058,style="hoof",tail=((0,.04,.08),(0,-.03,.08),(0,-.05,.05)),tr=(.05,.055,.04,.02),fx=.13,bx=.13,neck_r=(.13,.088),eye=.27,eyedir=(.95,.2,-.35)),
+ cervine=quad(L=1.02,cr=.21,hr=.2,wid=.78,nl=.48,na=1.05,head_r=.15,muz=(.19,.095,.062),drop=.28,leg=.062,foot=.068,style="hoof",tail=((0,.04,.08),(0,-.03,.08),(0,-.05,.05)),tr=(.05,.055,.04,.02),fx=.13,bx=.13,neck_r=(.13,.088),eye=.27,eyedir=(.95,.2,-.35)),
  ursine=quad(L=1.12,cr=.33,hr=.32,wid=.95,nl=.2,na=.5,head_r=.22,muz=(.17,.125,.085),drop=.2,leg=.115,foot=.12,style="plant",tail=((0,-.02,.07),(0,-.02,.05),(0,-.02,.04)),tr=(.07,.07,.05,.03),fx=.22,bx=.22,neck_r=(.26,.21),hump=.55,eye=.17,eyedir=(.65,.25,-.85)),
  rodent=quad(L=.95,cr=.27,hr=.31,wid=.95,nl=.12,na=.6,head_r=.25,muz=(.12,.12,.06),drop=.2,leg=.07,foot=.085,style="plant",tail=((0,-.05,.18),(0,.04,.22),(0,.14,.18)),tr=(.045,.04,.034,.025),fx=.17,bx=.2,neck_r=(.24,.22),eye=.28,eyedir=(.85,.2,-.65),h=.82,cheek=.4),
  lizard=lizard,serpent=serpent,avian=bird(),raptor=bird(up=.75,body=(.25,.25,.44),y=.72,nl=.14,head_r=.18,tail=.45,span=1.5),fish=fish,ray=ray,crab=crab,beetle=beetle,moth=moth,frog=frog,turtle=turtle,golem=golem,wisp=wisp,biped=biped)

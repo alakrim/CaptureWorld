@@ -2,6 +2,7 @@
 import numpy as np
 from sculpt import Sculpt, V, norm
 from bodies import quad, head, tailchain, bird, BODY
+from sculpt import mix
 
 def limb(s,n,a,k,t,r,parent,part="body",foot=None,low="sock"):
     s.bone(n+"u" if n.startswith("leg") else n,a,parent); lo=n+"l" if n.startswith("leg") else n+"b"; up=n+"u" if n.startswith("leg") else n
@@ -15,16 +16,30 @@ def elephant(b):
     for i in range(4): s.bone(f"trunk{i+1}",p[i],prev); prev=f"trunk{i+1}"; s.cone(p[i],p[i+1],[.1,.08,.065,.052][i],[.08,.065,.052,.042][i],prev,"body",.05)
     s.anchor.update(nose=False,mouth=t+V(0,-.02,.08)); return s
 def sauropod(b):
-    s=quad(L=1.25,cr=.3,hr=.3,wid=.9,nl=.95,na=1.05,head_r=.13,muz=(.13,.085,.07),drop=.2,leg=.1,foot=.105,style="plant",tail=((0,-.08,.34),(0,-.14,.36),(0,-.06,.36)),tr=(.19,.13,.08,.025),fx=.2,bx=.2,neck_r=(.19,.085),eye=.24,eyedir=(.9,.3,-.4),h=.95)(b); s.anchor["neck_r"]=(.17,.1); return s
+    s=quad(L=1.2,cr=.33,hr=.32,wid=.92,nl=.86,na=1.02,head_r=.235,muz=(.17,.14,.108),drop=.22,leg=.115,foot=.13,style="plant",tail=((0,-.08,.34),(0,-.14,.36),(0,-.06,.36)),tr=(.21,.14,.08,.025),fx=.23,bx=.23,neck_r=(.25,.1),eye=.29,eyedir=(.8,.28,-.6),h=.97)(b)
+    nk=s.anchor["neck"]; br=s.anchor["body_r"]; bk=s.anchor["back"]; s.anchor["neck_r"]=(.19,.11)
+    s.ell(mix(bk[0],bk[1],.15)+V(0,.1,0),V(br*.72,br*.7,br*.9),"chest","body",.14)                    # the shoulders
+    s.ell(mix(bk[1],bk[2],.4)+V(0,-br*.62,0),V(br*.82,br*.55,br*1.25),"root","belly",.12)             # the belly
+    for q in(-1,1):
+        for bn,z in(("leg0",bk[0][2]),("leg1",bk[0][2]),("leg2",bk[2][2]),("leg3",bk[2][2])):
+            if bn+"l" not in s.bones or np.sign(s.bones[bn+"u"][0][0])!=q: continue
+            k=s.bones[bn+"l"][0]; s.ell(k+V(0,0,-.02),V(.1,.085,.11),bn+"l","body",.05)                 # knees
+            for c in(-1,0,1): s.ell(V(k[0]+c*.058,.04,k[2]-.14+abs(c)*.025),V(.034,.042,.045),bn+"l","paw",.01)   # toes
+    return s
 def hedgehog(b):
-    s=quad(L=.62,cr=.33,hr=.35,wid=.98,nl=.08,na=.1,head_r=.2,muz=(.17,.12,.05),drop=.12,leg=.065,foot=.085,style="plant",tail=((0,-.03,.05),(0,-.02,.04),(0,-.01,.03)),tr=(.05,.04,.03,.02),fx=.17,bx=.19,neck_r=(.26,.22),eye=.24,eyedir=(.7,.3,-.8),h=.8)(b); s.anchor["auto_quills"]=True; return s
+    s=quad(L=.62,cr=.29,hr=.3,wid=.98,nl=.17,na=.3,head_r=.265,muz=(.14,.13,.062),drop=.14,leg=.085,foot=.11,style="plant",tail=((0,-.03,.05),(0,-.02,.04),(0,-.01,.03)),tr=(.05,.04,.03,.02),fx=.2,bx=.21,neck_r=(.24,.22),eye=.31,eyedir=(.6,.24,-.9),h=.84)(b); s.anchor["auto_quills"]=True; return s
 def ape(b):
-    s=Sculpt(); w=.7+.3*b; s.bone("root",V(0,.5,.2)); s.bone("chest",V(0,.72,-.02),"root"); s.ell(V(0,.5,.2),V(.21*w,.2,.2),"root","body",.12); s.ell(V(0,.74,-.05),V(.32*w,.27,.25),"chest","body",.12); s.bone("neck",V(0,.9,-.2),"chest")
-    head(s,V(0,1.0,-.32),.17,"neck",(.06,.12,.1),.2,.24,(.55,.12,-1),cheek=.4,nose=False)
+    """knuckle walker: a barrel chest, round shoulders, forearms that swell to the wrist and real fingers"""
+    s=Sculpt(); w=.7+.3*b; s.bone("root",V(0,.5,.2)); s.bone("chest",V(0,.72,-.02),"root"); s.ell(V(0,.5,.2),V(.2*w,.19,.19),"root","body",.12); s.ell(V(0,.72,-.02),V(.29*w,.26,.23),"chest","body",.12); s.ell(V(0,.86,.06),V(.22*w,.16,.18),"chest","body",.12); s.ell(V(0,.66,-.17),V(.2*w,.19,.1),"chest","belly",.07); s.bone("neck",V(0,.9,-.2),"chest")
+    head(s,V(0,1.04,-.34),.25,"neck",(.075,.15,.12),.25,.27,(.5,.1,-1),cheek=.46,nose=False,wide=1.08)
+    s.cone(V(-.17,1.17,-.52),V(.17,1.17,-.52),.05,.05,"head","body",.05)
     for i,q in enumerate((-1,1)):
-        s.ell(V(q*.33*w,.82,-.06),V(.16,.17,.16),"chest","body",.08); limb(s,f"arm{i}",V(q*.36*w,.84,-.06),V(q*.47,.46,-.12),V(q*.42,.12,-.28),(.115,.1,.11),"chest"); s.ell(V(q*.42,.08,-.3),V(.12,.09,.13),f"arm{i}b","paw",.03)
-        limb(s,f"leg{i}",V(q*.17,.42,.22),V(q*.24,.25,.1),V(q*.21,.07,.24),(.12,.085,.06),"root",foot=.13)
-    s.anchor.update(tail=[V(0,.42,.38),V(0,.38,.5),V(0,.36,.6)],tail_r=[.07,.05,.03],tail_bone="root"); return std(s,neck=[V(0,.8,-.1),V(0,.96,-.24)],neck_r=(.26,.17),back=[V(0,.92,-.02),V(0,.75,.1),V(0,.55,.26)],body_r=.27,chest=V(0,.68,-.3),side=V(.28,.75,0),wing_root=V(0,.9,.1),span=1.,upright=True)
+        s.ell(V(q*.33*w,.85,-.05),V(.15,.15,.14),"chest","body",.06); a,k,t=V(q*.36*w,.84,-.05),V(q*.5,.5,-.02),V(q*.43,.17,-.27)
+        limb(s,f"arm{i}",a,k,t,(.11,.062,.07),"chest"); s.ell(mix(k,t,.6),V(.105,.125,.105),f"arm{i}b","body",.07); s.ell(V(q*.43,.11,-.31),V(.11,.085,.1),f"arm{i}b","paw",.04)
+        for c in(-1,0,1): x=q*.43+c*.066; s.cone(V(x,.11,-.36),V(x,.07,-.44),.036,.032,f"arm{i}b","paw",.012); s.cone(V(x,.07,-.44),V(x,.025,-.43),.032,.028,f"arm{i}b","paw",.008)
+        s.cone(V(q*.34,.12,-.28),V(q*.3,.05,-.36),.04,.028,f"arm{i}b","paw",.015)
+        limb(s,f"leg{i}",V(q*.17,.45,.22),V(q*.27,.27,.04),V(q*.22,.08,.2),(.12,.072,.052),"root",foot=.14)
+    s.anchor.update(tail=[V(0,.42,.38),V(0,.38,.5),V(0,.36,.6)],tail_r=[.07,.05,.03],tail_bone="root"); return std(s,neck=[V(0,.8,-.1),V(0,.98,-.26)],neck_r=(.24,.17),back=[V(0,.96,.02),V(0,.75,.1),V(0,.55,.26)],body_r=.25,chest=V(0,.66,-.27),side=V(.28,.75,0),wing_root=V(0,.9,.1),span=1.,upright=True)
 def hopper(b):
     s=Sculpt(); w=.7+.3*b; s.bone("root",V(0,.46,.1)); s.bone("chest",V(0,.72,-.06),"root"); s.ell(V(0,.44,.1),V(.24*w,.26,.26),"root","body",.12); s.ell(V(0,.72,-.05),V(.17*w,.21,.17),"chest","body",.12); s.bone("neck",V(0,.86,-.1),"chest"); s.cone(V(0,.82,-.08),V(0,1.0,-.16),.12,.09,"neck","body",.08)
     head(s,V(0,1.09,-.2),.16,"neck",(.14,.09,.06),.18,.27,(.85,.25,-.6))
@@ -57,7 +72,7 @@ def dragonfly(b):
         for q in(-1,1): limb(s,f"leg{n}",V(q*.08,y-.1,z),V(q*.22,y-.18,z-.05),V(q*.2,y-.38,z-.08),(.032,.024,.014),"chest"); n+=1
     return std(s,neck=[V(0,y+.03,-.15),V(0,y+.05,-.3)],neck_r=(.16,.13),back=[V(0,y+.08,-.2),V(0,y+.05,.1),V(0,y+.03,.5)],body_r=.14,chest=V(0,y,-.3),side=V(.14,y,-.1),wing_root=V(0,y+.16,-.12),span=1.15,auto_wings="long",tail_bone=None)
 def spider(b):
-    s=Sculpt(); y=.45; s.bone("root",V(0,y+.05,.2)); s.bone("chest",V(0,y,-.12),"root"); s.ell(V(0,y+.13,.34),V(.33*b,.31*b,.38),"root","body",.05); s.ell(V(0,y,-.1),V(.22,.17,.24),"chest","body",.05); s.bone("neck",V(0,y,-.25),"chest"); head(s,V(0,y+.03,-.33),.16,"neck",(.02,.08,.06),.4,0,jaw=False,nose=False,wide=1.15); s.anchor["eye_r"]=.055; H=V(0,y+.03,-.33); s.anchor["eyes_at"]=[(H,V(x,yy,-1)) for x,yy in((-.38,.15),(.38,.15),(-.85,.55),(.85,.55),(-.28,.75),(.28,.75))]; n=0
+    s=Sculpt(); y=.45; s.bone("root",V(0,y+.05,.2)); s.bone("chest",V(0,y,-.12),"root"); s.ell(V(0,y+.13,.34),V(.33*b,.31*b,.38),"root","body",.05); s.ell(V(0,y,-.1),V(.22,.17,.24),"chest","body",.05); s.bone("neck",V(0,y,-.25),"chest"); head(s,V(0,y+.11,-.4),.235,"neck",(.02,.11,.09),.4,0,jaw=False,nose=False,wide=1.15); s.anchor["eye_r"]=.098; H=V(0,y+.11,-.4); s.anchor["eyes_at"]=[(H,V(x,yy,-1)) for x,yy in((-.43,.08),(.43,.08),(-.88,.55),(.88,.55),(-.2,.82),(.2,.82))]; n=0
     for z,f in((-.24,-.62),(-.13,-.2),(-.02,.25),(.08,.72)):
         for q in(-1,1): a=V(q*.17,y-.02,z);k=V(q*(.52),y+.36,z+f*.45);t=V(q*(.84-.1*abs(f)),.02,z+f*1.05); limb(s,f"leg{n}",a,k,t,(.055,.045,.018),"chest"); n+=1
     s.anchor.update(tail=[V(0,y+.13,.68),V(0,y+.13,.76),V(0,y+.13,.84)],tail_r=[.06,.04,.02],tail_bone="root"); return std(s,neck=[V(0,y,-.1),V(0,y,-.25)],neck_r=(.2,.17),back=[V(0,y+.2,.1),V(0,y+.22,.34),V(0,y+.15,.58)],body_r=.31,chest=V(0,y-.08,-.3),side=V(.2,y,0))
@@ -110,7 +125,7 @@ def jelly(b):
     s=Sculpt(); s.bone("root",V(0,.85,0)); s.bone("chest",V(0,.88,0),"root"); s.bone("neck",V(0,.9,0),"chest"); w=.8+.2*b; s.ell(V(0,.86,0),V(.42*w,.3,.42*w),"chest","body",.08); s.ell(V(0,.7,0),V(.47*w,.09,.47*w),"chest","sock",.08); head(s,V(0,.88,-.08),.3,"neck",(0,0,0),eye=.24,eyedir=(.42,-.12,-1),jaw=False,nose=False); s.bones["tail1"]=(V(0,.66,0),"root"); s.bones["tail2"]=(V(0,.42,0),"tail1"); s.bones["tail3"]=(V(0,.2,0),"tail2")
     s.anchor.update(tail=[V(0,.6,0),V(0,.4,0),V(0,.2,0)],tail_r=[.1,.08,.04],tail_bone="tail3"); return std(s,neck=[V(0,.72,0),V(0,.8,0)],neck_r=(.42,.4),back=[V(0,1.0,.0),V(0,.95,.12),V(0,.85,.2)],body_r=.3,chest=V(0,.8,-.4),side=V(.4,.8,0),upright=True,wing_root=V(0,.9,.1),span=.8,arms_trail=True)
 def cluster(b):
-    s=Sculpt(); y=.68; s.bone("root",V(0,y,0)); s.bone("chest",V(0,y,0),"root"); s.bone("neck",V(0,y+.02,0),"chest"); head(s,V(0,y,0),.24*b**.5,"neck",(0,0,0),eye=.32,eyedir=(.42,.05,-1),jaw=False,nose=False); s.ell(V(0,y,0),V(.22,.22,.22)*b**.5,"chest","body",.05)
+    s=Sculpt(); y=.68; s.bone("root",V(0,y,0)); s.bone("chest",V(0,y,0),"root"); s.bone("neck",V(0,y+.02,0),"chest"); head(s,V(0,y,0),.31*b**.5,"neck",(0,0,0),eye=.34,eyedir=(.42,.05,-1),jaw=False,nose=False); s.ell(V(0,y,0),V(.22,.22,.22)*b**.5,"chest","body",.05)
     s.anchor.update(tail=[V(0,y-.2,0),V(0,y-.32,0),V(0,y-.42,0)],tail_r=[.08,.05,.02],tail_bone="root",orbit=V(0,y,0)); s.bone("orbit",V(0,y,0),"root"); s.bone("orbit2",V(0,y,0),"root"); return std(s,neck=[V(0,y-.1,0),V(0,y+.1,0)],neck_r=(.24,.24),back=[V(0,y+.1,.05),V(0,y,.1),V(0,y-.1,.05)],body_r=.24,chest=V(0,y-.1,-.22),side=V(.22,y,0),upright=True,wing_root=V(0,y,.1),span=.8)
 def eyeling(b):
     s=Sculpt(); y=.7; r=.33*b**.4; s.bone("root",V(0,y,0)); s.bone("chest",V(0,y,0),"root"); s.bone("neck",V(0,y,0),"chest"); head(s,V(0,y,0),r,"neck",(0,0,0),eye=0,jaw=False,nose=False); s.anchor["eye_r"]=r*.62; s.anchor["eyes_at"]=[(V(0,y,0),V(0,.02,-1))]; tailchain(s,[V(0,y-.2,.15),V(0,y-.38,.3),V(0,y-.5,.48),V(0,y-.52,.68)],[.15,.1,.06,.02]); return std(s,neck=[V(0,y,.12),V(0,y,-.02)],neck_r=(r,r),back=[V(0,y+.15,.1),V(0,y+.05,.18),V(0,y-.1,.18)],body_r=r,chest=V(0,y-.2,-.2),side=V(r,y,0),upright=True,petals=True,wing_root=V(0,y+.1,.15),span=.8)

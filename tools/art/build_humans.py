@@ -128,7 +128,8 @@ def hairdo(M,s,o):
             b=2*np.pi*j/W; d=V(np.sin(a)*np.sin(b),np.cos(a),-np.sin(a)*np.cos(b))
             front=smooth(-.2,-.75,d[2]); line=mix(-.56,.56,front)+(.16 if abs(d[0])>.86 and d[2]<.2 else 0)
             if style=="bald": line=max(line,.74)
-            keep.append(d[1]>line); p=s.surf(HC,d,.4); P.append(p+d*.009); N.append(d); C.append(mul(h,.82+.22*max(0,d[1])))
+            if style=="crop": line+=.22
+            keep.append(d[1]>line and (style!="tonsure" or d[1]<.66)); p=s.surf(HC,d,.4); P.append(p+d*.009); N.append(d); C.append(mul(h,.82+.22*max(0,d[1])))
     F=[]
     for i in range(U):
         for j in range(W):
@@ -137,7 +138,13 @@ def hairdo(M,s,o):
                 if all(keep[q] for q in t): F.append(t)
     P=np.array(P);N=np.array(N);F=np.array(F); used=np.unique(F); idx=-np.ones(len(P),int); idx[used]=np.arange(len(used)); P,N,C,F=P[used],N[used],np.array(C)[used],idx[F]
     M.add(P,M._orient(P,F,N),N,C,(0,0),"head")
-    if style=="bald": return
+    if style in("bald","crop"): return
+    if style=="tonsure":   # a ring of soft hair round a bare crown
+        for k in range(14):
+            a=-2.45+4.9*k/13 ; end=(np.sin(a)*.93,-.05 if abs(a)<1.2 else -.42,-np.cos(a)*.9)
+            if abs(a)<.7: a_=np.pi+a*2.6; end=(np.sin(a_)*.85,-.45,-np.cos(a_)*.8); lockon(M,s,(np.sin(a_)*.7,.55,-np.cos(a_)*.6),end,.03,cols(),lift=.016,flick=.014)
+            else: a_=np.pi+(a-.2*np.sign(a))*.9; lockon(M,s,(np.sin(a_)*.7,.55,-np.cos(a_)*.6),(np.sin(a_)*.9,-.35,-np.cos(a_)*.85),.03,cols(),lift=.016,flick=.014)
+        return
     whorl=(0,.93,.36)
     # back and sides, two layers of thick locks
     long=style=="long"
@@ -172,7 +179,7 @@ def hairdo(M,s,o):
 def beard(M,s,o):
     h=o["hair"]; big=o["beard"]
     for x,y,L in((-.072,1.545,.7),(-.048,1.522,1.0),(-.018,1.512,1.15),(.018,1.512,1.15),(.048,1.522,1.0),(.072,1.545,.7)):
-        d=sph(V(x,y,-.13)-HC); p=s.surf(HC,d,.4)
+        d=sph(V(x,y-o.get("bdrop",0),-.13)-HC); p=s.surf(HC,d,.4)
         lock(M,(p-d*.006,p+V(x*.1,-.025,-.018),p+V(x*.05,-.075*L*big,-.012),p+V(-x*.15,-.125*L*big,.004)),.026,sph((x*5,0,-1)),"head",(mul(h,.88),h,mul(h,1.14)),0,0,"flame",rings=5,th=.5)
     for q in(-1,1):
         p=s.surf(HC,sph((q*.12,-.40,-1)),.4)
@@ -334,11 +341,98 @@ def apron(M,s,o):
     for q in(-1,1): tube(M,s,[V(q*.08,1.27,-.128),V(q*.075,1.40,-.09),V(q*.05,1.46,-.01),V(0,1.47,.06)],[.012]*4,mul(ap,.7),bone="chest")
     pad(M,V(0,.88,-.150*o.get("bulk",1.)**.6),V(.078,.052,.014),mul(ap,.82),"root",8,20,8)
 
+def ring(M,c,R,r,col,bone,axis=(0,0,1),seg=12,sides=4,squash=1.):
+    axis=norm(np.asarray(axis,float)); a=norm(np.cross(axis,V(.11,.95,.2))); b=np.cross(axis,a)
+    M.tube([np.asarray(c)+a*np.cos(q)*R+b*np.sin(q)*R*squash for q in np.linspace(0,2*np.pi,seg+1)],[r]*(seg+1),bone,col,col,sides)
+
+def mantle(M,col,trim,a0,a1,drop,wide,seg=20,fringe=False,back=0.):
+    """a cape or shawl lying on the shoulders. a0..a1: angles covered, 0 = front; drop: how far it hangs"""
+    rows=((1.466,.07,.074),(1.44,.205,.118),(1.39,wide+.012,.142),(1.385-drop*.55,wide*1.08,.156),(1.385-drop,wide*.98,.158+back))
+    P=[];N=[];C=[]; na=seg+1
+    for i,(y,rx,rz) in enumerate(rows):
+        for k,g in enumerate(np.linspace(a0,a1,na)):
+            fold=1+.06*np.cos(g*9)*(i/4)**2; hang=(.035*np.cos(g*4.5) if i==4 else 0)-(.11*max(0,-np.cos(g))**2 if i>2 else 0)
+            z=np.cos(g); P.append(V(np.sin(g)*rx*fold,y+hang-(.03 if i<3 else 0)*max(0,z),.012-z*(rz*fold))); N.append(norm(V(np.sin(g),.5 if i<3 else .15,-z))); C.append(mul(col,(1.14,1.1,1.04,.95,.86)[i]))
+    P=np.array(P); F=[]
+    for i in range(len(rows)-1):
+        for k in range(seg): q=i*na+k; F+=[(q,q+1,q+na),(q+1,q+na+1,q+na)]
+    N=np.array(N); M.add(P,M._orient(P,np.array(F),N),N,C,(0,0),"chest")
+    hem=[P[4*na+k]+N[4*na+k]*.006 for k in range(na)]
+    M.tube(hem,[.011]*na,"chest",trim,trim,4)
+    if a1-a0<6.2:
+        for k in(0,seg): M.tube([P[i*na+k]+N[i*na+k]*.005 for i in range(5)],[.009]*5,"chest",trim,trim,4)
+    if fringe:
+        for k in range(1,na,2): M.tube([hem[k],hem[k]+V(0,-.05,0)],[.008,.003],"chest",trim,mul(trim,1.15),3)
+
+def outfit_elder(M,o):
+    wool=X("#8e4a3c"); gold=X("#e4c070"); wood=X("#7a5234"); brass=X("#e0b858")
+    mantle(M,wool,gold,-np.pi,np.pi,.27,.255,24,True,.02)
+    ring(M,V(0,1.335,-.138),.024,.008,brass,"chest"); M.ball(V(0,1.335,-.138),V(.018,.018,.01),"chest",X("#4fb8b0"),.4,8,5)
+    for q in(-1,1):   # round spectacles
+        ring(M,V(q*.045,1.588,-.129),.027,.0036,brass,"head",seg=14)
+        M.tube([V(q*.072,1.59,-.125),V(q*.107,1.596,-.07),V(q*.112,1.585,.0)],[.0032]*3,"head",brass,brass,4)
+        for a in(0,1): faces.stroke(M,o["_skin"],[V(q*(.072+.008*i),1.579-.006*a-i*.004*(1+a*1.5),-.108) for i in range(3)],V(q*.4,0,-1),.0016,"head",mul(o["skin"],.72),.003)
+    M.tube([V(-.02,1.70,.17),V(.075,1.625,.085)],[.008,.008],"head",wood,wood,5); M.ball(V(-.028,1.706,.176),.022,"head",X("#4fb8b0"),.3,8,5)
+    # a crooked staff across her back, with a little lamp
+    M.tube([V(.24,.34,.20),V(.12,.8,.215),V(.02,1.2,.215),V(-.14,1.62,.20),V(-.20,1.80,.19),V(-.29,1.87,.18),V(-.37,1.82,.18),V(-.36,1.73,.18)],[.018,.022,.023,.023,.026,.024,.02,.014],"chest",wood,mul(wood,1.25),7)
+    lamp=V(-.36,1.62,.18); M.tube([V(-.36,1.73,.18),lamp+V(0,.055,0)],[.004,.004],"chest",brass,brass,3)
+    M.ball(lamp,V(.042,.05,.042),"chest",X("#ffd98a"),.9,10,7)
+    for dy in(.052,-.052): ring(M,lamp+V(0,dy,0),.03,.009,brass,"chest",(0,1,0),10,4)
+
+def outfit_smith(M,o):
+    lea=X("#6b4028"); iron=X("#59606c"); brass=X("#d8a850"); h=o["hair"]
+    for q in(-1,1):   # thick sideburns cover the edge of the cropped hair
+        M.tube([V(q*.108,1.66,-.03),V(q*.122,1.60,-.028),V(q*.114,1.54,-.045),V(q*.085,1.50,-.072)],[.012,.019,.021,.012],"head",mul(h,.92),h,7,ridges=.3)
+    for q in(-1,1):   # goggles pushed up on the brow
+        c=V(q*.042,1.678,-.098); ring(M,c,.026,.008,brass,"head",(q*.25,.55,-1),12,5); M.ball(c+V(0,.002,.002),V(.022,.022,.012),"head",X("#7fc8d8"),.25,8,5)
+    M.tube([V(np.sin(a)*.112,1.676-.02*(1-np.cos(a))*.5,.0-np.cos(a)*.112) for a in np.linspace(.6,2*np.pi-.6,15)],[.009]*15,"head",lea,lea,4)
+    for q in(-1,1): M.tube([V(q*.03,1.47,-.12),V(q*.045,1.41,-.135),V(q*.038,1.36,-.142),V(q*.045,1.31,-.145)],[.026,.022,.017,.008],"head",h,mul(h,1.15),7,ridges=.45); ring(M,V(q*.04,1.385,-.14),.02,.006,brass,"head",(0,1,0),8,4)
+    for k,(dy,r) in enumerate(((0,1.0),(-.04,.93),(-.076,.82))):   # a layered leather pauldron on the hammer shoulder's partner
+        pad(M,V(-.232-.014*k,1.402+dy,.0),V(.072*r,.028,.095*r),mul(lea,1.15-.12*k),"arm0",2.6,14,8)
+    for x in(-.26,-.205,-.232): pad(M,V(x-.006,1.425,-.052 if x!=-.232 else .06),V(.012,.012,.012),brass,"arm0",2,8,4)
+    for q in(-1,1):   # long tongs and a file at the back of the belt
+        M.tube([V(q*.09,1.16,.135),V(.0,.93,.15),V(-q*.055,.76,.155),V(-q*.02,.66,.155)],[.011,.014,.012,.008],"root",iron,mul(iron,1.3),6); ring(M,V(q*.09,1.19,.135),.026,.008,iron,"root",(0,0,1),10,4)
+    M.ball(V(0,.93,.158),.017,"root",brass,0,8,5)
+
+def outfit_scout(M,o):
+    cloak=X("#2f6650"); trim=X("#e0b354"); wood=X("#8a5a34"); red=X("#d8583a")
+    mantle(M,cloak,trim,.55,5.0,.52,.262,18,False,.05)          # thrown back off her drawing arm
+    pad(M,V(0,1.39,.135),V(.085,.07,.045),mul(cloak,.85),"chest",2.3,12,8)   # the hood lying down
+    ring(M,V(.07,1.435,-.075),.02,.008,X("#e0b354"),"chest")
+    bow=[V(-.34,.62,.19),V(-.30,.80,.235),V(-.14,1.02,.23),V(0,1.17,.215),V(.14,1.34,.23),V(.28,1.58,.235),V(.30,1.76,.19)]
+    M.tube(bow,[.008,.015,.022,.025,.022,.015,.008],"chest",wood,mul(wood,1.3),7); M.tube([bow[0],bow[-1]],[.0035,.0035],"chest",X("#f0e8d8"),X("#f0e8d8"),3)
+    a,b=V(.14,.92,.205),V(-.13,1.43,.215); M.tube([a,a*.9+b*.1,a*.15+b*.85,b],[.035,.052,.058,.062],"chest",X("#8c5a3a"),X("#a8704a"),10)
+    d=norm(b-a)
+    for k,(x,z) in enumerate(((-.025,0),(.02,.018),(.012,-.02),(-.005,.03))):
+        p=b+V(x,x*.4,z); e=p+d*(.13+.02*(k%2)); M.tube([p-d*.05,e],[.006,.006],"chest",wood,wood,4)
+        for side in(V(1,.5,0),V(-1,-.5,0),V(0,0,1)): M.blade(e-d*.07,norm(d+side*.2),norm(side),.09,.022,"chest",red,mul(red,1.25),0,0,curl=.0,th=.15,rings=3,shape="feather")
+    M.blade(V(.075,1.70,.045),norm(V(.5,.75,.5)),V(0,0,-1),.2,.035,"head",X("#f4efe0"),red,0,.2,curl=-.15,th=.12,rings=5,shape="feather")
+
+def outfit_healer(M,o):
+    wick=X("#c69a5a"); dark=mul(wick,.66); cloth=X("#5f8a5a"); c=V(0,1.02,.235)
+    # a herb basket on his back, higher than his shoulders with what grows out of it
+    prof=((.085,0),(.115,.05),(.135,.17),(.148,.31),(.155,.385))
+    for i in range(len(prof)-1):
+        (r0,h0),(r1,h1)=prof[i],prof[i+1]; M.tube([c+V(0,h0,0),c+V(0,h1,0)],[r0,r1],"chest",mul(wick,1.0 if i%2 else .84),mul(wick,1.08 if i%2 else .9),14)
+    for r,h in((.117,.05),(.137,.17),(.157,.385)): ring(M,c+V(0,h,0),r,.013,dark,"chest",(0,1,0),18,5)
+    rng=np.random.default_rng(3); top=c+V(0,.39,0)
+    for k in range(11):
+        a=k*2.4; rr=.04+.09*rng.random(); p=top+V(np.cos(a)*rr,-.03,np.sin(a)*rr); g=X(("#6f9f44","#8fbf52","#4f8a4a")[k%3])
+        M.blade(p,norm(V(np.cos(a)*.5,1,np.sin(a)*.35+.1)),norm(V(np.cos(a),.2,np.sin(a))),.15+.09*rng.random(),.04,"chest",g,mul(g,1.3),0,.35,curl=.18,th=.12,rings=4,shape="leaf")
+    for k,(x,y,z,col) in enumerate(((-.09,.14,.02,"#f2f0ff"),(.08,.18,.0,"#ffcf58"),(.01,.21,.06,"#ff86a8"),(-.02,.13,-.06,"#f2f0ff"))):
+        p=top+V(x,y,z); M.tube([top+V(x*.5,-.02,z*.5),p],[.005,.004],"chest",cloth,cloth,4); M.ball(p,V(.028,.018,.028),"chest",X(col),.15,9,5); M.ball(p+V(0,.012,0),.01,"chest",X("#e8a020"),.2,6,4)
+    for q in(-1,1): M.tube([c+V(q*.09,.36,-.07),V(q*.105,1.455,.04),V(q*.10,1.41,-.085),V(q*.11,1.27,-.115),V(q*.13,1.12,-.09)],[.016]*5,"chest",dark,dark,5)
+    pad(M,V(0,1.415,.115),V(.10,.055,.05),mul(o["robe"],.86),"chest",2.3,12,8)   # his hood
+    for q in(-1,1): M.tube([V(q*.055,1.40,-.105),V(q*.07,1.22,-.132),V(q*.075,1.04,-.128),V(q*.08,.72,-.19),V(q*.085,.46,-.215)],[.024,.03,.03,.033,.034],"chest" if False else "root",cloth,mul(cloth,.9),4)
+    g=V(.15,.90,-.11); M.ball(g,.042,"root",X("#d8a24a"),0,12,8); M.ball(g+V(0,.05,0),.026,"root",X("#d8a24a"),0,10,6); M.tube([g+V(0,.065,0),g+V(.01,.095,0)],[.008,.006],"root",dark,dark,4)
+
+OUTFIT=dict(elder=outfit_elder,smith=outfit_smith,scout=outfit_scout,healer=outfit_healer)
+
 def human(name,o):
     """1 unit = 1 m, height about 1.74, facing -Z"""
     o=dict(o); o={k:(X(v) if isinstance(v,str) and v.startswith("#") else v) for k,v in o.items()}
     bones=rig().bones; M=Mesh(bones)
-    hs=head(M,o); hairdo(M,hs,o)
+    k0=len(M.v); hs=head(M,o); face_=(M.v[k0],M.f[k0]); hairdo(M,hs,o)
     if o.get("beard"): beard(M,hs,o)
     ts=torso(M,o)
     if o.get("vest") is not None: vest(M,ts,o)
@@ -346,6 +440,8 @@ def human(name,o):
     arms(M,o); legs(M,o)
     if o.get("robe") is not None: robe(M,ts,o)
     belt(M,ts,o,None)
+    if o.get("outfit"):
+        o["_skin"]=faces.Skin(hs,face_[0],face_[1]); OUTFIT[o["outfit"]](M,o)
     if o.get("apron") is not None: apron(M,ts,o)
     if o.get("pack") is not None: (satchel if o.get("satchel") else backpack)(M,ts,o)
     # the outline thins on small parts (straps, buckles, fingers of cloth), so they do not turn into ink
@@ -357,10 +453,10 @@ BASE=dict(boot="#76492e",belt="#6b4128",pants="#4a3f38",male=True)
 HUM=dict(
  warden=dict(hair="#4e3020",skin="#f6cba6",iris="#5a7fae",style="tousled",shirt="#e9e0cb",under="#857a70",vest="#3d5878",vtrim="#8a5a36",glove="#4a3226",bracer="#8a5a36",pack="#9a6c40",pants="#4c4038",collar="#e9e0cb"),
  warden_b=dict(hair="#2c2534",skin="#cd9069",iris="#4f9a6a",style="long",male=False,shirt="#e6e8da",under="#6c7080",vest="#76404c",vtrim="#c89a58",glove="#40302c",bracer="#7a4e34",pack="#8a7048",pants="#3f4652",scarf=True,collar="#c8a058",bulk=.92),
- npc_elder=dict(hair="#dcd8d0",skin="#eabc98",iris="#6a7a6a",style="bun",old=True,beard=1.5,shirt="#e0d5b8",robe="#687a52",trim="#c8aa68",vest="#56683f",vtrim="#c8aa68",cargo=False,collar="#d8c8a0",scarf=True),
- npc_smith=dict(hair="#8c3c22",skin="#d99c72",iris="#6a4a2a",style="short",beard=.8,shirt="#c9b893",pants="#3c3a40",apron="#7a4a2e",bracer="#54382a",glove="#3c2a22",bulk=1.22,face=1.08,sweep=.05),
- npc_scout=dict(hair="#dca84a",skin="#f6d2b2",iris="#3f8a68",style="tail",male=False,shirt="#f0e9d8",under="#6a7a5a",vest="#46795a",vtrim="#d8c078",bracer="#86603e",glove="#54402c",pack="#8a6a44",roll=False,pants="#5c5046",scarf=True,collar="#c8663c",bulk=.9,trim="#c8663c"),
- npc_healer=dict(hair="#3e2a44",skin="#ac7452",iris="#8a5ab0",style="long",male=False,shirt="#f4edf2",robe="#b79ac6",trim="#f0e0b0",vest="#8a6aa6",vtrim="#f0e0b0",pack="#c8a878",satchel=True,cargo=False,collar="#f0e0b0",bulk=.92,belt="#e0c890"),
+ npc_elder=dict(outfit="elder",hair="#e8e2da",skin="#eabc98",iris="#6a7a6a",style="bun",old=True,male=False,shirt="#4f4a74",robe="#5e5a86",trim="#e4c070",cargo=False,collar="#d8c8a0",scarf=True,bulk=1.04,belt="#8a5a36",face=1.04),
+ npc_smith=dict(outfit="smith",hair="#a8401c",skin="#d99c72",iris="#6a4a2a",style="crop",beard=.85,bdrop=.024,shirt="#8f9aa8",pants="#3c3a40",apron="#7a4a2e",bracer="#54382a",glove="#3c2a22",bulk=1.3,face=1.14,sweep=.05),
+ npc_scout=dict(outfit="scout",hair="#e8a83c",skin="#f6d2b2",iris="#3f8a68",style="tail",male=False,shirt="#f0e9d8",under="#6a7a5a",vest="#8a5a3a",vtrim="#e0c078",bracer="#86603e",glove="#54402c",pants="#4a5648",scarf=True,collar="#c8663c",bulk=.88,trim="#c8663c",boot="#5c3a28"),
+ npc_healer=dict(outfit="healer",hair="#6a4428",skin="#ac7452",iris="#5a6a3a",style="tonsure",old=False,beard=.45,bdrop=.022,scarf=True,shirt="#7f5a40",robe="#9a6a48",trim="#e8d8a8",cargo=False,collar="#d8c8a8",bulk=1.14,face=1.1,belt="#e8d8a8"),
 )
 if __name__=="__main__":
     a=[n for n in sys.argv[1:] if n in HUM] or list(HUM)

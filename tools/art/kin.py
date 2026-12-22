@@ -1,7 +1,7 @@
 """Species with a silhouette of their own: what each crab carries, how each ray and worm is told apart."""
 import numpy as np
 from sculpt import V, norm, mix, hexc
-import grove, drift
+import grove, drift, locks
 
 INK=V(.13,.07,.09); CREAM=V(1,.95,.82)
 
@@ -194,3 +194,172 @@ def worm(M,s,A,b,main,belly,acc,G,rng,sf,nearbone):
             M.tube([p-d*.04,top],[r*.3,r*.24],bn,CREAM*.9,CREAM,7); col=caps[i%3]
             lathe(M,top-d*r*.12,[(r*.28,0),(r*1.02,-r*.02),(r,r*.14),(r*.66,r*.46),(r*.05,r*.62)],bn,[CREAM*.85,col*.8,col,col,mix(col,CREAM,.3)],d,12)
             for k in range(3): a=k*2.1+i; M.ball(top+d*r*.38+V(np.cos(a)*r*.55,0,np.sin(a)*r*.55),V(r*.13,r*.08,r*.13),bn,CREAM,0,6,4)
+
+# ---- motes: one clear face, and company that circles well below it
+def cluster(M,s,A,b,main,belly,acc,G,rng,sf):
+    bid=b["id"]; H=np.asarray(A["head"]); hr=A["head_r"]; O=np.asarray(A["orbit"]); lite=mix(acc,CREAM,.35)
+    def wing(q,c0,c1,up):
+        p=sf(H,V(q,-.15,.25)); P=[p,p+V(q*.16,up,.06),p+V(q*.34,up*1.3,.14),p+V(q*.45,up*.8,.24)]
+        drift.strand(M,drift.path(P,9),(.02,.08,.12,.09,.012),.12,V(0,0,-1),"chest",c0,c1,.25,.8,8,line=.5)
+    if bid=="wispen":   # a firefly of the fungus woods: a toadstool hat, leaf wings and a lantern tail
+        top=sf(H,V(0,1,.12))-V(0,.07,0); cap=mix(main,hexc("#e0542a"),.55)
+        lathe(M,top,[(hr*.5,0),(hr*1.5,-.01),(hr*1.42,.075),(hr*1.0,.19),(hr*.5,.255),(.01,.28)],"head",[CREAM*.9,mix(cap,CREAM,.25),cap,cap,cap,mix(cap,CREAM,.2)],V(0,1,.2),18)
+        for a,h,r in((0.3,.13,.045),(2.0,.19,.035),(3.6,.10,.05),(5.2,.2,.03),(4.4,.22,.035)):
+            rr=np.interp(h,(.075,.19,.255),(hr*1.42,hr*1.0,hr*.5)); M.ball(top+V(np.cos(a)*rr,h-.02,np.sin(a)*rr*.95+h*.2),V(r,r*.6,r),"head",CREAM,.15,9,5)
+        for q in(-1,1): wing(q,hexc("#7a8f38"),hexc("#c9e266"),.13)
+        t=V(0,H[1]-hr*1.2,.17)
+        M.tube([sf(H,V(0,-.8,.5))-V(0,-.04,0),t+V(0,.07,0)],[.09,.06],"chest",main,mix(main,acc,.4),8)
+        M.ball(t,V(.13,.15,.13),"chest",mix(acc,CREAM,.2),1.,16,10); ring(M,t+V(0,.07,0),.11,.028,"chest",mix(main,INK,.25),V(0,1,0),16,6)
+    else:   # mirrit: it stands in its own mirror, and a paler twin hangs beneath
+        c=H+V(0,hr*.05,hr*.75); ax=V(0,0,1); frame=mix(acc,CREAM,.2)
+        ring(M,c,hr*1.45,.05,"head",frame,ax,28,8)
+        M.ball(c+V(0,0,.02),V(hr*1.45,hr*1.45,.022),"head",mix(main,CREAM,.65),.25,28,6)
+        for k in range(8):
+            a=k*np.pi/4+np.pi/8; d=V(np.cos(a),np.sin(a),0)
+            M.crystal(c+d*hr*1.45,d,(.2,.12)[k%2],.05,"head",mix(acc,main,.3),lite,.5,5)
+        t=V(0,H[1]-hr*1.6,.04)
+        M.ball(t,V(hr*.55,hr*.36,hr*.5),"chest",mix(main,CREAM,.55),.35,16,9)
+        for q in(-1,1): M.ball(t+V(q*hr*.2,.01,-hr*.46),V(.022,.028,.012),"chest",INK,0,8,5)
+    for k in range(4):
+        a=2*np.pi*(k+.5)/4; p=O+V(np.cos(a)*.56,-.3+.05*(k%2),np.sin(a)*.42)
+        M.ball(p,.042,"orbit",lite,1.,10,7)
+        for j in range(3): d=V(np.cos(j*2.1),np.sin(j*2.1),0); M.crystal(p+d*.03,d,.055,.014,"orbit",lite,CREAM,.9,4)
+
+# ---- beetles: six builds, no two alike
+def beetle(M,s,A,b,main,belly,acc,G,rng,sf):
+    bid=b["id"]; H=np.asarray(A["head"]); hr=A["head_r"]; dark=mix(main,INK,.35)
+    def lump(c,R,col,bone="root",n=7,cuts=4,p=2.4,glow=0.):
+        B=grove.Boulder(np.asarray(c),V(*R),rng,cuts=cuts,p=p); B.add(M,col,bone,n,glow=glow); return B
+    def seam(B,col,glow=0.):
+        B.strip(M,[V(0,np.sin(a),np.cos(a)) for a in np.linspace(2.6,.2,9)],.035,(col,col,col),"root",.006,glow,taper=False)
+    if bid=="pumiro":   # a pumice raft it rides on: flat keel, bow and stern curled up
+        stone=hexc("#e8ddc8")
+        B=lump((0,.74,.2),(.36,.16,.46),stone,p=3.)
+        for sg,z in((1,.62),(-1,-.2)):
+            P=drift.path([V(0,.76,z-sg*.14),V(0,.82,z+sg*.04),V(0,.97,z+sg*.1),V(0,1.07,z+sg*.02)],8); drift.strand(M,P,(.12,.1,.065,.025),.7,V(0,1,0),"root",stone,mix(stone,acc,.5),0,0,8,line=.8)
+        for i in range(11):
+            d=norm(V(np.cos(i*2.4)*.8,.75,np.sin(i*2.4)*.8)); p=B.on(d,.002); r=.028+.022*rng.random(); M.ball(p,V(r,r*.5,r),"root",mix(stone,hexc("#8a6a58"),.55),0,8,4)
+        ring(M,V(0,.73,.2),.37,.028,"root",acc,V(0,1,0),24,6,1.27,.6)
+    elif bid=="obsidune":   # black glass: tall keeled ridge and one long blade of a horn
+        glass=mix(main,hexc("#4b3a6a"),.45); lump((0,.80,.22),(.41,.29,.50),glass,cuts=12,p=2.8)
+        for i,(z,h) in enumerate(((-.1,.28),(.13,.5),(.38,.38),(.6,.2))):
+            M.crystal(V(0,1.0-.04*abs(i-1.5),z),norm(V(0,1,.45)),h,.09,"root",glass,acc,.45,4)
+        for q in(-1,1): M.crystal(V(q*.28,.92,.3),norm(V(q*.8,.8,.3)),.24,.07,"root",glass,mix(acc,CREAM,.3),.45,4)
+        P=drift.path([H+V(0,hr*.7,-hr*.5),H+V(0,hr*1.5,-hr*1.2),H+V(0,hr*2.4,-hr*1.25),H+V(0,hr*3.0,-hr*.6)],10)
+        drift.strand(M,P,(.075,.065,.045,.004),.4,V(1,0,0),"head",glass,mix(acc,CREAM,.4),.5,0,6,line=.9)
+    elif bid=="sootick":   # a soot bead: wing cases lifted like a lid over a glowing back
+        M.ball(V(0,.82,.2),V(.3,.27,.33),"root",mix(acc,CREAM,.15),.8,18,11)
+        soot=hexc("#3a3440")
+        for q in(-1,1):
+            B=lump((q*.3,1.02,.22),(.17,.085,.36),soot,cuts=1,p=2.2)
+            for d in((V(q*.3,1,-.3),V(q*.1,1,.45))): M.ball(B.on(norm(d),.002),V(.05,.02,.05),"root",mix(main,CREAM,.3),0,10,4)
+        for i,(y,z,r) in enumerate(((1.22,.55,.085),(1.38,.68,.06),(1.5,.82,.04))): M.ball(V((i%2-.5)*.08,y,z),r,"root",mix(soot,CREAM,.25+.15*i),0,10,7)
+    elif bid=="rollek":   # rides behind a great rolled ball of damp sand
+        sand=hexc("#d8b67a"); c=V(0,1.02,.34)
+        M.ball(c,V(.42,.42,.42),"root",sand,0,22,14,sand*.78)
+        for k,ax in enumerate((V(.2,1,.25),V(1,.3,-.2),V(.15,.25,1))): ring(M,c,.415,.018,"root",mix(sand,hexc("#8a6440"),.5),norm(ax),30,5)
+        for i in range(14): y=1-2*(i+.5)/14; rr=np.sqrt(1-y*y); a=i*2.4; M.ball(c+V(np.cos(a)*rr,y,np.sin(a)*rr)*.41,.034,"root",mix(sand,CREAM,.4),0,6,4)
+        for q in(-1,1): M.tube([V(q*.24,.6,-.05),V(q*.42,.98,.08),V(q*.34,1.2,.16)],[.05,.038,.026],"chest",dark,dark,7)
+    elif bid=="tumbarok":   # it carries the tower it builds
+        clay=mix(acc,hexc("#d9b184"),.5); lump((0,.76,.22),(.38,.2,.46),main,p=3.)
+        y=.9
+        for i,(w,h) in enumerate(((.27,.22),(.215,.2),(.16,.19))):
+            lathe(M,V(0,y,.24),[(w*1.04,0),(w,h*.2),(w*.86,h*.85),(w*.97,h*.9),(w*.97,h),(w*.7,h*1.02)],"root",[clay*.75,clay,clay,mix(clay,CREAM,.35),mix(clay,CREAM,.35),INK],V(0,1,.1),14)
+            for a in((-.5,.9,2.5) if i<2 else (-.3,)):
+                o=V(np.sin(a),0,-np.cos(a)); M.ball(V(0,y+h*.5,.24+h*.05)+o*w*.9,V(.038,.062,.038),"root",INK,0,9,6)
+            y+=h*.98
+        for x,z in((-1,-1),(1,-1),(1,1),(-1,1)): M.ball(V(x*.09,y+.03,.24+z*.09+.06),V(.038,.06,.038),"root",clay,0,7,5)
+    else:   # zappeg: a tuning fork of a snout, a current jumping across it
+        lump((0,.80,.22),(.32,.27,.40),main,cuts=1,p=2.2)
+        for q in(-1,1):
+            B=grove.Boulder(V(q*.17,.93,.3),V(.14,.12,.34),rng,cuts=0,p=2.2); B.add(M,mix(main,acc,.3),"root",5)
+            M.tube([H+V(q*hr*.3,hr*.62,-hr*.55),H+V(q*hr*.75,hr*1.3,-hr*.95),H+V(q*hr*.8,hr*2.45,-hr*1.1)],[.05,.038,.036],"head",dark,mix(dark,acc,.5),8)
+            M.ball(H+V(q*hr*.8,hr*2.55,-hr*1.1),.058,"head",acc,1.,10,7)
+        y=H[1]+hr*2.55; M.tube([V(x,y+dy,H[2]-hr*1.1) for x,dy in zip(np.linspace(-hr*.75,hr*.75,7),(0,.06,-.03,.05,-.05,.04,0))],[.013]*7,"head",CREAM,CREAM,4,glow=1)
+
+# ---- long necks: a frill from crown to shoulder, and a soft dewlap under the throat
+def sauro(M,s,A,b,main,belly,acc,G,rng,sf):
+    H=np.asarray(A["head"]); hr=A["head_r"]; nk=[np.asarray(q) for q in A["neck"]]; bk=[np.asarray(q) for q in A["back"]]
+    path=locks.Spine([H+V(0,0,hr*.5),nk[1]*.5+nk[0]*.5+V(0,0,.04),nk[0],bk[0],bk[1]])
+    n=12
+    for i in range(n):
+        u=.03+.9*i/(n-1); o=path.at(u); t=path.tan(u); d=norm(np.cross(V(1,0,0),t)); d=d if d[1]+d[2]>0 else -d
+        p=sf(o,d); h=.075+.11*np.sin(np.pi*(i+1.5)/(n+2)); bn="head" if u<.08 else "neck" if u<.6 else "chest"
+        M.blade(p-d*.03,norm(d+t*.75),V(1,0,0),h*1.25,h*.55,bn,mix(main,acc,.35),mix(acc,CREAM,.2),G*.3,.1,curl=.12,th=.22,shape="leaf")
+    if b["id"]=="orrowen":   # mapped as a hill: turf, a few stones and little trees ride on its back
+        c=(bk[0]+bk[1])*.5+V(0,A["body_r"]*.62,.12); turf=hexc("#8cb84e")
+        B=grove.Boulder(c,V(.34,.22,.46),rng,cuts=3,p=2.2); B.add(M,hexc("#a89878"),"root",7,moss=turf)
+        for x,z,h in((-.1,.14,.36),(.14,.3,.26),(-.04,-.14,.22),(.17,-.02,.16)):
+            p=B.on(norm(V(x*2.5,1,z*1.6-.1))); M.tube([p-V(0,.03,0),p+V(0,h*.55,0)],[.028,.017],"root",hexc("#7a5236"),hexc("#8d6a46"),6)
+            grove.puff(M,p+V(0,h*.75,0),(h*.34,h*.32,h*.34),"root",(hexc("#4f8a3a"),hexc("#79b04a"),hexc("#c6e079")),rng,3,.3)
+
+# ---- spiders: what rides on the abdomen
+def spider(M,s,A,b,main,belly,acc,G,rng,sf):
+    bid=b["id"]; bk=[np.asarray(q) for q in A["back"]]; mid=bk[1]; lite=mix(acc,CREAM,.4)
+    up=lambda dx,dz: sf(mid,norm(V(dx,1,dz)))
+    if bid=="vashqar":   # a crimson hourglass and a crown of hooked silk spines
+        for z,sg in((-.25,1),(.3,-1)):
+            c=up(0,z); M.blade(c+V(0,.012,-sg*.11),V(0,.05,sg),V(0,1,0),.2,.11,"root",acc*.7,acc,.5,0,curl=.0,th=.12,shape="spike")
+        for i in range(10):
+            a=i*np.pi/5+.3; p=sf(mid,norm(V(np.cos(a)*.85,.55,np.sin(a)*.85))); d=norm(p-mid)
+            M.tube([p-d*.03,p+d*.11+V(0,.05,0),p+d*.17+V(0,.16,0),p+d*.12+V(0,.23,0)],[.035,.026,.015,.003],"root",mix(main,acc,.3),acc,6)
+    elif bid=="auroweft":   # bright thread streaming off it like the aurora
+        M.ball(up(0,.1),V(.13,.06,.16),"root",lite,.8,12,7)
+        for i,x in enumerate((-.16,-.05,.07,.17)):
+            p=up(x*2,.45); col=(acc,hexc("#62d8ff"),hexc("#c58bff"),acc)[i]
+            P=drift.path([p,p+V(x*.8,.3,.18),p+V(x*1.8,.18+.05*i,.48),p+V(x*1.2,.42,.74),p+V(x*2.2,.3,.95)],13)
+            drift.strand(M,P,(.02,.05,.06,.045,.006),.15,V(0,1,0),"root",col,mix(col,CREAM,.5),.9,.9,6,line=.2)
+    elif bid=="rimelid":   # its frozen lid, hinged open, with icicles along the rim
+        ice=hexc("#bfe6f4"); c=up(0,.15); h=c+V(0,.02,.2); ax=norm(V(0,.55,-.83)); ctr=h+norm(V(0,.83,.55))*.25
+        lathe(M,ctr,[(.01,-.045),(.27,-.03),(.28,0),(.23,.05),(.1,.085),(.01,.095)],"root",[ice*.8,ice*.85,ice,mix(ice,acc,.25),ice,CREAM],V(0,-.5,.87),18)
+        for k in range(9):
+            a=np.pi*(k/8); o=ctr+V(np.cos(a)*.27,-np.sin(a)*.27*.87,-np.sin(a)*.27*.5); M.crystal(o,V(0,-1,0),.07+.04*(k%2),.022,"root",ice,CREAM,.2,4)
+    elif bid=="hushling":   # pretends to be a knot of old web
+        for k,ax in enumerate((V(.3,1,.2),V(1,.2,.4),V(.2,.3,1),V(.8,.8,-.3))):
+            ring(M,mid+V(0,.02,0),.37*b["visual"]["bulk"]**.4,.008,"root",CREAM*.9,norm(ax),24,4)
+    elif bid=="teelo":   # round dew floats on its back
+        for x,z,r in((0,.05,.11),(-.2,.3,.07),(.19,.34,.08)):
+            p=up(x*2.2,z); M.ball(p+V(0,r*.5,0),r,"root",mix(acc,CREAM,.35),.2,14,9); M.ball(p+V(-r*.35,r*1.1,-r*.45),r*.22,"root",V(1,1,1),.6,6,4)
+
+# ---- serpents and lizards
+def serpent(M,s,A,b,main,belly,acc,G,rng,sf,nearbone):
+    bid=b["id"]; H=np.asarray(A["head"]); hr=A["head_r"]; bk=[np.asarray(q) for q in A["back"]]
+    if bid=="sluvereth":   # a broad frilled hood, and lily pads from the mats it coils under
+        c=H+V(0,-hr*.15,hr*.55)
+        for k in range(9):
+            a=-.55+k*(np.pi+1.1)/8; d=V(np.cos(a),np.sin(a),.22); L=hr*(1.35+.35*(k%2==0))
+            M.blade(c,norm(d),V(0,0,-1),L,hr*.46,"head",mix(main,acc,.15),acc,G*.5,.25,curl=.06,th=.1,rings=5,shape="leaf")
+        pad=hexc("#4f9a5a")
+        for p,r in((bk[2],.2),(bk[4],.17),(bk[5],.12)):
+            q=sf(p,V(0,1,0))+V(0,.012,0); bn=nearbone(q)
+            lathe(M,q,[(r,0),(r*.96,.018),(r*.55,.028),(.01,.03)],bn,[pad*.8,mix(pad,CREAM,.3),pad,pad*.9],seg=15)
+        q=sf(bk[2],V(0,1,0))+V(0,.05,0)
+        for k in range(7): a=k*2*np.pi/7; M.blade(q,norm(V(np.cos(a),.75,np.sin(a))),V(0,1,0),.14,.055,nearbone(q),CREAM,hexc("#ff9ac0"),.2,.1,curl=.2,th=.15,shape="leaf")
+    else:   # nettix: looks like a vine with fruit on it
+        green=hexc("#5f9a3c"); pts=[sf(H,V(0,1,.3))]+[sf(p,V((i%2*2-1)*.7,.7,0)) for i,p in enumerate(bk)]
+        M.tube([p+V(0,.012,0) for p in pts],[.022]*len(pts),"chest",green*.8,green,6)
+        for i,p in enumerate(pts[1:6]):
+            sd=(i%2*2-1); bn=nearbone(p)
+            M.blade(p,norm(V(sd,.55,.25)),V(0,1,0),.24-.02*i,.095,bn,green,hexc("#b4d85a"),0,.5,curl=.2,th=.1,rings=5,shape="leaf")
+            f=p+V(-sd*.09,.04,.05)
+            for d in(V(0,0,0),V(.06,-.035,.02),V(-.02,-.05,-.05)): M.ball(f+d,.052,bn,hexc("#d8344a"),.1,10,7); M.ball(f+d+V(-.015,.025,-.04),.012,bn,V(1,.85,.85),.3,5,4)
+
+def lizard(M,s,A,b,main,belly,acc,G,rng,sf,nearbone):
+    bid=b["id"]; H=np.asarray(A["head"]); hr=A["head_r"]; bk=[np.asarray(q) for q in A["back"]]
+    if bid=="grimharn":   # waits so long that moss grows on it and a frog sits on its brow
+        turf=hexc("#6f9440")
+        for p,r in((bk[0],.2),(bk[1],.24),(bk[2],.17)):
+            q=sf(p,V(0,1,0)); grove.puff(M,q+V(0,.0,0),(r*1.15,r*.36,r*1.1),nearbone(q),(turf*.7,turf,mix(turf,CREAM,.35)),rng,3,.1)
+        green=hexc("#8fd455"); t=sf(H,V(0,1,.1))+V(0,.055,0)
+        M.ball(t,V(.11,.075,.1),"head",green,0,14,9,mix(green,CREAM,.5))
+        for q in(-1,1):
+            e=t+V(q*.058,.072,-.045); M.ball(e,.038,"head",CREAM,.1,10,7); M.ball(e+V(q*.004,.004,-.033),.018,"head",INK,0,8,5)
+            M.ball(t+V(q*.1,-.045,-.04),V(.05,.022,.06),"head",green*.8,0,8,5)
+    else:   # prickwin: a water barrel on its back, in bloom
+        skin=hexc("#4f9a5c"); c=sf(bk[1],V(0,1,0))+V(0,.17,.02)
+        for k in range(9):
+            a=k*2*np.pi/9; M.ball(c+V(np.cos(a)*.085,0,np.sin(a)*.085),V(.085,.21,.085),"root",mix(skin,CREAM,.12*(k%2)),0,9,8,skin*.7)
+            for y in(-.03,.08): p=c+V(np.cos(a)*.17,y,np.sin(a)*.17); M.crystal(p,norm(V(np.cos(a),.25,np.sin(a))),.06,.008,"root",CREAM,CREAM,.1,3)
+        for p,r,col in((c+V(0,.23,0),.11,hexc("#ff6f9c")),(c+V(.13,.13,.05),.06,hexc("#ffd447")),(c+V(-.12,.11,-.09),.055,hexc("#ffd447"))):
+            for k in range(7): a=k*2*np.pi/7; M.blade(p,norm(V(np.cos(a),.55,np.sin(a))),V(0,1,0),r,r*.42,"root",mix(col,CREAM,.25),col,.15,.2,curl=.15,th=.15,shape="leaf")
+            M.ball(p+V(0,r*.25,0),r*.28,"root",hexc("#ffe27a"),.5,8,5)

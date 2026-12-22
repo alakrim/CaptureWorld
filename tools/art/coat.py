@@ -34,6 +34,7 @@ def markings(b,s,A,m,c,main,belly,acc,G,free,headw,bw):
         a=np.clip(a,0,1); c=mix(c,col,(a*k)[:,None]); uv[:,0]=np.maximum(uv[:,0],a*glow)
     ink=acc if abs(acc.mean()-main.mean())>.12 else (light(acc,.45) if main.mean()<.45 else deep(acc,.8)*.8)
     kind="stripes" if "stripes" in F else "dapples" if "spots" in F else ("saddle","dorsal","plain","mask","collar")[pick(b["id"],5)]
+    if kind=="collar" and vis["body"]=="sauropod": kind="plain"
     if kind=="stripes":
         # tapering bands swept back from the spine, thinning to a point down each flank
         q=u*4.3+ax/br*.45; d=np.abs(q-np.floor(q)-.5); reach=np.clip(dorsal,0,1)

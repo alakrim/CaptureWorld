@@ -12,6 +12,7 @@ def build(b,trim=0):
     vis=b["visual"]; F=set(vis["features"]); el=b["elements"][0]; G=vis["glow"]
     main,belly,acc=(hexc(vis["colors"][k]) for k in("main","belly","accent")); rng=np.random.default_rng(zlib.crc32(b["id"].encode())); st=b.get("stage",1)
     kw=dict(tail=((0,.0,.24),(0,-.06,.27),(0,.04,.26)),tr=(.085,.062,.046,.03)) if vis["body"]=="bovine" and "tail_leaf" in F else {}
+    if vis["body"]=="canine" and "mane_flame" in F: kw["soft"]=True   # the fire hounds have their own finished shape (blaze.py)
     s=BODY[vis["body"]](vis["bulk"],**kw); A=s.anchor; H=A["head"]; hr=A["head_r"]; hb=s.bones["head"][0]
     eyes_c=H+V(0,hr*.25,-hr*.6) if "eyes_at" not in A else np.mean([e[0] for e in A["eyes_at"]],0); s.bone("eyes",eyes_c,"head")
     M=Mesh(s.bones); sf=s.surf
@@ -20,6 +21,13 @@ def build(b,trim=0):
     if body=="crab": F-={"back_shell","back_spikes","back_crystals","back_moss","horn_single","antennae","tusks"}
     if body=="ray": F-={"spots","back_spikes","antennae"}
     if body=="worm": F-={"back_spikes","back_leaves","crest_spikes","fangs","tusks"}
+    if body=="beetle": F-={"back_shell","back_crystals","horn_single","antennae" if b["id"] in("zappeg","sootick") else "back_spikes"}
+    if body=="cluster": F-={"back_leaves","gem_forehead" if b["id"]=="wispen" else "sparks"}
+    if body=="ape": F-={"back_spikes"} if "back_crystals" in F else set()
+    if b["id"]=="orrowen": F-={"back_leaves","back_moss","flowers"}
+    if body=="spider": F-={"mane_fur"}
+    if body=="serpent": F-={"back_leaves","crest_spikes","fins_side","tail_fin"}
+    if body=="lizard": F-={"back_moss","flowers","back_spikes" if b["id"]=="prickwin" else "none"}
     if body=="golem": F-={"back_crystals","back_spikes","back_moss","spots","gem_forehead","horn_single","antennae","tusks"}; grove.golem(M,s,A,b,main,belly,acc,G,rng)
     if body=="treant": F-={"mane_flame","mane_leaf","horns_curved","back_crystals","back_leaves","back_moss","back_mushrooms","tentacles","halo"}
     # ---- helpers for placing tufts
@@ -73,7 +81,7 @@ def build(b,trim=0):
         dress.spiral_shell(M,V(0,r*1.16,.22),V(r*.66,r*1.1,r*1.12),sc,"root",G*.35,tilt=-.12)
     elif vis["body"]=="octopus" and "back_shell" in F:
         r=.3*grow; dress.spiral_shell(M,V(0,1.23,.17),V(r*.84,r*.95,r),acc,"head",G*.35,tilt=-.5,mouth=True)
-    elif "back_shell" in F or A.get("auto_shell"):
+    elif "back_shell" in F or (A.get("auto_shell") and vis["body"]!="beetle"):
         q=np.mean(bk,0); tt=vis["body"]=="turtle"; L=np.linalg.norm(np.subtract(bk[-1],bk[0]))*.5+br*(1.05 if tt else .75); sc=acc if "back_shell" in F else mix(main,DARK,.4); bn="root" if not A.get("upright") else cb; R=(V(br*1.62,br*1.25,L) if tt else V(br*1.42,br*.95,L)) if not A.get("upright") else V(br*1.35,.42,br*.7)
         o=q+(V(0,br*(.35 if tt else .42),0) if not A.get("upright") else V(0,.02,br*.45)); M.ball(o,R,bn,sc,0,16,9,sc*.55)
         for i in range(17): a=i*2.399; r0=.12+.8*np.sqrt(i/17); yy=np.sqrt(max(0,1-r0*r0)); d=V(np.cos(a)*r0,yy,np.sin(a)*r0) if not A.get("upright") else V(np.cos(a)*r0,np.sin(a)*r0,yy); M.crystal(o+d*R*.9,norm(d/R),.085*grow,.1*(1-.3*r0),bn,sc*.8,mix(sc,V(1,1,.9),.3),G*.35,6)
@@ -81,7 +89,16 @@ def build(b,trim=0):
         pts=[sf(V(0,.55,zz),V(0,1,0))+V(0,.004,0) for zz in np.linspace(-.05,.62,6)]; M.tube(pts,[.012]*6,"root",DARK,DARK,4)
     if A.get("auto_quills"):
         nq=72 if vis["size"]<.7 else 120
-        for i in range(nq): a=i*2.399; y=1-(i/nq)*1.15; rr=np.sqrt(max(0,1-y*y)); d=V(np.cos(a)*rr,max(y,-.1),np.sin(a)*rr*1.1+.25); o=mix(bk[0],bk[-1],np.clip(d[2]*.6+.45,0,1)); p=sf(o,d); M.blade(p-norm(d)*.03,norm(norm(d)+V(0,.1,.75)),d,(.2+.05*rng.random())*grow,.034,nearbone(p),mix(main,DARK,.35),acc,G*.4,.05,curl=.05,th=.9,rings=2,shape="spike")
+        for i in range(nq):
+            a=i*2.399; y=1-(i/nq)*1.15; rr=np.sqrt(max(0,1-y*y)); d=V(np.cos(a)*rr,max(y,-.1),np.sin(a)*rr*1.1+.25); o=mix(bk[0],bk[-1],np.clip(d[2]*.6+.45,0,1)); p=sf(o,d)
+            if np.linalg.norm(p-H)<hr*1.55 or p[2]<H[2]+hr*.5: continue
+            M.blade(p-norm(d)*.03,norm(norm(d)+V(0,.1,.75)),d,(.2+.05*rng.random())*grow,.034,nearbone(p),mix(main,DARK,.35),acc,G*.4,.05,curl=.05,th=.9,rings=2,shape="spike")
+    if vis["body"]=="sauropod": kin.sauro(M,s,A,b,main,belly,acc,G,rng,sf)
+    if vis["body"]=="spider": kin.spider(M,s,A,b,main,belly,acc,G,rng,sf)
+    if vis["body"]=="serpent": kin.serpent(M,s,A,b,main,belly,acc,G,rng,sf,nearbone)
+    if vis["body"]=="lizard": kin.lizard(M,s,A,b,main,belly,acc,G,rng,sf,nearbone)
+    if vis["body"]=="beetle": kin.beetle(M,s,A,b,main,belly,acc,G,rng,sf)
+    if vis["body"]=="cluster": kin.cluster(M,s,A,b,main,belly,acc,G,rng,sf)
     if vis["body"]=="ray": kin.ray(M,s,A,b,main,belly,acc,G,rng,sf)
     if vis["body"]=="worm": kin.worm(M,s,A,b,main,belly,acc,G,rng,sf,nearbone)
     if vis["body"]=="crab": kin.crab(M,s,A,b,main,belly,acc,G,rng,sf)
@@ -90,7 +107,7 @@ def build(b,trim=0):
         for k in range(12): a=k*np.pi/6; d=V(np.cos(a),np.sin(a),0); M.blade(o+d*r*.95+V(0,0,.0),norm(V(0,0,-1)-d*.6),d,.13,.035,"head",BONEC*.9,BONEC,0,0,curl=-.2,th=.9,rings=2,shape="spike")
     if A.get("petals"): drift.eyeling(M,s,A,b,main,belly,acc,G,grow,rng)
     if vis["body"]=="jelly": drift.jelly(M,s,A,b,main,belly,acc,G,grow,rng)
-    if "orbit" in A:
+    if "orbit" in A and vis["body"]!="cluster":
         for j,(cnt,R0,bn) in enumerate(((6,.42,"orbit"),(5,.56,"orbit2"))):
             for k in range(cnt): a=2*np.pi*k/cnt+j; d=V(np.cos(a),(.35 if j else -.2)*np.sin(a*(1 if j else 2)),np.sin(a)); r=rng.uniform(.07,.13)*grow; M.crystal(A["orbit"]+d*R0*grow-V(0,r*.7,0),norm(V(rng.normal()*.3,1,rng.normal()*.3)),r*2.1,r*.62,bn,mix(main,DARK,.15),mix(acc,V(1,1,1),.25),.1+G*.6,5)
     if A.get("back_fin"): along(bk,6,lambda i,u,q,ax,uu:M.blade(sf(q,uu)-uu*.02,norm(uu+V(0,.35-.6*u,0)),V(1,0,0),(.2-.05*abs(u-.4))*grow,.05,nearbone(q),main*.85,acc,G*.5,.8,curl=.0,th=.14,rings=3,shape="feather"),upv)

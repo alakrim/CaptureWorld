@@ -1,6 +1,7 @@
 """What a beast wears over its skin: manes, tails, leaf ridges, ears and the face."""
 import numpy as np
 from sculpt import V, norm, mix, hexc
+import locks
 from locks import lock, swept, plume, chain_weights, Spine, hug
 import faces, blaze
 from coat import deep, light, DARK, WINE
@@ -29,15 +30,46 @@ def frame(ax):
     if top[1]+top[2]*.6<0: top,side=-top,-side
     return top,side
 
+def lobe(M,p,d,flow,L,R,bone,cols,g,soft=.45,curl=.3):
+    """one soft billow: round where it leaves the body, thinning back into a little curl"""
+    d=norm(d); f=norm(flow); up=V(0,1,0)
+    a=p+d*R*.15; P=(a,a+f*L*.34+d*R*.85,a+f*L*.78+d*R*.6+up*L*.02,a+f*L+d*R*.2+up*L*curl)
+    ts=(0,.12,.3,.5,.72,.9); rad=(.5,.92,1.0,.88,.55,.2); n=7; verts=[];nrm=[];col=[];uv=[];a_=[]
+    for t,r in zip(ts,rad):
+        c,dv=locks.bezier(P,t); dv=norm(dv); u=norm(d-dv*np.dot(d,dv)); x=np.cross(dv,u)
+        for k in range(n):
+            q=2*np.pi*k/n; o=x*np.cos(q)+u*np.sin(q); verts.append(c+o*R*r*(1.0 if np.sin(q)>-.2 else .8))
+            nn=norm(o*(1-soft)+d*soft); nrm.append(nn)
+            w=np.clip(.55+.55*o[1]+t*.35,0,1); col.append(np.clip(mix(cols[0],cols[1],min(1,w*2)) if w<.5 else mix(cols[1],cols[2],w*2-1),0,1)); uv.append((g*t,.45*t*t)); a_.append(.75*(1-t*.5))
+    tip,dv=locks.bezier(P,1.); verts.append(tip); nrm.append(norm(norm(dv)*.4+d)); col.append(np.asarray(cols[2])); uv.append((g,.45)); a_.append(.3)
+    F=[]; m=len(ts)
+    for i in range(m-1):
+        for k in range(n): q,w_=i*n+k,i*n+(k+1)%n; F+=[(q,w_,q+n),(w_,w_+n,q+n)]
+    for k in range(n): F.append(((m-1)*n+k,(m-1)*n+(k+1)%n,m*n))
+    base,_=locks.bezier(P,0.); verts.append(base-f*R*.35); nrm.append(norm(d-f)); col.append(np.asarray(cols[1])); uv.append((0,0)); a_.append(.5)
+    for k in range(n): F.append(((k+1)%n,k,m*n+1))
+    verts=np.array(verts); F=np.array(F); cen=verts[F].mean(1); axis=np.array([locks.bezier(P,t)[0] for t in np.linspace(0,1,12)])
+    geo=cen-axis[np.linalg.norm(cen[:,None]-axis[None],axis=2).argmin(1)]; V_=verts
+    flip=np.einsum("ij,ij->i",np.cross(V_[F[:,1]]-V_[F[:,0]],V_[F[:,2]]-V_[F[:,0]]),geo).sum()<0
+    locks.add(M,verts,F[:,::-1] if flip else F,nrm,col,uv,[bone]*len(verts),a_,False)
+
+def billow(s,M,A,stops,G,grow,big,rng):
+    """a mane of cloud: overlapping soft lobes streaming back from behind the head, the face left clear"""
+    H=np.asarray(A["head"],float); hr=A["head_r"]; nk=[np.asarray(q,float) for q in A["neck"]]; bk=[np.asarray(q,float) for q in A["back"]]; cb=A["chest_bone"]
+    path=Spine([mix(H,nk[1],.6)+V(0,0,hr*.25),nk[0],mix(bk[0],bk[1],.5)]); size=min(max(big,hr*.9),.23)
+    shade=(mix(stops[0],V(.55,.5,.75),.25),stops[1],stops[2])
+    for j,(u,cnt,arc,lf,rf) in enumerate(((.02,7,2.2,1.25,.42),(.28,8,2.3,1.7,.50),(.60,6,1.9,1.75,.48),(.90,3,.9,1.6,.42))):
+        o=path.at(u); ax=path.tan(u); top,side=frame(-ax)
+        for k in range(cnt):
+            a=((k+.5)/cnt*2-1)*arc+rng.uniform(-.1,.1) if cnt>1 else 0.
+            dr=norm(top*np.cos(a)+side*np.sin(a)); p=s.surf(o,dr); L=size*lf*rng.uniform(.85,1.15)*(1-.2*abs(a)/(arc+1e-9)); R=size*rf*rng.uniform(.88,1.12)
+            flow=ax+V(0,.12-.5*(abs(a)/(arc+1e-9))**2,.75)+side*np.sin(a)*.25
+            lobe(M,p-dr*R*.3,dr,flow,L,R,"neck" if u<.3 else cb,shade,G*.3,curl=.34+.24*((j+k)%2))
+
 def mane(s,M,A,kind,main,belly,acc,G,st,grow,big,rng,crown):
     H=np.asarray(A["head"]); hr=A["head_r"]; nk=[np.asarray(q) for q in A["neck"]]; cb=A["chest_bone"]; bk=[np.asarray(q) for q in A["back"]]
     stops=tones(kind,main,belly,acc); g={"flame":G*.8+.14,"leaf":G*.2,"fur":G*.2,"cloud":G*.3}[kind]; fl={"flame":.85,"leaf":.22,"fur":.3,"cloud":.4}[kind]
-    if kind=="cloud":
-        line=Spine([nk[1],nk[0]])
-        for i in range(24):
-            a=rng.uniform(-2.5,2.5); u=rng.random(); o=line.at(u); ax=-line.tan(u); top,side=frame(ax); d=top*np.cos(a)+side*np.sin(a)
-            M.ball(s.surf(o,d),V(1,.85,1)*rng.uniform(.09,.16)*grow,"neck" if u<.5 else cb,stops[2],G*.2,9,6,stops[0])
-        return
+    if kind=="cloud": return billow(s,M,A,stops,G,grow,big,rng)
     if kind=="leaf": return leafridge(s,M,A,stops,g,st,grow,big,rng)
     path=Spine([H+V(0,hr*.1,hr*.35),mix(nk[1],nk[0],.55),nk[0],mix(nk[0],bk[0],.6)])
     def bones(u): return "head" if u<.08 else "neck" if u<.55 else {"neck":max(0,1-(u-.55)*3),cb:min(1,(u-.55)*3)}
