@@ -217,6 +217,8 @@ func _prop_lod(m: Mesh) -> Mesh:
 		if w > 0.75: full.append_array(ix.slice(i, i + 3))
 		elif w > 0.4: mid.append_array(ix.slice(i, i + 3))
 		else: low.append_array(ix.slice(i, i + 3))
+	if mid.size() >= full.size(): mid.clear()      # a stand-in must be lighter than the shape before it, the engine refuses it otherwise
+	if low.size() >= (full.size() if mid.is_empty() else mid.size()): low.clear()
 	if mid.is_empty() and low.is_empty(): return m
 	var lods := {}
 	if not mid.is_empty(): lods[0.05] = mid
