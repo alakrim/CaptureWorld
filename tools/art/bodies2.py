@@ -84,7 +84,7 @@ def centipede(b):
 def worm(b):
     s=Sculpt(); r=.27*(.65+.35*b); pts=[V(0,1.05,-.42),V(0,.88,-.16),V(0,.55,.0),V(0,.26,.14),V(.1,.2,.45),V(-.05,.16,.78),V(.08,.09,1.08)]; s.bone("root",pts[3]); s.bone("chest",pts[2],"root"); s.bone("neck",pts[1],"chest")
     for i in range(5): t=i/4; [s.ell(pts[i]*(1-u)+pts[i+1]*u,V(1,1,1)*r*(1.0-.08*(i+u)),{0:"neck",1:"chest",2:"root",3:"root",4:"tail1"}[i],"body",.03) for u in(0,.5)]
-    head(s,pts[0]+V(0,.02,-.1),r*1.0,"neck",(0,0,0),eye=.2,eyedir=(.75,.6,-.5),jaw=False,nose=False); tailchain(s,pts[4:],[r*.72,r*.55,r*.2]); return std(s,neck=[pts[2],pts[1]],neck_r=(r,r),back=[pts[1]+V(0,.05,.1),pts[2]+V(0,.05,.1),pts[3],pts[4],pts[5]],body_r=r,chest=V(0,.7,-.3),side=V(r,.6,0),maw=True)
+    head(s,pts[0]+V(0,.02,-.1),r*1.05,"neck",(0,0,0),eye=.29,eyedir=(.6,.42,-.7),jaw=False,nose=False); tailchain(s,pts[4:],[r*.72,r*.55,r*.2]); return std(s,neck=[pts[2],pts[1]],neck_r=(r,r),back=[pts[1]+V(0,.05,.1),pts[2]+V(0,.05,.1),pts[3],pts[4],pts[5]],body_r=r,chest=V(0,.7,-.3),side=V(r,.6,0),maw=True)
 def snail(b):
     s=Sculpt(); s.bone("root",V(0,.15,.2)); s.bone("chest",V(0,.25,-.2),"root"); w=.75+.25*b; s.tube([V(0,.1,.75),V(0,.13,.35),V(0,.15,-.1),V(0,.34,-.36),V(0,.6,-.44)],[.04,.15*w,.19*w,.15*w,.12],["root","root","chest","neck"],"body",.08); s.bone("neck",V(0,.34,-.36),"chest"); s.bones=dict(root=s.bones["root"],chest=s.bones["chest"],neck=s.bones["neck"])
     head(s,V(0,.7,-.5),.16,"neck",(.02,.11,.1),.3,0,jaw=False,nose=False); s.anchor["eye_r"]=.072; s.anchor["eyes_at"]=[]

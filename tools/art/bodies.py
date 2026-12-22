@@ -108,15 +108,15 @@ def fish(b):
     tailchain(s,[V(0,y,.4),V(0,y+.01,.62),V(0,y+.02,.8),V(0,y+.03,.95)],[.17*w,.1,.06,.04]); s.anchor.update(neck=[V(0,y,-.2),V(0,y,-.4)],neck_r=(.24,.2),back=[V(0,y+.08,-.25),V(0,y+.08,0),V(0,y+.04,.3)],body_r=.3*w,chest=V(0,y-.1,-.5),side=V(.2*w,y-.05,-.15),auto_fins=True,chest_bone="chest"); return s
 def ray(b):
     s=Sculpt(); y=.45; s.bone("root",V(0,y,0)); s.bone("chest",V(0,y,-.1),"root"); s.ell(V(0,y,0),V(.36,.15*b,.5),"root","body",.12); s.bone("neck",V(0,y,-.3),"chest")
-    head(s,V(0,y+.02,-.4),.19,"neck",(.03,.13,.12),0,.3,(.85,.45,-.35),jaw=False,nose=False,wide=1.3,flat=.75)
+    head(s,V(0,y+.09,-.44),.26,"neck",(.03,.15,.14),0,.34,(.7,.45,-.55),jaw=False,nose=False,wide=1.2,flat=.82)
     for i,q in enumerate((-1,1)):
-        a,c,e=V(q*.25,y,-.02),V(q*.62,y+.02,.05),V(q*1.1,y+.05,.22); s.bone(f"wing{i}",a,"chest"); s.bone(f"wing{i}b",c,f"wing{i}")
+        a,c,e=V(q*.25,y,-.02),V(q*.62,y+.02,.05),V(q*1.1,y+.17,.22); s.bone(f"wing{i}",a,"chest"); s.bone(f"wing{i}b",c,f"wing{i}")
         s.ell((a+c)/2+V(0,0,-.02),V(.36,.07,.4),f"wing{i}","body",.12); s.ell((c+e)/2,V(.34,.04,.22),f"wing{i}b","body",.1,yaw=-q*.45); s.cone(V(q*.14,y,-.5),V(q*.2,y,-.72),.05,.03,"head","body",.05)
     tailchain(s,[V(0,y,.42),V(0,y+.02,.75),V(0,y+.04,1.05),V(0,y+.05,1.35)],[.09,.05,.035,.02]); s.anchor.update(neck=[V(0,y,-.2),V(0,y,-.35)],neck_r=(.2,.2),back=[V(0,y,-.25),V(0,y,0),V(0,y,.25)],body_r=.16,chest=V(0,y-.05,-.4),side=V(.4,y,0),chest_bone="chest"); return s
 def crab(b):
     s=Sculpt(); y=.5; s.bone("root",V(0,y,0)); s.bone("chest",V(0,y,-.05),"root"); s.ell(V(0,y,0),V(.48*b**.5,.27,.38),"root","body",.1); s.ell(V(0,y-.1,-.02),V(.42*b**.5,.18,.33),"root","belly",.08); s.bone("neck",V(0,y,-.2),"chest")
-    head(s,V(0,y+.04,-.26),.17,"neck",(0,0,0),eye=0,jaw=False,nose=False,wide=1.4); s.anchor["eye_r"]=.085; s.anchor["eyes_at"]=[]
-    for q in(-1,1): s.cone(V(q*.13,y+.12,-.32),V(q*.17,y+.34,-.38),.04,.035,"head","body",.03); s.ell(V(q*.17,y+.38,-.38),V(.085,.085,.085),"head","body",.03); s.anchor["eyes_at"].append((V(q*.17,y+.38,-.38),V(q*.35,.1,-1)))
+    head(s,V(0,y+.04,-.26),.17,"neck",(0,0,0),eye=0,jaw=False,nose=False,wide=1.4); s.anchor["eye_r"]=.095; s.anchor["eyes_at"]=[]
+    for q in(-1,1): s.cone(V(q*.13,y+.10,-.34),V(q*.22,y+.44,-.47),.045,.038,"head","body",.03); s.ell(V(q*.23,y+.50,-.48),V(.105,.105,.105),"head","body",.03); s.anchor["eyes_at"].append((V(q*.23,y+.50,-.48),V(q*.3,.12,-1)))
     n=0
     for z in(-.12,.06,.24):
         for q in(-1,1):

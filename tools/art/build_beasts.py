@@ -4,7 +4,7 @@ Usage: build_beasts.py [--force] [--check] [id ...]"""
 import sys, json, pathlib, hashlib, zlib, numpy as np
 from concurrent.futures import ProcessPoolExecutor
 sys.path.insert(0,str(pathlib.Path(__file__).parent))
-from sculpt import *; from bodies import BODY; import bodies2; import paint, coat, dress, blaze, drift, grove, wings as wing
+from sculpt import *; from bodies import BODY; import bodies2; import paint, coat, dress, blaze, drift, grove, kin, wings as wing
 ROOT=pathlib.Path(__file__).parents[2]; OUT=ROOT/"assets/beasts"
 HORN0,HORN1=hexc("#3b2620"),hexc("#8a6a4c"); BONEC=hexc("#efe4cc"); DARK=hexc("#2a2024")
 
@@ -17,6 +17,9 @@ def build(b,trim=0):
     M=Mesh(s.bones); sf=s.surf
     # golems and treants wear their own crowns, gems and growths (grove.py)
     body=vis["body"]
+    if body=="crab": F-={"back_shell","back_spikes","back_crystals","back_moss","horn_single","antennae","tusks"}
+    if body=="ray": F-={"spots","back_spikes","antennae"}
+    if body=="worm": F-={"back_spikes","back_leaves","crest_spikes","fangs","tusks"}
     if body=="golem": F-={"back_crystals","back_spikes","back_moss","spots","gem_forehead","horn_single","antennae","tusks"}; grove.golem(M,s,A,b,main,belly,acc,G,rng)
     if body=="treant": F-={"mane_flame","mane_leaf","horns_curved","back_crystals","back_leaves","back_moss","back_mushrooms","tentacles","halo"}
     # ---- helpers for placing tufts
@@ -79,7 +82,10 @@ def build(b,trim=0):
     if A.get("auto_quills"):
         nq=72 if vis["size"]<.7 else 120
         for i in range(nq): a=i*2.399; y=1-(i/nq)*1.15; rr=np.sqrt(max(0,1-y*y)); d=V(np.cos(a)*rr,max(y,-.1),np.sin(a)*rr*1.1+.25); o=mix(bk[0],bk[-1],np.clip(d[2]*.6+.45,0,1)); p=sf(o,d); M.blade(p-norm(d)*.03,norm(norm(d)+V(0,.1,.75)),d,(.2+.05*rng.random())*grow,.034,nearbone(p),mix(main,DARK,.35),acc,G*.4,.05,curl=.05,th=.9,rings=2,shape="spike")
-    if A.get("maw"):
+    if vis["body"]=="ray": kin.ray(M,s,A,b,main,belly,acc,G,rng,sf)
+    if vis["body"]=="worm": kin.worm(M,s,A,b,main,belly,acc,G,rng,sf,nearbone)
+    if vis["body"]=="crab": kin.crab(M,s,A,b,main,belly,acc,G,rng,sf)
+    if A.get("maw") and vis["body"]!="worm":
         o=sf(H,V(0,-.05,-1)); r=hr*.62; M.ball(o+V(0,0,.05),V(r,r,.08),"head",DARK*.8,0,12,6)
         for k in range(12): a=k*np.pi/6; d=V(np.cos(a),np.sin(a),0); M.blade(o+d*r*.95+V(0,0,.0),norm(V(0,0,-1)-d*.6),d,.13,.035,"head",BONEC*.9,BONEC,0,0,curl=-.2,th=.9,rings=2,shape="spike")
     if A.get("petals"): drift.eyeling(M,s,A,b,main,belly,acc,G,grow,rng)
@@ -144,7 +150,7 @@ def build(b,trim=0):
         drift.whiskers(M,o,hr,"head" if vis["body"]!="wisp" else "tail1",main,acc,G,rng)
     if "halo" in F: c0=H+V(0,hr*1.75,hr*.1); M.tube([c0+V(np.cos(a),0,np.sin(a))*hr*.85 for a in np.linspace(0,2*np.pi,19)],[.02]*19,"head",mix(acc,V(1,1,.85),.5),mix(acc,V(1,1,.85),.5),6,glow=1)
     if "flowers" in F:
-        for i in range(8): q=mix(bk[0],bk[-1],rng.random()); d=V(rng.uniform(-1,1),1,rng.uniform(-.2,.2)); p=sf(q,d); flower(M,p+norm(d)*.03,d,.055,nearbone(p),rng)
+        for i in range(6 if "back_mushrooms" in F else 8): q=mix(bk[0],bk[-1],rng.random()); d=V(rng.uniform(-1,1),1,rng.uniform(-.2,.2)); p=sf(q,d); flower(M,p+norm(d)*.03,d,.055,nearbone(p),rng)
     if "sparks" in F:
         for i in range(9): a=i*2.4; q=mix(bk[0],bk[-1],i/8)+V(np.cos(a),abs(np.sin(a))+.2,np.sin(a)*.4)*(br*1.45); M.crystal(q,norm(V(rng.normal(),1,rng.normal())),.05,.016,"root" if i>4 else cb,acc,mix(acc,V(1,1,1),.6),1.,4)
     # wings
@@ -152,8 +158,9 @@ def build(b,trim=0):
     if wk: wing.build(M,s,A,b,wk,main,belly,acc,G,grow,cb,sf)
     limit=4500 if vis["size"]<.7 else 6500
     used=sum(len(q) for q in M.f); face_room=900+(280 if len(A.get("eyes_at",[0,0]))>2 else 0)
-    body_tris=int(np.clip(limit-used-face_room,1500,3900))-trim; body_tris=650 if body=="golem" else body_tris
+    body_tris=int(np.clip(limit-used-face_room,1500,3900))-trim; body_tris=300 if body=="golem" else 1800 if body=="treant" else body_tris
     m=s.bake(max(body_tris,650),.023)
+    if body=="treant": grove.ridges(s,m)
     c,uv=coat.paint(b,s,A,m,main,belly,acc,G,rng); M.add(m["v"],m["f"],m["n"],c,uv,w=m["w"])
     if body=="treant": grove.treant(M,s,A,b,m,main,belly,acc,G,rng)
     elif body!="golem": dress.face(b,s,M,A,m,main,belly,acc,G)
@@ -196,7 +203,7 @@ def shape_morph(b,M,s):
     for i in range(len(M.v)): w=lambda S:(M.w[i]*np.isin(M.j[i],S)).sum(1,keepdims=True); M.v[i]=f(M.v[i],w(TH),w(TN),w(TT))
     for n,(p,par) in list(s.bones.items()): o=lambda c:np.full((1,1),float(c)); s.bones[n]=(f(p[None].copy(),o(n in HEAD),o(n=="neck"),o(n.startswith("tail")))[0],par)
 def write_glb_checked(i,M,bones): write_glb(OUT/f"{i}.glb",M,bones,i)
-SRC=hashlib.md5(b"".join((pathlib.Path(__file__).parent/f).read_bytes() for f in("sculpt.py","bodies.py","bodies2.py","build_beasts.py","paint.py","coat.py","dress.py","faces.py","locks.py","blaze.py","drift.py","grove.py","wings.py"))).hexdigest()
+SRC=hashlib.md5(b"".join((pathlib.Path(__file__).parent/f).read_bytes() for f in("sculpt.py","bodies.py","bodies2.py","build_beasts.py","paint.py","coat.py","dress.py","faces.py","locks.py","blaze.py","drift.py","grove.py","kin.py","wings.py"))).hexdigest()
 def job(b):
     try: return b["id"],build(b),None
     except Exception as e:

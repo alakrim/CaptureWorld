@@ -2,7 +2,7 @@
 import numpy as np
 from sculpt import V, norm, mix, hexc
 from locks import lock, swept, plume, chain_weights, Spine, hug
-import faces
+import faces, blaze
 from coat import deep, light, DARK, WINE
 
 def tones(kind,main,belly,acc):
@@ -71,32 +71,37 @@ def mane(s,M,A,kind,main,belly,acc,G,st,grow,big,rng,crown):
             swept(s,M,p,d,V(x*.5,.18,1),L,L*.19,"head",jit(rng,stops),lift=.34,flick=.34,side=x*.2,glow=g,flut=fl*.7)
 
 def leaf_at(s,M,p,dr,flow,L,bone,stops,g,fl,lift=.3,flick=.1,wide=.30,side=0.,rings=6):
-    swept(s,M,p,dr,flow,L,L*wide,bone,stops,lift=lift,flick=flick,side=side,glow=g,flut=fl,kind="leaf",rings=rings,th=.3,line=(0.,.55))
+    swept(s,M,p,dr,flow,L,L*wide,bone,stops,lift=lift,flick=flick,side=side,glow=g,flut=fl,kind="leaf",rings=rings,th=.3,line=(0.,.08))
+
+def leafclump(s,M,p,dr,flow,L,bone,stops,g,fl):
+    """one broad leaf of a thick coat, shaded as part of the whole mass"""
+    f=norm(flow); f=norm(f-dr*np.dot(f,dr)*.75)
+    blaze.clump(M,p,dr,f,L,L*.33,bone,stops[0],stops[1],stops[2],g,fl,out=dr,flick=.08,th=.2,line=.55,soft=.6)
 
 def leafridge(s,M,A,stops,g,st,grow,big,rng):
     """overlapping broad leaves from brow to rump"""
     H=np.asarray(A["head"]); hr=A["head_r"]; nk=[np.asarray(q) for q in A["neck"]]; cb=A["chest_bone"]; bk=[np.asarray(q) for q in A["back"]]
     path=Spine([H+V(0,0,hr*.1),mix(nk[1],nk[0],.6),mix(nk[0],bk[0],.55),bk[0],bk[1],bk[-1]+V(0,0,.06)])
-    rows=10
+    rows=7
     for j in range(rows):
         u=.03+.95*j/(rows-1); o=path.at(u); ax=-path.tan(u); top,side=frame(ax)
-        size=np.interp(u,(0,.2,.45,.7,1),(.95,1.45,1.6,1.35,1.05))*big*1.14
+        size=np.interp(u,(0,.2,.45,.7,1),(.95,1.45,1.6,1.35,1.05))*big*1.36
         bone="head" if u<.07 else "neck" if u<.3 else cb if u<.62 else "root"
         cnt,arc=(3,1.05) if j%2 else (4,1.5)
-        if u>.7: cnt,arc=cnt+1,arc*1.2
+        if u>.7: arc=arc*1.15
         for k in range(cnt):
-            a=(k/(cnt-1)*2-1)*arc+rng.uniform(-.1,.1); dr=top*np.cos(a)+side*np.sin(a); p=s.surf(o,dr); L=size*(1-.18*abs(a)/arc)*rng.uniform(.88,1.14)
+            a=(k/(cnt-1)*2-1)*arc+rng.uniform(-.03,.03); dr=top*np.cos(a)+side*np.sin(a); p=s.surf(o,dr); L=size*(1-.18*abs(a)/arc)*rng.uniform(.95,1.06)
             flow=-ax+V(0,-.35*(abs(a)/arc),.2)+side*np.sin(a)*.15
-            sh=1.0+.13*np.cos(a)-.08+rng.uniform(-.09,.09)
-            leaf_at(s,M,p,dr,flow,L,bone,tuple(np.clip(q*sh,0,1) for q in stops),g,fl=.2,lift=.34,flick=.22,side=rng.uniform(-.08,.08))
+            sh=1.0+.13*np.cos(a)-.08+rng.uniform(-.035,.035)
+            leafclump(s,M,p,dr,flow,L*1.05,bone,tuple(np.clip(q*sh,0,1) for q in stops),g,.2)
     # smaller rows carrying on down over the rump to the root of the tail
     end=bk[-1]; down=Spine([end+V(0,0,.04),end+V(0,-.02,.18),end+V(0,-.10,.30)])
-    for j,(u,cnt,arc,lf) in enumerate(((.15,5,1.75,.92),(.55,6,1.85,.76),(.95,5,1.7,.62))):
+    for j,(u,cnt,arc,lf) in enumerate(((.15,4,1.65,.96),(.55,5,1.75,.8),(.95,4,1.6,.66))):
         o=down.at(u); ax=-down.tan(u); top,side=frame(ax)
         for k in range(cnt):
             a=(k/(cnt-1)*2-1)*arc+rng.uniform(-.08,.08); dr=top*np.cos(a)+side*np.sin(a); p=s.surf(o,dr); L=big*lf*rng.uniform(.9,1.1)
-            sh=1.0+.1*np.cos(a)-.06+rng.uniform(-.07,.07)
-            leaf_at(s,M,p,dr,-ax+V(0,-.45,.1)+side*np.sin(a)*.1,L,"root",tuple(np.clip(q*sh,0,1) for q in stops),g,fl=.18,lift=.28,flick=.2,rings=5)
+            sh=1.0+.1*np.cos(a)-.06+rng.uniform(-.03,.03)
+            leafclump(s,M,p,dr,-ax+V(0,-.45,.1)+side*np.sin(a)*.1,L*1.05,"root",tuple(np.clip(q*sh,0,1) for q in stops),g,.18)
     for q in(-1,1):   # small leaves framing the cheeks
         for d,fw,lf in((V(q,-.1,.3),V(q*.4,-.2,1),1.2),(V(q*.8,-.55,.2),V(q*.3,-.6,1),1.0),(V(q*.7,.6,.35),V(q*.5,.35,1),1.35)):
             p=s.surf(H,d); leaf_at(s,M,p,d,fw,hr*lf*grow,"head",jit(rng,stops),g,.2,lift=.3,flick=.2)
@@ -110,7 +115,7 @@ def leafback(s,M,A,main,acc,G,grow,rng):
         cnt,arc=(2,.5) if j%2 else (3,.95)
         for k in range(cnt):
             a=(k/(cnt-1)*2-1)*arc; dr=top*np.cos(a)+side*np.sin(a); p=s.surf(o,dr)
-            leaf_at(s,M,p,dr,-ax+side*np.sin(a)*.35,L*rng.uniform(.88,1.12),cb if u<.55 else "root",jit(rng,stops,.1),G*.2,.2,lift=.34,flick=.28,wide=.36)
+            leaf_at(s,M,p,dr,-ax+side*np.sin(a)*.35,L*rng.uniform(.94,1.08),cb if u<.55 else "root",jit(rng,stops,.05),G*.2,.2,lift=.26,flick=.16,wide=.38,rings=5)
 
 def tail(s,M,A,kind,main,belly,acc,G,grow,tb,rng):
     T=[np.asarray(q,float) for q in A["tail"]]; tip=T[-1]; td=norm(T[-1]-T[-2])

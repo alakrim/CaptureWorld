@@ -31,27 +31,32 @@ def lock(M,P,W,up,bone,stops,glow=0,flut=0,kind="flame",rings=6,th=.34,twist=0.,
         c,d=bezier(P,t); d=norm(d); u=up-d*np.dot(up,d); u=norm(u if np.linalg.norm(u)>.05 else np.cross(d,V(1,0,0))); r=norm(np.cross(d,u))
         if twist: a=twist*t; u,r=u*np.cos(a)+r*np.sin(a),r*np.cos(a)-u*np.sin(a)
         w=W*np.interp(t,xs,ys); base=grad3(stops,t**.72 if leaf else t)
-        if leaf: ring=((-1,0,.86),(0,th*.55,1.18),(1,0,.92),(0,-th*.45,.7))
+        # a leaf is a gently cupped blade with a lit midrib; its normals stay calm so that it shades as one smooth form
+        if leaf: ring=((-1,.20,.90),(-.5,.05,1.0),(0,.13,1.16),(.5,.05,1.0),(1,.20,.95),(0,-.14,.86))
         else: ring=((-1,0,.93),(0,th,1.09),(1,0,.97),(0,-th*.55,.8))
         for x,y,shade in ring:
-            p=c+r*w*x+u*w*y; verts.append(p); nrm.append(norm(r*x*.75+u*(1.0 if y>0 else -.6 if y<0 else .35)))
+            p=c+r*w*x+u*w*y; verts.append(p); nrm.append(norm(u*(-.2 if y<0 else 1.0)+r*(-x*.22 if y>=0 else x*.8)) if leaf else norm(r*x*.75+u*(1.0 if y>0 else -.6 if y<0 else .35)))
             col.append(np.clip(base*shade,0,1)); uv.append((glow*max(0,t-.25)/.75,flut*t*t)); bw.append(weigh(bone,p)); a_.append(1. if line is None else line[0]+(line[1]-line[0])*t)
     tip,d=bezier(P,1.); verts.append(tip); nrm.append(norm(norm(d)+up*.5)); col.append(np.asarray(stops[2])); uv.append((glow,flut)); bw.append(weigh(bone,tip)); a_.append(1. if line is None else line[1])
-    F=[]; n=rings-1
+    F=[]; n=rings-1; m=6 if leaf else 4
     for i in range(n-1):
-        for k in range(4):
-            a,b=i*4+k,i*4+(k+1)%4; F+=[(a,b,a+4),(b,b+4,a+4)]
-    for k in range(4): F.append(((n-1)*4+k,(n-1)*4+(k+1)%4,n*4))
+        for k in range(m):
+            a,b=i*m+k,i*m+(k+1)%m; F+=[(a,b,a+m),(b,b+m,a+m)]
+    for k in range(m): F.append(((n-1)*m+k,(n-1)*m+(k+1)%m,n*m))
+    if leaf:   # a thin cupped blade: wind the whole closed shell one way (averaged normals cannot tell its sides apart)
+        P_=np.array(verts); T=np.array(F); c=P_[T].mean(1); mid=P_[:n*m].reshape(n,m,3).mean(1); k=np.minimum(T.min(1)//m,n-1)
+        if np.einsum("ij,ij->i",np.cross(P_[T[:,1]]-P_[T[:,0]],P_[T[:,2]]-P_[T[:,0]]),c-mid[k]).sum()<0: T=T[:,::-1]
+        return add(M,verts,T,nrm,col,uv,bw,a_,False)
     add(M,verts,F,nrm,col,uv,bw,a_)
 
-def add(M,verts,F,nrm,col,uv,bw,line=1.0):
+def add(M,verts,F,nrm,col,uv,bw,line=1.0,orient=True):
     """like Mesh.add but with per-vertex bone weights"""
     verts=np.array(verts); nrm=np.array(nrm); F=np.array(F); w=np.zeros((len(verts),len(M.names)))
     for i,b in enumerate(bw):
         if isinstance(b,str): w[i,M.names.index(b)]=1
         else:
             for k,x in b.items(): w[i,M.names.index(k)]+=x
-    M.add(verts,M._orient(verts,F,nrm),nrm,np.array(col),np.array(uv),w=w,line=np.asarray(line))
+    M.add(verts,M._orient(verts,F,nrm) if orient else F,nrm,np.array(col),np.array(uv),w=w,line=np.asarray(line))
 
 def hug(s,p,need):
     """push a control point out of the body so a lock lies on the skin instead of diving into it"""

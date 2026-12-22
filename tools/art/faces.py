@@ -29,8 +29,8 @@ class EyeSpec:
         if s.mood=="proud": return min(top,.50+.22*x*out)
         if s.mood=="calm": return min(top,.70+.10*x*out)
         if s.mood=="sleepy": return min(top,.16-.10*x*x)
-        if s.mood=="gentle": return min(top,.84)
-        return top
+        if s.mood=="gentle": return min(top,.80-.10*x*out)
+        return min(top,.88+.08*x*out) if s.mood=="bright" else top
 
 def eye(M,skin,c,n,r,iris,bone,mood,head_centre,lidc=None,white=None,slit=False):
     n=norm(n); up=V(0,1,0); up=norm(up-n*np.dot(up,n)) if abs(n[1])<.97 else norm(V(0,0,1)-n*n[2]); x=np.cross(up,n)
@@ -56,9 +56,9 @@ def eye(M,skin,c,n,r,iris,bone,mood,head_centre,lidc=None,white=None,slit=False)
             for k in range(seg): F+=[(a_[k],b_[k],a_[(k+1)%seg]),(a_[(k+1)%seg],b_[k],b_[(k+1)%seg])]
         P=np.array(P); N=np.tile(n,(len(P),1)); M.add(P,M._orient(P,np.array(F),N),N,np.array(C),(glow,0),bone)
     k=lambda col: (lambda u,v:col)
-    # dark rim, then the white
+    # the white, shaded under the lid; no ring round the eye: the lids alone draw it
     sw=lambda u,v: mix(white,white*V(.74,.72,.86),np.clip(v*1.3+.1,0,1))
-    disc(0,0,1.0,1.0,(.5,.86,.87,1.0),(sw,sw,sw,k(lidc),k(lidc)),18,.004,.08)
+    disc(0,0,.96,.98,(.55,.86,1.0),(sw,sw,sw,lambda u,v: sw(u,v)*V(.86,.8,.84)),18,.004,.08)
     ix,iy=-out*.07,-.06; ir,iry=.69,.75
     ig=lambda u,v: np.clip(mix(iris*.42,mix(iris,V(1,1,.9),.38),np.clip(.5-v*.8,0,1)),0,1)
     disc(ix,iy,ir,iry,(.56,.82,.83,1.0),(k(iris*.8),ig,ig,k(iris*.26),k(iris*.26)),14,.007,.18)
