@@ -26,6 +26,8 @@ void fragment() {
 	float st = (s1.r - 0.5) * 0.55 * near + (s2.r - 0.5) * 0.62;
 	vec3 g = texture(ground_tex, uv).rgb; vec3 g0 = g; g *= 1.0 + st * 0.62;
 	g = mix(g, g * vec3(1.17, 1.08, 0.72), smoothstep(0.48, 0.80, s2.a) * 0.55); g = mix(g, g * vec3(0.76, 0.93, 0.90), smoothstep(0.50, 0.18, s2.a) * 0.55);
+	// far drifts of flowers, too small to be plants
+	float bloom = smoothstep(0.56, 0.70, texture(noise_tex, wp.xz * 0.0085 + 0.3).r) * ax.r * step(0.55, g0.g / max(g0.r + g0.b, 0.01)); g = mix(g, mix(vec3(0.95, 0.95, 0.88), mix(vec3(0.98, 0.85, 0.35), vec3(0.93, 0.70, 0.84), step(0.52, s2.a)), step(0.44, s2.a)), step(0.02, texture(groundp_tex, wp.xz * 0.40 + 0.17).b) * bloom * 0.85 * smoothstep(170.0, 90.0, d));
 	// trodden earth with a ragged grassy edge
 	float m = aux.b + (s1.r - 0.5) * 0.42 * near + (s2.g - 0.5) * 0.30; float path = smoothstep(0.44, 0.56, m);
 	vec3 e = mix(g0 * 0.80 + vec3(0.07, 0.06, 0.05), vec3(0.70, 0.565, 0.385), ax.a) * (1.0 + (s1.g - 0.5) * 0.42 * near + (s2.g - 0.5) * 0.46); e = mix(e, vec3(0.74, 0.70, 0.63) * (0.55 + s1.b * 0.75), step(0.02, s1.b) * near * 0.85);

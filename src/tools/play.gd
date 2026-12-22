@@ -1,7 +1,13 @@
 extends Node
 ## Plays scripted moments of the real game and saves screenshots: scenes/play.tscn -- out.png scenario [arg]
 var M: Main
-func w(n: int) -> void: for i in n: await get_tree().process_frame
+# Time passes without drawing: only the frames that are photographed cost anything.
+func w(n: int) -> void:
+	RenderingServer.render_loop_enabled = false
+	for i in n: await get_tree().process_frame
+func grab() -> Image:
+	RenderingServer.render_loop_enabled = true; for i in 2: await get_tree().process_frame
+	await RenderingServer.frame_post_draw; return get_viewport().get_texture().get_image()
 func tp(x: float, z: float, yaw := 0.0) -> void: M.player.global_position = Vector3(x, Game.world.height_at(x, z), z); M.player.cam_yaw = yaw; M.player.yaw = yaw; M.player.cam.global_position = M.player.global_position; Game.world.update_focus(M.player.global_position); M.summon()
 func foe(id: String, lv: int, d: float, side := 0.0) -> Beast: var f := Vector3(-sin(M.player.cam_yaw), 0, -cos(M.player.cam_yaw)); return Game.world.eco.spawn(id, lv, M.player.global_position + f * d + f.cross(Vector3.UP) * side)
 # waits for the ring to reach the mark and taps, to show the feedback
@@ -30,6 +36,7 @@ func _ready() -> void:
 			tp(95, 260, -0.7); var f := foe("flora_grazor", 14, 9.0, 1.0); f.yaw = M.player.cam_yaw + PI * 0.8; await w(3); M.player.set_lock(f)
 			if a[1] == "fight": M.order_toggle(); await w(75)
 			elif a[1] == "bond": f.data.hp *= 0.2; f.add_status("sleep", 30.0); M.throw_stone("stone_rough"); await w(50); if arg == "tap": await tap_ring()
+			if a[1] == "bond" and arg in ["win", "lose"]: M.hud.visible = false; var bd: Bonding = M.find_children("*", "Bonding", true, false)[0] if not M.find_children("*", "Bonding", true, false).is_empty() else Game.world.find_children("*", "Bonding", true, false)[0]; bd.phase = "end"; bd.settle(arg == "win", bd.beast.data); await w(int(a[3]) if a.size() > 3 else 16)
 			else: f.set_process(false); f.model.pose = "alert"; for k in 14: f.model.animate(0.05); await w(1)
 		"menu":
 			for i in ["sowkin", "ewerlin", "orrowen"]: var b := Rules.new_beast(i, 22); Game.P.party.append(b)
@@ -82,7 +89,7 @@ func _ready() -> void:
 			elif arg in WardenMotion.LEN: pl.tool_in_hand = "stone_carved" if arg == "throw" else "tool_axe"; pl.gesture(arg)
 			for k in 8:
 				for z in 4: pl.motion.step(0.02) if arg != "glide" else pl.pose(0.03); pl._gear(); await w(1)
-				pl.cam.global_position = cp + Vector3(2.4, 1.6, -2.6).rotated(Vector3.UP, pl.yaw); pl.cam.look_at(cp + Vector3(0, 1.15, 0)); await w(1); await RenderingServer.frame_post_draw; ims2.append(get_viewport().get_texture().get_image())
+				pl.cam.global_position = cp + Vector3(2.4, 1.6, -2.6).rotated(Vector3.UP, pl.yaw); pl.cam.look_at(cp + Vector3(0, 1.15, 0)); await w(1); ims2.append(await grab())
 			var w3: int = ims2[0].get_width() / 2; var h3: int = ims2[0].get_height() / 2; var o3 := Image.create(w3 * 4, h3 * 2, false, Image.FORMAT_RGB8)
 			for k in 8: ims2[k].resize(w3, h3); ims2[k].convert(Image.FORMAT_RGB8); o3.blit_rect(ims2[k], Rect2i(0, 0, w3, h3), Vector2i((k % 4) * w3, (k / 4) * h3))
 			o3.save_jpg(a[0], 0.9); get_tree().quit(); return
@@ -103,7 +110,7 @@ func _ready() -> void:
 				c5.model.strike(); c5.model.animate(0.033); f5.bonding = false; Combat._go(c5, id5, M5, f5); var tt := 0.0; var n5 := 0
 				while n5 < 4:
 					tt += 0.0333; c5.model.animate(0.033); f5.model.animate(0.033); await w(1)
-					if tt >= at5[n5]: await RenderingServer.frame_post_draw; pics.append(get_viewport().get_texture().get_image()); n5 += 1
+					if tt >= at5[n5]: pics.append(await grab()); n5 += 1
 			var w5: int = pics[0].get_width() / 2; var h5: int = pics[0].get_height() / 2; var o5 := Image.create(w5 * 4, h5 * 6, false, Image.FORMAT_RGB8)
 			for k in pics.size(): pics[k].resize(w5, h5); pics[k].convert(Image.FORMAT_RGB8); o5.blit_rect(pics[k], Rect2i(0, 0, w5, h5), Vector2i((k % 4) * w5, (k / 4) * h5))
 			o5.save_jpg(a[0], 0.9); get_tree().quit(); return
@@ -118,12 +125,12 @@ func _ready() -> void:
 			for k in 12:
 				for z in 3:
 					c2._process(1.0 / 30.0); f2.model.animate(1.0 / 30.0); await w(1)
-				await RenderingServer.frame_post_draw; ims.append(get_viewport().get_texture().get_image())
+				ims.append(await grab())
 			var iw: int = ims[0].get_width() / 2; var ih: int = ims[0].get_height() / 2; var out := Image.create(iw * 4, ih * 3, false, Image.FORMAT_RGB8)
 			for k in 12: ims[k].resize(iw, ih); ims[k].convert(Image.FORMAT_RGB8); out.blit_rect(ims[k], Rect2i(0, 0, iw, ih), Vector2i((k % 4) * iw, (k / 4) * ih))
 			out.save_jpg(a[0], 0.9); get_tree().quit(); return
 		"talk": tp(2.6, 364.0, 0.0); await w(8); M.interact(); await w(int(arg) if arg != "" else 4)
 	shot(a[0])
 func shot(p: String) -> void:
-	await RenderingServer.frame_post_draw; print("beasts ", Game.world.eco.beasts.size() if Game.world else 0, " draws ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " prims ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
-	get_viewport().get_texture().get_image().save_jpg(p, 0.92); get_tree().quit()
+	var im := await grab(); print("beasts ", Game.world.eco.beasts.size() if Game.world else 0, " draws ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " prims ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
+	im.save_jpg(p, 0.92); get_tree().quit()

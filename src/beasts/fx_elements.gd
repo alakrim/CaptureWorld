@@ -182,3 +182,20 @@ static func ascend(F: FX, p: Vector3, c: Color, r: float, h: float, secs := 1.6)
 	for k in 3: F.put(FX.FLAT + FX.RUNE, p + Vector3(0, 0.15 + k * h * 0.28, 0), Vector3(0, 0.25, 0), secs, r * (1.5 - k * 0.3), r * (1.1 - k * 0.3), c.lightened(0.2 * k), 0.35, 0, 0, 1.8 * (1 if k % 2 else -1), 1, k, k * 0.12)
 	for i in F.count(34): var a := i * 0.7; var d := randf() * secs * 0.7; F.put(FX.STAR if i % 2 else FX.DOT, p + Vector3(cos(a), 0, sin(a)) * r * randf_range(0.6, 1.2), Vector3(-sin(a) * 1.6, randf_range(1.6, 3.6), cos(a) * 1.6), randf_range(0.8, 1.4), 0.20, 0.03, c.lerp(Color.WHITE, randf() * 0.7), 0.5, 0, 0.8, 3, 1, 0, d)
 	F.put(FX.STAR, p + Vector3(0, h * 0.5, 0), Vector3.ZERO, 0.6, r * 2.2, r * 0.4, Color.WHITE, 0.6, 0, 0, 1, 1, 0, secs * 0.55); F.put(FX.FLAT + FX.SHOCK, p + Vector3(0, 0.2, 0), Vector3.ZERO, 0.8, r * 0.4, r * 3.2, c, 0.35, 0, 0, 1, 1, 0, secs * 0.55); F.light(p + Vector3(0, 1.5, 0), c, 6.0)
+
+## A quiet sign of a beast's element while it simply lives: sparks, petals, drops, motes. `k` scales the rate.
+static func aura(F: FX, b: Beast, dt: float, k := 1.0) -> void:
+	var el: String = b.def.elements[0]; var rate: float = {"ember": 7.0, "volt": 2.2, "frost": 4.0, "lumen": 5.0, "shade": 3.5, "flora": 1.2, "tide": 1.6, "toxin": 1.6, "mind": 1.4, "gale": 1.0, "stone": 0.4, "brawn": 0.0}.get(el, 0.0) * k; if randf() > rate * dt: return
+	var r := b.model.radius(); var h := b.model.height(); var a := randf() * TAU; var back := Vector3(sin(b.model.rotation.y), 0, cos(b.model.rotation.y)); var p := b.global_position + Vector3(cos(a) * r * 0.8, h * randf_range(0.25, 1.0), sin(a) * r * 0.8) + back * r * randf_range(0.0, 0.9); var c := Color(COL[el][0]); var c1 := Color(COL[el][1]); var z := clampf(r, 0.4, 2.2)
+	match el:
+		"ember": F.put(FX.FLAME if randf() < 0.35 else FX.DOT, p, Vector3(randf_range(-0.3, 0.3), randf_range(0.6, 1.4), randf_range(-0.3, 0.3)) + back * 0.4, randf_range(0.8, 1.6), 0.075 * z, 0.015, c.lerp(c1, randf()), 0.6, 0.35, 0.4, randf_range(-3, 3))
+		"volt": F.put(FX.BOLT, p, Vector3.ZERO, 0.12, 0.16 * z, 0.10 * z, c1, 0.6, 0, 0, 0, 1.6, a)
+		"frost": F.put(FX.FLAKE if randf() < 0.5 else FX.STAR, p, Vector3(0.1, -0.35, 0.1), 1.5, 0.06 * z, 0.03, c1, 0.5, 0, 0, 1.0, 1.0, a)
+		"lumen": F.put(FX.GLOW if randf() < 0.6 else FX.STAR, p, Vector3(0, 0.35, 0), 1.4, 0.10 * z, 0.02, c.lerp(c1, randf()), 0.85)
+		"shade": F.put(FX.FLAME, p - Vector3(0, h * 0.2, 0), Vector3(0, 0.5, 0), 1.1, 0.13 * z, 0.05, Color("#3a2c5a"), 0.0, 0.2, 0, 0.6)
+		"flora": F.put(FX.LEAF if randf() < 0.6 else FX.PETAL, p, Vector3(randf_range(-0.4, 0.4), -0.1, randf_range(-0.4, 0.4)), 2.2, 0.075 * z, 0.05 * z, c1 if randf() < 0.4 else c, 0.0, -0.5, 1.2, 2.0, 1.0, a)
+		"tide": F.put(FX.DROP, p, Vector3(0, 0.1, 0), 0.7, 0.06 * z, 0.04 * z, c1, 0.3, -4.0)
+		"toxin": F.put(FX.BUBBLE, p, Vector3(0, 0.45, 0), 1.2, 0.05 * z, 0.10 * z, c1, 0.2)
+		"mind": F.put(FX.SHOCK, b.global_position + Vector3(0, h * 1.02, 0), Vector3(0, 0.15, 0), 1.3, 0.05, 0.28 * z, c, 0.6)
+		"gale": F.put(FX.WIND, p, back * 0.8 + Vector3(0, 0.2, 0), 0.9, 0.14 * z, 0.3 * z, c1, 0.5, 0, 0, 0.6)
+		"stone": F.put(FX.DOT, p, Vector3(0, -0.1, 0), 0.8, 0.05 * z, 0.03, c, 0.0, -2.0)

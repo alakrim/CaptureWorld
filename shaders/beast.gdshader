@@ -18,7 +18,7 @@ void fragment() {
 	vec3 c = (OUTPUT_IS_SRGB ? COLOR.rgb : pow(COLOR.rgb, vec3(2.2))) * tint.rgb;
 	ALBEDO = mix(soft_bright(c), flash.rgb, flash.a);
 	ROUGHNESS = 1.0;
-	if (cd < 2.4) { vec2 p = mod(floor(FRAGCOORD.xy), 4.0); if (smoothstep(0.9, 2.4, cd) < fract(dot(p, vec2(0.25, 0.5625)) + 0.03)) discard; }
+	if (cd < 2.4) { vec2 p = mod(floor(FRAGCOORD.xy), 4.0); if (smoothstep(0.9, 2.4, cd) < fract(52.98 * fract(dot(floor(FRAGCOORD.xy), vec2(0.06711056, 0.00583715))))) discard; }
 	EMISSION = c * glow * glow_mul * 0.75 + flash.rgb * flash.a * 0.4;
 	if (dissolve > 0.0) {
 		float n = fract(sin(dot(floor(lp * 22.0), vec3(12.98, 78.23, 37.71))) * 43758.5);

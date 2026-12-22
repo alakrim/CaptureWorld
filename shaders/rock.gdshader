@@ -21,7 +21,7 @@ void vertex() {
 void fragment() {
 	vec3 n = normalize(wn); vec3 q = wp - CAMERA_POSITION_WORLD; float d = length(q);
 	vec3 ax = player_pos + vec3(0.0, 1.2, 0.0) - CAMERA_POSITION_WORLD; float t = dot(q, ax) / max(dot(ax, ax), 0.01);
-	if (t < 0.86) { float off = length(q - ax * clamp(t, 0.0, 1.0)); float keep = max(smoothstep(0.55, 1.1, off), smoothstep(0.70, 0.86, t)); vec2 p = mod(floor(FRAGCOORD.xy), 4.0); if (keep < fract(dot(p, vec2(0.25, 0.5625)) + 0.03)) discard; }
+	if (t < 0.86) { float off = length(q - ax * clamp(t, 0.0, 1.0)); float keep = max(smoothstep(0.55, 1.1, off), smoothstep(0.70, 0.86, t)); vec2 p = mod(floor(FRAGCOORD.xy), 4.0); if (keep < fract(52.98 * fract(dot(floor(FRAGCOORD.xy), vec2(0.06711056, 0.00583715))))) discard; }
 	vec2 w2 = n.xz * n.xz; w2 /= w2.x + w2.y + 1e-5; bool side = w2.x > w2.y; vec2 uf = side ? vec2(wp.z, -wp.y) : vec2(wp.x, -wp.y); if (n.y > 0.75) uf = wp.xz;
 	float near = 1.0 - smoothstep(25.0, 110.0, d); vec4 a = texture(rockp_tex, uf * 0.060 + 0.13); vec4 c = texture(rockp_tex, uf * 0.21 + 0.4);
 	float val = 0.55 + (a.r - 0.55) * 0.75 + (c.r - 0.55) * 0.8 * near; float crev = mix(1.0, a.g, 0.45) * mix(1.0, c.g, 0.40 * near);

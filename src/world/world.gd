@@ -119,7 +119,7 @@ func _ready() -> void:
 		m.custom_aabb = AABB(Vector3(0, lo - 14, 0), Vector3(CHUNK, hi - lo + 24, CHUNK)); add_child(m); _chunks.append(m)
 	_merge_far()
 	_water = MeshInstance3D.new(); var pm := PlaneMesh.new(); pm.size = Vector2(2600, 2600); pm.subdivide_width = 60; pm.subdivide_depth = 60; _water.mesh = pm; _water.material_override = _water_mat; _water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(_water)
-	_build_cliffs(); _build_grass(); _build_sky(); _build_weather(); _build_altars()
+	_build_cliffs(); _build_grass(); _build_sky(); _build_weather(); _build_altars(); add_child(Ambience.new())
 
 func _merge_far() -> void:
 	_slod.resize(169); _slod.fill(255)
@@ -295,4 +295,4 @@ func _process(dt: float) -> void:
 	env.ambient_light_color = amb; env.ambient_light_energy = 0.04; env.fog_light_color = hor.lerp(top, 0.42 * day * (1.0 - o)) * (1.0 - 0.06 * day); env.fog_light_energy = 1.0; env.fog_density = lerpf(0.86, 1.0, o); env.fog_depth_begin = _mix.fogd * 0.03; env.fog_depth_end = _mix.fogd; env.fog_depth_curve = 0.92; env.fog_sky_affect = 0.0
 	_wet = move_toward(_wet, 1.0 if weather in ["rain", "storm"] else 0.0, dt * 0.1); _terrain_mat.set_shader_parameter("wet", _wet); _water_mat.set_shader_parameter("sky_col", hor); _water_mat.set_shader_parameter("murk", lerpf(_water_mat.get_shader_parameter("murk") if _water_mat.get_shader_parameter("murk") != null else 0.0, 1.0 if Game.biome == "gloomfen" else 0.0, k))
 	RenderingServer.global_shader_parameter_set("wind", {"storm": 2.4, "sandstorm": 2.4, "rain": 1.4, "fog": 0.5}.get(weather, 1.0))
-	for q in _fx: _fx[q].emitting = q == weather or (q == "rain" and weather == "storm") or (q == "motes" and (day < 0.5 or dark > 0.0) and weather in ["clear", "fog"])
+	for q in _fx: _fx[q].emitting = q == weather or (q == "rain" and weather == "storm")

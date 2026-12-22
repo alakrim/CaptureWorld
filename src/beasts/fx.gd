@@ -44,7 +44,7 @@ func _clear(m: MultiMesh, i: int) -> void: m.set_instance_transform(i, Transform
 ## One sprite. `add` 0 covers what is behind it, 1 only adds light. Negative drag speeds it up.
 func put(sprite: int, p: Vector3, v: Vector3, life: float, s0: float, s1: float, c: Color, add := 0.0, grav := 0.0, drag := 0.0, spin := 0.0, stretch := 1.0, angle := 0.0, delay := 0.0) -> void:
 	if not on: return
-	var drape := sprite >= FLAT and sprite < ALONG and maxf(s0, s1) > 0.5; var m := _gm if drape else _mm; var i := _gi if drape else _i
+	var drape := sprite >= FLAT and sprite < ALONG and maxf(s0, s1) > 0.5 and p.y - maxf(Game.world.height_at(p.x, p.z), 0.0) < 0.45; var m := _gm if drape else _mm; var i := _gi if drape else _i
 	m.set_instance_transform(i, Transform3D(Basis(v, Vector3(s0, s1, clock + delay), Vector3(life, grav, drag)), p)); m.set_instance_color(i, Color(c.r, c.g, c.b, add)); m.set_instance_custom_data(i, Color(sprite, spin, stretch, angle))
 	if drape: _gi = (_gi + 1) % GROUND
 	else: _i = (_i + 1) % _cap

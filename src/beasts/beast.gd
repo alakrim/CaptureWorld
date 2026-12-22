@@ -289,6 +289,7 @@ func _move(want: Vector3, dt: float) -> void:
 	else: model.look_yaw = lerpf(model.look_yaw, 0.0, minf(1.0, dt * 3.0))
 	if model.outline: model.mat.next_pass = model.outline if cd < 2500.0 else null
 	model.motion.near = cd < 1000.0
+	if cd < 900.0 and not dead and FX.one.on: FXElements.aura(FX.one, self, dt, 1.0 if kind == COMPANION else 0.5)
 	if cd < 4900.0 or (cd < 22500.0 and Engine.get_process_frames() % 3 == nid % 3): model.animate(dt if cd < 4900.0 else dt * 3.0)
 # Leans the body into the hillside, so all feet touch the ground. Upright bodies stay mostly upright.
 func _slope(W: World, p: Vector3) -> void:

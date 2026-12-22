@@ -44,6 +44,7 @@ func start() -> void:
 	W = World.new(); W.main = self; Game.world = W; add_child(W); var fx := FX.new(); W.add_child(fx); W.eco = Ecosystem.new(); W.add_child(W.eco)
 	player = Player.new(); W.add_child(player); var p: Array = Game.P.pos; player.global_position = Vector3(p[0], W.height_at(p[0], p[2]), p[2]); W.eco.persons[1] = player; Game.biome = W.biome_at(p[0], p[2])
 	Game.apply_ui(); hud = HUD.new(); hud.main = self; hud.pl = player; ui.add_child(hud); menu = GameMenu.new(); menu.main = self; ui.add_child(menu); dialog = Dialog.new(); ui.add_child(dialog); dialog.on_close = func(): player.busy = false; talking_to = ""; hud.visible = true
+	Game.leveled.connect(_on_leveled); Game.journal.connect(func(e: String, id: String, _n: float, _i: Dictionary): if e == "evolve": for q in Game.P.party: if q.id == id: _evolved = str(q.uid))
 	_village(); for s in Game.P.built: _place_built(s)
 	summon(); camp_beasts(); W.update_focus(player.global_position); for i in 40: W.eco.try_spawn(player.global_position, true) if W.eco.beasts.size() < W.eco.MAX[Game.quality] else 0
 	if Game.P.quests.is_empty() and Game.P.done.is_empty(): banner("Verdance")
@@ -89,7 +90,20 @@ func summon() -> void:
 	if player.riding: player.riding = false
 	if player.companion and is_instance_valid(player.companion): player.companion.queue_free()
 	player.companion = null; var b := Game.active_beast(); if b.is_empty() or b.hp <= 0.0: return
-	var c := Beast.new(); c.owner_id = Net.me(); c.nid = -1000000; W.eco.add_child(c); var p := player.global_position + player.model.global_basis.x * (1.4 + float(DB.beasts[b.id].visual.size) * 0.5) - player.model.global_basis.z * 0.6; p.y = W.height_at(p.x, p.z); c.setup(b, Beast.COMPANION, p); c.yaw = player.yaw; c.fell.connect(func(_a, _b): Game.toast.emit("%s cannot go on" % Game.bname(b), Color("#ffa090")); Game.add_bond(b, -2.0); _next_beast()); W.eco.beasts.append(c); player.companion = c; FX.one.burst(p + Vector3.UP * 0.5, DB.el_color(c.def.elements[0]), 14, 1.2, 1.0)
+	var c := Beast.new(); c.owner_id = Net.me(); c.nid = -1000000; W.eco.add_child(c); var p := player.global_position + player.model.global_basis.x * (1.4 + float(DB.beasts[b.id].visual.size) * 0.5) - player.model.global_basis.z * 0.6; p.y = W.height_at(p.x, p.z); c.setup(b, Beast.COMPANION, p); c.yaw = player.yaw; c.fell.connect(func(_a, _b): Game.toast.emit("%s cannot go on" % Game.bname(b), Color("#ffa090")); Game.add_bond(b, -2.0); _next_beast()); W.eco.beasts.append(c); player.companion = c; _arrive(c, _evolved == str(b.uid)); _evolved = ""
+var _evolved := ""             # the beast that has just taken a new shape, shown once the menu is closed
+# A companion steps out of light; after an evolution it is a proper event.
+func _arrive(c: Beast, evolved: bool) -> void:
+	if not FX.one.on: return
+	var col := Color(FXElements.COL[c.def.elements[0]][0]); c.model.set_dissolve(1.0)
+	while menu.visible: await get_tree().process_frame
+	if not is_instance_valid(c): return
+	var secs := 1.8 if evolved else 0.45; var tw := c.create_tween(); tw.tween_method(c.model.set_dissolve, 1.0, 0.0, secs)
+	if evolved: FXElements.ascend(FX.one, c.global_position, col.lightened(0.15), c.model.radius() * 1.2, c.model.height(), 2.1); FX.one.quake(c.global_position, 0.3); Sfx.play("evolve")
+	else: FX.one.put(FX.FLAT + FX.RUNE, c.global_position + Vector3(0, 0.12, 0), Vector3.ZERO, 0.8, c.model.radius() * 0.6, c.model.radius() * 1.8, col.lightened(0.25), 0.4, 0, 0, 2.0); FX.one.burst(c.mid(), col, 16, 1.2, 1.0)
+func _on_leveled(what: String) -> void:
+	var who: Node3D = player.companion if what == "beast" and player.companion and is_instance_valid(player.companion) else player; if who == null or not FX.one.on: return
+	var c := Color("#ffe08a") if what != "beast" else Color(FXElements.COL[player.companion.def.elements[0]][1]); var r: float = (who as Beast).model.radius() if who is Beast else 0.6; FXElements.ascend(FX.one, who.global_position, c, r, 1.6, 1.1)
 func _next_beast() -> void:
 	await get_tree().create_timer(1.8).timeout
 	for i in Game.P.party.size(): if Game.P.party[i].hp > 0: Game.P.active = i; summon(); return
