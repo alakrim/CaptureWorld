@@ -363,7 +363,8 @@ def backpack(M,s,o):
 
 def satchel(M,s,o):
     lt=o["pack"]; path=[V(.14,1.41,.0),V(.085,1.33,-.118),V(-.03,1.18,-.106),V(-.13,1.02,-.108),V(-.18,.94,-.03)]
-    tube(M,s,path,[.016]*5,mul(lt,.65),bone="chest"); tube(M,s,[V(.14,1.41,.0),V(.08,1.33,.115),V(-.04,1.18,.105),V(-.18,.94,.02)],[.016]*4,mul(lt,.65),bone="chest")
+    fat=V(1,1,o.get("bulk",1.)**1.15); path=[p*fat for p in path]
+    tube(M,s,path,[.016]*5,mul(lt,.65),bone="chest"); tube(M,s,[p*fat for p in(V(.14,1.41,.0),V(.08,1.33,.125),V(-.04,1.18,.118),V(-.18,.94,.02))],[.016]*4,mul(lt,.65),bone="chest")
     pad(M,V(-.19,.87,-.005),V(.045,.085,.095),lt,"root",3.6,14,8,mul(lt,.75)); pad(M,V(-.20,.92,-.005),V(.05,.038,.1),mul(lt,1.2),"root",3.6,14,6); pad(M,V(-.248,.895,-.005),V(.006,.013,.013),X("#d8b058"),"root",3,8,4)
 
 def robe(M,legs_s,o):
@@ -371,9 +372,13 @@ def robe(M,legs_s,o):
     core=rig(); core.cone(V(0,1.03,0),V(0,.9,0),.11*w,.135*w,"root","r",.05); core.cone(V(0,.9,0),V(0,.3,0),.135*w,.16,"root","r",.05)
     sk=rig(); sk.cone(V(0,1.05,0),V(0,.86,0),.11,.13,"root","r",.05)
     for i,q in enumerate((-1,1)): sk.cone(V(q*.11,.82,0),V(q*.12,.48,0),.09,.09,f"leg{i}u","r",.05); sk.cone(V(q*.12,.48,0),V(q*.13,.2,0),.09,.09,f"leg{i}l","r",.05)
-    ys=[1.02,.92,.78,.62,.46,.32,.215,.17]
-    flare=lambda i,a,r:(.160,.176,.184,.192,.204,.218,.232,.228)[i]*(w**.6)*(1+(.075*np.cos(a*9) if i>1 else 0)*min(1,i/4))*(1-.14*np.sin(a)**2*(i<2))*(1-.24*np.cos(a)**2)
-    wrap(M,core,V(0,1.02,0),V(0,.17,0),[(1.02-y)/.85 for y in ys],g,0,lambda i,a:mul(col,(1.05,1.04,1.0,.98,.95,.93,.9,.7)[i]) if i<6 else trim if i==6 else mul(trim,.75),sk,flare=flare,closed=True)
+    g=[2*np.pi*k/40 for k in range(40)]; ys=[1.02,.92,.78,.62,.46,.32,.235,.215,.17]
+    # eight deep pleats that open towards the hem; the valleys are painted darker, the crests catch light
+    pl=lambda i,a: np.cos(a*8+.5*np.sin(a*2))*min(1.,max(0,i-.6)/3.4)
+    flare=lambda i,a,r:(.160,.176,.184,.194,.207,.222,.234,.238,.236)[i]*(w**.6)*(1+.095*pl(i,a))*(1-.14*np.sin(a)**2*(i<2))*(1-.24*np.cos(a)**2)
+    def paint_(i,a):
+        k=(1.05,1.04,1.0,.98,.95,.93,.9,.9,.7)[i]*(1+(.20 if pl(i,a)<0 else .12)*pl(i,a)); return mul(mix(col,trim,.0) if i<6 else trim,k*(1. if i<8 else .8))
+    wrap(M,core,V(0,1.02,0),V(0,.17,0),[(1.02-y)/.85 for y in ys],g,0,paint_,sk,flare=flare,closed=True)
 
 def apron(M,s,o):
     ap=o["apron"]; na=9; ys=[1.27,1.16,1.03,.96,.8,.62,.5]; half=[.085,.10,.125,.14,.15,.155,.15]; P=[];N=[];C=[]
@@ -475,7 +480,40 @@ def outfit_healer(M,o):
     for q in(-1,1): M.tube([V(q*.055,1.40,-.105),V(q*.07,1.22,-.132),V(q*.075,1.04,-.128),V(q*.08,.72,-.19),V(q*.085,.46,-.215)],[.024,.03,.03,.033,.034],"chest" if False else "root",cloth,mul(cloth,.9),4)
     g=V(.15,.90,-.11); M.ball(g,.042,"root",X("#d8a24a"),0,12,8); M.ball(g+V(0,.05,0),.026,"root",X("#d8a24a"),0,10,6); M.tube([g+V(0,.065,0),g+V(.01,.095,0)],[.008,.006],"root",dark,dark,4)
 
-OUTFIT=dict(elder=outfit_elder,smith=outfit_smith,scout=outfit_scout,healer=outfit_healer)
+def lathe(M,c,rows,bone,seg=22,wob=lambda i,a:(1.,0.)):
+    """a turned shape around the upright axis. rows: (radius, height, colour); wob gives (radius factor, lift)"""
+    P=[];N=[];C=[]
+    for i,(r,h,col) in enumerate(rows):
+        r0,h0,_=rows[max(0,i-1)]; r1,h1,_=rows[min(len(rows)-1,i+1)]; t=V(r1-r0,h1-h0,0); n=norm(V(t[1],-t[0],0))
+        for k in range(seg):
+            g=2*np.pi*k/seg; f,l=wob(i,g); P.append(c+V(np.sin(g)*r*f,h+l,-np.cos(g)*r*f)); N.append(V(np.sin(g)*n[0],n[1],-np.cos(g)*n[0])); C.append(col)
+    F=[]
+    for i in range(len(rows)-1):
+        for k in range(seg): a,b=i*seg+k,i*seg+(k+1)%seg; F+=[(a,b,a+seg),(b,b+seg,a+seg)]
+    P=np.array(P); N=np.array(N); M.add(P,M._orient(P,np.array(F),N),N,C,(0,0),bone)
+
+def outfit_carter(M,o):
+    felt=X("#b98a48"); dk=mul(felt,.66); band=X("#2f7a78"); h=o["hair"]; brass=X("#e0b858"); lea=X("#6b4028")
+    # a broad travelling hat, one side of the brim turned up, with a barred feather
+    up=lambda i,a:(1.+.05*np.cos(2*a),(.075*max(0,np.sin(a-.25))**3-.018*max(0,-np.cos(a+.2)))*{3:1.,4:1.,2:.45,5:.45}.get(i,0))
+    lathe(M,V(0,1.668,.004),((.120,.010,dk),(.128,.0,dk),(.205,-.010,mul(felt,.70)),(.262,-.018,mul(felt,.80)),(.264,-.006,mul(felt,1.14)),(.200,.008,mul(felt,1.05)),(.132,.022,felt)),"head",26,up)
+    lathe(M,V(0,1.680,.006),((.134,.006,mul(felt,.8)),(.131,.055,mul(felt,1.0)),(.120,.110,mul(felt,1.1)),(.088,.146,mul(felt,1.18)),(.040,.140,mul(felt,1.02)),(.0,.128,mul(felt,.92))),"head",20,lambda i,a:(1.-.10*np.cos(a)**2*(i>1),0))
+    lathe(M,V(0,1.684,.006),((.1345,.004,mul(band,.8)),(.140,.012,band),(.137,.040,mul(band,1.15)),(.130,.046,mul(band,.8))),"head",20)
+    for k,(d,L,c0,c1) in enumerate(((V(.55,.62,.55),.23,"#f4e9d0","#d8583a"),(V(.35,.8,.62),.17,"#3f9a92","#f0d88a"))): M.blade(V(.128,1.705,.03),norm(d),norm(V(1,.0,-.4)),L,.036,"head",X(c0),X(c1),0,.2,curl=-.18,th=.12,rings=6,shape="feather")
+    pad(M,V(.137,1.704,.012),V(.010,.017,.017),brass,"head",2.4,10,5)
+    for q in(-1,1):   # a proud moustache, and hair that shows below the hat
+        M.tube([V(q*.004,1.545,-.136),V(q*.032,1.540,-.142),V(q*.062,1.530,-.126),V(q*.088,1.548,-.102),V(q*.094,1.572,-.092)],[.011,.017,.014,.009,.003],"head",mul(h,1.06),mul(h,1.25),7,ridges=.4)
+        M.tube([V(q*.108,1.665,-.02),V(q*.120,1.61,-.012),V(q*.110,1.55,-.02)],[.014,.021,.008],"head",mul(h,.95),h,7,ridges=.35)
+    for k in range(9):   # shaggy hair falls from under the hat at the back
+        a=np.pi*(.62+.76*k/8)-0; x,z=np.sin(a),-np.cos(a); L=.085+.02*(k%3); M.tube([V(x*.112,1.665,z*.112+.01),V(x*.126,1.615,z*.126+.012),V(x*.116,1.665-L-.03,z*.118+.014)],[.024,.027,.006],"head",mul(h,.82+.06*(k%2)),mul(h,1.05),7,ridges=.35)
+    M.ball(V(0,1.565,-.143),V(.017,.015,.014),"head",mix(o["skin"],X("#e07a5a"),.35),0,10,7)
+    # patches on the waistcoat, a watch chain, a rolled map and a coil of rope on his hip
+    for x,y,c in((-.105,1.10,"#8a3f34"),(.112,1.16,"#5f8a5a")): pad(M,V(x*1.12,y,-.092),V(.028,.026,.008),X(c),"chest",4,10,4,yaw=-x*4.6)
+    M.tube([V(.10,1.12,-.128),V(.05,1.07,-.150),V(-.03,1.09,-.148)],[.005]*3,"chest",brass,brass,4)
+    for k in range(3): ring(M,V(.200,.86-.012*k,.03),.066-.004*k,.012,mul(X("#d8c090"),1.-.1*k),"root",(1,.15*(k-1),0),14,5)
+    M.tube([V(-.10,.98,.150),V(.16,1.16,.176)],[.024,.024],"chest",X("#efe2c0"),X("#efe2c0"),8); ring(M,V(.02,1.063,.163),.026,.006,X("#c8503a"),"chest",norm(V(.26,.18,.026)),10,4)
+
+OUTFIT=dict(elder=outfit_elder,smith=outfit_smith,scout=outfit_scout,healer=outfit_healer,carter=outfit_carter)
 
 def human(name,o):
     """1 unit = 1 m, height about 1.74, facing -Z"""
@@ -505,6 +543,7 @@ HUM=dict(
  npc_elder=dict(outfit="elder",hair="#e8e2da",skin="#eabc98",iris="#6a7a6a",style="bun",old=True,male=False,shirt="#4f4a74",robe="#5e5a86",trim="#e4c070",cargo=False,collar="#d8c8a0",scarf=True,bulk=1.04,belt="#8a5a36",face=1.04),
  npc_smith=dict(outfit="smith",hair="#a8401c",skin="#d99c72",iris="#6a4a2a",style="crop",beard=.85,bdrop=.024,shirt="#8f9aa8",pants="#3c3a40",apron="#7a4a2e",bracer="#54382a",glove="#3c2a22",bulk=1.3,face=1.14,sweep=.05),
  npc_scout=dict(outfit="scout",hair="#e8a83c",skin="#f6d2b2",iris="#3f8a68",style="tail",male=False,shirt="#f0e9d8",under="#6a7a5a",vest="#8a5a3a",vtrim="#e0c078",bracer="#86603e",glove="#54402c",pants="#4a5648",scarf=True,collar="#c8663c",bulk=.88,trim="#c8663c",boot="#5c3a28"),
+ npc_carter=dict(outfit="carter",adventurer=True,short=True,hair="#c9beaa",skin="#e2ab80",iris="#4a7a6a",style="crop",beard=0,scarf=True,shirt="#efe3c8",under="#9a8466",vest="#c08a34",vtrim="#7a4a2a",glove="#5a3c28",bracer="#7a4a2e",pants="#54503f",collar="#2f7a78",pack="#9a6438",satchel=True,bulk=1.26,face=1.12,belt="#5e3a24",boot="#6a4228"),
  npc_healer=dict(outfit="healer",hair="#6a4428",skin="#ac7452",iris="#5a6a3a",style="tonsure",old=False,beard=.45,bdrop=.022,scarf=True,shirt="#7f5a40",robe="#9a6a48",trim="#e8d8a8",cargo=False,collar="#d8c8a8",bulk=1.14,face=1.1,belt="#e8d8a8"),
 )
 if __name__=="__main__":
