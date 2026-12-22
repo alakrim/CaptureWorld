@@ -11,7 +11,10 @@ var hits: Array = []
 var chance := 0.0
 var _spd := 1.0
 var _m: MeshInstance3D
-var _beam: MeshInstance3D
+var _tint := Color.WHITE
+var _emit := 0.0
+var _rune := 0.0
+var _turn := 0.0
 var _t := 0.0
 const MARK := 0.32
 
@@ -49,18 +52,29 @@ func throw_at(b: Beast, id: String, from: Vector3) -> void:
 	else: _m = MeshInstance3D.new(); add_child(_m)
 	chance = Rules.bond_chance(b.data.id, b.data.level, context(b, id))
 	var T := maxf(0.25, from.distance_to(b.global_position) / 19.0); var tw := create_tween(); _m.visible = false; tw.tween_interval(0.17); tw.tween_callback(func(): _m.visible = true); tw.tween_method(func(k: float):
-		if is_instance_valid(b): _m.global_position = from.lerp(b.mid(), k) + Vector3(0, sin(k * PI) * from.distance_to(b.global_position) * 0.16, 0); _m.rotation += Vector3(0.3, 0.2, 0), 0.0, 1.0, T); tw.tween_callback(_land)
+		if is_instance_valid(b): _m.global_position = from.lerp(b.mid(), k) + Vector3(0, sin(k * PI) * from.distance_to(b.global_position) * 0.16, 0); _m.rotation += Vector3(0.3, 0.2, 0); FX.one.put(FX.GLOW, _m.global_position, FX.any_dir() * 0.3, 0.4, 0.22, 0.03, Color("#8ff6ff"), 0.75), 0.0, 1.0, T); tw.tween_callback(_land)
 func _land() -> void:
 	if not is_instance_valid(beast) or beast.dead or beast.bonding: _finish(false, "The moment passed"); return
 	if beast.echo: _finish(false, "An echo cannot be held"); return
 	if beast.speed_dodge(): beast._provoked(Game.world.main.player); FX.one.number(beast.mid() + Vector3(0, .6, 0), "dodged", Color("#c0c8d0"), true); _finish(false, ""); return
 	beast.bonding = true; beast.vel = Vector3.ZERO; phase = "wait"; _t = 0.45; var c := Color("#8ff6ff"); FX.one.ring(beast.global_position, c, beast.model.radius() + 2.0, 0.8); Sfx.play("pulse", 0.7); _spd = 0.75 + float(beast.def.capture.difficulty) / 95.0
-	if not Game.world.headless: _beam = MeshInstance3D.new(); _beam.mesh = CylinderMesh.new(); _beam.mesh.top_radius = 0.03; _beam.mesh.bottom_radius = 0.03; _beam.mesh.height = 1.0; _beam.material_override = FX.one._glow(c, 0.8); add_child(_beam)
+	_tint = FXElements.COL[beast.def.elements[0]][0] if FXElements.COL.has(beast.def.elements[0]) else c; _tint = Color(_tint); var r := beast.model.radius()
+	FX.one.quake(beast.global_position, 0.22); FX.one.light(beast.mid(), c, 3.0); FX.one.put(FX.STAR, beast.mid(), Vector3.ZERO, 0.4, r * 1.4, r * 2.6, c, 0.6, 0, 0, 2.0)
+# A stream of light runs from the Warden's hand to the stone, and a slow rune turns under the beast.
+func _tether(dt: float) -> void:
+	var F := FX.one; if not F.on: return
+	var c := Color("#8ff6ff"); var a: Vector3 = Game.world.main.player.global_position + Vector3(0, 1.25, 0); var b := _m.global_position; var r := beast.model.radius(); _emit += dt * 34.0
+	while _emit > 1.0:
+		_emit -= 1.0; var side := FX.any_dir() * 0.55; var T := 0.42
+		F.put(FX.GLOW, a + side * 0.12, (b - a) / T + side, T, 0.13, 0.05, c.lerp(_tint, randf()), 0.75, -side.y * 2.0 / T); if randf() < 0.3: F.put(FX.STAR, a.lerp(b, randf()) + side * 0.2, side * 0.5, 0.45, 0.10, 0.02, Color.WHITE, 0.6, 0, 1, 3)
+		var g := randf() * TAU; if randf() < 0.35: F.put(FX.DOT, beast.global_position + Vector3(cos(g) * r * 1.3, 0.1, sin(g) * r * 1.3), Vector3(-sin(g) * 1.2, randf_range(0.8, 1.9), cos(g) * 1.2), 0.9, 0.09, 0.02, _tint.lightened(0.35), 0.5)
+	_rune -= dt
+	if _rune <= 0.0: _rune = 0.8; F.put(FX.FLAT + FX.RUNE, beast.global_position + Vector3(0, 0.14, 0), Vector3.ZERO, 1.15, r * 1.75, r * 1.85, c.lerp(_tint, 0.35), 0.35, 0, 0, 0.7, 1.0, _turn); _turn += 0.56
 func _process(dt: float) -> void:
 	if phase in ["pulse", "wait"] and not is_instance_valid(beast): _finish(false, "The moment passed"); return
 	if phase in ["pulse", "wait"] and is_instance_valid(beast):
 		_m.global_position = beast.mid() + Vector3(0, beast.model.height() * 0.7, 0); _m.rotation.y += dt * 4.0; beast.model.set_dissolve(0.0); beast.model.speed = 0.0; beast.model.pose = "alert"; beast.model.animate(dt)
-		if _beam: var a: Vector3 = Game.world.main.player.global_position + Vector3(0, 1.2, 0); var d := _m.global_position - a; _beam.global_position = a + d * 0.5; _beam.scale = Vector3(1, d.length(), 1); _beam.quaternion = Quaternion(Vector3.UP, d.normalized()); 
+		_tether(dt)
 	if phase == "wait":
 		_t -= dt
 		if _t <= 0.0: phase = "pulse"; ring = 1.0
@@ -69,7 +83,9 @@ func _process(dt: float) -> void:
 		if ring <= 0.0: tap()
 func tap() -> void:
 	if phase != "pulse": return
-	var e := absf(ring - MARK); var q := 1.10 if e < 0.05 else (1.0 if e < 0.13 else 0.86); hits.append(q); Sfx.play("pulse", 1.5 if q > 1.05 else (1.0 if q > 0.9 else 0.6)); FX.one.number(_m.global_position, "perfect" if q > 1.05 else ("good" if q > 0.9 else "slipping"), Color("#aef7ff") if q > 0.9 else Color("#ffb090")); pulses += 1
+	var e := absf(ring - MARK); var q := 1.10 if e < 0.05 else (1.0 if e < 0.13 else 0.86); hits.append(q); Sfx.play("pulse", 1.5 if q > 1.05 else (1.0 if q > 0.9 else 0.6)); pulses += 1
+	var F := FX.one; var r := beast.model.radius(); var c := Color("#ffe08a") if q > 1.05 else (Color("#8ff6ff") if q > 0.9 else Color("#ff8a70")); F.put(FX.FLAT + FX.SHOCK, beast.global_position + Vector3(0, 0.2, 0), Vector3.ZERO, 0.55, r * 0.8, r * (3.2 if q > 1.05 else 2.4), c, 0.4); F.burst(_m.global_position, c, 16 if q > 1.05 else 8, 1.3, 0.4)
+	if q > 1.05: F.light(beast.mid(), c, 3.0); F.quake(beast.global_position, 0.12)
 	if pulses < 3: phase = "wait"; _t = 0.28
 	else: _resolve()
 func _resolve() -> void:
@@ -80,12 +96,21 @@ func _resolve() -> void:
 func settle(ok: bool, data: Dictionary) -> void:
 	if not is_instance_valid(beast): _finish(false, "Lost"); return
 	if ok:
-		var b := beast; Sfx.play("evolve"); FX.one.burst(b.mid(), Color("#8ff6ff"), 26, 2.0, 1.0); FX.one.ring(b.global_position, Color("#ffe08a"), 4.0, 0.9); var d := data.duplicate(true); d.bond = 12.0 + (8.0 if b.bait == "preferred" else 0.0); d.hp = maxf(1.0, minf(d.hp, Rules.stat(d, "hp"))); if b.kind != Beast.PUPPET: Game.world.eco.shift_abundance(d.id, -0.06)
+		var b := beast; Sfx.play("evolve"); FXElements.ascend(FX.one, b.global_position, _tint.lightened(0.2), b.model.radius(), b.model.height(), 1.3); _homecoming(b); var d := data.duplicate(true); d.bond = 12.0 + (8.0 if b.bait == "preferred" else 0.0); d.hp = maxf(1.0, minf(d.hp, Rules.stat(d, "hp"))); if b.kind != Beast.PUPPET: Game.world.eco.shift_abundance(d.id, -0.06)
 		Game.P.fam[d.id] = int(Game.P.fam.get(d.id, 0)) + 2; var tw := b.create_tween(); tw.tween_method(b.model.set_dissolve, 0.0, 1.0, 0.8); tw.tween_callback(b.queue_free); b.dead = true; Game.capture(d); _finish(true, "%s accepted the bond" % b.def.name)
 	else:
-		beast.bonding = false; beast.wary += 1; Game.P.fam[beast.data.id] = int(Game.P.fam.get(beast.data.id, 0)) + 1; Sfx.play("fail"); FX.one.burst(_m.global_position, Color("#c0b8a8"), 10, 1.2)
+		beast.bonding = false; beast.wary += 1; Game.P.fam[beast.data.id] = int(Game.P.fam.get(beast.data.id, 0)) + 1; Sfx.play("fail"); FX.one.put(FX.BURST, _m.global_position, Vector3.ZERO, 0.3, 0.4, 1.5, Color("#ffb090"), 0.3); FX.one.quake(beast.global_position, 0.3)
+		for i in FX.one.count(16): FX.one.put(FX.SHARD, _m.global_position, (FX.any_dir() + Vector3.UP * 0.4) * randf_range(3.0, 6.5), randf_range(0.5, 0.9), randf_range(0.10, 0.22), 0.05, Color("#8ff6ff").lerp(Color("#ff9a80"), randf()), 0.2, -13.0, 0.5, randf_range(-12, 12), 1.0, randf() * TAU)
 		if beast.kind == Beast.WILD: beast._provoked(Game.world.main.player); beast.enraged = 16.0; if beast.def.ecology.temperament == "docile" and beast.wary < 2: beast.state = "flee"; beast._st = 6.0
 		_finish(false, "%s broke the tether" % beast.def.name)
+# the beast comes apart into light and flies home into the Warden's hand
+func _homecoming(b: Beast) -> void:
+	var F := FX.one; if not F.on: return
+	var from := b.mid(); var r := b.model.radius(); var pl: Player = Game.world.main.player; var c := _tint
+	for i in F.count(46):
+		var o := from + FX.any_dir() * Vector3(r, b.model.height() * 0.5, r) * randf(); var T := randf_range(0.55, 0.95); var to := pl.global_position + Vector3(0, 1.2, 0); var arc := randf_range(3.0, 7.0)
+		F.put(FX.GLOW if i % 3 else FX.STAR, o, (to - o) / T + Vector3(0, arc, 0), T, randf_range(0.12, 0.26), 0.05, c.lightened(randf() * 0.5), 0.65, -2.0 * arc / T, 0, randf_range(-5, 5), 1.0, 0.0, 0.55 + randf() * 0.65)
+	F.after(1.75, func(): if is_instance_valid(pl): F.put(FX.STAR, pl.global_position + Vector3(0, 1.2, 0), Vector3.ZERO, 0.5, 0.3, 1.3, Color("#fff0b0"), 0.6, 0, 0, 2); F.burst(pl.global_position + Vector3(0, 1.2, 0), c, 14, 1.0, 0.5))
 func _finish(ok: bool, text: String) -> void:
 	phase = "end"; if text != "": Game.toast.emit(text, Color("#a8f8d0") if ok else Color("#ffc0a8"))
 	done.emit(); queue_free()

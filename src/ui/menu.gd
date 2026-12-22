@@ -9,11 +9,7 @@ var _sel := ""
 var _back: Control
 const TABS := ["Beasts", "Bestiary", "Bag", "Craft", "Build", "Tasks", "Map", "Co-op", "Options"]
 
-static func theme_make() -> Theme:
-	var t := Theme.new(); t.default_font_size = 18
-	var S := func(c: Color, r := 10, m := 10, b := Color(0, 0, 0, 0)): var s := StyleBoxFlat.new(); s.bg_color = c; s.set_corner_radius_all(r); s.set_content_margin_all(m); s.content_margin_left = m + 5; s.content_margin_right = m + 5; s.border_color = b; s.set_border_width_all(2 if b.a > 0 else 0); return s
-	t.set_stylebox("normal", "Button", S.call(Color("#2c3f4d"))); t.set_stylebox("hover", "Button", S.call(Color("#38505f"))); t.set_stylebox("pressed", "Button", S.call(Color("#d99a3e"))); t.set_stylebox("disabled", "Button", S.call(Color("#22303a"))); t.set_stylebox("focus", "Button", StyleBoxEmpty.new()); t.set_color("font_disabled_color", "Button", Color(1, 1, 1, 0.35)); t.set_color("font_color", "Button", Color("#f4f0e4")); t.set_color("font_pressed_color", "Button", Color("#201810"))
-	t.set_stylebox("panel", "PanelContainer", S.call(Color("#1b2a35"), 12, 10)); t.set_color("font_color", "Label", Color("#f0ece0")); t.set_stylebox("normal", "LineEdit", S.call(Color("#12202a"), 8, 9, Color("#3a5060"))); t.set_stylebox("background", "ProgressBar", S.call(Color("#0e1820"), 4, 0)); t.set_stylebox("fill", "ProgressBar", S.call(Color("#5ac8f0"), 4, 0)); t.set_constant("separation", "VBoxContainer", 8); t.set_constant("separation", "HBoxContainer", 8); t.set_constant("h_separation", "GridContainer", 8); t.set_constant("v_separation", "GridContainer", 8); return t
+static func theme_make() -> Theme: return UI.theme()
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT); theme = theme_make(); visible = false; var bg := ColorRect.new(); bg.color = Color(0.05, 0.09, 0.13, 0.93); bg.set_anchors_and_offsets_preset(PRESET_FULL_RECT); add_child(bg)
 	var h := HBoxContainer.new(); h.set_anchors_and_offsets_preset(PRESET_FULL_RECT); h.offset_left = 26; h.offset_top = 18; h.offset_right = -26; h.offset_bottom = -18; h.add_theme_constant_override("separation", 20); add_child(h); var side := VBoxContainer.new(); side.custom_minimum_size.x = 150; side.add_theme_constant_override("separation", 5); h.add_child(side)
@@ -132,6 +128,7 @@ func _options() -> void:
 	L("Options", 22, Color("#ffe3a0")); var S: Dictionary = Game.P.settings
 	for q in [["Camera speed", "sens", 0.3, 2.5], ["Volume", "vol", 0.0, 1.0]]: var r := row(); L(q[0], 17, Color.WHITE, r); var s := HSlider.new(); s.min_value = q[2]; s.max_value = q[3]; s.step = 0.05; s.value = S[q[1]]; s.custom_minimum_size = Vector2(360, 40); s.value_changed.connect(func(v): S[q[1]] = v); r.add_child(s)
 	var g := row(); L("Gentle fighting: your beast holds back the last blow (needs bond 25)", 16, Color.WHITE, g); B("On" if Game.P.get("gentle", true) else "Off", func(): Game.P["gentle"] = not Game.P.get("gentle", true), g); var gq := row(); L("Detail (applies next time you start)", 16, Color.WHITE, gq); for i in 3: B(["Low", "Medium", "High"][i], func(): S["quality"] = i, gq, int(S.get("quality", Game.quality)) != i)
+	var sh := row(); L("Camera shake", 16, Color.WHITE, sh); B("On" if Game.P.get("shake", true) else "Off", func(): Game.P["shake"] = not Game.P.get("shake", true), sh)
 	var gu := row(); L("Text and button size", 16, Color.WHITE, gu); for q in [["Small", 1.0], ["Normal", 1.15], ["Large", 1.3], ["Largest", 1.45]]: B(q[0], func(): S["ui"] = q[1]; Game.apply_ui(), gu, absf(Game.ui_scale() - q[1]) > 0.01)
 	B("Save now", func(): Game.save(); Game.toast.emit("Saved", Color.WHITE)); L("Keys: WASD move, Shift run, Space jump and glide, C crouch, Ctrl dodge, Q lock on, X send beast, 1-4 moves, F bondstone, B bait, E use, R ride, Tab menu.", 15, Color(1, 1, 1, 0.55))
 class MapView extends Control:

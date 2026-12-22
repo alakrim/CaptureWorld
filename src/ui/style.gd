@@ -1,0 +1,211 @@
+class_name UI
+## The interface's one visual language, a field naturalist's kit: deep ink-green glass, warm parchment,
+## brass lines and small diamonds. Colours, type, shapes and the theme all live here.
+
+const INK := Color("#10201c")
+const DEEP := Color("#0a1512")
+const MOSS := Color("#2c4a3b")
+const BRASS := Color("#d4ac62")
+const BRASS_DIM := Color("#8f7747")
+const CREAM := Color("#fff4da")
+const PARCH := Color("#ece2c6")
+const FADED := Color("#b9c3ae")
+const HP := Color("#e86a52")
+const STAMINA := Color("#edc85c")
+const FOOD := Color("#9ecb6e")
+const BOND := Color("#ee93b4")
+const AIR := Color("#6fd0dc")
+const GOOD := Color("#a9e6a0")
+const BAD := Color("#ffb09a")
+
+const ATLAS := preload("res://assets/ui/icons.png")
+const GLOW := preload("res://assets/ui/glow.png")
+const VIGNETTE := preload("res://assets/ui/vignette.png")
+
+static var _display: Font
+static var _body: Font
+static var _bold: Font
+static var _theme: Theme
+
+static func _face(path: String) -> Font:
+	var f: FontFile = load(path)
+	if f.fallbacks.is_empty():
+		f.fallbacks = [ThemeDB.fallback_font]
+	return f
+
+## Titles and names.
+static func display() -> Font:
+	if _display == null: _display = _face("res://assets/fonts/marcellus.woff")
+	return _display
+
+static func body() -> Font:
+	if _body == null: _body = _face("res://assets/fonts/alegreya_sans.woff")
+	return _body
+
+static func bold() -> Font:
+	if _bold == null: _bold = _face("res://assets/fonts/alegreya_sans_bold.woff")
+	return _bold
+
+# ---- text ----
+static func width(t: String, sz: int, f: Font = null) -> float:
+	return (f if f else body()).get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x
+
+## Text with a soft dark halo, readable over a bright sky. `al` is 0 left, 1 centre, 2 right of `p`.
+static func text(ci: CanvasItem, p: Vector2, t: String, sz: int, c := CREAM, al := 0, f: Font = null, halo := true) -> float:
+	if f == null: f = body()
+	var w := width(t, sz, f)
+	var o := (p - Vector2(w * (0.5 if al == 1 else (1.0 if al == 2 else 0.0)), 0)).round()
+	if halo:
+		ci.draw_string_outline(f, o + Vector2(0, 1), t, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, 7, Color(DEEP, 0.22 * c.a))
+		ci.draw_string_outline(f, o + Vector2(0, 1), t, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, 3, Color(DEEP, 0.55 * c.a))
+	ci.draw_string(f, o, t, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, c)
+	return w
+
+## Splits text into lines no wider than `w`.
+static func wrap(t: String, w: float, sz: int, f: Font = null) -> PackedStringArray:
+	var out := PackedStringArray()
+	var line := ""
+	for word in t.split(" ", false):
+		var next := word if line == "" else line + " " + word
+		if line != "" and width(next, sz, f) > w:
+			out.append(line)
+			line = word
+		else:
+			line = next
+	if line != "": out.append(line)
+	return out
+
+# ---- pictures ----
+static func has_icon(name: String) -> bool: return IconIndex.AT.has(name)
+
+## One picture from the atlas, `s` units across, centred on `p`.
+static func icon(ci: CanvasItem, name: String, p: Vector2, s: float, c := CREAM, shadow := true) -> void:
+	var i: int = IconIndex.AT.get(name, IconIndex.AT["diamond"])
+	var src := Rect2((i % IconIndex.COLS) * IconIndex.CELL, (i / IconIndex.COLS) * IconIndex.CELL, IconIndex.CELL, IconIndex.CELL)
+	var r := Rect2(p - Vector2(s, s) * 0.5, Vector2(s, s))
+	if shadow:
+		ci.draw_texture_rect_region(ATLAS, Rect2(r.position + Vector2(0, maxf(1.0, s * 0.06)), r.size), src, Color(0, 0.03, 0.02, 0.45 * c.a))
+	ci.draw_texture_rect_region(ATLAS, r, src, c)
+
+## A picture as a texture of its own, for buttons and rich layouts.
+static func icon_texture(name: String) -> AtlasTexture:
+	var i: int = IconIndex.AT.get(name, IconIndex.AT["diamond"])
+	var a := AtlasTexture.new()
+	a.atlas = ATLAS
+	a.region = Rect2((i % IconIndex.COLS) * IconIndex.CELL, (i / IconIndex.COLS) * IconIndex.CELL, IconIndex.CELL, IconIndex.CELL)
+	return a
+
+static func item_icon(ci: CanvasItem, id: String, p: Vector2, s: float, a := 1.0) -> void:
+	var n := "item:" + id
+	if not has_icon(n): n = "build:" + id
+	icon(ci, n, p, s, Color(1, 1, 1, a), false)
+
+# ---- shapes ----
+static func glow(ci: CanvasItem, p: Vector2, rx: float, ry: float, c: Color) -> void:
+	ci.draw_texture_rect(GLOW, Rect2(p - Vector2(rx, ry), Vector2(rx, ry) * 2.0), false, c)
+
+static func _cut_points(r: Rect2, cut: float) -> PackedVector2Array:
+	var a := r.position
+	var b := r.end
+	return PackedVector2Array([Vector2(a.x + cut, a.y), Vector2(b.x - cut, a.y), Vector2(b.x, a.y + cut), Vector2(b.x, b.y - cut),
+		Vector2(b.x - cut, b.y), Vector2(a.x + cut, b.y), Vector2(a.x, b.y - cut), Vector2(a.x, a.y + cut)])
+
+## The kit's plate: a rectangle with trimmed corners and a fine brass edge.
+static func plate(ci: CanvasItem, r: Rect2, fill := Color(INK, 0.82), edge := Color(BRASS, 0.55), cut := 7.0) -> void:
+	var q := _cut_points(r, cut)
+	ci.draw_colored_polygon(q, fill)
+	if edge.a > 0.0:
+		q.append(q[0])
+		ci.draw_polyline(q, edge, 1.2, true)
+
+## A name ribbon with pointed ends.
+static func ribbon(ci: CanvasItem, c: Vector2, w: float, h: float, fill := Color(INK, 0.9), edge := Color(BRASS, 0.6)) -> void:
+	var q := PackedVector2Array([c + Vector2(-w / 2 - h * 0.45, 0), c + Vector2(-w / 2, -h / 2), c + Vector2(w / 2, -h / 2),
+		c + Vector2(w / 2 + h * 0.45, 0), c + Vector2(w / 2, h / 2), c + Vector2(-w / 2, h / 2)])
+	ci.draw_colored_polygon(q, fill)
+	q.append(q[0])
+	ci.draw_polyline(q, edge, 1.2, true)
+
+static func diamond(ci: CanvasItem, c: Vector2, r: float, fill: Color, edge := Color(0, 0, 0, 0), lw := 1.4) -> void:
+	var q := PackedVector2Array([c + Vector2(-r, 0), c + Vector2(0, -r), c + Vector2(r, 0), c + Vector2(0, r)])
+	if fill.a > 0.0: ci.draw_colored_polygon(q, fill)
+	if edge.a > 0.0:
+		q.append(q[0])
+		ci.draw_polyline(q, edge, lw, true)
+
+## A hairline that fades out at both ends, with a diamond in the middle.
+static func rule(ci: CanvasItem, c: Vector2, half: float, col := Color(CREAM, 0.8), gem := 4.0) -> void:
+	for s in [-1.0, 1.0]:
+		var a := c + Vector2(s * (gem + 3.0 if gem > 0.0 else 0.0), 0)
+		var m := c + Vector2(s * half * 0.55, 0)
+		var e := c + Vector2(s * half, 0)
+		ci.draw_line(a, m, col, 1.3)
+		ci.draw_polyline_colors(PackedVector2Array([m, e]), PackedColorArray([col, Color(col, 0.0)]), 1.3)
+	if gem > 0.0: diamond(ci, c, gem, col)
+
+## A slim bar with pointed ends; `trail` shows recently lost health in white.
+static func bar(ci: CanvasItem, r: Rect2, v: float, c: Color, trail := 0.0) -> void:
+	var tip := r.size.y * 0.5
+	var shape := func(k: float, grow: float) -> PackedVector2Array:
+		var x := r.position.x - grow
+		var e := r.position.x + maxf(tip * 2.0, r.size.x * k) + grow
+		var y := r.position.y - grow
+		var y2 := r.end.y + grow
+		var m := (y + y2) * 0.5
+		return PackedVector2Array([Vector2(x, m), Vector2(x + tip, y), Vector2(e - tip, y), Vector2(e, m), Vector2(e - tip, y2), Vector2(x + tip, y2)])
+	ci.draw_colored_polygon(shape.call(1.0, 1.5), Color(DEEP, 0.72))
+	v = clampf(v, 0.0, 1.0)
+	if trail > v + 0.004: ci.draw_colored_polygon(shape.call(clampf(trail, 0.0, 1.0), 0.0), Color(1, 0.97, 0.9, 0.85))
+	if v > 0.001:
+		var q: PackedVector2Array = shape.call(v, 0.0)
+		ci.draw_polygon(q, PackedColorArray([c, c.lightened(0.28), c.lightened(0.28), c, c.darkened(0.2), c.darkened(0.2)]))
+
+# ---- theme for menus and dialogs ----
+static func box(fill: Color, edge := Color(0, 0, 0, 0), r := 8, pad := 10, lw := 1) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = fill
+	s.set_corner_radius_all(r)
+	s.corner_detail = 1
+	s.set_content_margin_all(pad)
+	s.content_margin_left = pad + 6
+	s.content_margin_right = pad + 6
+	s.border_color = edge
+	s.set_border_width_all(lw if edge.a > 0 else 0)
+	return s
+
+static func theme() -> Theme:
+	if _theme: return _theme
+	var t := Theme.new()
+	t.default_font = body()
+	t.default_font_size = 18
+	t.set_stylebox("normal", "Button", box(Color("#24423a"), Color(BRASS, 0.45)))
+	t.set_stylebox("hover", "Button", box(Color("#2e5247"), Color(BRASS, 0.8)))
+	t.set_stylebox("pressed", "Button", box(Color("#e2bd74"), Color(CREAM, 0.9)))
+	t.set_stylebox("hover_pressed", "Button", box(Color("#eccb88"), Color(CREAM, 0.9)))
+	t.set_stylebox("disabled", "Button", box(Color(0.1, 0.17, 0.15, 0.6), Color(BRASS, 0.14)))
+	t.set_stylebox("focus", "Button", StyleBoxEmpty.new())
+	t.set_color("font_color", "Button", CREAM)
+	t.set_color("font_hover_color", "Button", CREAM)
+	t.set_color("font_pressed_color", "Button", Color("#1d2a1c"))
+	t.set_color("font_hover_pressed_color", "Button", Color("#1d2a1c"))
+	t.set_color("font_focus_color", "Button", CREAM)
+	t.set_color("font_disabled_color", "Button", Color(PARCH, 0.34))
+	t.set_stylebox("panel", "PanelContainer", box(Color("#152a24"), Color(BRASS, 0.32), 10, 10))
+	t.set_color("font_color", "Label", PARCH)
+	t.set_stylebox("normal", "LineEdit", box(DEEP, Color(BRASS, 0.5), 6, 9))
+	t.set_stylebox("focus", "LineEdit", box(Color(0, 0, 0, 0), BRASS, 6, 9))
+	t.set_stylebox("background", "ProgressBar", box(DEEP, Color(0, 0, 0, 0), 3, 0))
+	t.set_stylebox("fill", "ProgressBar", box(AIR, Color(0, 0, 0, 0), 3, 0))
+	t.set_stylebox("slider", "HSlider", box(DEEP, Color(BRASS, 0.3), 3, 3))
+	t.set_stylebox("grabber_area", "HSlider", box(BRASS_DIM, Color(0, 0, 0, 0), 3, 3))
+	t.set_stylebox("grabber_area_highlight", "HSlider", box(BRASS, Color(0, 0, 0, 0), 3, 3))
+	t.set_stylebox("scroll", "VScrollBar", box(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 2, 2))
+	t.set_stylebox("grabber", "VScrollBar", box(Color(BRASS, 0.45), Color(0, 0, 0, 0), 2, 2))
+	t.set_stylebox("grabber_highlight", "VScrollBar", box(BRASS, Color(0, 0, 0, 0), 2, 2))
+	t.set_stylebox("grabber_pressed", "VScrollBar", box(BRASS, Color(0, 0, 0, 0), 2, 2))
+	t.set_constant("separation", "VBoxContainer", 8)
+	t.set_constant("separation", "HBoxContainer", 8)
+	t.set_constant("h_separation", "GridContainer", 8)
+	t.set_constant("v_separation", "GridContainer", 8)
+	_theme = t
+	return t
