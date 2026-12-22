@@ -3,15 +3,17 @@
 The goal is the picture in `docs/art/style_reference.jpg`. Compare with `tools/play.sh out.jpg poster 95,262,-0.7`.
 
 ## In the game
-- Three-layer meadow with flower drifts, warm cliffs, carved waterfalls, layered trees, chimney smoke, moonlit nights.
-- Fire hounds, Flora-Grazor and Bramlet rebuilt after the reference (`tools/art/hero.py`).
+- Meadow of short turf with stands of tall grass and flower drifts; people and beasts cast a dark pool into it. Hollow Deep has its own glowing meadow.
+- Calm blue haze over far ranges, warm cliffs, carved waterfalls, full round tree crowns, chimney smoke, moonlit nights.
+- The Warden rebuilt after the reference (both looks), the fire hounds, Flora-Grazor and Bramlet (`tools/art/hero.py`), eight more beasts redrawn by hand (`tools/art/hand.py`).
+- Fights stay in view: the camera steps around trunks, obstacles thin out, rings and arrows mark danger.
+- Osk the carter barters at Hearthwall on day 2 and every third day after (`data/trades.json`). Companions can be named.
 - Score, sounds and ambience; over-the-shoulder talks; a calm HUD that shows moves only in a fight.
 
 ## Still open
-1. **Trees**: check in every region; the giant oak's bare trunk is too plain up close, far crowns show dark diamonds, draw cost not measured.
-2. **Cliffs**: softer and broader shapes, without the regular joints between storeys.
-3. **Fight staging**: rings, arrows, victory line and floating beasts are not yet reviewed in pictures; the fight view can start behind a trunk.
-4. **Beasts**: re-render portraits and heads (`scenes/icons.tscn`, `scenes/heads.tscn`) for the rebuilt five; long-legged bodies; the 25 weakest of the 150; hound manes are a little too spiky. The old hound code in `tools/art/blaze.py` is unused.
-5. **Snow pines and palms** still look blocky beside the new trees.
-6. **Not started**: renaming a companion, the travelling trader, villagers with daily routines.
-7. **Release**: run all tests including `net`, measure draw cost at each quality level, rebuild the Android and browser builds (both are older than this list).
+1. **Trees**: loose leaf cards at the rim of the crowns up close; the far giant oak shows as a block.
+2. **Cliffs**: still stacks of narrow columns; broader leaning planes wanted, above all for the far massif behind the village.
+3. **Snow pines and palms** look blocky beside the new trees; the camera can sit inside a snow pine.
+4. **Beasts**: 17 of the 25 weakest are still to be redrawn, family by family.
+5. **Village life**: daily routines, the carter's arrival on foot, first-run hints.
+6. **Real devices**: frame rate and the on-screen keyboard have not been tried on a phone; no iOS build yet.
