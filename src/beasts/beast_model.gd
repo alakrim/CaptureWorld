@@ -51,7 +51,7 @@ static func paint_tex(n: String) -> ImageTexture:
 
 func setup(beast_id: String) -> void:
 	for c in get_children(): c.queue_free()
-	id = beast_id; var d: Dictionary = DB.beasts[id]; body = d.visual.body; size = float(d.visual.size); legs.clear(); wings.clear(); arms.clear(); tails = PackedInt32Array(); trunk = PackedInt32Array()
+	id = beast_id; _wide = 0.0; var d: Dictionary = DB.beasts[id]; body = d.visual.body; size = float(d.visual.size); legs.clear(); wings.clear(); arms.clear(); tails = PackedInt32Array(); trunk = PackedInt32Array()
 	_inner = DB.model(id).instantiate(); add_child(_inner); _inner.scale = Vector3.ONE * size
 	skel = _inner.find_children("*", "Skeleton3D", true, false)[0]
 	if _sh == null: _sh = load("res://shaders/beast.gdshader"); _osh = load("res://shaders/outline.gdshader")
@@ -124,7 +124,16 @@ func _measure(b: Dictionary) -> Dictionary:
 		need.sort(); out.sit = a; out.sit_y = maxf(-float(out.hind) * 0.60, need[int(need.size() * 0.97)] if need.size() else -9.0)
 		for q in out.legs: if not q.back and q.has("l1"): var h := skel.get_bone_global_rest(q.u).origin - rest_root; gap = maxf(gap, rest_root.y + out.sit_y + h.y * cs - h.z * sn - q.fy - (q.l1 + q.l2) * 0.985)
 		if gap <= 0.0: break
-	out["seat"] = _find_seat(V, arr[Mesh.ARRAY_NORMAL], own, trunkish); return out
+	out["seat"] = _find_seat(V, arr[Mesh.ARRAY_NORMAL], own, trunkish); out["girth"] = _girth(V, arr[Mesh.ARRAY_INDEX]); return out
+## How wide it really is on the ground: the circle that holds all but the outermost sixth of its skin, tail and hind parts left out.
+func _girth(V: PackedVector3Array, I: PackedInt32Array) -> float:
+	var rows := []; var all := 0.0
+	for k in range(0, I.size(), 3):
+		var a := V[I[k]]; var b := V[I[k + 1]]; var c := V[I[k + 2]]; var s := (b - a).cross(c - a).length(); var m := (a + b + c) / 3.0; if m.z > rest_root.z + 0.15: continue
+		rows.append(Vector2(Vector2(m.x, m.z).length(), s)); all += s
+	rows.sort_custom(func(p, q): return p.x < q.x); var got := 0.0
+	for r: Vector2 in rows: got += r.y; if got > all * 0.84: return r.x
+	return 0.5
 func height() -> float: return size * {"sauropod": 2.2, "strider": 1.6, "cervine": 1.6, "serpent": 1.2, "treant": 1.4, "jelly": 1.2}.get(body, 1.25)
 ## How deep it sits when out of its depth: about to the chest.
 func draught() -> float: return clampf(rest_root.y * size * 0.92, height() * 0.26, height() * 0.55) * lerpf(0.72, 1.0, smoothstep(0.5, 1.2, size))
@@ -149,7 +158,11 @@ func _find_seat(V: PackedVector3Array, N: PackedVector3Array, own: PackedInt32Ar
 	var hip: float = skel.get_bone_global_rest(b_root).origin.z; var sho: float = skel.get_bone_global_rest(b_chest).origin.z if b_chest >= 0 else hip; var at := clampf(lerpf(hip, sho, 0.40), z0, z1)
 	for i in idx: if N[i].y > 0.3 and absf(V[i].z - at) < 0.15 and absf(V[i].x) < 0.12: got.append(V[i].y)
 	got.sort(); return Vector3(got[int(got.size() * 0.60)] if got.size() else lerpf(y0, y1, 0.9), tail, at)
-func radius() -> float: return size * {"sauropod": 0.9, "elephant": 0.75, "bovine": 0.7, "serpent": 0.7, "worm": 0.7, "cervine": 0.65}.get(body, 0.55) + 0.15
+## How much room it takes on the ground, as measured from its real shape; wings sweep above the others and count for half.
+var _wide := 0.0
+func radius() -> float:
+	if _wide <= 0.0: _wide = clampf(float(geo.get("girth", 0.55)) * {"flying": 0.55, "hover": 0.80}.get(String(DB.beasts[id].ecology.locomotion), 1.0), 0.42, 1.15)
+	return size * _wide + 0.15
 func windup(kind: String, secs: float) -> void: motion.windup(kind, secs)
 func strike(kind := "") -> void: motion.release(kind)
 func hurt(away := Vector3.ZERO, force := 0.5) -> void: motion.hurt(away, force)
