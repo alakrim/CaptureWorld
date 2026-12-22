@@ -6,8 +6,8 @@ func _ready() -> void:
 	RenderingServer.global_shader_parameter_set("player_pos", Vector3(0, -500, 0))
 	var env := WorldEnvironment.new(); env.environment = Environment.new(); add_child(env)
 	var e := env.environment; e.background_mode = Environment.BG_COLOR; e.background_color = Color("#a9cfe8")
-	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(DB.biomes["verdant_vale"].ambient); e.ambient_light_energy = 0.60; e.tonemap_mode = Environment.TONE_MAPPER_LINEAR
-	var sun := DirectionalLight3D.new(); sun.light_color = Color("#fff3dc"); sun.light_energy = 0.54; sun.shadow_enabled = true; sun.directional_shadow_max_distance = 200.0; sun.shadow_bias = 0.06; sun.shadow_normal_bias = 1.5; sun.shadow_opacity = 0.85; add_child(sun); sun.look_at_from_position(Vector3(0.6, 0.75, 0.5).normalized() * 10.0, Vector3.ZERO, Vector3.UP)
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(DB.biomes["verdant_vale"].ambient); e.ambient_light_energy = 0.04; e.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+	var sun := DirectionalLight3D.new(); sun.light_color = Color("#fff3dc"); sun.light_energy = 0.70; sun.shadow_enabled = true; sun.directional_shadow_max_distance = 200.0; sun.shadow_bias = 0.06; sun.shadow_normal_bias = 1.5; sun.shadow_opacity = 0.85; add_child(sun); sun.look_at_from_position(Vector3(0.6, 0.75, 0.5).normalized() * 10.0, Vector3.ZERO, Vector3.UP)
 	var W: World = World.new()
 	var cam := Camera3D.new(); cam.projection = Camera3D.PROJECTION_ORTHOGONAL; cam.size = rows * cell; cam.far = 600.0; add_child(cam)
 	var back := Basis(Vector3.RIGHT, -pitch)

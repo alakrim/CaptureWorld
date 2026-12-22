@@ -21,8 +21,8 @@ void vertex() {
 	vec2 uv = (o + 1600.0) / 3202.0 + 0.5 / 1601.0;
 	float dens = textureLod(aux_tex, uv, 0.0).r; float r = fract(sin(dot(floor(o * 3.0), vec2(12.9898, 78.233))) * 43758.5453);
 	float edge = smoothstep(area * 0.5, area * 0.36, distance(o, ctr));
-	float k = step(r * 0.85 + 0.08, dens) * edge * mix(0.55, 1.35, textureLod(noise_tex, o * 0.021, 0.0).r);
-	vec3 v = mat3(MODEL_MATRIX) * VERTEX * k * vec3(0.76, 0.74, 0.76);
+	float k = step(r * 0.85 + 0.08, dens) * edge * mix(0.72, 1.28, textureLod(noise_tex, o * 0.021, 0.0).r);
+	vec3 v = mat3(MODEL_MATRIX) * VERTEX * k * vec3(0.82, 0.76, 0.82);
 	float t = TIME * 1.9; float gust = textureLod(noise_tex, o * 0.012 + vec2(TIME * 0.035, TIME * 0.02), 0.0).r;
 	float h = clamp(VERTEX.y / 0.72, 0.0, 1.0);
 	v.xz += (vec2(0.32, 0.18) * (gust - 0.35) * 1.5 + 0.05 * vec2(sin(t + o.x), cos(t * 1.2 + o.y))) * h * h * wind * k;
@@ -30,11 +30,12 @@ void vertex() {
 	vec3 wpos = vec3(o.x, ground(o) - 0.04, o.y) + v;
 	VERTEX = (inverse(MODEL_MATRIX) * vec4(wpos, 1.0)).xyz; NORMAL = inverse(mat3(MODEL_MATRIX)) * vec3(0.0, 1.0, 0.0);
 	vec3 g = textureLod(ground_tex, uv, 0.0).rgb; g *= mix(1.0, 0.80, smoothstep(0.50, 0.88, max(g.r, max(g.g, g.b))));
-	// natural, slightly warm meadow: shaded foot, sun-caught tips, patches of olive and of cool green
+	// one soft continuous meadow: shaded foot, sun-caught tips, drifts of olive and of cool green, a few pale blades
 	float patchy = textureLod(noise_tex, o * 0.047 + 0.37, 0.0).r;
-	g = mix(vec3(dot(g, vec3(0.3, 0.55, 0.15))), g, 0.93);
-	vec3 tone = mix(vec3(0.86, 0.93, 0.90), vec3(1.14, 1.04, 0.86), smoothstep(0.3, 0.7, patchy)) * mix(0.90, 1.10, COLOR.r);
-	vec3 base = g * tone * 0.60; vec3 mid = g * tone * 0.98; vec3 tip = g * tone * vec3(1.16, 1.12, 0.90) * mix(1.08, 1.34, smoothstep(0.35, 0.7, gust));
+	g = mix(vec3(dot(g, vec3(0.3, 0.55, 0.15))), g, 0.92);
+	vec3 tone = mix(vec3(0.91, 0.96, 0.95), vec3(1.09, 1.03, 0.90), smoothstep(0.3, 0.7, patchy)) * mix(0.93, 1.07, COLOR.r);
+	vec3 base = g * tone * 0.74; vec3 mid = g * tone * 1.0; vec3 tip = g * tone * vec3(1.26, 1.22, 1.14) * mix(0.96, 1.12, smoothstep(0.35, 0.7, gust));
+	tip = mix(tip, tip * vec3(1.22, 1.15, 1.05), step(0.88, COLOR.r));
 	col = h < 0.5 ? mix(base, mid, h * 2.0) : mix(mid, tip, h * 2.0 - 1.0); tipv = h;
 }
 void fragment() { ALBEDO = col; ROUGHNESS = 1.0; NORMAL = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz); }

@@ -57,11 +57,40 @@ func rekey_self() -> void:
 func banner(t: String) -> void: hud.banner = t; hud.banner_t = 3.2
 func _village() -> void:
 	var c := W.site_pos("hearthwall"); var gates := []; for s in W.meta.sites: if s != "hearthwall": var q := W.site_pos(s) - c; gates.append(atan2(q.z, q.x))
+	var many := {}
+	var put := func(n: String, p: Vector3, yaw: float, solid := 0.0, sc := 1.0):
+		p.y = W.height_at(p.x, p.z); if not many.has(n): many[n] = []
+		many[n].append(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * sc), p)); if solid > 0.0: W.solids.append([p, solid])
+	var open := func(i: int) -> bool: var a := i * TAU / 48.0; return gates.any(func(g): return absf(wrapf(a - g, -PI, PI)) < 0.13)
 	for i in 48:
-		var a := i * TAU / 48.0
-		if gates.any(func(g): return absf(wrapf(a - g, -PI, PI)) < 0.13): continue
-		var p := c + Vector3(cos(a), 0, sin(a)) * 40.0; p.y = W.height_at(p.x, p.z); W.place_static("wall", p, -a + PI / 2); for k in [-1.6, 0.0, 1.6]: W.solids.append([p + Vector3(-sin(a), 0, cos(a)) * k, 0.9])
-	for i in 6: var a := i * TAU / 6.0 + 0.45; var p := c + Vector3(cos(a), 0, sin(a)) * 26.0; p.y = W.height_at(p.x, p.z); W.place_static("house", p, -a - PI / 2 + PI); W.solids.append([p, 3.1])
+		if open.call(i): continue
+		var a := i * TAU / 48.0; var p := c + Vector3(cos(a), 0, sin(a)) * 40.0; put.call("wall", p, -a + PI / 2)
+		p.y = W.height_at(p.x, p.z); for k in [-1.6, 0.0, 1.6]: W.solids.append([p + Vector3(-sin(a), 0, cos(a)) * k, 0.9])
+		for e in [-1, 1]:   # lantern posts flank every opening
+			if open.call(posmod(i + e, 48)): var b: float = a + e * TAU / 96.0; put.call("gatepost", c + Vector3(cos(b), 0, sin(b)) * 40.0, -b + PI / 2, 0.55)
+	for i in 6:
+		# a cottage and its yard; lx runs along the front, lz points away from the plaza
+		var a := i * TAU / 6.0 + 0.45; var out := Vector3(cos(a), 0, sin(a)); var side := Vector3(sin(a), 0, -cos(a)); var h := c + out * 26.0; var yaw := PI / 2 - a
+		var at := func(lx: float, lz: float) -> Vector3: return h + side * lx + out * lz
+		var kind: String = ["house", "house_b", "house_c"][i % 3]; put.call(kind, h, yaw, 3.1)
+		put.call("flowerpot", at.call(1.15 if i % 2 else -1.15, -2.5), yaw)
+		for e in [-1, 1]:
+			if i != 3 or e < 0: put.call("fence", at.call(e * 2.75, -3.9), yaw); for k in [-0.9, 0.0, 0.9]: var f: Vector3 = at.call(e * 2.75 + k, -3.9); f.y = W.height_at(f.x, f.z); W.solids.append([f, 0.3])
+			put.call("flowerpatch", at.call(e * 2.6, -3.3), e * 1.3 + i, 0.0, 0.75)
+		put.call("barrels" if i % 2 == 0 else "crates", at.call(-3.05, -0.5), yaw + 0.3 * i, 0.5)
+		if kind != "house_c": put.call("woodpile" if i % 2 == 0 else "barrels", at.call(3.05, 0.7), yaw + PI / 2, 0.5)
+		if i % 3 == 1: put.call("laundry", at.call(0.6, 4.4), yaw, 0.0)
+		put.call("bush", at.call(-3.0, 2.3), i * 2.1, 0.0, 1.0); put.call("bush", at.call(2.6, 2.9), i * 1.3, 0.0, 0.75)
+		var l := a + PI / 6.0; put.call("lantern_post", c + Vector3(cos(l), 0, sin(l)) * 19.0, PI / 2 - l, 0.25)
+		if i == 3: put.call("cart", at.call(4.3, -2.6), yaw + 0.5, 1.1)
+		if i == 0 or i == 4: put.call("haybale", at.call(-4.4, 0.8), yaw + i, 0.9)
+	put.call("well", c + Vector3(9.5, 0, -10.0), 0.6, 1.25); put.call("signpost", c + Vector3(-10.6, 0, -16.0), 0.45, 0.25)
+	put.call("bench", c + Vector3(-3.3, 0, 2.3), atan2(-3.3, 2.3), 0.6); put.call("bench", c + Vector3(3.2, 0, -2.8), atan2(3.2, -2.8), 0.6)
+	put.call("crates", c + Vector3(8.9, 0, -5.4), 0.9, 0.55); put.call("woodpile", c + Vector3(-11.6, 0, 7.4), 1.0, 0.6); put.call("barrels", c + Vector3(-11.4, 0, 3.0), 2.0, 0.6); put.call("flowerpot", c + Vector3(12.2, 0, 9.0), 0.4)
+	for k in 18:   # flowers along the foot of the wall
+		var a := k * TAU / 18.0 + 0.11; if gates.any(func(g): return absf(wrapf(a - g, -PI, PI)) < 0.16): continue
+		put.call("flowerpatch" if k % 3 else "bush", c + Vector3(cos(a), 0, sin(a)) * (38.2 if k % 2 else 37.6), k * 1.7)
+	for n in many: W.place_many(n, many[n], not n in ["flowerpatch", "flowerpot", "fence", "bench", "signpost"])
 	for q in [["campfire", 0, 0, 1.0], ["workbench", 7, -4, 0.8], ["forge", -9, 5, 1.1], ["totem", 0, -12, 0.5], ["tent", 13, 7, 1.4], ["chest", -6, -6, 0.6], ["planter", -13, -9, 0.0]]: var p := c + Vector3(q[1], 0, q[2]); p.y = W.height_at(p.x, p.z); W.place_static(q[0], p, atan2(q[1], q[2])); if q[3] > 0: W.solids.append([p, q[3]]); if q[0] in ["campfire", "workbench", "forge"]: built.append({"node": null, "data": {"id": q[0], "x": p.x, "z": p.z, "fixed": true}}); if q[0] == "campfire": _fire(p, W)
 	var spots := {"npc_elder": Vector3(2.6, 0, 1.6), "npc_smith": Vector3(-7.2, 0, 3.6), "npc_scout": Vector3(6, 0, 9), "npc_healer": Vector3(10.4, 0, 5.2)}
 	for id in spots: var n := NPC.new(); n.look = id; W.add_child(n); var p: Vector3 = c + spots[id]; p.y = W.height_at(p.x, p.z); n.global_position = p; n.home_yaw = atan2(-(c.x - p.x), -(c.z - p.z)); npcs.append({"node": n, "id": id, "pos": p}); W.solids.append([p, 0.35])

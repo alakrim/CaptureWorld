@@ -16,15 +16,18 @@ def bark(lo,hi,moss="#4a6030",moss_amt=1.,height=5.):
         return mix(q,moss*(1+.15*noise3(p,5.)),m*.85)
     return c
 
-def shade_of(stops,y0,y1,local=.62):
+# shade .. lit tops; aimed at #37542f / #5e7d4c / #7f9f50 on screen
+OAK_C=["#45663a","#587c40","#729648","#8cae50","#a4c058"]
+BIRCH_C=["#45683e","#5a8042","#729648","#8aaa4e","#a2ba5c"]
+GIANT_C=["#3a5c3c","#4b7040","#638744","#7c9e4c","#94b054"]
+def shade_of(stops,y0,y1,local=.76):
     def c(p,d,s):
         h=(p[1]-y0)/(y1-y0); t=local*(d[1]*.55+.45)+(1-local)*h+s
-        return ramp(stops,t)*(1+.05*noise3(p,1.3))
+        return ramp(stops,t)*V(.95,.95,1.08)*(1+.05*noise3(p,1.3))
     return c
-
-OAK_C=["#1d4438","#2f6036","#518334","#80a536","#b4c24a"]
-BIRCH_C=["#2f5c3c","#4d7f3a","#7ea03c","#aec24c","#d8d66e"]
-GIANT_C=["#173c3a","#265638","#417536","#6a9438","#9cb048"]
+def hue(rng):
+    """one tuft a touch yellower, the next cooler"""
+    h=rng.uniform(-1,1); return np.array([1+.10*h,1+.025*h,1-.11*h])
 
 def roots(M,rng,n,r,reach,col):
     for i in range(n):
@@ -54,12 +57,15 @@ def crown_tree(M,rng,far,clumps,trunk_pts,trunk_r,col,stops,cards,cell="leaf",ca
                 w=np.interp(y,tp[:,1],np.interp(np.linspace(0,1,len(tp)),np.linspace(0,1,len(trunk_r)),trunk_r))
                 limb(M,spline([a,m,b],2),np.linspace(w*.62,.05,5),col,5,cap=False)
     M.paint=(0,0)
-    core=lambda p,d: ramp(stops,.06+.3*np.clip(d[1]*.6+.3,0,1)+(.14 if far else 0))
+    core=lambda p,d: ramp(stops,.14+.36*np.clip(d[1]*.6+.4,0,1)*np.clip((p[1]-y0)/(y1-y0)+.45,0,1))
     for c,r in clumps:
-        if far: octa(M,c,r*.46,lambda p,d: ramp(stops,.24+.22*np.clip(d[1]*.6+.4,0,1)),rng,.2,.8)
-        else: lump(M,c,r*.45,core,rng,0,.22,.15,.8)
-        if far: clump(M,c,r,far_cards,rng,color,(C,R),far_size,cell,.15,tilt=.45,out=.66)
-        else: clump(M,c,r,max(14,int(cards*(r/rs.mean())**1.4)),rng,color,(C,R),card,cell,.3)
+        tint=hue(rng)
+        if far:
+            leafy(M,c,r*.78,core,rng,cell,-1,tint=tint)
+            clump(M,c,r,far_cards,rng,color,(C,R),far_size,cell,.15,tilt=.45,out=.7,tint=tint)
+        else:
+            leafy(M,c,r*.6,core,rng,cell,0,tint=tint)
+            clump(M,c,r,max(14,int(cards*(r/rs.mean())**1.4)),rng,color,(C,R),card,cell,.3,tint=tint)
 
 def ring(rng,n,rad,y,r,a0=0.,jy=.35,jr=.12):
     out=[]
@@ -96,61 +102,61 @@ def giant(far):
     return f
 
 # ---- conifers
-def pine(height,radius,tiers,per,stops,tip=None,barkc=("#4a342a","#6e4e38"),lean=0.,snow=False,sweep=0.):
+def skirt_cone(M,base,top,r,color0,color1,sides,rng,jag=.28,sway=.1,apex_lift=0.):
+    """a cone whose rim zigzags: a distant fir, or the dense inside of a near one"""
+    a0=rng.uniform(0,6.3); n=sides*2
+    ring_=[]
+    for i in range(n):
+        a=a0+i*2*np.pi/n; q=r*((1.0 if i%2==0 else 1-jag)*rng.uniform(.9,1.08))
+        ring_.append(base+V(np.cos(a)*q,(-.10 if i%2==0 else .06)*r+rng.uniform(-.04,.04)*r,np.sin(a)*q))
+    for i in range(n):
+        P=np.array([ring_[i],ring_[(i+1)%n],top]); N=[norm(norm(p-base)*V(1,0,1)+V(0,.75,0)) for p in P[:2]]; N.append(norm(N[0]+N[1]+V(0,.6,0)))
+        M.add(P,M._orient(P,np.array([(0,1,2)]),np.array(N)),N,[color0*(1 if i%2 else 1.07),color0*(1.07 if i%2 else 1),color1],(0,sway))
+
+def pine(height,radius,tiers,per,stops,barkc=("#4a342a","#6e4e38"),lean=0.,snow=False,sweep=0.):
     def mk(far):
         def f(M,rng):
             col=bark(*barkc,moss_amt=.5,height=height*.6)
-            nt=max(5,int(tiers*.7)) if far else tiers; n=8 if far else per
             axis=lambda t: V(lean*t*t,height*t,0)
-            if far==2:
-                tone=lambda v: ramp(stops,v) if not snow else mix(ramp(stops,v),hexc("#e6f2ff"),.6)
-                limb(M,[axis(0)+V(0,-.4,0),axis(.25)],[radius*.16,radius*.13],col,3,cap=False)
-                for y0,y1,rr in ((.16,.66,radius*.86),(.45,1.0,radius*.56)):
-                    ring_=[axis(y0)+V(np.cos(a),0,np.sin(a))*rr for a in np.arange(5)*np.pi*2/5]
-                    for i in range(5):
-                        P=np.array([ring_[i],ring_[(i+1)%5],axis(y1)]); nn=norm(norm(P[:2].mean(0)-axis(y0))+V(0,.6,0))
-                        M.add(P,M._orient(P,np.array([(0,1,2)]),np.array([nn]*3)),[nn]*3,[tone(.3),tone(.3),tone(.75)],(0,.1))
+            frost=lambda c,k: mix(c,hexc("#e8f4ff"),k) if snow else c
+            y_first=.17
+            if far:   # stacked jagged cones
+                limb(M,[axis(0)+V(0,-.45,0),axis(.25)],[radius*.16,radius*.13],col,3 if far==2 else 5,cap=False)
+                nt=2 if far==2 else 5
+                for i in range(nt):
+                    t=i/nt; y=y_first-.02+(.9-y_first)*t; rr=radius*((1-t)**.85*.9+.12)*(1.08 if far==2 else 1)
+                    skirt_cone(M,axis(y),axis(min(1.02,y+(.55 if far==2 else .36))),rr,frost(ramp(stops,.22+.25*t),.25),frost(ramp(stops,.62+.3*t),.65),5 if far==2 else 7,rng,.34,apex_lift=0)
                 return
             M.paint=(-.55,.3)
-            limb(M,[axis(t)+V(0,-.45 if t==0 else 0,0) for t in np.linspace(0,.93,3 if far else 6)],np.linspace(radius*.17,.05,3 if far else 6),col,5 if far else 8,ridge=0 if far else .1,rng=rng,cap=False)
-            if not far: roots(M,rng,4,radius*.13,radius*.34,col)
+            limb(M,[axis(t)+V(0,-.45 if t==0 else 0,0) for t in np.linspace(0,.93,6)],np.linspace(radius*.17,.05,6),col,8,ridge=.1,rng=rng,cap=False)
+            roots(M,rng,4,radius*.13,radius*.34,col)
             M.paint=(0,0)
-            y_first=.17
-            # a dark heart so the trunk side never shows the sky through
-            sides=6 if far else 9
-            for i in range(sides):
-                a,b=i*2*np.pi/sides,(i+1)*2*np.pi/sides
-                P=[axis(y_first+.06)+V(np.cos(a),0,np.sin(a))*radius*(.3 if far else .45),axis(y_first+.06)+V(np.cos(b),0,np.sin(b))*radius*(.3 if far else .45),axis(.9)]
-                nn=norm(V(np.cos((a+b)/2),.4,np.sin((a+b)/2))); c0=ramp(stops,.06)
-                M.add(np.array(P),M._orient(np.array(P),np.array([(0,1,2)]),np.array([nn]*3)),[nn]*3,[c0,c0,ramp(stops,.3)],(0,.1))
-            for i in range(nt):
-                t=i/(nt-1); y=y_first+(.93-y_first)*t; rr=radius*((1-t)**.8*.9+.16)
-                for k in range(n):
-                    a=2*np.pi*(k+.5*(i%2)+i*.17)/n+rng.uniform(-.16,.16); d=V(np.cos(a),0,np.sin(a)); s=V(-d[2],0,d[0])
-                    l=rr*rng.uniform(.82,1.14)*(1+sweep*d[0]); p=axis(y)+V(0,rng.uniform(-.12,.12)*height/tiers,0)
-                    droop=(.34-.22*t)*rng.uniform(.8,1.2)
-                    pts=[p+d*l*.06+V(0,l*.22,0),p+d*l*.58+V(0,l*(.10-droop*.45),0),p+d*l*1.06+V(0,-l*(droop*.75),0)]
-                    wid=[l*.24,l*.36,l*.07]
-                    tw=rng.uniform(-.28,.28); sv=[norm(s+V(0,tw,0))]*3
-                    base=.20+.42*t+rng.uniform(-.09,.09)
-                    cols=[ramp(stops,base-.12),ramp(stops,base+.18),ramp(stops,base+.46)]
-                    if snow: cols=[mix(cols[0],hexc("#9ab8cc"),.15),mix(cols[1],hexc("#cfe0ee"),.55),hexc("#f4f9ff")]
-                    nr=[norm(d*.35+V(0,.9,0)),norm(d*.6+V(0,.75,0)),norm(d*.85+V(0,.5,0))]
-                    if far: ribbon(M,[pts[0],pts[2]],sv[:2],[l*.78,l*.25],[cols[0],cols[2]],[nr[0],nr[2]],[.05,.2],"needle")
-                    else:
-                        ribbon(M,pts,sv,wid,cols,nr,[0,.12,.3],"needle")
-                        if k%2==0:   # a short under-bough thickens the tier
-                            q=[pts[0]+V(0,-l*.14,0),p+d.dot(1)*l*.7+s*l*.2*(1 if k%4 else -1)+V(0,-l*(droop+.12),0)]
-                            ribbon(M,q,[s,s],[l*.2,l*.1],[cols[0]*.8,cols[1]*.82],[nr[0],nr[1]],[0,.2],"needle")
-            top=axis(.9); tc=ramp(stops,.85) if not snow else hexc("#f4f9ff")
+            for i in range(5):   # a dense heart, so the silhouette stays a full cone
+                t=i/5; y=y_first+.05+(.86-y_first)*t; rr=radius*((1-t)**.85*.62+.08)
+                skirt_cone(M,axis(y),axis(min(.99,y+.27)),rr,frost(ramp(stops,.16+.3*t),.2),frost(ramp(stops,.4+.3*t),.45),6,rng,.25)
+            for i in range(tiers):
+                t=i/(tiers-1); y=y_first+(.92-y_first)*t; rr=radius*((1-t)**.85*.92+.14)
+                for k in range(per):
+                    a=2*np.pi*(k+.5*(i%2)+i*.17)/per+rng.uniform(-.2,.2); d=V(np.cos(a),0,np.sin(a)); s=V(-d[2],0,d[0])
+                    l=rr*rng.uniform(.82,1.14)*(1+sweep*d[0]); p=axis(y)+V(0,rng.uniform(-.3,.3)*height/tiers,0)
+                    droop=(.46-.26*t)*rng.uniform(.8,1.2)
+                    pts=[p+d*l*.05+V(0,l*.24,0),p+d*l*.6+V(0,l*(.10-droop*.5),0),p+d*l*1.05+V(0,-l*droop*.95,0)]
+                    wid=[l*.26,l*.40,l*.13]
+                    tw=rng.uniform(-.3,.3); sv=[norm(s+V(0,tw,0))]*3
+                    base=.24+.42*t+rng.uniform(-.09,.09)
+                    cols=[ramp(stops,base-.1),ramp(stops,base+.16),ramp(stops,base+.36)]
+                    if snow: cols=[frost(cols[0],.15),frost(cols[1],.55),hexc("#f4f9ff")]
+                    nr=[norm(d*.35+V(0,.9,0)),norm(d*.6+V(0,.8,0)),norm(d*.85+V(0,.55,0))]
+                    ribbon(M,pts,sv,wid,cols,nr,[0,.12,.3],"needle")
+            top=axis(.89); tc=ramp(stops,.8) if not snow else hexc("#f4f9ff")
             for k in range(3):
                 a=k*np.pi/3; s=V(np.cos(a),0,np.sin(a))
-                ribbon(M,[top+V(0,-height*.035,0),axis(1.02)],[s,s],[radius*.24,radius*.05],[ramp(stops,.55),tc],[norm(V(s[2],.8,-s[0]))]*2,[.1,.25],"needle")
+                ribbon(M,[top+V(0,-height*.02,0),axis(1.04)],[s,s],[radius*.2,radius*.04],[ramp(stops,.55),tc],[norm(V(s[2],.8,-s[0]))]*2,[.1,.25],"needle")
         return f
     return mk
-PINE=pine(10.6,2.85,11,11,["#153634","#204a3a","#356639","#55843c","#86a646"])
-SNOWPINE=pine(9.7,2.75,10,11,["#17363f","#24504f","#3a6e60","#5c8a74","#8fb098"],snow=True,barkc=("#43343a","#665058"))
-STORMPINE=pine(6.6,2.15,8,10,["#173840","#24505a","#386a66","#548470","#86a882"],barkc=("#453840","#6a5656"),lean=1.15,sweep=.28)
+PINE=pine(10.6,2.85,13,12,["#2a4c46","#355c4a","#47704c","#5f8852","#7ea05c"])
+SNOWPINE=pine(9.7,2.75,12,12,["#2e505a","#3d6462","#527a6c","#6e9280","#94b09c"],snow=True,barkc=("#43343a","#665058"))
+STORMPINE=pine(6.6,2.15,9,11,["#2c4c56","#3a5e62","#4c746c","#668a78","#8aa68c"],barkc=("#453840","#6a5656"),lean=1.15,sweep=.28)
 
 # ---- palm
 def palm(far):
@@ -224,16 +230,17 @@ def mushtree(far):
     return f
 
 # ---- bushes
-BUSH_C=["#1f4a36","#336434","#538434","#83a63a","#b6c04e"]; BERRY_C=["#23503a","#3a6c38","#5a8c3a","#86a83e","#b4c254"]
+BUSH_C=["#456a38","#577e3e","#6e9444","#88aa4c","#a2bc56"]; BERRY_C=["#47683c","#5a7c40","#709046","#8aa84e","#a4ba58"]
 BUSH_P=[(V(0,.62,0),.66),(V(.6,.38,.12),.5),(V(-.55,.4,-.18),.52),(V(.08,.34,.52),.45),(V(-.1,.35,-.52),.42)]
 BERRY_P=[(V(0,.55,0),.56),(V(.45,.36,.12),.42),(V(-.4,.38,-.15),.44),(V(0,.32,.4),.36)]
 def bush_body(M,rng,parts,stops,n,cell,size,far=False):
     cs=np.array([c for c,r in parts]); top=max(c[1]+r*.8 for c,r in parts); C=V(cs[:,0].mean(),.2,cs[:,2].mean()); color=shade_of(stops,-.1,top,.45)
     for c,r in parts:
-        core=lambda p,d: ramp(stops,.08+.3*np.clip(p[1]/top,0,1)+(.12 if far else 0))
-        if far: octa(M,c,r*.55,core,rng,.2,.8); clump(M,c,r,4,rng,color,(C,1.),1.6,cell,.18,tilt=.45,out=.68)
-        else: lump(M,c,r*.66,core,rng,0,.2,.1,.8); clump(M,c,r,n,rng,color,(C,1.),size,cell,.18,tilt=.6,out=.84)
-def bush(M,rng,far=False): bush_body(M,rng,BUSH_P,BUSH_C,24,"small",1.12,far)
+        core=lambda p,d: ramp(stops,.1+.45*np.clip(p[1]/top,0,1))
+        tint=hue(rng)
+        if far: leafy(M,c,r*.78,core,rng,cell,-1,tint=tint); clump(M,c,r,4,rng,color,(C,1.),1.6,cell,.18,tilt=.45,out=.68,tint=tint)
+        else: leafy(M,c,r*.72,core,rng,cell,0,tint=tint); clump(M,c,r,n,rng,color,(C,1.),size,cell,.18,tilt=.55,out=.82,tint=tint)
+def bush(M,rng,far=False): bush_body(M,rng,BUSH_P,BUSH_C,27,"leaf",1.14,far)
 def bush_far(M,rng): bush(M,rng,True)
 def berries(M,rng,n,r,per):
     for i in range(n):
@@ -241,5 +248,5 @@ def berries(M,rng,n,r,per):
         for k in range(per):
             q=p+V(rng.uniform(-.08,.08),-.07*k,rng.uniform(-.08,.08))
             octa(M,q,r,lambda pp,dd: ramp(["#7a1030","#d8264a","#ff5a5a","#ffb0a0"],dd[1]*.55+.45),rng,.02,glow=.1)
-def berrybush(M,rng): bush_body(M,rng,BERRY_P,BERRY_C,24,"leaf",.95); berries(M,rng,13,.075,2)
+def berrybush(M,rng): bush_body(M,rng,BERRY_P,BERRY_C,24,"leaf",1.02); berries(M,rng,13,.075,2)
 def berrybush_far(M,rng): bush_body(M,rng,BERRY_P,BERRY_C,0,"leaf",1.,True); berries(M,rng,6,.09,1)

@@ -199,6 +199,12 @@ func _build_altars() -> void:
 	for s in meta.sites:
 		if s == "hearthwall": continue
 		var p := site_pos(s); place_static("altar", p, 0.0); solids.append([p, 0.9])
+## many copies of one still prop in one draw call (village clutter, walls, houses)
+func place_many(n: String, at: Array, shadows := true) -> void:
+	if headless: return
+	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = prop_mesh(n); mm.instance_count = at.size()
+	for i in at.size(): mm.set_instance_transform(i, at[i])
+	var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.material_override = prop_mat("solid"); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(mi)
 func place_static(n: String, p: Vector3, rot: float, sc := 1.0, parent: Node = null) -> MeshInstance3D:
 	var m := MeshInstance3D.new(); m.mesh = prop_mesh(n) if not headless else null; m.material_override = prop_mat("solid") if not headless else null; m.position = p; m.rotation.y = rot; m.scale = Vector3.ONE * sc; (parent if parent else self).add_child(m); return m
 

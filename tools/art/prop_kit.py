@@ -60,7 +60,7 @@ def quad(M,P,N,C,uv2,sway=0.,glow=0.,both=True,occ=.35):
 def fib(n,rng):
     i=np.arange(n)+.5; y=1-2*i/n; r=np.sqrt(1-y*y); a=i*2.39996+rng.uniform(0,6.3)
     return np.c_[r*np.cos(a),y,r*np.sin(a)]
-def clump(M,c,r,n,rng,color,crown=None,size=1.,cell="leaf",sway=.3,squash=.78,tilt=.75,out=.82,both=True):
+def clump(M,c,r,n,rng,color,crown=None,size=1.,cell="leaf",sway=.3,squash=.78,tilt=.75,out=.82,both=True,tint=(1.,1.,1.)):
     """a rounded tuft of leaf cards. color(pos,dir)->rgb. crown=(centre,radius) softens normals over the whole tree."""
     c=np.asarray(c,float); C,R=crown if crown else (c,r)
     for d in fib(n,rng):
@@ -70,8 +70,8 @@ def clump(M,c,r,n,rng,color,crown=None,size=1.,cell="leaf",sway=.3,squash=.78,ti
         up=V(0,1,0)+rng.normal(0,.55,3); up=norm(up-face*np.dot(up,face)); side=np.cross(up,face)
         h=r*size*rng.uniform(.82,1.2)*.5
         P=[p+(side*x+up*y)*h+face*(.12*h if y<0 else 0) for x,y in ((-1,1),(1,1),(1,-1),(-1,-1))]
-        N=[norm(norm((q-c)/V(1,squash,1))*.85+norm(q-C)*.45+V(0,.25,0)) for q in P]
-        shade=rng.uniform(-.07,.07); col=[np.clip(color(q,norm(q-c),shade),0,1) for q in P]
+        N=[norm(norm((q-c)/V(1,squash,1))*.85+norm(q-C)*.35+V(0,.45,0)) for q in P]
+        shade=rng.uniform(-.07,.07); col=[np.clip(color(q,norm(q-c),shade)*tint,0,1) for q in P]
         flip=rng.random()<.5; uv=[cell_uv(cell,(1-u) if flip else u,v) for u,v in ((0,0),(1,0),(1,1),(0,1))]
         quad(M,P,N,col,uv,sway,both=both)
 
@@ -98,6 +98,17 @@ def octa(M,c,r,color,rng,jit=.15,squash=1.,sway=0.,glow=0.):
     v=np.array([(1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1)],float)*(1+rng.uniform(-jit,jit,6))[:,None]
     f=np.array([(0,2,4),(4,2,1),(1,2,5),(5,2,0),(4,3,0),(1,3,4),(5,3,1),(0,3,5)]); P=np.asarray(c,float)+v*r*V(1,squash,1)
     col=np.array([np.clip(color(p,d),0,1) for p,d in zip(P,norm(v))]); M.add(P,M._orient(P,f,norm(v)),norm(v),col,(glow,sway))
+def leafy(M,c,r,color,rng,cell="leaf",sub=0,squash=.8,sway=.15,tint=(1.,1.,1.)):
+    """the heart of a tuft: a small solid whose facets carry the dense middle of the leaf picture"""
+    if sub<0:
+        v=np.array([(1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1)],float); f=np.array([(0,2,4),(4,2,1),(1,2,5),(5,2,0),(4,3,0),(1,3,4),(5,3,1),(0,3,5)])
+    else: v,f=ico(sub)
+    v=v*(1+rng.uniform(-.2,.2,len(v)))[:,None]; P=np.asarray(c,float)+v*r*V(1,squash,1); P=P[f].reshape(-1,3)
+    d=norm(v)[f].reshape(-1,3); N=norm(d+V(0,.45,0)); F=np.arange(len(P)).reshape(-1,3)
+    fn=np.cross(P[1::3]-P[0::3],P[2::3]-P[0::3]); bad=np.einsum("ij,ij->i",fn,d[0::3]+d[1::3]+d[2::3])<0; F[bad]=F[bad][:,::-1]
+    col=np.array([np.clip(color(p,q)*tint,0,1) for p,q in zip(P,d)])
+    uv=np.array([cell_uv(cell,*((.5,.16),(.2,.72),(.8,.72))[i%3]) for i in range(len(P))])
+    M.add(P,F,N,col,(0,sway),uv2=uv,occ=.3)
 def spline(pts,k):
     """Catmull-Rom through pts, k steps per span"""
     p=np.asarray(pts,float); p=np.vstack([2*p[0]-p[1],p,2*p[-1]-p[-2]]); out=[]

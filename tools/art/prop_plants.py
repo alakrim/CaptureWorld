@@ -5,19 +5,15 @@ from prop_kit import *
 from prop_rocks import blades
 
 def grass(M,rng):
-    """one clump of six curved blades, white: tinted by the ground in shaders/grass.gdshader (red = blade tone)"""
+    """one tuft of eleven narrow curved blades, white: coloured by shaders/grass.gdshader (red = blade tone)"""
     P=[];N=[];F=[];C=[]
-    for i in range(4):
-        a=i*2.4+rng.uniform(-.4,.4); o=V(np.cos(a),0,np.sin(a)); s=V(-o[2],0,o[0]); b=o*rng.uniform(.03,.2); h=.76*rng.uniform(.68,1.12)*(1.1 if i<2 else 1); w=.028*rng.uniform(.85,1.15)
-        lean=o*h*rng.uniform(.16,.42)+s*h*rng.uniform(-.16,.16); i0=len(P); tone=rng.uniform(0,1)
-        at=lambda t: b+lean*t*t*1.25+V(0,h*(1.22*t-.22*t*t*t*1.0),0)
-        for t,q in ((0,1.),(.4,.9),(.72,.6)):
-            p=at(t); P+=[p-s*w*q,p+s*w*q]
-        tip=at(1.); tip[1]-=h*.04; P.append(tip); N+=[V(0,1,0)]*7; C+=[V(tone,tone,tone)]*7
-        F+=[(i0,i0+2,i0+1),(i0+1,i0+2,i0+3),(i0+2,i0+4,i0+3),(i0+3,i0+4,i0+5),(i0+4,i0+6,i0+5)]
-    for i in range(8):   # short fine blades thicken the foot of the clump
-        a=i*2.4+1.1; o=V(np.cos(a),0,np.sin(a)); s=V(-o[2],0,o[0]); b=o*rng.uniform(.1,.42); h=.74*rng.uniform(.3,.55); i0=len(P); tone=rng.uniform(0,.8)
-        tip=b+o*h*rng.uniform(.2,.6)+s*h*rng.uniform(-.3,.3)+V(0,h,0); P+=[b-s*.024,b+s*.024,tip]; N+=[V(0,1,0)]*3; C+=[V(tone,tone,tone)]*3; F+=[(i0,i0+2,i0+1)]
+    for i in range(11):
+        a=i*2.4+rng.uniform(-.4,.4); o=V(np.cos(a),0,np.sin(a)); s=V(-o[2],0,o[0]); b=o*.44*np.sqrt((i+.4)/11)
+        h=rng.uniform(.46,.8)*(1.05 if i<5 else .9); w=.027*rng.uniform(.8,1.2); tone=rng.uniform(0,1); i0=len(P)
+        out=norm(o*rng.uniform(.3,1)+s*rng.uniform(-1,1)); lean=out*h*rng.uniform(.18,.6)
+        m=b+lean*.3+V(0,h*.66,0); tip=b+lean+V(0,h*(1.0-.12*(i%3==0)),0)
+        P+=[b-s*w,b+s*w,m-s*w*.62,m+s*w*.62,tip]; N+=[V(0,1,0)]*5; C+=[V(tone,tone,tone)]*5
+        F+=[(i0,i0+2,i0+1),(i0+1,i0+2,i0+3),(i0+2,i0+4,i0+3)]
     M.add(np.array(P),np.array(F),np.array(N),np.array(C),np.zeros((len(P),2)))
 
 def petals(M,p,up,n,r,col,heart,rng,sway):

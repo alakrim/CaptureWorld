@@ -18,18 +18,29 @@ def leaf(d,base,ang,L,W,v,warm,rng,serr=.0):
     k=.82; a2=[m+(p-m)*k for p,m in zip(a,mid)]; b2=[m+(p-m)*k for p,m in zip(b,mid)]
     d.polygon(P(a2[1:-1]+mid[::-1][1:-1]),fill=col(v*1.08,warm+.25)); d.polygon(P(b2[1:-1]+mid[::-1][1:-1]),fill=col(v*.9,warm-.1))
     d.line(P(mid[1:10]),fill=col(v*1.2,warm+.4),width=max(3,int(W*.09)))
-def cluster(seed,n,L,W,inner,serr=0.):
+def dab(d,base,ang,L,W,v,warm):
+    """one small soft leaf: no outline, two close tones along the midrib"""
+    u=np.array([np.cos(ang),np.sin(ang)]); s=np.array([-u[1],u[0]])
+    P=lambda *q:[tuple(base+u*L*a+s*W*b) for a,b in q]
+    d.polygon(P((0,0),(.28,.85),(.6,.9),(1,0),(.6,-.9),(.28,-.85)),fill=col(v,warm))
+    d.polygon(P((0,0),(.28,.85),(.6,.9),(1,0)),fill=col(v*1.07,warm+.12))
+def cluster(seed,n,L,W,reach=.43,sprigs=13):
+    """a ragged tuft of many small leaves: a full heart, loose sprigs breaking the outline"""
     rng=np.random.default_rng(seed); im=Image.new("RGBA",(S,S),(0,0,0,0)); d=ImageDraw.Draw(im); c=np.array([S/2,S/2])
-    items=[]
+    wob=rng.uniform(0,6.3,3)
+    edge=lambda a: reach*S*(.80+.13*np.sin(3*a+wob[0])+.09*np.sin(5*a+wob[1])+.06*np.sin(9*a+wob[2]))
+    def one(p,a,back):
+        up=(S/2-p[1])/S; v=.95+.22*up-.07*back+rng.uniform(-.09,.09)
+        dab(d,p,a,L*S*rng.uniform(.75,1.25),W*S*rng.uniform(.8,1.2),v,rng.uniform(-.35,.35)+up*.5)
+    for i in range(sprigs):   # little twigs that leave the mass
+        a=i*6.283/sprigs+rng.uniform(-.25,.25); u=np.array([np.cos(a),np.sin(a)]); r=edge(a)
+        for k in range(5):
+            t=.62+.1*k; p=c+u*r*t
+            for side in (-1,1): one(p,a+side*rng.uniform(.5,1.1),0)
+        one(c+u*r*1.04,a,0)
     for i in range(n):
-        q=i/n; a=i*2.39996+rng.uniform(-.3,.3); r=max(0.,1-q*1.12)**.6*inner*S*rng.uniform(.6,1.1)
-        items.append((c+np.array([np.cos(a),np.sin(a)])*r,a+rng.uniform(-.7,.7),q))
-    for k in range(5): a=k*1.26+rng.uniform(-.4,.4); items.append((c-np.array([np.cos(a),np.sin(a)])*L*S*.42+rng.uniform(-30,30,2),a,.9+rng.uniform(-.2,.1)))
-    for p,a,q in items:                                                                 # outer and back first
-        l=L*S*rng.uniform(.75,1.15); tip=p+np.array([np.cos(a),np.sin(a)])*l
-        o=np.linalg.norm(tip-c)
-        if o>S*.485: l*=max(.35,1-(o-S*.485)/l)
-        v=.70+.34*q+rng.uniform(-.09,.09)+(.10 if p[1]<S*.45 else -.06)*1.; leaf(d,p,a,l,W*S*rng.uniform(.8,1.15),v,(q-.55)*1.1+rng.uniform(-.2,.2),rng,serr)
+        a=rng.uniform(0,6.283); r=np.sqrt(rng.uniform(0,1))*max(0,edge(a)-L*S*.8)
+        p=c+np.array([np.cos(a),np.sin(a)])*r; one(p-np.array([np.cos(a),np.sin(a)])*L*S*.3,a+rng.uniform(-1.3,1.3),1-i/n)
     return im
 def needle(seed):
     """a flat bough: stem along +x, needles swept toward the tip"""
@@ -37,16 +48,16 @@ def needle(seed):
     def sprig(p0,p1,ln,count,v):
         u=(p1-p0)/np.linalg.norm(p1-p0); s=np.array([-u[1],u[0]])
         for i in range(count):
-            t=i/count; p=p0+(p1-p0)*t; l=ln*(1-.55*t)*rng.uniform(.75,1.2)
+            t=i/count; p=p0+(p1-p0)*t; l=ln*(1-.5*t)*rng.uniform(.7,1.25)
             for side in (-1,1):
-                e=p+(u*.62+s*side*.78)*l*rng.uniform(.85,1.1); vv=v+rng.uniform(-.13,.13)+.18*t
-                m=(p+e)/2; n_=np.array([-(e-p)[1],(e-p)[0]])/(np.linalg.norm(e-p)+1e-9)*S*.017
-                d.polygon([tuple(p),tuple(m+n_),tuple(e),tuple(m-n_)],fill=col(vv*(1.08 if side<0 else .9),(t-.5)*.6))
-        d.line([tuple(p0),tuple(p1+u*ln*.4)],fill=col(v*.75,-.2),width=int(S*.02))
-    for i in range(9):
-        t=i/9; x=S*(.04+.74*t); ln=S*.42*(1-t*.75)
-        for side in (-1,1): sprig(np.array([x,y]),np.array([x+ln*.62,y+side*ln*.82*rng.uniform(.8,1.05)]),S*.085*(1-.3*t),9,.78+.28*t)
-    sprig(np.array([S*.02,y]),np.array([S*.9,y]),S*.11,22,.95)
+                e=p+(u*rng.uniform(.5,.8)+s*side*rng.uniform(.6,.85))*l; vv=v+rng.uniform(-.1,.1)+.12*t
+                m=(p+e)/2; n_=np.array([-(e-p)[1],(e-p)[0]])/(np.linalg.norm(e-p)+1e-9)*S*.012
+                d.polygon([tuple(p),tuple(m+n_),tuple(e),tuple(m-n_)],fill=col(vv,(t-.5)*.4))
+    for i in range(12):
+        t=i/12; x=S*(.02+.8*t); ln=S*.42*(1-t*.72)
+        for side in (-1,1): sprig(np.array([x,y]),np.array([x+ln*.62,y+side*ln*.8*rng.uniform(.75,1.1)]),S*.085*(1-.3*t),13,.86+.18*t)
+    d.polygon([(S*.02,y-S*.07),(S*.95,y),(S*.02,y+S*.07),(S*.02,y)],fill=col(.9,-.1))
+    sprig(np.array([S*.02,y]),np.array([S*.92,y]),S*.14,34,.98)
     return im
 def frond(seed):
     """a feather frond: midrib along +x with long leaflets"""
@@ -61,7 +72,7 @@ def frond(seed):
 
 def foliage():
     atlas=Image.new("RGBA",(1024,1024),(204,204,204,0))
-    for (i,j),im in (((0,0),cluster(3,34,.27,.074,.27)),((1,0),cluster(11,58,.19,.056,.34,.1)),((0,1),needle(5)),((1,1),frond(8))):
+    for (i,j),im in (((0,0),cluster(3,230,.105,.030)),((1,0),cluster(11,330,.082,.024,.44,15)),((0,1),needle(5)),((1,1),frond(8))):
         small=im.resize((512,512),Image.LANCZOS); atlas.paste(small,(i*512,j*512))
     a=np.array(atlas); clear=a[...,3]<8
     # spread colour under the transparent parts so mipmaps never darken the cut edges
