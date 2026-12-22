@@ -1,7 +1,6 @@
 class_name HudRitual extends Control
 ## The bonding moment: a closing ring of light, the band where it should be caught, and three gems.
 
-const R := 128.0             # the ring at full size
 var rit: Bonding
 var hud: Control
 var _seen := 0
@@ -16,7 +15,7 @@ func _init() -> void:
 
 ## True while the ritual is on screen.
 func refresh(b: Bonding, dt: float) -> bool:
-	var on := b != null and is_instance_valid(b) and is_instance_valid(b.beast) and b.phase in ["pulse", "wait"]
+	var on := b != null and is_instance_valid(b) and is_instance_valid(b.beast) and b.phase in ["pulse", "wait", "hush"]
 	if on:
 		if b != rit:
 			rit = b
@@ -41,63 +40,64 @@ func _draw() -> void:
 	if rit == null or not is_instance_valid(rit) or not is_instance_valid(rit.beast): return
 	var W := size.x
 	var H := size.y
-	# the ring closes round the beast itself, as far as the screen lets it
+	# the ring sits around the beast and never comes inside it, so its face stays clear
 	var c := Vector2(W * 0.5, H * 0.47)
+	var body := 40.0
 	var cam: Camera3D = get_viewport().get_camera_3d()
 	if cam and not cam.is_position_behind(rit.beast.mid()):
-		c = get_global_transform().affine_inverse() * cam.unproject_position(rit.beast.mid())
-		c = c.clamp(Vector2(R + 40.0, R + 64.0), Vector2(W - R - 40.0, H - R - 84.0))
+		var to_local := get_global_transform().affine_inverse()
+		var mid := rit.beast.mid()
+		c = to_local * cam.unproject_position(mid)
+		var side: Vector2 = to_local * cam.unproject_position(mid + cam.global_basis.x * rit.beast.model.radius())
+		var up: Vector2 = to_local * cam.unproject_position(mid + Vector3(0, rit.beast.model.height() * 0.55, 0))
+		body = maxf(c.distance_to(side), c.distance_to(up))
+	var mark := clampf(body * 1.2 + 26.0, 84.0, H * 0.33)
+	var full := minf(mark + 104.0, H * 0.47)
+	c = c.clamp(Vector2(mark + 30.0, mark + 30.0), Vector2(W - mark - 30.0, H - mark - 70.0))
 	# each try draws it tighter, and the last one trembles
 	if rit.phase == "pulse" and rit.pulses == 2: c += Vector2(sin(_t * 47.0), cos(_t * 39.0)) * 3.0 * (1.0 - rit.ring)
 	c = c.round()
 	var teal := Color("#8ff6ff")
 	var gold := Color("#ffd877")
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0.0, 0.05, 0.07, 0.10 + 0.07 * rit.pulses))
+	draw_rect(Rect2(Vector2.ZERO, size), Color(0.0, 0.05, 0.07, 0.08 + 0.08 * rit.pulses))
 	draw_texture_rect(UI.VIGNETTE, Rect2(Vector2.ZERO, size), false, Color(0, 0.03, 0.05, 0.9))
-	UI.glow(self, c, R * 1.5, R * 1.5, Color(0, 0.06, 0.1, 0.22))
-	var mark := R * Bonding.MARK
-	var good := R * 0.13
-	var perfect := R * 0.05
+	# how many pixels one step of the ritual's own ring is worth, outside the mark
+	var px := (full - mark) / (1.0 - Bonding.MARK)
+	var good := px * 0.13
 	var e := 9.0
 	if rit.phase == "pulse": e = absf(rit.ring - Bonding.MARK)
 	var hot := e < 0.05
 	var near := e < 0.13
-	# the band: good, and inside it the gold of a perfect catch
-	draw_arc(c, mark, 0, TAU, 96, Color(teal, 0.26 if near else 0.09), good * 2.0, true)
-	draw_arc(c, mark, 0, TAU, 96, Color(gold, 0.95 if hot else 0.40), perfect * 2.0, true)
-	for d in [mark - good, mark + good]:
-		draw_arc(c, d, 0, TAU, 96, Color(UI.CREAM, 0.55), 1.0, true)
-	if hot: UI.glow(self, c, mark * 2.4, mark * 2.4, Color(gold, 0.6))
-	for i in 4:
-		var d := Vector2.from_angle(i * PI / 2)
-		draw_line(c + d * (mark + good + 6), c + d * (mark + good + 18), Color(gold, 0.9), 2.0, true)
-		UI.diamond(self, c + d * (mark + good + 22), 4.0, gold)
-	# outer guide
-	draw_arc(c, R, 0, TAU, 96, Color(UI.CREAM, 0.2), 1.0, true)
-	for i in 48:
-		var d := Vector2.from_angle(i * TAU / 48.0 + _t * 0.15)
-		draw_line(c + d * (R + 5), c + d * (R + (12 if i % 4 == 0 else 8)), Color(UI.CREAM, 0.28), 1.0, true)
+	if rit.phase != "hush":
+		# the band: a faint breadth where it is good, one gold thread where it is perfect
+		draw_arc(c, mark, 0, TAU, 128, Color(teal, 0.16 if near else 0.06), good * 2.0, true)
+		for d in [mark - good, mark + good]:
+			draw_arc(c, d, 0, TAU, 128, Color(UI.CREAM, 0.34), 1.0, true)
+		draw_arc(c, mark, 0, TAU, 128, Color(0, 0.04, 0.06, 0.5), 5.0, true)
+		draw_arc(c, mark, 0, TAU, 128, Color(gold, 1.0 if hot else 0.7), 3.5 if hot else 2.0, true)
+		for i in 4:
+			var d := Vector2.from_angle(i * PI / 2)
+			draw_line(c + d * (mark + good + 4), c + d * (mark + good + 12), Color(gold, 0.9), 2.0, true)
 	if rit.phase == "pulse":
-		var rr := R * maxf(0.02, rit.ring)
+		var rr := mark + (rit.ring - Bonding.MARK) * px
+		if rit.ring < Bonding.MARK: rr = lerpf(minf(mark - 4.0, body + 8.0), mark, maxf(0.0, rit.ring) / Bonding.MARK)
 		var col := gold if hot else (Color("#d8fdff") if near else teal)
-		draw_arc(c, rr, 0, TAU, 96, Color(col, 0.14), 22.0, true)
-		draw_arc(c, rr, 0, TAU, 96, Color(col, 0.34), 11.0, true)
-		draw_arc(c, rr, 0, TAU, 96, col, 4.5, true)
-		draw_arc(c, rr, 0, TAU, 96, Color(1, 1, 1, 0.85), 1.4, true)
+		draw_arc(c, rr, 0, TAU, 128, Color(0, 0.04, 0.06, 0.45), 6.0, true)
+		draw_arc(c, rr, 0, TAU, 128, Color(col, 0.22), 9.0, true)
+		draw_arc(c, rr, 0, TAU, 128, col, 2.5, true)
 		for i in 4:
 			var at := c + Vector2.from_angle(i * PI / 2 + PI / 4 + rit.ring * 3.0) * rr
-			UI.glow(self, at, 14, 14, Color(col, 0.9))
-			UI.diamond(self, at, 5.5, Color.WHITE)
+			UI.glow(self, at, 11, 11, Color(col, 0.9))
+			UI.diamond(self, at, 4.5, Color.WHITE)
 	# title above
-	var top := c.y - R - 36.0
-	UI.glow(self, Vector2(c.x, top - 4), 230, 52, Color(0, 0.04, 0.06, 0.6))
-	UI.text(self, Vector2(c.x, top - 20), "HOLDING", 14, UI.BRASS.lightened(0.3), 1, UI.bold())
-	UI.text(self, Vector2(c.x, top + 10), rit.beast.def.name, 30, UI.CREAM, 1, UI.display())
-	UI.rule(self, Vector2(c.x, top + 20), 140.0, Color(UI.BRASS, 0.9))
+	UI.glow(self, Vector2(W * 0.5, 46), 230, 52, Color(0, 0.04, 0.06, 0.6))
+	UI.text(self, Vector2(W * 0.5, 30), "HOLDING", 14, UI.BRASS.lightened(0.3), 1, UI.bold())
+	UI.text(self, Vector2(W * 0.5, 60), rit.beast.def.name, 30, UI.CREAM, 1, UI.display())
+	UI.rule(self, Vector2(W * 0.5, 70), 140.0, Color(UI.BRASS, 0.9))
 	# three gems
-	var gy := c.y + R + 30.0
+	var gy := H - 74.0
 	for i in 3:
-		var at := Vector2(c.x + (i - 1) * 46.0, gy)
+		var at := Vector2(W * 0.5 + (i - 1) * 46.0, gy)
 		var done: bool = i < rit.hits.size()
 		var k := 1.0
 		if done and i == rit.hits.size() - 1: k = 1.0 + 0.7 * maxf(0.0, 1.0 - _pop * 4.0)
@@ -115,8 +115,9 @@ func _draw() -> void:
 		var rise := 10.0 * (1.0 - minf(1.0, _pop * 5.0))
 		if _last > 0.9:
 			var grow := minf(1.0, _pop * 2.6)
-			draw_arc(c, mark + grow * R * 0.9, 0, TAU, 96, Color(col, (1.0 - grow) * 0.9), 6.0 * (1.0 - grow) + 1.0, true)
-		UI.glow(self, Vector2(c.x, gy + 34), 110, 30, Color(0, 0.04, 0.06, 0.7 * a))
-		UI.text(self, Vector2(c.x, gy + 44 + rise), word, 32, Color(col.lightened(0.2), a), 1, UI.display())
-	else:
-		UI.text(self, Vector2(c.x, gy + 42), "Tap as the ring crosses the gold band", 21, UI.CREAM, 1)
+			draw_arc(c, mark + grow * 110.0, 0, TAU, 128, Color(col, (1.0 - grow) * 0.9), 4.0 * (1.0 - grow) + 1.0, true)
+		UI.glow(self, Vector2(W * 0.5, gy - 40), 110, 30, Color(0, 0.04, 0.06, 0.7 * a))
+		UI.text(self, Vector2(W * 0.5, gy - 30 + rise), word, 32, Color(col.lightened(0.2), a), 1, UI.display())
+	elif rit.phase != "hush":
+		UI.glow(self, Vector2(W * 0.5, H - 32), 230, 26, Color(0, 0.04, 0.06, 0.55))
+		UI.text(self, Vector2(W * 0.5, H - 25), "Tap as the ring crosses the gold band", 21, UI.CREAM, 1)

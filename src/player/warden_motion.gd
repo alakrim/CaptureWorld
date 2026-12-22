@@ -54,6 +54,8 @@ func step(dt: float) -> void:
 	# before the hip, stays where it is on the ground, and leaves `_back` behind it, so a cycle covers just that way / duty.
 	var wk := clampf(v / 1.9, 0.0, 1.0); var run := smoothstep(2.4, 3.9, v) * (1.0 - cr); var spr := smoothstep(6.0, 8.2, v) * (1.0 - cr); var still := (1.0 - ride) * (1.0 - swim) * (1.0 - maxf(air, gl)); var mv := smoothstep(0.05, 0.9, v) * still
 	var calm := _s("calm", v < 0.15 and p.grounded and not p.climbing and not p.riding and act == "" and not p.crouching and not p.downed and not p.busy and p.lock == null, dt, 1.6); var skid := _s("skid", p.pivot > 0.0 and free, dt, 11.0); _skid = skid
+	# a foe is held: knees bent, one foot ahead, hands ready
+	_guard = _s("guard", p.lock != null and p.grounded and free and v < 0.8 and act == "" and not p.climbing and not p.crouching and not p.busy and not p.downed, dt, 5.0)
 	_front = lerpf(lerpf(0.14, 0.37, wk), lerpf(0.29, 0.33, spr), run) * mv; _back = lerpf(lerpf(0.16, 0.45 - cr * 0.08, wk), lerpf(0.52, 0.60, spr), run) * mv; _spr = spr; _dt = dt
 	var duty := lerpf(0.60, lerpf(0.25, 0.21, spr), run); var stride := maxf((_front + _back) / duty, 0.3); var was := phase
 	phase += dt * minf(v / stride, 3.0) if climb < 0.5 else dt * 1.7; var c := phase * TAU
@@ -65,15 +67,16 @@ func step(dt: float) -> void:
 	# ---- trunk
 	var hip := Vector3(sin(c) * 0.018 * mv + 0.040 * _ease + sin(t * 0.55) * 0.006 * calm, 0.0, 0.0)
 	# walking vaults over the standing leg; running sinks on the landing and flies between
-	hip.y = lerpf(-0.042 + 0.022 * cos(2.0 * (c - TAU * 0.30)), -0.070 - 0.012 * spr - (0.036 + 0.010 * spr) * cos(2.0 * (c - TAU * duty * 0.55)), run) * mv - cr * 0.30 + br * 0.004 - clampf(_dip, -0.05, 0.42) - 0.11 * skid - 0.012 * (1.0 - mv)
-	var pitch := -0.05 * mv - 0.17 * run - 0.15 * spr - p.grade * 0.13 * mv - cr * 0.34 + _lean.x - clampf(_dip, 0.0, 0.4) * 0.6 + _rec * 0.35 + 0.26 * skid; var yaw := cos(c) * lerpf(0.09, 0.17, run) * mv; var roll := sin(c) * lerpf(0.045, 0.03, run) * mv + _lean.y + _rec * _side * 0.3 + 0.060 * _ease
+	hip.y = lerpf(-0.042 + 0.022 * cos(2.0 * (c - TAU * 0.30)), -0.070 - 0.012 * spr - (0.036 + 0.010 * spr) * cos(2.0 * (c - TAU * duty * 0.55)), run) * mv - cr * 0.30 + br * 0.004 - clampf(_dip, -0.05, 0.42) - 0.11 * skid - 0.012 * (1.0 - mv) - (0.085 + 0.012 * sin(t * 3.1)) * _guard
+	var pitch := -0.05 * mv - 0.17 * run - 0.15 * spr - p.grade * 0.13 * mv - cr * 0.34 + _lean.x - clampf(_dip, 0.0, 0.4) * 0.6 + _rec * 0.35 + 0.26 * skid - 0.17 * _guard; var yaw := cos(c) * lerpf(0.09, 0.17, run) * mv; var roll := sin(c) * lerpf(0.045, 0.03, run) * mv + _lean.y + _rec * _side * 0.3 + 0.060 * _ease
 	var cx := br * 0.014 - cr * 0.10 - _dip * 0.3 - (0.06 + 0.04 * sin(2.0 * c + 0.6)) * run * mv; var cy := -cos(c - 0.25) * lerpf(0.19, 0.40 + 0.08 * spr, run) * mv; var cz := -sin(c) * 0.04 * mv - 0.085 * _ease - _lean.y * 0.35
 	var ax := PackedFloat32Array([0.0, 0.0]); var ay := PackedFloat32Array([0.0, 0.0]); var az := PackedFloat32Array([0.0, 0.0]); var ex := PackedFloat32Array([0.0, 0.0])
 	for i in 2:
 		var q := cos(c + (PI if i == 0 else 0.0)); var sd := -1.0 if i == 0 else 1.0
 		q = cos(c - 0.20 + (PI if i == 0 else 0.0))          # the arms trail the legs a little
 		ax[i] = q * lerpf(0.42, 0.80 + 0.22 * spr, run) * mv - 0.14 * run * mv + br * 0.012 + cr * 0.35 + 0.05 * calm + 0.35 * skid; az[i] = sd * (0.10 + 0.04 * run + cr * 0.22 + absf(_rec) * 0.6 + _dip * 0.8 + 0.45 * skid)
-		ex[i] = 0.24 + (0.14 + maxf(0.0, q) * 0.34) * mv * (1.0 - run) + (1.22 + q * 0.42) * run * mv + cr * 0.6 + 0.4 * skid; ay[i] = -sd * 0.28 * run * mv
+		ax[i] += (0.42 if i == 0 else 0.20) * _guard; az[i] += sd * 0.10 * _guard
+		ex[i] = 0.24 + (0.95 if i == 0 else 0.80) * _guard + (0.14 + maxf(0.0, q) * 0.34) * mv * (1.0 - run) + (1.22 + q * 0.42) * run * mv + cr * 0.6 + 0.4 * skid; ay[i] = -sd * 0.28 * run * mv
 	cy += 0.3 * skid * signf(_lean.y) + 0.07 * _ease
 	for i in 2: ex[i] += 0.16 * calm; ay[i] += (0.20 if i == 0 else -0.20) * calm; az[i] += (-0.02 if i == 0 else 0.02) * calm
 
@@ -158,7 +161,7 @@ func step(dt: float) -> void:
 	if _rock: for i in 2: _reach(i, _grab[i] + Vector3(0.0, -0.10, 0.075), climb)
 	p.skel.set_bone_pose_scale(p._b.eyes, Vector3(1, 0.1 if dn > 0.5 or fmod(t, 3.7) < 0.12 or _rec > 0.12 or (act == "stretch" and act_t > 0.6 and act_t < 1.7) else 1.0, 1))
 
-var _front := 0.0; var _back := 0.0; var _spr := 0.0; var _dt := 0.016; var _skid := 0.0; var _sink := 0.0; var _ease := 0.0
+var _guard := 0.0; var _front := 0.0; var _back := 0.0; var _spr := 0.0; var _dt := 0.016; var _skid := 0.0; var _sink := 0.0; var _ease := 0.0
 # standing feet: where each one is on the ground, and the small step that brings it back under the body
 var _plant := [Vector3.INF, Vector3.INF]; var _from := [Vector3.ZERO, Vector3.ZERO]; var _go := [1.0, 1.0]; var _last := [Vector3(-0.112, 0.095, 0.0), Vector3(0.112, 0.095, 0.0)]; var _deck := 0.0
 var _grip := [Vector3.INF, Vector3.INF]; var _miss := [Vector3.ZERO, Vector3.ZERO]
@@ -192,7 +195,7 @@ func _legs(hip: Vector3, pitch: float, yaw: float, roll: float, knee: float, ste
 				A.y = lerpf(a.y, b.y, k * k * (3.0 - 2.0 * k)) + lerpf(0.055, 0.29 + 0.13 * _spr, run) * mv * sin(PI * pow(k, 0.8)); tip[i] = off if k < 0.5 else strike; hold[i] = maxf(1.0 - smoothstep(0.0, 0.3, k), smoothstep(0.68, 1.0, k)); rel[i] = -0.5 * (1.0 - smoothstep(0.25, 0.75, k))
 			if own: var g := xf * Vector3(A.x, 0.0, spot); A.y += clampf(W.height_at(g.x, g.z) - here.y, -0.36, 0.36) * (1.0 - _deck)
 			if mv < 0.95:
-				A = _stand(i, sd, xf, own, cr, _skid).lerp(A, mv); hold[i] = lerpf(1.0, hold[i], mv)
+				A = _stand(i, sd, xf, own, maxf(cr, _guard * 0.95), _skid).lerp(A, mv); hold[i] = lerpf(1.0, hold[i], mv)
 			if _skid > 0.0: A = A.lerp(Vector3(sd * 0.13, 0.10 if i == 1 else 0.13, -0.40 if i == 1 else 0.20), _skid); tip[i] = lerpf(tip[i], -0.12 if i == 1 else 0.4, _skid); hold[i] = lerpf(hold[i], 1.0, _skid)
 			if _rock: A = A.lerp(_grab[i + 2] + Vector3(0.0, 0.05, 0.16), climb); tip[i] = lerpf(tip[i], 0.22, climb); hold[i] = lerpf(hold[i], 1.0, climb); rel[i] *= 1.0 - climb
 			else: A.z -= climb * 0.22; A.y += climb * maxf(0.0, sin(phase * TAU + PI * i)) * 0.42

@@ -200,10 +200,15 @@ def heather(M,rng,far=False):
             h=(p[1]-c[1])/(r*.6); return ramp(pal,np.clip(h*.8+.2,0,1)) if h>.1 else ramp(leaf,np.clip(.5+h,0,1))
         lump(M,c,r*.86,col,rng,0 if far else 1,.45,.2,squash=.68)
         if far: continue
-        for k in range(int(r*38)):     # flower spikes, all combed one way
+        for k in range(int(r*26)):     # soft sprigs of many tiny bells, all combed one way
             a=rng.uniform(0,6.3); q=np.sqrt(rng.uniform(0,1))*r*.95; b=c+V(np.cos(a)*q,r*.5*np.sqrt(max(0,1-(q/r)**2))-.03,np.sin(a)*q)
-            t=b+V(.13+rng.uniform(-.05,.05),rng.uniform(.16,.34),rng.uniform(-.06,.06)); s=V(0,0,.035)
-            P=np.array([b-s,b+s,t]); M.add(P,np.array([(0,1,2),(0,2,1)]),[V(0,1,0)]*3,[ramp(pal,.25),ramp(pal,.25),ramp(pal,rng.uniform(.65,1.))],np.array([(0,.1),(0,.1),(0,.45)]),occ=.1)
+            d=V(.11+rng.uniform(-.06,.06),rng.uniform(.14,.30),rng.uniform(-.07,.07)); t=b+d; s=V(0,0,.014)
+            P=np.array([b-s,b+s,t]); M.add(P,np.array([(0,1,2),(0,2,1)]),[V(0,1,0)]*3,[ramp(leaf,.5),ramp(leaf,.5),ramp(pal,.35)],np.array([(0,.1),(0,.1),(0,.4)]),occ=.1)
+            for n_ in range(4):
+                p=b+d*(.45+.18*n_+rng.uniform(-.06,.06))+V(rng.uniform(-.03,.03),0,rng.uniform(-.03,.03)); w=rng.uniform(.026,.036); h=w*1.5
+                yaw=rng.uniform(0,3.14); side=V(np.cos(yaw),0,np.sin(yaw))*w; cc=ramp(pal,rng.uniform(.5,1.))
+                P=np.array([p+V(0,h*.5,0),p-side-V(0,h*.5,0),p+side-V(0,h*.5,0)]); M.add(P,np.array([(0,1,2),(0,2,1)]),[V(0,1,0)]*3,[cc*1.08,cc*.86,cc*.86],np.array([(0,.3)]*3),occ=.05)
+
 
 SLATE=["#3a3c48","#5a5e6c","#868c98","#c4c8d0"]
 def slate(M,rng,far=False):

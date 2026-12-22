@@ -80,6 +80,19 @@ def ui():
     fin("good",wet(mix((b("F#5",.8,"glass"),0,1.),(b("A5",.8,"glass"),.05,.7)),.8,.3),.55); fin("miss",wet(mix((sw(230,120,.3)*ex(.3,.09),0,1.),(pluck(midi("Eb4"),.6,.6),0,.6)),.6,.25),.55); fin("fail",wet(mix((p("F4"),0,.8),(p("D4"),.18,.8),(p("Bb3"),.36,.9)),1.2,.35),.55); fin("pulse",b("D5",.35),.35)
     fin("toast",wet(mix((b("A5",.7),0,.6),(b("D6",.9),.08,.6)),.9,.3),.4); fin("place_name",wet(mix((strings(50,2.6,1200,.7,1.4),0,.6),(strings(57,2.6,1200,.7,1.4),0,.5),(p("D5"),.35,.6),(p("A5"),.55,.5),(p("E5"),.75,.5)),2.4,.5),.6); fin("camp",wet(mix((p("G4"),0,.7),(p("D5"),.12,.6),(p("B4"),.24,.6)),1.2,.35),.5)
     fin("roar",wet(voice([(0,95),(.2,170),(.6,130),(1,70)],1.1,[(360,1.6,1.),(820,1.5,.9),(1900,1.4,.35)],.85,.45),1.2,.3),.85); fin("thunder",wet(mix((lp(noise(int(2.6*SR)),190)*np.interp(T(2.6),[0,.05,.4,.7,2.6],[0,1,.45,.7,0]),0,1.6),(bp(noise(int(.5*SR)),400,2600)*ex(.5,.07),0,.6)),2.4,.6,900),.85)
+def ritual():
+    """the capture: a heart, a tone that climbs while the ring closes, the tap, and how it ends"""
+    rng.bit_generator.state=np.random.default_rng(23).bit_generator.state          # its own dice, so it can be baked alone
+    low=lambda f,d,q: sw(f*1.7,f,d,.4)*ex(d,q)*np.minimum(1,T(d)/.008)
+    lub=lambda f,g: mix((low(f,.2,.055),0,g),(lp(noise(int(.09*SR)),260)*ex(.09,.02),0,g*.7),(low(f*2,.12,.03),0,g*.35))
+    fin("heart",mix((lub(62,1.),0,1.),(lub(54,1.),.16,.7)),.85)
+    D=.9; t=T(D); e=np.interp(t,[0,.12,.7,D],[0,.3,1,0])**1.3; f=260*(2.2**np.minimum(1,t/.7)); ph=2*np.pi*np.cumsum(f)/SR
+    fin("rise",wet((np.sin(ph)+.35*np.sin(1.5*ph)+.25*np.sin(2.005*ph)+.12*bp(noise(len(t)),900,3000)*(t/D))*e*(1+.22*np.sin(2*np.pi*np.cumsum(7+11*t/D)/SR)),.3,.2),.5,fade=.08)
+    fin("snap",wet(mix((hp(noise(int(.03*SR)),2500)*ex(.03,.004),0,1.),(sw(2400,900,.05)*ex(.05,.012),0,.9),(ping(1760,1762,.09),.004,.45),(thud(150,.12,.025,.3),0,.6)),.35,.18),.85)
+    fin("dud",mix((lp(thud(82,.28,.05,.8),420),0,1.),(sw(190,95,.22)*ex(.22,.06),.01,.5),(lp(noise(int(.1*SR)),600)*ex(.1,.02),0,.5)),.6)
+    p=lambda n,d=1.4: pluck(midi(n),d,.35)
+    fin("bond_won",wet(mix((drum("frame",.6),0,.7),(mix((p("D5",.5),0,1.),(p("F#5",.5),.11,1.),(p("A5",.5),.22,1.)),0,.9),(p("D6"),.36,1.),(p("A5"),.36,.6),(strings(midi("D4"),1.5,2400,.05,.9),.36,.5),(strings(midi("F#4"),1.5,2400,.05,.9),.36,.4),(bell(midi("D6"),1.6,"glass"),.36,.4),(drum("wash",1.6),.34,.35),(grains(1.,16,lambda:ping(2600,5200,.14)),.4,.12)),1.6,.4),.8)
+    fin("bond_broke",wet(mix((crack(),0,1.),(thud(64,.5,.11,1.),0,1.),(grains(.7,70,lambda:ping(1400,4800,.07),dens=2.2),.02,.4),(sw(620,150,.7,.6)*ex(.7,.2),.02,.55),(p("Eb4",1.2),.22,.6),(p("A3",1.3),.4,.7)),1.3,.35),.8)
 def loop(x,k=1.2):
     k=int(k*SR); w=np.linspace(0,1,k); x=np.atleast_2d(x); y=x[:,:-k].copy(); y[:,:k]=y[:,:k]*np.sqrt(w)+x[:,-k:]*np.sqrt(1-w); return y
 def slow(d,lo,hi,sec): n=int(d*SR); k=max(3,int(d/sec)); return np.interp(np.arange(n)/n*k,np.arange(k+1),rng.uniform(lo,hi,k+1))
@@ -99,4 +112,6 @@ def air():
     amb["marsh"]=st(lambda:bp(noise(n),150,500,1)*slow(D,.10,.28,2.)+grains(D,.9,lambda:voice([(0,150),(.3,205),(1,125)],.25,[(480,1.5,1.),(1100,1.4,.8)],.8,.05,trill=38,tr=.25),(.10,.45))+grains(D,3,lambda:blip(200,600,.02),(.05,.3))+grains(D,1.6,cricket,(.02,.08)))
     for k,x in amb.items(): x=np.stack([hp(c,40) for c in loop(x)]); x*=.09/np.sqrt((x**2).mean()); save("a_"+k,np.tanh(x*1.2)/1.2,2)
 if __name__=="__main__":
-    for f in(hits,voices,moves,ui,air): f(); print(f.__name__,"done",flush=True)
+    import sys                                    # a name on the command line bakes only that part
+    for f in(hits,voices,moves,ui,air,ritual):
+        if len(sys.argv)<2 or f.__name__ in sys.argv: f(); print(f.__name__,"done",flush=True)

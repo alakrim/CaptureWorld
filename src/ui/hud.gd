@@ -336,7 +336,7 @@ func _unhandled_input(e: InputEvent) -> void:
 	elif e is InputEventKey or (e is InputEventMouseButton and e.device != InputEvent.DEVICE_ID_EMULATION): hints.device = "keys"
 	elif e is InputEventJoypadButton or (e is InputEventJoypadMotion and absf(e.axis_value) > 0.4): hints.device = "pad"
 	e = make_input_local(e)
-	if bonding and is_instance_valid(bonding) and bonding.phase in ["pulse", "wait"]:
+	if bonding and is_instance_valid(bonding) and bonding.phase in ["pulse", "wait", "hush"]:
 		if (e is InputEventScreenTouch and e.pressed) or (e is InputEventMouseButton and e.pressed and not DisplayServer.is_touchscreen_available()) or (e is InputEventKey and e.pressed and not e.echo and e.physical_keycode in [KEY_SPACE, KEY_F, KEY_E]): bonding.tap()
 		return
 	if e is InputEventScreenTouch: _touch(e.index, e.position, e.pressed)

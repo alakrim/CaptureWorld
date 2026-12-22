@@ -4,7 +4,8 @@ class_name Bonding extends Node3D
 signal done
 var beast: Beast
 var stone := ""
-var phase := ""               # fly, pulse, wait, end
+var phase := ""               # fly, pulse, wait, hush, end
+var _heart := 0.0
 var ring := 1.0               # 1 -> 0, tap when it meets the inner mark
 var pulses := 0
 var hits: Array = []
@@ -71,24 +72,35 @@ func _tether(dt: float) -> void:
 	_rune -= dt
 	if _rune <= 0.0: _rune = 0.8; F.put(FX.FLAT + FX.RUNE, beast.global_position + Vector3(0, 0.14, 0), Vector3.ZERO, 1.15, r * 1.75, r * 1.85, c.lerp(_tint, 0.35), 0.35, 0, 0, 0.7, 1.0, _turn); _turn += 0.56
 func _process(dt: float) -> void:
-	if phase in ["pulse", "wait"] and not is_instance_valid(beast): _finish(false, "The moment passed"); return
-	if phase in ["pulse", "wait"] and is_instance_valid(beast):
+	if phase in ["pulse", "wait", "hush"] and not is_instance_valid(beast): _finish(false, "The moment passed"); return
+	if phase in ["pulse", "wait", "hush"] and is_instance_valid(beast):
 		_m.global_position = beast.mid() + Vector3(0, beast.model.height() * 0.7, 0); _m.rotation.y += dt * 4.0; beast.model.set_dissolve(0.0); beast.model.speed = 0.0; beast.model.pose = "alert"; beast.model.animate(dt)
 		_tether(dt)
-	if phase == "wait":
+		# the heart quickens with every try; before the last one the land goes quiet, and before the answer everything does
+		if phase == "hush": Sfx.still(true)
+		else:
+			if pulses >= 2: Sfx.still()
+			_heart -= dt
+			if _heart <= 0.0: _heart = [0.92, 0.66, 0.46][mini(pulses, 2)]; Sfx.play("heart", 1.0 + pulses * 0.07, -7.0 + pulses * 2.0)
+	if phase == "hush":
 		_t -= dt
-		if _t <= 0.0: phase = "pulse"; ring = 1.0
+		if _t <= 0.0: _resolve()
+	elif phase == "wait":
+		_t -= dt
+		if _t <= 0.0: phase = "pulse"; ring = 1.0; Sfx.rise(_spd * (1.0 + 0.18 * pulses))
 	elif phase == "pulse":
 		ring -= dt * _spd * (1.0 + 0.18 * pulses)
 		if ring <= 0.0: tap()
 func tap() -> void:
 	if phase != "pulse": return
-	var e := absf(ring - MARK); var q := 1.10 if e < 0.05 else (1.0 if e < 0.13 else 0.86); hits.append(q); Sfx.play("good" if q > 1.05 else ("pulse" if q > 0.9 else "miss"), 1.0 + pulses * 0.122, -6.0 if q > 1.05 else -8.0); pulses += 1
+	var e := absf(ring - MARK); var q := 1.10 if e < 0.05 else (1.0 if e < 0.13 else 0.86); hits.append(q); pulses += 1
+	Sfx.rise_stop(); Sfx.play("snap" if q > 0.9 else "dud", 1.0 + (pulses - 1) * 0.09, -5.0)
+	if q > 1.05: Sfx.play("good", 1.0 + (pulses - 1) * 0.122, -9.0)
 	beast.model.hurt(Vector3.ZERO, 0.6 if q <= 0.9 else 0.15)      # it strains against the tether
 	var F := FX.one; var r := beast.model.radius(); var c := Color("#ffe08a") if q > 1.05 else (Color("#8ff6ff") if q > 0.9 else Color("#ff8a70")); F.put(FX.FLAT + FX.SHOCK, beast.global_position + Vector3(0, 0.2, 0), Vector3.ZERO, 0.55, r * 0.8, r * (3.2 if q > 1.05 else 2.4), c, 0.4); F.burst(_m.global_position, c, 16 if q > 1.05 else 8, 1.3, 0.4)
 	if q > 1.05: F.light(beast.mid(), c, 3.0); F.quake(beast.global_position, 0.12)
 	if pulses < 3: phase = "wait"; _t = 0.28
-	else: _resolve()
+	else: phase = "hush"; _t = 0.85
 func _resolve() -> void:
 	phase = "end"; var k := 1.0; for h in hits: k *= h
 	var c := clampf(chance * k, 0.0, 0.92)
@@ -97,10 +109,10 @@ func _resolve() -> void:
 func settle(ok: bool, data: Dictionary) -> void:
 	if not is_instance_valid(beast): _finish(false, "Lost"); return
 	if ok:
-		var b := beast; Sfx.play("bonded", 1.0, -4); FXElements.ascend(FX.one, b.global_position, _tint.lightened(0.2), b.model.radius(), b.model.height(), 1.3); _homecoming(b); var d := data.duplicate(true); d.bond = 12.0 + (8.0 if b.bait == "preferred" else 0.0); d.hp = maxf(1.0, minf(d.hp, Rules.stat(d, "hp"))); if b.kind != Beast.PUPPET: Game.world.eco.shift_abundance(d.id, -0.06)
+		var b := beast; Sfx.play("bond_won", 1.0, -4); FXElements.ascend(FX.one, b.global_position, _tint.lightened(0.2), b.model.radius(), b.model.height(), 1.3); _homecoming(b); var d := data.duplicate(true); d.bond = 12.0 + (8.0 if b.bait == "preferred" else 0.0); d.hp = maxf(1.0, minf(d.hp, Rules.stat(d, "hp"))); if b.kind != Beast.PUPPET: Game.world.eco.shift_abundance(d.id, -0.06)
 		Game.P.fam[d.id] = int(Game.P.fam.get(d.id, 0)) + 2; var tw := b.create_tween(); tw.tween_method(b.model.set_dissolve, 0.0, 1.0, 0.8); tw.tween_callback(b.queue_free); b.dead = true; Game.capture(d); _finish(true, "%s accepted the bond" % b.def.name)
 	else:
-		beast.bonding = false; beast.wary += 1; Game.P.fam[beast.data.id] = int(Game.P.fam.get(beast.data.id, 0)) + 1; Sfx.play("fail"); FX.one.put(FX.BURST, _m.global_position, Vector3.ZERO, 0.3, 0.4, 1.5, Color("#ffb090"), 0.3); FX.one.quake(beast.global_position, 0.3)
+		beast.bonding = false; beast.wary += 1; Game.P.fam[beast.data.id] = int(Game.P.fam.get(beast.data.id, 0)) + 1; Sfx.play("bond_broke", 1.0, -4); FX.one.put(FX.BURST, _m.global_position, Vector3.ZERO, 0.3, 0.4, 1.5, Color("#ffb090"), 0.3); FX.one.quake(beast.global_position, 0.3)
 		for i in FX.one.count(16): FX.one.put(FX.SHARD, _m.global_position, (FX.any_dir() + Vector3.UP * 0.4) * randf_range(3.0, 6.5), randf_range(0.5, 0.9), randf_range(0.10, 0.22), 0.05, Color("#8ff6ff").lerp(Color("#ff9a80"), randf()), 0.2, -13.0, 0.5, randf_range(-12, 12), 1.0, randf() * TAU)
 		if beast.kind == Beast.WILD: beast._provoked(Game.world.main.player); beast.enraged = 16.0; if beast.def.ecology.temperament == "docile" and beast.wary < 2: beast.state = "flee"; beast._st = 6.0
 		_finish(false, "%s broke the tether" % beast.def.name)

@@ -9,17 +9,17 @@ SNOW,SHADE,UNDER=hexc("#fbfdff"),hexc("#c2d6f0"),hexc("#7a98bc")
 
 def pad(M,rng,base,d,s,L,W,droop,thick):
     """snow lying on a bough: a soft uneven cushion, narrower than the needles that carry it"""
-    rows=((.12,.55,.45),(.40,1.0,1.0),(.66,.86,.85),(.86,.30,.25)); cross=(-1.,-.55,0.,.55,1.)
+    rows=((.08,.50,.40),(.30,.96,1.0),(.56,1.04,1.1),(.80,.72,.75),(.94,.22,.2)); cross=(-1.,-.6,0.,.6,1.)
     P=[];N=[];C=[]
     for i,(t,w,fat) in enumerate(rows):
         y=(1-t)*L*.14-droop*L*t*t; j=rng.uniform(.72,1.22)
         for x in cross:
-            bulge=(1-x*x*x*x)
+            bulge=(1-x*x)**.6+.1*(abs(x)<1)
             p=base+d*L*(t+rng.uniform(-.05,.05))+s*x*W*w*j+V(0,y+thick*fat*bulge*j,0)
-            P.append(p); N.append(norm(V(0,1,0)+s*x*.7+d*(-.35 if i==0 else .5 if i==3 else 0)))
-            C.append(mix(SNOW,SHADE,max(abs(x)**3*.8,(i==3)*.4,(i==0)*.35)))
+            P.append(p); N.append(norm(V(0,1,0)+s*x*.7+d*(-.35 if i==0 else .6 if i==4 else 0)))
+            C.append(mix(SNOW,SHADE,max(abs(x)**3*.9,(i==4)*.5,(i==0)*.35)))
     F=[]
-    for i in range(3):
+    for i in range(len(rows)-1):
         for k in range(4):
             a=i*5+k; F+=[(a,a+1,a+5),(a+1,a+6,a+5)]
     P=np.array(P); M.add(P,M._orient(P,np.array(F),np.array(N)),N,C,(0,0))
@@ -40,7 +40,7 @@ def snowpine(far):
         M.paint=(-.55,.3)
         limb(M,[axis(t)+V(0,-.45 if t==0 else 0,0) for t in np.linspace(0,.94,7)],np.linspace(radius*.15,.05,7),col,8,ridge=.1,rng=rng,cap=False)
         M.paint=(0,0)
-        tiers=8
+        tiers=9
         for i in range(tiers):   # the lowest boughs hang above a walker's eyes
             t=i/(tiers-1); y=.34+.58*t; rr=radius*((1-t)**.75*.86+.16); per=7 if i<3 else 6 if i<6 else 4
             for k in range(per):
@@ -52,7 +52,7 @@ def snowpine(far):
                 ribbon(M,pts,[s]*3,[L*.24,L*.44,L*.16],cols,nr,[0,.08,.2],"needle")
                 for q in (-1,1):   # needle edges hanging from either side of the bough
                     ribbon(M,[pts[0],pts[1]+s*q*L*.2-V(0,L*.1,0),pts[2]+s*q*L*.12-V(0,L*.06,0)],[norm(s-V(0,q*.8,0))]*3,[L*.08,L*.17,L*.05],[ramp(DARK,.05),ramp(DARK,.25),ramp(DARK,.5)],nr,[0,.08,.2],"needle")
-                pad(M,rng,p+V(0,.05,0),d,s,L*.9,L*.25,droop,.07+.06*L)
+                pad(M,rng,p+V(0,.05,0),d,s,L*.92,L*.30,droop,.10+.08*L)
         for k in range(5):   # an uneven tip
             a=k*1.26; d=V(np.cos(a),0,np.sin(a)); p=axis(.93)
             ribbon(M,[p,p+d*.3+V(0,.35,0),p+d*(.5 if k%2 else .2)+V(0,.55+.2*(k%3),0)],[V(-d[2],0,d[0])]*3,[.12,.2,.03],[ramp(DARK,.5),ramp(DARK,.7),ramp(DARK,.9)],[norm(d+V(0,.8,0))]*3,[.05,.15,.25],"needle")

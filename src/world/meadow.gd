@@ -18,7 +18,7 @@ func build(W: World) -> void:
 	_layer(W, _tuft(6, true, 0.038), [1000, 4300, 8600][Q], [14.0, 21.5, 27.5][Q], 0.0)
 	_layer(W, _tuft(6, false, 0.053), [2600, 5500, 12500][Q], [38.0, 52.0, 72.0][Q], 0.0)
 	_layer(W, _flower(), [260, 900, 2200][Q], [24.0, 34.0, 46.0][Q], 1.0)
-	_layer(W, _heather(), [800, 2000, 3600][Q], [18.0, 25.0, 34.0][Q], 2.0); _ling = get_child(get_child_count() - 1)
+	_layer(W, _heather(), [700, 1500, 2800][Q], [18.0, 25.0, 34.0][Q], 2.0); _ling = get_child(get_child_count() - 1)
 
 ## Presses the grass down in up to four circles (centre and radius).
 func mow(spots: PackedVector4Array) -> void:
@@ -114,12 +114,16 @@ func _flower() -> Mesh:
 		for q in [Vector3(-0.024, 0.012, -0.016), Vector3(0.026, 0.012, -0.010), Vector3(0.0, 0.012, 0.028)]: P.append(top + t * (q * (r / 0.072)) + t * Vector3.UP * 0.006); N.append(Vector3.UP); U.append(Vector2(0, 0.8)); C.append(Color(0.5, 0.5, 0))
 	return _mesh(P, N, U, C)
 
-## A low cushion of heather: short stiff sprigs, each with a head of bells.
+## A low cushion of heather: soft sprigs that bow a little, each hung with tiny bells.
 func _heather() -> Mesh:
 	var P := PackedVector3Array(); var N := PackedVector3Array(); var U := PackedVector2Array(); var C := PackedColorArray()
-	for i in 7:
-		var a := i * 2.4; var out := Vector3(cos(a), 0, sin(a)); var q := sqrt((i + 0.5) / 7.0); var b := out * 0.20 * q; var h := (0.27 - 0.10 * q) * _r.randf_range(0.85, 1.2)
-		var tip := b + out * 0.07 * q + Vector3(0, h, 0); var mid := b.lerp(tip, 0.55); var c := Color(_r.randf(), 0, 0)
-		for v in [[b, -0.016, 0.0], [b, 0.016, 0.0], [tip, 0.0, 0.55], [mid, 0.0, 0.62], [mid.lerp(tip, 0.5), -0.038, 0.8], [tip + Vector3(0, 0.07, 0), 0.0, 1.0], [mid, 0.0, 0.62], [tip + Vector3(0, 0.07, 0), 0.0, 1.0], [mid.lerp(tip, 0.5), 0.038, 0.8]]:
-			P.append(v[0]); N.append(Vector3.UP); U.append(Vector2(v[1], v[2])); C.append(c)
+	for i in 5:
+		var a := i * 2.4; var out := Vector3(cos(a), 0, sin(a)); var q := sqrt((i + 0.5) / 5.0); var b := out * 0.20 * q; var h := (0.34 - 0.12 * q) * _r.randf_range(0.85, 1.2)
+		var tip := b + out * 0.11 * q + Vector3(0, h, 0)
+		var tone := _r.randf()
+		for v in [[b, -0.009, 0.0], [b, 0.009, 0.0], [tip, 0.0, 0.55]]: P.append(v[0]); N.append(Vector3.UP); U.append(Vector2(v[1], v[2])); C.append(Color(tone, 0, 0))
+		for k in 7:
+			var t := 0.42 + 0.10 * k; var p := b.lerp(tip, t) + Vector3(_r.randf_range(-0.035, 0.035), _r.randf_range(-0.012, 0.012), _r.randf_range(-0.035, 0.035)); var w := _r.randf_range(0.015, 0.022) * (1.1 - 0.05 * k)
+			var c := Color(clampf(tone * 0.4 + 0.09 * k + _r.randf() * 0.2, 0.0, 1.0), 0, 0)
+			for v in [[p + Vector3(0, w * 2.2, 0), 0.0], [p, -w], [p, w]]: P.append(v[0]); N.append(Vector3.UP); U.append(Vector2(v[1], 0.85)); C.append(c)
 	return _mesh(P, N, U, C)

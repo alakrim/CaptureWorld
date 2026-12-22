@@ -11,6 +11,7 @@ var _ordered: Beast
 var _trail := 0.0
 var _held: Beast
 var _grow := 0.0
+var _lift := 0.0              # extra height for marks that must show over the grass
 var _mown := {}               # beast id -> how far its patch of grass has been pressed down, 0..1
 
 func _ready() -> void:
@@ -105,9 +106,18 @@ func _timing(b: Beast, k: float) -> void:
 	if not is_instance_valid(t) or DB.moves[b.cast_move].kind == "area": return
 	var inner := _radius(t) * 0.8 if t is Beast else 0.6
 	var col := Color(1.0, 0.95, 0.85, 1.0) if k > 0.7 else Color(1.0, 0.42, 0.25, 0.9)
-	_band(t.global_position, inner - 0.05, inner + 0.03, Color(col, 0.55))
+	var dark := Color(0.02, 0.07, 0.06, 0.75)
+	var at := t.global_position
+	_lift = 0.42                                  # over the grass blades, edged dark so it reads on pale green
+	_band(at, inner - 0.09, inner - 0.04, dark)
+	_band(at, inner - 0.04, inner + 0.04, Color(col, 0.75))
+	_band(at, inner + 0.04, inner + 0.09, dark)
 	var r := inner * lerpf(2.8, 1.0, k)
-	_band(t.global_position, r - (0.18 if k > 0.7 else 0.11), r, col)
+	var wide := 0.18 if k > 0.7 else 0.12
+	_band(at, r - wide - 0.05, r - wide, dark)
+	_band(at, r - wide, r, col)
+	_band(at, r, r + 0.05, dark)
+	_lift = 0.0
 
 # The grass lies down under whoever is marked, so rings and small beasts can be seen.
 func _mow(lock: Beast, c: Beast, foes: Array, dt: float) -> void:
@@ -133,7 +143,7 @@ func _radius(b: Beast) -> float:
 	return b.model.radius() * 1.2 + 0.35
 
 func _ground(p: Vector3) -> Vector3:
-	return Vector3(p.x, maxf(Game.world.height_at(p.x, p.z), 0.02) + 0.18, p.z)
+	return Vector3(p.x, maxf(Game.world.height_at(p.x, p.z), 0.02) + 0.18 + _lift, p.z)
 
 func _quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, col: Color) -> void:
 	_mesh.surface_set_color(col)

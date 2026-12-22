@@ -22,6 +22,9 @@ var _heat := 0.0            # how long ago the last blow fell on our side
 var _tick := 0.0
 var _last := {}             # name -> time, so that a swarm does not become a wall of noise
 var _on := false
+var _quiet := 0.0           # while above zero the land holds its breath
+var _mute := 0.0            # and the music with it
+var _rise: AudioStreamPlayer
 
 func _ready() -> void:
 	if DisplayServer.get_name() == "headless": return
@@ -29,6 +32,7 @@ func _ready() -> void:
 	var lim := AudioEffectHardLimiter.new(); lim.pre_gain_db = 6.5; lim.ceiling_db = -0.8; AudioServer.add_bus_effect(0, lim)   # loud enough for a phone, never harsh
 	for i in 14: _pool.append(_new(-7.0))
 	for i in 2: _mus.append(_new(-80.0)); _amb.append(_new(-80.0))
+	_rise = _new(-12.0)
 func _new(db: float) -> AudioStreamPlayer:
 	var p := AudioStreamPlayer.new(); p.volume_db = db; add_child(p); return p
 func _get_stream(n: String) -> AudioStream:
@@ -39,19 +43,29 @@ func _get_stream(n: String) -> AudioStream:
 	return _s[n]
 func _vol(k: String, d: float) -> float: return linear_to_db(clampf(float(Game.P.get("settings", {}).get(k, d)), 0.0001, 1.0))
 func fight() -> void: _heat = 7.0
+## Asked again every frame it should last: wind and birds fall silent, and with `all` the music too.
+func still(all := false) -> void:
+	_quiet = 0.15
+	if all: _mute = 0.15
+## The tone that climbs while the bonding ring closes; it stops the moment the Warden taps.
+func rise(pitch: float, db := -11.0) -> void:
+	if not _on: return
+	var st := _get_stream("rise"); if st: _rise.stream = st; _rise.pitch_scale = pitch; _rise.volume_db = db + _vol("vol", 0.8); _rise.play()
+func rise_stop() -> void:
+	if _on: _rise.stop()
 
 func _process(dt: float) -> void:
 	if not _on: return
-	_heat = maxf(0.0, _heat - dt); _tick -= dt
+	_heat = maxf(0.0, _heat - dt); _tick -= dt; _quiet = maxf(0.0, _quiet - dt); _mute = maxf(0.0, _mute - dt)
 	if _tick <= 0.0: _tick = 0.4; _choose()
 	_mood_t += dt; _rest = maxf(0.0, _rest - dt)
 	var mv := _vol("vol", 0.8) + _vol("music", 0.7); var av := _vol("vol", 0.8)
 	for i in 2:
-		var want := (-9.0 if _track == "battle" else -11.0) + mv if i == _mi and _track != "" and _rest <= 0.0 else -70.0; var m := _mus[i]
-		m.volume_db = move_toward(m.volume_db, want, dt * (26.0 if want > m.volume_db else (22.0 if _track == "battle" or _heat > 0.0 else 9.0)))
-		if m.playing and m.volume_db < -66.0 and want < -60.0: m.stop()
-		var a := _amb[i]; var wa := -15.0 + av if i == _ai and _air != "" else -70.0; a.volume_db = move_toward(a.volume_db, wa, dt * (24.0 if wa > a.volume_db else 14.0))
-		if a.playing and a.volume_db < -66.0 and wa < -60.0: a.stop()
+		var want := (-9.0 if _track == "battle" else -11.0) + mv if i == _mi and _track != "" and _rest <= 0.0 and _mute <= 0.0 else -70.0; var m := _mus[i]
+		m.volume_db = move_toward(m.volume_db, want, dt * (26.0 if want > m.volume_db else (90.0 if _mute > 0.0 else (22.0 if _track == "battle" or _heat > 0.0 else 9.0))))
+		if m.playing and m.volume_db < -66.0 and want < -60.0 and _mute <= 0.0: m.stop()
+		var a := _amb[i]; var wa := -15.0 + av if i == _ai and _air != "" and _quiet <= 0.0 else -70.0; a.volume_db = move_toward(a.volume_db, wa, dt * (24.0 if wa > a.volume_db else (90.0 if _quiet > 0.0 else 14.0)))
+		if a.playing and a.volume_db < -66.0 and wa < -60.0 and _quiet <= 0.0: a.stop()
 ## The piece follows the place, the hour and the danger. A quiet piece is heard two or three times, then the land speaks alone for a while.
 func _choose() -> void:
 	var home: Node = Game.world.get_parent() if Game.world else null; var at_title: bool = home != null and is_instance_valid(home.get("title")); var want := ""

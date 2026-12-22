@@ -56,13 +56,13 @@ static func eye(focus: Vector3, q: Basis, shift: float, dist: float, pull: float
 
 ## How far the view must turn from `yaw` so both points lie in the middle of the picture (0 when they
 ## already do), and whether that is possible at all from here.
-static func frame(from: Vector3, yaw: float, a: Vector3, b: Vector3, half_tan: float) -> Array:
-	var lim := atan(MIDDLE * half_tan)
+static func frame(from: Vector3, yaw: float, a: Vector3, b: Vector3, half_tan: float, middle := MIDDLE, centre := 0.45) -> Array:
+	var lim := atan(middle * half_tan)
 	var x := wrapf(atan2(from.x - a.x, from.z - a.z) - yaw, -PI, PI)
 	var y := wrapf(atan2(from.x - b.x, from.z - b.z) - yaw, -PI, PI)
 	var lo := maxf(x, y) - lim
 	var hi := minf(x, y) + lim
-	if lo <= hi: return [lerpf(clampf(0.0, lo, hi), (x + y) * 0.5, 0.45), true]     # in bounds, leaning to centre both
+	if lo <= hi: return [lerpf(clampf(0.0, lo, hi), (x + y) * 0.5, centre), true]     # in bounds, leaning to centre both
 	return [(x + y) * 0.5, false]
 
 ## The swing and pull to use, staying with the present ones unless another is clearly better.

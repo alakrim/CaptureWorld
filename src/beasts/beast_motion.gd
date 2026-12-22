@@ -260,7 +260,7 @@ func step(dt: float) -> void:
 	blink -= dt; if blink < -0.13: blink = randf_range(1.4, 5.0) if randf() > 0.2 else 0.12
 	if m.b_eyes >= 0: m.skel.set_bone_pose_scale(m.b_eyes, Vector3(1, clampf((1.0 + al * 0.10 - 0.35 * clampf(_wind, 0.0, 1.0) - (1.0 if blink < 0.0 else 0.0) - clampf(rc * 2.2, 0.0, 0.85) - (0.85 * e if emote == "yawn" or emote == "shake" else 0.0)) * (1.0 - sl) * (1.0 - dn), 0.07, 1.12), 1))
 	var white := minf(_flash, 1.0); var red := smoothstep(0.55, 0.75, tell) * (0.30 + 0.22 * sin(t * 30.0))
-	m.mat.set_shader_parameter("flash", Color(1.0, 0.96, 0.88, white * white * 0.75) if white * white * 0.75 >= red else Color(1.0, 0.22, 0.12, red))
+	m.mat.set_shader_parameter("flash", Color(1.0, 0.96, 0.88, white * white * 0.5) if white * white * 0.5 >= red else Color(1.0, 0.22, 0.12, red))
 
 	# ---- legs
 	if not m.legs.is_empty(): _legs(c, y, z, mv, fl if hover or not splay else 0.0, sl, dn, al, fore, scratch, hop, hopk, bird, splay, run, trot, si)

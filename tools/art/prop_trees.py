@@ -154,7 +154,7 @@ def full_crown(M,rng,far,cl,c,rx,up,down,stops,cards,cell="leaf"):
             sh=rng.uniform(-.06,.07); flip=rng.random()<.5; uvq=[cell_uv(cell,(1-a) if flip else a,b_) for a,b_ in ((0,0),(1,0),(1,1),(0,1))]
             quad(M,Q,[nrm(x,norm(x-lc)) for x in Q],[color(x,norm(x-lc),sh) for x in Q],uvq,.22,both=False,occ=.2)
 
-def oak_of(v):
+def oak_of(v,leaves=None,moss=None):
     def mk(far):
         def f(M,rng):
             o=OAKS[v]; lean=o["lean"]; shape=np.random.default_rng(40+v); env=(o["c"],o["rx"],o["up"],o["down"])
@@ -173,10 +173,22 @@ def oak_of(v):
                     a=V(lean*.4,shape.uniform(2.2,3.4),0); m=mix(a,c,.5)+V(0,.5,0)
                     limb(M,[a,m,c] if far else spline([a,m,c],2),[.28,.15,.04] if far else np.linspace(.3,.05,5),col,3 if far else 6,cap=False)
             M.paint=(0,0)
-            full_crown(M,shape,far,cl,*env,OAK_C,4 if far==2 else 8 if far else 24)
+            full_crown(M,shape,far,cl,*env,leaves or OAK_C,4 if far==2 else 8 if far else 24)
+            if moss and far!=2:      # Whisperwood: beards of pale moss under the boughs, and a few lights asleep in them
+                g=np.random.default_rng(90+v); c=V(*o["c"])
+                for i in range(12 if far else 30):
+                    a=i*2.39996; q=np.sqrt((i+.5)/(12 if far else 30)); y=-o["down"]*np.sqrt(max(0,1-q*q*.8))*.8
+                    p=c+V(np.cos(a)*o["rx"]*q*.9,y,np.sin(a)*o["rx"]*q*.9)
+                    strand(M,g,p,g.uniform(.7,1.9),.34 if far else .17,hexc(moss[0]),hexc(moss[1]),2 if far else 4,.5)
+                if not far:
+                    for i in range(9):
+                        a=i*2.39996+1.; q=g.uniform(.35,.9); p=c+V(np.cos(a)*o["rx"]*q,-o["down"]*g.uniform(.5,.95),np.sin(a)*o["rx"]*q)
+                        lump(M,p,.09,lambda p_,d: hexc("#d8ffc8"),g,0,.1,glow=.8)
         return f
     return mk
 oak,oak_b,oak_c=oak_of(0),oak_of(1),oak_of(2)
+WOOD_C=["#1c3a3c","#27504a","#356a50","#5a8e52","#a0b860"]
+mossoak=oak_of(2,WOOD_C,("#5a7c58","#b0c8a0"))
 
 BIRCH_L=["#34543a","#486c3e","#638a40","#88a64a","#b8c660"]
 def birch(far):
@@ -276,10 +288,10 @@ def giant(far):
                 pts=[d*1.2+V(0,.95,0),d*2.1+V(0,.28,0),d*l+V(rng.uniform(-.3,.3),-.15,rng.uniform(-.3,.3))]
                 limb(M,pts if far else spline(pts,3),[.45,.26,.05] if far else np.linspace(.48,.05,7),col,3 if far else 6,ridge=.1,rng=rng,cap=False)
             M.paint=(0,0)
-        stops=["#3e543e","#4c6640","#5e7c44","#76924e","#96ac5b"]
-        if far==2: crown(M,shape,far,[(c,r*1.12) for c,r in cl[:10]],stops,4)
-        elif far: crown(M,shape,far,cl,stops,11)
-        else: crown(M,shape,far,cl,stops,58)
+        stops=["#1e3c34","#2c5240","#416c42","#688c46","#b0b454"]
+        env=((0,13.2,0),9.6,8.2,5.0); g=np.random.default_rng(62)
+        lobes=lobes_of(g,*env,3.4 if far==2 else 2.9 if far else 2.45,7 if far==2 else 16 if far else 36)
+        full_crown(M,g,far,lobes,*env,stops,4 if far==2 else 9 if far else 30)
         if far==2: return
         sage,pale=hexc("#31522f"),hexc("#5c8044")
         for k in range(10 if far else 30):   # beards of moss under the crown
@@ -356,9 +368,9 @@ def palm(far):
         M.paint=(-.4,1.6)
         limb(M,pts,rr,lambda p,n: ramp(["#7a5c3e","#a68258","#c8a674"],p[1]/7.)*(1+.2*np.sin(p[1]*13.5)),5 if far else 8,cap=False)
         M.paint=(0,0); top=trunk(1.)+V(0,.05,0)
-        green=["#2e6034","#4a8a38","#78aa3e","#b4c450"]
+        green=["#1f5038","#3a7c3a","#74ac3c","#d0d052"]
         # fronds of three ages: young ones stand, grown ones arch, old ones hang; (count, length, rise, fall, shade)
-        ages=((5,4.3,1.0,1.25,0.),(4,3.0,1.55,1.0,-.12),(4,4.0,.35,1.5,.1),(2,2.8,-.25,.7,.6))
+        ages=((7,4.5,1.0,1.25,0.),(5,3.2,1.6,1.0,-.14),(6,4.2,.4,1.5,.1),(2,2.8,-.25,.7,.6))
         if far==2: ages=((7,4.4,.8,1.3,0.),)
         elif far: ages=((6,4.3,.9,1.3,0.),(4,3.0,1.5,1.0,-.1))
         k=0
@@ -367,7 +379,7 @@ def palm(far):
                 a=k*2.39996+rng.uniform(-.25,.25); k+=1; d=V(np.cos(a),0,np.sin(a)); s=V(-d[2],0,d[0]); l=L*rng.uniform(.86,1.14)
                 m=3 if far==2 else 4 if far else 8; up=rise*rng.uniform(.8,1.2)
                 path=[top+d*l*t*(1-.12*t)+V(0,l*(up*t-fall*t*t)*.55,0) for t in np.linspace(.02,1,m)]
-                w=[l*.25*np.sin(np.pi*(.14+.82*t))+.02 for t in np.linspace(0,1,m)]
+                w=[l*.30*np.sin(np.pi*(.14+.82*t))+.02 for t in np.linspace(0,1,m)]
                 cols=[ramp(["#8a6a34","#a8883e","#c4a858"],.2+.7*t) if dark>.3 else ramp(green,.15+.75*t+rng.uniform(-.08,.08)-dark) for t in np.linspace(0,1,m)]
                 nr=[norm(d*.45*(j/m)+V(0,1,0)) for j in range(m)]
                 if far: ribbon(M,path,[s]*m,[x*1.2 for x in w],cols,nr,list(np.linspace(0,.4,m)),"frond")
