@@ -79,7 +79,7 @@ common 10-35 · uncommon 25-50 · rare 45-70 · epic 65-88 · mythic 92-100. Lat
 - 150 total, 15 per biome. Exactly 10 mythics, one per biome, each the echo of that biome's Firstborn.
 - Rarity overall about: 55 common, 45 uncommon, 28 rare, 12 epic, 10 mythic.
 - About 35-42 evolution lines (mix of 2 and 3 stages); the rest single. All stages of a line live in one file.
-- A line's stages share body family, palette family and a primary element, and escalate features and size.
+- A line's stages share an idea, a palette family and a primary element, and escalate features and size. They may change body plan.
 - At least 24 `flying` or `hover` beasts, spread over at least 7 biomes. At least 14 `water` beasts.
 - Every element is the primary of at least 9 beasts.
 - Silhouette variety: every body plan is used at least twice and none more than 7 times. Four-legged plans

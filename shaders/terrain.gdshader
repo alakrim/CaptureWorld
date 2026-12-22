@@ -24,7 +24,7 @@ void fragment() {
 	vec3 fn = normalize(cross(dFdy(wp), dFdx(wp)));
 	vec2 ruv = abs(n.x) > abs(n.z) ? wp.zy : wp.xy;
 	float strata = texture(noise_tex, ruv * vec2(0.035, 0.13)).r; float crack = texture(noise_tex, ruv * vec2(0.16, 0.05)).r;
-	vec3 rock = texture(rock_tex, uv).rgb * mix(0.72, 1.18, smoothstep(0.32, 0.68, strata)) * mix(0.72, 1.0, smoothstep(0.36, 0.46, crack));
+	vec3 rock = texture(rock_tex, uv).rgb * mix(0.84, 1.10, smoothstep(0.30, 0.70, strata)) * mix(0.86, 1.0, smoothstep(0.34, 0.50, crack));
 	float slope = n.y + (n2 - 0.5) * 0.12;
 	float r = 1.0 - smoothstep(0.70, 0.78, slope);
 	vec3 aux = texture(aux_tex, uv).rgb;

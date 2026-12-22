@@ -12,7 +12,7 @@ var quests := []
 var quest_by_id := {}
 var by_biome := {}          # biome -> [ids] that can live there
 var mythic_of := {}         # biome -> id
-var starters: Array = []
+var starters: Array = ["ignis", "ewerlin", "sowkin"]
 var evolves_from := {}
 var _models := {}
 var _icons := {}
@@ -30,8 +30,6 @@ func _ready() -> void:
 			for h in d.habitat.biomes: by_biome[h].append(d.id)
 			if d.evolution: evolves_from[d.evolution.to] = d.id
 	order.sort_custom(func(a, b): return beasts[a].num < beasts[b].num)
-	for d in _json("res://data/beasts/verdant_vale.json"):
-		if d.stage == 1 and d.evolution and d.rarity == "uncommon" and d.elements[0] in ["ember", "tide", "flora"] and starters.size() < 3: starters.append(d.id)
 
 func _json(p: String) -> Variant:
 	var v: Variant = JSON.parse_string(FileAccess.get_file_as_string(p))

@@ -70,13 +70,13 @@ def main():
             cap, evo = x["capture"], x["evolution"]
             rows.append([
                 x["num"], f"**{x['name']}**<br>{x['title']}", " / ".join(NAMES[e] for e in x["elements"]),
-                x["rarity"], where_when(x), ", ".join(map(words, x["likes"])), ", ".join(map(words, x["dislikes"])),
+                x["rarity"], words(x["visual"]["body"]), x["visual"]["hook"], where_when(x), ", ".join(map(words, x["likes"])), ", ".join(map(words, x["dislikes"])),
                 weaknesses(x),
                 f"{cap['difficulty']}, {words(cap['preferred_bait'])}. {cap['condition']}",
                 f"{by_id[evo['to']]['name']}: {requirement(evo)}" if evo else "-",
             ])
         doc += [f"## {title}", ""]
-        doc += table(["#", "Name", "Elements", "Rarity", "Where / when", "Likes", "Dislikes", "Weak to",
+        doc += table(["#", "Name", "Elements", "Rarity", "Body plan", "Hook", "Where / when", "Likes", "Dislikes", "Weak to",
                       "Capture (difficulty, bait)", "Evolves into"], rows)
         doc.append("")
     doc += ["## Evolution lines", ""]

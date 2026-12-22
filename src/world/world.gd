@@ -24,6 +24,8 @@ var env: Environment
 var sun: DirectionalLight3D
 var sky_mat: ShaderMaterial
 var weather := "clear"
+var eco: Ecosystem
+var main: Node
 var headless := false
 var _tex := {}
 var _terrain_mat: ShaderMaterial

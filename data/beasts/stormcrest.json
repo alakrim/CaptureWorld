@@ -805,7 +805,7 @@
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Ampet sit on ore veins to charge. Prospectors follow the snapping sound to find copper.",
+  "lore": "Kettlit sit on ore veins to charge. Prospectors follow the snapping sound to find copper.",
   "habitat": {
    "biomes": [
     "stormcrest"
@@ -934,7 +934,7 @@
   ],
   "rarity": "uncommon",
   "stage": 2,
-  "lore": "Amperoc swallow ore and grow it out along their shells. The two stamps are the only fair warning on the mountain.",
+  "lore": "Dynashell swallow ore and grow it out along their shells. The two stamps are the only fair warning on the mountain.",
   "habitat": {
    "biomes": [
     "stormcrest"

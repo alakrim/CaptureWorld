@@ -1,0 +1,262 @@
+class_name Beast extends Node3D
+## One living beast: wild, bonded companion, or a remote puppet. Moves on the baked terrain without physics bodies.
+
+signal fell(b: Beast, by: Beast)
+enum {WILD, COMPANION, PUPPET}
+const STATUS_COL := {"burn": "#ff7a2a", "soak": "#5ab0ff", "root": "#6fbf4a", "stun": "#ffe05a", "chill": "#a8e8ff", "poison": "#b060e0", "fear": "#8a70c0", "daze": "#f0a0d0", "sleep": "#9ab0ff", "bleed": "#e04a4a", "blind": "#c0b090"}
+var data := {}
+var def := {}
+var nid := 0
+var kind := WILD
+var owner_id := 0
+var model: BeastModel
+var state := "idle"
+var target: Node3D            # Beast or Player we act on
+var order_target: Beast       # companion orders
+var order_move := ""
+var hold_fire := false
+var status := {}              # name -> seconds
+var buffs := {}               # power/guard/haste -> seconds
+var cds := {}
+var wary := 0
+var bait := ""                # "", liked, preferred
+var bait_t := 0.0
+var bonding := false
+var enraged := 0.0
+var stagger := 0.0
+var stagger_pool := 0.0
+var home := Vector3.ZERO
+var herd := 0
+var goal := Vector3.ZERO
+var hunger := randf_range(0.2, 0.8)
+var alt := 0.0
+var alt_goal := 0.0
+var yaw := randf() * TAU
+var vel := Vector3.ZERO
+var net_pos := Vector3.ZERO
+var net_yaw := 0.0
+var loco := "ground"
+var dead := false
+var echo := false             # altar boss
+var _think := randf() * 0.4
+var _st := 0.0
+var _cast := 0.0
+var _cast_cb := Callable()
+var _tick := 0.0
+var _warned := false
+var _ident := 0.0
+
+func setup(d: Dictionary, k: int, p: Vector3) -> void:
+	data = d; def = DB.beasts[d.id]; kind = k; loco = def.ecology.locomotion; model = BeastModel.new(); add_child(model); model.setup(d.id); home = p; goal = p; global_position = p; net_pos = p; if loco in ["flying", "hover"]: alt = rest_alt(); alt_goal = alt
+	if echo: model.scale = Vector3.ONE * 1.25
+func become(id: String) -> void: def = DB.beasts[id]; loco = def.ecology.locomotion; model.setup(id)
+func rest_alt() -> float: return 0.0 if def.visual.body in ["avian", "raptor"] else (0.25 + model.size * 0.15 if loco in ["flying", "hover"] else 0.0)
+func max_hp() -> float: return float(Rules.stat(data, "hp")) * (4.0 if echo else 1.0)
+func hp_ratio() -> float: return clampf(data.hp / max_hp(), 0.0, 1.0)
+func mid() -> Vector3: return global_position + Vector3(0, model.height() * 0.55, 0)
+func run_speed() -> float: return (4.2 + Rules.stat(data, "spd") * 0.0 + float(def.stats.spd) / 24.0) * (1.35 if buffs.has("haste") else 1.0) * (0.55 if status.has("chill") else 1.0) * (0.8 if status.has("soak") else 1.0)
+func can_act() -> bool: return not dead and not bonding and not status.has("stun") and not status.has("sleep") and stagger <= 0.0
+func asleep() -> bool: return state == "sleep" or status.has("sleep")
+func facing() -> Vector3: return Vector3(-sin(yaw), 0, -cos(yaw))
+func add_status(s: String, t := 5.0) -> void:
+	if echo and s in ["sleep", "stun", "fear"]: t *= 0.35
+	status[s] = maxf(status.get(s, 0.0), t); FX.one.number(mid() + Vector3(0, 0.6, 0), s.to_upper(), Color(STATUS_COL[s]))
+
+func hit(amount: float, by: Node3D, eff := 1.0, crit := false) -> void:
+	if dead or bonding: return
+	if status.has("sleep"): status.erase("sleep")
+	data.hp = maxf(0.0, data.hp - amount); model.hurt(); stagger_pool += amount * eff; if state == "sleep": state = "idle"
+	FX.one.number(mid() + Vector3(0, 0.5, 0), str(int(ceil(amount))) + ("!" if crit else ""), Color("#ffd24a") if eff > 1.1 else (Color("#a8b0b8") if eff < 0.9 else Color.WHITE), crit or eff > 1.1); Sfx.play("hit", clampf(1.3 / sqrt(model.size), 0.6, 1.6))
+	if stagger_pool > max_hp() * 0.34: stagger_pool = 0.0; stagger = 2.2; FX.one.number(mid() + Vector3(0, 1.0, 0), "STAGGERED", Color("#ffe08a"), true)
+	if kind == WILD and by: _provoked(by)
+	if data.hp <= 0.0: _fall(by)
+func _provoked(by: Node3D) -> void:
+	bait = ""; var t: String = def.ecology.temperament; target = by
+	if t == "skittish" and hp_ratio() < 0.9 or t == "docile" and hp_ratio() < 0.35: state = "flee"; _st = 9.0
+	else: state = "fight"; enraged = maxf(enraged, 14.0)
+	for b in Game.world.eco.near(global_position, 22.0): if b != self and b.kind == WILD and b.herd == herd and herd != 0 and b.state != "fight" and b.def.ecology.social in ["pack", "swarm"]: b.target = by; b.state = "fight"; b.enraged = 10.0
+func _fall(by: Node3D) -> void:
+	dead = true; model.pose = "down"; state = "down"; fell.emit(self, by as Beast)
+	if kind == WILD:
+		var tw := create_tween(); tw.tween_interval(1.1); tw.tween_method(model.set_dissolve, 0.0, 1.0, 0.9); tw.tween_callback(queue_free)
+
+func start_cast(id: String, cb: Callable) -> void: _cast = float(DB.moves[id].windup); _cast_cb = cb; cds[id] = float(DB.moves[id].cooldown); model.pose = "alert"; model.attack()
+func known() -> Array: return data.moves if kind == COMPANION else Rules.learnset(data.id, data.level).slice(-5)
+
+func _process(dt: float) -> void:
+	if data.is_empty(): return
+	_tick += dt
+	if kind == PUPPET: _puppet(dt); return
+	for k in cds.keys(): cds[k] -= dt; if cds[k] <= 0.0: cds.erase(k)
+	for d in [status, buffs]: for k in d.keys(): d[k] -= dt; if d[k] <= 0.0: d.erase(k)
+	stagger = maxf(0.0, stagger - dt); stagger_pool = maxf(0.0, stagger_pool - dt * max_hp() * 0.02); enraged = maxf(0.0, enraged - dt); bait_t = maxf(0.0, bait_t - dt)
+	if _tick > 1.0 and not dead:
+		_tick = 0.0; hunger = minf(1.0, hunger + 0.004)
+		for s in ["burn", "poison", "bleed"]: if status.has(s): _dot(max_hp() * {"burn": 0.018, "poison": 0.022, "bleed": 0.015}[s] * (0.4 if echo else 1.0), s)
+		if kind == WILD and state in ["graze", "sleep", "idle"] and data.hp > 0: data.hp = minf(max_hp(), data.hp + max_hp() * 0.006)
+	if _cast > 0.0:
+		_cast -= dt
+		if _cast <= 0.0 and can_act() and _cast_cb.is_valid(): _cast_cb.call()
+	var want := Vector3.ZERO
+	if can_act() and _cast <= 0.0:
+		_think -= dt; _st -= dt
+		if _think <= 0.0: _think = 0.25 + randf() * 0.2; _decide()
+		want = _steer()
+	if status.has("root"): want = Vector3.ZERO
+	_move(want, dt)
+func _dot(a: float, s: String) -> void:
+	if kind == WILD and hold_floor(): a = minf(a, data.hp - 1.0)
+	data.hp = maxf(0.0, data.hp - a); FX.one.number(mid(), str(int(ceil(a))), Color(STATUS_COL[s])); if data.hp <= 0.0: _fall(target)
+func hold_floor() -> bool: return false
+func _puppet(dt: float) -> void:
+	var d := net_pos - global_position
+	if d.length() > 12.0: global_position = net_pos
+	else: global_position += d * minf(1.0, dt * 9.0)
+	yaw = lerp_angle(yaw, net_yaw, minf(1.0, dt * 9.0)); model.rotation.y = yaw; model.speed = lerpf(model.speed, d.length() * 9.0, 0.2); model.pose = "down" if dead else {"sleep": "sleep", "graze": "graze", "eat": "graze", "fly": "fly"}.get(state, "idle"); model.animate(dt)
+
+# ---- wild mind ----
+func _decide() -> void:
+	if kind == COMPANION: _companion(); return
+	var W: World = Game.world; var pl: Node3D = W.eco.nearest_person(global_position); var pd := global_position.distance_to(pl.global_position) if pl else 999.0; var T: String = def.ecology.temperament; var act := Game.active_now(def.habitat.active)
+	if state == "fight":
+		if target == null or not is_instance_valid(target) or (target is Beast and target.dead) or (target is Player and target.downed) or global_position.distance_to(home) > (70.0 if not echo else 30.0) or (enraged <= 0.0 and not T in ["aggressive", "apex"] and not echo): state = "idle"; target = null; _st = 2.0; return
+		if T != "apex" and not echo and hp_ratio() < 0.16 and randf() < 0.05: state = "flee"; _st = 8.0; return
+		# the companion standing in front matters more than the Warden
+		if target is Player and target.companion and not target.companion.dead and global_position.distance_to(target.companion.global_position) < 7.0: target = target.companion
+		_fight(target); return
+	if state == "flee": 
+		if _st <= 0.0: state = "idle"; home = global_position
+		return
+	if status.has("fear"): state = "flee"; _st = 3.0; target = pl; return
+	if bait_t > 0.0 and state == "eat": return
+	if state == "eat": bait = ""; state = "idle"
+	var b := W.eco.bait_near(self, 16.0)
+	if not b.is_empty() and not state in ["sleep"] and T != "apex" or (not b.is_empty() and T == "apex" and hunger > 0.6):
+		goal = b.pos; state = "to_bait"
+		if global_position.distance_to(b.pos) < 1.0 + model.radius(): state = "eat"; bait = "preferred" if b.item == def.capture.preferred_bait else "liked"; bait_t = 12.0; hunger = 0.0; W.eco.eat_bait(b); FX.one.number(mid() + Vector3(0, 0.7, 0), "curious" if bait == "liked" else "delighted", Color("#ffc0d8"))
+		return
+	if state == "to_bait": state = "idle"
+	if pl:
+		var seen := senses(pl, pd)
+		if seen > 0.0:
+			if T == "skittish" and pd < 13.0 * seen: state = "flee"; target = pl; _st = 5.0; return
+			if T in ["aggressive", "apex"] and pd < (17.0 if T == "aggressive" else 24.0) * seen and act: _engage(pl); return
+			if T == "territorial" and act and pd < 13.0 * seen:
+				if pd < 6.5: _engage(pl); return
+				if not _warned: _warned = true; Sfx.play("roar", clampf(1.4 / sqrt(model.size), 0.5, 1.6)); FX.one.number(mid() + Vector3(0, 0.8, 0), "!", Color("#ff8a5a"), true)
+				state = "alert"; target = pl; _st = 1.5; return
+			if T == "curious" and act and pd < 15.0 and pd > 4.0 and randf() < 0.3: state = "approach"; target = pl; _st = 3.0; return
+		if pd > 20.0: _warned = false
+	# predators of this beast
+	var threat := W.eco.hunter_near(self, 11.0)
+	if threat and T != "apex": state = "flee"; target = threat; _st = 4.0; return
+	if state in ["approach", "alert", "hunt"] and _st > 0.0: if state == "hunt": _hunt(); return
+	if not act:
+		if state != "sleep" and _st <= 0.0: state = "sleep"; _st = 6.0
+		return
+	if state == "sleep": state = "idle"; _st = randf_range(1, 3)
+	if hunger > 0.62 and not def.ecology.prey.is_empty():
+		var prey := W.eco.prey_near(self, 45.0)
+		if prey: target = prey; state = "hunt"; _st = 14.0; return
+	if _st > 0.0: return
+	var r := randf()
+	if hunger > 0.45 and def.ecology.diet in ["herbivore", "omnivore", "mineral"] and r < 0.6: state = "graze"; _st = randf_range(5, 11); hunger = maxf(0.0, hunger - 0.35)
+	elif r < 0.35: state = "idle"; _st = randf_range(2, 5)
+	else:
+		state = "wander"; _st = randf_range(4, 9); var L := W.eco.leader_of(self); var c := L.global_position if L and L != self else home; var rad := 9.0 if L and L != self else (26.0 if loco != "flying" else 55.0); goal = c + Vector3(randf_range(-rad, rad), 0, randf_range(-rad, rad)); if L == self or L == null: home = home.lerp(goal, 0.35)
+		if loco == "flying": alt_goal = randf_range(7.0, 20.0) if randf() < 0.7 else rest_alt()
+func senses(pl: Node3D, d: float) -> float:
+	## 0 = unaware, 1 = normal. Crouching, night, rain, grass and coming from behind all help the Warden.
+	if not pl is Player: return 1.0
+	var k := 1.0; if pl.crouching: k *= 0.45
+	if pl.speed_now > 7.0: k *= 1.35
+	if Game.is_night() and def.habitat.active == "day": k *= 0.7
+	if asleep(): k *= 0.25
+	if state in ["graze", "eat"]: k *= 0.7
+	if facing().dot((pl.global_position - global_position).normalized()) < -0.2: k *= 0.6
+	if pl.riding: k *= 1.2
+	var w: String = Game.weather_in(Game.biome); if w in ["rain", "fog", "storm", "sandstorm"]: k *= 0.8
+	return k if d < 26.0 * k else 0.0
+func _engage(t: Node3D) -> void: target = t; state = "fight"; enraged = 12.0; Sfx.play("roar", clampf(1.4 / sqrt(model.size), 0.5, 1.6))
+func _hunt() -> void:
+	if target == null or not is_instance_valid(target) or target.dead: state = "idle"; return
+	if global_position.distance_to(target.global_position) < 1.2 + model.radius() + target.model.radius():
+		model.attack(); (target as Beast).hit((target as Beast).max_hp() * 0.4, self)
+		if target.dead: hunger = 0.0; state = "graze"; _st = 8.0; Game.world.eco.shift_abundance(target.data.id, -0.03)
+func _fight(t: Node3D) -> void:
+	var d := global_position.distance_to(t.global_position); var best := ""; var bs := -1.0
+	for m in known():
+		if cds.has(m): continue
+		var M: Dictionary = DB.moves[m]; var reach := float(M.range) + model.radius() + (t.model.radius() if t is Beast else 0.4); if M.kind in ["buff", "heal"]: reach = 99.0
+		if d > reach: continue
+		var s := float(M.power) * randf_range(0.6, 1.4) + (18.0 if M.kind == "status" else 0.0) + (30.0 if M.kind == "heal" and hp_ratio() < 0.5 else (-99.0 if M.kind == "heal" else 0.0)) + (16.0 if M.kind == "buff" and buffs.is_empty() else 0.0)
+		if t is Beast: s *= DB.effect(M.element, t.def.elements)
+		if s > bs: bs = s; best = m
+	if best != "" and (kind == COMPANION or randf() < 0.62): Combat.use(self, best, t)
+
+# ---- companion ----
+func _companion() -> void:
+	var W: World = Game.world; var pl := W.eco.person(owner_id)
+	if order_target and (not is_instance_valid(order_target) or order_target.dead or order_target.bonding): order_target = null
+	if order_move != "" and not cds.has(order_move):
+		var M: Dictionary = DB.moves[order_move]
+		if M.kind in ["buff", "heal"]: Combat.use(self, order_move, self); order_move = ""; return
+		if order_target:
+			if global_position.distance_to(order_target.global_position) <= float(M.range) + model.radius() + order_target.model.radius(): Combat.use(self, order_move, order_target); order_move = ""; return
+			state = "fight"; target = order_target; return
+	if order_target and not hold_fire:
+		state = "fight"; target = order_target
+		if order_target.hp_ratio() > 0.0:
+			var basic := ""; for m in data.moves: if DB.moves[m].power > 0 and float(DB.moves[m].cooldown) < 3.0 and not cds.has(m): basic = m; break
+			if basic != "" and global_position.distance_to(order_target.global_position) <= float(DB.moves[basic].range) + model.radius() + order_target.model.radius(): Combat.use(self, basic, order_target)
+		return
+	state = "follow"; target = pl
+
+# ---- steering and movement ----
+func _steer() -> Vector3:
+	var to := Vector3.ZERO; var sp := 0.0; var p := global_position; var rs := run_speed()
+	match state:
+		"wander": to = goal - p; sp = rs * 0.3 if loco != "flying" else rs * 0.75; if Vector2(to.x, to.z).length() < 1.2: _st = 0.0; return Vector3.ZERO
+		"to_bait": to = goal - p; sp = rs * 0.35
+		"flee": if is_instance_valid(target): to = p - target.global_position; sp = rs * 1.05; if loco in ["flying"]: alt_goal = 16.0
+		"approach": if is_instance_valid(target): to = target.global_position - p; sp = rs * 0.3; if to.length() < 4.0: return Vector3.ZERO
+		"hunt": if is_instance_valid(target): to = target.global_position - p; sp = rs * (0.45 if to.length() > 14.0 else 1.12)
+		"alert": if is_instance_valid(target): _face(target.global_position - p, 0.1); return Vector3.ZERO
+		"fight":
+			if not is_instance_valid(target): return Vector3.ZERO
+			to = target.global_position - p; var keep: float = 1.0 + model.radius() + (target.model.radius() if target is Beast else 0.3); if float(def.stats.focus) > float(def.stats.atk): keep += 4.5
+			if loco == "flying": alt_goal = 1.6
+			var l := Vector2(to.x, to.z).length(); _face(to, 0.12)
+			if l > keep + 0.6: sp = rs * 0.85
+			elif l < keep - 1.0: to = -to; sp = rs * 0.4
+			else: to = to.cross(Vector3.UP) * (1.0 if nid % 2 else -1.0); sp = rs * 0.16
+		"follow":
+			if target == null: return Vector3.ZERO
+			var tp: Vector3 = target.global_position + target.global_basis.x * (1.5 + model.radius()) + target.global_basis.z * 1.2; to = tp - p; var l2 := Vector2(to.x, to.z).length(); if loco == "flying": alt_goal = rest_alt() if target.speed_now < 1.0 and l2 < 3.0 else 2.2
+			if l2 > 45.0: global_position = tp; return Vector3.ZERO
+			if l2 < 1.4: return Vector3.ZERO
+			sp = clampf(l2 * 1.6, 1.0, maxf(rs, 11.0))
+	to.y = 0.0; return to.normalized() * sp if to.length() > 0.05 else Vector3.ZERO
+func _face(d: Vector3, k: float) -> void: if Vector2(d.x, d.z).length() > 0.05: yaw = lerp_angle(yaw, atan2(-d.x, -d.z), k)
+func _move(want: Vector3, dt: float) -> void:
+	var W: World = Game.world; var p := global_position; vel = vel.lerp(want, minf(1.0, dt * 5.0)); var flying := loco in ["flying", "hover"]; var h0 := W.height_at(p.x, p.z)
+	if vel.length() > 0.08:
+		var n := p + vel * dt; var probe := p + vel.normalized() * (1.0 + model.radius()); var hp := W.height_at(probe.x, probe.z); var ok := true
+		if loco == "water": ok = hp < -0.55 - model.size * 0.25 or kind == COMPANION
+		elif not flying and kind != COMPANION: ok = hp > -0.35 and hp - h0 < 2.6 * (1.0 + model.radius()) * 0.75
+		if ok or kind == COMPANION: p.x = n.x; p.z = n.z
+		else: vel = Vector3.ZERO; goal = home; _st = minf(_st, 0.4); if state == "flee": yaw += 1.4; vel = facing() * run_speed()
+		if state != "fight": _face(vel, minf(1.0, dt * 6.0))
+		if not flying and model.size < 3.0 and kind == COMPANION: p = W.collide(p, model.radius() * 0.5)
+	var g := W.height_at(p.x, p.z); if loco == "water" and g < 0.0: g = clampf(-0.35 - model.size * 0.35, g + 0.1, -0.15) if kind != COMPANION else maxf(g, -0.3)
+	elif g < -0.35 and not flying: g = -0.35 - model.size * 0.15
+	if flying: alt = move_toward(alt, alt_goal, dt * (3.5 if alt < alt_goal else 5.0)); g = maxf(g, 0.0)
+	p.y = lerpf(p.y, g + alt, minf(1.0, dt * 12.0)) if absf(p.y - g - alt) < 6.0 else g + alt
+	global_position = p; if kind == COMPANION: data.walked = float(data.walked) + vel.length() * dt
+	model.rotation.y = yaw
+	var cam := get_viewport().get_camera_3d(); var cd := cam.global_position.distance_squared_to(p) if cam else 0.0
+	model.speed = Vector2(vel.x, vel.z).length()
+	if not dead: model.pose = "sleep" if asleep() else ("fly" if flying and alt > 1.0 else ("swim" if loco == "water" else ("graze" if state in ["graze", "eat"] else ("alert" if state in ["alert"] or _cast > 0.0 else "idle"))))
+	if is_instance_valid(target) and state in ["alert", "fight", "approach", "follow"]: var a := wrapf(atan2(-(target.global_position.x - p.x), -(target.global_position.z - p.z)) - yaw, -PI, PI); model.look_yaw = lerpf(model.look_yaw, clampf(a, -1.0, 1.0), minf(1.0, dt * 5.0))
+	else: model.look_yaw = lerpf(model.look_yaw, 0.0, minf(1.0, dt * 3.0))
+	if cd < 4900.0 or (cd < 22500.0 and Engine.get_process_frames() % 3 == nid % 3): model.animate(dt if cd < 4900.0 else dt * 3.0)

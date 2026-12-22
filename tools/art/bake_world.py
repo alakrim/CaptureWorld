@@ -56,8 +56,8 @@ def png(a,name): Image.fromarray(np.clip(np.round(a),0,255).astype("u1")).save(b
 png((nrm*.5+.5)*255,"normal.bin")
 hx=lambda s:np.array([int(s[i:i+2],16) for i in(1,3,5)],float)
 #            ground A    ground B    rock       grass density, spare
-PAL=dict(verdant_vale=("#7fb53c","#a3c94e","#a9a59b",1.),whisperwood=("#4c8440","#6b9a45","#7f8578",.8),mirror_lakes=("#73b758","#9cca6c","#a4aaa8",.95),sunscar_dunes=("#e6c078","#f1d596","#c78d5c",.04),gloomfen=("#6b7446","#827d4c","#6b6a62",.55),
- stormcrest=("#83a572","#9fb285","#848a9c",.6),frostveil=("#e6f1f8","#cfe2f0","#8fa6bd",.06),cinderlands=("#57494a","#6f5852","#4b4146",.05),sunken_coast=("#8cc46c","#e8d9a4","#b9ab95",.6),hollow_deep=("#4a4668","#5c5a84","#4d4870",.25))
+PAL=dict(verdant_vale=("#6ba338","#8dba45","#a9a59b",1.),whisperwood=("#4c8440","#6b9a45","#7f8578",.8),mirror_lakes=("#66a84e","#8abb5e","#a4aaa8",.95),sunscar_dunes=("#e6c078","#f1d596","#c78d5c",.04),gloomfen=("#6b7446","#827d4c","#6b6a62",.55),
+ stormcrest=("#83a572","#9fb285","#848a9c",.6),frostveil=("#d3e2ec","#bcd0e0","#8fa6bd",.06),cinderlands=("#57494a","#6f5852","#4b4146",.05),sunken_coast=("#7ab45c","#dccb94","#b9ab95",.6),hollow_deep=("#4a4668","#5c5a84","#4d4870",.25))
 col=np.zeros((N,N,3)); rock=np.zeros((N,N,3)); g=np.zeros((N,N)); mixn=np.clip(.5+1.1*n2+.5*fine,0,1)[...,None]
 for k,b in enumerate(IDS): a,c,q,d=PAL[b]; w=W[k][...,None]; col+=w*(hx(a)*(1-mixn)+hx(c)*mixn); rock+=w*hx(q); g+=W[k]*d
 steep=ss(.80,.68,slope); g*=1-ss(.9,.78,slope)

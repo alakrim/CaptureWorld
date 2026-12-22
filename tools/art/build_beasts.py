@@ -261,6 +261,10 @@ if __name__=="__main__":
     key=lambda b:hashlib.md5((SRC+json.dumps([b["visual"],b["elements"],b["stage"],bool(b.get("evolution")),b["ecology"]["temperament"]],sort_keys=True)).encode()).hexdigest()
     todo=[b for b in B if (not ids or b["id"] in ids) and (force or ids or man.get(b["id"])!=key(b) or not (OUT/f"{b['id']}.glb").exists())]
     if "--check" in args: print("stale:",[b["id"] for b in todo]); sys.exit(bool(todo))
+    if len(B)==150:
+        keep={b["id"] for b in B}
+        for g in OUT.glob("*.glb"):
+            if g.stem not in keep: g.unlink(); (OUT/(g.name+".import")).unlink(missing_ok=True); man.pop(g.stem,None)
     bad=0
     with ProcessPoolExecutor(4) as ex:
         for b,(i,t,e) in zip(todo,ex.map(job,todo)):
