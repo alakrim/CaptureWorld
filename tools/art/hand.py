@@ -127,7 +127,11 @@ def veyla(b,s,J,M,rng):
                 th[i,k]=.10*(1-u)**1.3*np.sin(np.pi*np.clip(v_*.9+.05,0,1))+.006; fl[i,k]=.55*hem*smooth(.2,1,u)
                 a=smooth(.04,.34,u); bb=smooth(.42,.66,u)
                 for nm,wt in(("chest",1-a),(f"wing{0 if q<0 else 1}",a*(1-bb)),(f"wing{0 if q<0 else 1}b",a*bb)): W[i,k,M.names.index(nm)]+=wt
+        C[:,-1]=C[:,-2]=mix(belly,WHITE,.35); C[:,-3]=vio
         sheet(M,g,C,W,th,flut=fl,line=.9,under=Cu)
+        for row,col,r in((8,mix(deep,INK,.5),.015),(0,mix(belly,WHITE,.2),.020)):
+            pts=[g[i,row] for i in range(13)]; ww=[W[i,row] for i in range(13)]
+            pipe(M,pts,[r*(1-.6*i/12) for i in range(13)],lambda p,pts=pts,ww=ww:ww[int(np.argmin([np.linalg.norm(p-a_) for a_ in pts]))],(col,col),4,flut=.25,line=.4,rings=20)
     # curled head fins reaching forward
     for q in(-1,1):
         pipe(M,[(q*.13,.47,-.57),(q*.23,.45,-.74),(q*.24,.47,-.88),(q*.15,.54,-.92),(q*.11,.55,-.84)],[.065,.050,.036,.022,.008],lambda p:_one(M,"head"),(silt,deep,vio),6)
@@ -249,11 +253,21 @@ def jerrik(b,s,J,M,rng):
     s.ell(H,V(.175,.16,.175),"head","body",.06)
     tip=V(0,1.22,-.80); s.cone(H+V(0,-.04,-.08),tip,.11,.062,"head","muzzle",.06); s.cone(V(0,1.20,-.56),tip+V(0,-.06,.04),.055,.032,"jaw","muzzle",.025)
     for q in(-1,1): s.ell(H+V(q*.09,-.07,-.04),V(.08,.075,.09),"head","body",.05)
+    # the brow grows into a bony ridge: one swelling over the eyes and two small ones behind it
+    crest=H+V(0,.135,-.105)
+    s.cone(H+V(0,.02,-.19),crest,.040,.105,"head","body",.055); s.cone(crest,H+V(0,.135,.02),.105,.055,"head","body",.06)
+    for q in(-1,1): s.ell(H+V(q*.082,.160,.050),V(.046,.050,.056),"head","body",.022)
     for i,q in enumerate((-1,1,-1,1)):
         u,l=f"leg{i}u",f"leg{i}l"; hip=J[u]+V(q*.035,0,0); kn=J[l]+V(q*.03,0,0); foot=V(q*.16,.075,-.24 if i<2 else .27)
-        if i<2: s.ell(hip+V(0,-.09,0),V(.095,.19,.125),u,"body",.07); s.cone(hip+V(0,-.1,0),kn,.095,.056,u,"body",.04)
-        else: s.ell(hip+V(0,-.10,0),V(.115,.22,.175),u,"body",.07,pitch=-.35); s.cone(hip+V(0,-.18,-.03),kn,.095,.055,u,"body",.04)
-        s.cone(kn,foot+V(0,.03,0),.056,.052,l,"leg",.025); s.cone(foot+V(0,.035,-.005),foot+V(0,-.035,-.025),.068,.088,l,"hoof",.012)
+        if i<2:
+            s.ell(hip+V(0,-.09,0),V(.095,.19,.125),u,"body",.07); s.cone(hip+V(0,-.1,0),kn,.095,.056,u,"body",.04)
+            s.cone(kn,foot+V(0,.03,0),.056,.052,l,"leg",.025)
+        else:   # thigh forward to the knee, shank back to a clear hock, cannon down to the hoof
+            x=foot[0]; stifle=V(x*.85,.64,.10); hock=V(x,.33,.43)
+            s.ell(hip+V(0,-.08,-.03),V(.115,.185,.150),u,"body",.07,pitch=.45); s.cone(hip+V(0,-.10,-.04),stifle,.110,.082,u,"body",.04)
+            s.cone(stifle,(stifle+hock)*.5,.078,.056,u,"leg",.03); s.cone((stifle+hock)*.5,hock,.056,.046,l,"leg",.02); s.ell(hock,V(.050,.052,.056),l,"leg",.015)
+            s.cone(hock,foot+V(0,.03,0),.043,.048,l,"leg",.015)
+        s.cone(foot+V(0,.035,-.005),foot+V(0,-.035,-.025),.068,.088,l,"hoof",.012)
     def colour(v,n,m):
         x,y,z=v[:,0],v[:,1],v[:,2]; ax=np.abs(x)
         c=cmap(m,coat); c=paint_on(c,smooth(.35,.95,n[:,1])*smooth(.9,1.05,y)*.85,deep)
@@ -267,16 +281,12 @@ def jerrik(b,s,J,M,rng):
             c=paint_on(c,smooth(.045,.02,np.abs(y-1.355+.4*(z+.6)))*smooth(.05,.1,ax)*smooth(-.68,-.6,z)*smooth(-.30,-.42,z),deep)
         for z0,y0,r in((.10,1.03,.04),(.22,1.0,.032),(.30,1.07,.026),(-.02,1.06,.028)):
             c=paint_on(c,smooth(r,r*.6,np.sqrt((z-z0)**2+(y-y0)**2))*smooth(.05,.09,ax),cream)
+        d=np.linalg.norm((v-(H+V(0,.15,-.13)))*V(1,1.15,.9),axis=1)
+        c=paint_on(c,smooth(.215,.065,d),coral); c=paint_on(c,smooth(.085,.0,d),mix(coral,cream,.45))
+        for q in(-1,1): c=paint_on(c,smooth(.075,.035,np.linalg.norm(v-(H+V(q*.085,.20,.05)),axis=1)),mix(coral,cream,.3))
         return c
     m=bake(M,s,2400,.016,colour); skin=faces.Skin(s,m["v"],m["f"])
     wh=_one(M,"head"); wn=_one(M,"neck"); wc=_one(M,"chest")
-    # the dome: a great padded brow growing out of the skull, ringed like a knot of wood
-    C=H+V(0,.075,-.085); ax=norm(V(0,.62,-.8))
-    lump(M,C+ax*.035,V(.168,.150,.166),ax,coral,wh,rng,14,9,.0,.9)
-    a=norm(np.cross(ax,V(1,0,0))); bb=np.cross(ax,a)
-    for h,r,col in((.112,.128,cream),(.172,.066,mix(coral,cream,.5))):
-        ring=[C+ax*h+(a*np.cos(t)+bb*np.sin(t))*r for t in np.linspace(0,2*np.pi,17)]
-        pipe(M,ring,[.011]*17,lambda p:wh,(col,col),4,line=0,rings=18)
     # wide leaf-shaped ears
     for q in(-1,1):
         ear(M,wh,H+V(q*.14,.04,.05),norm(V(q*1,.38,.25)),norm(V(q*.15,.1,-1)),.27,.085,coat,mix(coral,cream,.4),deep)
@@ -525,6 +535,13 @@ def vaultail(b,s,J,M,rng):
     finish(M,s,low=.3,stroke=.3)
 
 HAND=dict(veyla=veyla,shinglop=shinglop,mimbry=mimbry,jerrik=jerrik,sootick=sootick,nettix=nettix,flurra=flurra,vaultail=vaultail)
+
+import hand2
+HAND.update(hand2.HAND)
+import hand3
+HAND.update(hand3.HAND)
+import hand4
+HAND.update(hand4.HAND)
 
 def wants(b): return b["id"] in HAND
 def build(b):
