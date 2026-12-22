@@ -17,11 +17,13 @@ func _ready() -> void:
 		if name.begins_with("oak"): await oak(float(name.substr(3))); continue
 		var v: Array = VIEWS[name] if VIEWS.has(name) else []
 		if name == "lake": v = lake()
+		if name == "wetpath": var r: Vector3 = M.road_point(30.0); var d: Vector3 = (M.road_point(40.0) - M.road_point(28.0)).slide(Vector3.UP).normalized(); v = [r.x, r.z, atan2(-d.x, -d.z), 2.6, 6.0, "rain"]
 		if v.is_empty():
 			var f := name.split_floats(":"); v = [f[0], f[1], f[2], f[3] if f.size() > 3 else 3.0, f[4] if f.size() > 4 else 9.0, "clear"]
 		Game.sky_test = v[5]; Wind.strength = float(Wind.WEATHER.get(v[5], 1.0))
 		tp(v[0], v[1], v[2]); for b in Game.world.eco.beasts.duplicate(): if is_instance_valid(b) and b.kind == Beast.WILD: Game.world.eco.beasts.erase(b); b.queue_free()
 		M.hud.visible = false; await w(40)
+		if v[5] in ["rain", "storm"]: Game.world._wet = 1.0       # the ground takes ten seconds to soak; the film starts soaked
 		M.player.set_process(false); M.player.model.visible = false
 		if M.player.companion: M.player.companion.visible = false; M.player.companion.set_process(false)
 		var at: Vector3 = M.player.global_position; var back := Vector3(sin(float(v[2])), 0, cos(float(v[2])))
@@ -105,7 +107,11 @@ func land(biome: String) -> Array:
 
 ## Three wild beasts put to flight across the view, to see what their feet throw up and leave.
 func herd(ground: String) -> void:
-	var v: Array = GROUNDS[ground]; Game.sky_test = "snow" if ground == "snow" else "clear"; tp(v[0], v[1], v[2]); M.hud.visible = false; await w(20)
+	var v: Array
+	if ground == "road":      # the worn road out of the village, the herd running along it
+		var r: Vector3 = M.road_point(34.0); var d: Vector3 = (M.road_point(40.0) - M.road_point(28.0)).slide(Vector3.UP).normalized(); v = [r.x, r.z, atan2(-d.z, d.x)]
+	else: v = GROUNDS[ground]
+	Game.sky_test = "snow" if ground == "snow" else "clear"; tp(v[0], v[1], v[2]); M.hud.visible = false; await w(20)
 	var P := M.player; P.set_process(false)
 	if P.companion: P.companion.visible = false; P.companion.set_process(false)
 	var at: Vector3 = P.global_position; var back := Vector3(sin(float(v[2])), 0, cos(float(v[2]))); var side := Vector3(back.z, 0, -back.x)
@@ -118,6 +124,7 @@ func herd(ground: String) -> void:
 	var ims: Array = []
 	for k in 6:
 		await run(8); ims.append(await grab()); ims[-1].save_jpg("%s/herd_%s_%d.jpg" % [dir, ground, k], 0.9)
+		for b in all: if is_instance_valid(b): print("beasts [0] herd ", k, " ", b.data.id, " on ", FX.one.ground_kind(b.global_position), " worn %.2f speed %.1f size %.2f" % [Game.world.trodden(b.global_position.x, b.global_position.z), b.model.speed, b.model.size])
 	sheet(ims, "herd_" + ground)
 	for b in all: Game.world.eco.beasts.erase(b); b.queue_free()
 	P.model.visible = true; P.set_process(true)

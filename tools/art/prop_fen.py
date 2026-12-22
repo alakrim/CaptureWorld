@@ -24,7 +24,7 @@ def weep(M,g,p,out,L,w,c0,c1,far):
     out=norm(out*V(1,0,1)+V(.001,0,0)); side=V(-out[2],0,out[0]); n=2 if far==2 else 3 if far else 4
     pts=[p+out*.45*np.sin(t*1.6)-V(0,L*t*t*.45+L*t*.55,0) for t in np.linspace(0,1,n)]
     ts=np.linspace(0,1,n); j=g.uniform(-.08,.08)
-    ribbon(M,pts,[side]*n,[w*(1-.6*t*t) for t in ts],[np.clip(mix(c0,c1,t)*(1+j),0,1) for t in ts],[norm(out+V(0,.9,0))]*n,[.5*t for t in ts],"small")
+    ribbon(M,pts,[side]*n,[w*(.7+1.0*t-1.25*t*t) for t in ts],[np.clip(mix(c0,c1,t)*(1+j),0,1) for t in ts],[norm(out+V(0,.9,0))]*n,[.5*t for t in ts],"small")
 
 def willow(far,leaves=WILLOW,bark=bark,roots=True,beard=("#54704a","#aebd8c"),env=((.3,6.0,0),3.9,2.5,1.5),curtain=("#3a5434","#7e8e4e"),switches=46):
     def f(M,rng):
@@ -47,7 +47,7 @@ def willow(far,leaves=WILLOW,bark=bark,roots=True,beard=("#54704a","#aebd8c"),en
         for i in range(n):      # curtains from the skirt of the crown, the longest at its rim
             a=i*2.39996; q=1.02 if i%3 else .6; o=V(np.cos(a),0,np.sin(a))
             p=c+o*rx*q*g.uniform(.82,1.0)+V(0,-down*(.35 if q>1 else .75)+g.uniform(-.3,.5),0)
-            weep(M,g,p,o,g.uniform(1.6,3.4) if q>.9 else g.uniform(1.0,2.0),.6 if least else .46 if far else .34,c0,c1,far)
+            weep(M,g,p,o,g.uniform(1.0,2.3) if q>.9 else g.uniform(.8,1.6),.6 if least else .46 if far else .34,c0,c1,far)
         if far or not roots: return
         moss0,moss1=hexc(beard[0]),hexc(beard[1])
         for i in range(8):   # beards on the trunk and roots

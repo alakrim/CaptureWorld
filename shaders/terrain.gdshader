@@ -11,6 +11,7 @@ uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
 uniform sampler2D rockp_tex : filter_linear_mipmap, repeat_enable;   // painted blocks: value, crevice, normal
 uniform sampler2D groundp_tex : filter_linear_mipmap, repeat_enable; // painted strokes: grass, earth, pebbles, patches
 uniform float wet = 0.0;
+uniform vec3 sky_col : source_color = vec3(0.6, 0.68, 0.74);
 varying vec3 wp; varying float cloud; varying float stony;
 #include "res://shaders/rockpaint.gdshaderinc"
 #include "res://shaders/wind.gdshaderinc"
@@ -76,13 +77,17 @@ void fragment() {
 	}
 	// Hearthwall's square: cart ruts round the fire and out to the gates, worn slabs about the fire and the well
 	vec2 hw = wp.xz - vec2(0.0, 360.0); float hr = length(hw);
-	if (hr < 34.0) {
-		float wob = (s2.g - 0.5) * 0.7; float ring = abs(hr - 14.2 + wob); float ru = abs(ring - 0.72);
-		vec2 g1 = normalize(vec2(170.0, -190.0)); vec2 g2 = normalize(vec2(0.13, 1.0));
-		if (dot(hw, g1) > 12.0) ru = min(ru, abs(abs(dot(hw, vec2(-g1.y, g1.x)) + wob) - 0.72));
-		if (dot(hw, g2) > 12.0) ru = min(ru, abs(abs(dot(hw, vec2(-g2.y, g2.x)) + wob) - 0.72));
-		float rut = smoothstep(0.44, 0.16, ru) * path * smoothstep(0.16, 0.40, texture(noise_tex, wp.xz * 0.07).r + (s1.r - 0.5) * 0.2);
-		g = mix(g, g * vec3(0.56, 0.47, 0.40), rut); g *= 1.0 + 0.20 * smoothstep(0.22, 0.0, abs(ru - 0.54)) * path;     // pressed earth between two low pale ridges
+	if (hr < 38.0) {
+		// one centre line for the ring and the two gate roads, joined with a curve; the wheels run 0.72 either side of it
+		float wob = (s2.g - 0.5) * 0.7; float c_ = abs(length(hw + vec2(0.0, 3.0)) - 13.0 + wob);     // the carts turn just north of the middle
+		for (int k = 0; k < 2; k++) {
+			vec2 go = k == 0 ? normalize(vec2(170.0, -190.0)) : normalize(vec2(0.13, 1.0));
+			float t_ = length(hw - go * max(dot(hw, go), k == 0 ? 13.5 : 10.5)) + wob * 0.5;   // and fork into it
+			float h_ = max(3.0 - abs(c_ - t_), 0.0); c_ = min(c_, t_) - h_ * h_ / 12.0;
+		}
+		float ru = abs(c_ - 0.62 + (s1.r - 0.5) * 0.16);
+		float rut = smoothstep(0.32, 0.10, ru) * path * smoothstep(0.16, 0.40, texture(noise_tex, wp.xz * 0.07).r + (s1.r - 0.5) * 0.2) * smoothstep(37.0, 27.0, hr);     // they peter out before the wall
+		g = mix(g, g * vec3(0.62, 0.53, 0.45) * (1.0 + (s1.g - 0.5) * 0.45), rut); g *= 1.0 + 0.18 * smoothstep(0.18, 0.0, abs(ru - 0.40)) * path;     // pressed earth between two low pale ridges
 		float lay = max(smoothstep(4.4, 3.2, hr + wob * 1.5) * smoothstep(1.0, 1.2, hr), smoothstep(3.6, 2.6, length(wp.xz - vec2(9.5, 350.0)) + wob * 1.5));
 		if (lay > 0.0) {
 			vec2 sc2 = wp.xz * 1.55 + (texture(noise_tex, wp.xz * 0.23).rg - 0.5) * 0.5; vec2 ci = floor(sc2); vec2 cf = fract(sc2); float f1 = 8.0; float f2 = 8.0; vec2 who = ci;
@@ -96,6 +101,9 @@ void fragment() {
 			g = mix(g, mix(joint, slab, gap), stone);
 		}
 	}
+	// a strand of pale sand at the water's edge, and on the bed under the shallows (dull where the land itself is dark)
+	float strand = smoothstep(0.85, 0.30, wp.y + (s2.r - 0.5) * 0.45 + (s1.r - 0.5) * 0.12 * near) * smoothstep(-6.0, -1.0, wp.y) * (1.0 - snow) * (1.0 - smoothstep(0.05, 0.22, aux.g));
+	g = mix(g, vec3(0.90, 0.81, 0.60) * clamp(dot(g0, vec3(0.3, 0.55, 0.15)) * 1.9 - 0.12, 0.22, 1.05) * (1.0 + (s1.g - 0.5) * 0.3 * near) * mix(1.0, 0.88, smoothstep(0.55, 0.05, wp.y)), strand * 0.85);
 	// cliffs: hewn blocks from two sides, larger ones for the distance
 	vec2 ux = vec2(wp.z, -wp.y); vec2 uz = vec2(wp.x, -wp.y);
 	vec3 fn = normalize(cross(dFdx(wp), dFdy(wp))); float ny = n.y; vec3 normal_tex_n = abs(n); n.y = mix(n.y, min(n.y, abs(fn.y)), (1.0 - smoothstep(300.0, 500.0, d)) * smoothstep(0.64, 0.52, abs(fn.y))); // a steep facet is stone, whatever its corners say
@@ -134,6 +142,20 @@ void fragment() {
 	float cr = smoothstep(0.05, 0.22, aux.g) * (1.0 - r) * (1.0 - lava); // cooling crust: embers show in the cracks
 	if (cr > 0.01) { float gap = 1.0 - mix(texture(rockp_tex, wp.xz * 0.075).g, texture(rockp_tex, wp.zx * 0.021 + 0.4).g, 0.35); gap += (s1.r - 0.5) * 0.22 * near + (texture(rockp_tex, wp.xz * 0.31).r - 0.55) * 0.30 * near; float ember = smoothstep(0.24, 0.40, gap) * cr * (0.55 + 0.45 * sin(TIME * 0.7 + s2.r * 14.0)); EMISSION += mix(vec3(1.0, 0.26, 0.03), vec3(1.0, 0.72, 0.25), smoothstep(0.40, 0.85, gap)) * ember * 1.25; ALBEDO *= 1.0 - 0.35 * cr * smoothstep(0.15, 0.45, gap); }
 	float wk = texture(rock_tex, uv).a * r; if (wk > 0.01) { float run = smoothstep(0.52, 0.72, texture(noise_tex, vec2((wp.x + wp.z) * 0.047, wp.y * 0.006)).r); ALBEDO *= 1.0 - wk * run * 0.28; EMISSION += vec3(0.30, 0.40, 0.58) * wk * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0) * 0.30; }     // wet stone, as on the cliff pieces
+	// rain lies on level ground as a film: in the hollows it takes the sky, and each drop rings it
+	if (wet > 0.01 && d < 90.0) {
+		float low = texture(noise_tex, wp.xz * 0.055).r + path * 0.12 + (s1.r - 0.5) * 0.10;
+		float film = wet * smoothstep(0.54, 0.63, low) * smoothstep(0.93, 0.98, ny) * (1.0 - r) * (1.0 - snow) * (1.0 - sand * 0.6) * (1.0 - smoothstep(60.0, 90.0, d));
+		if (film > 0.01) {
+			float up = clamp(normalize(CAMERA_POSITION_WORLD - wp).y, 0.0, 1.0);
+			float mirror = 0.12 + 0.34 * pow(1.0 - up, 3.0);
+			vec2 cq = wp.xz * 2.4; vec2 ci = floor(cq); float h = fract(sin(dot(ci, vec2(12.9898, 78.233))) * 43758.5453); float beat = TIME * 1.4 + h * 7.0; float age = fract(beat); float falls = step(fract(h * 13.0 + floor(beat) * 0.618), 0.42);   // not every cell, every time
+			vec2 cp = fract(cq) - 0.5 - (vec2(fract(h * 57.0), fract(h * 131.0)) - 0.5) * 0.3;
+			float ring = smoothstep(0.055, 0.0, abs(length(cp) - age * 0.34)) * (1.0 - age) * (1.0 - smoothstep(10.0, 24.0, d)) * falls;
+			ALBEDO *= 1.0 - film * mix(0.45, 0.25, path);
+			EMISSION += sky_col * (mirror + ring * 0.6) * film * mix(0.55, 1.0, path);
+		}
+	}
 	ALBEDO *= 1.0 - lava; ROUGHNESS = 1.0;
 	cloud = mix(0.60, 1.0, smoothstep(0.40, 0.56, texture(noise_tex, wp.xz * 0.00115 - cloud_off).r));
 }

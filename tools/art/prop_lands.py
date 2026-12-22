@@ -120,11 +120,22 @@ def lupine(M,rng,far=False):
         pal=SPIRE[0 if i%5 in(0,1,3) else (1 if i%5==2 else 2)]; w=(.18 if far else .105)*rng.uniform(.85,1.15)
         if far: limb(M,[base,mix(base,top,.35),top],[w*.5,w,.015],lambda p,n: ramp(pal,np.clip((p[1]-base[1])/(top[1]-base[1]+.01)+.2*n[1],0,1)),3,glow=.06,cap=False); continue
         limb(M,[o+V(0,-.05,0),base,top-V(0,.1,0)],[.016,.012,.006],leaf,3,cap=False)
-        ts=np.linspace(0,1,7); rad=w*np.array([.35,1.,.62,.85,.45,.52,.06])     # a spike of blooms, pinched into whorls
-        limb(M,[mix(base,top,t) for t in ts],rad,lambda p,n: ramp(pal,np.clip((p[1]-base[1])/(top[1]-base[1])*.8+.25*n[1]+.12,0,1)),5,glow=.07,cap=False)
+        axis=top-base; limb(M,[base,top],[.012,.005],leaf,3,cap=False)
+        for k in range(9):      # rows of little hooded bells round the stem, smaller towards the tip
+            t=k/8; c=base+axis*(t*.96); size=w*(.62-.36*t)
+            for n_ in range(4 if k<6 else 3):
+                q=n_*np.pi/2+k*.8+rng.uniform(-.3,.3); o=V(np.cos(q),0,np.sin(q)); sd=V(-o[2],0,o[0])
+                p=c+o*size*.8+V(0,rng.uniform(-.025,.025),0); cc=ramp(pal,np.clip(.18+.7*t+rng.uniform(-.14,.2),0,1))
+                P=np.array([p-o*size*.5+V(0,size*.75,0),p+sd*size*.62-V(0,size*.35,0),p+o*size*.3-V(0,size*.8,0),p-sd*size*.62-V(0,size*.35,0)])
+                F=np.array([(0,1,2),(0,2,3)]); M.add(P,np.vstack([F,F[:,::-1]]),[norm(o+V(0,.7,0))]*4,[cc*.82,cc,np.clip(cc*1.18,0,1),cc],np.array([(.07,.3)]*4),occ=.08)
     for i in range(4 if far else 11):
         a=i*2.39996+1.; d=V(np.cos(a),0,np.sin(a)); s=V(-d[2],0,d[0]); l=rng.uniform(.4,.62)
-        ribbon(M,[d*.08+V(0,.06,0),d*l*.6+V(0,.34+.12*(i%3),0),d*l*1.15+V(0,.16+.1*(i%3),0)],[s]*3,[.04,.1*(1.5 if far else 1),.008],[hexc("#2e5c4a"),hexc("#5c947a"),hexc("#a8d0b0")],[V(0,1,0)]*3,[0,.2,.4])
+        hub=d*l*.7+V(0,.24+.11*(i%3),0); g0,g1,g2=hexc("#2e5c4a"),hexc("#548a70"),hexc("#8ab898")
+        if far: ribbon(M,[d*.08+V(0,.06,0),hub,d*l*1.15+V(0,.16,0)],[s]*3,[.04,.14,.008],[g0,g1,g2],[V(0,1,0)]*3,[0,.2,.4]); continue
+        ribbon(M,[d*.06+V(0,.03,0),hub],[s]*2,[.012,.008],[g0,g1],[V(0,1,0)]*2,[0,.15])
+        for k in range(7):      # a hand of narrow leaflets
+            q=a+k*2*np.pi/7+rng.uniform(-.15,.15); e=V(np.cos(q),0,np.sin(q)); es=V(-e[2],0,e[0]); n_=rng.uniform(.13,.21)
+            ribbon(M,[hub,hub+e*n_*.6+V(0,.02,0),hub+e*n_+V(0,-.02,0)],[es]*3,[.008,.034,.003],[g0,g1,g2],[V(0,1,0)]*3,[.15,.25,.35])
 
 MOON=["#7c86a8","#aab4cc","#d8dee8","#f8f8fc"]
 def moonstone(M,rng,far=False):

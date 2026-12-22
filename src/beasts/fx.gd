@@ -132,7 +132,7 @@ func dust(p: Vector3, c: Color, n := 3, sz := 0.3, out := 1.0) -> void:
 	for i in count(n): var a := randf() * TAU; put(PUFF, p + Vector3(cos(a), 0.15, sin(a)) * sz * 0.5, Vector3(cos(a) * out, randf_range(0.3, 0.9), sin(a) * out), randf_range(0.45, 0.8), sz * 0.5, sz * randf_range(1.0, 1.6), c, 0.0, -0.4, 3.0, randf_range(-1, 1), 1.0, randf() * TAU)
 # ---- feet and ground ----
 # What a foot throws up depends on what it lands on; wet ground gives drops and rings, never dust.
-const SOILS := {"path": Color("#dcc08c"), "sand": Color("#e6c27c"), "snow": Color("#e8f1ff"), "ash": Color("#7a4e44"), "stone": Color("#aeaa9e"), "grass": Color("#c9d27a")}
+const SOILS := {"path": Color("#eeddb4"), "sand": Color("#e6c27c"), "snow": Color("#e8f1ff"), "ash": Color("#7a4e44"), "stone": Color("#aeaa9e"), "grass": Color("#c9d27a")}
 ## water, wet, path, sand, snow, ash, stone or grass
 func ground_kind(p: Vector3) -> String:
 	var W: World = Game.world

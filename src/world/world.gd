@@ -12,7 +12,7 @@ var meadow: Meadow
 const RADII := {"oak": .36, "birch": .25, "pine": .5, "giant": 1.9, "mushtree": .6, "palm": .4, "cactus": .6, "deadtree": .5, "snowpine": .5, "charred": .5, "crystal": 1.1, "coral": .7, "stormpine": .45, "rock_a": 1.1, "rock_b": 1.3, "rock_c": 2.7, "oreknob": .9, "berrybush": .7}
 ## a region may dress a kind of thing its own way: same collision and harvest, another mesh (chosen by index)
 ## small things lying beside another, picture only: [mesh, every nth, distance, height (NAN = on the ground)]
-const LITTER := {"gloomfen": {"reeds": ["lilypads", 1, 0.0, 0.09]}, "sunken_coast": {"coral": ["shells", 1, 1.5, NAN], "palm": ["driftwood", 2, 2.6, NAN], "rock_a": ["shells", 1, 2.0, NAN], "flowerpatch": ["shells", 4, 1.3, NAN], "bush": ["driftwood", 9, 2.4, NAN]}}
+const LITTER := {"gloomfen": {"reeds": ["lilypads", 1, 0.0, 0.09]}, "mirror_lakes": {"reeds": ["lilypads", 1, 0.0, 0.11]}, "sunken_coast": {"coral": ["shells", 1, 1.5, NAN], "palm": ["driftwood", 2, 2.6, NAN], "rock_a": ["shells", 1, 2.0, NAN], "flowerpatch": ["shells", 4, 1.3, NAN], "bush": ["driftwood", 9, 2.4, NAN]}}
 const REGIONAL := {"rock_b": {"sunscar_dunes": ["sandrock_b"], "sunken_coast": ["rock_stack", "rock_b", "rock_b"], "cinderlands": ["basalt_b"], "hollow_deep": ["vine_b"], "mirror_lakes": ["moonstone", "rock_b", "rock_b"]}, "rock_c": {"sunscar_dunes": ["sandrock_c"], "cinderlands": ["basalt_c"], "hollow_deep": ["vine_c"]}, "crystal": {"frostveil": ["ice_crystal"], "cinderlands": ["ember_crystal"], "hollow_deep": ["great_crystal", "crystal", "great_crystal"]}, "oreknob": {"cinderlands": ["ember_vent", "oreknob"]},
 	"deadtree": {"gloomfen": ["willow", "deadtree", "willow"]}, "mushtree": {"gloomfen": ["lantern_fungus", "lantern_fungus", "mushtree"], "hollow_deep": ["glowcap"]},
 	"bush": {"sunscar_dunes": ["drybush", "drybush", "bones"], "cinderlands": ["charstump", "slabs", "charstump"], "whisperwood": ["bush", "mossroot", "toadstool"], "mirror_lakes": ["lupine", "bush", "lupine"], "gloomfen": ["bogpod", "mossstump", "bogpod"], "stormcrest": ["heather", "slate", "heather", "slate", "fulgurite"], "frostveil": ["rimebush", "cairn", "snowmound", "rimebush", "cairn"], "sunken_coast": ["marram", "hibiscus", "marram", "fancoral"], "hollow_deep": ["glowfrond", "geode", "glowfrond", "sporepod"]}, "flowerpatch": {"sunken_coast": ["marram"], "sunscar_dunes": ["drytuft"], "stormcrest": ["scree"]}, "fern": {"hollow_deep": ["glowfrond", "fern", "glowfrond", "sporepod"], "whisperwood": ["fern", "fern", "toadstool", "fern"]},
@@ -394,8 +394,15 @@ func _litter(q: Dictionary, by: Dictionary) -> void:
 	var l: Array = here[q.type]; if q.i % int(l[1]) != 0: return
 	var d: Dictionary = q.duplicate(); d.pos += Vector3(cos(q.rot * 3.0), 0, sin(q.rot * 3.0)) * float(l[2])
 	if is_nan(l[3]): d.pos.y = height_at(d.pos.x, d.pos.z)
-	elif q.pos.y >= 0.2: return   # pads only where there is a pool
-	else: d.pos.y = l[3]
+	else:      # pads float on open water: beside the reed, or a few strides out from it
+		var wet := false
+		for k in [0.0, 3.0, 5.5, 8.0]:
+			for j in 4:
+				d.pos = q.pos + Vector3(cos(q.rot * 3.0 + j * 1.57), 0, sin(q.rot * 3.0 + j * 1.57)) * k; var h := height_at(d.pos.x, d.pos.z)
+				if h < -0.25 and h > -2.5: wet = true; break
+			if wet: break
+		if not wet: return
+		d.pos.y = l[3]
 	if d.pos.y < 0.05: return
 	if not by.has(l[0]): by[l[0]] = []
 	by[l[0]].append(d)
@@ -434,7 +441,7 @@ func _process(dt: float) -> void:
 	env.ambient_light_color = amb; env.ambient_light_energy = 0.04; env.fog_light_color = hor.lerp(top, 0.44 * day * (1.0 - o) * (1.0 - gold * 0.6)) * (1.0 - 0.31 * day * (1.0 - o * 0.6)) * (1.0 - 0.24 * o); env.fog_light_energy = 1.0; env.fog_density = lerpf(0.86, 1.0, o); env.fog_depth_begin = _mix.fogd * 0.03; env.fog_depth_end = _mix.fogd; env.fog_depth_curve = 0.92; env.fog_sky_affect = 0.0
 	sky_mat.set_shader_parameter("ridges", move_toward(float(sky_mat.get_shader_parameter("ridges") if sky_mat.get_shader_parameter("ridges") != null else 0.0), 1.0 if Game.biome in ["verdant_vale", "whisperwood", "mirror_lakes", "stormcrest"] else 0.0, k))
 	sky_mat.set_shader_parameter("sea", env.fog_light_color.darkened(0.06)); sky_mat.set_shader_parameter("lava_haze", move_toward(float(sky_mat.get_shader_parameter("lava_haze") if sky_mat.get_shader_parameter("lava_haze") != null else 0.0), 1.0 if Game.biome == "cinderlands" else 0.0, k))
-	_wet = move_toward(_wet, 1.0 if weather in ["rain", "storm"] else 0.0, dt * 0.1); _terrain_mat.set_shader_parameter("wet", _wet); for w in [_water_mat, pool_mat]: w.set_shader_parameter("sky_col", hor); w.set_shader_parameter("sky_top", top); for q in ["cloud_lit", "cloud_dark", "sun_dir", "sun_col", "grey"]: w.set_shader_parameter(q, sky_mat.get_shader_parameter(q))
+	_wet = move_toward(_wet, 1.0 if weather in ["rain", "storm"] else 0.0, dt * 0.1); _terrain_mat.set_shader_parameter("wet", _wet); _terrain_mat.set_shader_parameter("sky_col", hor); for w in [_water_mat, pool_mat]: w.set_shader_parameter("sky_col", hor); w.set_shader_parameter("sky_top", top); for q in ["cloud_lit", "cloud_dark", "sun_dir", "sun_col", "grey"]: w.set_shader_parameter(q, sky_mat.get_shader_parameter(q))
 	_water_mat.set_shader_parameter("murk", lerpf(_water_mat.get_shader_parameter("murk") if _water_mat.get_shader_parameter("murk") != null else 0.0, 1.0 if Game.biome == "gloomfen" else 0.0, k))
 	Wind.advance(dt, c, weather, focus)
 	# what falls from the sky slants with the gust that is passing
