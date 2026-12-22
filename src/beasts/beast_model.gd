@@ -107,7 +107,7 @@ func _measure(b: Dictionary) -> Dictionary:
 		if l >= 0:
 			var K := skel.get_bone_global_rest(l).origin; var F := K + Vector3(0, -0.2, 0); if tip.has(l): F = tip[l][0] / float(tip[l][1]); F.y = maxf(low[l], 0.0)
 			var a := Vector2(K.y - H.y, K.z - H.z); var c := Vector2(F.y - K.y, F.z - K.z); var bend := wrapf(c.angle() - a.angle(), -PI, PI); var bird := body in BeastMotion.BIRDS
-			q.merge({"ay": a.x, "az": a.y, "ab": c.angle(), "l1": maxf(a.length(), 0.03), "l2": maxf(c.length(), 0.03), "bend": bend, "fy": F.y, "fz": F.z, "fold": 1.0 if bird or (count == 4 and not back) else -1.0})
+			q.merge({"ay": a.x, "az": a.y, "ab": c.angle(), "l1": maxf(a.length(), 0.03), "l2": maxf(c.length(), 0.03), "bend": bend, "fx": F.x, "fy": F.y, "fz": F.z, "fold": 1.0 if bird or (count == 4 and not back) else -1.0})
 			if absf(bend) > 0.30 and not bird: q.fold = signf(bend)
 			out.leg += (q.l1 + q.l2) / count
 		if back: bz = H.z; out.hind = H.y

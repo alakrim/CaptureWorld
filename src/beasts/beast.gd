@@ -52,6 +52,9 @@ var _far := false
 var _lag := 0.0
 var _beat := randi() % 3
 var fight_t := 0.0           # long fights heat up, so none of them stalls
+var _dt := 0.016
+var _heel := INF              # which way the Warden was going, for the place beside them
+var _resting := true         # a companion that has arrived stays put until it is really left behind
 
 func setup(d: Dictionary, k: int, p: Vector3) -> void:
 	_setup(d, k, p); model.on_step = _stepped
@@ -99,7 +102,7 @@ func _process(dt: float) -> void:
 		_lag += dt; _beat = (_beat + 1) % 3
 		if _beat != 0: return
 		dt = minf(_lag, 0.15)
-	_lag = 0.0
+	_lag = 0.0; _dt = dt
 	if data.is_empty(): return
 	_tick += dt
 	if kind == PUPPET: _puppet(dt); return
@@ -274,11 +277,19 @@ func _steer() -> Vector3:
 			if target is Player and is_instance_valid(target.lock):
 				var clear := _off_the_view(target.lock.global_position)
 				if clear != Vector3.ZERO: return clear * rs * 0.8
-			var fb: Basis = target.model.global_basis.orthonormalized(); var tp: Vector3 = target.global_position + fb.x * (1.9 + model.radius() * 1.1) - fb.z * (0.6 + model.radius() * 0.8 + maxf(0.0, model.radius() - 1.1) * 1.6 + minf(target.speed_now, 8.0) * 0.16); to = tp - p; var l2 := Vector2(to.x, to.z).length(); if loco == "flying": alt_goal = rest_alt() if target.speed_now < 1.0 and l2 < 3.0 else 2.2
+			# the place beside them turns only while they walk, so looking around does not send the companion circling
+			var way: float = target.model.global_basis.orthonormalized().get_euler().y
+			if _heel == INF: _heel = way
+			elif target.speed_now > 0.7: _heel = lerp_angle(_heel, way, minf(1.0, _dt * 2.6))
+			var fb := Basis(Vector3.UP, _heel); var tp: Vector3 = target.global_position + fb.x * (1.9 + model.radius() * 1.1) - fb.z * (0.6 + model.radius() * 0.8 + maxf(0.0, model.radius() - 1.1) * 1.6 + minf(target.speed_now, 8.0) * 0.16); to = tp - p; var l2 := Vector2(to.x, to.z).length(); if loco == "flying": alt_goal = rest_alt() if target.speed_now < 1.0 and l2 < 3.0 else 2.2
 			if l2 > 45.0: global_position = tp; return Vector3.ZERO
-			if l2 < 1.4 and target.speed_now < 0.6: return Vector3.ZERO
-			# match the Warden's pace, then close the gap: runs beside, not behind
-			var go := Vector3(to.x, 0, to.z) * 1.6 + (Vector3(target.vel.x, 0, target.vel.z) if target is Player else Vector3.ZERO); return go.limit_length(maxf(rs, 13.0))
+			if _resting and (l2 > 2.6 or (target.speed_now > 1.0 and l2 > 1.2)): _resting = false
+			elif not _resting and l2 < 0.6 and target.speed_now < 0.6: _resting = true
+			if _resting: return Vector3.ZERO
+			# match the Warden's pace, then close the gap: runs beside, not behind, and eases in
+			var go := Vector3(to.x, 0, to.z) * 1.6 + (Vector3(target.vel.x, 0, target.vel.z) if target is Player else Vector3.ZERO)
+			if go.length() < 1.3: go = go.normalized() * 1.3
+			return go.limit_length(maxf(rs, 13.0))
 	to.y = 0.0; return to.normalized() * sp if to.length() > 0.05 else Vector3.ZERO
 var _veiled := 0.0
 var _ripple := randf()
@@ -313,16 +324,27 @@ func _off_the_view(foe: Vector3) -> Vector3:
 	var side := Vector2(-line.y, line.x).normalized()
 	if side.dot(off) < 0.0: side = -side
 	return Vector3(side.x, 0, side.y)
-func _face(d: Vector3, k: float) -> void: if Vector2(d.x, d.z).length() > 0.05: yaw = lerp_angle(yaw, atan2(-d.x, -d.z), k)
+## Turns toward `d`, never faster than a body of this weight can step round.
+func _face(d: Vector3, k: float) -> void:
+	if Vector2(d.x, d.z).length() <= 0.05: return
+	var rate := clampf(8.0 / sqrt(maxf(model.size, 0.4)), 2.4, 10.0) * _dt
+	yaw = wrapf(yaw + clampf(wrapf(atan2(-d.x, -d.z) - yaw, -PI, PI) * minf(1.0, k), -rate, rate), -PI, PI)
 func _move(want: Vector3, dt: float) -> void:
-	var W: World = Game.world; var p := global_position; vel = vel.lerp(want, minf(1.0, dt * 5.0)); var flying := loco in ["flying", "hover"]; var h0 := W.height_at(p.x, p.z)
+	var W: World = Game.world; var p := global_position; var flying := loco in ["flying", "hover"]; var h0 := W.height_at(p.x, p.z)
+	# on the way somewhere a beast turns as it goes: it sets off along an arc, slowing while it has to come round
+	if state != "fight" and Vector2(want.x, want.z).length() > 0.1:
+		var aim := want.normalized(); _face(aim, dt * 8.0)
+		var head := facing(); var along := head.dot(aim)
+		var path := head * 0.6 + aim * 0.4
+		want = (path.normalized() if path.length() > 0.2 else head) * want.length() * clampf(0.55 + 0.45 * along, 0.15, 1.0)
+	# weight: speed builds and bleeds off, it does not jump
+	vel += ((want - vel) * minf(1.0, dt * 7.0)).limit_length((24.0 if kind == COMPANION else 18.0) * dt / clampf(sqrt(model.size) * 0.75, 0.8, 1.7))
 	if vel.length() > 0.08:
 		var n := p + vel * dt; var probe := p + vel.normalized() * (1.0 + model.radius()); var hp := W.height_at(probe.x, probe.z); var ok := true
 		if loco == "water": ok = hp < -0.55 - model.size * 0.25 or kind == COMPANION
 		elif not flying and kind != COMPANION: ok = hp > -0.35 and hp - h0 < 2.6 * (1.0 + model.radius()) * 0.75
 		if ok or kind == COMPANION: p.x = n.x; p.z = n.z
 		else: vel = Vector3.ZERO; goal = home; _st = minf(_st, 0.4); if state == "flee": yaw += 1.4; vel = facing() * run_speed()
-		if state != "fight": _face(vel, minf(1.0, dt * 6.0))
 		if not flying and model.size < 3.0 and kind == COMPANION: p = W.collide(p, model.radius() * 0.5)
 	var g := W.height_at(p.x, p.z); if loco == "water" and g < 0.0: g = clampf(-0.35 - model.size * 0.35, g + 0.1, -0.15) if kind != COMPANION else maxf(g, -0.3)
 	var afloat: bool = not flying and loco != "water" and g < -model.draught()

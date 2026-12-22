@@ -78,6 +78,12 @@ var _amp := 0.0
 var _lift := 0.0
 var freeze := 0.0              # a blow holds both sides still for an instant
 var _back := Vector3.ZERO      # how far the back moves, so riders move with it
+var _lin := Vector3.ZERO       # how the body travels, in its own frame and unscaled
+var _om := 0.0                 # how fast it turns
+var _mv := 0.0                 # 0 standing .. 1 stepping, so starts and stops settle
+var _cad := 0.0                # strides per second
+var _sweep: PackedVector3Array = []   # per leg: the way a planted foot travels under the body
+var _rest: Array = []          # per leg: parent bone, hip, thigh, shin, foothold
 
 func _init(model: BeastModel) -> void: m = model
 func style(kind: String) -> String:
@@ -110,9 +116,9 @@ func step(dt: float) -> void:
 	var sl := _ease(0, pose == "sleep", dt, 1.4); var gz := _ease(1, pose == "graze", dt, 2.0); var fl := _ease(2, pose == "fly" or pose == "swim", dt, 3.0); var al := _ease(3, pose == "alert", dt, 5.0); var si := _ease(5, pose == "sit" and body in BeastModel.SITTERS, dt, 2.2); var still := _ease(6, speed < 0.15, dt, 3.0)
 
 	# ---- how the body really moved since the last frame drives the springs
-	var gp := m.global_position; var yr := 0.0; var acc := 0.0
+	var gp := m.global_position; var yr := 0.0; var acc := 0.0; _moved = Vector3.ZERO
 	if _pos.is_finite() and dt > 0.0:
-		var v := (gp - _pos) / dt; if v.length() < 60.0: _vy = lerpf(_vy, v.y, minf(1.0, dt * 8.0))
+		var v := (gp - _pos) / dt; if v.length() < 60.0: _moved = v; _vy = lerpf(_vy, v.y, minf(1.0, dt * 8.0))
 		yr = clampf(wrapf(m.rotation.y - _yaw, -PI, PI) / dt, -7.0, 7.0); acc = clampf((speed - _spin) / maxf(dt, 0.004), -30.0, 30.0)
 	_pos = gp; _yaw = m.rotation.y; _spin = speed
 	var h := minf(dt, 0.034)
@@ -158,13 +164,37 @@ func step(dt: float) -> void:
 				"hop": var j := clampf((et - 0.25) / 0.45, 0.0, 1.0); A[1] += sin(j * PI) * 0.34; A[13] += 0.16 * smoothstep(0.0, 0.18, et) * (1.0 - smoothstep(0.18, 0.3, et)) + 0.18 * smoothstep(0.66, 0.74, et) * (1.0 - smoothstep(0.74, 1.0, et)); A[14] += 0.8 * e; fore = maxf(fore, 0.0)
 				"yawn": A[6] += 0.32 * e; A[8] += 1.0 * e; A[0] += 0.05 * e
 
-	# ---- gait: strides are as long as the ground covered, so feet do not slide
-	var L: float = G.leg; var s := speed / sqrt(9.8 * L * sz); var run := smoothstep(0.75, 1.6, s); var trot := smoothstep(0.35, 0.75, s); var mv := smoothstep(0.02, 0.28, s) * (1.0 - fl)
-	_duty = lerpf(0.64, 0.36, run); _amp = lerpf(0.34, 0.66, clampf(s / 1.7, 0.0, 1.0)); var stride := 2.0 * sin(_amp) * L * sz / _duty * (1.0 + 0.25 * run)
-	if splay: stride = 0.95 * sz; _duty = 0.6
-	elif hop: stride = lerpf(1.0, 2.7, clampf(s, 0.0, 1.0)) * maxf(L, 0.4) * sz
-	elif m.legs.is_empty(): stride = 1.3 * sz
-	var was := phase; phase += dt * minf(speed / stride, 4.6 if sz < 0.8 else 3.6); var c := phase * TAU; _lift = L * lerpf(0.20, 0.34, run)
+	# ---- gait: a planted foot travels back under the body exactly as fast as the ground passes, whatever way the beast moves or turns
+	var L: float = G.leg; var scale := sz * m.scale.y
+	if _rest.is_empty() and not m.legs.is_empty(): _read_legs()
+	var lin := Vector3(0, 0, -speed / scale)
+	if _moved.length() > speed * 0.4 and speed > 0.05: lin = _moved.rotated(Vector3.UP, -m.rotation.y) / scale; lin.y = 0.0
+	_lin = _lin.lerp(lin, minf(1.0, dt * 14.0)); _om = lerpf(_om, yr, minf(1.0, dt * 10.0))
+	if speed < 0.05 and _lin.length() * scale < 0.1: _lin = Vector3.ZERO
+	var om := _om if absf(_om) > 0.35 else 0.0
+	var u := _lin.length()
+	for i in m.legs.size(): var F: Vector3 = _rest[i].foot; u = maxf(u, (_lin + Vector3(om * F.z, 0, -om * F.x)).length())
+	if m.legs.is_empty(): u = maxf(u, speed / scale)
+	var s := u * scale / sqrt(9.8 * L * sz); var run := smoothstep(0.75, 1.6, s); var trot := smoothstep(0.35, 0.75, s)
+	var going := smoothstep(0.02, 0.12, s) * (1.0 - fl) * float(pose != "down" and pose != "sleep")
+	_mv = move_toward(_mv, going, dt * 6.0); var mv := _mv
+	_duty = lerpf(0.64, 0.36, run); _amp = lerpf(0.32, 0.62, clampf(s / 1.7, 0.0, 1.0))
+	var sweep := 2.0 * sin(_amp) * L * clampf(s / 0.3, 0.4, 1.0); var cap := 4.6 if sz < 0.8 else 3.6
+	if splay: _duty = 0.6; sweep = minf(0.62, 0.34 + s * 0.2) * maxf(L, 0.45); cap = 6.5 if sz < 0.8 else 4.5
+	elif hop: _duty = 0.34; sweep = lerpf(1.0, 2.7, clampf(s, 0.0, 1.0)) * maxf(L, 0.4) * _duty
+	elif m.legs.is_empty(): sweep = 1.3 * _duty
+	var freq := u * _duty / sweep
+	if freq > cap:
+		# past the fastest cadence the feet leave the ground for longer instead of skating
+		freq = cap
+		if not hop: _duty = maxf(0.14, sweep * cap / u)
+		else: sweep = u * _duty / cap
+	if mv > 0.01: freq = maxf(freq, 1.5)   # a stopping beast puts its feet down where they belong
+	_cad = freq; var per := _duty / maxf(freq, 0.001)
+	_sweep.resize(m.legs.size())
+	var far := minf(sweep * 1.5, maxf(L, 0.45) * 1.5)
+	for i in m.legs.size(): var F: Vector3 = _rest[i].foot; _sweep[i] = ((_lin + Vector3(om * F.z, 0, -om * F.x)) * per).limit_length(far) if freq > 0.0 else Vector3.ZERO
+	var was := phase; phase += dt * freq; var c := phase * TAU; _lift = L * lerpf(0.20, 0.34, run)
 	if m.on_step.is_valid() and mv > 0.5 and not hover and fl < 0.5:
 		if hop: if int(phase + 0.18) != int(was + 0.18): m.on_step.call(run)
 		elif int(phase * 2.0) != int(was * 2.0): m.on_step.call(run)
@@ -176,7 +206,7 @@ func step(dt: float) -> void:
 		var p := phase - floorf(phase); var gnd := 0.34
 		if p < gnd: var g := p / gnd; sq += mv * (0.20 * sin(g * PI) if body == "blob" else 0.0); y -= sin(g * PI) * L * 0.30 * mv * float(body != "blob"); pitch += mv * lerpf(-0.20, 0.28, g)
 		else: air = (p - gnd) / (1.0 - gnd); y += sin(air * PI) * maxf(L, 0.4) * lerpf(0.5, 0.95, run) * mv; pitch += mv * lerpf(0.28, -0.24, air); sq -= mv * (0.14 * sin(air * PI) if body == "blob" else 0.0)
-		hopk = air; z += (maxf(0.0, (p - gnd) / (1.0 - gnd)) - p) * stride / sz * mv; roll *= 1.0 - mv
+		hopk = air; z += (maxf(0.0, (p - gnd) / (1.0 - gnd)) - p) * minf(sweep, L) * mv; roll *= 1.0 - mv
 	elif m.legs.size() == 4 and not splay:
 		y += (cos(c + 0.3) * 0.13 * run - absf(sin(c * 1.0)) * 0.045 * (1.0 - run)) * L * mv; pitch += (sin(c) * 0.15 * run + sin(c * 2.0) * 0.012) * mv; chest -= cos(c) * 0.15 * run * mv
 		roll += sin(c) * 0.035 * (1.0 - run) * mv; yaw += cos(c) * 0.035 * (1.0 - run) * mv; chest_y = -cos(c) * 0.09 * (1.0 - run) * mv
@@ -187,6 +217,17 @@ func step(dt: float) -> void:
 	roll += clampf(_lag.z * speed * 0.16, -0.32, 0.32) * (1.0 + fl)
 	if hover or fl > 0.0: y += (sin(t * 2.1) * 0.05 + sin(t * 1.27) * 0.025) * maxf(fl, 1.0 if hover else 0.0); pitch += clampf(_vy * 0.07, -0.55, 0.4) * fl; roll += sin(t * 0.9) * 0.03 * fl
 	if bird: pitch -= fl * (0.30 + 0.25 * clampf(speed / 9.0, 0.0, 1.0))
+
+	# lean into turns, look where it is going, and crouch just enough for long strides to reach
+	chest_y += clampf(_om * 0.07, -0.3, 0.3); roll += clampf(_om * _lin.length() * scale * 0.012, -0.2, 0.2)
+	if near and not splay and not hop and mv > 0.0:
+		var sag := 0.0
+		for i in m.legs.size():
+			var q: Dictionary = m.legs[i]; var R: Dictionary = _rest[i]
+			if not R.ground: continue
+			var reach := (float(q.l1) + float(q.l2)) * 0.99; var high: float = R.hip.y - R.foot.y; var dz := absf(R.hip.z - R.foot.z) + absf(_sweep[i].z) * 0.5
+			sag = maxf(sag, high - sqrt(maxf(reach * reach - dz * dz, high * high * 0.5)))
+		y -= minf(sag, L * 0.2) * mv
 
 	# ---- resting poses
 	var grounded := not hover and not water
@@ -207,17 +248,16 @@ func step(dt: float) -> void:
 	# ---- neck and head keep the eyes level while the body works
 	var nd: float = GRAZE_DROP.get(body, -0.35 if up else -0.95); var nib := maxf(0.0, sin(t * 5.5)) * gz; var calm := (1.0 - mv) * (1.0 - gz) * (1.0 - sl) * (1.0 - al)
 	var steady := -(pitch * 0.55 + chest * 0.7) * (0.0 if up else 1.0) * (1.0 - sl) * (1.0 - dn) * (1.0 if _style == "" else 0.25)
-	var ny := m.look_yaw * 0.45 + clampf(yr * 0.07, -0.35, 0.35) + hyaw * 0.5 + sin(t * 0.45) * 0.10 * calm + curl * 1.5; var bob := sin(c * 2.0 + 0.5) * (0.14 if bird else 0.045) * mv * (1.0 - run * 0.5)
+	var ny := m.look_yaw * 0.45 + clampf(yr * 0.14, -0.55, 0.55) + hyaw * 0.5 + sin(t * 0.45) * 0.10 * calm + curl * 1.5; var bob := sin(c * 2.0 + 0.5) * (0.14 if bird else 0.045) * mv * (1.0 - run * 0.5)
 	_rot(m.b_neck, nd * gz + nib * 0.10 - (0.0 if up else 0.42) * sl + al * 0.14 + br * 0.018 + A[6] + steady * 0.6 + bob - rc * 0.55 - dn * 0.3 - si * G.sit * 0.35, ny, 0.0)
-	_rot(m.b_head, -nd * 0.35 * gz - 0.18 * sl + A[7] + steady * 0.4 - bob * 0.8 + sin(t * 0.7) * 0.03 + rc * 0.25 - si * G.sit * 0.25, m.look_yaw * 0.45 + hyaw * 0.6 + sin(t * 0.45 - 0.5) * 0.12 * calm + curl * 0.8, hroll + _lag.z * 0.4 + _recoil_side * rc * 0.3)
+	_rot(m.b_head, _tip.x * 0.16 - nd * 0.35 * gz - 0.18 * sl + A[7] + steady * 0.4 - bob * 0.8 + sin(t * 0.7) * 0.03 + rc * 0.25 - si * G.sit * 0.25, _tip.y * 0.18 + m.look_yaw * 0.45 + hyaw * 0.6 + sin(t * 0.45 - 0.5) * 0.12 * calm + curl * 0.8, hroll + _lag.z * 0.4 + _recoil_side * rc * 0.3)
 	_rot(m.b_jaw, -clampf(A[8], -0.05, 1.0) * 0.62 - nib * 0.22 - al * 0.06 - rc * 0.35 - dn * 0.25 - run * mv * (0.16 + 0.08 * sin(c)))
 	blink -= dt; if blink < -0.13: blink = randf_range(1.4, 5.0) if randf() > 0.2 else 0.12
 	if m.b_eyes >= 0: m.skel.set_bone_pose_scale(m.b_eyes, Vector3(1, clampf((1.0 + al * 0.10 - 0.35 * clampf(_wind, 0.0, 1.0) - (1.0 if blink < 0.0 else 0.0) - clampf(rc * 2.2, 0.0, 0.85) - (0.85 * e if emote == "yawn" or emote == "shake" else 0.0)) * (1.0 - sl) * (1.0 - dn), 0.07, 1.12), 1))
 	m.mat.set_shader_parameter("flash", Color(1.0, 0.96, 0.88, _flash * _flash * 0.62))
 
 	# ---- legs
-	if splay: _splay_legs(c, mv, sl, fl if hover else 0.0, dn, al)
-	elif not m.legs.is_empty(): _legs(pitch, chest, y, z, trot, run, mv, fl, sl, dn, fore, scratch, hop, hopk, bird)
+	if not m.legs.is_empty(): _legs(c, y, z, mv, fl if hover or not splay else 0.0, sl, dn, al, fore, scratch, hop, hopk, bird, splay, run, trot)
 
 	# ---- tails, trunks, wings, arms
 	var n := m.tails.size(); var sway := body in SWAYERS; var ta := (0.20 + 0.24 * minf(1.0, s) if sway else 0.09 + 0.05 * mv) * (1.0 - sl * 0.75) * (1.0 - dn); var tf := (2.2 + minf(s, 1.6) * 5.0) if sway else 1.7 + mv * 2.2
@@ -236,48 +276,73 @@ func step(dt: float) -> void:
 		_rot(q[0], sw + A[9] * lead + sin(t * 1.5 + sd) * 0.04 - _lag.x * 0.3 - rc * 0.5 + dn * 1.9, 0.0, sd * (0.04 + A[11] * 0.55 + rc * 0.4 + absf(_lag.z) * 0.3 + dn * 0.5)); _rot(q[1], maxf(0.0, cos(pa)) * 0.35 * mv + run * 0.5 * mv + A[10] * lead)
 	if m.b_orbit >= 0: _rot(m.b_orbit, _lag.x, t * 0.8 + _orbit, 0.15 + _lag.z); _rot(m.b_orbit2, 0.2, -t * 0.55 - _orbit * 1.2, 0.0); _orbit += dt * (mv * 2.0 + absf(A[13]) * 30.0 + _wind * 6.0)
 var _orbit := 0.0
+var _moved := Vector3.ZERO
 
-# Foot path over one cycle: x sweeps +1 (front) to -1 while planted, then swings back through the air.
+func _read_legs() -> void:
+	for q in m.legs:
+		var par := m.skel.get_bone_parent(q.u); var hip := m.skel.get_bone_global_rest(q.u).origin
+		var R := {"par": par, "hip": hip, "seat": m.skel.get_bone_rest(q.u).origin, "a": Vector3.DOWN * 0.2, "c": Vector3.DOWN * 0.2, "foot": hip + Vector3.DOWN * 0.3, "ground": false, "two": q.has("l1")}
+		if R.two:
+			var knee := m.skel.get_bone_global_rest(q.l).origin; R.foot = Vector3(q.get("fx", knee.x), q.fy, q.fz); R.a = knee - hip; R.c = R.foot - knee
+			# arms held up, hanging fins and the like are not feet that carry weight
+			R.ground = q.fy < maxf(0.14, rest_height() * 0.22)
+		_rest.append(R)
+func rest_height() -> float: return m.rest_root.y
+## Puts the foot of one leg at `goal` (model space) by bending the knee and aiming the hip, whatever the body is doing.
+func _reach(q: Dictionary, R: Dictionary, goal: Vector3, side_on: bool, fold: float) -> Array:
+	var a: Vector3 = R.a; var c: Vector3 = R.c; var want: Vector3 = m.skel.get_bone_global_pose(R.par).affine_inverse() * goal - R.seat
+	var n := Vector3.RIGHT
+	if side_on:
+		n = a.cross(c)
+		if n.length_squared() < 1e-6: n = a.cross(Vector3.UP)
+		n = n.normalized()
+	var ap := a - n * a.dot(n); var cp := c - n * c.dot(n); var l1 := maxf(ap.length(), 0.01); var l2 := maxf(cp.length(), 0.01); var h := a.dot(n) + c.dot(n)
+	var D := clampf(sqrt(maxf(want.length_squared() - h * h, 0.0001)), absf(l1 - l2) + 0.02, l1 + l2 - 0.002)
+	var bend := ap.signed_angle_to(cp, n)
+	var rho := acos(clampf((D * D - l1 * l1 - l2 * l2) / (2.0 * l1 * l2), -1.0, 1.0)) * (signf(bend + 0.0001) if side_on else float(q.fold))
+	var knee := Quaternion(n, wrapf(rho - bend, -PI, PI))
+	var v := a + knee * c
+	var hipq := Quaternion(v.normalized(), want.normalized()) if want.length_squared() > 1e-6 else Quaternion.IDENTITY
+	if fold != 0.0: knee = Quaternion(n, fold) * knee   # the wrist folds as the foot swings through
+	return [hipq, knee]
+
+# Foot path over one cycle: x is +0.5 where the foot lands, -0.5 where it leaves the ground, y its height while it swings back.
 func _foot(p: float) -> Vector2:
 	p -= floorf(p)
-	if p < _duty: return Vector2(1.0 - 2.0 * p / _duty, 0.0)
-	var q := (p - _duty) / (1.0 - _duty); return Vector2(-cos(q * PI), sin(q * PI))
-func _legs(pitch: float, chest: float, y: float, z: float, trot: float, run: float, mv: float, fl: float, sl: float, dn: float, fore: float, scratch: float, hop: bool, air: float, bird: bool) -> void:
-	var four := m.legs.size() == 4; var cp := cos(pitch); var sp := sin(pitch); var ry: float = m.rest_root.y + y; var rz: float = m.rest_root.z - z; var L: float = m.geo.leg; var sc := sin(_amp) * L * mv
-	var hc := m.chest_off; var cy := ry + hc.y * cp - hc.x * sp; var cz := rz + hc.y * sp + hc.x * cp; var loose := maxf(fl, dn)
-	for q in m.legs:
-		var i: int = q.i; var back: bool = q.back; var off: float
+	if p < _duty: return Vector2(0.5 - p / _duty, 0.0)
+	var q := (p - _duty) / (1.0 - _duty); return Vector2(-0.5 * cos(q * PI), pow(maxf(sin(q * PI), 0.0), 0.6))
+func _legs(c: float, y: float, z: float, mv: float, fl: float, sl: float, dn: float, al: float, fore: float, scratch: float, hop: bool, air: float, bird: bool, splay: bool, run: float, trot: float) -> void:
+	var four := m.legs.size() == 4; var L: float = m.geo.leg; var loose := maxf(fl, dn)
+	for li in m.legs.size():
+		var q: Dictionary = m.legs[li]; var R: Dictionary = _rest[li]; var i: int = q.i; var back: bool = q.back
+		var sd := -1.0 if i % 2 == 0 else 1.0; var pair := i / 2
+		if m.body == "octopus": sd = 1.0 if i < 4 else -1.0; pair = i % 4
+		var off: float
 		if hop: off = 0.0
+		elif splay: off = 0.5 * ((pair + i % 2) % 2) + pair * 0.07
 		elif four: off = lerpf(lerpf([0.25, 0.75, 0.0, 0.5][i], [0.5, 1.0, 0.0, 0.5][i], trot), [0.5, 0.64, 0.0, 0.14][i], run)
 		else: off = 0.5 * i
-		var th := pitch if back else pitch + chest; var ft: Vector2
-		var ty: float = q.fy; var tz: float = q.fz
-		if hop:
-			var a := smoothstep(0.0, 0.16, air) * (1.0 - smoothstep(0.86, 1.0, air)) * mv; ty += y * a + sin(air * PI) * L * 0.22 * mv; tz += (-z) * a + (0.30 * cos(air * PI) * L * a if back else -0.25 * L * a)
+		var ft := _foot(phase + off)
+		var idle := sin(t * 1.3 + i * 1.7) * 0.02
+		var hipq := Quaternion.IDENTITY; var kneeq := Quaternion.IDENTITY; var solved := false
+		if near and R.two and R.ground and loose < 1.0:
+			var goal: Vector3 = R.foot + _sweep[li] * ft.x * mv; goal.y += ft.y * _lift * mv
+			if hop:
+				var a := smoothstep(0.0, 0.16, air) * (1.0 - smoothstep(0.86, 1.0, air)) * mv; goal.y += y * a + sin(air * PI) * L * 0.22 * mv; goal.z += (-z) * a + (0.30 * cos(air * PI) * L * a if back else -0.25 * L * a)
+			if sl > 0.0: goal = goal.lerp(goal + (R.foot - R.hip) * Vector3(0.35, 0, 0) + Vector3(0, 0, -L * (0.05 if back else 0.62)), sl) if not splay else goal.lerp(R.foot + (R.foot - R.hip) * Vector3(0.22, 0, 0.22), sl)
+			if scratch > 0.0 and back and i == 3: goal = goal.lerp(R.hip + Vector3(0, L * 0.1 + y, -L * (0.75 + 0.14 * sin(t * 32.0))), scratch)
+			if al > 0.0 and splay: goal += (R.foot - R.hip) * Vector3(0.08, 0, 0.08) * al
+			var s := _reach(q, R, goal, splay, 0.0 if bird or splay else -ft.y * 0.3 * mv); hipq = s[0]; kneeq = s[1]; solved = true
+		if not solved:
+			if splay or (not R.ground and not four):
+				hipq = Quaternion.from_euler(Vector3(0.0, sd * ft.x * 0.7 * mv + idle, sd * (ft.y * 0.3 * mv + sl * 0.2 - fl * 0.5 + al * 0.10))); kneeq = Quaternion.from_euler(Vector3(0, 0, -sd * (sl * 0.3 + ft.y * 0.2 * mv + al * 0.12)))
+			else: hipq = _x(ft.x * 2.0 * _amp * mv + idle * 0.5); kneeq = _x(-ft.y * (0.7 + run * 0.5) * mv * (-1.0 if bird else 1.0))
+		if splay:
+			if dn > 0.0: hipq = hipq.slerp(Quaternion.from_euler(Vector3(0, 0, sd * 0.9 + sin(t * 9.0 + i * 2.0) * 0.12 * exp(-_fall))), dn); kneeq = kneeq.slerp(Quaternion.from_euler(Vector3(0, 0, -sd * 1.5)), dn)
 		else:
-			ft = _foot(phase + off); tz -= ft.x * sc; ty += ft.y * _lift * mv
-		if sl > 0.0: tz = lerpf(tz, tz - L * (0.62 if not back else 0.05), sl)
-		var u: float; var lo: float
-		if near and loose < 1.0:
-			# two-bone reach from the moved hip to the wanted foothold
-			var hy: float; var hz: float
-			if back: hy = ry + q.hy * cp - q.hz * sp; hz = rz + q.hy * sp + q.hz * cp
-			else: var ca := cos(th); var sa := sin(th); hy = cy + q.hy * ca - q.hz * sa; hz = cz + q.hy * sa + q.hz * ca
-			if back and scratch > 0.0 and i == 3: ty = lerpf(ty, hy + L * 0.1, scratch); tz = lerpf(tz, hz - L * (0.75 + 0.14 * sin(t * 32.0)), scratch)
-			var dy := ty - hy; var dz := tz - hz; var l1: float = q.l1; var l2: float = q.l2; var D := clampf(sqrt(dy * dy + dz * dz), absf(l1 - l2) + 0.04, l1 + l2 - 0.002)
-			var rho := acos(clampf((D * D - l1 * l1 - l2 * l2) / (2.0 * l1 * l2), -1.0, 1.0)) * float(q.fold); lo = wrapf(rho - q.bend, -PI, PI)
-			var ba: float = q.ab + lo; var vy: float = q.ay + l2 * cos(ba); var vz: float = q.az + l2 * sin(ba); u = wrapf(atan2(dz, dy) - atan2(vz, vy) - th, -PI, PI)
-			if ft.y > 0.0 and not bird: lo -= ft.y * 0.35 * mv; u += ft.y * 0.12 * mv   # the wrist folds as the foot swings through
-		else: u = ft.x * _amp * mv - th * (1.0 - loose); lo = -ft.y * (0.7 + run * 0.5) * mv * (-1.0 if bird else 1.0)
-		if fore > 0.0 and not back and four: u = lerpf(u, 0.95 - 0.25 * (i % 2), fore); lo = lerpf(lo, -1.25, fore)
-		if loose > 0.0: var fu := (-0.95 if bird or not four else 0.2) if fl > dn else (0.35 if i % 2 else -0.1); var fo := (0.7 if bird else -0.7) if fl > dn else -0.35; u = lerpf(u, fu, loose); lo = lerpf(lo, fo, loose)
-		m.skel.set_bone_pose_rotation(q.u, _x(u)); if q.l >= 0: m.skel.set_bone_pose_rotation(q.l, _x(lo))
-func _splay_legs(c: float, mv: float, sl: float, fl: float, dn: float, al: float) -> void:
-	for q in m.legs:
-		var i: int = q.i; var sd := -1.0 if i % 2 == 0 else 1.0; var pair := i / 2; if m.body == "octopus": sd = 1.0 if i < 4 else -1.0; pair = i % 4
-		var f := _foot(c / TAU + 0.5 * ((pair + i % 2) % 2) + pair * 0.07); var idle := sin(t * 1.3 + i * 1.7) * 0.02
-		if dn > 0.0: _rot(q.u, 0.0, 0.0, sd * lerpf(0.0, 0.9, dn) + sin(t * 9.0 + i * 2.0) * 0.12 * dn * exp(-_fall)); _rot(q.l, 0.0, 0.0, -sd * 1.5 * dn); continue
-		_rot(q.u, 0.0, sd * f.x * 0.36 * mv + idle, sd * (f.y * 0.34 * mv + sl * 0.30 - fl * 0.5 + al * 0.10)); _rot(q.l, 0.0, 0.0, -sd * (sl * 0.45 + f.y * 0.22 * mv + al * 0.12))
+			if fore > 0.0 and not back and four: hipq = hipq.slerp(_x(0.95 - 0.25 * (i % 2)), fore); kneeq = kneeq.slerp(_x(-1.25), fore)
+			if loose > 0.0: var fu := (-0.95 if bird or not four else 0.2) if fl > dn else (0.35 if i % 2 else -0.1); var fo := (0.7 if bird else -0.7) if fl > dn else -0.35; hipq = hipq.slerp(_x(fu), loose); kneeq = kneeq.slerp(_x(fo), loose)
+		m.skel.set_bone_pose_rotation(q.u, hipq); if q.l >= 0: m.skel.set_bone_pose_rotation(q.l, kneeq)
 func _wing(q: Array, body: String, sz: float, speed: float, hover: bool, fl: float, mv: float, s: float, c: float, dn: float, spread: float, _air_k: float) -> void:
 	var sd: float = q[2]
 	if body == "ray" or body == "seal":
