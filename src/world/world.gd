@@ -145,7 +145,7 @@ func _grid(step: int, span := CHUNK) -> Mesh:
 	var A := []; A.resize(Mesh.ARRAY_MAX); A[Mesh.ARRAY_VERTEX] = v; A[Mesh.ARRAY_TEX_UV] = uv; A[Mesh.ARRAY_INDEX] = ix; var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A); return m
 func prop_mesh(n: String) -> Mesh:
 	if not _meshes.has(n):
-		var s: Node = load("res://assets/props/%s.glb" % n).instantiate(); var f := s.find_children("*", "MeshInstance3D", true, false); _meshes[n] = _prop_lod((f[0] as MeshInstance3D).mesh); s.free()
+		var s: Node = load("res://assets/props/%s.glb" % n).instantiate(); var f := s.find_children("*", "MeshInstance3D", true, false); _meshes[n] = _prop_lod((f[0] as MeshInstance3D).mesh); s.free(); _meshes[n].resource_name = n
 	return _meshes[n]
 ## baked props may carry coarser stand-ins (vertex alpha 0.5 and 0.25, see tools/art/prop_kit.py): make them mesh LODs
 func _prop_lod(m: Mesh) -> Mesh:
@@ -282,23 +282,23 @@ func _process(dt: float) -> void:
 	if headless: return
 	Game.adapt(dt)
 	_t += dt
-	var c: float = Game.P.clock; var ang := (c - 0.25) * TAU; var alt := sin(ang); var day := smoothstep(-0.08, 0.22, alt); var gold := clampf(1.0 - absf(alt - 0.06) / 0.24, 0.0, 1.0)
+	var c: float = Game.P.clock; var ang := (c - 0.25) * TAU; var alt := sin(ang); var day := smoothstep(-0.16, 0.10, alt); var gold := smoothstep(0.0, 0.75, 1.0 - absf(alt - 0.10) / 0.36)
 	var B: Dictionary = DB.biomes[Game.biome]; weather = Game.weather_in(Game.biome); var k := clampf(dt * 0.5, 0.0, 1.0) if _t > 0.3 else 1.0
 	var over: float = {"rain": .85, "storm": 1.0, "fog": .55, "snow": .7, "ashfall": .8, "sandstorm": .6}.get(weather, 0.0); var dark: float = B.get("dark", 0.0)
 	var T := {"fog": Color(B.fog), "sky": Color(B.sky), "amb": Color(B.ambient)}
 	for q in T: _mix[q] = _mix.get(q, T[q]).lerp(T[q], k)
 	for q in [["over", over], ["dark", dark], ["fogd", {"fog": 150.0, "storm": 420.0, "rain": 480.0, "snow": 340.0, "sandstorm": 130.0, "ashfall": 330.0}.get(weather, 980.0) * (0.45 if dark else 1.0)], ["au", 1.0 if weather == "aurora" else 0.0]]: _mix[q[0]] = lerpf(_mix.get(q[0], q[1]), q[1], k)
 	var night := Color("#2a3f74"); var o: float = _mix.over; var lum := lerpf(0.10, 1.0, day)
-	var hor: Color = (_mix.fog as Color).lerp(Color("#9aa6b0"), o * 0.6).lerp(Color("#ffb880"), gold * 0.55 * (1.0 - o)).lerp(night * 0.9, 1.0 - day); var top: Color = (_mix.sky as Color).lerp(Color("#76828e"), o * 0.8).lerp(Color("#6a70b8"), gold * 0.4).lerp(Color("#101c48"), 1.0 - day)
+	var hor: Color = (_mix.fog as Color).lerp(Color("#9aa6b0"), o * 0.6).lerp(Color("#ffb27a"), gold * 0.82 * (1.0 - o)).lerp(night * 0.9, 1.0 - day); var top: Color = (_mix.sky as Color).lerp(Color("#76828e"), o * 0.8).lerp(Color("#6f7cc4"), gold * 0.62).lerp(Color("#101c48"), 1.0 - day)
 	_flash = maxf(0.0, _flash - dt * 3.5)
 	if weather == "storm" and randf() < dt * 0.14: _flash = 1.0; Sfx.play("thunder")
 	sky_mat.set_shader_parameter("top", top); sky_mat.set_shader_parameter("horizon", hor); sky_mat.set_shader_parameter("grey", smoothstep(0.35, 0.95, o)); sky_mat.set_shader_parameter("stars", (1.0 - day) * (1.0 - o)); sky_mat.set_shader_parameter("aurora", _mix.au)
-	var up := alt > -0.04; sky_mat.set_shader_parameter("cloud_lit", Color("#ffffff").lerp(Color("#ffd9b0"), gold * 0.8).lerp(Color("#98a0a8"), o * 0.7).lerp(Color("#5d74b4"), 1.0 - day) * lerpf(0.72, 1.0, day)); sky_mat.set_shader_parameter("cloud_dark", Color("#b4cfe8").lerp(Color("#c89aa8"), gold * 0.6).lerp(Color("#6c747c"), o * 0.8).lerp(Color("#1c2850"), 1.0 - day)); sky_mat.set_shader_parameter("moon", 0.0 if up else 1.0)
+	var up := alt > -0.04; sky_mat.set_shader_parameter("cloud_lit", Color("#ffffff").lerp(Color("#ffd3a0"), gold * 0.95).lerp(Color("#98a0a8"), o * 0.7).lerp(Color("#5d74b4"), 1.0 - day) * lerpf(0.72, 1.0, day)); sky_mat.set_shader_parameter("cloud_dark", Color("#b4cfe8").lerp(Color("#d1909c"), gold * 0.85).lerp(Color("#6c747c"), o * 0.8).lerp(Color("#1c2850"), 1.0 - day)); sky_mat.set_shader_parameter("moon", 0.0 if up else 1.0)
 	var a2 := ang if up else ang + PI; var dir := Vector3(cos(a2) * 0.85, maxf(absf(sin(a2)), 0.22), 0.42 + 0.2 * sin(a2)).normalized(); sun.look_at_from_position(dir * 10.0, Vector3.ZERO, Vector3.UP); sky_mat.set_shader_parameter("sun_dir", dir); sky_mat.set_shader_parameter("sun_col", Color("#fff0c8") if up else Color("#c8d8ff") * 0.5)
-	sun.light_color = Color("#fff3dc").lerp(Color("#ffb070"), gold * 0.7) if up else Color("#8aa8f0"); sun.light_energy = lerpf(0.22, 0.70, day) * (1.0 - o * 0.45) * (1.0 - _mix.dark * 0.62) + _flash * 1.4
-	var amb: Color = (_mix.amb as Color).lerp(Color("#4a62b8"), 1.0 - day); var fill: float = lerpf(0.30, 0.45, day) * (1.0 - _mix.dark * 0.25) + o * 0.10 + _flash * 0.5; var sf: Color = amb.lerp(Color("#b2c2e4"), 0.62) * fill; var gf: Color = amb.lerp(Color("#d0b478"), 0.5) * fill * 0.62
+	sun.light_color = Color("#fff3dc").lerp(Color("#ffa257"), gold * 0.88) if up else Color("#8aa8f0"); sun.light_energy = lerpf(0.22, 0.70 + gold * 0.10, day) * (1.0 - o * 0.45) * (1.0 - _mix.dark * 0.62) + _flash * 1.4
+	var amb: Color = (_mix.amb as Color).lerp(Color("#4a62b8"), 1.0 - day); var fill: float = lerpf(0.30, 0.45, day) * (1.0 - _mix.dark * 0.25) + o * 0.10 + _flash * 0.5; var gw := gold * day * (1.0 - o); var sf: Color = amb.lerp(Color("#b2c2e4"), 0.62).lerp(Color("#b79ac8"), gw * 0.70) * fill; var gf: Color = amb.lerp(Color("#d0b478"), 0.5).lerp(Color("#e0905c"), gw * 0.60) * fill * (0.62 + gw * 0.16)
 	RenderingServer.global_shader_parameter_set("sky_fill", Vector3(sf.r, sf.g, sf.b)); RenderingServer.global_shader_parameter_set("ground_fill", Vector3(gf.r, gf.g, gf.b))
-	env.ambient_light_color = amb; env.ambient_light_energy = 0.04; env.fog_light_color = hor.lerp(top, 0.42 * day * (1.0 - o)) * (1.0 - 0.06 * day); env.fog_light_energy = 1.0; env.fog_density = lerpf(0.86, 1.0, o); env.fog_depth_begin = _mix.fogd * 0.03; env.fog_depth_end = _mix.fogd; env.fog_depth_curve = 0.92; env.fog_sky_affect = 0.0
+	env.ambient_light_color = amb; env.ambient_light_energy = 0.04; env.fog_light_color = hor.lerp(top, 0.42 * day * (1.0 - o) * (1.0 - gold * 0.6)) * (1.0 - 0.06 * day); env.fog_light_energy = 1.0; env.fog_density = lerpf(0.86, 1.0, o); env.fog_depth_begin = _mix.fogd * 0.03; env.fog_depth_end = _mix.fogd; env.fog_depth_curve = 0.92; env.fog_sky_affect = 0.0
 	_wet = move_toward(_wet, 1.0 if weather in ["rain", "storm"] else 0.0, dt * 0.1); _terrain_mat.set_shader_parameter("wet", _wet); _water_mat.set_shader_parameter("sky_col", hor); _water_mat.set_shader_parameter("murk", lerpf(_water_mat.get_shader_parameter("murk") if _water_mat.get_shader_parameter("murk") != null else 0.0, 1.0 if Game.biome == "gloomfen" else 0.0, k))
 	RenderingServer.global_shader_parameter_set("wind", {"storm": 2.4, "sandstorm": 2.4, "rain": 1.4, "fog": 0.5}.get(weather, 1.0))
 	for q in _fx: _fx[q].emitting = q == weather or (q == "rain" and weather == "storm")

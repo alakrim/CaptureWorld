@@ -8,7 +8,7 @@ from sculpt import Mesh, write_glb
 OUT=pathlib.Path(__file__).parents[2]/"assets/props"; W=8.0
 def pillar(r,x,z,w,d,h,far,lean):
     """one block: a chiselled column with ledges, chamfered edges and a gently tilted top"""
-    n=5 if far else 8; a=np.linspace(0,2*np.pi,n,endpoint=False)+np.pi/n+r.uniform(-.10,.10,n); p=np.c_[np.cos(a),np.sin(a)]; p=np.sign(p)*np.abs(p)**.62; p*=np.array([w,d])/2/np.abs(p).max(0); p*=r.uniform(.90,1.06,(n,1)); q0=r.uniform(-.55,.55)*(0 if far else 1); p=p@np.array([[np.cos(q0),-np.sin(q0)],[np.sin(q0),np.cos(q0)]])
+    n=4 if far else 8; a=np.linspace(0,2*np.pi,n,endpoint=False)+np.pi/n+r.uniform(-.10,.10,n); p=np.c_[np.cos(a),np.sin(a)]; p=np.sign(p)*np.abs(p)**.62; p*=np.array([w,d])/2/np.abs(p).max(0); p*=r.uniform(.90,1.06,(n,1)); q0=r.uniform(-.55,.55)*(0 if far else 1); p=p@np.array([[np.cos(q0),-np.sin(q0)],[np.sin(q0),np.cos(q0)]])
     lv=[0.,1.] if far else sorted({0.,1.,*np.round(r.uniform(.22,.86,max(1,int(h/3.4))),2)}); tilt=r.uniform(-.16,.16,2); V=[];T=[];rows=[]; off=np.zeros(2); sc=1.
     for k,t in enumerate(lv):
         here=lambda s,y,o:np.c_[x+p[:,0]*s+o[0]+lean[0]*y/h, np.full(n,y), z+p[:,1]*s+o[1]+lean[1]*y/h]
@@ -26,7 +26,7 @@ def pillar(r,x,z,w,d,h,far,lean):
 def build(h,seed,far):
     r=np.random.default_rng(seed); parts=[]; x=-W/2-.3
     while x<W/2: w=r.uniform(1.9,4.4); parts.append([x+w/2,r.uniform(-1.3,.9),w*1.12,r.uniform(3.0,4.2),h*r.choice([1.,.96,.86,.70],p=[.4,.25,.2,.15]),np.array([r.uniform(-.35,.35),-r.uniform(.05,.12)*h])]); x+=w*.93
-    for _ in range(2): w=r.uniform(2.0,3.4); parts.append([r.uniform(-W/2+.6,W/2-.6),r.uniform(1.2,2.0),w,r.uniform(2.0,2.8),h*r.uniform(.22,.55),np.array([r.uniform(-.2,.2),-.05*h])])
+    for _ in range(1 if far else 2): w=r.uniform(2.0,3.4); parts.append([r.uniform(-W/2+.6,W/2-.6),r.uniform(1.2,2.0),w,r.uniform(2.0,2.8),h*r.uniform(.22,.55),np.array([r.uniform(-.2,.2),-.05*h])])
     if not far:
         for _ in range(4): w=r.uniform(.7,1.7); parts.append([r.uniform(-W/2,W/2),r.uniform(2.2,3.3),w,w*r.uniform(.8,1.1),r.uniform(.5,1.4),np.zeros(2)])
     M=Mesh(["root"]); B=np.array([[q[0],q[1],q[2],q[3],q[4]] for q in parts])

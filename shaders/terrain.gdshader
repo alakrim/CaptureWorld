@@ -34,7 +34,7 @@ void fragment() {
 	g = mix(g, e, path); g *= 1.0 - 0.20 * smoothstep(0.30, 0.46, m) * smoothstep(0.62, 0.50, m);
 	// cliffs: hewn blocks from two sides, larger ones for the distance
 	vec2 w2 = n.xz * n.xz; w2 *= w2; w2 /= w2.x + w2.y + 1e-5; vec2 ux = vec2(wp.z, -wp.y); vec2 uz = vec2(wp.x, -wp.y);
-	vec3 fn = normalize(cross(dFdx(wp), dFdy(wp))); n.y = mix(n.y, min(n.y, abs(fn.y)), 1.0 - smoothstep(60.0, 140.0, d)); // a steep facet is stone, whatever its corners say
+	vec3 fn = normalize(cross(dFdx(wp), dFdy(wp))); n.y = mix(n.y, min(n.y, abs(fn.y)), 1.0 - smoothstep(300.0, 500.0, d)); // a steep facet is stone, whatever its corners say
 	float slope = 1.0 - smoothstep(0.60, 0.82, n.y);
 	vec3 rock = texture(rock_tex, uv).rgb; vec3 nn = n; float ledge = 0.0;
 	if (slope > 0.001) {

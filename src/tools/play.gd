@@ -68,8 +68,7 @@ func _ready() -> void:
 			var v := arg.split_floats(","); tp(v[0], v[1], v[2]); M.player.cam_pitch = -0.12; M.hud.visible = false; await w(14); await grab(); M.process_mode = Node.PROCESS_MODE_DISABLED; var kinds := {}
 			for n in M.find_children("*", "GeometryInstance3D", true, false):
 				if not n.is_visible_in_tree(): continue
-				var mesh: Mesh = n.multimesh.mesh if n is MultiMeshInstance3D else (n.mesh if n is MeshInstance3D else null); var k: String = mesh.resource_path.get_file() if mesh else n.get_class(); if k.contains("::") or k == "": k = mesh.get_class() if mesh else n.get_class()
-				if n is MultiMeshInstance3D and mesh and mesh.has_meta("n"): k = str(mesh.get_meta("n"))
+				var mesh: Mesh = n.multimesh.mesh if n is MultiMeshInstance3D else (n.mesh if n is MeshInstance3D else null); var k: String = mesh.resource_path.get_file() if mesh else n.get_class(); if k.contains("::") or k == "": k = (mesh.resource_name if mesh.resource_name != "" else ("terrain" if n.material_override == Game.world._terrain_mat else ("beast or person" if n is MeshInstance3D and n.skeleton != NodePath("") else mesh.get_class()))) if mesh is ArrayMesh else (mesh.get_class() if mesh else n.get_class())
 				if not kinds.has(k): kinds[k] = []
 				kinds[k].append(n)
 			var info := func(t: int) -> int: return RenderingServer.get_rendering_info(t)

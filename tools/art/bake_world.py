@@ -95,7 +95,7 @@ for j,i in cand:
 up=h.copy()                                     # the ground follows the stone: what one sees is what one climbs
 for x,y,z,a,sxz,sy,t in cl:
     R=int(5*sxz/S)+2; i0,j0=int((x+H)/S),int((z+H)/S); jj,ii=np.mgrid[max(0,j0-R):min(N,j0+R+1),max(0,i0-R):min(N,i0+R+1)]; dx_,dz_=ii*S-H-x,jj*S-H-z; lz=dx_*np.sin(a)+dz_*np.cos(a); lx=dx_*np.cos(a)-dz_*np.sin(a)
-    m=(np.abs(lx)<3.9*sxz)&(lz<.2*sxz)&(lz>-2.4*sxz); q=y+(4,8,13)[int(t)//2]*sy*.93; up[jj[m],ii[m]]=np.maximum(up[jj[m],ii[m]],np.minimum(q,up[jj[m],ii[m]]+9))
+    m=(np.abs(lx)<3.9*sxz)&(lz<.2*sxz)&(lz>-2.4*sxz); q=y+(4,8,13)[int(t)//2]*sy*.84; up[jj[m],ii[m]]=np.maximum(up[jj[m],ii[m]],np.minimum(q,up[jj[m],ii[m]]+9))
 h=np.round((up+30)*200)/200-30
 np.array(cl,"<f4").tofile(OUT/"cliffs.bin"); print("cliffs",len(cl),np.bincount([int(c[6]) for c in cl]))
 np.round((h+30)*200).astype("<u2").tofile(OUT/"height.bin"); h=np.round((h+30)*200)/200-30
