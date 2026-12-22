@@ -2,11 +2,14 @@ class_name HudPlate extends Pane
 ## The locked beast: a diamond level badge, its name, a thin health bar and how ready it is to bond.
 
 const W := 272.0
-const H := 122.0
+const H := 104.0
+const MORE := 16.0            # units a line of the opened hint takes
 var st := {}
 var trail := 1.0
 var _wait := 0.0
 var _who := 0
+var open := false             # the whole hint is showing
+var more := Vector2.INF       # where the "i" is, in plate space, when there is more to read
 
 func refresh(pl: Player, stone: String, view: Vector2, dt: float) -> void:
 	if not is_instance_valid(pl.lock):
@@ -22,6 +25,7 @@ func refresh(pl: Player, stone: String, view: Vector2, dt: float) -> void:
 	if _who != t.get_instance_id():
 		_who = t.get_instance_id()
 		trail = hp
+		open = false
 		visible = true
 		modulate.a = 0.0
 		scale = Vector2(0.9, 0.9)
@@ -36,11 +40,6 @@ func refresh(pl: Player, stone: String, view: Vector2, dt: float) -> void:
 	else:
 		_wait -= dt
 		if _wait <= 0.0: trail = maxf(hp, trail - dt * 0.6)
-	var s := pl.cam.unproject_position(top)
-	var x := clampf(s.x - 108.0, 270.0, view.x - 360.0)
-	var y := clampf(s.y - H - 4.0, 68.0, view.y - 340.0)
-	position = Vector2(x, y).round()
-	pivot_offset = Vector2(W * 0.4, H)
 	var lv: int = t.data.level
 	var mine: int = Game.P.level
 	var danger := Color("#4f9e45") if lv <= mine + 3 else (Color("#cf9430") if lv <= mine + 10 else Color("#bd4034"))
@@ -56,12 +55,41 @@ func refresh(pl: Player, stone: String, view: Vector2, dt: float) -> void:
 		state["ready"] = ready
 		state["tip"] = t.def.capture.condition if known else "Its habits are still unknown to you."
 		if t.bait_t > 0: state["eat"] = "Eating its favourite" if t.bait == "preferred" else "Eating"
+	# how tall the card is decides where it can sit
+	var h := 56.0 + (22.0 if not t.status.is_empty() else 0.0)
+	more = Vector2.INF
+	if state.has("word"):
+		var tip: String = ("Ready. " if state.ready else "") + String(state.tip)
+		if state.has("eat"): tip = state.eat + ". " + tip
+		var lines := UI.wrap(tip, 190.0, 14)
+		state["lines"] = lines
+		h += 38.0
+		if lines.size() > 1:
+			more = Vector2(W - 17.0, h - 11.0)
+			if open: h += MORE * (lines.size() - 1)
+		else: open = false
+	state["h"] = h
+	state["open"] = open
+	var s := pl.cam.unproject_position(top)
+	var x := clampf(s.x - 108.0, 272.0, view.x - 360.0)
+	var y := s.y - h - 10.0
+	if y < 64.0:           # no room above: stand beside the head instead
+		y = clampf(s.y - h * 0.5, 64.0, view.y - 360.0)
+		x = s.x - W - 56.0 if s.x - W - 56.0 > 272.0 else minf(s.x + 70.0, view.x - W - 20.0)
+	y = minf(y, view.y - 340.0)
+	position = Vector2(x, y).round()
+	size = Vector2(W, h)
+	pivot_offset = Vector2(W * 0.4, h)
 	st = state
 	show_state([state])
 
 func _draw() -> void:
 	if st.is_empty(): return
-	UI.glow(self, Vector2(W * 0.48, 54), W * 0.78, 88, Color(0, 0.06, 0.05, 0.66))
+	var h: float = st.h
+	var back := UI.box(Color(UI.INK, 0.66 if not st.open else 0.9), Color(UI.BRASS, 0.3), 12, 0)
+	back.shadow_color = Color(0, 0.04, 0.03, 0.34)
+	back.shadow_size = 12
+	draw_style_box(back, Rect2(8, -5, W - 6, h + 5))
 	var c := Vector2(20, 26)
 	UI.diamond(self, c, 23.0, Color(UI.DEEP, 0.7))
 	UI.diamond(self, c, 21.0, st.danger, Color(1, 0.98, 0.92), 1.6)
@@ -101,8 +129,12 @@ func _draw() -> void:
 			if k > 0.05: UI.diamond(self, p, 5.0 * k, col)
 		UI.text(self, Vector2(124, y + 4), st.word, 14, col.lightened(0.2), 0, UI.bold())
 		y += 19.0
-		var tip: String = ("Ready. " if st.ready else "") + String(st.tip)
-		if st.has("eat"): tip = st.eat + ". " + tip
-		var lines := UI.wrap(tip, 236.0, 14)
-		for i in mini(3, lines.size()):
-			UI.text(self, Vector2(48, y + 3 + i * 16), lines[i] + ("…" if i == 2 and lines.size() > 3 else ""), 14, UI.GOOD if st.ready else Color(UI.PARCH, 0.95))
+		var lines: PackedStringArray = st.lines
+		var colour: Color = UI.GOOD if st.ready else UI.PARCH
+		if st.open:
+			for i in lines.size(): UI.text(self, Vector2(48, y + 3 + i * MORE), lines[i], 14, colour)
+		elif not lines.is_empty():
+			UI.text(self, Vector2(48, y + 3), lines[0] + ("…" if lines.size() > 1 else ""), 14, colour)
+		if lines.size() > 1:
+			UI.diamond(self, more, 10.0, Color(UI.BRASS, 0.95) if st.open else Color(UI.DEEP, 0.95), UI.BRASS)
+			UI.text(self, more + Vector2(0, 5), "i", 15, UI.DEEP if st.open else UI.CREAM, 1, UI.bold(), false)

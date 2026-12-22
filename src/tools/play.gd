@@ -42,7 +42,11 @@ func _ready() -> void:
 			for i in ["sowkin", "ewerlin", "orrowen"]: var b := Rules.new_beast(i, 22); Game.P.party.append(b)
 			Game.P.party[0].level = 17; Game.P.party[0].bond = 60.0; for i in ["wood", "stone", "fiber", "sweet_berry", "ember_heart"]: if DB.items.has(i): Game.P.inv[i] = 40
 			for q in DB.quests.slice(0, 2): Game.quest_start(q.id)
-			M.menu.open(arg); if a.size() > 3: M.menu._sel = Game.P.party[0].uid if arg == "Beasts" else a[3]; M.menu.show_tab(arg)
+			for i in ["stone_rough", "stone_carved", "salve", "wake_draught", "raw_meat", "ember_pepper", "honey_comb", "ingot", "cloth", "ember_tuft", "soft_fur", "cinder_core", "pick", "warm_cloak", "berry_mash", "resin", "beast_bone"]: Game.P.inv[i] = 3 + i.length() % 7
+			Game.P.box.append(Rules.new_beast("daisel", 9)); Game.P.done.append(DB.quests[5].id); Game.P.fam["flora_grazor"] = 3; Game.P.caught["sowkin"] = 1
+			M.menu.open(arg); if a.size() > 3 and a[3] != "-": M.menu._sel = Game.P.party[0].uid if arg == "Beasts" else a[3]; M.menu._item = a[3]
+			if a.size() > 4: M.menu._part = int(a[4])
+			M.menu.show_tab(arg)
 			await w(4)
 		"at":
 			var s: Array = Game.world.meta.centers[arg]; Game.P.inv.merge({"warm_cloak": 1, "cool_wrap": 1, "fen_mask": 1}); if a.size() > 5: Game.P.clock = float(a[5])

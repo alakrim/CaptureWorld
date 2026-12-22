@@ -26,6 +26,14 @@ static var _display: Font
 static var _body: Font
 static var _bold: Font
 static var _theme: Theme
+static var _heads := {}
+
+## Head-and-shoulders portrait (baked by src/tools/heads.gd), or the full figure when there is none.
+static func head(id: String) -> Texture2D:
+	if not _heads.has(id):
+		var p := "res://assets/icons/heads/%s.webp" % id
+		_heads[id] = load(p) if ResourceLoader.exists(p) else DB.icon(id)
+	return _heads[id]
 
 static func _face(path: String) -> Font:
 	var f: FontFile = load(path)
@@ -94,6 +102,15 @@ static func icon_texture(name: String) -> AtlasTexture:
 	a.atlas = ATLAS
 	a.region = Rect2((i % IconIndex.COLS) * IconIndex.CELL, (i / IconIndex.COLS) * IconIndex.CELL, IconIndex.CELL, IconIndex.CELL)
 	return a
+
+## A small standalone copy of a picture, for controls that draw a texture at its own size.
+static func icon_texture_sized(name: String, s: int) -> ImageTexture:
+	var i: int = IconIndex.AT.get(name, IconIndex.AT["diamond"])
+	var im := ATLAS.get_image().get_region(Rect2i((i % IconIndex.COLS) * IconIndex.CELL, (i / IconIndex.COLS) * IconIndex.CELL, IconIndex.CELL, IconIndex.CELL))
+	if im.is_compressed(): im.decompress()
+	im.clear_mipmaps()
+	im.resize(s, s, Image.INTERPOLATE_LANCZOS)
+	return ImageTexture.create_from_image(im)
 
 static func item_icon(ci: CanvasItem, id: String, p: Vector2, s: float, a := 1.0) -> void:
 	var n := "item:" + id
@@ -199,10 +216,16 @@ static func theme() -> Theme:
 	t.set_stylebox("slider", "HSlider", box(DEEP, Color(BRASS, 0.3), 3, 3))
 	t.set_stylebox("grabber_area", "HSlider", box(BRASS_DIM, Color(0, 0, 0, 0), 3, 3))
 	t.set_stylebox("grabber_area_highlight", "HSlider", box(BRASS, Color(0, 0, 0, 0), 3, 3))
-	t.set_stylebox("scroll", "VScrollBar", box(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 2, 2))
-	t.set_stylebox("grabber", "VScrollBar", box(Color(BRASS, 0.45), Color(0, 0, 0, 0), 2, 2))
-	t.set_stylebox("grabber_highlight", "VScrollBar", box(BRASS, Color(0, 0, 0, 0), 2, 2))
-	t.set_stylebox("grabber_pressed", "VScrollBar", box(BRASS, Color(0, 0, 0, 0), 2, 2))
+	# a thread of brass down the side, not a slab
+	var thin := func(c: Color) -> StyleBoxFlat:
+		var bar := box(c, Color(0, 0, 0, 0), 2, 0)
+		bar.content_margin_left = 3
+		bar.content_margin_right = 3
+		return bar
+	t.set_stylebox("scroll", "VScrollBar", thin.call(Color(0, 0, 0, 0.18)))
+	t.set_stylebox("grabber", "VScrollBar", thin.call(Color(BRASS, 0.55)))
+	t.set_stylebox("grabber_highlight", "VScrollBar", thin.call(BRASS))
+	t.set_stylebox("grabber_pressed", "VScrollBar", thin.call(BRASS))
 	t.set_constant("separation", "VBoxContainer", 8)
 	t.set_constant("separation", "HBoxContainer", 8)
 	t.set_constant("h_separation", "GridContainer", 8)

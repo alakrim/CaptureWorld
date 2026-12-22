@@ -15,13 +15,12 @@ func _draw() -> void:
 	draw_circle(c, R - 3.0, Color(el.darkened(0.55), 0.95))
 	UI.glow(self, c + Vector2(0, 4), R, R, Color(el.lightened(0.35), 0.6))
 	if tex:
-		# the portraits are full figures; crop in on the head and shoulders
 		var pts := PackedVector2Array()
 		var uvs := PackedVector2Array()
 		for i in 40:
 			var d := Vector2.from_angle(i * TAU / 40.0)
 			pts.append(c + d * (R - 4.0))
-			uvs.append(Vector2(0.46, 0.44) + d * 0.37)
+			uvs.append(Vector2(0.5, 0.5) + d * 0.47)
 		draw_colored_polygon(pts, Color.WHITE if hp > 0.0 else Color(0.35, 0.38, 0.36), uvs, tex)
 	draw_arc(c, R - 3.5, 0, TAU, 56, Color(UI.DEEP, 0.55), 2.0, true)
 	draw_arc(c, R + 0.5, 0, TAU, 64, Color(UI.DEEP, 0.75), 5.0, true)

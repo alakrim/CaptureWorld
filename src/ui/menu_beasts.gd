@@ -1,0 +1,269 @@
+class_name MenuBeasts
+## Your companions: medallions across the top, the chosen one turning on its stage, its particulars beside it.
+
+const PARTS := ["Nature", "Moves", "Growth", "Care"]
+const KIND_WORD := {"melee": "Close blow", "projectile": "Thrown", "area": "Around", "dash": "Rush", "buff": "Boost", "heal": "Mends", "status": "Hinders"}
+
+static func find(uid: String) -> Dictionary:
+	for b in Game.P.party + Game.P.box:
+		if b.uid == uid: return b
+	return {}
+
+static func build(m: GameMenu) -> void:
+	var P: Dictionary = Game.P
+	if P.party.is_empty():
+		Kit.label(m.body, "No beast walks with you yet.", 20, UI.PARCH)
+		return
+	var b := find(m._sel)
+	if b.is_empty(): b = Game.active_beast() if not Game.active_beast().is_empty() else P.party[0]
+	var d: Dictionary = DB.beasts[b.id]
+	m.note("%d of 5 with you   ·   %d in camp" % [P.party.size(), P.box.size()])
+	# ---- who ----
+	var row := Kit.strip(m.body, 76, 6)
+	for q in P.party: _medal(m, row, q, b, P.party.find(q) == int(P.active))
+	if not P.box.is_empty():
+		Kit.art(row, Vector2(34, 74), func(c: Control):
+			c.draw_line(Vector2(17, 10), Vector2(17, 64), Color(UI.BRASS, 0.55), 1.0)
+			UI.icon(c, "campfire", Vector2(17, 37), 24, UI.BRASS))
+	for q in P.box: _medal(m, row, q, b, false)
+	m.keep_scroll("party", row)
+	# ---- the chosen one ----
+	var split := Kit.hbox(m.body, 12)
+	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	m.stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	m.stage.size_flags_stretch_ratio = 0.82
+	split.add_child(m.stage)
+	m.stage.show_beast(b.id)
+	var sheet := Kit.sheet(split)
+	sheet.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var v := Kit.vbox(sheet, 8)
+	var top := Kit.hbox(v, 10)
+	var rare: Color = Rules.RARITY_COLOR[d.rarity]
+	Kit.art(top, Vector2(50, 50), func(c: Control):
+		UI.diamond(c, c.size * 0.5, 25.0, Color(UI.DEEP, 0.9), UI.BRASS, 1.6)
+		UI.text(c, c.size * 0.5 + Vector2(0, 8), str(int(b.level)), 22, UI.CREAM, 1, UI.display(), false))
+	var names := Kit.vbox(top, -2)
+	names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	Kit.label(names, Game.bname(b), 28, rare.lerp(UI.CREAM, 0.6), UI.display())
+	Kit.label(names, "%s  ·  %s" % [d.title, d.rarity.capitalize()], 15, UI.FADED)
+	Kit.hearts(top, b.bond).size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var chips := Kit.hbox(v, 6)
+	for e in d.elements: Kit.element_chip(chips, e)
+	var xp := Kit.art(chips, Vector2(80, 28), func(c: Control):
+		UI.text(c, Vector2(8, 12), "Experience", 13, UI.FADED, 0, null, false)
+		UI.text(c, Vector2(c.size.x, 12), "%d / %d" % [b.xp, Rules.xp_for(b.level)], 13, UI.FADED, 2, null, false)
+		UI.bar(c, Rect2(8, 19, c.size.x - 10, 5), float(b.xp) / Rules.xp_for(b.level), UI.AIR))
+	xp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# section switch
+	var seg := Kit.hbox(v, 4)
+	for i in PARTS.size():
+		var t := Kit.tile(seg, Vector2(0, 40), func(c: Kit.Tile):
+			var on := m._part == i
+			if on: UI.plate(c, Rect2(Vector2(0, 2), c.size - Vector2(0, 4)), Color("#33584a"), Color(UI.BRASS, 0.9), 10.0)
+			UI.text(c, c.size * 0.5 + Vector2(0, 6), PARTS[i], 18, UI.CREAM if on else UI.FADED, 1, UI.display(), false)
+			if not on: c.draw_line(Vector2(10, c.size.y - 4), Vector2(c.size.x - 10, c.size.y - 4), Color(UI.BRASS, 0.3), 1.0),
+			func():
+				m._part = i
+				m.again())
+		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var col := Kit.scroll(v)
+	col.add_theme_constant_override("separation", 6)
+	match m._part:
+		0:
+			_nature(m, col, b, d)
+			_actions(m, v, b)     # pinned below, always in reach
+		1: _moves(m, col, b)
+		2: _growth(m, col, b, d)
+		3: _care(m, col, b, d)
+	m.keep_scroll("beast%d" % m._part, col)
+
+static func _medal(m: GameMenu, row: Node, q: Dictionary, sel: Dictionary, lead: bool) -> void:
+	var d: Dictionary = DB.beasts[q.id]
+	var t := Kit.tile(row, Vector2(74, 76), func(c: Kit.Tile):
+		var at := Vector2(c.size.x * 0.5, 33)
+		var on: bool = c.selected
+		if on: UI.glow(c, at, 50, 50, Color(1.0, 0.84, 0.45, 0.6))
+		Kit.medal(c, at, 30 if on else 28, c.tex, DB.el_color(d.elements[0]), UI.BRASS.lightened(0.3) if on else Color(UI.BRASS, 0.55), true, 2.6 if on else 1.4)
+		var hp: float = q.hp / float(Rules.stat(q, "hp"))
+		UI.bar(c, Rect2(at.x - 22, 67, 44, 4), hp, UI.AIR if hp > 0.5 else (UI.STAMINA if hp > 0.22 else UI.HP))
+		UI.diamond(c, at + Vector2(23, 20), 11.0, UI.INK, UI.BRASS)
+		UI.text(c, at + Vector2(23, 25), str(int(q.level)), 13, UI.CREAM, 1, UI.bold(), false)
+		if lead: UI.icon(c, "star5", at + Vector2(-23, -22), 17, UI.STAMINA)
+		if q.job != "": UI.icon(c, "hammer", at + Vector2(-23, 20), 16, UI.PARCH),
+		func():
+			m._sel = q.uid
+			m._confirm = ""
+			m.again())
+	t.tex = UI.head(q.id)
+	t.selected = q == sel
+
+static func _nature(m: GameMenu, col: Node, b: Dictionary, d: Dictionary) -> void:
+	var mx := float(Rules.stat(b, "hp"))
+	Kit.stat(col, "Health", "%d/%d" % [b.hp, mx], b.hp / mx, UI.HP)
+	for s in [["Attack", "atk", Color("#f09a54")], ["Defence", "def", Color("#8fb4e0")], ["Speed", "spd", Color("#9fe0b0")], ["Focus", "focus", Color("#c8a0ee")]]:
+		var v := Rules.stat(b, s[1])
+		# measured against a strong beast of the same level
+		var top := Rules.stat({"id": b.id, "level": b.level, "gift": {}, "bond": 0.0}, s[1]) * 120.0 / maxf(1.0, float(d.stats[s[1]]))
+		Kit.stat(col, s[0], str(v), v / maxf(1.0, top), s[2])
+	Kit.label(col, "%d battles won   ·   %.1f km walked together" % [b.wins, float(b.walked) / 1000.0], 15, UI.FADED)
+	# camp beasts can be set to work
+	if Game.P.party.find(b) < 0:
+		Kit.heading(col, "Camp work")
+		var w := Kit.flow(col)
+		for j in d.work:
+			var gives: String = Game.JOB_YIELD[j]
+			Kit.button(w, "%s %s" % [j.capitalize(), "I".repeat(int(d.work[j]))], func():
+				Game.assign(b, j)
+				m.main.camp_beasts()
+				m.again(), b.job == j, true, "item:" + gives)
+		if b.job != "":
+			Kit.button(w, "Rest", func():
+				Game.assign(b, "")
+				m.main.camp_beasts()
+				m.again())
+
+static func _actions(m: GameMenu, v: Node, b: Dictionary) -> void:
+	var r := Kit.hbox(v, 8)
+	var P: Dictionary = Game.P
+	var idx: int = P.party.find(b)
+	if idx >= 0:
+		Kit.button(r, "Lead", func():
+			P.active = idx
+			m.main.summon()
+			m.again(), true, idx != int(P.active) and b.hp > 0, "star5").size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		Kit.button(r, "Send to camp", func(): _to_camp(m, idx), false, P.party.size() > 1, "campfire").size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	else:
+		Kit.button(r, "Take along", func():
+			b.job = ""
+			P.box.erase(b)
+			P.party.append(b)
+			Game.party_changed.emit(), true, P.party.size() < 5, "paw").size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var can: bool = P.party.size() + P.box.size() > 1 and not (idx >= 0 and P.party.size() == 1)
+	var sure: bool = m._confirm == b.uid
+	var go := Kit.button(r, "Tap again to release" if sure else "Let go", func(): _release(m, b), false, can)
+	go.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if sure: go.add_theme_stylebox_override("normal", UI.box(Color("#7a2f26"), UI.BAD))
+
+static func _to_camp(m: GameMenu, i: int) -> void:
+	var b: Dictionary = Game.P.party[i]
+	Game.P.party.remove_at(i)
+	Game.P.box.append(b)
+	Game.P.active = 0
+	m._sel = b.uid
+	m.main.summon()
+	Game.party_changed.emit()
+
+static func _release(m: GameMenu, b: Dictionary) -> void:
+	if m._confirm != b.uid:
+		m._confirm = b.uid
+		m.again()
+		return
+	m._confirm = ""
+	Game.P.party.erase(b)
+	Game.P.box.erase(b)
+	Game.P.active = 0
+	m._sel = ""
+	m.main.summon()
+	m.main.camp_beasts()
+	Game.save()
+	m.again()
+
+static func _moves(m: GameMenu, col: Node, b: Dictionary) -> void:
+	Kit.label(col, "Up to four come into battle. Tap to choose.", 15, UI.FADED)
+	var g := GridContainer.new()
+	g.columns = 2
+	g.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.add_child(g)
+	for id in Rules.learnset(b.id, b.level):
+		var mv: Dictionary = DB.moves[id]
+		var on: bool = id in b.moves
+		var el := DB.el_color(mv.element)
+		var t := Kit.tile(g, Vector2(0, 78), func(c: Kit.Tile):
+			UI.plate(c, Rect2(Vector2.ONE, c.size - Vector2(2, 2)), Color("#2b4b40") if on else Color(UI.DEEP, 0.7), UI.BRASS.lightened(0.2) if on else Color(UI.BRASS, 0.22), 12.0)
+			var at := Vector2(30, 30)
+			c.draw_circle(at, 21, el.darkened(0.45))
+			c.draw_arc(at, 21, 0, TAU, 32, el.lightened(0.3), 1.6, true)
+			UI.icon(c, "kind:" + mv.kind, at, 27, UI.CREAM, false)
+			UI.text(c, Vector2(58, 24), mv.name, 18, UI.CREAM if on else UI.PARCH, 0, UI.display(), false)
+			UI.icon(c, "el:" + mv.element, Vector2(65, 39), 14, el.lightened(0.35), false)
+			UI.text(c, Vector2(76, 44), "%s · %d · %ds" % [KIND_WORD[mv.kind], mv.power, ceili(mv.cooldown)] if mv.power > 0 else "%s · %ds" % [KIND_WORD[mv.kind], ceili(mv.cooldown)], 14, UI.FADED, 0, null, false)
+			var lines := UI.wrap(mv.desc, c.size.x - 20.0, 14)
+			UI.text(c, Vector2(12, 68), lines[0] + ("…" if lines.size() > 1 else "") if not lines.is_empty() else "", 14, Color(UI.PARCH, 0.75), 0, null, false)
+			if on: UI.icon(c, "check", Vector2(c.size.x - 16, 16), 16, UI.GOOD),
+			func():
+				if on and b.moves.size() > 1: b.moves.erase(id)
+				elif not on and b.moves.size() < 4: b.moves.append(id)
+				else: Game.toast.emit("Four moves at most" if not on else "It needs at least one move", UI.BAD)
+				m.again())
+		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for q in DB.beasts[b.id].moves:
+		if int(q.level) > int(b.level):
+			Kit.label(col, "Next: %s at level %d" % [DB.moves[q.id].name, q.level], 15, UI.BRASS.lightened(0.2))
+			break
+
+## The line of forms: earlier one, this one, what it can become.
+static func _growth(m: GameMenu, col: Node, b: Dictionary, d: Dictionary) -> void:
+	var line := [b.id]
+	while DB.evolves_from.has(line[0]) and line.size() < 4: line.push_front(DB.evolves_from[line[0]])
+	while DB.beasts[line[-1]].evolution and line.size() < 4: line.append(DB.beasts[line[-1]].evolution.to)
+	if line.size() == 1:
+		Kit.label(col, "%s does not change its form." % d.name, 17, UI.PARCH)
+		return
+	var path := Kit.art(col, Vector2(0, 104), func(c: Control):
+		var n := line.size()
+		var step := minf(150.0, (c.size.x - 90.0) / maxf(1.0, n - 1))
+		var x0 := c.size.x * 0.5 - step * (n - 1) * 0.5
+		for i in n:
+			var id: String = line[i]
+			var at := Vector2(x0 + i * step, 44)
+			if i < n - 1:
+				for k in 5: UI.diamond(c, at + Vector2(42 + (step - 84) * k / 4.0, 0), 2.4, Color(UI.BRASS, 0.8))
+			var seen: bool = Game.P.seen.has(id)
+			var here: bool = id == b.id
+			if here: UI.glow(c, at, 58, 58, Color(1.0, 0.84, 0.45, 0.55))
+			Kit.medal(c, at, 36 if here else 32, c.get_meta("tex")[i], DB.el_color(DB.beasts[id].elements[0]), UI.BRASS.lightened(0.3) if here else Color(UI.BRASS, 0.55), seen, 2.4 if here else 1.4)
+			UI.text(c, at + Vector2(0, 56), DB.beasts[id].name if seen else "?", 16, UI.CREAM if here else UI.FADED, 1, UI.display(), false))
+	path.set_meta("tex", line.map(func(i): return UI.head(i)))
+	path.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if not d.evolution:
+		Kit.label(col, "This is its grown form.", 16, UI.FADED)
+		return
+	var ok := true
+	var need := Kit.flow(col)
+	for q in Rules.evolution_checks(b, Game.world_state(), Game.P.inv):
+		var words: String = String(q[0]).trim_suffix(".")
+		if words.length() > 46: Kit.label(col, ("Done: " if q[1] else "Still to do: ") + q[0], 15, UI.GOOD if q[1] else UI.BAD, null, true)
+		else: Kit.chip(need, words, "check" if q[1] else "cross", Color("#6cc87a") if q[1] else Color("#d8705c"))
+		ok = ok and q[1]
+	Kit.button(col, "Evolve", func():
+		if Game.evolve(b):
+			m.main.summon()
+			m.again(), true, ok, "levelup")
+
+static func _care(m: GameMenu, col: Node, b: Dictionary, d: Dictionary) -> void:
+	for side in [["Likes", d.likes, Color("#6cc87a")], ["Dislikes", d.dislikes, Color("#d8705c")]]:
+		var r := Kit.flow(col, 6)
+		var lead := Kit.label(r, side[0], 15, UI.FADED)
+		lead.custom_minimum_size = Vector2(70, 28)
+		lead.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		for x in side[1]: Kit.chip(r, DB.item_name(x) if DB.items.has(x) else x.replace("_", " ").capitalize(), "item:" + x if DB.items.has(x) else "", side[2])
+	Kit.heading(col, "Offer from your satchel")
+	var g := Kit.flow(col)
+	var any := false
+	for i in Game.P.inv:
+		var it: Dictionary = DB.items[i]
+		if not it.kind in ["bait", "heal", "revive"]: continue
+		any = true
+		var usable: bool = it.kind == "bait" or (it.kind == "heal" and b.hp > 0 and b.hp < Rules.stat(b, "hp")) or (it.kind == "revive" and b.hp <= 0)
+		var box := Kit.vbox(g, 2)
+		var t := Kit.item_tile(box, i, str(Game.count(i)), i in d.likes, func():
+			if it.kind == "bait": Game.feed(b, i)
+			else: Game.use_on(b, i)
+			m.main.sync_companion()
+			m.again(), not usable)
+		t.disabled = not usable
+		var l := Kit.label(box, it.name, 13, UI.PARCH)
+		l.custom_minimum_size.x = 72
+		l.clip_text = true
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if not any: Kit.label(col, "Nothing to offer yet.", 15, UI.FADED)

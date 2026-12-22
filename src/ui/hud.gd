@@ -36,6 +36,8 @@ var _done_n := -1
 var _moves_for := ""
 var _intro := 0.0
 var _tip := []
+var _fight := 0.0              # seconds the controls stay bright after danger
+var _last_hp := 0.0
 
 const VERBS := {"npc": "talk", "altar": "altar", "pick": "hand", "prop": "gather"}
 
@@ -56,10 +58,10 @@ func _ready() -> void:
 	add_child(_world)
 	_status = HudStatus.new()
 	_status.position = Vector2(14, 6)
-	_status.size = Vector2(320, 120)
+	_status.size = Vector2(340, 128)
 	_world.add_child(_status)
 	_quest = HudQuest.new()
-	_quest.position = Vector2(18, 124)
+	_quest.position = Vector2(18, 132)
 	_quest.size = Vector2(HudQuest.W, 10)
 	_world.add_child(_quest)
 	_compass = HudCompass.new()
@@ -141,10 +143,13 @@ func _layout() -> void:
 		var at: Vector2 = P + Vector2.from_angle(a) * 106.0
 		btns["m%d" % i] = B.call(at.x, at.y, 30.0)
 	btns.merge({"throw": B.call(-258, -48, 40.0), "bait": B.call(-268, -140, 25.0), "lock": B.call(-220, -200, 25.0),
-		"jump": B.call(-46, -276, 34.0), "dodge": B.call(-124, -272, 29.0), "crouch": B.call(-192, -274, 23.0),
-		"ride": B.call(-44, -356, 25.0), "menu": {"pos": Vector2(size.x - 42, 38), "r": 24.0}})
+		"jump": B.call(-42, -268, 27.0), "dodge": B.call(-108, -266, 23.0), "crouch": B.call(-164, -264, 21.0),
+		"ride": B.call(-42, -334, 22.0), "menu": {"pos": Vector2(size.x - 42, 38), "r": 24.0}})
+	if _plate != null and _plate.visible and _plate.more.is_finite():
+		btns["info"] = {"pos": _plate.position + _plate.more, "r": 22.0}
 	if hint != "":
-		var at: Vector2 = R + Vector2(-392, -112)
+		# high on the right, clear of whoever stands in the middle of the screen
+		var at: Vector2 = R + Vector2(-_touchp.pill_width() * 0.5 - 70.0, -334)
 		btns["use"] = {"pos": at, "r": 34.0, "rect": Rect2(at - Vector2(_touchp.pill_width() * 0.5, 30), Vector2(_touchp.pill_width(), 60))}
 
 func _process(dt: float) -> void:
@@ -153,6 +158,7 @@ func _process(dt: float) -> void:
 	offset_right = -pad.y
 	_flash_t += dt
 	_watch_banners(dt)
+	if is_instance_valid(_toasts): _toasts.top = not visible
 	if pl == null: return
 	_layout()
 	if not is_visible_in_tree(): return
@@ -217,7 +223,7 @@ func _feed_buttons(dt: float) -> void:
 		_intro += dt
 		var d: Dictionary = DB.beasts[b.id]
 		var face := _b.beast as HudCompanion
-		var tex := DB.icon(b.id)
+		var tex := UI.head(b.id)
 		if face.tex != tex:
 			face.tex = tex
 			face.queue_redraw()
@@ -244,9 +250,13 @@ func _feed_buttons(dt: float) -> void:
 	_put("crouch", {"icon": "crouch", "tint": UI.INK, "on": pl.crouching}, dt)
 	_put("menu", {"icon": "satchel", "tint": UI.INK}, dt)
 	_put("ride", {"icon": "ride", "tint": UI.INK, "on": pl.riding}, dt, alive and c.def.ride)
-	# moves stand back until there is something to use them on
-	var calm := 1.0 if pl.lock != null else 0.78
-	for i in 4: _b["m%d" % i].modulate.a = move_toward(_b["m%d" % i].modulate.a, calm, dt * 4.0)
+	# out of a fight the controls stand back; a fight or a finger brings them forward
+	_fight = 4.0 if pl.lock != null or P.hp < _last_hp - 0.5 else maxf(0.0, _fight - dt)
+	_last_hp = P.hp
+	for k in _b:
+		var n: HudButton = _b[k]
+		var full: bool = _fight > 0.0 or n.down or n.st.get("on", false)
+		n.modulate.a = move_toward(n.modulate.a, 1.0 if full else 0.7, dt * (8.0 if full else 2.0))
 	_move_tip.show_state([_tip])
 
 func _draw_tip() -> void:
@@ -318,6 +328,7 @@ func _look(r: Vector2) -> void:
 func act(k: String) -> void:
 	if pl.busy and k != "menu" or pl.downed: return
 	match k:
+		"info": _plate.open = not _plate.open
 		"jump": pl.jump()
 		"dodge": pl.dodge()
 		"crouch": pl.crouching = not pl.crouching

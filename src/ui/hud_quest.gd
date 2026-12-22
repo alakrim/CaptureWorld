@@ -40,9 +40,11 @@ func _draw() -> void:
 			lines.append([r[0], parts[i], r[2] if i == 0 else "", y, i == 0])
 			y += h
 	y += 6.0
-	var a := Color(UI.INK, 0.66)
-	var z := Color(UI.INK, 0.0)
-	draw_polygon(PackedVector2Array([Vector2(0, 0), Vector2(W, 0), Vector2(W, y), Vector2(0, y)]), PackedColorArray([a, z, z, a]))
+	var a := Color(UI.INK, 0.86)
+	var z := Color(UI.INK, 0.3)
+	UI.glow(self, Vector2(W * 0.42, y * 0.5), W * 0.74, y * 0.5 + 22.0, Color(0, 0.05, 0.04, 0.45))
+	draw_polygon(PackedVector2Array([Vector2(0, 0), Vector2(W * 0.72, 0), Vector2(W * 0.72, y), Vector2(0, y)]), PackedColorArray([a, Color(UI.INK, 0.74), Color(UI.INK, 0.74), a]))
+	draw_polygon(PackedVector2Array([Vector2(W * 0.72, 0), Vector2(W, 0), Vector2(W, y), Vector2(W * 0.72, y)]), PackedColorArray([Color(UI.INK, 0.74), z * Color(1, 1, 1, 0), z * Color(1, 1, 1, 0), Color(UI.INK, 0.74)]))
 	draw_line(Vector2(0, 0), Vector2(0, y), Color(UI.BRASS, 0.9), 2.0)
 	UI.diamond(self, Vector2(0, 0), 4.0, UI.BRASS)
 	for l in lines:

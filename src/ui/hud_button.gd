@@ -59,8 +59,7 @@ func _draw() -> void:
 	if st.has("el"): UI.glow(self, c + Vector2(0, -r * 0.2), r * 0.8, r * 0.7, Color(tint.lightened(0.25), 0.55))
 	var rim: Color = tint.lightened(0.3) if st.has("el") else Color(UI.CREAM, 0.6)
 	if on: rim = UI.BRASS.lightened(0.25)
-	draw_arc(c, r - 1.0, 0, TAU, 48, rim, 2.6 if on else 1.5, true)
-	draw_arc(c, r - 4.5, 0, TAU, 40, Color(UI.CREAM, 0.14), 1.0, true)
+	draw_arc(c, r - 1.0, 0, TAU, 48, rim, 2.4 if on else 1.0, true)
 	if on:
 		for a in 4:
 			UI.diamond(self, c + Vector2.from_angle(a * PI / 2) * (r - 0.5), 3.2, UI.BRASS.lightened(0.3))

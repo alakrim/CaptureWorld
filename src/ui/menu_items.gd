@@ -1,0 +1,157 @@
+class_name MenuItems
+## Satchel, crafting and camp building: a grid of pictures and one card about the one you picked.
+
+const KINDS := [["Bondstones", ["bondstone"]], ["Bait and food", ["bait", "food"]], ["Remedies", ["heal", "revive", "cure"]],
+	["Treasures", ["evolution"]], ["Tools and wear", ["tool", "gear"]], ["Materials", ["resource", "material"]]]
+const STATION := {"campfire": "campfire", "workbench": "hammer", "forge": "hammer"}
+
+## Two columns: the shelf on the left, the card on the right.
+static func _split(m: GameMenu) -> Array:
+	var split := Kit.hbox(m.body, 12)
+	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var left := Kit.sheet(split)
+	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var shelf := Kit.scroll(left)
+	var right := Kit.sheet(split, 18)
+	right.custom_minimum_size.x = 320
+	var card := Kit.vbox(right, 10)
+	return [shelf, card]
+
+## Big picture, name and a line, at the top of a card.
+static func _hero(card: Node, icon: String, name: String, under: String, desc: String) -> void:
+	var a := Kit.art(card, Vector2(0, 108), func(c: Control):
+		var at := Vector2(c.size.x * 0.5, 54)
+		UI.glow(c, at, 80, 66, Color(0.85, 0.95, 0.75, 0.3))
+		UI.diamond(c, at, 53.0, Color(UI.DEEP, 0.8), Color(UI.BRASS, 0.75), 1.6)
+		UI.diamond(c, at, 45.0, Color(0, 0, 0, 0), Color(UI.BRASS, 0.3), 1.0)
+		UI.icon(c, icon, at, 72, Color.WHITE, false))
+	a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var n := Kit.label(card, name, 24, UI.CREAM, UI.display(), true)
+	n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if under != "": Kit.label(card, under, 14, UI.BRASS.lightened(0.25), UI.bold(), true).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if desc != "": Kit.label(card, desc, 15, UI.PARCH, null, true).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+static func _spring(card: Node) -> void:
+	var s := Control.new()
+	s.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	s.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_child(s)
+
+static func bag(m: GameMenu) -> void:
+	var inv: Dictionary = Game.P.inv
+	var hud: HUD = m.main.hud
+	m.note("%d kinds of thing" % inv.size())
+	var s := _split(m)
+	var shelf: VBoxContainer = s[0]
+	var card: VBoxContainer = s[1]
+	var first := ""
+	for g in KINDS:
+		var ids: Array = inv.keys().filter(func(i): return DB.items[i].kind in g[1])
+		if ids.is_empty(): continue
+		ids.sort()
+		if first == "": first = ids[0]
+		if not inv.has(m._item): m._item = first
+		Kit.heading(shelf, g[0])
+		var f := Kit.flow(shelf)
+		for i in ids:
+			Kit.item_tile(f, i, str(Game.count(i)), i == m._item, func():
+				m._item = i
+				m.again())
+	m.keep_scroll("bag", shelf)
+	var id: String = m._item
+	if not inv.has(id):
+		Kit.label(card, "Your satchel is empty.", 17, UI.FADED, null, true)
+		return
+	var it: Dictionary = DB.items[id]
+	_hero(card, "item:" + id, it.name, "%s  ·  you carry %d" % [it.kind.capitalize(), Game.count(id)], it.desc)
+	_spring(card)
+	if it.kind == "bondstone":
+		var on: bool = hud.stone == id
+		Kit.button(card, "Ready to throw" if on else "Throw these", func():
+			hud.stone = id
+			m.again(), true, not on, "bondstone")
+	elif it.kind == "bait":
+		var on: bool = hud.bait_i == id
+		Kit.button(card, "Ready as bait" if on else "Use as bait", func():
+			hud.bait_i = id
+			m.again(), true, not on, "bait")
+	if it.kind in ["heal", "food"] or id == "sweet_berry":
+		Kit.button(card, "Use on yourself", func():
+			Game.use_self(id)
+			m.again(), it.kind != "bait", true, "heart")
+
+## Ingredients as pictures, each with what you have against what is needed.
+static func _costs(card: Node, cost: Dictionary) -> void:
+	Kit.heading(card, "Needs")
+	var f := Kit.flow(card, 8)
+	f.alignment = FlowContainer.ALIGNMENT_CENTER
+	for k in cost:
+		var have := Game.count(k)
+		var need := int(cost[k])
+		var a := Kit.art(f, Vector2(68, 92), func(c: Control):
+			var ok := have >= need
+			UI.plate(c, Rect2(2, 0, 64, 64), Color(UI.DEEP, 0.75), Color("#6cc87a", 0.8) if ok else Color("#d8705c", 0.8), 10.0)
+			UI.icon(c, "item:" + k, Vector2(34, 32), 46, Color(1, 1, 1, 1.0 if ok else 0.55), false)
+			UI.text(c, Vector2(34, 80), "%d / %d" % [have, need], 16, UI.GOOD if ok else UI.BAD, 1, UI.bold(), false))
+		a.tooltip_text = DB.item_name(k)
+	var names := cost.keys().map(func(k): return DB.item_name(k))
+	Kit.label(card, ",  ".join(names), 13, UI.FADED, null, true).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+static func craft(m: GameMenu) -> void:
+	var st: Dictionary = m.main.stations()
+	m.note("Beside you: " + (", ".join(st.keys()) if st.size() else "no campfire, workbench or forge"))
+	var s := _split(m)
+	var shelf: VBoxContainer = s[0]
+	var card: VBoxContainer = s[1]
+	var all: Array = DB.items.keys().filter(func(i): return not DB.items[i].recipe.is_empty())
+	if not m._item in all: m._item = all[0]
+	for group in [["Ready to make", true], ["Not yet", false]]:
+		var ids: Array = all.filter(func(i): return (st.has(DB.items[i].station) and Game.can_pay(DB.items[i].recipe)) == group[1])
+		if ids.is_empty(): continue
+		Kit.heading(shelf, group[0])
+		var f := Kit.flow(shelf)
+		for i in ids:
+			Kit.item_tile(f, i, "", i == m._item, func():
+				m._item = i
+				m.again(), not group[1])
+	m.keep_scroll("craft", shelf)
+	var id: String = m._item
+	var it: Dictionary = DB.items[id]
+	var col := Kit.scroll(card)
+	_hero(col, "item:" + id, it.name, "you carry %d" % Game.count(id), it.desc)
+	_costs(col, it.recipe)
+	var near: bool = st.has(it.station)
+	Kit.button(card, "Craft" if near else "Stand by a %s" % it.station, func():
+		Game.craft(id)
+		m.again(), true, near and Game.can_pay(it.recipe), STATION.get(it.station, "hammer"))
+
+static func build(m: GameMenu) -> void:
+	m.note("%d of 60 standing" % Game.P.built.size())
+	var s := _split(m)
+	var shelf: VBoxContainer = s[0]
+	var card: VBoxContainer = s[1]
+	if not DB.structures.has(m._item): m._item = DB.structures.keys()[0]
+	Kit.heading(shelf, "It goes up right in front of you")
+	var f := Kit.flow(shelf, 10)
+	for i in DB.structures:
+		var box := Kit.vbox(f, 2)
+		var ok := Game.can_pay(DB.structures[i].cost)
+		Kit.item_tile(box, i, "", i == m._item, func():
+			m._item = i
+			m.again(), not ok, 96.0)
+		var l := Kit.label(box, DB.structures[i].name, 14, UI.PARCH if ok else UI.FADED)
+		l.custom_minimum_size.x = 96
+		l.clip_text = true
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	Kit.button(shelf, "Pack up the nearest (returns half)", func():
+		m.main.pack_up()
+		m.again(), false, Game.P.built.size() > 0, "chest").size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	m.keep_scroll("build", shelf)
+	var id: String = m._item
+	var d: Dictionary = DB.structures[id]
+	var col := Kit.scroll(card)
+	_hero(col, "build:" + id, d.name, "", d.desc)
+	_costs(col, d.cost)
+	Kit.button(card, "Build here", func():
+		m.main.build(id)
+		m.again(), true, Game.can_pay(d.cost), "build")
