@@ -41,6 +41,7 @@ var echo := false             # altar boss
 var _think := randf() * 0.4
 var _st := 0.0
 var _cast := 0.0
+var cast_move := ""            # the blow being wound up
 var _cast_cb := Callable()
 var _swung := false
 var _ail := 0.0
@@ -89,7 +90,7 @@ func _fall(by: Node3D) -> void:
 	if kind == WILD:
 		var tw := create_tween(); tw.tween_interval(1.1); tw.tween_callback(func(): FXElements.depart(FX.one, self)); tw.tween_method(model.set_dissolve, 0.0, 1.0, 0.9); tw.tween_callback(queue_free)
 
-func start_cast(id: String, cb: Callable) -> void: _cast = float(DB.moves[id].windup); _cast_cb = cb; cds[id] = float(DB.moves[id].cooldown); model.pose = "alert"; model.windup(DB.moves[id].kind, _cast); _swung = false
+func start_cast(id: String, cb: Callable) -> void: _cast = float(DB.moves[id].windup); cast_move = id; _cast_cb = cb; cds[id] = float(DB.moves[id].cooldown); model.pose = "alert"; model.windup(DB.moves[id].kind, _cast); _swung = false
 func known() -> Array: return data.moves if kind == COMPANION else Rules.learnset(data.id, data.level).slice(-5)
 
 func _process(dt: float) -> void:
@@ -285,15 +286,16 @@ func _move(want: Vector3, dt: float) -> void:
 		if state != "fight": _face(vel, minf(1.0, dt * 6.0))
 		if not flying and model.size < 3.0 and kind == COMPANION: p = W.collide(p, model.radius() * 0.5)
 	var g := W.height_at(p.x, p.z); if loco == "water" and g < 0.0: g = clampf(-0.35 - model.size * 0.35, g + 0.1, -0.15) if kind != COMPANION else maxf(g, -0.3)
-	elif g < -0.35 and not flying: g = maxf(g, -0.30 - model.height() * 0.34)
+	var afloat: bool = not flying and loco != "water" and g < -model.draught()
+	if afloat: g = -model.draught() + sin(Time.get_ticks_msec() * 0.0022 + nid) * 0.04 * minf(model.size, 2.0)
 	if flying: alt = move_toward(alt, alt_goal, dt * (3.5 if alt < alt_goal else 5.0)); g = maxf(g, 0.0)
 	p.y = lerpf(p.y, g + alt, minf(1.0, dt * 12.0)) if absf(p.y - g - alt) < 6.0 else g + alt
 	global_position = p; if kind == COMPANION: data.walked = float(data.walked) + vel.length() * dt
 	model.rotation.y = yaw
-	if not flying and loco != "water" and not _far and (Engine.get_process_frames() + nid) % 3 == 0: _slope(W, p)
+	if not flying and not afloat and loco != "water" and not _far and (Engine.get_process_frames() + nid) % 3 == 0: _slope(W, p)
 	var cam := get_viewport().get_camera_3d(); var cd := cam.global_position.distance_squared_to(p) if cam else 0.0; _far = cd > 3600.0 and state != "fight"
 	model.speed = Vector2(vel.x, vel.z).length(); _still = _still + dt if model.speed < 0.2 and state == "follow" else 0.0
-	if not dead: model.pose = "sleep" if asleep() else ("fly" if flying and alt > 1.0 else ("swim" if loco == "water" else ("graze" if state in ["graze", "eat"] else ("sit" if kind == COMPANION and _still > 5.0 else ("alert" if state in ["alert"] or _cast > 0.0 else "idle")))))
+	if not dead: model.pose = "sleep" if asleep() else ("fly" if flying and alt > 1.0 else ("swim" if loco == "water" or afloat else ("graze" if state in ["graze", "eat"] else ("sit" if kind == COMPANION and _still > 5.0 else ("alert" if state in ["alert"] or _cast > 0.0 else "idle")))))
 	if is_instance_valid(target) and state in ["alert", "fight", "approach", "follow"]: var a := wrapf(atan2(-(target.global_position.x - p.x), -(target.global_position.z - p.z)) - yaw, -PI, PI); model.look_yaw = lerpf(model.look_yaw, clampf(a, -1.0, 1.0), minf(1.0, dt * 5.0))
 	else: model.look_yaw = lerpf(model.look_yaw, 0.0, minf(1.0, dt * 3.0))
 	if model.outline: model.mat.next_pass = model.outline if cd < 2500.0 else null

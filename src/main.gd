@@ -150,16 +150,19 @@ func sync_companion() -> void: if player.companion == null or not is_instance_va
 func order_toggle() -> void:
 	var c := player.companion; if c == null or not is_instance_valid(c): summon(); return
 	if player.riding: return
-	if c.order_target: c.order_target = null; c.order_move = ""; c.state = "follow"; Game.toast.emit("Come back", Color.WHITE); return
+	if c.order_target: c.order_target = null; c.order_move = ""; c.state = "follow"; Game.toast.emit("Come back", Color.WHITE); Sfx.voice(c, -10.0, 1.1); return
 	if player.lock == null: player.cycle_lock()
-	if player.lock: c.order_target = player.lock; Game.toast.emit("Go", Color("#ffd080"))
+	if player.lock: _point(c, player.lock)
 func order_move(i: int) -> void:
 	var c := player.companion; if c == null or not is_instance_valid(c) or i >= c.data.moves.size() or player.riding: return
 	if not DB.moves[c.data.moves[i]].kind in ["buff", "heal"]:
 		if player.lock == null: player.cycle_lock()
 		if player.lock == null: return
-		c.order_target = player.lock
+		if c.order_target != player.lock: _point(c, player.lock)
 	c.order_move = c.data.moves[i]; c._think = 0.0
+# The Warden points, the companion turns to the foe and answers; the chevrons on the ground follow.
+func _point(c: Beast, t: Beast) -> void:
+	c.order_target = t; player.gesture("point"); c._face(t.global_position - c.global_position, 0.8); Sfx.voice(c, -9.0, 1.15)
 func camp_beasts() -> void:
 	for n in camp_nodes: if is_instance_valid(n): n.queue_free()
 	camp_nodes.clear(); var pens: Array = Game.P.built.filter(func(s): return s.id in ["pen", "tent", "campfire"]); if pens.is_empty(): return
@@ -326,10 +329,16 @@ func reward(id: String, level: int, echo: bool) -> void:
 	var d: Dictionary = DB.beasts[id]; var a := Game.active_beast(); var x := Rules.xp_yield(id, level) * (3 if echo else 1); if not a.is_empty(): a.wins += 1; Game.add_bond(a, 0.6)
 	for b in Game.P.party: Game.gain_beast_xp(b, x if b == a else int(x * 0.35))
 	Game.gain_xp(int(x * 0.3)); Game.P.stats.wins += 1; Game.journal.emit("defeat", id, 1, {})
-	for q in d.drops: if randf() < float(q.chance): Game.give(q.item, 1 + (randi() % 2))
-	if not d.ecology.diet in ["mineral", "energy"] and randf() < 0.5: Game.give("raw_meat", 1)
-	if d.ecology.locomotion == "flying" and d.stage + int(d.rarity in ["rare", "epic"]) >= 3 and randf() < 0.12: Game.give("sky_plume", 1)
-	if echo: var s: String = d.habitat.biomes[0]; Game.P["calmed"] = Game.P.get("calmed", []) + [s]; Game.journal.emit("echo", s, 1, {}); Game.give("firstborn_shard", 1); banner("The echo rests")
+	var loot := {}
+	for q in d.drops: if randf() < float(q.chance): loot[q.item] = loot.get(q.item, 0) + 1 + (randi() % 2)
+	if not d.ecology.diet in ["mineral", "energy"] and randf() < 0.5: loot["raw_meat"] = loot.get("raw_meat", 0) + 1
+	if d.ecology.locomotion == "flying" and d.stage + int(d.rarity in ["rare", "epic"]) >= 3 and randf() < 0.12: loot["sky_plume"] = 1
+	if echo: loot["firstborn_shard"] = 1
+	# one line for the whole victory: what was learnt and what was left behind
+	var line := PackedStringArray(["%s yields" % d.name, "%d XP" % x])
+	for i in loot: Game.give(i, loot[i], true); line.append("%d %s" % [loot[i], DB.item_name(i)])
+	Game.toast.emit("  ·  ".join(line), Color("#ffe6a0")); Sfx.play("good", 1.0, -8.0)
+	if echo: var s: String = d.habitat.biomes[0]; Game.P["calmed"] = Game.P.get("calmed", []) + [s]; Game.journal.emit("echo", s, 1, {}); banner("The echo rests")
 func warden_down() -> void:
 	banner("You fall"); player.set_lock(null); Sfx.play("fail"); await get_tree().create_timer(2.2).timeout
 	dip(_wake_at_home, 0.5)

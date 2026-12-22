@@ -94,6 +94,7 @@ func _dress(n: Note) -> void:
 		for id in DB.beasts:
 			if DB.beasts[id].name == who: n.portrait = DB.icon(id)
 		n.icon = "book"
+	elif t.contains(" yields  ·  "): n.icon = "check"
 	elif t.begins_with("New task"): n.icon = "scroll"
 	elif t.begins_with("Done:") or t == "Saved": n.icon = "check"
 	elif t.contains("reached level") or t.contains("can now use") or t.contains(" became "): n.icon = "levelup"

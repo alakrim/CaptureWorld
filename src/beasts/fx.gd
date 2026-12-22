@@ -80,13 +80,33 @@ func light(p: Vector3, c: Color, e := 2.5) -> void:
 	_flash.global_position = p + Vector3(0, 0.6, 0); _flash.light_color = c; _flash_e = e * (1.6 if Game.is_night() else 0.8); _flash.visible = true
 
 # ---- numbers ----
+# Numbers never pile up: each takes the next free place around its beast, and ticks of the same kind
+# add up in the one already showing.
+var _nums: Array = []        # {l, p, t, slot, sum, col, tw}
 func number(p: Vector3, text: String, c: Color, big := false) -> void:
 	if not seen(p, 70.0): return
+	var now := Time.get_ticks_msec()
+	_nums = _nums.filter(func(q): return is_instance_valid(q.l) and now - q.t < 1100)
 	var cam := get_viewport().get_camera_3d(); var k := clampf(cam.global_position.distance_to(p) / 7.0, 0.9, 4.0) * Game.ui_scale()
-	var l := Label3D.new(); l.text = text; l.modulate = c; l.outline_modulate = Color(c.r * 0.16, c.g * 0.12, c.b * 0.20, 1.0); l.outline_size = 22; l.font_size = 88 if big else 60; l.pixel_size = 0.0042 * k; l.billboard = BaseMaterial3D.BILLBOARD_ENABLED; l.no_depth_test = true; l.render_priority = 5; l.outline_render_priority = 4; add_child(l)
-	var side := cam.global_basis.x * randf_range(-0.55, 0.55) * minf(k, 2.0); l.global_position = p + side * 0.4; l.scale = Vector3.ONE * 0.3
-	var t := create_tween(); t.tween_property(l, "scale", Vector3.ONE * (1.45 if big else 1.2), 0.09).set_ease(Tween.EASE_OUT); t.tween_property(l, "scale", Vector3.ONE, 0.13)
-	var m := create_tween().set_parallel(); m.tween_property(l, "global_position", l.global_position + side + Vector3(0, 0.95 * minf(k, 2.2), 0), 0.95).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC); m.tween_property(l, "modulate:a", 0.0, 0.3).set_delay(0.62); m.tween_property(l, "outline_modulate:a", 0.0, 0.3).set_delay(0.62); m.chain().tween_callback(l.queue_free)
+	var tick := text.is_valid_int()
+	var taken := {}
+	for q in _nums:
+		if q.p.distance_to(p) > 2.2: continue
+		if tick and q.sum > 0 and q.col == c and now - q.t < 450:
+			q.sum += int(text); q.l.text = str(q.sum); q.l.scale = Vector3.ONE * 1.3
+			q.l.create_tween().tween_property(q.l, "scale", Vector3.ONE, 0.14)
+			return
+		if now - q.t < 800: taken[q.slot] = true
+	var slot := 0
+	while taken.has(slot): slot += 1
+	var l := Label3D.new(); l.text = text; l.modulate = c; l.outline_modulate = Color(c.r * 0.16, c.g * 0.12, c.b * 0.20, 1.0); l.outline_size = 22; l.font_size = (88 if big else 60) if text.length() < 6 else 52; l.pixel_size = 0.0042 * k; l.billboard = BaseMaterial3D.BILLBOARD_ENABLED; l.no_depth_test = true; l.render_priority = 5; l.outline_render_priority = 4; add_child(l)
+	# middle first, then right, left, and a row higher
+	var side: Vector3 = cam.global_basis.x * [0.0, 0.8, -0.8][slot % 3] * minf(k, 2.0)
+	var lift := Vector3(0, ((slot / 3) % 3) * 0.55 * minf(k, 2.0), 0)
+	l.global_position = p + side * 0.6 + lift; l.scale = Vector3.ONE * 0.3
+	_nums.append({"l": l, "p": p, "t": now, "slot": slot, "sum": int(text) if tick else 0, "col": c})
+	var t := l.create_tween(); t.tween_property(l, "scale", Vector3.ONE * (1.45 if big else 1.2), 0.09).set_ease(Tween.EASE_OUT); t.tween_property(l, "scale", Vector3.ONE, 0.13)
+	var m := l.create_tween().set_parallel(); m.tween_property(l, "global_position", l.global_position + Vector3(0, 0.95 * minf(k, 2.2), 0), 0.95).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC); m.tween_property(l, "modulate:a", 0.0, 0.3).set_delay(0.62); m.tween_property(l, "outline_modulate:a", 0.0, 0.3).set_delay(0.62); m.chain().tween_callback(l.queue_free)
 
 # ---- simple building blocks ----
 func burst(p: Vector3, c: Color, n := 10, r := 1.4, up := 0.6) -> void:

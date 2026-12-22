@@ -24,6 +24,8 @@ var _quest: HudQuest
 var _compass: HudCompass
 var _plate: HudPlate
 var _strip: HudStrip
+var _marks: CombatMarks
+var _fighting: HudFight
 var _war := false             # a foe is locked or a wild beast has turned on us
 var _wild := false            # something wild is close enough to stalk or lock
 var _touchp: HudTouch
@@ -74,6 +76,10 @@ func _ready() -> void:
 	_plate = HudPlate.new()
 	_plate.visible = false
 	_world.add_child(_plate)
+	_fighting = HudFight.new()
+	_fighting.plate = _plate
+	_world.add_child(_fighting)
+	tree_exiting.connect(func(): if is_instance_valid(_marks): _marks.queue_free())
 	_strip = HudStrip.new()
 	_strip.visible = false
 	_world.add_child(_strip)
@@ -183,6 +189,11 @@ func _process(dt: float) -> void:
 	var low: bool = Game.P.hp < Game.max_hp() * 0.3
 	_hurt.visible = low
 	if low: _hurt.modulate = Color(0.75, 0.05, 0.02, 0.42 + 0.14 * sin(_flash_t * 5.0))
+	if _marks == null:
+		_marks = CombatMarks.new()
+		Game.world.add_child(_marks)
+	_marks.pl = pl
+	_fighting.pl = pl
 	_sense()
 	_status.refresh(main, pl, _war, dt)
 	_quest.refresh(main, _war, dt)
@@ -202,6 +213,14 @@ func _process(dt: float) -> void:
 	if btns.has("use"): _touchp.at = btns.use.pos
 	_touchp.pressed = "use" in held.values()
 	_touchp.refresh(dt)
+
+# The slow beat of whatever asks to be pressed, 0..1.
+func _beat() -> float: return snappedf(fmod(_flash_t, 0.9) / 0.9, 0.05)
+
+func _matchup(m: Dictionary) -> int:
+	if not is_instance_valid(pl.lock) or float(m.power) <= 0.0: return 0
+	var k := DB.effect(m.element, pl.lock.def.elements)
+	return 1 if k > 1.1 else (-1 if k < 0.9 else 0)
 
 func _sense() -> void:
 	_war = pl.lock != null
@@ -254,7 +273,8 @@ func _feed_buttons(dt: float) -> void:
 			face.tex = tex
 			face.queue_redraw()
 		_put("beast", {"name": Game.bname(b), "level": int(b.level), "tint": DB.el_color(d.elements[0]), "hp": snappedf(b.hp / float(Rules.stat(b, "hp")), 0.01),
-			"bond": snappedf(float(b.bond) / 100.0, 0.02), "on": alive and c.order_target != null and is_instance_valid(c.order_target)}, dt)
+			"bond": snappedf(float(b.bond) / 100.0, 0.02), "on": alive and c.order_target != null and is_instance_valid(c.order_target),
+			"next": _beat() if alive and not c.dead and is_instance_valid(pl.lock) and c.order_target == null and not c.hold_fire else -1.0}, dt)
 		for i in 4:
 			var key := "m%d" % i
 			if i >= b.moves.size() or not _war:
@@ -264,15 +284,17 @@ func _feed_buttons(dt: float) -> void:
 			var left: float = c.cds.get(b.moves[i], 0.0) if alive else 0.0
 			var queued: bool = alive and c.order_move == b.moves[i]
 			_put(key, {"icon": "kind:" + m.kind, "tint": DB.el_color(m.element), "el": m.element, "cd": left / float(m.cooldown), "secs": ceilf(left),
-				"on": queued, "dim": b.hp <= 0.0}, dt)
+				"on": queued, "dim": b.hp <= 0.0, "mark": _matchup(m)}, dt)
 			if key in held.values() or queued: _tip = [m.name, DB.el_color(m.element), btns[key].pos]
 	var stones := Game.count(stone)
-	_put("throw", {"icon": "item:" + stone, "tint": Color("#1d4a52"), "count": stones, "dim": stones == 0, "zoom": 1.3, "on": pl.lock != null and stones > 0}, dt)
+	_put("throw", {"icon": "item:" + stone, "tint": Color("#1d4a52"), "count": stones, "dim": stones == 0, "zoom": 1.3, "on": pl.lock != null and stones > 0,
+		"next": _beat() if stones > 0 and is_instance_valid(pl.lock) and not pl.lock.echo and pl.lock.hp_ratio() < 0.3 else -1.0}, dt)
 	var baits := Game.count(bait_i)
 	_put("bait", {"icon": "item:" + bait_i, "tint": UI.INK, "count": baits, "dim": baits == 0, "zoom": 1.25}, dt)
 	_put("lock", {"icon": "lock", "tint": UI.INK, "on": pl.lock != null}, dt, _wild or _war)
 	_put("jump", {"icon": "jump", "tint": UI.INK}, dt)
-	_put("dodge", {"icon": "dodge", "tint": UI.INK}, dt, _war)
+	var danger := CombatMarks.attackers(pl).any(func(b): return b.target == pl and b._cast > 0.0)
+	_put("dodge", {"icon": "dodge", "tint": UI.INK, "on": danger, "next": _beat() if danger else -1.0}, dt, _war)
 	_put("crouch", {"icon": "crouch", "tint": UI.INK, "on": pl.crouching}, dt, _wild or pl.crouching)
 	_put("menu", {"icon": "satchel", "tint": UI.INK}, dt)
 	_put("ride", {"icon": "ride", "tint": UI.INK, "on": pl.riding}, dt, alive and c.def.ride)

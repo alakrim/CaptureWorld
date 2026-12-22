@@ -50,6 +50,61 @@ func walk_up(q: Dictionary, gap := 1.0) -> void:
 func wants(k: String) -> bool:
 	return want.is_empty() or k in want
 
+# Companion and a land beast out of their depth.
+func afloat(id: String, lv: int) -> void:
+	var W: World = Game.world
+	Game.P.party[0] = Rules.new_beast(id, lv)
+	var sp := Vector2.ZERO
+	for r in range(0, 400, 4):
+		for k in 16:
+			var q2 := Vector2(-690 + cos(k * 0.39) * r, 330 + sin(k * 0.39) * r)
+			if sp == Vector2.ZERO and W.height_at(q2.x, q2.y) < -3.0: sp = q2
+	await calm(sp, 0.4)
+	M.player.global_position.y = -0.9
+	var f: Beast = W.eco.spawn("flora_grazor", 8, M.player.global_position + foe_at(8.0, 2.5), 0)
+	f.set_process(true)
+	M.player.companion.global_position = M.player.global_position + foe_at(5.0, -2.5)
+	await w(40)
+	await snap("afloat_" + id)
+	f.queue_free(); W.eco.beasts.erase(f)
+
+# One fight, photographed as it unfolds.
+func duel(name: String, at: Vector2, who: Array, echo := false) -> void:
+	await calm(at, -0.7)
+	Game.P.hp = Game.max_hp()
+	if name == "swim": M.player.global_position.y = -0.9
+	Game.P.party[0].hp = Rules.stat(Game.P.party[0], "hp")
+	M.summon()
+	await w(20)
+	var foes := []
+	for q in who:
+		var f: Beast = Game.world.eco.spawn(q[0], q[1], M.player.global_position + (foe_at(q[2], q[3])), 0, echo)
+		foes.append(f)
+	await w(10)
+	M.player.set_lock(foes[0])
+	M.order_toggle()
+	for f in foes:
+		f.target = M.player.companion if f == foes[0] else M.player
+		f.state = "fight"
+		f.enraged = 60.0
+	var at_frame := 0
+	for t in [8, 26, 44, 66, 100]:
+		await w(t - at_frame)
+		at_frame = t
+		Game.P.hp = Game.max_hp()
+		if M.player.companion: M.player.companion.data.hp = M.player.companion.max_hp()
+		await snap("%s_%03d" % [name, t])
+	foes[0].data.hp = 1.0
+	foes[0].hit(5.0, M.player.companion)
+	await w(30)
+	await snap(name + "_won")
+	for f in foes:
+		if is_instance_valid(f) and not f.dead: f.queue_free(); Game.world.eco.beasts.erase(f)
+
+func foe_at(d: float, side: float) -> Vector3:
+	var f := Vector3(-sin(M.player.cam_yaw), 0, -cos(M.player.cam_yaw))
+	return f * d + f.cross(Vector3.UP) * side
+
 func _ready() -> void:
 	var a := OS.get_cmdline_user_args()
 	dir = a[0]
@@ -347,4 +402,21 @@ func _ready() -> void:
 		await w(20)
 		await snap("hurt_no_lock")
 		Game.P.hp = Game.max_hp()
+	if wants("fight"):
+		Game.P.party[0] = Rules.new_beast("ignis", 24)
+		Game.P.active = 0
+		for who in [["ignis", 12], ["ignirath", 40]]:
+			await afloat(who[0], who[1])
+		await duel("large", Vector2(95, 260), [["gravemaul", 20, 9.0, 1.0]])
+		await duel("flyer", Vector2(95, 260), [["skirlamar", 20, 10.0, 2.0]])
+		var W: World = Game.world
+		var sp := Vector2.ZERO
+		for r in range(0, 400, 4):
+			for k in 16:
+				var q2 := Vector2(-690 + cos(k * 0.39) * r, 330 + sin(k * 0.39) * r)
+				if sp == Vector2.ZERO and W.height_at(q2.x, q2.y) < -2.6: sp = q2
+		await duel("swim", sp, [["grimharn", 20, 8.0, 1.0]])
+		await duel("echo", Vector2(95, 260), [["forgrun", 24, 10.0, 1.0]], true)
+		await duel("two", Vector2(95, 260), [["flora_grazor", 18, 8.0, 3.0], ["flora_grazor", 18, 8.0, -3.0]])
+		await duel("behind", Vector2(95, 260), [["flora_grazor", 18, 8.0, 0.0], ["marauk", 18, -9.0, 2.0]])
 	get_tree().quit()

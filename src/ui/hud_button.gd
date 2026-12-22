@@ -86,6 +86,18 @@ func _draw() -> void:
 		draw_circle(b, 9.0, Color(UI.DEEP, 0.92))
 		draw_arc(b, 9.0, 0, TAU, 24, tint, 1.3, true)
 		UI.icon(self, "el:" + st.el, b, 13.0, tint.lightened(0.45), false)
+	var next: float = st.get("next", -1.0)
+	if next >= 0.0 and cd <= 0.02:      # this is the one to press
+		var grow := r + 2.0 + next * 7.0
+		draw_arc(c, grow, 0, TAU, 56, Color(1.0, 0.88, 0.5, 1.0 - next * 0.75), 3.0 - next * 1.5, true)
+	var mark: int = st.get("mark", 0)
+	if mark != 0:                       # strong or weak against the locked foe
+		var m := c + Vector2(-r * 0.72, -r * 0.72)
+		var mc := UI.GOOD if mark > 0 else Color("#ff9a80")
+		draw_circle(m, 9.0, Color(UI.DEEP, 0.94))
+		draw_arc(m, 9.0, 0, TAU, 24, mc, 1.3, true)
+		var dy := -1.0 if mark > 0 else 1.0
+		draw_polyline(PackedVector2Array([m + Vector2(-4.5, -2 * dy), m + Vector2(0, 3 * dy), m + Vector2(4.5, -2 * dy)]), mc, 2.4, true)
 	if _flash > 0.0:
 		var k := 1.0 - _flash
 		draw_arc(c, r + k * 12.0, 0, TAU, 48, Color(1, 0.95, 0.75, _flash), 3.0 * _flash + 0.5, true)

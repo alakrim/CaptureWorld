@@ -28,6 +28,8 @@ func _draw() -> void:
 		var hc := UI.AIR if hp > 0.5 else (UI.STAMINA if hp > 0.22 else UI.HP)
 		draw_arc(c, R + 0.5, -PI / 2, -PI / 2 + TAU * hp, 64, hc, 4.0, true)
 	draw_arc(c, R + 4.0, 0, TAU, 64, UI.BRASS if st.on else Color(UI.BRASS, 0.6), 1.3, true)
+	var next: float = st.get("next", -1.0)
+	if next >= 0.0: draw_arc(c, R + 6.0 + next * 9.0, 0, TAU, 64, Color(1.0, 0.88, 0.5, 1.0 - next * 0.8), 3.0 - next * 1.5, true)
 	# ribbon
 	var w := maxf(72.0, UI.width(st.name, 17, UI.display()) + 14.0)
 	var at := c + Vector2(0, R + 7.0)
