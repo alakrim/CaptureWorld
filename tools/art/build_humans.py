@@ -187,6 +187,39 @@ def tousled(M,s,o,cols,rng):
     def tuft(a,e0,e1,w,flick,k=1.,lift=.03,bend=0.):
         """from elevation e0 to e1 (sine) at the angle a (0 = front, pi = back)"""
         c0,c1=np.sqrt(max(0,1-e0*e0)),np.sqrt(max(0,1-e1*e1)); lockon(M,s,(np.sin(a)*c0,e0,-np.cos(a)*c0),(np.sin(a+bend*.6)*c1,e1,-np.cos(a+bend*.6)*c1),w,cols(k),lift=lift,flick=flick,bend=bend)
+    def fall(a,e0,y,rad,w,k=1.,lift=.02,bend=0.):
+        """a tuft that leaves the skull and hangs down to the height y"""
+        c0=np.sqrt(max(0,1-e0*e0)); lockon(M,s,(np.sin(a)*c0,e0,-np.cos(a)*c0),(np.sin(a),-.3,-np.cos(a)),w,cols(k),lift=lift,flick=.0,bend=bend,end_pos=V(np.sin(a)*rad,y,.006-np.cos(a)*rad))
+    for k,x in enumerate(np.linspace(-1,1,7)):            # broad points that fall over the nape down to the collar
+        fall(np.pi+x*1.05,.12,1.418-.020*(k%2)+.030*abs(x),.104,.060,.82,.020,.08*(-1)**k)
+    for k,x in enumerate(np.linspace(-1,1,8)):            # choppy layer over it, long and short in turn
+        fall(np.pi+x*1.75+.08*(-1)**k,.55,1.488-.034*(k%2)+.030*abs(x),.128+.010*(k%2),.056,.92,.026,.12*(-1)**k)
+    for k,x in enumerate(np.linspace(-1,1,7)):            # upper layer, its points between the lower ones
+        a=np.pi+x*2.1+.2; tuft(a,.93,.04+.20*(k%2),.050,.020+.018*((k+1)%2),1.0,.032,.22*(-1)**(k+1))
+    for k,a in enumerate((-2.7,-1.4,-.2,1.2,2.4)):        # crown
+        tuft(a+.2,.985,.52,.050,.026,1.08,.034,.26)
+    for x,y,z in((.030,1.772,.030),(-.045,1.758,.052)): lockon(M,s,(x*2,.98,.10),(x*5,.90,.30),.024,cols(1.12),lift=.030,flick=.02,end_pos=V(x*1.8,y,z))      # two tufts that never lie down
+    sweep=o.get("sweep",.22)
+    for x,y,wd in((-.78,.20,.026),(-.52,.38,.030),(-.24,.47,.032),(.06,.44,.033),(.36,.50,.030),(.64,.36,.029),(.85,.16,.025)):
+        if o.get("old"): y+=.34
+        lockon(M,s,(x*.35-sweep*.5,.93,-.22),(x+sweep*.35,y,-.82),wd,cols(1.06),lift=.026,flick=.016,bend=-.08,off=.012)
+    for q in(-1,1):   # locks in front of the ears
+        lockon(M,s,(q*.62,.68,-.3),(q*.93,-.30,-.34),.021,cols(),lift=.016,flick=.01,end_pos=V(q*.108,1.45 if long else 1.53,-.058) if long else None)
+    # crown, a little unruly
+    for k,a in enumerate((-2.6,-1.6,-.5,.7,1.8,2.9)):
+        lockon(M,s,whorl,(np.sin(a)*.8,.62,-np.cos(a)*.8),.038,cols(1.04),lift=.024,flick=.018 if k%2 else .026,bend=.12)
+    if style=="tail":
+        base=V(0,1.63,.115); pad(M,base,V(.028,.028,.024),o.get("trim",mul(h,.5)),"head",2.4,8,6)
+        for x in(-1,0,1): lock(M,(base,base+V(x*.03,.02,.085),base+V(x*.07,-.11,.13),base+V(x*.075,-.27,.09)),.042,V(x*.3,.3,1),"head",cols(),0,0,"flame",rings=7,th=.55)
+    if style=="bun":
+        pad(M,V(0,1.655,.108),V(.055,.05,.048),mul(h,1.05),"head",2.3,10,8,mul(h,.82))
+        for a in(-1.2,0,1.2): lockon(M,s,(np.sin(a)*.6,.5,.7),(np.sin(a)*.1,.55,1),.03,cols(),lift=.03)
+
+def tousled(M,s,o,cols,rng):
+    """short wind-blown hair: thick tufts that lift off the head and end in points, ears and nape free"""
+    def tuft(a,e0,e1,w,flick,k=1.,lift=.03,bend=0.):
+        """from elevation e0 to e1 (sine) at the angle a (0 = front, pi = back)"""
+        c0,c1=np.sqrt(max(0,1-e0*e0)),np.sqrt(max(0,1-e1*e1)); lockon(M,s,(np.sin(a)*c0,e0,-np.cos(a)*c0),(np.sin(a+bend*.6)*c1,e1,-np.cos(a+bend*.6)*c1),w,cols(k),lift=lift,flick=flick,bend=bend)
     for k,x in enumerate(np.linspace(-1,1,5)):            # nape: close to the skull, three soft points
         tuft(np.pi+x*1.15,.05,-.62+.16*abs(x)+.05*(k%2),.050,.004,.78,.010,.10*(-1)**k)
     for k,x in enumerate(np.linspace(-1,1,6)):            # broad masses round the back of the head, ends kicked outwards
@@ -297,8 +330,10 @@ def torso(M,o):
 
 def collar(M,s,o,col):
     """a soft folded collar or scarf"""
-    def ring(y,rx,rz,dip,n=13): return [V(np.sin(a)*rx,y-dip*max(0,np.cos(a))**3,.012-np.cos(a)*rz) for a in np.linspace(-np.pi,np.pi,n)]      # the seam lies at the nape
-    tube(M,s,ring(1.447,.058,.064,.028),[.023]*13,col,bone="chest",sides=5)
+    def ring(y,rx,rz,dip,n=13): return [V(np.sin(a)*rx,y-dip*max(0,np.cos(a))**3,.012-np.cos(a)*rz) for a in np.linspace(-np.pi-.22,np.pi+.22,n)]      # the ends overlap at the nape, so no seam shows
+    if o.get("scarf"): tube(M,s,ring(1.447,.058,.064,.028),[.023]*13,col,bone="chest",sides=5)
+    else:      # a tall collar, folded over: high at the nape, open at the throat
+        tube(M,s,ring(1.474,.062,.066,.052),[.022]*13,mul(col,.94),bone="chest",sides=6); tube(M,s,ring(1.446,.082,.086,.052),[.026]*13,col,bone="chest",sides=6)
     if o.get("scarf"):
         tube(M,s,ring(1.425,.078,.082,.045),[.027]*13,mul(col,.88),bone="chest",sides=5)
         for dx,L in((-.02,.2),(.035,.15)): lock(M,(V(dx,1.385,-.082),V(dx*1.3,1.33,-.125),V(dx*1.8,1.33-L*.6,-.12),V(dx*2.6,1.33-L,-.118)),.032,V(0,0,-1),"chest",(mul(col,.82),col,mul(col,1.08)),0,.12,"fur",rings=6,th=.22)
@@ -538,10 +573,10 @@ def human(name,o):
     paint.light(M,strength=.85,reach=.16,soften=o["skin"],low_shade=.7)
     M.calm="head"; write_glb(OUT/f"{name}.glb",M,bones); return name,len(np.concatenate(M.f))
 
-BASE=dict(boot="#76492e",belt="#6b4128",pants="#4a3f38",male=True)
+BASE=dict(boot="#7e5e42",belt="#6c4d35",pants="#554a42",male=True)
 HUM=dict(
- warden=dict(adventurer=True,short=True,hair="#3a231a",skin="#f6cba6",iris="#5a7fae",style="tousled",shirt="#e9e0cb",under="#6f6258",vest="#2f5074",vtrim="#8a5a36",glove="#4a3226",bracer="#8a5a36",pack="#8a5632",pants="#46392f",collar="#e9e0cb"),
- warden_b=dict(adventurer=True,short=True,hair="#2c2534",skin="#cd9069",iris="#4f9a6a",style="long",male=False,shirt="#e6e8da",under="#6c7080",vest="#76404c",vtrim="#c89a58",glove="#40302c",bracer="#7a4e34",pack="#8a7048",pants="#3f4652",scarf=True,collar="#c8a058",bulk=.92),
+ warden=dict(adventurer=True,short=True,hair="#4e392e",skin="#f6cba6",iris="#5a7fae",style="tousled",shirt="#e9e0cb",under="#6f6258",vest="#35536f",vtrim="#8a6442",glove="#544032",bracer="#806042",pack="#896646",pants="#5c4f45",collar="#e9e0cb"),
+ warden_b=dict(adventurer=True,short=True,hair="#2c2534",skin="#cd9069",iris="#4f9a6a",style="long",male=False,shirt="#e6e8da",under="#6c7080",vest="#76404c",vtrim="#c89a58",glove="#40302c",bracer="#785846",pack="#867258",pants="#3f4652",scarf=True,collar="#c8a058",bulk=.92),
  npc_elder=dict(outfit="elder",hair="#e8e2da",skin="#eabc98",iris="#6a7a6a",style="bun",old=True,male=False,shirt="#4f4a74",robe="#5e5a86",trim="#e4c070",cargo=False,collar="#d8c8a0",scarf=True,bulk=1.04,belt="#8a5a36",face=1.04),
  npc_smith=dict(outfit="smith",hair="#a8401c",skin="#d99c72",iris="#6a4a2a",style="crop",beard=.85,bdrop=.024,shirt="#8f9aa8",pants="#3c3a40",apron="#7a4a2e",bracer="#54382a",glove="#3c2a22",bulk=1.3,face=1.14,sweep=.05),
  npc_scout=dict(outfit="scout",hair="#e8a83c",skin="#f6d2b2",iris="#3f8a68",style="tail",male=False,shirt="#f0e9d8",under="#6a7a5a",vest="#8a5a3a",vtrim="#e0c078",bracer="#86603e",glove="#54402c",pants="#4a5648",scarf=True,collar="#c8663c",bulk=.88,trim="#c8663c",boot="#5c3a28"),
