@@ -79,7 +79,7 @@ M=230000; gx_=rng.uniform(-H+20,H-20,M); gz_=rng.uniform(-H+20,H-20,M); ii=((gx_
 SMALL={"fern","flowerpatch","reeds","bush"}
 for x,z,i,j,b in zip(gx_,gz_,ii,jj,b_):
     mx=MIXT[IDS[b]]; ks=list(mx); tot=sum(mx.values()); 
-    if rng.random()>tot/42*(1+1.1*clump[j,i]*1.6): continue
+    if rng.random()>tot/24*(1+2.2*clump[j,i]): continue
     t=ks[np.searchsorted(np.cumsum([mx[k] for k in ks]),rng.random()*tot)]; hh_=h[j,i]; sl=slope[j,i]
     if t=="reeds":
         if not -.5<hh_<1.6: continue

@@ -1,15 +1,15 @@
 [
  {
   "num": 106,
-  "id": "scorrel",
-  "name": "Scorrel",
-  "title": "Kiln Newt",
+  "id": "flowlet",
+  "name": "Flowlet",
+  "title": "Lavawalker",
   "elements": [
    "ember"
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Scorrel sleep on cooling lava and wake with a new crust to scratch off. The flakes stay warm for a day, which campers value.",
+  "lore": "Flowlet tiptoe across cooling flows looking for grubs. The crust they peel off stays warm for a day, which campers value.",
   "habitat": {
    "biomes": [
     "cinderlands"
@@ -67,7 +67,7 @@
    },
    {
     "level": 16,
-    "id": "claw_rake"
+    "id": "lick_wounds"
    },
    {
     "level": 26,
@@ -81,7 +81,7 @@
    "condition_id": "near_fire"
   },
   "evolution": {
-   "to": "scorchide",
+   "to": "braidarm",
    "level": 43,
    "bond": 40,
    "item": null,
@@ -97,38 +97,45 @@
     "chance": 0.4
    },
    {
-    "item": "scale",
-    "chance": 0.4
+    "item": "resin",
+    "chance": 0.3
    }
   ],
   "ride": null,
   "visual": {
-   "body": "lizard",
+   "body": "octopus",
+   "shape": {
+    "head": 1.3,
+    "legs": 0.8,
+    "width": 1.1
+   },
    "size": 0.4,
    "bulk": 1.0,
    "colors": {
-    "main": "#e2622c",
-    "belly": "#ffd38a",
-    "accent": "#4a2b2b"
+    "main": "#19a39a",
+    "belly": "#fff4cf",
+    "accent": "#ff5a7a"
    },
    "features": [
     "spots",
-    "tail_flame"
+    "antennae",
+    "gem_forehead"
    ],
-   "glow": 0.4
+   "glow": 0.55,
+   "hook": "Walks on eight arms over cooling lava, lifting them in turn so none stays long enough to burn."
   }
  },
  {
   "num": 107,
-  "id": "scorchide",
-  "name": "Scorchide",
-  "title": "Crustback Lizard",
+  "id": "braidarm",
+  "name": "Braidarm",
+  "title": "Rubble Juggler",
   "elements": [
    "ember"
   ],
   "rarity": "uncommon",
   "stage": 2,
-  "lore": "Scorchide let the ash settle on them until they pass for rubble, then crack open at the joints when something edible steps close.",
+  "lore": "Braidarm heap stones over themselves and pass for rubble until something edible steps close.",
   "habitat": {
    "biomes": [
     "cinderlands"
@@ -151,7 +158,7 @@
    "prey": [
     "fumara",
     "sootick",
-    "emberu"
+    "cindle"
    ],
    "social": "solitary",
    "group_size": [
@@ -184,7 +191,7 @@
    },
    {
     "level": 1,
-    "id": "claw_rake"
+    "id": "tackle"
    },
    {
     "level": 20,
@@ -223,40 +230,46 @@
     "chance": 0.5
    },
    {
-    "item": "scale",
-    "chance": 0.6
+    "item": "tough_hide",
+    "chance": 0.4
    }
   ],
   "ride": "ground",
   "visual": {
-   "body": "lizard",
+   "body": "octopus",
+   "shape": {
+    "head": 1.1,
+    "legs": 1.4,
+    "width": 1.3
+   },
    "size": 1.5,
-   "bulk": 1.3,
+   "bulk": 1.2,
    "colors": {
-    "main": "#9c3a24",
-    "belly": "#e8a85c",
-    "accent": "#ff8b1f"
+    "main": "#0f6f73",
+    "belly": "#ffe2a8",
+    "accent": "#ff3f6c"
    },
    "features": [
+    "spots",
     "back_spikes",
-    "back_crystals",
-    "tail_flame",
-    "fangs"
+    "gem_forehead",
+    "horns_curved"
    ],
-   "glow": 0.55
+   "glow": 0.6,
+   "hook": "Holds a rock in each of several arms as a disguise and drops them all at once to grab."
   }
  },
  {
   "num": 108,
   "id": "calderax",
   "name": "Calderax",
-  "title": "Caldera Drake",
+  "title": "Living Caldera",
   "elements": [
    "ember"
   ],
   "rarity": "rare",
   "stage": 3,
-  "lore": "A Calderax swims the lava lake with only its ridge showing. When it hauls out, the rock under it softens.",
+  "lore": "A Calderax wades the lava lake with only its crater showing. When it hauls out, the rock under it softens.",
   "habitat": {
    "biomes": [
     "cinderlands"
@@ -278,9 +291,9 @@
   "ecology": {
    "diet": "carnivore",
    "prey": [
-    "scorchide",
-    "magmel",
-    "pumbra"
+    "braidarm",
+    "porpyre",
+    "pumiro"
    ],
    "social": "solitary",
    "group_size": [
@@ -325,7 +338,7 @@
    },
    {
     "level": 50,
-    "id": "ground_pound"
+    "id": "headlong_charge"
    },
    {
     "level": 53,
@@ -354,8 +367,8 @@
     "chance": 1.0
    },
    {
-    "item": "scale",
-    "chance": 0.8
+    "item": "crystal_shard",
+    "chance": 0.5
    },
    {
     "item": "ore_nugget",
@@ -364,36 +377,43 @@
   ],
   "ride": "ground",
   "visual": {
-   "body": "lizard",
+   "body": "octopus",
+   "shape": {
+    "head": 1.6,
+    "neck": 1.2,
+    "legs": 1.6,
+    "width": 1.4
+   },
    "size": 3.2,
-   "bulk": 1.45,
+   "bulk": 1.4,
    "colors": {
-    "main": "#7c2318",
-    "belly": "#f0a640",
-    "accent": "#ffd23a"
+    "main": "#063f4a",
+    "belly": "#8ef0dc",
+    "accent": "#fffbe0"
    },
    "features": [
+    "back_crystals",
     "back_spikes",
+    "gem_forehead",
     "horns_straight",
-    "tail_flame",
-    "fangs",
-    "back_crystals"
+    "halo"
    ],
-   "glow": 0.75
+   "glow": 0.9,
+   "hook": "Its mantle has grown into a second caldera that fills with lava and tips out when it is angry."
   }
  },
  {
   "num": 109,
-  "id": "pumbra",
-  "name": "Pumbra",
-  "title": "Pumice Hatchling",
+  "id": "pumiro",
+  "name": "Pumiro",
+  "title": "Pumice Rower",
   "elements": [
    "stone",
    "ember"
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Pumbra are light enough to float on a lava river and ride it downstream to better feeding, arguing about where to get off.",
+  "lore": "Pumiro ride a lava river downstream to better feeding, arguing about where to get off.",
   "habitat": {
    "biomes": [
     "cinderlands"
@@ -488,33 +508,40 @@
   ],
   "ride": null,
   "visual": {
-   "body": "turtle",
+   "body": "beetle",
+   "shape": {
+    "head": 0.8,
+    "legs": 1.3,
+    "width": 1.4
+   },
    "size": 0.5,
-   "bulk": 1.4,
+   "bulk": 1.3,
    "colors": {
-    "main": "#7d6f6a",
-    "belly": "#e8c49a",
-    "accent": "#ff7b2e"
+    "main": "#d9cfc0",
+    "belly": "#5a4a52",
+    "accent": "#ff8a3a"
    },
    "features": [
     "back_shell",
+    "antennae",
     "spots"
    ],
-   "glow": 0.25
+   "glow": 0.25,
+   "hook": "Its shell is so full of holes it floats, and it paddles down lava rivers with its legs."
   }
  },
  {
   "num": 110,
   "id": "obsidune",
   "name": "Obsidune",
-  "title": "Glassback Tortoise",
+  "title": "Glassback Chimer",
   "elements": [
    "stone",
    "ember"
   ],
   "rarity": "uncommon",
   "stage": 2,
-  "lore": "Obsidune grow plates of black glass that ring when struck. Pyre tenders follow the sound to safe crossings, because one only walks where the crust holds.",
+  "lore": "Obsidune only walk where the crust holds, ringing softly as they go. Their tracks are the safe crossings.",
   "habitat": {
    "biomes": [
     "cinderlands"
@@ -607,35 +634,42 @@
   ],
   "ride": "ground",
   "visual": {
-   "body": "turtle",
+   "body": "beetle",
+   "shape": {
+    "head": 1.0,
+    "legs": 1.5,
+    "length": 1.3,
+    "width": 1.5
+   },
    "size": 2.0,
    "bulk": 1.6,
    "colors": {
-    "main": "#2e2a36",
-    "belly": "#a8664a",
-    "accent": "#ff9a2e"
+    "main": "#1c1422",
+    "belly": "#c44f7a",
+    "accent": "#9ff4ff"
    },
    "features": [
     "back_shell",
     "back_crystals",
-    "beak",
-    "spots"
+    "horn_single",
+    "antennae"
    ],
-   "glow": 0.45
+   "glow": 0.45,
+   "hook": "Grows black glass plates that chime when the ground is thin, so pyre tenders follow the sound."
   }
  },
  {
   "num": 111,
-  "id": "emberu",
-  "name": "Emberu",
-  "title": "Sparkling Wren",
+  "id": "cindle",
+  "name": "Cindle",
+  "title": "Lantern Drifter",
   "elements": [
    "ember",
    "gale"
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Emberu build nests from live coals and fan them all night in shifts. A cold nest means the flock has moved.",
+  "lore": "Cindle rise in flocks from the vents at midday. A still, grey chimney means they have moved.",
   "habitat": {
    "biomes": [
     "cinderlands"
@@ -659,7 +693,7 @@
     4,
     9
    ],
-   "locomotion": "flying",
+   "locomotion": "hover",
    "temperament": "skittish"
   },
   "likes": [
@@ -689,7 +723,7 @@
    },
    {
     "level": 12,
-    "id": "wing_buffet"
+    "id": "dust_devil"
    },
    {
     "level": 22,
@@ -703,7 +737,7 @@
   "capture": {
    "difficulty": 30,
    "preferred_bait": "ember_pepper",
-   "condition": "Feeds in turns with one bird on watch. Offer enough that even the watcher looks down.",
+   "condition": "Feeds in turns with one keeping watch. Offer enough that even the watcher dips down.",
    "condition_id": "while_eating"
   },
   "evolution": {
@@ -720,45 +754,50 @@
   },
   "drops": [
    {
-    "item": "feather",
-    "chance": 0.5
-   },
-   {
     "item": "ember_tuft",
     "chance": 0.3
+   },
+   {
+    "item": "light_dust",
+    "chance": 0.4
    }
   ],
   "ride": null,
   "visual": {
-   "body": "avian",
-   "size": 0.35,
-   "bulk": 1.0,
+   "body": "jelly",
+   "shape": {
+    "head": 0.9,
+    "legs": 1.3,
+    "width": 0.9
+   },
+   "size": 0.4,
+   "bulk": 0.9,
    "colors": {
-    "main": "#f0852d",
-    "belly": "#ffe0a0",
-    "accent": "#c1302a"
+    "main": "#a56cf0",
+    "belly": "#fff6e8",
+    "accent": "#ffdf4f"
    },
    "features": [
-    "wings_feather",
-    "tail_flame",
-    "beak",
-    "crest_feather"
+    "tentacles",
+    "sparks",
+    "halo"
    ],
-   "glow": 0.5
+   "glow": 0.7,
+   "hook": "Fills its bell with hot air from a vent and floats off, steering by curling its threads."
   }
  },
  {
   "num": 112,
   "id": "pyrelle",
   "name": "Pyrelle",
-  "title": "Pyre Dancer",
+  "title": "Ring Dancer",
   "elements": [
    "ember",
    "gale"
   ],
   "rarity": "rare",
   "stage": 2,
-  "lore": "Pyrelle dance in the thermals above open lava to court, and the pair that rises highest nests first. They ignore everything below while dancing.",
+  "lore": "Pyrelle whirl above open lava, and the pair that rises highest settles first. They ignore everything below while dancing.",
   "habitat": {
    "biomes": [
     "cinderlands"
@@ -785,7 +824,7 @@
     2,
     2
    ],
-   "locomotion": "flying",
+   "locomotion": "hover",
    "temperament": "curious"
   },
   "likes": [
@@ -823,7 +862,7 @@
    },
    {
     "level": 52,
-    "id": "feather_storm"
+    "id": "dust_devil"
    },
    {
     "level": 56,
@@ -843,45 +882,52 @@
   },
   "drops": [
    {
-    "item": "feather",
-    "chance": 1.0
-   },
-   {
     "item": "ember_tuft",
     "chance": 0.5
+   },
+   {
+    "item": "light_dust",
+    "chance": 1.0
    }
   ],
   "ride": "flying",
   "visual": {
-   "body": "avian",
+   "body": "jelly",
+   "shape": {
+    "head": 1.4,
+    "neck": 1.2,
+    "legs": 1.6,
+    "width": 1.2
+   },
    "size": 1.8,
    "bulk": 0.8,
    "colors": {
-    "main": "#d93a2a",
-    "belly": "#ffc76a",
-    "accent": "#ffe14d"
+    "main": "#5b2fa8",
+    "belly": "#ffd9ec",
+    "accent": "#fff07a"
    },
    "features": [
-    "wings_feather",
-    "tail_feather",
-    "tail_flame",
-    "crest_feather",
-    "halo"
+    "tentacles",
+    "mane_cloud",
+    "halo",
+    "flowers",
+    "sparks"
    ],
-   "glow": 0.65
+   "glow": 0.85,
+   "hook": "Spins its long ribbon arms in the thermals to court, drawing rings of fire in the air."
   }
  },
  {
   "num": 113,
   "id": "sootick",
   "name": "Sootick",
-  "title": "Cinder Beetle",
+  "title": "Soot Scourer",
   "elements": [
    "ember"
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Sootick eat soot and leave clean rock behind. A burst of them from underfoot means the ground is about to open.",
+  "lore": "Sootick graze the blackest rock they can find. A burst of them from underfoot means the ground is about to open.",
   "habitat": {
    "biomes": [
     "cinderlands"
@@ -970,33 +1016,40 @@
   "ride": null,
   "visual": {
    "body": "beetle",
+   "shape": {
+    "head": 1.2,
+    "legs": 0.7,
+    "length": 0.8,
+    "width": 1.2
+   },
    "size": 0.3,
    "bulk": 1.3,
    "colors": {
-    "main": "#3a2e30",
-    "belly": "#c2603a",
-    "accent": "#ff6a1f"
+    "main": "#e4e0d6",
+    "belly": "#3a2e38",
+    "accent": "#ff5f8f"
    },
    "features": [
     "antennae",
     "back_shell",
     "sparks"
    ],
-   "glow": 0.35
+   "glow": 0.35,
+   "hook": "Eats soot and comes out bone white, leaving a clean trail across black rock."
   }
  },
  {
   "num": 114,
   "id": "fumara",
   "name": "Fumara",
-  "title": "Ashwing",
+  "title": "Burnt Page",
   "elements": [
    "shade",
    "ember"
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Fumara settle on anything still and pale it to grey. Sleepers in the Cinderlands wake looking like statues.",
+  "lore": "Fumara settle on anything still and layer it like old paper. Sleepers in the Cinderlands wake looking half archived.",
   "habitat": {
    "biomes": [
     "cinderlands"
@@ -1088,32 +1141,39 @@
   "ride": null,
   "visual": {
    "body": "moth",
+   "shape": {
+    "head": 0.8,
+    "length": 1.2,
+    "width": 1.4,
+    "tail": 1.4
+   },
    "size": 0.6,
-   "bulk": 0.9,
+   "bulk": 0.8,
    "colors": {
-    "main": "#5a5054",
-    "belly": "#a89a96",
-    "accent": "#ff7438"
+    "main": "#cfc8bd",
+    "belly": "#4c4458",
+    "accent": "#ff6a2a"
    },
    "features": [
     "wings_insect",
     "antennae",
-    "spots"
+    "stripes"
    ],
-   "glow": 0.35
+   "glow": 0.3,
+   "hook": "Its wings look like half-burnt pages, and the scorched edges glow when it is disturbed."
   }
  },
  {
   "num": 115,
-  "id": "magmel",
-  "name": "Magmel",
-  "title": "Lava Gulper",
+  "id": "porpyre",
+  "name": "Porpyre",
+  "title": "Lava Bather",
   "elements": [
    "ember"
   ],
   "rarity": "uncommon",
   "stage": 1,
-  "lore": "Magmel leap between lava channels in the hour before an eruption. Old pyre tenders count the leaps and decide whether to pack.",
+  "lore": "Old pyre tenders count the leaps of the Porpyre and decide whether to pack.",
   "habitat": {
    "biomes": [
     "cinderlands"
@@ -1191,7 +1251,7 @@
   },
   "drops": [
    {
-    "item": "scale",
+    "item": "tough_hide",
     "chance": 0.7
    },
    {
@@ -1201,35 +1261,41 @@
   ],
   "ride": "water",
   "visual": {
-   "body": "fish",
+   "body": "seal",
+   "shape": {
+    "head": 1.1,
+    "length": 1.3,
+    "width": 1.3
+   },
    "size": 1.5,
    "bulk": 1.3,
    "colors": {
-    "main": "#c8361c",
-    "belly": "#ffb347",
-    "accent": "#ffe066"
+    "main": "#241a22",
+    "belly": "#e8b0a0",
+    "accent": "#b8ff4a"
    },
    "features": [
-    "fangs",
-    "fins_side",
-    "tail_fin",
-    "whiskers"
+    "whiskers",
+    "tusks",
+    "spots",
+    "back_spikes"
    ],
-   "glow": 0.8
+   "glow": 0.8,
+   "hook": "Basks in lava like a bath and porpoises out in high leaps before the mountain erupts."
   }
  },
  {
   "num": 116,
   "id": "slagor",
   "name": "Slagor",
-  "title": "Slag Heap",
+  "title": "Scrap Hoarder",
   "elements": [
    "stone",
    "ember"
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Slagor are what forms when a flow swallows old iron. They shuffle about collecting more metal and will take buckles off your pack.",
+  "lore": "Slagor scuttle over old forges collecting metal, each one a walking scrapheap.",
   "habitat": {
    "biomes": [
     "cinderlands"
@@ -1312,40 +1378,47 @@
     "chance": 0.7
    },
    {
-    "item": "stone_chip",
+    "item": "shell_plate",
     "chance": 0.5
    }
   ],
   "ride": "ground",
   "visual": {
-   "body": "golem",
+   "body": "crab",
+   "shape": {
+    "head": 0.8,
+    "legs": 1.1,
+    "width": 1.4
+   },
    "size": 1.6,
    "bulk": 1.5,
    "colors": {
-    "main": "#554a48",
-    "belly": "#8f6a56",
-    "accent": "#ff8a24"
+    "main": "#7d4a35",
+    "belly": "#c9bfb0",
+    "accent": "#3fd8ff"
    },
    "features": [
     "back_spikes",
     "gem_forehead",
-    "spots"
+    "back_shell",
+    "antennae"
    ],
-   "glow": 0.5
+   "glow": 0.5,
+   "hook": "Sticks every scrap of iron it finds to its magnetic shell, including your buckles."
   }
  },
  {
   "num": 117,
   "id": "cindrel",
   "name": "Cindrel",
-  "title": "Ash Courser",
+  "title": "Ash Outrunner",
   "elements": [
    "ember",
    "shade"
   ],
   "rarity": "epic",
   "stage": 1,
-  "lore": "A Cindrel pack is heard before it is seen and then not seen at all. They run inside falling ash and test a traveller for a whole night before closing.",
+  "lore": "A Cindrel flock is heard before it is seen and then not seen at all. It tests a traveller for a whole night before closing.",
   "habitat": {
    "biomes": [
     "cinderlands"
@@ -1366,9 +1439,9 @@
   "ecology": {
    "diet": "carnivore",
    "prey": [
-    "pumbra",
-    "scorrel",
-    "emberu"
+    "pumiro",
+    "flowlet",
+    "cindle"
    ],
    "social": "pack",
    "group_size": [
@@ -1427,7 +1500,7 @@
   "capture": {
    "difficulty": 78,
    "preferred_bait": "raw_meat",
-   "condition": "The pack respects its own. Walk with an ember or shade companion and do not run.",
+   "condition": "The flock respects its own. Walk with an ember or shade companion and do not run.",
    "condition_id": "companion_same_element"
   },
   "evolution": null,
@@ -1446,42 +1519,49 @@
     "chance": 0.5
    },
    {
-    "item": "tough_hide",
+    "item": "feather",
     "chance": 0.4
    }
   ],
   "ride": "ground",
   "visual": {
-   "body": "canine",
-   "size": 1.6,
-   "bulk": 0.85,
+   "body": "strider",
+   "shape": {
+    "head": 1.2,
+    "neck": 1.3,
+    "legs": 1.5,
+    "tail": 1.6
+   },
+   "size": 1.8,
+   "bulk": 0.75,
    "colors": {
-    "main": "#3b2a2e",
-    "belly": "#9a6a60",
-    "accent": "#ff5a1f"
+    "main": "#d8d2cc",
+    "belly": "#2a1c2e",
+    "accent": "#b65cff"
    },
    "features": [
+    "crest_feather",
+    "beak",
+    "tail_feather",
     "mane_cloud",
-    "ears_pointed",
-    "tail_flame",
-    "fangs",
     "sparks"
    ],
-   "glow": 0.65
+   "glow": 0.6,
+   "hook": "Runs inside falling ash in relays, so the one you are watching is never the one behind you."
   }
  },
  {
   "num": 118,
   "id": "forgrun",
   "name": "Forgrun",
-  "title": "Anvil Ape",
+  "title": "Kilnchest Potter",
   "elements": [
    "ember",
    "brawn"
   ],
   "rarity": "epic",
   "stage": 1,
-  "lore": "Forgrun beat cooling rock into shapes and set them out on ledges. What the shapes are for is argued about, but breaking one is a serious mistake.",
+  "lore": "Forgrun set their shaped stones out on ledges. What the shapes are for is argued about, but breaking one is a serious mistake.",
   "habitat": {
    "biomes": [
     "cinderlands"
@@ -1576,23 +1656,30 @@
     "chance": 0.6
    }
   ],
-  "ride": null,
+  "ride": "ground",
   "visual": {
-   "body": "biped",
+   "body": "ursine",
+   "shape": {
+    "head": 1.1,
+    "neck": 0.8,
+    "legs": 0.9,
+    "width": 1.5
+   },
    "size": 2.8,
    "bulk": 1.55,
    "colors": {
-    "main": "#4a2f2a",
-    "belly": "#c97a48",
-    "accent": "#ffab1f"
+    "main": "#35505a",
+    "belly": "#d9a06a",
+    "accent": "#ff4fa0"
    },
    "features": [
     "horns_curved",
-    "mane_flame",
     "tusks",
-    "back_spikes"
+    "back_crystals",
+    "mane_flame"
    ],
-   "glow": 0.5
+   "glow": 0.6,
+   "hook": "Its chest is a kiln: it hugs rock until it softens, then pats it into shapes."
   }
  },
  {
@@ -1701,19 +1788,26 @@
   "ride": null,
   "visual": {
    "body": "frog",
+   "shape": {
+    "head": 1.6,
+    "legs": 0.8,
+    "width": 1.4,
+    "tail": 0.6
+   },
    "size": 0.9,
-   "bulk": 1.4,
+   "bulk": 1.5,
    "colors": {
-    "main": "#8f8a2a",
-    "belly": "#e0d06a",
-    "accent": "#d8481f"
+    "main": "#d9c23a",
+    "belly": "#fff3b0",
+    "accent": "#2f8f8a"
    },
    "features": [
     "spots",
     "fangs",
     "horns_straight"
    ],
-   "glow": 0.2
+   "glow": 0.2,
+   "hook": "Sits in a sulphur vent with its mouth open, a yellow bowl that looks like part of the crust."
   }
  },
  {
@@ -1727,7 +1821,7 @@
   ],
   "rarity": "mythic",
   "stage": 1,
-  "lore": "Pyrrhion sleeps as a grey mound that can be mistaken for a dead hill. One breath turns it white, and the night over the whole caldera becomes day.",
+  "lore": "Pyrrhion stands as a dead black trunk taller than the crater wall. Now and then someone notices it has moved.",
   "habitat": {
    "biomes": [
     "cinderlands"
@@ -1830,22 +1924,29 @@
   ],
   "ride": "ground",
   "visual": {
-   "body": "ursine",
+   "body": "treant",
+   "shape": {
+    "head": 0.7,
+    "neck": 0.6,
+    "legs": 1.4,
+    "length": 0.9,
+    "width": 1.6
+   },
    "size": 5.2,
    "bulk": 1.5,
    "colors": {
-    "main": "#8a8286",
-    "belly": "#f5cf8a",
-    "accent": "#fff0a0"
+    "main": "#3a3436",
+    "belly": "#cbb7a0",
+    "accent": "#fff4b8"
    },
    "features": [
     "mane_flame",
     "horns_curved",
     "back_crystals",
-    "halo",
-    "tail_flame"
+    "halo"
    ],
-   "glow": 1.0
+   "glow": 1.0,
+   "hook": "A burnt-out colossus of a tree that keeps one white coal in its hollow chest; when it breathes, night turns to day."
   }
  }
 ]

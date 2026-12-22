@@ -1,16 +1,16 @@
 [
  {
   "num": 16,
-  "id": "mycub",
-  "name": "Mycub",
-  "title": "Capling Bear",
+  "id": "dampling",
+  "name": "Dampling",
+  "title": "Crawling Mould",
   "elements": [
    "flora",
    "venom"
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Mycub roll in rotting logs to seed their own backs. A sneeze sends up a puff of spores that even their mothers avoid.",
+  "lore": "Dampling creep over rotting logs at walking pace, digesting as they go. Several that meet will pile up and argue chemically for hours.",
   "habitat": {
    "biomes": [
     "whisperwood"
@@ -71,7 +71,7 @@
    },
    {
     "level": 12,
-    "id": "claw_rake"
+    "id": "headlong_charge"
    },
    {
     "level": 16,
@@ -85,15 +85,15 @@
   "capture": {
    "difficulty": 24,
    "preferred_bait": "glow_mushroom",
-   "condition": "Too busy digging into a mushroom to mind a stranger, if the stranger brought a better one.",
+   "condition": "Too busy soaking into a mushroom to mind a stranger, if the stranger brought a better one.",
    "condition_id": "while_eating"
   },
   "evolution": {
-   "to": "mycaloth",
+   "to": "slimarch",
    "level": 18,
    "bond": 45,
    "item": null,
-   "condition": "Level up in forest fog, when its cap spores take root.",
+   "condition": "Level up in forest fog, when scattered moulds gather into one.",
    "condition_id": "weather_fog"
   },
   "work": {
@@ -102,44 +102,50 @@
   },
   "drops": [
    {
-    "item": "leaf_fibre",
+    "item": "resin",
     "chance": 0.5
    },
    {
-    "item": "soft_fur",
+    "item": "leaf_fibre",
     "chance": 0.3
    }
   ],
   "ride": null,
   "visual": {
-   "body": "ursine",
-   "size": 0.7,
-   "bulk": 1.3,
+   "body": "blob",
+   "shape": {
+    "head": 0.8,
+    "width": 1.3,
+    "tail": 0.7
+   },
+   "size": 0.5,
+   "bulk": 1.2,
    "colors": {
-    "main": "#8a6a4f",
-    "belly": "#ead9bd",
-    "accent": "#d8584e"
+    "main": "#f0e4cf",
+    "belly": "#c23b7a",
+    "accent": "#2e2a44"
    },
    "features": [
-    "back_mushrooms",
-    "ears_round",
-    "spots"
+    "spots",
+    "antennae",
+    "flowers"
    ],
-   "glow": 0.15
+   "glow": 0.15,
+   "hook": "A patch of crawling slime-mould that leaves its dinner outlined in magenta on every log it crosses."
   }
  },
  {
   "num": 17,
-  "id": "mycaloth",
-  "name": "Mycaloth",
-  "title": "Rotwood Forager",
+  "id": "slimarch",
+  "name": "Slimarch",
+  "title": "Fused Gorger",
   "elements": [
    "flora",
    "venom"
   ],
   "rarity": "uncommon",
   "stage": 2,
-  "lore": "Mycaloth tear open dead trunks and leave a trail of new fungus behind. Where one has fed, the forest recovers faster and smells worse.",
+  "lore": "Slimarch hollow out fallen trunks and leave a trail of new fungus behind. Where one has fed, the forest recovers faster and smells worse.",
   "habitat": {
    "biomes": [
     "whisperwood"
@@ -161,7 +167,7 @@
   "ecology": {
    "diet": "omnivore",
    "prey": [
-    "cherrow",
+    "knockell",
     "gribble"
    ],
    "social": "solitary",
@@ -191,7 +197,7 @@
   "moves": [
    {
     "level": 1,
-    "id": "claw_rake"
+    "id": "tackle"
    },
    {
     "level": 1,
@@ -229,7 +235,7 @@
    "level": 28,
    "bond": 65,
    "item": "elder_seed",
-   "condition": "Give an Elder Seed at night.",
+   "condition": "Give an Elder Seed at night, when it is ready to stop crawling and root.",
    "condition_id": "at_night"
   },
   "work": {
@@ -238,7 +244,7 @@
   },
   "drops": [
    {
-    "item": "leaf_fibre",
+    "item": "resin",
     "chance": 0.6
    },
    {
@@ -248,28 +254,34 @@
   ],
   "ride": "ground",
   "visual": {
-   "body": "ursine",
-   "size": 1.6,
-   "bulk": 1.45,
+   "body": "worm",
+   "shape": {
+    "head": 1.3,
+    "length": 1.5,
+    "width": 1.3
+   },
+   "size": 1.5,
+   "bulk": 1.3,
    "colors": {
-    "main": "#75573f",
-    "belly": "#dcc7a3",
-    "accent": "#c0453f"
+    "main": "#d9c7b0",
+    "belly": "#9c2f68",
+    "accent": "#3b3358"
    },
    "features": [
-    "back_mushrooms",
-    "back_moss",
-    "ears_round",
-    "fangs"
+    "spots",
+    "fangs",
+    "crest_spikes",
+    "back_leaves"
    ],
-   "glow": 0.3
+   "glow": 0.3,
+   "hook": "Many moulds fused into one thick grazer whose ringed mouth vacuums a dead trunk hollow in a night."
   }
  },
  {
   "num": 18,
   "id": "morwarden",
   "name": "Morwarden",
-  "title": "Lantern-Cap Elder",
+  "title": "Veiled Grove Warden",
   "elements": [
    "flora",
    "venom"
@@ -331,7 +343,7 @@
    },
    {
     "level": 1,
-    "id": "crunch"
+    "id": "ground_pound"
    },
    {
     "level": 29,
@@ -353,7 +365,7 @@
   "capture": {
    "difficulty": 68,
    "preferred_bait": "glow_mushroom",
-   "condition": "Only in thick fog, when its caps light up and it believes the grove is closed.",
+   "condition": "Only in thick fog, when its veils light up and it believes the grove is closed.",
    "condition_id": "in_fog"
   },
   "evolution": null,
@@ -378,35 +390,41 @@
   ],
   "ride": "ground",
   "visual": {
-   "body": "ursine",
+   "body": "treant",
+   "shape": {
+    "head": 0.8,
+    "neck": 0.7,
+    "legs": 1.3,
+    "width": 1.4
+   },
    "size": 3.0,
-   "bulk": 1.55,
+   "bulk": 1.4,
    "colors": {
-    "main": "#5c4a3d",
-    "belly": "#cbb98e",
-    "accent": "#7fe0a8"
+    "main": "#efe6d2",
+    "belly": "#8c2a62",
+    "accent": "#7cf0c0"
    },
    "features": [
     "back_mushrooms",
-    "back_moss",
     "mane_leaf",
-    "antlers",
-    "fangs"
+    "tentacles",
+    "halo"
    ],
-   "glow": 0.55
+   "glow": 0.55,
+   "hook": "Has rooted upright into a pale stalk-tree that shakes its hanging curtains to rain sleep-spores."
   }
  },
  {
   "num": 19,
   "id": "gribble",
   "name": "Gribble",
-  "title": "Bark Nibbler",
+  "title": "Bark Ripple",
   "elements": [
    "flora"
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Gribble chew winding tunnels under bark and click to each other through the wood. They go silent all at once when something heavy walks by.",
+  "lore": "Gribble wind through tunnels under bark and click to each other through the wood. They go silent all at once when something heavy walks by.",
   "habitat": {
    "biomes": [
     "whisperwood"
@@ -478,7 +496,7 @@
    "condition_id": "none"
   },
   "evolution": {
-   "to": "stagbrec",
+   "to": "trunkcoil",
    "level": 18,
    "bond": 40,
    "item": null,
@@ -501,33 +519,40 @@
   ],
   "ride": null,
   "visual": {
-   "body": "beetle",
-   "size": 0.35,
-   "bulk": 1.2,
+   "body": "centipede",
+   "shape": {
+    "head": 1.2,
+    "legs": 0.7,
+    "length": 1.2
+   },
+   "size": 0.3,
+   "bulk": 0.9,
    "colors": {
-    "main": "#6e8b3d",
-    "belly": "#c9b97c",
-    "accent": "#e2a23a"
+    "main": "#4f6b5a",
+    "belly": "#f3dcae",
+    "accent": "#e8a23a"
    },
    "features": [
     "antennae",
-    "back_leaves"
+    "back_leaves",
+    "stripes"
    ],
-   "glow": 0.0
+   "glow": 0.0,
+   "hook": "Each segment clicks in turn, so a warning runs down its body and out into the next one's."
   }
  },
  {
   "num": 20,
-  "id": "stagbrec",
-  "name": "Stagbrec",
-  "title": "Timberhorn Beetle",
+  "id": "trunkcoil",
+  "name": "Trunkcoil",
+  "title": "Sapwringer",
   "elements": [
    "flora",
    "brawn"
   ],
   "rarity": "uncommon",
   "stage": 2,
-  "lore": "Stagbrec settle territory by locking horns on a branch until one is thrown off. The winner saps the tree and lets nobody else near the wound.",
+  "lore": "Trunkcoil claim one great tree each and wring it for sap. Two that want the same tree wrestle until one unwinds.",
   "habitat": {
    "biomes": [
     "whisperwood"
@@ -599,7 +624,7 @@
   "capture": {
    "difficulty": 40,
    "preferred_bait": "honey_comb",
-   "condition": "Treats you as a rival. Knock it off its footing first, then share the sap.",
+   "condition": "Treats you as a rival. Knock it off its grip first, then share the sap.",
    "condition_id": "staggered"
   },
   "evolution": null,
@@ -613,40 +638,47 @@
     "chance": 0.7
    },
    {
-    "item": "hardwood_horn",
+    "item": "resin",
     "chance": 0.4
    }
   ],
   "ride": "ground",
   "visual": {
-   "body": "beetle",
-   "size": 1.6,
+   "body": "centipede",
+   "shape": {
+    "head": 1.6,
+    "legs": 0.9,
+    "length": 1.5,
+    "width": 1.4
+   },
+   "size": 1.5,
    "bulk": 1.3,
    "colors": {
-    "main": "#4f6b2e",
-    "belly": "#bfa86a",
-    "accent": "#c9772f"
+    "main": "#8a3324",
+    "belly": "#e2b878",
+    "accent": "#6fae5a"
    },
    "features": [
     "horn_single",
-    "antlers",
-    "back_shell",
-    "antennae"
+    "back_leaves",
+    "antennae",
+    "back_moss"
    ],
-   "glow": 0.0
+   "glow": 0.0,
+   "hook": "Coils its long body round a tree and squeezes until the bark splits and the sap runs."
   }
  },
  {
   "num": 21,
   "id": "hushling",
   "name": "Hushling",
-  "title": "Dimlight Kit",
+  "title": "Threadfoot Kit",
   "elements": [
    "shade"
   ],
   "rarity": "uncommon",
   "stage": 1,
-  "lore": "Hushling practise stalking on anything that moves, including Wardens' bootlaces. When noticed they pretend to be washing a paw.",
+  "lore": "Hushling practise stalking on anything that moves, including Wardens' bootlaces. Caught at it, they pretend to be a knot of old web.",
   "habitat": {
    "biomes": [
     "whisperwood"
@@ -665,7 +697,7 @@
   "ecology": {
    "diet": "carnivore",
    "prey": [
-    "cherrow"
+    "knockell"
    ],
    "social": "pair",
    "group_size": [
@@ -720,7 +752,7 @@
   "capture": {
    "difficulty": 38,
    "preferred_bait": "raw_meat",
-   "condition": "Comes out fully only after dark, and follows light-footed Wardens to see what they are up to.",
+   "condition": "Comes out fully only after dark, and trails light-footed Wardens to see what they are up to.",
    "condition_id": "at_night"
   },
   "evolution": {
@@ -737,42 +769,48 @@
   "drops": [
    {
     "item": "shadow_silk",
-    "chance": 0.3
+    "chance": 0.5
    },
    {
-    "item": "soft_fur",
-    "chance": 0.4
+    "item": "resin",
+    "chance": 0.2
    }
   ],
   "ride": null,
   "visual": {
-   "body": "feline",
-   "size": 0.6,
+   "body": "spider",
+   "shape": {
+    "head": 1.3,
+    "legs": 1.4,
+    "width": 0.8
+   },
+   "size": 0.5,
    "bulk": 0.8,
    "colors": {
-    "main": "#3d3656",
-    "belly": "#a99bc4",
-    "accent": "#f4d35e"
+    "main": "#27313f",
+    "belly": "#e9e4d8",
+    "accent": "#ff6b5e"
    },
    "features": [
-    "ears_long",
-    "whiskers",
-    "tail_whip"
+    "spots",
+    "fangs",
+    "ears_round"
    ],
-   "glow": 0.3
+   "glow": 0.3,
+   "hook": "Ties one silk thread to whatever it is curious about, then follows the thread home with it."
   }
  },
  {
   "num": 22,
   "id": "vashqar",
   "name": "Vashqar",
-  "title": "Hush Stalker",
+  "title": "Hush Weaver",
   "elements": [
    "shade"
   ],
   "rarity": "rare",
   "stage": 2,
-  "lore": "Vashqar hunt inside the silence they carry. Birdsong stops a few breaths before one passes, which is the only warning.",
+  "lore": "Vashqar hunt inside the silence they weave. The forest going quiet a few breaths early is the only warning.",
   "habitat": {
    "biomes": [
     "whisperwood"
@@ -793,8 +831,8 @@
   "ecology": {
    "diet": "carnivore",
    "prey": [
-    "cherrow",
-    "hoolra",
+    "knockell",
+    "umbrel",
     "sonnel"
    ],
    "social": "solitary",
@@ -861,44 +899,50 @@
   "drops": [
    {
     "item": "shadow_silk",
-    "chance": 0.6
+    "chance": 0.7
    },
    {
-    "item": "tough_hide",
+    "item": "venom_sac",
     "chance": 0.3
    }
   ],
   "ride": "ground",
   "visual": {
-   "body": "feline",
-   "size": 1.6,
+   "body": "spider",
+   "shape": {
+    "head": 0.9,
+    "legs": 1.6,
+    "length": 1.2,
+    "width": 1.2
+   },
+   "size": 1.7,
    "bulk": 0.9,
    "colors": {
-    "main": "#2b2540",
-    "belly": "#7e709e",
-    "accent": "#c8f24a"
+    "main": "#1e2430",
+    "belly": "#c9c2b4",
+    "accent": "#ff3f62"
    },
    "features": [
-    "ears_long",
+    "back_spikes",
     "fangs",
-    "whiskers",
-    "tail_whip",
-    "stripes"
+    "spots",
+    "mane_fur"
    ],
-   "glow": 0.45
+   "glow": 0.45,
+   "hook": "Strings sound-swallowing silk between trunks, so birdsong stops wherever it has hung its web."
   }
  },
  {
   "num": 23,
   "id": "sonnel",
   "name": "Sonnel",
-  "title": "Drowsy Fawn",
+  "title": "Humming Sleeper",
   "elements": [
    "mind"
   ],
   "rarity": "uncommon",
   "stage": 1,
-  "lore": "Sonnel dream on their feet, and nearby beasts yawn along. A fawn that is startled awake forgets where it was and follows whoever is closest.",
+  "lore": "Sonnel glide across moonlit ferns humming to themselves. A startled one forgets where it was going and follows whoever is closest.",
   "habitat": {
    "biomes": [
     "whisperwood"
@@ -938,10 +982,10 @@
    "sudden_movement"
   ],
   "stats": {
-   "hp": 60,
+   "hp": 75,
    "atk": 40,
-   "def": 50,
-   "spd": 66,
+   "def": 65,
+   "spd": 36,
    "focus": 68
   },
   "moves": [
@@ -973,7 +1017,7 @@
   "capture": {
    "difficulty": 38,
    "preferred_bait": "dream_petal",
-   "condition": "Wait for its head to droop. Lay the petal under its nose without stepping on a twig.",
+   "condition": "Wait for its eye stalks to droop. Lay the petal under them without stepping on a twig.",
    "condition_id": "while_asleep"
   },
   "evolution": {
@@ -990,44 +1034,50 @@
   },
   "drops": [
    {
-    "item": "soft_fur",
+    "item": "dream_dust",
     "chance": 0.4
    },
    {
-    "item": "dream_dust",
-    "chance": 0.4
+    "item": "shell_plate",
+    "chance": 0.3
    }
   ],
   "ride": null,
   "visual": {
-   "body": "cervine",
-   "size": 0.9,
-   "bulk": 0.75,
+   "body": "snail",
+   "shape": {
+    "head": 1.3,
+    "neck": 1.4,
+    "tail": 0.7
+   },
+   "size": 0.7,
+   "bulk": 0.9,
    "colors": {
-    "main": "#c9a3c4",
-    "belly": "#fbeef2",
-    "accent": "#7fd1d8"
+    "main": "#f2d46b",
+    "belly": "#fbf0dc",
+    "accent": "#6c4bb6"
    },
    "features": [
-    "antlers",
-    "ears_long",
-    "tail_fluffy",
-    "spots"
+    "back_shell",
+    "antennae",
+    "spots",
+    "gem_forehead"
    ],
-   "glow": 0.25
+   "glow": 0.3,
+   "hook": "Its shell hums one low note as it crawls, and everything within earshot begins to yawn."
   }
  },
  {
   "num": 24,
   "id": "sonnavar",
   "name": "Sonnavar",
-  "title": "Reverie Stag",
+  "title": "Slumber Ferry",
   "elements": [
    "mind"
   ],
   "rarity": "rare",
   "stage": 2,
-  "lore": "Sonnavar lead lost travellers in slow circles until they sleep, then stand guard over them. Nobody can say whether this is kindness.",
+  "lore": "Sonnavar lead lost travellers in slow circles until they sleep, then haul them to the forest edge. Nobody can say whether this is kindness.",
   "habitat": {
    "biomes": [
     "whisperwood"
@@ -1066,10 +1116,10 @@
    "loud_noise"
   ],
   "stats": {
-   "hp": 88,
+   "hp": 110,
    "atk": 58,
-   "def": 70,
-   "spd": 80,
+   "def": 92,
+   "spd": 36,
    "focus": 102
   },
   "moves": [
@@ -1115,35 +1165,43 @@
     "chance": 0.7
    },
    {
-    "item": "hardwood_horn",
-    "chance": 0.3
+    "item": "shell_plate",
+    "chance": 0.5
    }
   ],
   "ride": "ground",
   "visual": {
-   "body": "cervine",
+   "body": "snail",
+   "shape": {
+    "head": 1.1,
+    "neck": 1.6,
+    "length": 1.4,
+    "width": 1.3,
+    "tail": 0.8
+   },
    "size": 2.0,
-   "bulk": 0.9,
+   "bulk": 1.1,
    "colors": {
-    "main": "#9c74b0",
-    "belly": "#f4e4f0",
-    "accent": "#66e0e0"
+    "main": "#eaa93c",
+    "belly": "#f8e8d0",
+    "accent": "#4a2f8f"
    },
    "features": [
-    "antlers",
+    "back_shell",
+    "antennae",
     "mane_cloud",
-    "ears_long",
     "halo",
     "flowers"
    ],
-   "glow": 0.55
+   "glow": 0.55,
+   "hook": "Carries travellers who have fallen asleep on the porch of its great shell until they wake somewhere safe."
   }
  },
  {
   "num": 25,
   "id": "wispen",
   "name": "Wispen",
-  "title": "Fungus Light",
+  "title": "Leaf Lantern Ring",
   "elements": [
    "lumen"
   ],
@@ -1230,36 +1288,46 @@
    {
     "item": "light_dust",
     "chance": 0.7
+   },
+   {
+    "item": "leaf_fibre",
+    "chance": 0.3
    }
   ],
   "ride": null,
   "visual": {
-   "body": "wisp",
-   "size": 0.4,
+   "body": "cluster",
+   "shape": {
+    "head": 0.8,
+    "width": 1.2
+   },
+   "size": 0.6,
    "bulk": 0.9,
    "colors": {
-    "main": "#bdf3c8",
-    "belly": "#ffffff",
-    "accent": "#ffd86b"
+    "main": "#a85a32",
+    "belly": "#e8ffc8",
+    "accent": "#fff27a"
    },
    "features": [
-    "halo",
-    "sparks"
+    "back_leaves",
+    "sparks",
+    "halo"
    ],
-   "glow": 0.8
+   "glow": 0.85,
+   "hook": "A ring of dead leaves turning around one bright seed, flashing each leaf to signal ripe fungus."
   }
  },
  {
   "num": 26,
-  "id": "cherrow",
-  "name": "Cherrow",
-  "title": "Acorn Thief",
+  "id": "knockell",
+  "name": "Knockell",
+  "title": "Knock-Knock Thief",
   "elements": [
    "brawn"
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Cherrow bury more than they can remember, so half the young trees here were planted by mistake. They scold anything that walks under their cache.",
+  "lore": "Cherrow knock on every tree they pass. They scold anything that walks under their cache and bury more than they can remember.",
   "habitat": {
    "biomes": [
     "whisperwood"
@@ -1344,19 +1412,27 @@
   "ride": null,
   "visual": {
    "body": "rodent",
-   "size": 0.4,
-   "bulk": 0.9,
+   "shape": {
+    "head": 1.2,
+    "legs": 1.2,
+    "width": 0.8,
+    "tail": 1.5
+   },
+   "size": 0.45,
+   "bulk": 0.75,
    "colors": {
-    "main": "#b5613a",
-    "belly": "#f5dfbf",
-    "accent": "#5f3a2a"
+    "main": "#4f6d7a",
+    "belly": "#f4e0c0",
+    "accent": "#ef6f3c"
    },
    "features": [
+    "ears_round",
     "tail_fluffy",
-    "ears_pointed",
+    "whiskers",
     "stripes"
    ],
-   "glow": 0.0
+   "glow": 0.0,
+   "hook": "Taps trunks with one very long finger, listens, and pulls out grubs and other animals' hidden nuts."
   }
  },
  {
@@ -1370,7 +1446,7 @@
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "A Nettix lies along a branch looking like a stinging vine, and lets small beasts find out the difference.",
+  "lore": "A Nettix dangles from a branch looking like a stinging vine with fruit on it, and lets small beasts find out the difference.",
   "habitat": {
    "biomes": [
     "whisperwood",
@@ -1392,8 +1468,8 @@
   "ecology": {
    "diet": "carnivore",
    "prey": [
-    "cherrow",
-    "mycub"
+    "knockell",
+    "dampling"
    ],
    "social": "solitary",
    "group_size": [
@@ -1469,33 +1545,40 @@
   "ride": null,
   "visual": {
    "body": "serpent",
+   "shape": {
+    "head": 0.8,
+    "length": 1.5,
+    "width": 0.7,
+    "tail": 1.4
+   },
    "size": 0.4,
-   "bulk": 0.9,
+   "bulk": 0.8,
    "colors": {
-    "main": "#5e9a3c",
-    "belly": "#d9e58a",
-    "accent": "#a34fb8"
+    "main": "#c2495a",
+    "belly": "#f2d9a0",
+    "accent": "#5b8f3a"
    },
    "features": [
     "fangs",
     "back_leaves",
     "crest_spikes"
    ],
-   "glow": 0.1
+   "glow": 0.1,
+   "hook": "Hangs head-down as a red nettle vine, its tail tip budding a fake berry."
   }
  },
  {
   "num": 28,
-  "id": "hoolra",
-  "name": "Hoolra",
-  "title": "Twilight Watcher",
+  "id": "umbrel",
+  "name": "Umbrel",
+  "title": "Furled Watcher",
   "elements": [
    "shade",
    "gale"
   ],
   "rarity": "uncommon",
   "stage": 1,
-  "lore": "Hoolra turn their heads to follow a Warden for an hour without blinking. Their wingbeats make no sound at all.",
+  "lore": "Umbrel hang from high boughs and watch a Warden for an hour without blinking. Their wingbeats make no sound at all.",
   "habitat": {
    "biomes": [
     "whisperwood"
@@ -1514,7 +1597,7 @@
   "ecology": {
    "diet": "carnivore",
    "prey": [
-    "cherrow",
+    "knockell",
     "gribble"
    ],
    "social": "solitary",
@@ -1570,7 +1653,7 @@
   "capture": {
    "difficulty": 44,
    "preferred_bait": "raw_meat",
-   "condition": "Will not come down while your companion is alert. Have it rest and meet the stare.",
+   "condition": "Will not unfurl while your companion is alert. Have it rest and meet the stare.",
    "condition_id": "companion_resting"
   },
   "evolution": null,
@@ -1580,45 +1663,52 @@
   },
   "drops": [
    {
-    "item": "feather",
-    "chance": 0.7
+    "item": "shadow_silk",
+    "chance": 0.3
    },
    {
-    "item": "shadow_silk",
-    "chance": 0.2
+    "item": "soft_fur",
+    "chance": 0.5
    }
   ],
   "ride": null,
   "visual": {
-   "body": "raptor",
+   "body": "bat",
+   "shape": {
+    "head": 1.3,
+    "neck": 0.7,
+    "legs": 0.8,
+    "width": 1.2
+   },
    "size": 0.9,
    "bulk": 0.9,
    "colors": {
-    "main": "#4a4a6e",
-    "belly": "#c8c0d8",
-    "accent": "#ffb84d"
+    "main": "#5b3f63",
+    "belly": "#e4d3b0",
+    "accent": "#7ee0c9"
    },
    "features": [
-    "wings_feather",
-    "ears_pointed",
+    "wings_membrane",
+    "ears_round",
     "beak",
-    "tail_feather"
+    "stripes"
    ],
-   "glow": 0.25
+   "glow": 0.25,
+   "hook": "Sleeps wrapped in its wings like a furled umbrella and opens them with a snap that stuns moths."
   }
  },
  {
   "num": 29,
   "id": "eldroot",
   "name": "Eldroot",
-  "title": "Walking Stump",
+  "title": "Stonehearted Oak",
   "elements": [
    "flora",
    "stone"
   ],
   "rarity": "epic",
   "stage": 1,
-  "lore": "Eldroot stand rooted for a season, then move overnight to better soil, taking their boulders with them. Birds nest on them and are never disturbed.",
+  "lore": "Eldroot stand rooted for a season, then walk overnight to better soil. Birds nest in their red crowns and are never disturbed.",
   "habitat": {
    "biomes": [
     "whisperwood"
@@ -1721,21 +1811,29 @@
   ],
   "ride": "ground",
   "visual": {
-   "body": "golem",
+   "body": "treant",
+   "shape": {
+    "head": 0.7,
+    "neck": 0.6,
+    "legs": 0.8,
+    "length": 1.2,
+    "width": 1.5
+   },
    "size": 3.4,
    "bulk": 1.5,
    "colors": {
-    "main": "#6b5237",
-    "belly": "#8fa05a",
-    "accent": "#b6e36a"
+    "main": "#4a4540",
+    "belly": "#b9b0a0",
+    "accent": "#d9542f"
    },
    "features": [
-    "back_moss",
     "back_leaves",
-    "antlers",
-    "back_mushrooms"
+    "back_moss",
+    "back_crystals",
+    "horns_curved"
    ],
-   "glow": 0.2
+   "glow": 0.2,
+   "hook": "Has grown around a boulder that it carries in its chest like a heart and knocks on to claim ground."
   }
  },
  {
@@ -1749,7 +1847,7 @@
   ],
   "rarity": "mythic",
   "stage": 1,
-  "lore": "Sylquor threads itself through the root web and repeats what it hears there, sometimes in your own voice. It surfaces where the forest has gone quiet.",
+  "lore": "Sylquor threads itself through the root web on a hundred root legs. It surfaces where the forest has gone quiet, already talking.",
   "habitat": {
    "biomes": [
     "whisperwood"
@@ -1846,22 +1944,30 @@
   ],
   "ride": "ground",
   "visual": {
-   "body": "serpent",
-   "size": 4.2,
-   "bulk": 1.0,
+   "body": "centipede",
+   "shape": {
+    "head": 1.4,
+    "neck": 1.3,
+    "legs": 1.5,
+    "length": 1.6,
+    "tail": 1.3
+   },
+   "size": 3.8,
+   "bulk": 0.9,
    "colors": {
-    "main": "#7a5a8c",
-    "belly": "#d8cfa8",
-    "accent": "#7ff0d0"
+    "main": "#d9c9b4",
+    "belly": "#5a2e4e",
+    "accent": "#62f0d0"
    },
    "features": [
-    "antlers",
+    "ears_long",
+    "antennae",
     "back_leaves",
-    "mane_leaf",
     "gem_forehead",
     "tentacles"
    ],
-   "glow": 0.6
+   "glow": 0.65,
+   "hook": "Every segment grows an ear-shaped leaf, and it plays back what they heard, sometimes in your own voice."
   }
  }
 ]

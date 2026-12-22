@@ -1,0 +1,810 @@
+[
+ {
+  "id": "m01",
+  "name": "Past the Wall",
+  "giver": "npc_elder",
+  "intro": "You have a pack, a bedroll and one beast that has not decided about you yet. Learn to feed yourself before you try to feed a legend.",
+  "steps": [
+   {
+    "type": "gather",
+    "target": "sweet_berry",
+    "count": 5,
+    "text": "Gather sweet berries"
+   },
+   {
+    "type": "gather",
+    "target": "wood",
+    "count": 10,
+    "text": "Gather wood"
+   },
+   {
+    "type": "gather",
+    "target": "stone",
+    "count": 8,
+    "text": "Gather stone"
+   },
+   {
+    "type": "build",
+    "target": "campfire",
+    "count": 1,
+    "text": "Build a campfire"
+   }
+  ],
+  "reward": {
+   "xp": 60,
+   "items": {
+    "stone_rough": 5,
+    "salve": 2
+   }
+  },
+  "after": null,
+  "main": true,
+  "level": 1,
+  "done": ""
+ },
+ {
+  "id": "m02",
+  "name": "The First Refusal",
+  "giver": "npc_elder",
+  "intro": "A bondstone is a question. Expect the answer to be no. Watch what a beast eats, when it sleeps and what frightens it, then ask again.",
+  "steps": [
+   {
+    "type": "build",
+    "target": "workbench",
+    "count": 1,
+    "text": "Build a workbench"
+   },
+   {
+    "type": "craft",
+    "target": "stone_rough",
+    "count": 5,
+    "text": "Craft rough bondstones"
+   },
+   {
+    "type": "capture",
+    "target": "any",
+    "count": 1,
+    "text": "Bond with any wild beast"
+   }
+  ],
+  "reward": {
+   "xp": 120,
+   "items": {
+    "stone_rough": 10,
+    "honey_comb": 2
+   }
+  },
+  "after": "m01",
+  "main": true,
+  "level": 2,
+  "done": ""
+ },
+ {
+  "id": "m03",
+  "name": "The Grazing Hill",
+  "giver": "npc_elder",
+  "intro": "Orrun lay down here and became the Vale. Its altar still listens. It wants proof that you can keep company, not just win.",
+  "steps": [
+   {
+    "type": "capture",
+    "target": "biome:verdant_vale",
+    "count": 4,
+    "text": "Bond with four beasts of the Vale"
+   },
+   {
+    "type": "feed",
+    "target": "any",
+    "count": 10,
+    "text": "Feed your beasts"
+   },
+   {
+    "type": "reach",
+    "target": "verdant_vale",
+    "count": 1,
+    "text": "Stand at the Vale altar"
+   },
+   {
+    "type": "offer",
+    "target": "sweet_berry",
+    "count": 25,
+    "text": "Offer berries at the altar"
+   }
+  ],
+  "reward": {
+   "xp": 300,
+   "items": {
+    "stone_carved": 6,
+    "elder_seed": 1
+   }
+  },
+  "after": "m02",
+  "main": true,
+  "level": 5,
+  "done": ""
+ },
+ {
+  "id": "m04",
+  "name": "What the Root Heard",
+  "giver": "npc_elder",
+  "intro": "In Whisperwood, Sylhest heard everything and repeated none of it. Go at night. Keep quiet.",
+  "steps": [
+   {
+    "type": "reach",
+    "target": "whisperwood",
+    "count": 1,
+    "text": "Find the Whisperwood altar"
+   },
+   {
+    "type": "capture",
+    "target": "element:shade",
+    "count": 1,
+    "text": "Bond with a Shade beast"
+   },
+   {
+    "type": "defeat",
+    "target": "biome:whisperwood",
+    "count": 12,
+    "text": "Best the beasts of Whisperwood"
+   },
+   {
+    "type": "offer",
+    "target": "glow_mushroom",
+    "count": 15,
+    "text": "Offer glow mushrooms at the altar"
+   }
+  ],
+  "reward": {
+   "xp": 600,
+   "items": {
+    "stone_carved": 8,
+    "night_ink": 1,
+    "lantern": 1
+   }
+  },
+  "after": "m03",
+  "main": true,
+  "level": 10,
+  "done": ""
+ },
+ {
+  "id": "m05",
+  "name": "The Still Eye",
+  "giver": "npc_elder",
+  "intro": "Maruun closed its eye and the lakes filled. Its altar shows you what you came with. Bring something worth seeing.",
+  "steps": [
+   {
+    "type": "evolve",
+    "target": "any",
+    "count": 1,
+    "text": "Evolve a beast"
+   },
+   {
+    "type": "capture",
+    "target": "biome:mirror_lakes",
+    "count": 5,
+    "text": "Bond with five beasts of the Mirror Lakes"
+   },
+   {
+    "type": "reach",
+    "target": "mirror_lakes",
+    "count": 1,
+    "text": "Stand at the lake altar"
+   },
+   {
+    "type": "offer",
+    "target": "river_minnow",
+    "count": 20,
+    "text": "Offer minnows at the altar"
+   }
+  ],
+  "reward": {
+   "xp": 900,
+   "items": {
+    "stone_carved": 10,
+    "tide_pearl": 1,
+    "dream_shell": 1
+   }
+  },
+  "after": "m04",
+  "main": true,
+  "level": 14,
+  "done": ""
+ },
+ {
+  "id": "m06",
+  "name": "The Drowned Bell",
+  "giver": "npc_scout",
+  "intro": "Something rings under the Sunken Coast before every storm. Nobody who followed it wrote down what they found.",
+  "steps": [
+   {
+    "type": "reach",
+    "target": "sunken_coast",
+    "count": 1,
+    "text": "Reach the coast altar"
+   },
+   {
+    "type": "capture",
+    "target": "biome:sunken_coast",
+    "count": 5,
+    "text": "Bond with five beasts of the coast"
+   },
+   {
+    "type": "offer",
+    "target": "pearl_clam",
+    "count": 12,
+    "text": "Offer pearl clams at the altar"
+   },
+   {
+    "type": "echo",
+    "target": "sunken_coast",
+    "count": 1,
+    "text": "Calm the Firstborn echo of the coast"
+   }
+  ],
+  "reward": {
+   "xp": 1500,
+   "items": {
+    "stone_runed": 3,
+    "tide_pearl": 2,
+    "firstborn_shard": 1
+   }
+  },
+  "after": "m05",
+  "main": true,
+  "level": 20,
+  "done": ""
+ },
+ {
+  "id": "m07",
+  "name": "The Dry King",
+  "giver": "npc_scout",
+  "intro": "Khassar ruled a sea, once. The dunes keep its temper. Carry water, and a way to stay cool.",
+  "steps": [
+   {
+    "type": "craft",
+    "target": "cool_wrap",
+    "count": 1,
+    "text": "Craft a cool wrap"
+   },
+   {
+    "type": "reach",
+    "target": "sunscar_dunes",
+    "count": 1,
+    "text": "Cross to the desert altar"
+   },
+   {
+    "type": "capture",
+    "target": "biome:sunscar_dunes",
+    "count": 6,
+    "text": "Bond with six beasts of the dunes"
+   },
+   {
+    "type": "offer",
+    "target": "sun_dates",
+    "count": 20,
+    "text": "Offer sun dates at the altar"
+   },
+   {
+    "type": "echo",
+    "target": "sunscar_dunes",
+    "count": 1,
+    "text": "Calm the echo of the dunes"
+   }
+  ],
+  "reward": {
+   "xp": 2400,
+   "items": {
+    "stone_runed": 4,
+    "geode_heart": 2,
+    "firstborn_shard": 1
+   }
+  },
+  "after": "m06",
+  "main": true,
+  "level": 26,
+  "done": ""
+ },
+ {
+  "id": "m08",
+  "name": "The Slow Mouth",
+  "giver": "npc_healer",
+  "intro": "The fen is not poisoned. The fen is digesting. Vexmire is very patient and we are walking on its tongue.",
+  "steps": [
+   {
+    "type": "craft",
+    "target": "fen_mask",
+    "count": 1,
+    "text": "Craft a fen mask"
+   },
+   {
+    "type": "reach",
+    "target": "gloomfen",
+    "count": 1,
+    "text": "Reach the fen altar"
+   },
+   {
+    "type": "capture",
+    "target": "biome:gloomfen",
+    "count": 6,
+    "text": "Bond with six beasts of the fen"
+   },
+   {
+    "type": "offer",
+    "target": "bitter_root",
+    "count": 25,
+    "text": "Offer bitter roots at the altar"
+   },
+   {
+    "type": "echo",
+    "target": "gloomfen",
+    "count": 1,
+    "text": "Calm the echo of the fen"
+   }
+  ],
+  "reward": {
+   "xp": 3200,
+   "items": {
+    "stone_runed": 5,
+    "venom_gland": 2,
+    "firstborn_shard": 1
+   }
+  },
+  "after": "m07",
+  "main": true,
+  "level": 32,
+  "done": ""
+ },
+ {
+  "id": "m09",
+  "name": "The Long Wing",
+  "giver": "npc_scout",
+  "intro": "Aeroth has not landed. Stand on Stormcrest in a storm and you will see its shadow cross the ground with nothing above it.",
+  "steps": [
+   {
+    "type": "craft",
+    "target": "glider",
+    "count": 1,
+    "text": "Craft a glider"
+   },
+   {
+    "type": "capture",
+    "target": "element:volt",
+    "count": 3,
+    "text": "Bond with three Volt beasts"
+   },
+   {
+    "type": "reach",
+    "target": "stormcrest",
+    "count": 1,
+    "text": "Climb to the peak altar"
+   },
+   {
+    "type": "offer",
+    "target": "feather",
+    "count": 40,
+    "text": "Offer feathers at the altar"
+   },
+   {
+    "type": "echo",
+    "target": "stormcrest",
+    "count": 1,
+    "text": "Calm the echo of the peaks"
+   }
+  ],
+  "reward": {
+   "xp": 4200,
+   "items": {
+    "stone_runed": 6,
+    "storm_shard": 2,
+    "sky_plume": 2,
+    "firstborn_shard": 1
+   }
+  },
+  "after": "m08",
+  "main": true,
+  "level": 38,
+  "done": ""
+ },
+ {
+  "id": "m10",
+  "name": "The White Breath",
+  "giver": "npc_healer",
+  "intro": "Ysmere breathed out once and it is still falling. Do not go to Frostveil without a cloak. I have buried enough people who meant to be quick.",
+  "steps": [
+   {
+    "type": "craft",
+    "target": "warm_cloak",
+    "count": 1,
+    "text": "Craft a warm cloak"
+   },
+   {
+    "type": "capture",
+    "target": "biome:frostveil",
+    "count": 7,
+    "text": "Bond with seven beasts of Frostveil"
+   },
+   {
+    "type": "reach",
+    "target": "frostveil",
+    "count": 1,
+    "text": "Reach the ice altar"
+   },
+   {
+    "type": "offer",
+    "target": "frost_melon",
+    "count": 20,
+    "text": "Offer frost melons at the altar"
+   },
+   {
+    "type": "echo",
+    "target": "frostveil",
+    "count": 1,
+    "text": "Calm the echo of the ice"
+   }
+  ],
+  "reward": {
+   "xp": 5400,
+   "items": {
+    "stone_runed": 8,
+    "rime_crystal": 2,
+    "firstborn_shard": 2
+   }
+  },
+  "after": "m09",
+  "main": true,
+  "level": 44,
+  "done": ""
+ },
+ {
+  "id": "m11",
+  "name": "The Last Coal",
+  "giver": "npc_smith",
+  "intro": "I light my forge from a coal my grandmother carried out of the Cinderlands. It has never gone out. Pyrrhax is the fire it came from.",
+  "steps": [
+   {
+    "type": "capture",
+    "target": "biome:cinderlands",
+    "count": 8,
+    "text": "Bond with eight beasts of the Cinderlands"
+   },
+   {
+    "type": "reach",
+    "target": "cinderlands",
+    "count": 1,
+    "text": "Reach the volcano altar"
+   },
+   {
+    "type": "offer",
+    "target": "ingot",
+    "count": 20,
+    "text": "Offer ingots at the altar"
+   },
+   {
+    "type": "echo",
+    "target": "cinderlands",
+    "count": 1,
+    "text": "Calm the echo of the coal"
+   }
+  ],
+  "reward": {
+   "xp": 7000,
+   "items": {
+    "stone_firstborn": 1,
+    "cinder_core": 3,
+    "firstborn_shard": 2
+   }
+  },
+  "after": "m10",
+  "main": true,
+  "level": 50,
+  "done": ""
+ },
+ {
+  "id": "m12",
+  "name": "The Unseen",
+  "giver": "npc_elder",
+  "intro": "Nine of them died and made the world. Noct was the tenth, and Noct did not die. It went down into the Hollow Deep and asked not to be looked for. I am asking you to look.",
+  "steps": [
+   {
+    "type": "capture",
+    "target": "any",
+    "count": 90,
+    "text": "Bond with ninety beasts in all"
+   },
+   {
+    "type": "reach",
+    "target": "hollow_deep",
+    "count": 1,
+    "text": "Descend to the Hollow Deep altar"
+   },
+   {
+    "type": "offer",
+    "target": "firstborn_shard",
+    "count": 7,
+    "text": "Offer seven Firstborn shards"
+   },
+   {
+    "type": "echo",
+    "target": "hollow_deep",
+    "count": 1,
+    "text": "Meet the Unseen"
+   }
+  ],
+  "reward": {
+   "xp": 12000,
+   "items": {
+    "stone_firstborn": 3
+   }
+  },
+  "after": "m11",
+  "main": true,
+  "level": 56,
+  "done": "It looked back, and it was not angry. That is more than the rest of us got."
+ },
+ {
+  "id": "s01",
+  "name": "A Better Edge",
+  "giver": "npc_smith",
+  "intro": "You hit trees like you are apologising to them. Make a proper axe.",
+  "steps": [
+   {
+    "type": "craft",
+    "target": "axe",
+    "count": 1,
+    "text": "Craft a field axe"
+   },
+   {
+    "type": "gather",
+    "target": "wood",
+    "count": 30,
+    "text": "Fell and gather wood"
+   }
+  ],
+  "reward": {
+   "xp": 80,
+   "items": {
+    "resin": 4,
+    "crystal_shard": 2
+   }
+  },
+  "after": null,
+  "main": false,
+  "level": 1,
+  "done": ""
+ },
+ {
+  "id": "s02",
+  "name": "Cold Iron",
+  "giver": "npc_smith",
+  "intro": "Bring me the makings of a forge and I will teach you to run one.",
+  "steps": [
+   {
+    "type": "craft",
+    "target": "pick",
+    "count": 1,
+    "text": "Craft a field pick"
+   },
+   {
+    "type": "gather",
+    "target": "ore",
+    "count": 12,
+    "text": "Mine raw ore"
+   },
+   {
+    "type": "build",
+    "target": "forge",
+    "count": 1,
+    "text": "Build a forge"
+   },
+   {
+    "type": "craft",
+    "target": "ingot",
+    "count": 4,
+    "text": "Smelt ingots"
+   }
+  ],
+  "reward": {
+   "xp": 350,
+   "items": {
+    "ingot": 4,
+    "war_totem": 1
+   }
+  },
+  "after": "s01",
+  "main": false,
+  "level": 8,
+  "done": ""
+ },
+ {
+  "id": "s03",
+  "name": "Room at the Fire",
+  "giver": "npc_healer",
+  "intro": "A beast that lives with you should have somewhere to live.",
+  "steps": [
+   {
+    "type": "build",
+    "target": "tent",
+    "count": 1,
+    "text": "Pitch a tent"
+   },
+   {
+    "type": "build",
+    "target": "pen",
+    "count": 1,
+    "text": "Build a beast pen"
+   },
+   {
+    "type": "assign",
+    "target": "any",
+    "count": 3,
+    "text": "Give three beasts work in camp"
+   }
+  ],
+  "reward": {
+   "xp": 220,
+   "items": {
+    "salve": 6,
+    "wake_draught": 2
+   }
+  },
+  "after": null,
+  "main": false,
+  "level": 4,
+  "done": ""
+ },
+ {
+  "id": "s04",
+  "name": "Bedside Manner",
+  "giver": "npc_healer",
+  "intro": "Fear is the first thing to treat. Bond with something that runs from you.",
+  "steps": [
+   {
+    "type": "capture",
+    "target": "temper:skittish",
+    "count": 3,
+    "text": "Bond with three skittish beasts"
+   },
+   {
+    "type": "craft",
+    "target": "salve",
+    "count": 6,
+    "text": "Prepare herb salves"
+   }
+  ],
+  "reward": {
+   "xp": 260,
+   "items": {
+    "deep_salve": 3,
+    "dream_petal": 2
+   }
+  },
+  "after": null,
+  "main": false,
+  "level": 5,
+  "done": ""
+ },
+ {
+  "id": "s05",
+  "name": "High Road",
+  "giver": "npc_scout",
+  "intro": "Everything worth seeing here is uphill. Go and get some distance under your boots.",
+  "steps": [
+   {
+    "type": "travel",
+    "target": "any",
+    "count": 6000,
+    "text": "Travel six kilometres"
+   },
+   {
+    "type": "discover",
+    "target": "any",
+    "count": 5,
+    "text": "Set foot in five biomes"
+   }
+  ],
+  "reward": {
+   "xp": 300,
+   "items": {
+    "feather": 10,
+    "cloth": 4
+   }
+  },
+  "after": null,
+  "main": false,
+  "level": 3,
+  "done": ""
+ },
+ {
+  "id": "s06",
+  "name": "Eyes Up",
+  "giver": "npc_scout",
+  "intro": "The fliers know the weather a day before we do. I want one that answers when I whistle.",
+  "steps": [
+   {
+    "type": "capture",
+    "target": "loco:flying",
+    "count": 4,
+    "text": "Bond with four flying beasts"
+   },
+   {
+    "type": "craft",
+    "target": "glider",
+    "count": 1,
+    "text": "Craft a glider"
+   }
+  ],
+  "reward": {
+   "xp": 600,
+   "items": {
+    "sky_plume": 1,
+    "storm_nectar": 3
+   }
+  },
+  "after": "s05",
+  "main": false,
+  "level": 12,
+  "done": ""
+ },
+ {
+  "id": "s07",
+  "name": "The Hundred Names",
+  "giver": "npc_elder",
+  "intro": "My mother drew every beast she met. The book has gaps. Fill them.",
+  "steps": [
+   {
+    "type": "seen",
+    "target": "any",
+    "count": 60,
+    "text": "Record sixty kinds of beast"
+   },
+   {
+    "type": "capture",
+    "target": "any",
+    "count": 30,
+    "text": "Bond with thirty beasts"
+   }
+  ],
+  "reward": {
+   "xp": 1800,
+   "items": {
+    "stone_runed": 3,
+    "dawn_glass": 1
+   }
+  },
+  "after": null,
+  "main": false,
+  "level": 15,
+  "done": ""
+ },
+ {
+  "id": "s08",
+  "name": "Shoulder to Shoulder",
+  "giver": "npc_smith",
+  "intro": "Anybody can win with a strong beast. Win with one that trusts you.",
+  "steps": [
+   {
+    "type": "bond",
+    "target": "any",
+    "count": 80,
+    "text": "Raise a beast's bond to 80"
+   },
+   {
+    "type": "defeat",
+    "target": "any",
+    "count": 40,
+    "text": "Best forty wild beasts"
+   }
+  ],
+  "reward": {
+   "xp": 700,
+   "items": {
+    "war_totem": 1,
+    "stone_carved": 6
+   }
+  },
+  "after": null,
+  "main": false,
+  "level": 10,
+  "done": ""
+ }
+]

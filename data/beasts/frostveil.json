@@ -1,15 +1,15 @@
 [
  {
   "num": 91,
-  "id": "cubrin",
-  "name": "Cubrin",
-  "title": "Snowball Cub",
+  "id": "rimeburr",
+  "name": "Rimeburr",
+  "title": "Snowroller",
   "elements": [
    "frost"
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Cubrin tumble down drifts on purpose and arrive as snowballs. Their mothers dig them out without hurry.",
+  "lore": "Rimeburr roll down drifts on purpose, packing on more snow at every turn. Their mothers shake them out without hurry.",
   "habitat": {
    "biomes": [
     "frostveil"
@@ -84,7 +84,7 @@
    "condition_id": "in_snow"
   },
   "evolution": {
-   "to": "hollorn",
+   "to": "floestoke",
    "level": 38,
    "bond": 40,
    "item": null,
@@ -97,38 +97,50 @@
   },
   "drops": [
    {
-    "item": "soft_fur",
-    "chance": 0.6
+    "item": "ice_shard",
+    "chance": 0.4
+   },
+   {
+    "item": "shell_plate",
+    "chance": 0.3
    }
   ],
   "ride": null,
   "visual": {
-   "body": "ursine",
-   "size": 0.7,
+   "body": "hedgehog",
+   "shape": {
+    "head": 1.2,
+    "legs": 0.8,
+    "length": 0.8,
+    "width": 1.3
+   },
+   "size": 0.5,
    "bulk": 1.4,
    "colors": {
-    "main": "#dcebf5",
-    "belly": "#ffffff",
-    "accent": "#6fb8e8"
+    "main": "#3b4a8c",
+    "belly": "#e6fff4",
+    "accent": "#ff8fa3"
    },
    "features": [
-    "ears_round",
-    "mane_fur"
+    "back_spikes",
+    "back_crystals",
+    "ears_round"
    ],
-   "glow": 0.05
+   "glow": 0.15,
+   "hook": "Rolls through fresh snow so it sticks to its quills, and arrives as a snowball with a face."
   }
  },
  {
   "num": 92,
-  "id": "hollorn",
-  "name": "Hollorn",
-  "title": "Drift Digger",
+  "id": "floestoke",
+  "name": "Floestoke",
+  "title": "Tunnel Glazer",
   "elements": [
    "frost"
   ],
   "rarity": "uncommon",
   "stage": 2,
-  "lore": "Hollorn excavate snow halls with several rooms and sublet the cold ones to meat. They wake badly.",
+  "lore": "Floestoke excavate snow halls with several rooms and keep the cold ones for meat. They wake badly.",
   "habitat": {
    "biomes": [
     "frostveil"
@@ -149,8 +161,8 @@
   "ecology": {
    "diet": "omnivore",
    "prey": [
-    "lopsa",
-    "emprell"
+    "gelipeep",
+    "tethrane"
    ],
    "social": "solitary",
    "group_size": [
@@ -223,31 +235,37 @@
   },
   "drops": [
    {
-    "item": "soft_fur",
-    "chance": 0.7
+    "item": "ice_shard",
+    "chance": 0.6
    },
    {
-    "item": "tough_hide",
+    "item": "shell_plate",
     "chance": 0.4
    }
   ],
   "ride": "ground",
   "visual": {
-   "body": "ursine",
-   "size": 1.8,
+   "body": "hedgehog",
+   "shape": {
+    "head": 1.1,
+    "legs": 0.9,
+    "length": 1.4,
+    "width": 1.4
+   },
+   "size": 1.6,
    "bulk": 1.5,
    "colors": {
-    "main": "#b9d3e6",
-    "belly": "#f2f8fc",
-    "accent": "#4a98d8"
+    "main": "#2e3766",
+    "belly": "#bfeede",
+    "accent": "#ff7a8a"
    },
    "features": [
-    "mane_fur",
-    "ears_round",
-    "tusks",
-    "back_crystals"
+    "back_spikes",
+    "back_crystals",
+    "tusks"
    ],
-   "glow": 0.1
+   "glow": 0.2,
+   "hook": "Ploughs tunnels with its icicle quills and leaves the walls glazed smooth behind it."
   }
  },
  {
@@ -260,7 +278,7 @@
   ],
   "rarity": "rare",
   "stage": 3,
-  "lore": "A Glacimaw carries old ice on her shoulders and will walk a full day to put herself between a cub and anything at all.",
+  "lore": "A Glacimaw carries old ice on her forearms and will walk a full day to put herself between a young one and anything at all.",
   "habitat": {
    "biomes": [
     "frostveil"
@@ -281,9 +299,9 @@
   "ecology": {
    "diet": "omnivore",
    "prey": [
-    "lopsa",
-    "emprell",
-    "sleetail"
+    "gelipeep",
+    "tethrane",
+    "rimelid"
    ],
    "social": "solitary",
    "group_size": [
@@ -353,12 +371,12 @@
   },
   "drops": [
    {
-    "item": "soft_fur",
+    "item": "ice_shard",
     "chance": 1.0
    },
    {
-    "item": "ice_shard",
-    "chance": 0.8
+    "item": "soft_fur",
+    "chance": 0.5
    },
    {
     "item": "beast_bone",
@@ -367,13 +385,19 @@
   ],
   "ride": "ground",
   "visual": {
-   "body": "ursine",
+   "body": "ape",
+   "shape": {
+    "head": 0.8,
+    "neck": 0.7,
+    "legs": 0.9,
+    "width": 1.5
+   },
    "size": 3.3,
    "bulk": 1.6,
    "colors": {
-    "main": "#8fb8d8",
-    "belly": "#e8f4fb",
-    "accent": "#2f78c8"
+    "main": "#232a52",
+    "belly": "#a8e6d4",
+    "accent": "#ff5c74"
    },
    "features": [
     "back_crystals",
@@ -381,20 +405,21 @@
     "tusks",
     "back_spikes"
    ],
-   "glow": 0.3
+   "glow": 0.35,
+   "hook": "Has risen onto two great ice-gauntleted arms and folds them into a roofed shelter over the young."
   }
  },
  {
   "num": 94,
-  "id": "sleetail",
-  "name": "Sleetail",
-  "title": "Frostbrush Fox",
+  "id": "rimelid",
+  "name": "Rimelid",
+  "title": "Trapdoor Frost",
   "elements": [
    "frost"
   ],
   "rarity": "uncommon",
   "stage": 1,
-  "lore": "Sleetail listen for movement under the snow, leap, and go in head first. They miss often and pretend otherwise.",
+  "lore": "Rimelid feel every step above them through their frozen lids. They often pounce on the wrong thing and pretend otherwise.",
   "habitat": {
    "biomes": [
     "frostveil"
@@ -416,7 +441,7 @@
   "ecology": {
    "diet": "carnivore",
    "prey": [
-    "lopsa"
+    "gelipeep"
    ],
    "social": "pair",
    "group_size": [
@@ -467,11 +492,11 @@
   "capture": {
    "difficulty": 39,
    "preferred_bait": "raw_meat",
-   "condition": "Approaches in the low light, when the snow is blue and so is it.",
+   "condition": "Approaches in the low light, when its lid thins and it can see you.",
    "condition_id": "at_dawn_dusk"
   },
   "evolution": {
-   "to": "skarrow",
+   "to": "auroweft",
    "level": 42,
    "bond": 70,
    "item": "dawn_glass",
@@ -484,40 +509,50 @@
   },
   "drops": [
    {
-    "item": "soft_fur",
-    "chance": 0.6
+    "item": "shadow_silk",
+    "chance": 0.3
+   },
+   {
+    "item": "ice_shard",
+    "chance": 0.4
    }
   ],
   "ride": null,
   "visual": {
-   "body": "canine",
-   "size": 0.6,
-   "bulk": 0.8,
+   "body": "spider",
+   "shape": {
+    "head": 1.1,
+    "legs": 1.3,
+    "width": 1.2
+   },
+   "size": 0.7,
+   "bulk": 0.9,
    "colors": {
-    "main": "#c6e2f2",
-    "belly": "#ffffff",
-    "accent": "#7f9ff0"
+    "main": "#d9f2e6",
+    "belly": "#5a3d6b",
+    "accent": "#ff9f68"
    },
    "features": [
-    "ears_pointed",
-    "tail_fluffy",
-    "whiskers"
+    "spots",
+    "fangs",
+    "mane_fur"
    ],
-   "glow": 0.15
+   "glow": 0.15,
+   "hook": "Weaves a lid of frozen silk, waits under it, and pops up when footsteps tap the roof."
   }
  },
  {
   "num": 95,
-  "id": "skarrow",
-  "name": "Skarrow",
-  "title": "Aurora Runner",
+  "id": "auroweft",
+  "name": "Auroweft",
+  "title": "Aurora Weaver",
   "elements": [
    "frost",
    "lumen"
   ],
   "rarity": "rare",
   "stage": 2,
-  "lore": "Skarrow run the ridgelines on aurora nights leaving a trail of coloured frost. Lost travellers who follow it reach shelter.",
+  "lore": "Auroweft run the ridgelines on aurora nights trailing bright thread. Travellers who follow it reach shelter.",
   "habitat": {
    "biomes": [
     "frostveil"
@@ -538,8 +573,8 @@
   "ecology": {
    "diet": "carnivore",
    "prey": [
-    "lopsa",
-    "waddik"
+    "gelipeep",
+    "ringlit"
    ],
    "social": "pair",
    "group_size": [
@@ -594,7 +629,7 @@
   "capture": {
    "difficulty": 61,
    "preferred_bait": "raw_meat",
-   "condition": "Only stops running under the night sky. Stand still on its route with meat.",
+   "condition": "Only stops weaving under the night sky. Stand still on its line with meat.",
    "condition_id": "at_night"
   },
   "evolution": null,
@@ -604,8 +639,8 @@
   },
   "drops": [
    {
-    "item": "soft_fur",
-    "chance": 0.7
+    "item": "shadow_silk",
+    "chance": 0.6
    },
    {
     "item": "light_dust",
@@ -614,34 +649,41 @@
   ],
   "ride": "ground",
   "visual": {
-   "body": "canine",
+   "body": "spider",
+   "shape": {
+    "head": 0.8,
+    "neck": 1.3,
+    "legs": 1.6,
+    "length": 1.2
+   },
    "size": 1.6,
-   "bulk": 0.85,
+   "bulk": 0.8,
    "colors": {
-    "main": "#a9c8f4",
-    "belly": "#f4fbff",
-    "accent": "#5ff0c0"
+    "main": "#3d1f5c",
+    "belly": "#eafff6",
+    "accent": "#5dffb0"
    },
    "features": [
-    "ears_pointed",
-    "tail_fluffy",
-    "mane_cloud",
-    "gem_forehead"
+    "spots",
+    "fangs",
+    "mane_fur",
+    "halo"
    ],
-   "glow": 0.55
+   "glow": 0.7,
+   "hook": "Spins silk that glows in aurora colours and strings it from the shelter to whoever is lost."
   }
  },
  {
   "num": 96,
-  "id": "lopsa",
-  "name": "Lopsa",
-  "title": "Drifthare",
+  "id": "gelipeep",
+  "name": "Gelipeep",
+  "title": "Frozen Peeper",
   "elements": [
    "frost"
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Lopsa freeze at the first sign of trouble and trust their coat completely. Half the tundra's hunters are fed by the ones standing on dark rock.",
+  "lore": "Gelipeep trust their ice completely. Half the tundra's hunters are fed by the ones that froze out in the open.",
   "habitat": {
    "biomes": [
     "frostveil"
@@ -664,7 +706,7 @@
     4,
     9
    ],
-   "locomotion": "burrow",
+   "locomotion": "ground",
    "temperament": "skittish"
   },
   "likes": [
@@ -708,11 +750,11 @@
   "capture": {
    "difficulty": 18,
    "preferred_bait": "bitter_root",
-   "condition": "Believes it is invisible. Do not let it see you disagree.",
+   "condition": "Believes it is invisible while frozen. Do not let it see you disagree.",
    "condition_id": "unseen"
   },
   "evolution": {
-   "to": "harrowhare",
+   "to": "thawbok",
    "level": 40,
    "bond": 35,
    "item": null,
@@ -725,39 +767,49 @@
   },
   "drops": [
    {
-    "item": "soft_fur",
-    "chance": 0.8
+    "item": "ice_shard",
+    "chance": 0.6
+   },
+   {
+    "item": "resin",
+    "chance": 0.3
    }
   ],
   "ride": null,
   "visual": {
-   "body": "rodent",
-   "size": 0.5,
+   "body": "frog",
+   "shape": {
+    "head": 1.1,
+    "legs": 1.3,
+    "width": 1.1
+   },
+   "size": 0.45,
    "bulk": 1.0,
    "colors": {
-    "main": "#eef4f8",
-    "belly": "#ffffff",
-    "accent": "#7aa0c0"
+    "main": "#8a4f3d",
+    "belly": "#d6f4f0",
+    "accent": "#7fd0ff"
    },
    "features": [
-    "ears_long",
-    "tail_fluffy"
+    "spots",
+    "back_crystals"
    ],
-   "glow": 0.0
+   "glow": 0.15,
+   "hook": "Freezes solid at the first sign of trouble and thaws an hour later, none the worse."
   }
  },
  {
   "num": 97,
-  "id": "harrowhare",
-  "name": "Harrowhare",
-  "title": "Snowshoe Kicker",
+  "id": "thawbok",
+  "name": "Thawbok",
+  "title": "Icefoot Kicker",
   "elements": [
    "frost",
    "brawn"
   ],
   "rarity": "uncommon",
   "stage": 2,
-  "lore": "A Harrowhare has stopped freezing. It meets foxes with both hind feet and keeps the lookout for the whole warren.",
+  "lore": "A Thawbok has stopped hiding. It meets hunters feet first and keeps the lookout for the whole pond.",
   "habitat": {
    "biomes": [
     "frostveil"
@@ -839,7 +891,7 @@
   },
   "drops": [
    {
-    "item": "soft_fur",
+    "item": "ice_shard",
     "chance": 0.6
    },
    {
@@ -849,35 +901,42 @@
   ],
   "ride": "ground",
   "visual": {
-   "body": "rodent",
+   "body": "hopper",
+   "shape": {
+    "head": 1.1,
+    "legs": 1.6,
+    "length": 0.9,
+    "tail": 1.3
+   },
    "size": 1.5,
    "bulk": 1.15,
    "colors": {
-    "main": "#dbe7f0",
-    "belly": "#ffffff",
-    "accent": "#3f6f9f"
+    "main": "#6e2f38",
+    "belly": "#cdeee8",
+    "accent": "#52c7f2"
    },
    "features": [
-    "ears_long",
-    "tail_fluffy",
-    "horns_straight",
-    "mane_fur"
+    "back_crystals",
+    "tail_club",
+    "crest_spikes",
+    "spots"
    ],
-   "glow": 0.05
+   "glow": 0.25,
+   "hook": "No longer freezes itself: it freezes its own feet into ice mauls and kicks with them."
   }
  },
  {
   "num": 98,
-  "id": "waddik",
-  "name": "Waddik",
-  "title": "Floe Shuffler",
+  "id": "ringlit",
+  "name": "Ringlit",
+  "title": "Ring Holder",
   "elements": [
    "frost",
    "tide"
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Waddik huddle in a turning circle so everyone gets a turn in the middle. One always tries to stay there.",
+  "lore": "Ringlit bob under the floes in chains of a dozen. One always tries to stay in the middle.",
   "habitat": {
    "biomes": [
     "frostveil"
@@ -948,11 +1007,11 @@
   "capture": {
    "difficulty": 13,
    "preferred_bait": "river_minnow",
-   "condition": "Will follow a fish anywhere, in single file, with friends.",
+   "condition": "Will follow a fish anywhere, in a chain, with friends.",
    "condition_id": "none"
   },
   "evolution": {
-   "to": "emprell",
+   "to": "tethrane",
    "level": 40,
    "bond": 45,
    "item": null,
@@ -965,43 +1024,47 @@
   },
   "drops": [
    {
-    "item": "feather",
-    "chance": 0.5
-   },
-   {
     "item": "scale",
-    "chance": 0.2
+    "chance": 0.5
    }
   ],
   "ride": null,
   "visual": {
-   "body": "avian",
-   "size": 0.6,
-   "bulk": 1.4,
+   "body": "seahorse",
+   "shape": {
+    "head": 1.2,
+    "neck": 0.9,
+    "width": 1.1,
+    "tail": 1.3
+   },
+   "size": 0.5,
+   "bulk": 1.2,
    "colors": {
-    "main": "#3f5f80",
-    "belly": "#f4f8fa",
-    "accent": "#ffb040"
+    "main": "#e8785a",
+    "belly": "#fff0d8",
+    "accent": "#2f8f9d"
    },
    "features": [
-    "beak",
-    "fins_side"
+    "fins_side",
+    "crest_spikes",
+    "spots"
    ],
-   "glow": 0.0
+   "glow": 0.05,
+   "hook": "Links tails with its neighbours in a slowly turning ring so each gets a turn in the warm middle."
   }
  },
  {
   "num": 99,
-  "id": "emprell",
-  "name": "Emprell",
-  "title": "Floe Marshal",
+  "id": "tethrane",
+  "name": "Tethrane",
+  "title": "Ring Marshal",
   "elements": [
    "frost",
    "tide"
   ],
   "rarity": "uncommon",
   "stage": 2,
-  "lore": "Emprell keep the colony's order with a look and lead the dives. They stay on the ice edge until the last one is out of the water.",
+  "lore": "Tethrane keep the colony's order with a flick of the crest. They stay at the ice edge until the last one is safe.",
   "habitat": {
    "biomes": [
     "frostveil"
@@ -1082,37 +1145,45 @@
   },
   "drops": [
    {
-    "item": "feather",
-    "chance": 0.7
+    "item": "scale",
+    "chance": 0.6
    },
    {
-    "item": "scale",
-    "chance": 0.4
+    "item": "ice_shard",
+    "chance": 0.3
    }
   ],
   "ride": "water",
   "visual": {
-   "body": "avian",
+   "body": "seahorse",
+   "shape": {
+    "head": 1.2,
+    "neck": 1.4,
+    "length": 1.2,
+    "width": 1.1,
+    "tail": 1.4
+   },
    "size": 1.6,
-   "bulk": 1.25,
+   "bulk": 1.2,
    "colors": {
-    "main": "#2a3f66",
-    "belly": "#eef4f8",
-    "accent": "#ffcf30"
+    "main": "#a82f45",
+    "belly": "#ffe6c4",
+    "accent": "#46c6d0"
    },
    "features": [
-    "beak",
-    "crest_feather",
     "fins_side",
-    "mane_fur"
+    "crest_feather",
+    "back_spikes",
+    "mane_cloud"
    ],
-   "glow": 0.05
+   "glow": 0.15,
+   "hook": "Wears a tall red crest the colony can see through murky water, and anchors the last link of the ring."
   }
  },
  {
   "num": 100,
-  "id": "tuskarn",
-  "name": "Tuskarn",
+  "id": "furrowmaw",
+  "name": "Furrowmaw",
   "title": "Tundra Plough",
   "elements": [
    "brawn",
@@ -1120,7 +1191,7 @@
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Tuskarn sweep snow aside with their tusks to reach the lichen, and half the tundra grazes in the furrow behind them.",
+  "lore": "Furrowmaw push slowly through the drifts, sifting lichen from snow. Smaller grazers follow them all winter.",
   "habitat": {
    "biomes": [
     "frostveil"
@@ -1201,30 +1272,34 @@
     "chance": 0.7
    },
    {
-    "item": "soft_fur",
-    "chance": 0.6
-   },
-   {
     "item": "beast_bone",
     "chance": 0.2
    }
   ],
   "ride": "ground",
   "visual": {
-   "body": "bovine",
-   "size": 2.6,
+   "body": "worm",
+   "shape": {
+    "head": 1.5,
+    "length": 1.4,
+    "width": 1.5,
+    "tail": 0.7
+   },
+   "size": 2.4,
    "bulk": 1.6,
    "colors": {
-    "main": "#8a6f62",
-    "belly": "#cdb9a6",
-    "accent": "#dff1fa"
+    "main": "#7a5a86",
+    "belly": "#f1d9c0",
+    "accent": "#dff6ff"
    },
    "features": [
     "tusks",
     "mane_fur",
-    "horns_curved"
+    "back_spikes",
+    "whiskers"
    ],
-   "glow": 0.0
+   "glow": 0.1,
+   "hook": "Shovels the tundra with a plough-shaped lip, and half the herds graze in the furrow behind it."
   }
  },
  {
@@ -1260,9 +1335,9 @@
   "ecology": {
    "diet": "carnivore",
    "prey": [
-    "lopsa",
-    "waddik",
-    "sleetail"
+    "gelipeep",
+    "ringlit",
+    "rimelid"
    ],
    "social": "solitary",
    "group_size": [
@@ -1311,7 +1386,7 @@
    },
    {
     "level": 46,
-    "id": "feather_storm"
+    "id": "dust_devil"
    },
    {
     "level": 50,
@@ -1331,8 +1406,8 @@
   },
   "drops": [
    {
-    "item": "feather",
-    "chance": 0.9
+    "item": "soft_fur",
+    "chance": 0.6
    },
    {
     "item": "ice_shard",
@@ -1341,22 +1416,29 @@
   ],
   "ride": "flying",
   "visual": {
-   "body": "raptor",
+   "body": "bat",
+   "shape": {
+    "head": 1.2,
+    "neck": 0.9,
+    "length": 1.1,
+    "width": 1.6
+   },
    "size": 1.6,
-   "bulk": 0.9,
+   "bulk": 0.8,
    "colors": {
-    "main": "#f2f7fb",
-    "belly": "#ffffff",
-    "accent": "#5a7fd8"
+    "main": "#e7f7ef",
+    "belly": "#7b5ea7",
+    "accent": "#ff6f91"
    },
    "features": [
-    "wings_feather",
-    "crest_feather",
-    "beak",
-    "tail_feather",
+    "wings_membrane",
+    "ears_long",
+    "mane_fur",
+    "fangs",
     "spots"
    ],
-   "glow": 0.1
+   "glow": 0.1,
+   "hook": "Its wing skin is so thin the sky shows through, so hares see no shadow until it lands."
   }
  },
  {
@@ -1460,12 +1542,17 @@
   "ride": null,
   "visual": {
    "body": "wisp",
+   "shape": {
+    "head": 0.8,
+    "length": 1.4,
+    "tail": 1.6
+   },
    "size": 0.9,
-   "bulk": 0.8,
+   "bulk": 0.7,
    "colors": {
-    "main": "#5ff0c8",
-    "belly": "#e0fff5",
-    "accent": "#c27fff"
+    "main": "#3fdc9a",
+    "belly": "#f1fff9",
+    "accent": "#ff6fd8"
    },
    "features": [
     "halo",
@@ -1473,13 +1560,14 @@
     "sparks",
     "mane_cloud"
    ],
-   "glow": 0.95
+   "glow": 0.95,
+   "hook": "A ribbon of aurora come down to look around, which copies the movements of whoever watches it."
   }
  },
  {
   "num": 103,
-  "id": "bergrim",
-  "name": "Bergrim",
+  "id": "morrayne",
+  "name": "Morrayne",
   "title": "Berg Walker",
   "elements": [
    "frost",
@@ -1487,7 +1575,7 @@
   ],
   "rarity": "epic",
   "stage": 1,
-  "lore": "A Bergrim is a piece of glacier that got up. It walks toward the sea for years and can be talked out of it very slowly.",
+  "lore": "A Morrayne is a piece of glacier that got up. It walks toward the west for years and can be talked out of it very slowly.",
   "habitat": {
    "biomes": [
     "frostveil"
@@ -1592,19 +1680,28 @@
   "ride": "ground",
   "visual": {
    "body": "golem",
+   "shape": {
+    "head": 0.6,
+    "neck": 0.6,
+    "legs": 1.4,
+    "width": 1.3,
+    "length": 0.8
+   },
    "size": 4.0,
    "bulk": 1.55,
    "colors": {
-    "main": "#9fd0ea",
-    "belly": "#e6f6ff",
-    "accent": "#3f6fb0"
+    "main": "#1f4a4f",
+    "belly": "#bfe9e0",
+    "accent": "#ffb08a"
    },
    "features": [
     "back_crystals",
     "back_spikes",
-    "gem_forehead"
+    "gem_forehead",
+    "tusks"
    ],
-   "glow": 0.4
+   "glow": 0.4,
+   "hook": "Dark glacier ice with an old orange sunset frozen in its chest that it is walking to give back."
   }
  },
  {
@@ -1640,7 +1737,7 @@
   "ecology": {
    "diet": "carnivore",
    "prey": [
-    "waddik"
+    "ringlit"
    ],
    "social": "pack",
    "group_size": [
@@ -1716,12 +1813,18 @@
   "ride": "water",
   "visual": {
    "body": "fish",
+   "shape": {
+    "head": 1.3,
+    "length": 1.3,
+    "width": 0.9,
+    "tail": 1.2
+   },
    "size": 2.2,
    "bulk": 1.1,
    "colors": {
-    "main": "#6f8fb8",
-    "belly": "#e9f2f6",
-    "accent": "#cfefff"
+    "main": "#8a3f6b",
+    "belly": "#f4e9e2",
+    "accent": "#9df2e4"
    },
    "features": [
     "horn_single",
@@ -1729,7 +1832,8 @@
     "tail_fin",
     "spots"
    ],
-   "glow": 0.15
+   "glow": 0.15,
+   "hook": "Its single spire is a drill it spins against the ice to open breathing holes for the whole shelf."
   }
  },
  {
@@ -1743,7 +1847,7 @@
   ],
   "rarity": "mythic",
   "stage": 1,
-  "lore": "Ysmirel exhales and a valley goes still, sound included. Those who have met it remember a question but not the words.",
+  "lore": "Ysmirel drifts over the tundra trailing arms of falling snow. Those who have met it remember a question but not the words.",
   "habitat": {
    "biomes": [
     "frostveil"
@@ -1839,28 +1943,35 @@
     "chance": 1.0
    },
    {
-    "item": "scale",
+    "item": "light_dust",
     "chance": 0.5
    }
   ],
   "ride": "flying",
   "visual": {
-   "body": "serpent",
+   "body": "jelly",
+   "shape": {
+    "head": 1.6,
+    "neck": 1.2,
+    "legs": 1.6,
+    "width": 1.4
+   },
    "size": 4.8,
    "bulk": 0.9,
    "colors": {
-    "main": "#e6f4ff",
-    "belly": "#b8d8f8",
-    "accent": "#8a7ff0"
+    "main": "#efeaff",
+    "belly": "#7ee8d8",
+    "accent": "#8a5cf0"
    },
    "features": [
     "mane_cloud",
-    "antlers",
-    "whiskers",
     "halo",
+    "antlers",
+    "tentacles",
     "back_crystals"
    ],
-   "glow": 0.7
+   "glow": 0.8,
+   "hook": "A bell of frozen breath as wide as a hall; when it contracts, every sound in the valley stops."
   }
  }
 ]

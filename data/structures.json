@@ -1,0 +1,87 @@
+{
+ "campfire": {
+  "name": "Campfire",
+  "cost": {
+   "wood": 6,
+   "stone": 5
+  },
+  "work": "kindling",
+  "desc": "Cook, warm up, and rest until morning. Some beasts come closer to fire."
+ },
+ "workbench": {
+  "name": "Workbench",
+  "cost": {
+   "wood": 10,
+   "stone": 4,
+   "fibre": 4
+  },
+  "work": "crafting",
+  "desc": "Craft tools, stones, baits and gear."
+ },
+ "tent": {
+  "name": "Tent",
+  "cost": {
+   "wood": 8,
+   "cloth": 3
+  },
+  "work": null,
+  "desc": "Your respawn point. Resting here heals everyone."
+ },
+ "chest": {
+  "name": "Storage Chest",
+  "cost": {
+   "wood": 12,
+   "ingot": 1
+  },
+  "work": null,
+  "desc": "Camp workers put what they make here."
+ },
+ "planter": {
+  "name": "Planter",
+  "cost": {
+   "wood": 10,
+   "stone": 6,
+   "sweet_berry": 5
+  },
+  "work": "planting",
+  "desc": "Grows berries when beasts with Planting or Watering work the camp."
+ },
+ "pen": {
+  "name": "Beast Pen",
+  "cost": {
+   "wood": 20,
+   "fibre": 12,
+   "stone": 6
+  },
+  "work": null,
+  "desc": "Four more camp beasts can live and work here."
+ },
+ "forge": {
+  "name": "Forge",
+  "cost": {
+   "stone": 25,
+   "ore": 6,
+   "wood": 10
+  },
+  "work": "kindling",
+  "desc": "Smelts ingots and makes the strong bondstones. Kindling beasts speed it up."
+ },
+ "totem": {
+  "name": "Bond Totem",
+  "cost": {
+   "wood": 16,
+   "crystal_shard": 4,
+   "resin": 4
+  },
+  "work": "guarding",
+  "desc": "Beasts in camp grow their bond slowly."
+ },
+ "wall": {
+  "name": "Stone Wall",
+  "cost": {
+   "stone": 8
+  },
+  "work": "guarding",
+  "desc": "Keeps the night on the other side."
+ }
+}

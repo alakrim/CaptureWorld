@@ -11,13 +11,17 @@ def blob(M,parts,c_lo,c_hi,tris,cell=.16,k=.3,flut=0,glow=0,noise=0.):
     s=Sculpt(); s.bone("root",V(0,0,0)); [s.ell(c,V(1,1,1)*r if np.isscalar(r) else V(*r),"root",k=k) for c,r in parts]; m=s.bake(tris,cell); v=m["v"]; y=v[:,1]; t=np.clip((y-y.min())/(np.ptp(y)+1e-6)*.65+m["n"][:,1]*.4,0,1)
     M.add(v,m["f"],m["n"],mix(np.tile(c_lo,(len(v),1)),c_hi,t[:,None]),np.c_[np.full(len(v),glow),np.full(len(v),flut)],"root"); return s
 def leaves(M,s,parts,cnt,rng,c_lo,c_hi,L,W,shape="leaf",flut=.35,ymin=-.5):
+    """cheap folded leaf cards, normals follow the canopy so the mass shades as one"""
+    P=[];N=[];C=[];U=[];F=[]
     for i in range(cnt):
-        c,r=parts[rng.integers(len(parts))]; d=norm(rng.normal(size=3)); 
+        c,r=parts[rng.integers(len(parts))]; d=norm(rng.normal(size=3))
         if d[1]<ymin: d[1]*=-1
-        p=s.surf(np.asarray(c,float),d,8.); t=np.clip(d[1]*.5+.5+rng.uniform(-.15,.15),0,1); col=mix(c_lo,c_hi,t); side=norm(rng.normal(size=3)); dd=norm(d*.55+norm(side-d*np.dot(side,d))*.8)
-        M.blade(p-d*.05,dd,d,L*rng.uniform(.75,1.25),W,"root",col*.93,np.clip(col*1.12,0,1),0,flut,curl=-.15,th=.12,rings=2,shape=shape)
+        p=s.surf(np.asarray(c,float),d,8.); t=np.clip(d[1]*.5+.5+rng.uniform(-.18,.18),0,1); col=np.clip(mix(c_lo,c_hi,t),0,1); q=norm(rng.normal(size=3)); dd=norm(d*.5+norm(q-d*np.dot(q,d))*.85); w=norm(np.cross(dd,d)); l=L*rng.uniform(.75,1.3); i0=len(P); m=p-d*L*.12
+        for x,cc in((m,.86),(m+dd*l*.5+w*W+d*W*.5,1.),(m+dd*l,1.12),(m+dd*l*.5-w*W+d*W*.5,1.)): P.append(x);N.append(d);C.append(col*cc);U.append((0,flut))
+        F+=[(i0,i0+1,i0+2),(i0,i0+2,i0+3),(i0,i0+2,i0+1),(i0,i0+3,i0+2)]
+    M.add(np.array(P),np.array(F),N,C,U,"root")
 def trunk(M,pts,r,c0,c1,sides=7): M.tube(pts,r,"root",c0,c1,sides)
-def broad(h,cr,n,lo,hi,bark=("#5b4030","#7d5b41"),lv=150,L=.55,W=.17,spread=1.,squash=.85):
+def broad(h,cr,n,lo,hi,bark=("#7a5844","#a07a5a"),lv=420,L=.62,W=.19,spread=1.,squash=.85):
     def mk(far):
         def f(M,rng):
             parts=[(V(0,h,0),cr)]
@@ -25,7 +29,7 @@ def broad(h,cr,n,lo,hi,bark=("#5b4030","#7d5b41"),lv=150,L=.55,W=.17,spread=1.,s
             b0,b1=X(bark[0]),X(bark[1]); trunk(M,[V(0,-.4,0),V(.03,.25,0),V(.1,h*.4,.05),V(0,h*.85,0)],[cr*.26,cr*.16,cr*.12,cr*.09],b0,b1,5 if far else 8)
             if not far:
                 for c,r in parts[1:4]: trunk(M,[V(.08,h*.42,.04),mix(V(.08,h*.42,.04),c,.55)+V(0,-.1,0),np.asarray(c)],[cr*.08,cr*.06,cr*.03],b0,b1,5)
-            s=blob(M,parts,X(lo),X(hi),170 if far else 620,cr*.16 if far else cr*.105,cr*.13,.12)
+            s=blob(M,parts,X(lo),X(hi),170 if far else 620,cr*.16 if far else cr*.1,cr*.055,.12)
             if not far: leaves(M,s,parts,lv,rng,X(lo)*1.05,X(hi)*1.06,L,W)
         return f
     return mk
@@ -96,7 +100,7 @@ def flowerpatch(M,rng):
         for k in range(5): e=2*np.pi*k/5; M.blade(t,norm(V(np.cos(e),.35,np.sin(e))),V(0,1,0),.085,.04,"root",c*.93,c,.05,.5,curl=.1,th=.15,rings=2)
         M.ball(t+V(0,.012,0),.026,"root",X("#ffb52a"),0,5,3)
 def berrybush(M,rng):
-    parts=[(V(0,.45,0),.55),(V(.4,.35,.1),.4),(V(-.35,.38,-.15),.42)]; s=blob(M,parts,X("#3b7a34"),X("#7dba4a"),260,.09,.1,.1); leaves(M,s,parts,70,rng,X("#3f8436"),X("#86c451"),.24,.085)
+    parts=[(V(0,.45,0),.55),(V(.4,.35,.1),.4),(V(-.35,.38,-.15),.42)]; s=blob(M,parts,X("#54923e"),X("#92c852"),260,.09,.1,.1); leaves(M,s,parts,130,rng,X("#58983f"),X("#9acc58"),.24,.085)
     for i in range(16): d=norm(rng.normal(size=3)); d[1]=abs(d[1]); c,r=parts[i%3]; M.ball(s.surf(c,d,3.)+d*.02,.065,"root",X("#e8344e"),.12,6,4,X("#a01838"))
 def oreknob(M,rng):
     rock([(V(0,.35,0),(.8,.6,.7),0,0),(V(.5,.2,.3),(.45,.4,.45),1,0)],"#5f5a62","#97929a",150)(M,rng)
@@ -194,10 +198,10 @@ def human(name,hair,vest,shirt,pants,skin,hairstyle="short",pack=True,robe=None)
     write_glb(OUT/f"{name}.glb",M,s.bones); return name,len(np.concatenate(M.f))
 def _box(M,c,h,col,bone):
     k=Mesh(["root"]); box(k,c,V(*h),col); v,n,cc,uv,_,_,f=k.arrays(); M.add(v,f,n,cc,uv,bone)
-OAK=broad(5.2,2.3,8,"#3f7d2c","#92c744"); BIR=broad(5.4,1.6,6,"#5a9a3a","#b8d85a",("#d8d0c0","#f0ebe0"),110,.42,.14,.8,1.25); GIA=broad(11.5,4.6,10,"#285e30","#69a83e",("#46332a","#6b5040"),190,1.,.32,1.05)
+OAK=broad(5.2,2.3,8,"#5c9a3a","#a6d356"); BIR=broad(5.4,1.6,6,"#74ac48","#c6e06c",("#d8d0c0","#f0ebe0"),300,.5,.15,.8,1.25); GIA=broad(11.5,4.6,10,"#3f7f42","#86bd50",("#6a4e3e","#8f6d54"),520,1.1,.33,1.05)
 JOBS={}
-for n,mk in dict(oak=OAK,birch=BIR,giant=GIA,pine=conifer(8,2.2,7,"#2b6236","#5a9a48"),snowpine=conifer(7.5,2.2,7,"#3a6a62","#6fa090","#f8fcff"),stormpine=conifer(6.5,2.,6,"#38665a","#6a9a78",None,"#4a3a38",1.1),mushtree=mushtree,palm=palm,cactus=cactus,deadtree=dead("#4a4038","#7a6c5c"),charred=dead("#241e1e","#4a3a36",True)).items(): JOBS[n]=mk(False); JOBS[n+"_far"]=mk(True)
-def bushf(M,rng): parts=[(V(0,.5,0),.7),(V(.55,.4,.1),.5),(V(-.5,.42,-.2),.52),(V(.1,.4,.5),.45)]; s=blob(M,parts,X("#3a7a30"),X("#86bf48"),240,.11,.12,.1); leaves(M,s,parts,64,rng,X("#3f8434"),X("#90ca50"),.3,.1)
+for n,mk in dict(oak=OAK,birch=BIR,giant=GIA,pine=conifer(8,2.2,7,"#44824a","#74b45a"),snowpine=conifer(7.5,2.2,7,"#5a8c84","#88b8a8","#f8fcff"),stormpine=conifer(6.5,2.,6,"#4d7f70","#82b08c",None,"#4a3a38",1.1),mushtree=mushtree,palm=palm,cactus=cactus,deadtree=dead("#4a4038","#7a6c5c"),charred=dead("#241e1e","#4a3a36",True)).items(): JOBS[n]=mk(False); JOBS[n+"_far"]=mk(True)
+def bushf(M,rng): parts=[(V(0,.5,0),.7),(V(.55,.4,.1),.5),(V(-.5,.42,-.2),.52),(V(.1,.4,.5),.45)]; s=blob(M,parts,X("#569640"),X("#9ccf58"),240,.11,.12,.1); leaves(M,s,parts,150,rng,X("#5a9a42"),X("#a4d45e"),.34,.1)
 JOBS.update(bush=bushf,rock_a=rock([(V(0,.25,0),(1.1,.65,.8),0,0),(V(.6,.1,.4),(.5,.4,.5),.5,0)],"#7d7a76","#c4c0b6",130,0,"#8fb84e"),rock_b=rock([(V(0,.8,0),(1.2,1.5,1.0),.3,.2),(V(-.9,.3,.5),(.8,.8,.7),.9,0)],"#74706e","#bdb8b0",170,2),rock_c=rock([(V(0,2.2,0),(2.2,3.6,1.9),.2,.12),(V(1.8,1.,.7),(1.4,2.,1.3),.7,-.1),(V(-1.6,.7,-.9),(1.3,1.4,1.2),.2,0)],"#706c6c","#b6b1aa",240,4),
  reeds=tuft(12,1.5,.045,"#5a8a3a","#b4c860",.22,"leaf",.8,.12,1.4,.4,"#7a5030"),fern=tuft(11,.85,.13,"#2f7a3a","#8fcf5a",1.,"feather",.5,.35,.8,.05),grass=tuft(7,.62,.036,"#ffffff","#ffffff",.55,"flame",1.,.28,1.2,.16),berrybush=berrybush,oreknob=oreknob,flowerpatch=flowerpatch,coral=coral,crystal=crystals(("#5a4ab8","#a8f0ff"),7,3.4,.55),
  campfire=campfire,workbench=workbench,pen=pen,chest=chest,planter=planter,forge=forge,totem=totem,tent=tent,altar=altar,house=house,wall=wall,stone_rough=bondstone("#8a8478","#7fd0c0","#5a5048",.5),stone_carved=bondstone("#4a6a8a","#7af0ff","#d0c8b8",.7),stone_runed=bondstone("#4a3a78","#e08aff","#e8c050",.9),stone_firstborn=bondstone("#f0ead8","#ffd84a","#ff8a4a",1.),orb=orb,pickup=pickup)

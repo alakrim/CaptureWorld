@@ -3,13 +3,13 @@
   "num": 46,
   "id": "jerrik",
   "name": "Jerrik",
-  "title": "Dune Kicker",
+  "title": "Dune Knocker",
   "elements": [
    "brawn"
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Jerrik box each other over shade the size of a hat. When a hunter comes they kick sand backwards into its face and are gone.",
+  "lore": "Jerrik knock heads over patches of shade the size of a hat. When a hunter comes they kick sand in its face and are gone.",
   "habitat": {
    "biomes": [
     "sunscar_dunes"
@@ -33,7 +33,7 @@
     3,
     6
    ],
-   "locomotion": "burrow",
+   "locomotion": "ground",
    "temperament": "skittish"
   },
   "likes": [
@@ -59,7 +59,7 @@
    },
    {
     "level": 1,
-    "id": "claw_rake"
+    "id": "lick_wounds"
    },
    {
     "level": 9,
@@ -77,7 +77,7 @@
   "capture": {
    "difficulty": 20,
    "preferred_bait": "sun_dates",
-   "condition": "Stays underground through heat and cold. Catch it in the mild hour with something sweet.",
+   "condition": "Too restless in heat and cold. Catch it in the mild hour with something sweet.",
    "condition_id": "at_dawn_dusk"
   },
   "evolution": {
@@ -96,31 +96,42 @@
    {
     "item": "soft_fur",
     "chance": 0.5
+   },
+   {
+    "item": "hardwood_horn",
+    "chance": 0.2
    }
   ],
   "ride": null,
   "visual": {
-   "body": "rodent",
-   "size": 0.45,
+   "body": "cervine",
+   "shape": {
+    "head": 1.3,
+    "neck": 0.7,
+    "legs": 1.3,
+    "length": 0.8
+   },
+   "size": 0.55,
    "bulk": 0.8,
    "colors": {
-    "main": "#d9a866",
-    "belly": "#f8ead0",
-    "accent": "#7a4a35"
+    "main": "#3f7d78",
+    "belly": "#f3e2c4",
+    "accent": "#ff7a59"
    },
    "features": [
-    "ears_long",
-    "tail_fluffy",
-    "whiskers"
+    "horn_single",
+    "ears_round",
+    "tail_fluffy"
    ],
-   "glow": 0.0
+   "glow": 0.0,
+   "hook": "Has a padded dome on its forehead and settles arguments over shade by clonking heads."
   }
  },
  {
   "num": 47,
   "id": "jerrakan",
   "name": "Jerrakan",
-  "title": "Sandstrike Brawler",
+  "title": "Plated Duellist",
   "elements": [
    "brawn"
   ],
@@ -216,35 +227,43 @@
     "chance": 0.3
    }
   ],
-  "ride": null,
+  "ride": "ground",
   "visual": {
-   "body": "rodent",
-   "size": 1.5,
-   "bulk": 1.1,
+   "body": "cervine",
+   "shape": {
+    "head": 1.5,
+    "neck": 0.8,
+    "legs": 1.3,
+    "width": 1.3
+   },
+   "size": 1.6,
+   "bulk": 1.2,
    "colors": {
-    "main": "#c4813f",
-    "belly": "#f2ddb4",
-    "accent": "#c73e3a"
+    "main": "#2f4f66",
+    "belly": "#e9c99a",
+    "accent": "#f2b134"
    },
    "features": [
-    "ears_long",
-    "tail_club",
-    "mane_fur"
+    "horn_single",
+    "horns_curved",
+    "mane_fur",
+    "stripes"
    ],
-   "glow": 0.0
+   "glow": 0.0,
+   "hook": "Grows its forehead dome into a battering plate and bows before and after every bout."
   }
  },
  {
   "num": 48,
   "id": "rollek",
   "name": "Rollek",
-  "title": "Sunball Scarab",
+  "title": "Brickroller",
   "elements": [
    "stone"
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Rollek roll balls of damp sand to their nests through the night. By noon the ball has baked into a brick, and old ruins are littered with them.",
+  "lore": "Rollek roll balls of damp sand to their nests through the night. Old ruins are littered with the bricks they forgot.",
   "habitat": {
    "biomes": [
     "sunscar_dunes"
@@ -342,31 +361,38 @@
   "ride": null,
   "visual": {
    "body": "beetle",
+   "shape": {
+    "head": 0.8,
+    "width": 1.3,
+    "length": 0.8
+   },
    "size": 0.4,
    "bulk": 1.3,
    "colors": {
-    "main": "#b9844a",
-    "belly": "#e8cf9a",
-    "accent": "#2fa89a"
+    "main": "#2a8c82",
+    "belly": "#f0d9a0",
+    "accent": "#d9534f"
    },
    "features": [
     "back_shell",
-    "antennae"
+    "antennae",
+    "stripes"
    ],
-   "glow": 0.0
+   "glow": 0.0,
+   "hook": "Rolls damp sand into balls that bake into bricks by noon, then counts them."
   }
  },
  {
   "num": 49,
   "id": "tumbarok",
   "name": "Tumbarok",
-  "title": "Brick Carapace",
+  "title": "Trowelhorn",
   "elements": [
    "stone"
   ],
   "rarity": "uncommon",
   "stage": 2,
-  "lore": "Tumbarok stack their baked bricks into hollow towers that stay cool inside. Travellers who shelter there owe the builder a sweet.",
+  "lore": "Tumbarok build hollow towers that stay cool inside. Travellers who shelter there owe the builder a sweet.",
   "habitat": {
    "biomes": [
     "sunscar_dunes"
@@ -471,33 +497,39 @@
   "ride": null,
   "visual": {
    "body": "beetle",
+   "shape": {
+    "head": 1.2,
+    "legs": 1.4,
+    "width": 1.2
+   },
    "size": 1.3,
-   "bulk": 1.5,
+   "bulk": 1.4,
    "colors": {
-    "main": "#a2693b",
-    "belly": "#d9bc86",
-    "accent": "#1f8f86"
+    "main": "#1f5f73",
+    "belly": "#e6c682",
+    "accent": "#e0663c"
    },
    "features": [
-    "back_shell",
     "horn_single",
+    "back_shell",
     "antennae",
-    "stripes"
+    "tusks"
    ],
-   "glow": 0.0
+   "glow": 0.0,
+   "hook": "Carries a flat horn like a mason's trowel and smears wet mud between the bricks it lays."
   }
  },
  {
   "num": 50,
   "id": "obeliskar",
   "name": "Obeliskar",
-  "title": "Living Ziggurat",
+  "title": "Walking Ziggurat",
   "elements": [
    "stone"
   ],
   "rarity": "rare",
   "stage": 3,
-  "lore": "An Obeliskar carries a whole tower on its back and walks it to new shade once a year. Small beasts live in the windows.",
+  "lore": "An Obeliskar is what stands up after a Tumbarok has slept a year inside its own tower. Small beasts live in the windows.",
   "habitat": {
    "biomes": [
     "sunscar_dunes"
@@ -597,34 +629,41 @@
   ],
   "ride": "ground",
   "visual": {
-   "body": "beetle",
+   "body": "golem",
+   "shape": {
+    "head": 0.6,
+    "neck": 1.4,
+    "legs": 1.3,
+    "width": 1.3
+   },
    "size": 4.2,
-   "bulk": 1.6,
+   "bulk": 1.5,
    "colors": {
-    "main": "#8f5a36",
-    "belly": "#d2b47c",
-    "accent": "#3fd0c0"
+    "main": "#c9a15a",
+    "belly": "#6b4a3a",
+    "accent": "#35e0d0"
    },
    "features": [
-    "back_shell",
     "back_crystals",
     "horn_single",
-    "gem_forehead"
+    "gem_forehead",
+    "antennae"
    ],
-   "glow": 0.3
+   "glow": 0.35,
+   "hook": "Is the tower itself: the beetle sealed inside stands it up once a year and walks it to new shade."
   }
  },
  {
   "num": 51,
   "id": "mirrit",
   "name": "Mirrit",
-  "title": "Shimmer Kitten",
+  "title": "Heat Shimmer",
   "elements": [
    "mind"
   ],
   "rarity": "uncommon",
   "stage": 1,
-  "lore": "Mirrit stand in two places at once on hot afternoons. The one with a shadow is the real one, and it knows that you know.",
+  "lore": "Mirrit hang over flats on hot afternoons. Only the real one casts a shadow, and it knows that you know.",
   "habitat": {
    "biomes": [
     "sunscar_dunes"
@@ -653,7 +692,7 @@
     1,
     2
    ],
-   "locomotion": "ground",
+   "locomotion": "hover",
    "temperament": "curious"
   },
   "likes": [
@@ -679,7 +718,7 @@
    },
    {
     "level": 1,
-    "id": "claw_rake"
+    "id": "tackle"
    },
    {
     "level": 8,
@@ -717,7 +756,7 @@
   },
   "drops": [
    {
-    "item": "soft_fur",
+    "item": "crystal_shard",
     "chance": 0.3
    },
    {
@@ -727,34 +766,40 @@
   ],
   "ride": null,
   "visual": {
-   "body": "feline",
+   "body": "cluster",
+   "shape": {
+    "head": 0.8,
+    "width": 0.9,
+    "tail": 1.3
+   },
    "size": 0.6,
-   "bulk": 0.75,
+   "bulk": 0.7,
    "colors": {
-    "main": "#f0b978",
-    "belly": "#fff1d6",
-    "accent": "#5fc8d8"
+    "main": "#7fe0d2",
+    "belly": "#fff4d6",
+    "accent": "#ff6fae"
    },
    "features": [
-    "ears_long",
-    "tail_whip",
-    "gem_forehead"
+    "gem_forehead",
+    "sparks",
+    "halo"
    ],
-   "glow": 0.35
+   "glow": 0.55,
+   "hook": "Shards of fused sand-glass that bend light, so it appears to stand in two places at once."
   }
  },
  {
   "num": 52,
   "id": "miravel",
   "name": "Miravel",
-  "title": "Oasis Illusionist",
+  "title": "Mirage Lens",
   "elements": [
    "mind",
    "ember"
   ],
   "rarity": "rare",
   "stage": 2,
-  "lore": "Miravel paint false water across the dunes and wait beside the one real pool. The thirsty come to them.",
+  "lore": "Miravel wait beside the one real pool and surround it with dozens of false ones. The thirsty come to them.",
   "habitat": {
    "biomes": [
     "sunscar_dunes"
@@ -776,7 +821,7 @@
    "diet": "carnivore",
    "prey": [
     "jerrik",
-    "sizzra",
+    "lurrik",
     "humra"
    ],
    "social": "solitary",
@@ -784,7 +829,7 @@
     1,
     1
    ],
-   "locomotion": "ground",
+   "locomotion": "hover",
    "temperament": "territorial"
   },
   "likes": [
@@ -846,46 +891,51 @@
   },
   "drops": [
    {
-    "item": "dream_dust",
-    "chance": 0.6
+    "item": "crystal_shard",
+    "chance": 0.5
    },
    {
-    "item": "soft_fur",
-    "chance": 0.3
+    "item": "dream_dust",
+    "chance": 0.6
    }
   ],
-  "ride": "ground",
+  "ride": null,
   "visual": {
-   "body": "feline",
+   "body": "eyeling",
+   "shape": {
+    "head": 1.3,
+    "width": 1.4,
+    "tail": 1.3
+   },
    "size": 1.6,
-   "bulk": 0.85,
+   "bulk": 0.9,
    "colors": {
-    "main": "#e39a5a",
-    "belly": "#fdebc8",
-    "accent": "#3bb7c9"
+    "main": "#e85d75",
+    "belly": "#ffe8c2",
+    "accent": "#37c3c9"
    },
    "features": [
-    "ears_long",
-    "mane_cloud",
-    "tail_whip",
     "gem_forehead",
-    "stripes"
+    "mane_cloud",
+    "halo",
+    "back_crystals"
    ],
-   "glow": 0.5
+   "glow": 0.6,
+   "hook": "Its shards have fused into one great lens that paints false water across the sand."
   }
  },
  {
   "num": 53,
-  "id": "sizzra",
-  "name": "Sizzra",
-  "title": "Coalfang Sidewinder",
+  "id": "lurrik",
+  "name": "Lurrik",
+  "title": "Lure Ember",
   "elements": [
    "ember",
    "venom"
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Sizzra bury all but the glowing tip of the tail and wiggle it like a dropped ember. Curious beasts come to look.",
+  "lore": "Lurrik lie just under the sand. Curious beasts come to look at the little light and find the other end.",
   "habitat": {
    "biomes": [
     "sunscar_dunes"
@@ -975,40 +1025,48 @@
     "chance": 0.4
    },
    {
-    "item": "scale",
+    "item": "shell_plate",
     "chance": 0.4
    }
   ],
   "ride": null,
   "visual": {
-   "body": "serpent",
-   "size": 0.4,
+   "body": "scorpion",
+   "shape": {
+    "head": 0.9,
+    "legs": 0.8,
+    "length": 0.9,
+    "width": 0.9,
+    "tail": 1.6
+   },
+   "size": 0.35,
    "bulk": 0.8,
    "colors": {
-    "main": "#c9783c",
-    "belly": "#f5d9a2",
-    "accent": "#ff4d2e"
+    "main": "#12706b",
+    "belly": "#f6e3b4",
+    "accent": "#fff2a8"
    },
    "features": [
     "fangs",
-    "crest_spikes",
-    "stripes"
+    "antennae",
+    "tail_flame"
    ],
-   "glow": 0.35
+   "glow": 0.55,
+   "hook": "Buries itself with only its white-hot stinger showing, wiggling it like a dropped ember."
   }
  },
  {
   "num": 54,
   "id": "basqira",
   "name": "Basqira",
-  "title": "Hooded Kiln",
+  "title": "Kiln Fan",
   "elements": [
    "ember",
    "venom"
   ],
   "rarity": "uncommon",
   "stage": 2,
-  "lore": "Basqira rear up and fan a hood hot enough to bend the air. Most quarrels end there, and they prefer that.",
+  "lore": "Basqira rear up and show every lit plate at once. Most quarrels end there, and they prefer that.",
   "habitat": {
    "biomes": [
     "sunscar_dunes"
@@ -1083,7 +1141,7 @@
   "capture": {
    "difficulty": 47,
    "preferred_bait": "raw_meat",
-   "condition": "Its hood stays folded beside a fire that is not yours to attack with. Build a campfire and wait.",
+   "condition": "Its plates stay shut beside a fire that is not yours to attack with. Build a campfire and wait.",
    "condition_id": "near_fire"
   },
   "evolution": null,
@@ -1097,34 +1155,42 @@
     "chance": 0.6
    },
    {
-    "item": "scale",
+    "item": "shell_plate",
     "chance": 0.6
    }
   ],
   "ride": null,
   "visual": {
-   "body": "serpent",
+   "body": "scorpion",
+   "shape": {
+    "head": 1.2,
+    "legs": 1.2,
+    "length": 1.3,
+    "width": 1.4,
+    "tail": 1.5
+   },
    "size": 1.5,
-   "bulk": 1.0,
+   "bulk": 1.1,
    "colors": {
-    "main": "#a9502c",
-    "belly": "#efc98a",
-    "accent": "#ffb02e"
+    "main": "#0f4f57",
+    "belly": "#e9c27a",
+    "accent": "#fff7c2"
    },
    "features": [
     "fangs",
-    "crest_spikes",
-    "stripes",
-    "back_spikes"
+    "antennae",
+    "back_spikes",
+    "tail_flame"
    ],
-   "glow": 0.45
+   "glow": 0.65,
+   "hook": "Fans a row of glowing plates behind its raised stinger, hot enough to bend the air."
   }
  },
  {
   "num": 55,
   "id": "carrog",
   "name": "Carrog",
-  "title": "Patient Shade",
+  "title": "Patient Collector",
   "elements": [
    "shade",
    "gale"
@@ -1191,7 +1257,7 @@
    },
    {
     "level": 10,
-    "id": "wing_buffet"
+    "id": "gloom_orb"
    },
    {
     "level": 18,
@@ -1218,8 +1284,8 @@
   },
   "drops": [
    {
-    "item": "feather",
-    "chance": 0.7
+    "item": "shadow_silk",
+    "chance": 0.3
    },
    {
     "item": "beast_bone",
@@ -1228,33 +1294,41 @@
   ],
   "ride": null,
   "visual": {
-   "body": "raptor",
-   "size": 1.2,
-   "bulk": 1.0,
+   "body": "bat",
+   "shape": {
+    "head": 0.9,
+    "neck": 1.5,
+    "legs": 1.2,
+    "tail": 1.2
+   },
+   "size": 1.3,
+   "bulk": 0.9,
    "colors": {
-    "main": "#54394f",
-    "belly": "#d9b9a0",
-    "accent": "#d9542f"
+    "main": "#a8577e",
+    "belly": "#f1ddc4",
+    "accent": "#3b2f4a"
    },
    "features": [
-    "wings_feather",
-    "beak",
-    "mane_fur"
+    "wings_membrane",
+    "ears_round",
+    "mane_fur",
+    "fangs"
    ],
-   "glow": 0.05
+   "glow": 0.05,
+   "hook": "Wears a fur collar against the high cold and hangs from dead pillars, counting the wounded below."
   }
  },
  {
   "num": 56,
   "id": "prickwin",
   "name": "Prickwin",
-  "title": "Cactus Toddler",
+  "title": "Bloomthorn Sipper",
   "elements": [
    "flora"
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Prickwin stand perfectly still in groups and pass for cactus until one giggles. Each stores a cupful of water that it will share for a song.",
+  "lore": "Prickwin stand in damp sand for an hour at a time, drinking. A well-watered one blooms and will share a mouthful for a song.",
   "habitat": {
    "biomes": [
     "sunscar_dunes"
@@ -1275,8 +1349,8 @@
    "prey": [],
    "social": "herd",
    "group_size": [
-    3,
-    6
+    2,
+    5
    ],
    "locomotion": "ground",
    "temperament": "docile"
@@ -1346,33 +1420,41 @@
   ],
   "ride": null,
   "visual": {
-   "body": "biped",
-   "size": 0.7,
+   "body": "lizard",
+   "shape": {
+    "head": 1.1,
+    "legs": 0.8,
+    "width": 1.4,
+    "tail": 1.3
+   },
+   "size": 0.5,
    "bulk": 1.2,
    "colors": {
-    "main": "#6fa85a",
-    "belly": "#b9d98a",
-    "accent": "#f26a9b"
+    "main": "#c25b3f",
+    "belly": "#f7e3b0",
+    "accent": "#8fd16a"
    },
    "features": [
+    "back_spikes",
     "flowers",
-    "back_spikes"
+    "spots"
    ],
-   "glow": 0.0
+   "glow": 0.0,
+   "hook": "Drinks through its feet and stores the water in thorny folds that flower when it is full."
   }
  },
  {
   "num": 57,
   "id": "humra",
   "name": "Humra",
-  "title": "Caravan Back",
+  "title": "Wellfinder",
   "elements": [
    "brawn",
    "stone"
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Humra store water and patience in equal measure. A caravan walks behind the oldest one and does not ask how it finds the wells.",
+  "lore": "Humra travel the old trade road at an unhurried walk. Caravans follow the oldest one and do not ask how it finds the wells.",
   "habitat": {
    "biomes": [
     "sunscar_dunes"
@@ -1454,26 +1536,35 @@
     "chance": 0.6
    },
    {
-    "item": "soft_fur",
-    "chance": 0.4
+    "item": "beast_bone",
+    "chance": 0.2
    }
   ],
-  "ride": "ground",
+  "ride": null,
   "visual": {
-   "body": "bovine",
-   "size": 2.0,
+   "body": "elephant",
+   "shape": {
+    "head": 1.1,
+    "neck": 0.9,
+    "legs": 1.4,
+    "length": 1.1,
+    "width": 1.3
+   },
+   "size": 2.4,
    "bulk": 1.3,
    "colors": {
-    "main": "#c99a5e",
-    "belly": "#efdcb2",
-    "accent": "#a5522f"
+    "main": "#8d9bb5",
+    "belly": "#f0dcc0",
+    "accent": "#c4453c"
    },
    "features": [
+    "ears_long",
     "back_shell",
-    "mane_fur",
-    "ears_long"
+    "tusks",
+    "mane_fur"
    ],
-   "glow": 0.0
+   "glow": 0.0,
+   "hook": "Smells water deep under sand and drills for it with its trunk, leaving wells for those behind."
   }
  },
  {
@@ -1590,12 +1681,17 @@
   "ride": "ground",
   "visual": {
    "body": "ray",
+   "shape": {
+    "head": 0.8,
+    "width": 1.6,
+    "tail": 1.6
+   },
    "size": 2.2,
-   "bulk": 1.0,
+   "bulk": 0.9,
    "colors": {
-    "main": "#d8b272",
+    "main": "#4f9a8f",
     "belly": "#f7e8c4",
-    "accent": "#b5543a"
+    "accent": "#e8643c"
    },
    "features": [
     "fins_side",
@@ -1603,21 +1699,22 @@
     "back_spikes",
     "spots"
    ],
-   "glow": 0.0
+   "glow": 0.0,
+   "hook": "Swims under the sand and breaches in long flat leaps, trailing a plume like a wake."
   }
  },
  {
   "num": 59,
   "id": "vaultorn",
   "name": "Vaultorn",
-  "title": "Tomb Sentinel",
+  "title": "Sealed Eye",
   "elements": [
    "lumen",
    "stone"
   ],
   "rarity": "epic",
   "stage": 1,
-  "lore": "A Vaultorn has guarded a sealed door for so long that nobody remembers what is behind it, including the Vaultorn.",
+  "lore": "A Vaultorn has guarded one doorway for so long that nobody remembers what is behind it, including the Vaultorn.",
   "habitat": {
    "biomes": [
     "sunscar_dunes"
@@ -1641,7 +1738,7 @@
     1,
     1
    ],
-   "locomotion": "ground",
+   "locomotion": "hover",
    "temperament": "territorial"
   },
   "likes": [
@@ -1693,7 +1790,7 @@
   "capture": {
    "difficulty": 77,
    "preferred_bait": "crystal_sugar",
-   "condition": "At sunrise and sunset the glyphs on its chest dim and it forgets its orders for a moment.",
+   "condition": "At sunrise and sunset the glyphs around its eye dim and it forgets its orders for a moment.",
    "condition_id": "at_dawn_dusk"
   },
   "evolution": null,
@@ -1718,13 +1815,18 @@
   ],
   "ride": null,
   "visual": {
-   "body": "golem",
+   "body": "eyeling",
+   "shape": {
+    "head": 1.5,
+    "width": 1.5,
+    "tail": 0.8
+   },
    "size": 3.2,
    "bulk": 1.45,
    "colors": {
-    "main": "#c8a46a",
-    "belly": "#8a6a44",
-    "accent": "#66e6ff"
+    "main": "#e8dcc0",
+    "belly": "#345a6e",
+    "accent": "#ffb347"
    },
    "features": [
     "gem_forehead",
@@ -1732,7 +1834,8 @@
     "halo",
     "stripes"
    ],
-   "glow": 0.6
+   "glow": 0.6,
+   "hook": "A single eye set in stone petals that close like a door and will not open for anyone."
   }
  },
  {
@@ -1746,7 +1849,7 @@
   ],
   "rarity": "mythic",
   "stage": 1,
-  "lore": "Khazrun walks at high noon and the dunes rearrange to make it a road. Wells run low where it sleeps, and it does not apologise.",
+  "lore": "Khazrun walks at high noon on six glass-bright legs, and the dunes flatten to make it a road. Wells run low where it sleeps.",
   "habitat": {
    "biomes": [
     "sunscar_dunes"
@@ -1844,28 +1947,35 @@
     "chance": 0.8
    },
    {
-    "item": "beast_bone",
+    "item": "shell_plate",
     "chance": 0.5
    }
   ],
   "ride": "ground",
   "visual": {
-   "body": "feline",
-   "size": 3.6,
+   "body": "scorpion",
+   "shape": {
+    "head": 1.2,
+    "legs": 1.5,
+    "length": 1.2,
+    "width": 1.4,
+    "tail": 1.6
+   },
+   "size": 3.8,
    "bulk": 1.3,
    "colors": {
-    "main": "#d68a2e",
-    "belly": "#f3d38c",
-    "accent": "#7a2b1f"
+    "main": "#f1e3c2",
+    "belly": "#6e1f2e",
+    "accent": "#35d6e6"
    },
    "features": [
-    "mane_crystal",
-    "horns_curved",
     "back_crystals",
-    "halo",
-    "fangs"
+    "horns_curved",
+    "gem_forehead",
+    "halo"
    ],
-   "glow": 0.55
+   "glow": 0.6,
+   "hook": "Holds the last drop of the old sea in its stinger, a blue bead it has never once spilled."
   }
  }
 ]

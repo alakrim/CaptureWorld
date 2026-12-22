@@ -1,1 +1,251 @@
 extends Node
+## Player profile, clock, weather, inventory, quests and saving. The single source of truth for one Warden.
+
+signal toast(text: String, color: Color)
+signal inventory_changed
+signal party_changed
+signal quest_changed
+signal leveled(what: String)
+signal journal(event: String, target: String, amount: float, info: Dictionary)
+
+const SAVE := "user://warden.json"
+const DAY_SECONDS := 1500.0
+var P := {}                  # the profile, plain data, saved as is
+var world: Node = null       # set by World
+var biome := "verdant_vale"
+var altar := ""
+var quality := 1             # 0 low, 1 medium, 2 high
+var dirty := false
+var _save_t := 0.0
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	if OS.has_feature("mobile"): quality = 1 if OS.get_processor_count() >= 8 else 0
+	journal.connect(_quest_event)
+	new_profile("Warden", "")
+
+func new_profile(n: String, starter: String) -> void:
+	P = {"v": 1, "name": n, "look": "warden", "level": 1, "xp": 0, "hp": 100.0, "stamina": 100.0, "food": 100.0, "pos": [0.0, 0.0, 372.0], "home": [0.0, 372.0], "inv": {"stone_rough": 5, "sweet_berry": 4, "salve": 3},
+		"party": [], "box": [], "active": 0, "seen": {}, "caught": {}, "fam": {}, "quests": {}, "done": [], "built": [], "harvest": {}, "clock": 0.36, "day": 1, "abundance": {}, "biomes": {"verdant_vale": true}, "stats": {"captures": 0, "wins": 0, "throws": 0, "walked": 0.0}, "camp_t": Time.get_unix_time_from_system(), "settings": {"sens": 1.0, "vol": 0.8}}
+	if starter != "":
+		var b := Rules.new_beast(starter, 5); b.bond = 30.0; P.party.append(b); P.seen[starter] = true; P.caught[starter] = 1
+
+func has_save() -> bool: return FileAccess.file_exists(SAVE)
+func save() -> void:
+	if P.party.is_empty(): return
+	var t := SAVE + ".tmp"; var f := FileAccess.open(t, FileAccess.WRITE)
+	if f == null: push_warning("cannot write save"); return
+	f.store_string(JSON.stringify(P)); f.close()
+	DirAccess.rename_absolute(ProjectSettings.globalize_path(t), ProjectSettings.globalize_path(SAVE)); dirty = false
+func load_save() -> bool:
+	var v: Variant = JSON.parse_string(FileAccess.get_file_as_string(SAVE)) if has_save() else null
+	if not v is Dictionary or not v.has("party"): return false
+	var fresh := P.duplicate(true); P = v
+	for k in fresh: if not P.has(k): P[k] = fresh[k]
+	var keep := func(b): return DB.beasts.has(b.id)
+	P.party = P.party.filter(keep); P.box = P.box.filter(keep); P.active = clampi(int(P.active), 0, maxi(0, P.party.size() - 1)); _camp_catch_up(); return true
+
+func _notification(w: int) -> void:
+	if w in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_CLOSE_REQUEST] and world: save()
+
+func _process(dt: float) -> void:
+	if world == null: return
+	if Net.is_authority(): advance_clock(dt / DAY_SECONDS)
+	_save_t += dt
+	if _save_t > 45.0: _save_t = 0.0; save()
+	_camp(dt)
+
+func advance_clock(d: float) -> void:
+	P.clock += d
+	if P.clock >= 1.0: P.clock -= 1.0; P.day = int(P.day) + 1; _regrow()
+
+# ---- clock and weather ----
+func is_night() -> bool: return P.clock < 0.23 or P.clock > 0.80
+func is_dusk() -> bool: return absf(P.clock - 0.25) < 0.045 or absf(P.clock - 0.78) < 0.045
+func active_now(a: String) -> bool:
+	match a:
+		"day": return not is_night()
+		"night": return is_night()
+		"dawn_dusk": return is_dusk() or absf(P.clock - 0.27) < 0.09 or absf(P.clock - 0.76) < 0.09
+	return true
+## Weather is a pure function of place and time, so every peer agrees without syncing it.
+func weather_in(b: String) -> String:
+	var w: Dictionary = DB.biomes[b].weather; var tot := 0.0
+	for v in w.values(): tot += v
+	var r := float(hash("%s/%d/%d" % [b, int(P.day), int(P.clock * 6.0)]) % 10000) / 10000.0 * tot
+	if int(P.day) == 1 and b == "verdant_vale": return "clear"
+	for k in w:
+		r -= w[k]
+		if r <= 0.0: return "clear" if k == "aurora" and not is_night() else k
+	return "clear"
+func world_state() -> Dictionary: return {"weather": weather_in(biome), "biome": biome, "night": is_night(), "dusk": is_dusk(), "altar": altar}
+
+# ---- inventory ----
+func count(i: String) -> int: return int(P.inv.get(i, 0))
+func give(i: String, n := 1, quiet := false) -> void:
+	P.inv[i] = count(i) + n; inventory_changed.emit()
+	if not quiet: toast.emit("+%d %s" % [n, DB.item_name(i)], Color("#e8f4d8"))
+	journal.emit("gather", i, n, {})
+func take(i: String, n := 1) -> bool:
+	if count(i) < n: return false
+	P.inv[i] = count(i) - n
+	if P.inv[i] <= 0: P.inv.erase(i)
+	inventory_changed.emit(); return true
+func can_pay(c: Dictionary) -> bool:
+	for k in c: if count(k) < int(c[k]): return false
+	return true
+func pay(c: Dictionary) -> bool:
+	if not can_pay(c): return false
+	for k in c: take(k, int(c[k]))
+	return true
+func craft(i: String) -> bool:
+	var it: Dictionary = DB.items[i]
+	if it.recipe.is_empty() or not pay(it.recipe): return false
+	var n := 2 if it.kind == "bondstone" and i == "stone_rough" else 1
+	give(i, n); journal.emit("craft", i, n, {}); gain_xp(4 + int(it.recipe.size()) * 3); Sfx.play("craft"); return true
+
+# ---- warden and beasts ----
+func active_beast() -> Dictionary: return P.party[P.active] if P.party.size() > int(P.active) else {}
+func gain_xp(n: int) -> void:
+	P.xp += n
+	while P.xp >= Rules.warden_xp_for(P.level) and P.level < Rules.MAX_LEVEL: P.xp -= Rules.warden_xp_for(P.level); P.level += 1; toast.emit("Warden level %d" % P.level, Color("#ffd86a")); leveled.emit("warden"); Sfx.play("level")
+func max_hp() -> float: return 100.0 + (float(P.level) - 1.0) * 4.0
+func gain_beast_xp(b: Dictionary, n: int) -> void:
+	if b.is_empty() or b.level >= Rules.MAX_LEVEL: return
+	b.xp += n
+	while b.xp >= Rules.xp_for(b.level) and b.level < Rules.MAX_LEVEL:
+		var ratio: float = b.hp / float(Rules.stat(b, "hp")); b.xp -= Rules.xp_for(b.level); b.level += 1; b.hp = ratio * Rules.stat(b, "hp")
+		toast.emit("%s reached level %d" % [bname(b), b.level], Color("#9fe8ff")); leveled.emit("beast"); Sfx.play("level")
+		for m in DB.beasts[b.id].moves:
+			if int(m.level) == int(b.level) and not m.id in b.moves:
+				if b.moves.size() < 4: b.moves.append(m.id)
+				toast.emit("%s can now use %s" % [bname(b), DB.moves[m.id].name], Color("#ffe9a3"))
+	party_changed.emit()
+func add_bond(b: Dictionary, n: float) -> void:
+	if b.is_empty(): return
+	b.bond = clampf(b.bond + n, 0.0, 100.0); journal.emit("bond", b.id, 0, {"bond": b.bond})
+func bname(b: Dictionary) -> String: return b.name if b.get("name", "") != "" else DB.beasts[b.id].name
+func see(id: String) -> void:
+	if not P.seen.has(id): P.seen[id] = true; journal.emit("seen", id, 1, {}); toast.emit("New in the bestiary: %s" % DB.beasts[id].name, Rules.RARITY_COLOR[DB.beasts[id].rarity])
+func capture(b: Dictionary) -> void:
+	P.caught[b.id] = int(P.caught.get(b.id, 0)) + 1; P.stats.captures += 1; see(b.id)
+	for q in P.party: q["witnessed"] = int(q.get("witnessed", 0)) + 1
+	if P.party.size() < 5: P.party.append(b)
+	else: P.box.append(b)
+	var d: Dictionary = DB.beasts[b.id]; gain_xp(int(20 + d.capture.difficulty * 1.6 + b.level * 3)); journal.emit("capture", b.id, 1, {}); party_changed.emit(); save()
+func feed(b: Dictionary, i: String) -> bool:
+	if DB.items[i].kind != "bait" or not take(i): return false
+	var d: Dictionary = DB.beasts[b.id]; var fav: bool = i in d.likes; b.fed += 1
+	if fav: b["fed_fav"] = int(b.get("fed_fav", 0)) + 1
+	add_bond(b, 4.0 if fav else (-2.0 if i in d.dislikes else 1.2)); b.hp = minf(b.hp + Rules.stat(b, "hp") * 0.08, Rules.stat(b, "hp")) if b.hp > 0 else b.hp
+	toast.emit("%s %s" % [bname(b), "loves it" if fav else ("spits it out" if i in d.dislikes else "eats it politely")], Color("#ffc0d8")); journal.emit("feed", b.id, 1, {}); party_changed.emit(); return true
+func use_on(b: Dictionary, i: String) -> bool:
+	var it: Dictionary = DB.items[i]; var mx := float(Rules.stat(b, "hp"))
+	if it.kind == "heal" and b.hp > 0 and b.hp < mx and take(i): b.hp = minf(mx, b.hp + it.power)
+	elif it.kind == "revive" and b.hp <= 0 and take(i): b.hp = mx * it.power / 100.0
+	else: return false
+	Sfx.play("heal"); party_changed.emit(); return true
+func use_self(i: String) -> bool:
+	var it: Dictionary = DB.items[i]
+	if not it.kind in ["heal", "food"] and i != "sweet_berry": return false
+	if not take(i): return false
+	if it.kind == "heal": P.hp = minf(max_hp(), P.hp + it.power)
+	else: P.food = minf(100.0, P.food + (it.power if it.kind == "food" else 8.0)); P.hp = minf(max_hp(), P.hp + it.power * 0.4)
+	Sfx.play("heal"); return true
+func evolve(b: Dictionary) -> bool:
+	var ev: Variant = DB.beasts[b.id].evolution
+	if not ev: return false
+	for c in Rules.evolution_checks(b, world_state(), P.inv): if not c[1]: return false
+	if ev.item: take(ev.item)
+	var r: float = b.hp / float(Rules.stat(b, "hp")); var old := bname(b); b.id = ev.to; b.hp = maxf(0.3, r) * Rules.stat(b, "hp"); P.caught[b.id] = int(P.caught.get(b.id, 0)) + 1; see(b.id); gain_xp(80); toast.emit("%s became %s" % [old, DB.beasts[b.id].name], Color("#ffe08a")); Sfx.play("evolve")
+	journal.emit("evolve", b.id, 1, {}); party_changed.emit(); save(); return true
+func rest() -> void:
+	P.hp = max_hp(); P.stamina = 100.0
+	for b in P.party + P.box: b.hp = float(Rules.stat(b, "hp"))
+	if is_night() and Net.is_authority(): advance_clock(fposmod(0.27 - P.clock, 1.0))
+	party_changed.emit(); save()
+
+# ---- camp work ----
+const JOB_YIELD := {"lumbering": "wood", "mining": "stone", "gathering": "fibre", "planting": "sweet_berry", "watering": "sweet_berry", "crafting": "cloth", "medicine": "salve", "kindling": "ember_tuft", "generating": "static_wool", "cooling": "ice_shard", "hauling": "resin", "guarding": "beast_bone"}
+const JOB_SECONDS := {"lumbering": 30, "mining": 34, "gathering": 24, "planting": 40, "watering": 50, "crafting": 240, "medicine": 300, "kindling": 260, "generating": 260, "cooling": 260, "hauling": 200, "guarding": 280}
+func camp_slots() -> int:
+	var n := 0
+	for s in P.built: n += {"pen": 4, "tent": 1, "campfire": 1}.get(s.id, 0)
+	return mini(n, 14)
+func workers() -> Array: return P.box.filter(func(b): return b.job != "")
+func assign(b: Dictionary, job: String) -> bool:
+	if job != "" and b.job == "" and workers().size() >= camp_slots(): toast.emit("No room in camp. Build a pen or tent.", Color("#ffb0a0")); return false
+	b.job = job
+	if job != "": journal.emit("assign", b.id, 1, {})
+	return true
+func _camp(dt: float) -> void:
+	for b in workers():
+		b["prog"] = float(b.get("prog", 0.0)) + dt * float(DB.beasts[b.id].work.get(b.job, 1)) / float(JOB_SECONDS[b.job])
+		if b.prog >= 1.0: var n := int(b.prog); b.prog -= n; P["store"] = P.get("store", {}); P.store[JOB_YIELD[b.job]] = int(P.store.get(JOB_YIELD[b.job], 0)) + n; if has_built("totem"): add_bond(b, 0.05 * n)
+	P.camp_t = Time.get_unix_time_from_system()
+func _camp_catch_up() -> void: var away := clampf(Time.get_unix_time_from_system() - float(P.camp_t), 0.0, 8.0 * 3600.0); _camp(away)
+func collect_store() -> int:
+	var n := 0
+	for k in P.get("store", {}): n += int(P.store[k]); give(k, int(P.store[k]), true)
+	P["store"] = {}; return n
+func has_built(id: String) -> bool: return P.built.any(func(s): return s.id == id)
+func _regrow() -> void:
+	for k in P.harvest.keys(): if int(P.day) - int(P.harvest[k]) >= 2: P.harvest.erase(k)
+	if world: world.refresh_props()
+
+# ---- quests ----
+func quest_available(q: Dictionary) -> bool: return not P.quests.has(q.id) and not q.id in P.done and (q.after == null or q.after in P.done) and int(P.level) + 3 >= int(q.level)
+func quest_start(id: String) -> void:
+	var q: Dictionary = DB.quest_by_id[id]; var pr := []
+	for s in q.steps: pr.append(_already(s))
+	P.quests[id] = {"prog": pr}; toast.emit("New task: " + q.name, Color("#ffe08a")); Sfx.play("quest"); quest_changed.emit()
+func _already(s: Dictionary) -> float:
+	match s.type:
+		"build": return minf(s.count, P.built.filter(func(b): return b.id == s.target).size())
+		"seen": return minf(s.count, P.seen.size())
+		"discover": return minf(s.count, P.biomes.size())
+		"craft": return 1.0 if DB.items.get(s.target, {}).get("kind", "") in ["tool", "gear"] and count(s.target) > 0 else 0.0
+		"capture": if s.count >= 30: return minf(s.count, P.stats.captures)
+		"bond": 
+			var m := 0.0
+			for b in P.party + P.box: m = maxf(m, b.bond)
+			return minf(m, s.count)
+	return 0.0
+func quest_complete(id: String) -> bool:
+	if not P.quests.has(id): return false
+	var q: Dictionary = DB.quest_by_id[id]
+	for i in q.steps.size(): if P.quests[id].prog[i] < q.steps[i].count: return false
+	return true
+func quest_turn_in(id: String) -> void:
+	var q: Dictionary = DB.quest_by_id[id]; P.quests.erase(id); P.done.append(id); gain_xp(int(q.reward.xp))
+	for k in q.reward.items: give(k, int(q.reward.items[k]))
+	toast.emit("Task complete: " + q.name, Color("#ffe08a")); Sfx.play("quest"); quest_changed.emit(); save()
+func matches(target: String, id: String) -> bool:
+	if target == "any" or target == id: return true
+	if not DB.beasts.has(id): return false
+	var d: Dictionary = DB.beasts[id]; var kv := target.split(":")
+	if kv.size() < 2: return false
+	match kv[0]:
+		"biome": return d.habitat.biomes[0] == kv[1]
+		"element": return kv[1] in d.elements
+		"temper": return d.ecology.temperament == kv[1]
+		"loco": return d.ecology.locomotion == kv[1] or (kv[1] == "flying" and d.ecology.locomotion == "hover")
+	return false
+func _quest_event(ev: String, target: String, amount: float, info: Dictionary) -> void:
+	var ch := false
+	for id in P.quests:
+		var q: Dictionary = DB.quest_by_id[id]; var pr: Array = P.quests[id].prog
+		for i in q.steps.size():
+			var s: Dictionary = q.steps[i]
+			if s.type != ev or pr[i] >= s.count or not matches(s.target, target): continue
+			pr[i] = minf(s.count, maxf(pr[i], info.get("bond", 0.0)) if ev == "bond" else pr[i] + amount); ch = true
+			if pr[i] >= s.count: toast.emit("Done: " + s.text, Color("#c8f0a0"))
+	if ch: quest_changed.emit()
+func offer_at_altar(site: String) -> bool:
+	for id in P.quests:
+		var q: Dictionary = DB.quest_by_id[id]; var here: bool = q.steps.any(func(s): return s.type == "reach" and s.target == site)
+		for i in q.steps.size():
+			var s: Dictionary = q.steps[i]
+			if here and s.type == "offer" and P.quests[id].prog[i] < s.count and count(s.target) > 0:
+				var n := mini(count(s.target), int(s.count - P.quests[id].prog[i])); take(s.target, n); P.quests[id].prog[i] += n; toast.emit("Offered %d %s" % [n, DB.item_name(s.target)], Color("#a0fff0")); Sfx.play("quest"); quest_changed.emit(); return true
+	return false

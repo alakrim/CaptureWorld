@@ -133,7 +133,8 @@
     "tail_flame",
     "ears_pointed"
    ],
-   "glow": 0.4
+   "glow": 0.4,
+   "hook": "Keeps one live coal in its throat and drops it into dry grass to flush out prey."
   }
  },
  {
@@ -146,7 +147,7 @@
   ],
   "rarity": "rare",
   "stage": 2,
-  "lore": "Ignirath hunt in pairs along cliff edges, one burning a line through the grass while the other waits where the prey must break cover.",
+  "lore": "Ignirath hunt in pairs along cliff edges, one running a line of fire through the grass while the other waits where the prey must break cover.",
   "habitat": {
    "biomes": [
     "verdant_vale",
@@ -257,21 +258,26 @@
   "ride": "ground",
   "visual": {
    "body": "canine",
+   "shape": {
+    "legs": 1.3,
+    "length": 1.2,
+    "tail": 1.4
+   },
    "size": 1.5,
-   "bulk": 1.15,
+   "bulk": 1.0,
    "colors": {
-    "main": "#c93c1a",
-    "belly": "#f5d29c",
-    "accent": "#ffa31f"
+    "main": "#9e2b25",
+    "belly": "#f0c590",
+    "accent": "#ff8c1a"
    },
    "features": [
     "horns_curved",
     "mane_flame",
     "tail_flame",
-    "ears_pointed",
     "fangs"
    ],
-   "glow": 0.55
+   "glow": 0.55,
+   "hook": "Drags its long burning tail to draw a fire line while its partner waits at the gap."
   }
  },
  {
@@ -285,7 +291,7 @@
   ],
   "rarity": "epic",
   "stage": 3,
-  "lore": "An Ignavarr no longer chases. It walks the ridge at noon with its mane roaring, and the rest of the valley rearranges itself to stay out of the way.",
+  "lore": "An Ignavarr no longer chases. It walks the ridge at noon with its mane white and roaring, and the valley rearranges itself to stay out of the way.",
   "habitat": {
    "biomes": [
     "verdant_vale",
@@ -389,12 +395,18 @@
   "ride": "ground",
   "visual": {
    "body": "canine",
-   "size": 2.2,
-   "bulk": 1.3,
+   "shape": {
+    "head": 1.2,
+    "neck": 1.4,
+    "legs": 1.2,
+    "tail": 1.6
+   },
+   "size": 2.3,
+   "bulk": 1.25,
    "colors": {
-    "main": "#b72e16",
-    "belly": "#f3c98a",
-    "accent": "#ffc23a"
+    "main": "#2b2226",
+    "belly": "#7a5a50",
+    "accent": "#ffe7a0"
    },
    "features": [
     "horns_curved",
@@ -403,20 +415,21 @@
     "fangs",
     "sparks"
    ],
-   "glow": 0.75
+   "glow": 0.85,
+   "hook": "Its coat has burnt to charcoal and its mane to white-gold, a crown it raises only to end an argument."
   }
  },
  {
   "num": 4,
-  "id": "pibbet",
-  "name": "Pibbet",
-  "title": "Dewdrop Hopper",
+  "id": "ewerlin",
+  "name": "Ewerlin",
+  "title": "Rain Jar Snail",
   "elements": [
    "tide"
   ],
   "rarity": "uncommon",
   "stage": 1,
-  "lore": "A Pibbet fills its throat sac from the morning mist and shares the water with whatever sits beside it, friend or not.",
+  "lore": "An Ewerlin fills its glassy shell from the morning mist and will pour a drink for anything that waits politely, friend or not.",
   "habitat": {
    "biomes": [
     "verdant_vale",
@@ -460,10 +473,10 @@
    "sudden_movement"
   ],
   "stats": {
-   "hp": 70,
+   "hp": 76,
    "atk": 48,
-   "def": 56,
-   "spd": 48,
+   "def": 62,
+   "spd": 36,
    "focus": 58
   },
   "moves": [
@@ -481,7 +494,7 @@
    },
    {
     "level": 11,
-    "id": "riptide_rush"
+    "id": "fin_slash"
    },
    {
     "level": 16,
@@ -495,11 +508,11 @@
   "capture": {
    "difficulty": 36,
    "preferred_bait": "river_minnow",
-   "condition": "Comes close only in rain, when it feels it has somewhere to hide.",
+   "condition": "Comes close only in rain, when its shell is full and it has something to offer.",
    "condition_id": "in_rain"
   },
   "evolution": {
-   "to": "rillobard",
+   "to": "amphorel",
    "level": 17,
    "bond": 55,
    "item": null,
@@ -512,7 +525,7 @@
   },
   "drops": [
    {
-    "item": "scale",
+    "item": "shell_plate",
     "chance": 0.4
    },
    {
@@ -522,33 +535,39 @@
   ],
   "ride": null,
   "visual": {
-   "body": "frog",
-   "size": 0.5,
+   "body": "snail",
+   "shape": {
+    "head": 1.2,
+    "neck": 1.3,
+    "tail": 0.7
+   },
+   "size": 0.6,
    "bulk": 1.1,
    "colors": {
-    "main": "#3fa9c9",
-    "belly": "#e8f6d8",
-    "accent": "#2d6fd0"
+    "main": "#e8735a",
+    "belly": "#f9e1c8",
+    "accent": "#49d6c4"
    },
    "features": [
-    "ears_round",
+    "back_shell",
     "antennae",
     "spots"
    ],
-   "glow": 0.2
+   "glow": 0.3,
+   "hook": "Its clear shell holds a shell-full of rainwater, and it tips it out to share with whatever sits beside it."
   }
  },
  {
   "num": 5,
-  "id": "rillobard",
-  "name": "Rillobard",
-  "title": "Stream Minstrel",
+  "id": "amphorel",
+  "name": "Amphorel",
+  "title": "Jarbearer Minstrel",
   "elements": [
    "tide"
   ],
   "rarity": "rare",
   "stage": 2,
-  "lore": "Rillobard drum on their swollen throats to call rain to a dry patch of meadow, then charge a toll of insects from those who come to drink.",
+  "lore": "Amphorel drum on their old shells to call rain to a dry patch of meadow, then charge a toll of insects from those who come to drink.",
   "habitat": {
    "biomes": [
     "verdant_vale",
@@ -578,7 +597,7 @@
     1,
     1
    ],
-   "locomotion": "water",
+   "locomotion": "ground",
    "temperament": "curious"
   },
   "likes": [
@@ -630,7 +649,7 @@
   "capture": {
    "difficulty": 56,
    "preferred_bait": "river_minnow",
-   "condition": "Stops drumming only when your companion lies down. A beast ready to fight keeps it in the water.",
+   "condition": "Stops drumming only when your companion lies down. A beast ready to fight makes it hide behind the jar.",
    "condition_id": "companion_resting"
   },
   "evolution": null,
@@ -640,7 +659,7 @@
   },
   "drops": [
    {
-    "item": "scale",
+    "item": "shell_plate",
     "chance": 0.5
    },
    {
@@ -648,37 +667,43 @@
     "chance": 0.3
    }
   ],
-  "ride": "water",
+  "ride": "ground",
   "visual": {
-   "body": "frog",
+   "body": "octopus",
+   "shape": {
+    "head": 1.3,
+    "legs": 1.3,
+    "width": 1.2
+   },
    "size": 1.5,
-   "bulk": 1.35,
+   "bulk": 1.2,
    "colors": {
-    "main": "#2f8fc0",
-    "belly": "#dff2cf",
-    "accent": "#1f5bb8"
+    "main": "#7b3b6e",
+    "belly": "#f4c3a8",
+    "accent": "#35cbb8"
    },
    "features": [
-    "whiskers",
-    "back_leaves",
+    "back_shell",
     "spots",
+    "tentacles",
     "crest_spikes"
    ],
-   "glow": 0.25
+   "glow": 0.35,
+   "hook": "Has outgrown its shell, so it walks on eight arms and carries the old one overhead as a drumming water jar."
   }
  },
  {
   "num": 6,
-  "id": "clovet",
-  "name": "Clovet",
-  "title": "Meadow Sprig Cat",
+  "id": "sowkin",
+  "name": "Sowkin",
+  "title": "Seedthump Hopper",
   "elements": [
    "flora",
    "lumen"
   ],
   "rarity": "uncommon",
   "stage": 1,
-  "lore": "Clovet nap in clover with their leaf ruff turned to the sun. Scratched grass grows back greener where one has slept.",
+  "lore": "Sowkin bounce along the same banks every morning, planting as they go and then arguing with birds over what they planted.",
   "habitat": {
    "biomes": [
     "verdant_vale"
@@ -752,15 +777,15 @@
   "capture": {
    "difficulty": 34,
    "preferred_bait": "sweet_berry",
-   "condition": "Plays at dawn and dusk. Set berries down and let it come to you while the light is low.",
+   "condition": "Plays at dawn and dusk. Set berries down and let it hop to you while the light is low.",
    "condition_id": "at_dawn_dusk"
   },
   "evolution": {
-   "to": "clovenne",
+   "to": "harrowell",
    "level": 17,
    "bond": 60,
    "item": null,
-   "condition": "Level up in daylight.",
+   "condition": "Level up in daylight, when it finally stands up straight to see over the crop.",
    "condition_id": "at_day"
   },
   "work": {
@@ -779,35 +804,42 @@
   ],
   "ride": null,
   "visual": {
-   "body": "feline",
+   "body": "hopper",
+   "shape": {
+    "head": 1.1,
+    "legs": 1.4,
+    "length": 0.8,
+    "tail": 1.5
+   },
    "size": 0.55,
-   "bulk": 0.85,
+   "bulk": 0.9,
    "colors": {
-    "main": "#7fc24a",
-    "belly": "#fbf3cf",
-    "accent": "#ffd95a"
+    "main": "#b4472f",
+    "belly": "#f6dfb4",
+    "accent": "#c9e04a"
    },
    "features": [
-    "mane_leaf",
-    "tail_leaf",
-    "ears_pointed",
-    "flowers"
+    "ears_long",
+    "back_leaves",
+    "tail_club",
+    "stripes"
    ],
-   "glow": 0.2
+   "glow": 0.2,
+   "hook": "Thumps a heavy seed-pod tail into the soil, and a row of sprouts marks where it has been."
   }
  },
  {
   "num": 7,
-  "id": "clovenne",
-  "name": "Clovenne",
-  "title": "Sunwreath Prowler",
+  "id": "harrowell",
+  "name": "Harrowell",
+  "title": "Dawnfield Sower",
   "elements": [
    "flora",
    "lumen"
   ],
   "rarity": "rare",
   "stage": 2,
-  "lore": "Clovenne walk a fixed round each day, mending trampled ground and sitting beside hurt beasts until they can stand.",
+  "lore": "Harrowell walk a fixed round each day, resowing broken ground and sitting beside hurt beasts until they can stand.",
   "habitat": {
    "biomes": [
     "verdant_vale"
@@ -905,22 +937,29 @@
   ],
   "ride": null,
   "visual": {
-   "body": "feline",
-   "size": 1.2,
+   "body": "biped",
+   "shape": {
+    "head": 0.9,
+    "legs": 1.2,
+    "length": 0.9,
+    "tail": 1.6
+   },
+   "size": 1.4,
    "bulk": 0.95,
    "colors": {
-    "main": "#5fae3a",
-    "belly": "#f8efc4",
-    "accent": "#ffcf3f"
+    "main": "#8f2f2a",
+    "belly": "#f3d9a4",
+    "accent": "#e6f060"
    },
    "features": [
     "mane_leaf",
-    "tail_leaf",
+    "tail_club",
     "flowers",
-    "ears_pointed",
+    "ears_long",
     "halo"
    ],
-   "glow": 0.4
+   "glow": 0.45,
+   "hook": "Stands upright now and swings its seed-drill tail like a sower's flail, leaving flowers over trampled ground."
   }
  },
  {
@@ -1033,6 +1072,12 @@
   "ride": null,
   "visual": {
    "body": "bovine",
+   "shape": {
+    "head": 1.3,
+    "legs": 0.8,
+    "length": 0.8,
+    "width": 1.2
+   },
    "size": 0.8,
    "bulk": 1.2,
    "colors": {
@@ -1046,7 +1091,8 @@
     "back_leaves",
     "ears_long"
    ],
-   "glow": 0.0
+   "glow": 0.0,
+   "hook": "When frightened it folds its legs and becomes, as far as it is concerned, a shrub."
   }
  },
  {
@@ -1179,21 +1225,22 @@
     "flowers",
     "ears_long"
    ],
-   "glow": 0.05
+   "glow": 0.05,
+   "hook": "Wears a ruff of broad leaves and grazes with eyes shut, sowing flowers in the ground behind it."
   }
  },
  {
   "num": 10,
   "id": "nubbin",
   "name": "Nubbin",
-  "title": "Burrow Scrapper",
+  "title": "Haystack Bristler",
   "elements": [
    "brawn",
    "stone"
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Nubbin post one lookout on a mound while the rest dig. The lookout's thumping tells the whole meadow that a hunter is near.",
+  "lore": "Nubbin post one lookout on a mound while the rest rake. The lookout rattles its bristles to tell the whole meadow a hunter is near.",
   "habitat": {
    "biomes": [
     "verdant_vale"
@@ -1278,40 +1325,51 @@
   },
   "drops": [
    {
-    "item": "soft_fur",
-    "chance": 0.6
+    "item": "leaf_fibre",
+    "chance": 0.5
+   },
+   {
+    "item": "resin",
+    "chance": 0.2
    }
   ],
   "ride": null,
   "visual": {
-   "body": "rodent",
-   "size": 0.35,
+   "body": "hedgehog",
+   "shape": {
+    "head": 1.2,
+    "legs": 0.8,
+    "length": 0.8,
+    "width": 1.2
+   },
+   "size": 0.4,
    "bulk": 1.15,
    "colors": {
-    "main": "#b98a54",
-    "belly": "#f2e2bd",
-    "accent": "#6e4a2c"
+    "main": "#6d5a86",
+    "belly": "#ead9c0",
+    "accent": "#e8c24a"
    },
    "features": [
+    "back_spikes",
     "ears_round",
-    "tail_fluffy",
-    "tusks"
+    "whiskers"
    ],
-   "glow": 0.0
+   "glow": 0.0,
+   "hook": "Its bristles are stiff straw that it combs through the meadow to carry seed heads home on its back."
   }
  },
  {
   "num": 11,
   "id": "warrenok",
   "name": "Warrenok",
-  "title": "Warren Bulwark",
+  "title": "Burrow Gatekeeper",
   "elements": [
    "brawn",
    "stone"
   ],
   "rarity": "uncommon",
   "stage": 2,
-  "lore": "Warrenok plug their tunnel mouths with their own bodies, stony foreheads outward, and can hold that pose for half a day.",
+  "lore": "Warrenok back into their tunnel mouths, quills outward, and can hold that pose for half a day while the young sleep behind them.",
   "habitat": {
    "biomes": [
     "verdant_vale"
@@ -1383,7 +1441,7 @@
   "capture": {
    "difficulty": 38,
    "preferred_bait": "bitter_root",
-   "condition": "Its forehead shrugs off everything from the front. Unbalance it, then offer the root.",
+   "condition": "Nothing gets past its back. Unbalance it so it turns around, then offer the root.",
    "condition_id": "staggered"
   },
   "evolution": null,
@@ -1394,44 +1452,50 @@
   },
   "drops": [
    {
-    "item": "tough_hide",
+    "item": "stone_chip",
     "chance": 0.5
    },
    {
-    "item": "stone_chip",
-    "chance": 0.5
+    "item": "shell_plate",
+    "chance": 0.4
    }
   ],
   "ride": null,
   "visual": {
-   "body": "rodent",
+   "body": "hedgehog",
+   "shape": {
+    "head": 0.8,
+    "legs": 0.7,
+    "length": 1.3,
+    "width": 1.5
+   },
    "size": 0.9,
    "bulk": 1.55,
    "colors": {
-    "main": "#9c7248",
-    "belly": "#ead8ae",
-    "accent": "#8f8a80"
+    "main": "#4d5a72",
+    "belly": "#d8cdb4",
+    "accent": "#d98a3d"
    },
    "features": [
-    "ears_round",
-    "tusks",
-    "back_shell",
-    "tail_club"
+    "back_spikes",
+    "back_crystals",
+    "tusks"
    ],
-   "glow": 0.0
+   "glow": 0.05,
+   "hook": "Plugs a burrow mouth with its own back, a wall of flint quills that nothing gets a grip on."
   }
  },
  {
   "num": 12,
   "id": "piffinch",
   "name": "Piffinch",
-  "title": "Thistle Chirper",
+  "title": "Seedclock Chirper",
   "elements": [
    "gale"
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Flocks of Piffinch rise in one puff when anything moves below, and settle again in the same spot a minute later.",
+  "lore": "Flocks of Piffinch rise in one puff when anything moves below, shedding tail floss that sprouts new thistles where it lands.",
   "habitat": {
    "biomes": [
     "verdant_vale",
@@ -1519,34 +1583,41 @@
   "ride": null,
   "visual": {
    "body": "avian",
+   "shape": {
+    "head": 1.3,
+    "legs": 0.7,
+    "length": 0.8,
+    "tail": 1.6
+   },
    "size": 0.3,
-   "bulk": 1.1,
+   "bulk": 1.2,
    "colors": {
-    "main": "#8fd3c8",
-    "belly": "#fdf6de",
-    "accent": "#f0a23c"
+    "main": "#b9a4e8",
+    "belly": "#fff3dc",
+    "accent": "#f2784b"
    },
    "features": [
     "wings_feather",
     "crest_feather",
     "beak",
-    "tail_feather"
+    "tail_fluffy"
    ],
-   "glow": 0.0
+   "glow": 0.0,
+   "hook": "Grows a seed-clock tail that bursts into floss when grabbed, leaving the hunter with a mouthful of fluff."
   }
  },
  {
   "num": 13,
   "id": "daisel",
   "name": "Daisel",
-  "title": "Pollen Drifter",
+  "title": "Drifting Bellflower",
   "elements": [
    "lumen",
    "flora"
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Daisel carry pollen between flower terraces and glow faintly after a sunny day. Their dusting closes small wounds on grazing beasts.",
+  "lore": "Daisel open their bells to the sun and drift between flower terraces, trailing threads that grazing beasts walk into on purpose.",
   "habitat": {
    "biomes": [
     "verdant_vale",
@@ -1637,33 +1708,39 @@
   ],
   "ride": null,
   "visual": {
-   "body": "moth",
-   "size": 0.4,
+   "body": "jelly",
+   "shape": {
+    "head": 1.2,
+    "legs": 1.4,
+    "width": 1.1
+   },
+   "size": 0.5,
    "bulk": 0.8,
    "colors": {
-    "main": "#ffe48a",
-    "belly": "#fffbe6",
-    "accent": "#f48fb1"
+    "main": "#fff1c9",
+    "belly": "#ff9ec4",
+    "accent": "#9be04f"
    },
    "features": [
-    "wings_insect",
-    "antennae",
-    "flowers"
+    "flowers",
+    "tentacles",
+    "halo"
    ],
-   "glow": 0.35
+   "glow": 0.45,
+   "hook": "Floats like an upturned blossom and trails pollen threads that close small wounds where they brush."
   }
  },
  {
   "num": 14,
-  "id": "kestrahl",
-  "name": "Kestrahl",
-  "title": "Cliffwind Hunter",
+  "id": "vaultail",
+  "name": "Vaultail",
+  "title": "Skyleap Cat",
   "elements": [
    "gale"
   ],
   "rarity": "uncommon",
   "stage": 1,
-  "lore": "Kestrahl hang motionless on the updraft beside the cliffs, then fold and drop on whatever stopped watching the sky.",
+  "lore": "Vaultail sit in the long grass with only their ears showing, then go straight up. The fan tail lets them change course on the way down.",
   "habitat": {
    "biomes": [
     "verdant_vale",
@@ -1694,7 +1771,7 @@
     1,
     2
    ],
-   "locomotion": "flying",
+   "locomotion": "ground",
    "temperament": "territorial"
   },
   "likes": [
@@ -1724,7 +1801,7 @@
    },
    {
     "level": 9,
-    "id": "wing_buffet"
+    "id": "crunch"
    },
    {
     "level": 16,
@@ -1736,13 +1813,13 @@
    },
    {
     "level": 34,
-    "id": "feather_storm"
+    "id": "dust_devil"
    }
   ],
   "capture": {
    "difficulty": 46,
    "preferred_bait": "raw_meat",
-   "condition": "Will not take food from below. Climb until you stand level with its roost.",
+   "condition": "Will not take food from below itself. Climb until you stand level with its lookout rock.",
    "condition_id": "high_ground"
   },
   "evolution": null,
@@ -1752,31 +1829,38 @@
   },
   "drops": [
    {
-    "item": "feather",
-    "chance": 0.8
+    "item": "soft_fur",
+    "chance": 0.7
    },
    {
     "item": "raw_meat",
     "chance": 0.3
    }
   ],
-  "ride": "flying",
+  "ride": null,
   "visual": {
-   "body": "raptor",
-   "size": 1.6,
-   "bulk": 0.85,
+   "body": "feline",
+   "shape": {
+    "head": 0.9,
+    "neck": 1.2,
+    "legs": 1.5,
+    "tail": 1.6
+   },
+   "size": 1.2,
+   "bulk": 0.8,
    "colors": {
-    "main": "#c98a4b",
-    "belly": "#f7ecd2",
-    "accent": "#3f9ea0"
+    "main": "#c7b4d9",
+    "belly": "#fff0e0",
+    "accent": "#c4532d"
    },
    "features": [
-    "wings_feather",
+    "ears_long",
+    "tail_feather",
     "crest_feather",
-    "beak",
-    "tail_feather"
+    "spots"
    ],
-   "glow": 0.0
+   "glow": 0.05,
+   "hook": "Leaps higher than a tree to swat birds from the air, then steers its fall with a fan-shaped tail."
   }
  },
  {
@@ -1790,7 +1874,7 @@
   ],
   "rarity": "mythic",
   "stage": 1,
-  "lore": "Orrowen sleeps so long that meadow and saplings cover it. When it rises to graze, herds walk with it and hunters stop hunting until it lies down.",
+  "lore": "Orrowen sleeps so long that it is mapped as a hill. When it rises to graze, herds ride on its back and hunters stop until it lies down.",
   "habitat": {
    "biomes": [
     "verdant_vale"
@@ -1893,22 +1977,31 @@
   ],
   "ride": "ground",
   "visual": {
-   "body": "turtle",
-   "size": 5.0,
+   "body": "sauropod",
+   "shape": {
+    "head": 0.8,
+    "neck": 1.6,
+    "legs": 0.8,
+    "length": 1.4,
+    "width": 1.6,
+    "tail": 1.4
+   },
+   "size": 6.0,
    "bulk": 1.5,
    "colors": {
-    "main": "#6f9e4a",
-    "belly": "#cdbf92",
-    "accent": "#e9d9ff"
+    "main": "#c9b98a",
+    "belly": "#7a8f4a",
+    "accent": "#f49ac1"
    },
    "features": [
     "back_moss",
     "back_leaves",
-    "antlers",
     "flowers",
-    "mane_leaf"
+    "antlers",
+    "halo"
    ],
-   "glow": 0.15
+   "glow": 0.25,
+   "hook": "Carries a whole meadow, pond and all, on its back, and lowers its long neck so herds can climb aboard."
   }
  }
 ]

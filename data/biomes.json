@@ -1,0 +1,163 @@
+{
+ "verdant_vale": {
+  "name": "Verdant Vale",
+  "weather": {
+   "clear": 6,
+   "rain": 2,
+   "fog": 1.5
+  },
+  "temp": 0,
+  "fog": "#bfe0ee",
+  "sky": "#3f8fe0",
+  "ambient": "#a9c4e8",
+  "forage": [
+   "sweet_berry",
+   "sweet_berry",
+   "honey_comb"
+  ]
+ },
+ "whisperwood": {
+  "name": "Whisperwood",
+  "weather": {
+   "clear": 4,
+   "rain": 3,
+   "fog": 3
+  },
+  "temp": 0,
+  "fog": "#a9cdb8",
+  "sky": "#4a90c8",
+  "ambient": "#8fb8a8",
+  "forage": [
+   "honey_comb",
+   "glow_mushroom",
+   "dream_petal",
+   "sweet_berry"
+  ]
+ },
+ "mirror_lakes": {
+  "name": "Mirror Lakes",
+  "weather": {
+   "clear": 5,
+   "rain": 3,
+   "fog": 2
+  },
+  "temp": 0,
+  "fog": "#c4e4ec",
+  "sky": "#4a9ae8",
+  "ambient": "#b0cdea",
+  "forage": [
+   "river_minnow",
+   "sweet_berry"
+  ]
+ },
+ "sunscar_dunes": {
+  "name": "Sunscar Dunes",
+  "weather": {
+   "clear": 6,
+   "sandstorm": 2.5
+  },
+  "temp": 2,
+  "fog": "#f0dcb0",
+  "sky": "#4aa0e0",
+  "ambient": "#d8c8b0",
+  "forage": [
+   "sun_dates"
+  ]
+ },
+ "gloomfen": {
+  "name": "Gloomfen",
+  "weather": {
+   "fog": 5,
+   "rain": 3,
+   "clear": 1.5
+  },
+  "temp": 0,
+  "hazard": "poison_fog",
+  "fog": "#a3ab86",
+  "sky": "#8a9a88",
+  "ambient": "#909a80",
+  "forage": [
+   "bitter_root",
+   "glow_mushroom"
+  ]
+ },
+ "stormcrest": {
+  "name": "Stormcrest Peaks",
+  "weather": {
+   "clear": 3,
+   "storm": 4,
+   "rain": 1,
+   "fog": 1
+  },
+  "temp": -1,
+  "fog": "#c0cde0",
+  "sky": "#4a80c8",
+  "ambient": "#a8b4d8",
+  "forage": [
+   "sweet_berry",
+   "honey_comb"
+  ]
+ },
+ "frostveil": {
+  "name": "Frostveil",
+  "weather": {
+   "snow": 4,
+   "clear": 3,
+   "aurora": 2
+  },
+  "temp": -2,
+  "fog": "#dcebf6",
+  "sky": "#7ab4e0",
+  "ambient": "#c0d4f0",
+  "forage": [
+   "frost_melon"
+  ]
+ },
+ "cinderlands": {
+  "name": "Cinderlands",
+  "weather": {
+   "ashfall": 4,
+   "clear": 4
+  },
+  "temp": 2,
+  "fog": "#c09080",
+  "sky": "#a87a78",
+  "ambient": "#b89088",
+  "forage": [
+   "ember_pepper"
+  ]
+ },
+ "sunken_coast": {
+  "name": "Sunken Coast",
+  "weather": {
+   "clear": 6,
+   "rain": 2,
+   "storm": 1.5
+  },
+  "temp": 0,
+  "fog": "#c8ecf2",
+  "sky": "#3a9ae8",
+  "ambient": "#b4d4ea",
+  "forage": [
+   "pearl_clam",
+   "river_minnow",
+   "sun_dates"
+  ]
+ },
+ "hollow_deep": {
+  "name": "Hollow Deep",
+  "weather": {
+   "fog": 3,
+   "clear": 3
+  },
+  "temp": -1,
+  "dark": 1,
+  "fog": "#3a3560",
+  "sky": "#2a2a58",
+  "ambient": "#7a70b8",
+  "forage": [
+   "glow_mushroom",
+   "crystal_sugar"
+  ]
+ }
+}

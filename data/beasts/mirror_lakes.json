@@ -1,15 +1,15 @@
 [
  {
   "num": 31,
-  "id": "minnock",
-  "name": "Minnock",
-  "title": "Silverflick Fry",
+  "id": "silgrit",
+  "name": "Silgrit",
+  "title": "Tube Nymph",
   "elements": [
    "tide"
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Minnock school in the shallows and turn together at any shadow. A single one left behind will trail a wading Warden for company.",
+  "lore": "Silgrit drag their little sand tubes along the shallows together. One left behind will trail a wading Warden for company.",
   "habitat": {
    "biomes": [
     "mirror_lakes"
@@ -63,7 +63,7 @@
    },
    {
     "level": 7,
-    "id": "fin_slash"
+    "id": "crunch"
    },
    {
     "level": 11,
@@ -77,15 +77,15 @@
   "capture": {
    "difficulty": 12,
    "preferred_bait": "river_minnow",
-   "condition": "Wade in and hold still. The school forgets your legs are legs.",
+   "condition": "Wade in and hold still. The colony forgets your legs are legs.",
    "condition_id": "in_water"
   },
   "evolution": {
-   "to": "pikemarr",
+   "to": "raskjaw",
    "level": 16,
    "bond": 30,
    "item": null,
-   "condition": "Win 25 battles together.",
+   "condition": "Win 25 battles together, after which it seals its tube and comes out armed.",
    "condition_id": "battles_won_25"
   },
   "work": {
@@ -93,39 +93,49 @@
   },
   "drops": [
    {
-    "item": "scale",
-    "chance": 0.6
+    "item": "resin",
+    "chance": 0.5
+   },
+   {
+    "item": "shell_plate",
+    "chance": 0.2
    }
   ],
   "ride": null,
   "visual": {
-   "body": "fish",
+   "body": "worm",
+   "shape": {
+    "head": 1.3,
+    "length": 0.9,
+    "width": 0.9
+   },
    "size": 0.3,
-   "bulk": 0.8,
+   "bulk": 0.9,
    "colors": {
-    "main": "#7fc4dd",
-    "belly": "#eef7f5",
-    "accent": "#ff9e57"
+    "main": "#b98a5a",
+    "belly": "#f1e3c4",
+    "accent": "#29c2b0"
    },
    "features": [
-    "fins_side",
-    "tail_fin",
-    "whiskers"
+    "antennae",
+    "stripes",
+    "fangs"
    ],
-   "glow": 0.1
+   "glow": 0.1,
+   "hook": "Glues sand and shell into a tube around itself and peeks out with a mouth like a drawstring."
   }
  },
  {
   "num": 32,
-  "id": "pikemarr",
-  "name": "Pikemarr",
-  "title": "Reedblade Hunter",
+  "id": "raskjaw",
+  "name": "Raskjaw",
+  "title": "Reed Ambusher",
   "elements": [
    "tide"
   ],
   "rarity": "uncommon",
   "stage": 2,
-  "lore": "Pikemarr hang motionless among reed stems with the striped flank matching the shadows. They eat their own young's cousins without hesitation.",
+  "lore": "Raskjaw cling motionless to reed stems with their masks folded. They eat their own smaller cousins without hesitation.",
   "habitat": {
    "biomes": [
     "mirror_lakes"
@@ -144,7 +154,7 @@
   "ecology": {
    "diet": "carnivore",
    "prey": [
-    "minnock",
+    "silgrit",
     "glubbit"
    ],
    "social": "solitary",
@@ -178,7 +188,7 @@
    },
    {
     "level": 1,
-    "id": "fin_slash"
+    "id": "claw_rake"
    },
    {
     "level": 18,
@@ -200,11 +210,11 @@
    "condition_id": "at_dawn_dusk"
   },
   "evolution": {
-   "to": "leviantu",
+   "to": "glassvane",
    "level": 28,
    "bond": 55,
    "item": "tide_pearl",
-   "condition": "Give a Tide Pearl during a storm.",
+   "condition": "Give a Tide Pearl during a storm, and it climbs out to split its back.",
    "condition_id": "weather_storm"
   },
   "work": {
@@ -212,7 +222,7 @@
   },
   "drops": [
    {
-    "item": "scale",
+    "item": "shell_plate",
     "chance": 0.7
    },
    {
@@ -222,40 +232,49 @@
   ],
   "ride": null,
   "visual": {
-   "body": "fish",
+   "body": "mantis",
+   "shape": {
+    "head": 1.3,
+    "neck": 0.8,
+    "legs": 1.2,
+    "length": 1.3
+   },
    "size": 1.0,
    "bulk": 0.85,
    "colors": {
-    "main": "#3f8f8a",
-    "belly": "#e6edc4",
-    "accent": "#e8b83a"
+    "main": "#5c6b2f",
+    "belly": "#d8c99a",
+    "accent": "#ff6a3d"
    },
    "features": [
-    "fangs",
+    "antennae",
     "fins_side",
-    "tail_fin",
+    "back_spikes",
     "stripes"
    ],
-   "glow": 0.1
+   "glow": 0.1,
+   "hook": "Keeps a folded jaw-arm under its chin and fires it out faster than a fish can flinch."
   }
  },
  {
   "num": 33,
-  "id": "leviantu",
-  "name": "Leviantu",
-  "title": "Lakebed Tyrant",
+  "id": "glassvane",
+  "name": "Glassvane",
+  "title": "Lake Sovereign",
   "elements": [
-   "tide"
+   "tide",
+   "gale"
   ],
   "rarity": "rare",
   "stage": 3,
-  "lore": "A Leviantu owns one deep basin and surfaces only to take something from the shore. Fishers know it by the line of bubbles and leave.",
+  "lore": "A Glassvane owns one deep basin and patrols it wing-tip to water. Fishers know the humming and put their nets away.",
   "habitat": {
    "biomes": [
     "mirror_lakes"
    ],
    "spots": [
-    "deep basins"
+    "deep basins",
+    "open water"
    ],
    "active": "night",
    "weather": [
@@ -270,7 +289,7 @@
   "ecology": {
    "diet": "carnivore",
    "prey": [
-    "pikemarr",
+    "raskjaw",
     "teelo",
     "dabble"
    ],
@@ -279,7 +298,7 @@
     1,
     1
    ],
-   "locomotion": "water",
+   "locomotion": "flying",
    "temperament": "apex"
   },
   "likes": [
@@ -301,7 +320,7 @@
   "moves": [
    {
     "level": 1,
-    "id": "fin_slash"
+    "id": "dive_strike"
    },
    {
     "level": 1,
@@ -345,46 +364,48 @@
     "chance": 0.9
    },
    {
-    "item": "hardwood_horn",
-    "chance": 0.3
-   },
-   {
     "item": "raw_meat",
     "chance": 0.5
    }
   ],
-  "ride": "water",
+  "ride": "flying",
   "visual": {
-   "body": "fish",
-   "size": 3.8,
-   "bulk": 1.3,
+   "body": "dragonfly",
+   "shape": {
+    "head": 1.4,
+    "length": 1.5,
+    "width": 1.3,
+    "tail": 1.6
+   },
+   "size": 2.4,
+   "bulk": 1.1,
    "colors": {
-    "main": "#245e73",
-    "belly": "#c3d9bd",
-    "accent": "#f08a3c"
+    "main": "#1d3b4a",
+    "belly": "#c8e6d0",
+    "accent": "#ff4f8b"
    },
    "features": [
+    "wings_insect",
     "fangs",
-    "whiskers",
-    "back_spikes",
-    "fins_side",
-    "tail_fin"
+    "antennae",
+    "stripes"
    ],
-   "glow": 0.3
+   "glow": 0.35,
+   "hook": "Skims the lake with its long tail dragging, drawing a waterspout up behind it on every pass."
   }
  },
  {
   "num": 34,
-  "id": "shellop",
-  "name": "Shellop",
-  "title": "Pebbleback Paddler",
+  "id": "shinglop",
+  "name": "Shinglop",
+  "title": "Cobble Coat",
   "elements": [
    "tide",
    "stone"
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Shellop sleep in the shallows as rows of stepping stones. Stepping on one is how most people learn what they are.",
+  "lore": "Shinglop sleep in the shallows wearing every pebble they can reach. Stepping on one is how most people learn what they are.",
   "habitat": {
    "biomes": [
     "mirror_lakes"
@@ -460,7 +481,7 @@
    "level": 18,
    "bond": 40,
    "item": "geode_heart",
-   "condition": "Give a Geode Heart. The new shell grows around it.",
+   "condition": "Give a Geode Heart. Its cobbles lock together and it stands up.",
    "condition_id": null
   },
   "work": {
@@ -469,44 +490,51 @@
   },
   "drops": [
    {
-    "item": "shell_plate",
+    "item": "stone_chip",
     "chance": 0.5
    },
    {
-    "item": "stone_chip",
+    "item": "resin",
     "chance": 0.3
    }
   ],
   "ride": null,
   "visual": {
-   "body": "turtle",
+   "body": "blob",
+   "shape": {
+    "head": 0.8,
+    "width": 1.4,
+    "tail": 0.6
+   },
    "size": 0.5,
    "bulk": 1.3,
    "colors": {
-    "main": "#8d9a8c",
-    "belly": "#d9e7c8",
-    "accent": "#3d9ecb"
+    "main": "#6f6a5e",
+    "belly": "#e6d2b0",
+    "accent": "#e06a3c"
    },
    "features": [
-    "back_shell",
     "back_moss",
-    "beak"
+    "antennae",
+    "spots",
+    "stripes"
    ],
-   "glow": 0.0
+   "glow": 0.05,
+   "hook": "Sucks river cobbles onto its soft body and lies in fords as a row of false stepping stones."
   }
  },
  {
   "num": 35,
   "id": "basaltide",
   "name": "Basaltide",
-  "title": "Ford Guardian",
+  "title": "Walking Weir",
   "elements": [
    "tide",
    "stone"
   ],
   "rarity": "uncommon",
   "stage": 2,
-  "lore": "Basaltide block narrow channels with their shells and let the pool behind them deepen. Smaller beasts shelter in the water they make.",
+  "lore": "Basaltide dam narrow channels with their own bodies and let the pool behind them deepen. Fry shelter between their fingers.",
   "habitat": {
    "biomes": [
     "mirror_lakes"
@@ -552,7 +580,7 @@
   "moves": [
    {
     "level": 1,
-    "id": "fin_slash"
+    "id": "water_jab"
    },
    {
     "level": 1,
@@ -582,7 +610,7 @@
   "capture": {
    "difficulty": 44,
    "preferred_bait": "pearl_clam",
-   "condition": "Pulls in and waits out any attack. Rock it off balance so the head stays out.",
+   "condition": "Curls its arms over its head and waits out any attack. Rock it off balance so it has to look up.",
    "condition_id": "staggered"
   },
   "evolution": null,
@@ -593,45 +621,52 @@
   },
   "drops": [
    {
-    "item": "shell_plate",
-    "chance": 0.8
+    "item": "stone_chip",
+    "chance": 0.6
    },
    {
-    "item": "stone_chip",
-    "chance": 0.5
+    "item": "shell_plate",
+    "chance": 0.8
    }
   ],
   "ride": "water",
   "visual": {
-   "body": "turtle",
-   "size": 1.8,
+   "body": "golem",
+   "shape": {
+    "head": 0.6,
+    "neck": 0.6,
+    "legs": 0.7,
+    "length": 1.3,
+    "width": 1.6
+   },
+   "size": 1.9,
    "bulk": 1.55,
    "colors": {
-    "main": "#5f6d6b",
-    "belly": "#c6d6b4",
-    "accent": "#2f86c4"
+    "main": "#4b4246",
+    "belly": "#d8b9a0",
+    "accent": "#3fd0b0"
    },
    "features": [
-    "back_shell",
     "back_crystals",
     "back_moss",
-    "tusks"
+    "spots"
    ],
-   "glow": 0.1
+   "glow": 0.2,
+   "hook": "Sits down across a channel with arms spread and becomes a weir, holding a pool for smaller beasts."
   }
  },
  {
   "num": 36,
   "id": "teelo",
   "name": "Teelo",
-  "title": "Skimming Duckling",
+  "title": "Pondskater",
   "elements": [
    "tide",
    "gale"
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Teelo run across the surface to take off and rarely manage it first try. The whole raft applauds by quacking.",
+  "lore": "Teelo skate in loose rafts and race each other to every fallen insect. The loser sulks under a lily.",
   "habitat": {
    "biomes": [
     "mirror_lakes",
@@ -659,7 +694,7 @@
     4,
     8
    ],
-   "locomotion": "flying",
+   "locomotion": "water",
    "temperament": "curious"
   },
   "likes": [
@@ -689,7 +724,7 @@
    },
    {
     "level": 8,
-    "id": "wing_buffet"
+    "id": "tail_wind"
    },
    {
     "level": 13,
@@ -703,7 +738,7 @@
   "capture": {
    "difficulty": 14,
    "preferred_bait": "sweet_berry",
-   "condition": "Feels safe afloat and paddles right up to a floating berry.",
+   "condition": "Feels safe afloat and skates right up to a floating berry.",
    "condition_id": "in_water"
   },
   "evolution": {
@@ -711,7 +746,7 @@
    "level": 18,
    "bond": 45,
    "item": null,
-   "condition": "Level up in the rain.",
+   "condition": "Level up in the rain, when it first spins a sail.",
    "condition_id": "weather_rain"
   },
   "work": {
@@ -720,40 +755,51 @@
   },
   "drops": [
    {
-    "item": "feather",
-    "chance": 0.7
+    "item": "resin",
+    "chance": 0.4
+   },
+   {
+    "item": "shadow_silk",
+    "chance": 0.2
    }
   ],
   "ride": null,
   "visual": {
-   "body": "avian",
-   "size": 0.35,
-   "bulk": 1.25,
+   "body": "spider",
+   "shape": {
+    "head": 0.9,
+    "legs": 1.6,
+    "length": 0.8,
+    "width": 0.8
+   },
+   "size": 0.4,
+   "bulk": 0.7,
    "colors": {
-    "main": "#5bb4d6",
-    "belly": "#fff4cf",
-    "accent": "#ffa63d"
+    "main": "#f2a33a",
+    "belly": "#fff2d2",
+    "accent": "#2aa6a0"
    },
    "features": [
-    "beak",
-    "wings_feather",
-    "tail_fluffy"
+    "stripes",
+    "antennae",
+    "spots"
    ],
-   "glow": 0.0
+   "glow": 0.0,
+   "hook": "Stands on the surface on long splayed legs and reads the ripples of anything that falls in."
   }
  },
  {
   "num": 37,
   "id": "vellaquin",
   "name": "Vellaquin",
-  "title": "Mistwing Glider",
+  "title": "Sailspinner",
   "elements": [
    "tide",
    "gale"
   ],
   "rarity": "uncommon",
   "stage": 2,
-  "lore": "Vellaquin circle above waterfalls and comb spray from their long tail plumes. Where they roost, rain tends to follow by evening.",
+  "lore": "Vellaquin balloon above the falls and comb drinking water from their sails. Where they gather, rain tends to follow by evening.",
   "habitat": {
    "biomes": [
     "mirror_lakes"
@@ -775,7 +821,7 @@
   "ecology": {
    "diet": "omnivore",
    "prey": [
-    "minnock",
+    "silgrit",
     "zimmer"
    ],
    "social": "flock",
@@ -783,7 +829,7 @@
     2,
     4
    ],
-   "locomotion": "flying",
+   "locomotion": "hover",
    "temperament": "skittish"
   },
   "likes": [
@@ -813,7 +859,7 @@
    },
    {
     "level": 14,
-    "id": "wing_buffet"
+    "id": "tail_wind"
    },
    {
     "level": 21,
@@ -825,7 +871,7 @@
    },
    {
     "level": 35,
-    "id": "feather_storm"
+    "id": "dust_devil"
    },
    {
     "level": 40,
@@ -835,7 +881,7 @@
   "capture": {
    "difficulty": 36,
    "preferred_bait": "river_minnow",
-   "condition": "Dry feathers make it nervous. Meet it in rain.",
+   "condition": "A dry sail makes it nervous. Meet it in rain.",
    "condition_id": "in_rain"
   },
   "evolution": null,
@@ -845,8 +891,8 @@
   },
   "drops": [
    {
-    "item": "feather",
-    "chance": 0.8
+    "item": "shadow_silk",
+    "chance": 0.6
    },
    {
     "item": "light_dust",
@@ -855,35 +901,41 @@
   ],
   "ride": "flying",
   "visual": {
-   "body": "avian",
+   "body": "spider",
+   "shape": {
+    "head": 1.1,
+    "legs": 1.5,
+    "width": 1.1
+   },
    "size": 1.6,
    "bulk": 0.8,
    "colors": {
-    "main": "#4a9fc9",
-    "belly": "#f4fbff",
-    "accent": "#b58ce0"
+    "main": "#d9622b",
+    "belly": "#fdf4e0",
+    "accent": "#67d8e6"
    },
    "features": [
-    "wings_feather",
-    "crest_feather",
-    "tail_feather",
-    "beak"
+    "wings_membrane",
+    "mane_cloud",
+    "stripes",
+    "antennae"
    ],
-   "glow": 0.2
+   "glow": 0.2,
+   "hook": "Spins a broad silk sail and rides the waterfall spray into the sky, legs dangling."
   }
  },
  {
   "num": 38,
-  "id": "lotlet",
-  "name": "Lotlet",
-  "title": "Lily Newt",
+  "id": "salvine",
+  "name": "Salvine",
+  "title": "Spring Balm Bell",
   "elements": [
    "tide",
    "lumen"
   ],
   "rarity": "uncommon",
   "stage": 1,
-  "lore": "Lotlet regrow anything they lose within a week and do not mind sharing the trick: water they have swum in soothes burns.",
+  "lore": "Salvine regrow anything they lose within a week and do not mind sharing the trick.",
   "habitat": {
    "biomes": [
     "mirror_lakes"
@@ -907,7 +959,7 @@
    "prey": [
     "zimmer"
    ],
-   "social": "solitary",
+   "social": "pair",
    "group_size": [
     1,
     2
@@ -960,15 +1012,15 @@
   "capture": {
    "difficulty": 37,
    "preferred_bait": "pearl_clam",
-   "condition": "Curious about ailments. Show it a burned or poisoned companion and it swims over to look.",
+   "condition": "Curious about ailments. Show it a burned or poisoned companion and it drifts over to look.",
    "condition_id": "statused"
   },
   "evolution": {
-   "to": "axilume",
+   "to": "panacell",
    "level": 22,
    "bond": 75,
    "item": "dawn_glass",
-   "condition": "Give Dawn Glass to a Lotlet that trusts you.",
+   "condition": "Give Dawn Glass to a Salvine that trusts you.",
    "condition_id": null
   },
   "work": {
@@ -977,44 +1029,50 @@
   },
   "drops": [
    {
-    "item": "scale",
-    "chance": 0.3
-   },
-   {
     "item": "light_dust",
     "chance": 0.4
+   },
+   {
+    "item": "resin",
+    "chance": 0.3
    }
   ],
   "ride": null,
   "visual": {
-   "body": "lizard",
+   "body": "jelly",
+   "shape": {
+    "head": 0.9,
+    "legs": 1.3,
+    "width": 0.9
+   },
    "size": 0.4,
-   "bulk": 1.0,
+   "bulk": 0.9,
    "colors": {
-    "main": "#f4a9c0",
-    "belly": "#fff0ec",
-    "accent": "#66c7e0"
+    "main": "#ffd166",
+    "belly": "#fff6dc",
+    "accent": "#2bb59a"
    },
    "features": [
-    "antennae",
-    "tail_fin",
-    "gem_forehead"
+    "tentacles",
+    "halo",
+    "flowers"
    ],
-   "glow": 0.3
+   "glow": 0.45,
+   "hook": "Pulses in spring water leaving a golden tint that soothes burns for anyone who bathes after it."
   }
  },
  {
   "num": 39,
-  "id": "axilume",
-  "name": "Axilume",
-  "title": "Springlight Healer",
+  "id": "panacell",
+  "name": "Panacell",
+  "title": "Night Physician",
   "elements": [
    "tide",
    "lumen"
   ],
   "rarity": "rare",
   "stage": 2,
-  "lore": "Axilume keep a single spring clear and light it at night so wounded beasts can find it. No hunting happens on its banks.",
+  "lore": "Panacell keep a single spring clear and light it at night so wounded beasts can find it. No hunting happens on its banks.",
   "habitat": {
    "biomes": [
     "mirror_lakes"
@@ -1107,41 +1165,47 @@
     "chance": 0.8
    },
    {
-    "item": "scale",
+    "item": "resin",
     "chance": 0.4
    }
   ],
   "ride": "water",
   "visual": {
-   "body": "lizard",
-   "size": 1.5,
-   "bulk": 1.05,
+   "body": "jelly",
+   "shape": {
+    "head": 1.4,
+    "neck": 1.2,
+    "legs": 1.6,
+    "width": 1.3
+   },
+   "size": 1.6,
+   "bulk": 1.0,
    "colors": {
-    "main": "#e07fa8",
-    "belly": "#fde8e4",
-    "accent": "#4fd3e8"
+    "main": "#f08a4b",
+    "belly": "#ffe9c4",
+    "accent": "#46e0c8"
    },
    "features": [
-    "antennae",
+    "tentacles",
+    "halo",
     "mane_cloud",
-    "tail_fin",
-    "gem_forehead",
-    "halo"
+    "gem_forehead"
    ],
-   "glow": 0.55
+   "glow": 0.65,
+   "hook": "Raises its bell clear of the water at night as a lamp, and lays its long arms along wounds."
   }
  },
  {
   "num": 40,
   "id": "zimmer",
   "name": "Zimmer",
-  "title": "Static Skimmer",
+  "title": "Static Bead",
   "elements": [
    "volt"
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Zimmer charge their wings by beating them over still water. Hundreds rising at once make the air smell sharp and your hair stand up.",
+  "lore": "Zimmer charge by spinning over still water. Hundreds rising at once make the air smell sharp and your hair stand up.",
   "habitat": {
    "biomes": [
     "mirror_lakes"
@@ -1212,7 +1276,7 @@
   "capture": {
    "difficulty": 17,
    "preferred_bait": "honey_comb",
-   "condition": "Stops to feed for a few seconds at a time. Be ready before it lands.",
+   "condition": "Stops to feed for a few seconds at a time. Be ready before it dips.",
    "condition_id": "while_eating"
   },
   "evolution": null,
@@ -1231,34 +1295,40 @@
   ],
   "ride": null,
   "visual": {
-   "body": "moth",
-   "size": 0.3,
-   "bulk": 0.6,
+   "body": "wisp",
+   "shape": {
+    "head": 0.7,
+    "width": 1.1,
+    "tail": 1.3
+   },
+   "size": 0.35,
+   "bulk": 0.7,
    "colors": {
-    "main": "#f3cf3a",
-    "belly": "#5fc9c2",
-    "accent": "#ff7a5c"
+    "main": "#8f5cf0",
+    "belly": "#e9dcff",
+    "accent": "#b6ff3a"
    },
    "features": [
+    "sparks",
     "wings_insect",
-    "antennae",
-    "sparks"
+    "antennae"
    ],
-   "glow": 0.5
+   "glow": 0.8,
+   "hook": "A bead of static with wing stubs, which swarms link into chains that crackle across the lilies."
   }
  },
  {
   "num": 41,
   "id": "dabble",
   "name": "Dabble",
-  "title": "Damwright",
+  "title": "Snorkel Mason",
   "elements": [
    "tide",
    "brawn"
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Dabble rebuild their dams every night and complain the whole time. A lodge with a gap in it keeps the family awake.",
+  "lore": "Dabble rebuild their dams every night with only their noses showing, and complain through them the whole time.",
   "habitat": {
    "biomes": [
     "mirror_lakes"
@@ -1348,20 +1418,27 @@
   "ride": null,
   "visual": {
    "body": "rodent",
-   "size": 0.6,
-   "bulk": 1.4,
+   "shape": {
+    "head": 1.4,
+    "legs": 0.8,
+    "length": 1.1,
+    "tail": 1.6
+   },
+   "size": 0.55,
+   "bulk": 1.2,
    "colors": {
-    "main": "#8a5f3f",
-    "belly": "#e3caa0",
-    "accent": "#3f9fcf"
+    "main": "#6b4a7a",
+    "belly": "#f3e2c2",
+    "accent": "#ff9f43"
    },
    "features": [
+    "whiskers",
     "tail_club",
     "ears_round",
-    "tusks",
-    "whiskers"
+    "fins_side"
    ],
-   "glow": 0.0
+   "glow": 0.0,
+   "hook": "Breathes through a long bendy snout held above water while it stacks its dam from below."
   }
  },
  {
@@ -1375,7 +1452,7 @@
   ],
   "rarity": "rare",
   "stage": 1,
-  "lore": "Veyla lie under a skin of silt and send their prey a picture of calm water. Waders report feeling very relaxed just before the sting.",
+  "lore": "Veyla send their prey a sense of perfect peace. Waders report feeling very relaxed just before the sting.",
   "habitat": {
    "biomes": [
     "mirror_lakes"
@@ -1397,7 +1474,7 @@
   "ecology": {
    "diet": "carnivore",
    "prey": [
-    "minnock",
+    "silgrit",
     "glubbit"
    ],
    "social": "solitary",
@@ -1474,34 +1551,40 @@
   "ride": "water",
   "visual": {
    "body": "ray",
+   "shape": {
+    "head": 0.8,
+    "width": 1.5,
+    "tail": 1.6
+   },
    "size": 1.6,
    "bulk": 1.0,
    "colors": {
-    "main": "#6d8fc4",
-    "belly": "#e9dcef",
-    "accent": "#f08fc0"
+    "main": "#c7a06a",
+    "belly": "#fbe9d0",
+    "accent": "#7b4fe0"
    },
    "features": [
     "gem_forehead",
     "tail_whip",
-    "fins_side",
-    "spots"
+    "spots",
+    "antennae"
    ],
-   "glow": 0.4
+   "glow": 0.4,
+   "hook": "Lies under silt with only its brow gem showing, which shows a passer-by a picture of calm water."
   }
  },
  {
   "num": 43,
   "id": "glubbit",
   "name": "Glubbit",
-  "title": "Reed Croaker",
+  "title": "Watching Lily",
   "elements": [
    "flora",
    "tide"
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Glubbit wear a lily bud that opens when they feel safe. A closed bud across the whole pond means a predator is close.",
+  "lore": "Glubbit drift in loose mats. When every bud on a pond is shut, a predator is close.",
   "habitat": {
    "biomes": [
     "mirror_lakes"
@@ -1587,19 +1670,26 @@
   ],
   "ride": null,
   "visual": {
-   "body": "frog",
-   "size": 0.35,
-   "bulk": 1.2,
+   "body": "eyeling",
+   "shape": {
+    "head": 1.1,
+    "width": 1.2,
+    "tail": 0.8
+   },
+   "size": 0.5,
+   "bulk": 1.0,
    "colors": {
-    "main": "#7ab648",
-    "belly": "#f0f3c6",
-    "accent": "#f27fa5"
+    "main": "#f27fa5",
+    "belly": "#fdf3d0",
+    "accent": "#1f8f7a"
    },
    "features": [
     "flowers",
-    "back_leaves"
+    "back_leaves",
+    "tentacles"
    ],
-   "glow": 0.0
+   "glow": 0.2,
+   "hook": "A floating lily bud with one eye inside that opens its petals only when it feels safe."
   }
  },
  {
@@ -1634,9 +1724,9 @@
   "ecology": {
    "diet": "carnivore",
    "prey": [
-    "minnock",
+    "silgrit",
     "teelo",
-    "pikemarr"
+    "raskjaw"
    ],
    "social": "pair",
    "group_size": [
@@ -1712,12 +1802,18 @@
   "ride": "flying",
   "visual": {
    "body": "raptor",
+   "shape": {
+    "head": 0.8,
+    "neck": 1.4,
+    "legs": 1.4,
+    "tail": 1.5
+   },
    "size": 1.7,
    "bulk": 0.8,
    "colors": {
-    "main": "#e8eef0",
-    "belly": "#ffffff",
-    "accent": "#2f7f95"
+    "main": "#7a1f3d",
+    "belly": "#f4ead8",
+    "accent": "#3ad1c0"
    },
    "features": [
     "wings_feather",
@@ -1726,7 +1822,8 @@
     "tail_feather",
     "stripes"
    ],
-   "glow": 0.05
+   "glow": 0.05,
+   "hook": "Trails two ribbon tail feathers that it flicks through the falls to draw fish upward."
   }
  },
  {
@@ -1740,7 +1837,7 @@
   ],
   "rarity": "mythic",
   "stage": 1,
-  "lore": "Where Oculmere rests, the lake stops moving and shows things that have not happened. It rises only for someone who can leave the surface unbroken.",
+  "lore": "Where Oculmere rests, the lake stops moving and shows things that have not happened. It rises only for those who leave the surface unbroken.",
   "habitat": {
    "biomes": [
     "mirror_lakes"
@@ -1791,7 +1888,7 @@
    },
    {
     "level": 1,
-    "id": "fin_slash"
+    "id": "water_jab"
    },
    {
     "level": 32,
@@ -1837,22 +1934,28 @@
   ],
   "ride": "water",
   "visual": {
-   "body": "ray",
+   "body": "eyeling",
+   "shape": {
+    "head": 1.6,
+    "legs": 1.2,
+    "width": 1.4,
+    "tail": 1.2
+   },
    "size": 4.5,
    "bulk": 1.2,
    "colors": {
-    "main": "#3e5fa0",
-    "belly": "#cfe8ee",
-    "accent": "#ff9ed2"
+    "main": "#10304a",
+    "belly": "#e6f4f0",
+    "accent": "#ffb3d9"
    },
    "features": [
-    "gem_forehead",
     "halo",
-    "tail_fin",
-    "whiskers",
-    "tentacles"
+    "back_crystals",
+    "tentacles",
+    "gem_forehead"
    ],
-   "glow": 0.7
+   "glow": 0.75,
+   "hook": "One vast eye in a shell of mirror petals, which opens only over water that is perfectly still."
   }
  }
 ]

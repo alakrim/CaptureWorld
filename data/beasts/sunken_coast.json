@@ -3,7 +3,7 @@
   "num": 121,
   "id": "cobblet",
   "name": "Cobblet",
-  "title": "Cup Hermit",
+  "title": "Cup Tapper",
   "elements": [
    "tide"
   ],
@@ -101,18 +101,25 @@
   "ride": null,
   "visual": {
    "body": "crab",
+   "shape": {
+    "head": 1.2,
+    "legs": 0.8,
+    "width": 0.9
+   },
    "size": 0.35,
    "bulk": 1.1,
    "colors": {
-    "main": "#e07a62",
-    "belly": "#ffe2c4",
-    "accent": "#4fb8c4"
+    "main": "#e4b343",
+    "belly": "#fff0d0",
+    "accent": "#4a6fb8"
    },
    "features": [
     "back_shell",
-    "antennae"
+    "antennae",
+    "spots"
    ],
-   "glow": 0.0
+   "glow": 0.0,
+   "hook": "Wears cups and thimbles from the drowned city and taps them to hear which one fits."
   }
  },
  {
@@ -200,7 +207,7 @@
   "capture": {
    "difficulty": 40,
    "preferred_bait": "pearl_clam",
-   "condition": "It hides inside the bell. Ring it hard enough to daze the tenant.",
+   "condition": "It pulls in under the bell. Ring it hard enough to daze the tenant.",
    "condition_id": "staggered"
   },
   "evolution": {
@@ -229,12 +236,17 @@
   "ride": "water",
   "visual": {
    "body": "crab",
+   "shape": {
+    "head": 0.9,
+    "legs": 1.3,
+    "width": 1.3
+   },
    "size": 1.5,
    "bulk": 1.4,
    "colors": {
-    "main": "#c85a48",
-    "belly": "#f8d8b8",
-    "accent": "#c9a24a"
+    "main": "#4d8a6a",
+    "belly": "#e8d8b0",
+    "accent": "#d9883a"
    },
    "features": [
     "back_shell",
@@ -242,7 +254,8 @@
     "tusks",
     "back_moss"
    ],
-   "glow": 0.05
+   "glow": 0.05,
+   "hook": "Carries a green-bronze bell on its back and strikes it with one claw to claim a reef."
   }
  },
  {
@@ -276,7 +289,7 @@
   "ecology": {
    "diet": "omnivore",
    "prey": [
-    "razorfen",
+    "reefknock",
     "zallus"
    ],
    "social": "solitary",
@@ -362,34 +375,40 @@
   "ride": "water",
   "visual": {
    "body": "crab",
+   "shape": {
+    "head": 0.8,
+    "legs": 1.6,
+    "length": 1.2,
+    "width": 1.4
+   },
    "size": 3.6,
    "bulk": 1.6,
    "colors": {
-    "main": "#8a3f40",
-    "belly": "#e8c8a8",
-    "accent": "#3fae9a"
+    "main": "#5a2e3e",
+    "belly": "#cfe0c8",
+    "accent": "#ffcf4a"
    },
    "features": [
     "back_shell",
     "back_crystals",
     "antennae",
-    "tusks",
-    "back_moss"
+    "horn_single"
    ],
-   "glow": 0.2
+   "glow": 0.25,
+   "hook": "Walks on stilt legs with a whole belfry upright on its shell, and tolls it before storms."
   }
  },
  {
   "num": 124,
   "id": "squibb",
   "name": "Squibb",
-  "title": "Chip Snatcher",
+  "title": "Snatchwing",
   "elements": [
    "gale"
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Squibb steal food in midair and then drop it arguing over it. A flock over one spot means a picnic or a corpse.",
+  "lore": "Squibb quarrel in midair over everything they steal. A crowd of them over one spot means a picnic or a corpse.",
   "habitat": {
    "biomes": [
     "sunken_coast"
@@ -473,26 +492,32 @@
   },
   "drops": [
    {
-    "item": "feather",
-    "chance": 0.7
+    "item": "soft_fur",
+    "chance": 0.5
    }
   ],
   "ride": null,
   "visual": {
-   "body": "avian",
+   "body": "bat",
+   "shape": {
+    "head": 1.2,
+    "legs": 1.3,
+    "width": 1.2
+   },
    "size": 0.5,
-   "bulk": 1.0,
+   "bulk": 0.9,
    "colors": {
-    "main": "#f4f4ee",
-    "belly": "#ffffff",
-    "accent": "#f2a02e"
+    "main": "#d9a23a",
+    "belly": "#fff1e6",
+    "accent": "#2f6f9f"
    },
    "features": [
-    "wings_feather",
-    "beak",
-    "tail_feather"
+    "wings_membrane",
+    "ears_pointed",
+    "whiskers"
    ],
-   "glow": 0.0
+   "glow": 0.0,
+   "hook": "Scoops chips and fish out of hands with its feet, then loses them arguing about it."
   }
  },
  {
@@ -578,7 +603,7 @@
    },
    {
     "level": 44,
-    "id": "feather_storm"
+    "id": "dust_devil"
    }
   ],
   "capture": {
@@ -594,44 +619,52 @@
   },
   "drops": [
    {
-    "item": "feather",
-    "chance": 0.8
+    "item": "shadow_silk",
+    "chance": 0.3
    },
    {
-    "item": "shadow_silk",
-    "chance": 0.2
+    "item": "tough_hide",
+    "chance": 0.4
    }
   ],
   "ride": "flying",
   "visual": {
-   "body": "avian",
+   "body": "bat",
+   "shape": {
+    "head": 1.1,
+    "neck": 1.2,
+    "legs": 1.5,
+    "width": 1.4,
+    "tail": 1.4
+   },
    "size": 1.5,
    "bulk": 0.95,
    "colors": {
-    "main": "#3f4250",
-    "belly": "#c8c4c0",
-    "accent": "#e8503a"
+    "main": "#2d5a54",
+    "belly": "#f0c9a0",
+    "accent": "#ff4f4f"
    },
    "features": [
-    "wings_feather",
-    "crest_feather",
-    "beak",
-    "tail_feather"
+    "wings_membrane",
+    "ears_long",
+    "fangs",
+    "tail_whip"
    ],
-   "glow": 0.05
+   "glow": 0.05,
+   "hook": "Unfolds huge wings with glaring red eye-patches so a fisher drops the catch and runs."
   }
  },
  {
   "num": 126,
   "id": "flickit",
   "name": "Flickit",
-  "title": "Shoal Spark",
+  "title": "Skipping Fry",
   "elements": [
    "tide"
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Flickit school in the drowned streets and turn as one in the shape of a much larger fish. It works on everyone once.",
+  "lore": "Flickit leave the water at the first shadow and skim in long rows of splashes across the drowned streets.",
   "habitat": {
    "biomes": [
     "sunken_coast"
@@ -715,33 +748,40 @@
   "ride": null,
   "visual": {
    "body": "fish",
+   "shape": {
+    "head": 0.8,
+    "length": 0.8,
+    "width": 0.7,
+    "tail": 1.5
+   },
    "size": 0.3,
-   "bulk": 0.8,
+   "bulk": 0.7,
    "colors": {
-    "main": "#a8d8e8",
-    "belly": "#f8feff",
-    "accent": "#5a8fe0"
+    "main": "#f2d14a",
+    "belly": "#fffbe6",
+    "accent": "#d8486a"
    },
    "features": [
     "fins_side",
     "tail_fin",
     "stripes"
    ],
-   "glow": 0.15
+   "glow": 0.15,
+   "hook": "Skips across the surface like a thrown stone to get away, and counts its bounces."
   }
  },
  {
   "num": 127,
   "id": "paddon",
   "name": "Paddon",
-  "title": "Kelp Turtle",
+  "title": "Kelp Whiskers",
   "elements": [
    "tide",
    "flora"
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Paddon graze the sea meadows and grow a little of them on their backs. Small fish follow one for shade and lunch.",
+  "lore": "Paddon graze the sea meadows upside down and nap on the sandbars with their greenery drying.",
   "habitat": {
    "biomes": [
     "sunken_coast"
@@ -827,7 +867,7 @@
   },
   "drops": [
    {
-    "item": "shell_plate",
+    "item": "tough_hide",
     "chance": 0.4
    },
    {
@@ -837,34 +877,41 @@
   ],
   "ride": null,
   "visual": {
-   "body": "turtle",
+   "body": "seal",
+   "shape": {
+    "head": 1.1,
+    "neck": 0.8,
+    "length": 1.2,
+    "width": 1.4
+   },
    "size": 0.8,
    "bulk": 1.3,
    "colors": {
-    "main": "#4f9a8a",
-    "belly": "#e8e4b8",
-    "accent": "#7fbf4a"
+    "main": "#b58b62",
+    "belly": "#e9e4bc",
+    "accent": "#3f9e78"
    },
    "features": [
-    "back_shell",
+    "whiskers",
     "back_leaves",
-    "fins_side"
+    "tusks"
    ],
-   "glow": 0.0
+   "glow": 0.0,
+   "hook": "Grows a fringe of kelp off its chin and back, and small fish live in it rent free."
   }
  },
  {
   "num": 128,
   "id": "archelisk",
   "name": "Archelisk",
-  "title": "Island Elder",
+  "title": "Island Sleeper",
   "elements": [
    "tide",
    "flora"
   ],
   "rarity": "uncommon",
   "stage": 2,
-  "lore": "Archelisk surface for days at a time and get mistaken for islands. They do not mind a campfire but will dive if you chop anything.",
+  "lore": "Archelisk drift offshore with birds nesting on them. They do not mind a campfire but will dive if you chop anything.",
   "habitat": {
    "biomes": [
     "sunken_coast"
@@ -954,7 +1001,7 @@
   },
   "drops": [
    {
-    "item": "shell_plate",
+    "item": "tough_hide",
     "chance": 0.9
    },
    {
@@ -964,22 +1011,30 @@
   ],
   "ride": "water",
   "visual": {
-   "body": "turtle",
+   "body": "seal",
+   "shape": {
+    "head": 0.9,
+    "neck": 1.5,
+    "length": 1.5,
+    "width": 1.5,
+    "tail": 1.3
+   },
    "size": 3.6,
    "bulk": 1.5,
    "colors": {
-    "main": "#3a7f76",
-    "belly": "#ddd8a4",
-    "accent": "#69a83a"
+    "main": "#6a3f4f",
+    "belly": "#e5d6a8",
+    "accent": "#62c48a"
    },
    "features": [
-    "back_shell",
+    "whiskers",
     "back_leaves",
     "back_moss",
     "flowers",
-    "fins_side"
+    "tusks"
    ],
-   "glow": 0.05
+   "glow": 0.05,
+   "hook": "Floats on its back for days with a garden on its belly, and is regularly mistaken for an island."
   }
  },
  {
@@ -1081,27 +1136,33 @@
   ],
   "ride": null,
   "visual": {
-   "body": "wisp",
+   "body": "jelly",
+   "shape": {
+    "head": 1.0,
+    "legs": 1.3,
+    "width": 1.2
+   },
    "size": 0.6,
    "bulk": 1.0,
    "colors": {
-    "main": "#9fc8ff",
-    "belly": "#f0f8ff",
-    "accent": "#ff8fd0"
+    "main": "#c6ff4a",
+    "belly": "#f4ffe0",
+    "accent": "#7a3fd0"
    },
    "features": [
     "tentacles",
     "sparks",
     "halo"
    ],
-   "glow": 0.7
+   "glow": 0.75,
+   "hook": "Lights up lime where two touch, spelling a warning that waders learn the hard way."
   }
  },
  {
   "num": 130,
   "id": "zallus",
   "name": "Zallus",
-  "title": "Current Eel",
+  "title": "Current Bristleworm",
   "elements": [
    "volt",
    "tide"
@@ -1196,8 +1257,8 @@
   },
   "drops": [
    {
-    "item": "scale",
-    "chance": 0.6
+    "item": "shell_plate",
+    "chance": 0.5
    },
    {
     "item": "static_wool",
@@ -1206,13 +1267,20 @@
   ],
   "ride": "water",
   "visual": {
-   "body": "serpent",
+   "body": "centipede",
+   "shape": {
+    "head": 1.2,
+    "legs": 1.2,
+    "length": 1.6,
+    "width": 0.9,
+    "tail": 1.3
+   },
    "size": 1.6,
    "bulk": 0.9,
    "colors": {
-    "main": "#34507a",
-    "belly": "#e8d868",
-    "accent": "#5ff0e8"
+    "main": "#1f7a6a",
+    "belly": "#f4e2c0",
+    "accent": "#ffec7a"
    },
    "features": [
     "fangs",
@@ -1220,21 +1288,22 @@
     "tail_fin",
     "sparks"
    ],
-   "glow": 0.45
+   "glow": 0.5,
+   "hook": "Paddles with fifty leg-fins, each one a charge cell, and fires them in a travelling wave."
   }
  },
  {
   "num": 131,
-  "id": "mantelle",
-  "name": "Mantelle",
-  "title": "Tide Kite",
+  "id": "sailbrim",
+  "name": "Sailbrim",
+  "title": "Sailfin Glider",
   "elements": [
    "tide",
    "gale"
   ],
   "rarity": "rare",
   "stage": 1,
-  "lore": "Mantelle leap clear of the sea and glide a bowshot before slapping down. A fleet of them crossing the bay means fair weather tomorrow.",
+  "lore": "A fleet of Sailbrim crossing the bay means fair weather tomorrow.",
   "habitat": {
    "biomes": [
     "sunken_coast"
@@ -1302,7 +1371,7 @@
    },
    {
     "level": 42,
-    "id": "feather_storm"
+    "id": "dust_devil"
    }
   ],
   "capture": {
@@ -1324,35 +1393,42 @@
   ],
   "ride": "water",
   "visual": {
-   "body": "ray",
+   "body": "fish",
+   "shape": {
+    "head": 0.9,
+    "length": 1.1,
+    "width": 1.6,
+    "tail": 1.4
+   },
    "size": 2.4,
-   "bulk": 0.9,
+   "bulk": 0.8,
    "colors": {
-    "main": "#2f6fa8",
-    "belly": "#f2f6f8",
-    "accent": "#7fe0d8"
+    "main": "#e2556a",
+    "belly": "#fff3e6",
+    "accent": "#45c2b8"
    },
    "features": [
     "fins_side",
-    "tail_whip",
-    "spots",
+    "tail_fin",
+    "wings_membrane",
     "crest_spikes"
    ],
-   "glow": 0.1
+   "glow": 0.1,
+   "hook": "Spreads fins as broad as sails, leaps clear of the bay and glides a bowshot."
   }
  },
  {
   "num": 132,
-  "id": "razorfen",
-  "name": "Razorfen",
-  "title": "Reef Reaver",
+  "id": "reefknock",
+  "name": "Reefknock",
+  "title": "Reef Boxer",
   "elements": [
    "tide",
    "brawn"
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Razorfen cannot stop swimming and are irritable about it. They bump anything new twice and bite on the third pass.",
+  "lore": "Reefknock are irritable and curious. They rap on anything new twice and break it on the third.",
   "habitat": {
    "biomes": [
     "sunken_coast"
@@ -1433,7 +1509,7 @@
   },
   "drops": [
    {
-    "item": "scale",
+    "item": "shell_plate",
     "chance": 0.6
    },
    {
@@ -1443,27 +1519,35 @@
   ],
   "ride": "water",
   "visual": {
-   "body": "fish",
+   "body": "mantis",
+   "shape": {
+    "head": 1.2,
+    "neck": 1.1,
+    "legs": 1.1,
+    "length": 1.3,
+    "width": 1.2
+   },
    "size": 2.0,
    "bulk": 1.15,
    "colors": {
-    "main": "#6a7f8f",
-    "belly": "#f0eee6",
-    "accent": "#d8483a"
+    "main": "#2f8f4f",
+    "belly": "#ffd0a0",
+    "accent": "#ff3f6c"
    },
    "features": [
-    "fangs",
+    "antennae",
     "fins_side",
     "tail_fin",
-    "crest_spikes"
+    "back_spikes"
    ],
-   "glow": 0.0
+   "glow": 0.15,
+   "hook": "Punches shells apart with folded clubs, so fast that the water boils around them."
   }
  },
  {
   "num": 133,
-  "id": "octavel",
-  "name": "Octavel",
+  "id": "curiole",
+  "name": "Curiole",
   "title": "Gallery Keeper",
   "elements": [
    "shade",
@@ -1471,7 +1555,7 @@
   ],
   "rarity": "epic",
   "stage": 1,
-  "lore": "An Octavel furnishes a drowned room with things it likes and rearranges them nightly. Take one item and it will find you, even inland.",
+  "lore": "A Curiole furnishes a drowned room with things it likes and changes them nightly. Take one item and it will find you.",
   "habitat": {
    "biomes": [
     "sunken_coast"
@@ -1575,37 +1659,44 @@
     "chance": 0.3
    }
   ],
-  "ride": null,
+  "ride": "water",
   "visual": {
-   "body": "biped",
+   "body": "eyeling",
+   "shape": {
+    "head": 1.3,
+    "legs": 1.5,
+    "width": 1.3,
+    "tail": 1.2
+   },
    "size": 2.0,
    "bulk": 0.9,
    "colors": {
-    "main": "#5a3560",
-    "belly": "#e8a8a0",
-    "accent": "#4ff0d0"
+    "main": "#1f5f66",
+    "belly": "#f2c9a8",
+    "accent": "#ff8ad0"
    },
    "features": [
+    "back_shell",
     "tentacles",
     "gem_forehead",
-    "spots",
-    "halo"
+    "spots"
    ],
-   "glow": 0.35
+   "glow": 0.4,
+   "hook": "One great eye in a clam of pearl plates, forever rearranging its room with long feelers."
   }
  },
  {
   "num": 134,
   "id": "atollar",
   "name": "Atollar",
-  "title": "Reef Colossus",
+  "title": "Walking Reef",
   "elements": [
    "stone",
    "tide"
   ],
   "rarity": "epic",
   "stage": 1,
-  "lore": "An Atollar is a reef that stands up at spring tide to move somewhere with better current, taking its residents along.",
+  "lore": "An Atollar stands up at spring tide to move somewhere with better current, taking its residents along.",
   "habitat": {
    "biomes": [
     "sunken_coast"
@@ -1683,7 +1774,7 @@
   "capture": {
    "difficulty": 78,
    "preferred_bait": "crystal_sugar",
-   "condition": "Climb down among its roots at high water. From shore it is just rock.",
+   "condition": "Climb down between its legs at high water. From shore it is just rock.",
    "condition_id": "in_water"
   },
   "evolution": null,
@@ -1708,21 +1799,29 @@
   ],
   "ride": "water",
   "visual": {
-   "body": "golem",
+   "body": "elephant",
+   "shape": {
+    "head": 1.1,
+    "neck": 0.8,
+    "legs": 1.4,
+    "width": 1.5
+   },
    "size": 4.6,
    "bulk": 1.55,
    "colors": {
-    "main": "#d8706a",
-    "belly": "#f0d8b0",
-    "accent": "#4fd8c8"
+    "main": "#e8627a",
+    "belly": "#f7e3c0",
+    "accent": "#27b8a8"
    },
    "features": [
+    "tusks",
     "back_crystals",
     "back_shell",
     "antennae",
     "spots"
    ],
-   "glow": 0.25
+   "glow": 0.25,
+   "hook": "A reef that walks on coral pillars and siphons the sea through its trunk to feed its tenants."
   }
  },
  {
@@ -1736,7 +1835,7 @@
   ],
   "rarity": "mythic",
   "stage": 1,
-  "lore": "Thalimar sounds once beneath the bay and every sleeper on the coast dreams of the same streets. It rises where the bell tower used to stand.",
+  "lore": "Thalimar sounds once beneath the bay and every sleeper on the coast dreams of the same streets.",
   "habitat": {
    "biomes": [
     "sunken_coast"
@@ -1825,36 +1924,43 @@
   },
   "drops": [
    {
-    "item": "scale",
-    "chance": 1.0
+    "item": "shell_plate",
+    "chance": 0.6
    },
    {
     "item": "dream_dust",
     "chance": 1.0
    },
    {
-    "item": "shell_plate",
-    "chance": 0.6
+    "item": "ore_nugget",
+    "chance": 0.8
    }
   ],
   "ride": "water",
   "visual": {
-   "body": "serpent",
+   "body": "octopus",
+   "shape": {
+    "head": 1.5,
+    "neck": 1.3,
+    "legs": 1.6,
+    "width": 1.4
+   },
    "size": 6.0,
    "bulk": 1.2,
    "colors": {
-    "main": "#1f4f8a",
-    "belly": "#b8e0d8",
-    "accent": "#ffd86b"
+    "main": "#0e2a47",
+    "belly": "#c9e8d8",
+    "accent": "#ffb23f"
    },
    "features": [
-    "mane_cloud",
-    "fins_side",
-    "tail_fin",
+    "horns_curved",
+    "gem_forehead",
     "halo",
-    "whiskers"
+    "spots",
+    "back_moss"
    ],
-   "glow": 0.6
+   "glow": 0.75,
+   "hook": "Wears the drowned bell tower's great bell as a hood and strikes it from inside with one arm."
   }
  }
 ]

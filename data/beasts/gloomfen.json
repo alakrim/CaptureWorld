@@ -3,13 +3,13 @@
   "num": 61,
   "id": "blorp",
   "name": "Blorp",
-  "title": "Bubble Tadfrog",
+  "title": "Sniffing Pup",
   "elements": [
    "venom"
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Blorp blow bubbles of fen gas that pop with a smell nobody forgets. A whole pond of them can keep a heron away.",
+  "lore": "Blorp sneeze with a smell nobody forgets. A whole pool of them can keep a heron away.",
   "habitat": {
    "biomes": [
     "gloomfen"
@@ -84,7 +84,7 @@
    "condition_id": "in_rain"
   },
   "evolution": {
-   "to": "croaklurg",
+   "to": "bellurk",
    "level": 27,
    "bond": 30,
    "item": null,
@@ -99,36 +99,48 @@
    {
     "item": "venom_sac",
     "chance": 0.4
+   },
+   {
+    "item": "tough_hide",
+    "chance": 0.2
    }
   ],
   "ride": null,
   "visual": {
-   "body": "frog",
-   "size": 0.35,
+   "body": "seal",
+   "shape": {
+    "head": 1.3,
+    "neck": 1.3,
+    "length": 0.8,
+    "width": 1.3
+   },
+   "size": 0.45,
    "bulk": 1.3,
    "colors": {
-    "main": "#8b5fb0",
-    "belly": "#d9e79a",
-    "accent": "#5ccf9a"
+    "main": "#8fa33a",
+    "belly": "#f2e6b8",
+    "accent": "#e0527a"
    },
    "features": [
+    "whiskers",
     "spots",
     "antennae"
    ],
-   "glow": 0.15
+   "glow": 0.1,
+   "hook": "Noses through the muck with a droopy little trunk and sneezes a cloud when it finds something rotten."
   }
  },
  {
   "num": 62,
-  "id": "croaklurg",
-  "name": "Croaklurg",
-  "title": "Mire Belcher",
+  "id": "bellurk",
+  "name": "Bellurk",
+  "title": "Mire Bellower",
   "elements": [
    "venom"
   ],
   "rarity": "uncommon",
   "stage": 2,
-  "lore": "Croaklurg sit like mossy boulders and swallow whatever lands on them. The bulge stays visible for some time.",
+  "lore": "Croaklurg haul out like mossy boulders and swallow whatever wanders up to them. The bulge stays visible for some time.",
   "habitat": {
    "biomes": [
     "gloomfen"
@@ -227,40 +239,47 @@
     "chance": 0.6
    },
    {
-    "item": "resin",
-    "chance": 0.3
+    "item": "tough_hide",
+    "chance": 0.4
    }
   ],
-  "ride": null,
+  "ride": "water",
   "visual": {
-   "body": "frog",
-   "size": 1.4,
-   "bulk": 1.55,
+   "body": "seal",
+   "shape": {
+    "head": 1.3,
+    "neck": 0.9,
+    "length": 1.2,
+    "width": 1.5
+   },
+   "size": 1.5,
+   "bulk": 1.5,
    "colors": {
-    "main": "#6f4a94",
-    "belly": "#cfd988",
-    "accent": "#49b889"
+    "main": "#5f7d4a",
+    "belly": "#e8d9a8",
+    "accent": "#c4386a"
    },
    "features": [
-    "back_moss",
-    "back_mushrooms",
+    "whiskers",
+    "tusks",
     "spots",
-    "whiskers"
+    "back_moss"
    ],
-   "glow": 0.2
+   "glow": 0.15,
+   "hook": "Inflates a long sagging snout and bellows a fog that carries across the whole causeway."
   }
  },
  {
   "num": 63,
   "id": "miasmaw",
   "name": "Miasmaw",
-  "title": "Fog Glutton",
+  "title": "Fogbellows Bull",
   "elements": [
    "venom"
   ],
   "rarity": "rare",
   "stage": 3,
-  "lore": "A Miasmaw breathes out the morning fog of its whole basin and breathes it back in with anything lost inside.",
+  "lore": "A Miasmaw breathes out the fog of its whole basin and draws it back with anything lost inside.",
   "habitat": {
    "biomes": [
     "gloomfen"
@@ -358,29 +377,37 @@
   ],
   "ride": "water",
   "visual": {
-   "body": "frog",
+   "body": "seal",
+   "shape": {
+    "head": 1.6,
+    "neck": 1.3,
+    "length": 1.4,
+    "width": 1.6,
+    "tail": 1.2
+   },
    "size": 3.4,
    "bulk": 1.6,
    "colors": {
-    "main": "#533573",
-    "belly": "#b9c46f",
-    "accent": "#8fffc0"
+    "main": "#2f4b44",
+    "belly": "#c9c27a",
+    "accent": "#ff5f8f"
    },
    "features": [
+    "tusks",
+    "whiskers",
     "back_mushrooms",
-    "back_moss",
-    "horns_curved",
-    "fangs",
-    "tentacles"
+    "mane_cloud",
+    "fangs"
    ],
-   "glow": 0.5
+   "glow": 0.45,
+   "hook": "Its nose has become a long bellows that breathes out the morning fog and sucks it back in."
   }
  },
  {
   "num": 64,
   "id": "sluve",
   "name": "Sluve",
-  "title": "Draining Ribbon",
+  "title": "Draining Bead",
   "elements": [
    "venom"
   ],
@@ -480,19 +507,25 @@
   ],
   "ride": null,
   "visual": {
-   "body": "serpent",
+   "body": "worm",
+   "shape": {
+    "head": 1.2,
+    "length": 1.5,
+    "width": 0.7
+   },
    "size": 0.3,
    "bulk": 0.7,
    "colors": {
-    "main": "#6a3f6e",
-    "belly": "#c78fb0",
+    "main": "#b0305c",
+    "belly": "#f6c9b8",
     "accent": "#d6f05a"
    },
    "features": [
-    "fins_side",
-    "fangs"
+    "fangs",
+    "stripes"
    ],
-   "glow": 0.1
+   "glow": 0.1,
+   "hook": "Stretches to five times its length to reach a wader, then shortens into a fat bead when fed."
   }
  },
  {
@@ -525,7 +558,7 @@
   "ecology": {
    "diet": "carnivore",
    "prey": [
-    "croaklurg",
+    "bellurk",
     "grimharn"
    ],
    "social": "solitary",
@@ -602,11 +635,17 @@
   "ride": "water",
   "visual": {
    "body": "serpent",
+   "shape": {
+    "head": 1.2,
+    "length": 1.6,
+    "width": 0.9,
+    "tail": 1.5
+   },
    "size": 1.5,
    "bulk": 0.9,
    "colors": {
-    "main": "#46294f",
-    "belly": "#a8688f",
+    "main": "#3a1f45",
+    "belly": "#e59a7a",
     "accent": "#c8ff3a"
    },
    "features": [
@@ -615,20 +654,21 @@
     "crest_spikes",
     "tail_fin"
    ],
-   "glow": 0.3
+   "glow": 0.35,
+   "hook": "Has grown fins and a ring of hooked teeth, and sips from sleepers without waking them."
   }
  },
  {
   "num": 66,
-  "id": "wickle",
-  "name": "Wickle",
-  "title": "Fen Candle",
+  "id": "mimbry",
+  "name": "Mimbry",
+  "title": "Borrowed Voice",
   "elements": [
    "shade"
   ],
   "rarity": "uncommon",
   "stage": 1,
-  "lore": "Wickle drift just ahead of travellers, always over firm ground until the last step. They seem sorry afterwards.",
+  "lore": "Mimbry pace just ahead of travellers, calling in voices they half know, always over firm ground until the last step.",
   "habitat": {
    "biomes": [
     "gloomfen"
@@ -654,7 +694,7 @@
     1,
     3
    ],
-   "locomotion": "hover",
+   "locomotion": "ground",
    "temperament": "curious"
   },
   "likes": [
@@ -702,11 +742,11 @@
   "capture": {
    "difficulty": 35,
    "preferred_bait": "dream_petal",
-   "condition": "Its flame is only solid enough to touch inside fog.",
+   "condition": "It can only be fooled by its own trick. Meet it in fog, where it cannot see who is calling.",
    "condition_id": "in_fog"
   },
   "evolution": {
-   "to": "gallowick",
+   "to": "hollavoc",
    "level": 34,
    "bond": 55,
    "item": "night_ink",
@@ -719,43 +759,50 @@
   },
   "drops": [
    {
-    "item": "shadow_silk",
-    "chance": 0.4
+    "item": "feather",
+    "chance": 0.5
    },
    {
-    "item": "dream_dust",
-    "chance": 0.2
+    "item": "shadow_silk",
+    "chance": 0.3
    }
   ],
   "ride": null,
   "visual": {
-   "body": "wisp",
+   "body": "strider",
+   "shape": {
+    "head": 1.3,
+    "neck": 1.2,
+    "legs": 1.2,
+    "length": 0.7
+   },
    "size": 0.6,
-   "bulk": 0.8,
+   "bulk": 0.7,
    "colors": {
-    "main": "#4b3a6a",
-    "belly": "#8d7bb0",
-    "accent": "#b9ff6a"
+    "main": "#e9e1c8",
+    "belly": "#7a6a8c",
+    "accent": "#c8f03a"
    },
    "features": [
-    "tail_flame",
-    "sparks",
-    "halo"
+    "crest_feather",
+    "beak",
+    "tail_feather"
    ],
-   "glow": 0.9
+   "glow": 0.35,
+   "hook": "Repeats the last voice it heard in the dark and walks toward the answer, then looks sorry."
   }
  },
  {
   "num": 67,
-  "id": "gallowick",
-  "name": "Gallowick",
-  "title": "Mire Lantern",
+  "id": "hollavoc",
+  "name": "Hollavoc",
+  "title": "Mire Choirmaster",
   "elements": [
    "shade"
   ],
   "rarity": "rare",
   "stage": 2,
-  "lore": "A Gallowick keeps the voices of those it misled and plays them back to bring others. Wardens learn not to answer to their own names at night.",
+  "lore": "A Hollavoc keeps the voices of those it misled and plays them back to bring others. Wardens learn not to answer to their own names at night.",
   "habitat": {
    "biomes": [
     "gloomfen"
@@ -782,7 +829,7 @@
     1,
     1
    ],
-   "locomotion": "hover",
+   "locomotion": "ground",
    "temperament": "aggressive"
   },
   "likes": [
@@ -830,7 +877,7 @@
   "capture": {
    "difficulty": 60,
    "preferred_bait": "dream_petal",
-   "condition": "Put your own light out and come from behind the lantern. It cannot see what it does not light.",
+   "condition": "Put your light out and come from behind. It cannot mimic what it has never heard, so make no sound at all.",
    "condition_id": "unseen"
   },
   "evolution": null,
@@ -840,7 +887,7 @@
   },
   "drops": [
    {
-    "item": "shadow_silk",
+    "item": "feather",
     "chance": 0.7
    },
    {
@@ -848,30 +895,38 @@
     "chance": 0.4
    }
   ],
-  "ride": null,
+  "ride": "ground",
   "visual": {
-   "body": "wisp",
-   "size": 1.6,
-   "bulk": 0.9,
+   "body": "strider",
+   "shape": {
+    "head": 1.4,
+    "neck": 1.6,
+    "legs": 1.5,
+    "tail": 1.6
+   },
+   "size": 1.8,
+   "bulk": 0.75,
    "colors": {
-    "main": "#33254f",
-    "belly": "#6d5a94",
+    "main": "#2b2740",
+    "belly": "#d8cfc0",
     "accent": "#9dff4a"
    },
    "features": [
-    "tail_flame",
+    "crest_feather",
+    "beak",
+    "tail_feather",
     "halo",
-    "horns_curved",
-    "tentacles"
+    "mane_cloud"
    ],
-   "glow": 0.95
+   "glow": 0.75,
+   "hook": "Fans a tail of glowing eye-shaped quills, each holding one stolen voice, and plays them in chorus."
   }
  },
  {
   "num": 68,
   "id": "mudpin",
   "name": "Mudpin",
-  "title": "Bog Pincher",
+  "title": "Clay Plasterer",
   "elements": [
    "venom",
    "stone"
@@ -974,18 +1029,25 @@
   "ride": null,
   "visual": {
    "body": "crab",
+   "shape": {
+    "head": 0.9,
+    "legs": 0.8,
+    "width": 1.3
+   },
    "size": 0.45,
    "bulk": 1.2,
    "colors": {
-    "main": "#7a6a48",
-    "belly": "#c9b98a",
-    "accent": "#a05fc0"
+    "main": "#c26a3d",
+    "belly": "#f0d9a8",
+    "accent": "#7a3f8f"
    },
    "features": [
     "back_moss",
-    "antennae"
+    "antennae",
+    "spots"
    ],
-   "glow": 0.0
+   "glow": 0.0,
+   "hook": "Plasters itself with fen clay and waits for it to dry into a suit of armour."
   }
  },
  {
@@ -999,7 +1061,7 @@
   ],
   "rarity": "uncommon",
   "stage": 2,
-  "lore": "Quagclaw bury themselves to the eyestalks in the causeway and grab ankles. Each keeps a collection of boots.",
+  "lore": "Quagclaw lie in wait under the stones and grab ankles. Each keeps a collection of boots.",
   "habitat": {
    "biomes": [
     "gloomfen"
@@ -1093,27 +1155,34 @@
   "ride": "ground",
   "visual": {
    "body": "crab",
+   "shape": {
+    "head": 0.8,
+    "legs": 1.3,
+    "width": 1.5,
+    "length": 1.2
+   },
    "size": 1.6,
    "bulk": 1.5,
    "colors": {
-    "main": "#5e5038",
-    "belly": "#b4a274",
-    "accent": "#8e45b5"
+    "main": "#3f5a5e",
+    "belly": "#d9bd8a",
+    "accent": "#e2568c"
    },
    "features": [
     "back_shell",
-    "back_moss",
     "tusks",
-    "back_spikes"
+    "back_spikes",
+    "antennae"
    ],
-   "glow": 0.05
+   "glow": 0.05,
+   "hook": "Buries itself to the eyestalks in the causeway and keeps the boots it pulls off on its back spikes."
   }
  },
  {
   "num": 70,
   "id": "whindle",
   "name": "Whindle",
-  "title": "Needlewing",
+  "title": "Fen Needle",
   "elements": [
    "venom"
   ],
@@ -1143,7 +1212,7 @@
     6,
     15
    ],
-   "locomotion": "hover",
+   "locomotion": "flying",
    "temperament": "aggressive"
   },
   "likes": [
@@ -1203,20 +1272,27 @@
   ],
   "ride": null,
   "visual": {
-   "body": "moth",
+   "body": "dragonfly",
+   "shape": {
+    "head": 1.4,
+    "length": 1.2,
+    "width": 0.7,
+    "tail": 1.4
+   },
    "size": 0.3,
    "bulk": 0.6,
    "colors": {
-    "main": "#7b5a86",
-    "belly": "#b9a3c0",
-    "accent": "#e8ff5a"
+    "main": "#e0524f",
+    "belly": "#f3d6c0",
+    "accent": "#c9ff4f"
    },
    "features": [
     "wings_insect",
     "antennae",
     "fangs"
    ],
-   "glow": 0.2
+   "glow": 0.25,
+   "hook": "Carries a needle longer than its head, and tunes the whine of its wings to find warm skin."
   }
  },
  {
@@ -1328,11 +1404,17 @@
   "ride": "flying",
   "visual": {
    "body": "avian",
+   "shape": {
+    "head": 0.8,
+    "neck": 1.6,
+    "legs": 1.6,
+    "width": 0.7
+   },
    "size": 1.8,
    "bulk": 0.6,
    "colors": {
-    "main": "#5a5670",
-    "belly": "#c9c4cf",
+    "main": "#6b7f86",
+    "belly": "#e6e1d6",
     "accent": "#e0b84a"
    },
    "features": [
@@ -1341,21 +1423,22 @@
     "crest_feather",
     "tail_feather"
    ],
-   "glow": 0.0
+   "glow": 0.0,
+   "hook": "Holds one leg up and its wings crooked so it passes for a dead branch, for hours."
   }
  },
  {
   "num": 72,
   "id": "snagrel",
   "name": "Snagrel",
-  "title": "Deadwood Child",
+  "title": "Twig Stalker",
   "elements": [
    "flora",
    "shade"
   ],
   "rarity": "uncommon",
   "stage": 1,
-  "lore": "Snagrel hold up branches like the trees around them and shuffle closer when nobody is looking. They want to be included.",
+  "lore": "Snagrel hold up their arms like the trees around them and creep closer when nobody is looking. They want to be included.",
   "habitat": {
    "biomes": [
     "gloomfen"
@@ -1453,20 +1536,28 @@
   ],
   "ride": null,
   "visual": {
-   "body": "biped",
-   "size": 1.3,
+   "body": "mantis",
+   "shape": {
+    "head": 0.8,
+    "neck": 1.3,
+    "legs": 1.5,
+    "width": 0.7
+   },
+   "size": 1.4,
    "bulk": 0.7,
    "colors": {
-    "main": "#5f5147",
-    "belly": "#a3927a",
-    "accent": "#b8f27a"
+    "main": "#7a5c4e",
+    "belly": "#cbbfa8",
+    "accent": "#c7ff6a"
    },
    "features": [
     "antlers",
-    "back_mushrooms",
-    "back_moss"
+    "back_leaves",
+    "back_moss",
+    "antennae"
    ],
-   "glow": 0.3
+   "glow": 0.3,
+   "hook": "Sways like a dead twig and reaches out with hooked arms to tap passers-by, wanting to join in."
   }
  },
  {
@@ -1501,7 +1592,7 @@
   "ecology": {
    "diet": "carnivore",
    "prey": [
-    "croaklurg",
+    "bellurk",
     "mudpin",
     "gauntle"
    ],
@@ -1583,12 +1674,19 @@
   "ride": "water",
   "visual": {
    "body": "lizard",
-   "size": 2.2,
+   "shape": {
+    "head": 1.6,
+    "neck": 0.7,
+    "legs": 0.6,
+    "length": 1.5,
+    "tail": 1.4
+   },
+   "size": 1.8,
    "bulk": 1.5,
    "colors": {
-    "main": "#5c6b3a",
-    "belly": "#b9b77a",
-    "accent": "#8d4fb0"
+    "main": "#9c8f5a",
+    "belly": "#f0e3c0",
+    "accent": "#7b2f6e"
    },
    "features": [
     "back_spikes",
@@ -1596,21 +1694,22 @@
     "fangs",
     "tail_club"
    ],
-   "glow": 0.0
+   "glow": 0.0,
+   "hook": "Its lower jaw is a flat ford stone; it rests it in the shallows and waits for someone to step on it."
   }
  },
  {
   "num": 74,
   "id": "morblight",
   "name": "Morblight",
-  "title": "Blightcrown Stag",
+  "title": "Blightgarden Bear",
   "elements": [
    "venom",
    "flora"
   ],
   "rarity": "epic",
   "stage": 1,
-  "lore": "A Morblight grazes the sick growth that nothing else will touch and carries it in its antlers. The ground behind it comes up clean.",
+  "lore": "A Morblight eats the sick growth that nothing else will touch. The ground behind it comes up clean.",
   "habitat": {
    "biomes": [
     "gloomfen"
@@ -1701,7 +1800,7 @@
     "chance": 0.6
    },
    {
-    "item": "hardwood_horn",
+    "item": "soft_fur",
     "chance": 0.6
    },
    {
@@ -1711,21 +1810,30 @@
   ],
   "ride": "ground",
   "visual": {
-   "body": "cervine",
-   "size": 2.6,
-   "bulk": 1.0,
+   "body": "ursine",
+   "shape": {
+    "head": 1.2,
+    "neck": 1.3,
+    "legs": 1.1,
+    "length": 1.2,
+    "width": 1.2
+   },
+   "size": 2.4,
+   "bulk": 1.3,
    "colors": {
-    "main": "#6e6a86",
-    "belly": "#d9d3c3",
+    "main": "#e4dccb",
+    "belly": "#4c3a5e",
     "accent": "#b6e83f"
    },
    "features": [
     "antlers",
     "back_mushrooms",
     "mane_leaf",
-    "flowers"
+    "flowers",
+    "whiskers"
    ],
-   "glow": 0.4
+   "glow": 0.4,
+   "hook": "Hoovers rot off the ground with a long loose snout and lets it bloom harmlessly on its shoulders."
   }
  },
  {
@@ -1739,7 +1847,7 @@
   ],
   "rarity": "mythic",
   "stage": 1,
-  "lore": "Vexulon lies with its jaws open and level with the mud, and waits for the world to walk in. It has never been seen to hurry.",
+  "lore": "Vexulon lies open and level with the mud and waits for the world to walk in. It has never been seen to hurry.",
   "habitat": {
    "biomes": [
     "gloomfen"
@@ -1759,7 +1867,7 @@
   "ecology": {
    "diet": "carnivore",
    "prey": [
-    "croaklurg",
+    "bellurk",
     "grimharn",
     "sluvereth"
    ],
@@ -1838,28 +1946,35 @@
     "chance": 1.0
    },
    {
-    "item": "shell_plate",
+    "item": "tough_hide",
     "chance": 0.5
    }
   ],
   "ride": "water",
   "visual": {
-   "body": "turtle",
+   "body": "worm",
+   "shape": {
+    "head": 1.6,
+    "length": 1.4,
+    "width": 1.6,
+    "tail": 0.8
+   },
    "size": 5.5,
    "bulk": 1.6,
    "colors": {
-    "main": "#3f3550",
-    "belly": "#7a7a58",
-    "accent": "#aef25a"
+    "main": "#1f2b22",
+    "belly": "#d8b98a",
+    "accent": "#d0ff45"
    },
    "features": [
-    "back_shell",
-    "back_moss",
-    "tentacles",
     "fangs",
-    "back_mushrooms"
+    "tentacles",
+    "tusks",
+    "back_moss",
+    "spots"
    ],
-   "glow": 0.45
+   "glow": 0.55,
+   "hook": "All mouth: a ring of teeth as wide as a pool that lies flush with the mud and closes once a night."
   }
  }
 ]

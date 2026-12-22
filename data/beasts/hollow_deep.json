@@ -3,13 +3,13 @@
   "num": 136,
   "id": "squeel",
   "name": "Squeel",
-  "title": "Echo Pup",
+  "title": "Echo Bladder",
   "elements": [
    "shade"
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Squeel hang in rows and map the cavern by shrieking in turn. When one row goes quiet, the others already know why.",
+  "lore": "Squeel cling in clumps and map the cavern by shrieking in turn. When one clump goes quiet, the others already know why.",
   "habitat": {
    "biomes": [
     "hollow_deep"
@@ -34,7 +34,7 @@
     6,
     15
    ],
-   "locomotion": "flying",
+   "locomotion": "ground",
    "temperament": "skittish"
   },
   "likes": [
@@ -47,10 +47,10 @@
    "music"
   ],
   "stats": {
-   "hp": 51,
+   "hp": 71,
    "atk": 54,
-   "def": 36,
-   "spd": 76,
+   "def": 56,
+   "spd": 36,
    "focus": 33
   },
   "moves": [
@@ -78,11 +78,11 @@
   "capture": {
    "difficulty": 22,
    "preferred_bait": "sun_dates",
-   "condition": "Its ears are good and its eyes are poor. Hold perfectly still with the fruit held out.",
+   "condition": "It hears by feel and barely sees. Hold perfectly still with the fruit held out.",
    "condition_id": "unseen"
   },
   "evolution": {
-   "to": "dirgewing",
+   "to": "dirgebell",
    "level": 47,
    "bond": 40,
    "item": null,
@@ -94,7 +94,7 @@
   },
   "drops": [
    {
-    "item": "soft_fur",
+    "item": "resin",
     "chance": 0.4
    },
    {
@@ -104,26 +104,32 @@
   ],
   "ride": null,
   "visual": {
-   "body": "raptor",
+   "body": "blob",
+   "shape": {
+    "head": 1.3,
+    "width": 1.2,
+    "tail": 0.6
+   },
    "size": 0.5,
    "bulk": 1.0,
    "colors": {
-    "main": "#4a3f5e",
-    "belly": "#c2a7b8",
-    "accent": "#ff7a9a"
+    "main": "#e98aa0",
+    "belly": "#fff0e8",
+    "accent": "#3a2a55"
    },
    "features": [
-    "wings_membrane",
-    "ears_long",
-    "fangs"
+    "ears_round",
+    "antennae",
+    "spots"
    ],
-   "glow": 0.1
+   "glow": 0.15,
+   "hook": "A living bellows that puffs up and shrieks, then feels the echo come back through its skin."
   }
  },
  {
   "num": 137,
-  "id": "dirgewing",
-  "name": "Dirgewing",
+  "id": "dirgebell",
+  "name": "Dirgebell",
   "title": "Chasm Caller",
   "elements": [
    "shade",
@@ -131,7 +137,7 @@
   ],
   "rarity": "uncommon",
   "stage": 2,
-  "lore": "Dirgewing sing one low note down the chasms and listen a long while. They know every way out and use it to herd prey into the dead ends.",
+  "lore": "Dirgebell sing a low note and listen a long while. They know every way out and herd prey into the dead ends.",
   "habitat": {
    "biomes": [
     "hollow_deep"
@@ -159,7 +165,7 @@
     1,
     2
    ],
-   "locomotion": "flying",
+   "locomotion": "hover",
    "temperament": "aggressive"
   },
   "likes": [
@@ -172,10 +178,10 @@
    "loud_noise"
   ],
   "stats": {
-   "hp": 80,
+   "hp": 110,
    "atk": 90,
-   "def": 54,
-   "spd": 96,
+   "def": 84,
+   "spd": 36,
    "focus": 56
   },
   "moves": [
@@ -221,40 +227,47 @@
     "chance": 0.5
    },
    {
-    "item": "tough_hide",
+    "item": "resin",
     "chance": 0.3
    }
   ],
   "ride": "flying",
   "visual": {
-   "body": "raptor",
+   "body": "blob",
+   "shape": {
+    "head": 1.2,
+    "length": 0.9,
+    "width": 1.6,
+    "tail": 1.3
+   },
    "size": 1.7,
    "bulk": 0.9,
    "colors": {
-    "main": "#2f2744",
-    "belly": "#9a82a8",
-    "accent": "#ff4f7e"
+    "main": "#5f1f3a",
+    "belly": "#f2b7a8",
+    "accent": "#7af0e0"
    },
    "features": [
     "wings_membrane",
     "ears_long",
-    "fangs",
-    "tail_whip"
+    "antennae",
+    "tentacles"
    ],
-   "glow": 0.3
+   "glow": 0.35,
+   "hook": "Has swollen into a floating bellows with two skin sails, humming one note down every chasm."
   }
  },
  {
   "num": 138,
   "id": "prismet",
   "name": "Prismet",
-  "title": "Facet Gecko",
+  "title": "Facet Urchin",
   "elements": [
    "lumen"
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Prismet charge their back crystals near any light and spend it slowly in the dark. A Warden's lantern draws every one of them in the cave.",
+  "lore": "Prismet trundle through the galleries. A Warden's lantern draws every one of them in the cave.",
   "habitat": {
    "biomes": [
     "hollow_deep"
@@ -342,25 +355,33 @@
     "chance": 0.5
    },
    {
-    "item": "scale",
+    "item": "shell_plate",
     "chance": 0.3
    }
   ],
   "ride": null,
   "visual": {
-   "body": "lizard",
+   "body": "hedgehog",
+   "shape": {
+    "head": 1.1,
+    "legs": 0.8,
+    "length": 0.9,
+    "width": 1.1
+   },
    "size": 0.45,
    "bulk": 1.0,
    "colors": {
-    "main": "#9fe8e0",
-    "belly": "#fff9d8",
-    "accent": "#ff9fd6"
+    "main": "#2b2350",
+    "belly": "#ffe9f4",
+    "accent": "#5fffd0"
    },
    "features": [
     "back_crystals",
+    "ears_round",
     "gem_forehead"
    ],
-   "glow": 0.7
+   "glow": 0.75,
+   "hook": "Charges its crystal quills beside any light and rattles them to spend it as flashes."
   }
  },
  {
@@ -466,34 +487,41 @@
   ],
   "ride": "ground",
   "visual": {
-   "body": "lizard",
+   "body": "hedgehog",
+   "shape": {
+    "head": 1.2,
+    "legs": 1.1,
+    "length": 1.3,
+    "width": 1.4
+   },
    "size": 1.6,
    "bulk": 1.2,
    "colors": {
-    "main": "#6fd0e8",
-    "belly": "#fdf0c8",
-    "accent": "#ff72c8"
+    "main": "#4a1f5e",
+    "belly": "#ffd6e8",
+    "accent": "#ffe94a"
    },
    "features": [
     "back_crystals",
-    "horns_straight",
+    "back_spikes",
     "gem_forehead",
     "crest_spikes"
    ],
-   "glow": 0.8
+   "glow": 0.85,
+   "hook": "Fires one spark into its tallest quill and every crystal in the gallery lights in answer."
   }
  },
  {
   "num": 140,
   "id": "delvin",
   "name": "Delvin",
-  "title": "Grit Mole",
+  "title": "Knuckle Prospector",
   "elements": [
    "stone"
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Delvin taste the rock to find their way and leave tunnels that miners borrow. They hate being thanked in a loud voice.",
+  "lore": "Delvin knock their way through the dark and leave passages miners borrow. They hate being thanked in a loud voice.",
   "habitat": {
    "biomes": [
     "hollow_deep"
@@ -517,7 +545,7 @@
     3,
     6
    ],
-   "locomotion": "burrow",
+   "locomotion": "ground",
    "temperament": "skittish"
   },
   "likes": [
@@ -543,7 +571,7 @@
    },
    {
     "level": 1,
-    "id": "claw_rake"
+    "id": "tackle"
    },
    {
     "level": 9,
@@ -587,32 +615,40 @@
   ],
   "ride": null,
   "visual": {
-   "body": "rodent",
-   "size": 0.4,
+   "body": "ape",
+   "shape": {
+    "head": 1.3,
+    "legs": 0.7,
+    "length": 0.8,
+    "width": 1.1
+   },
+   "size": 0.5,
    "bulk": 1.3,
    "colors": {
-    "main": "#7a6e78",
-    "belly": "#cbb8b0",
-    "accent": "#e8a060"
+    "main": "#b0563f",
+    "belly": "#f2d9c0",
+    "accent": "#5fd0c0"
    },
    "features": [
+    "ears_round",
     "whiskers",
-    "tusks"
+    "back_crystals"
    ],
-   "glow": 0.0
+   "glow": 0.15,
+   "hook": "Walks on knuckles of bare stone and knocks on rock to hear where the soft seams run."
   }
  },
  {
   "num": 141,
   "id": "delvarok",
   "name": "Delvarok",
-  "title": "Seam Breaker",
+  "title": "Geode Fists",
   "elements": [
    "stone"
   ],
   "rarity": "uncommon",
   "stage": 2,
-  "lore": "Delvarok work in teams along an ore seam, drumming to keep from tunnelling into each other.",
+  "lore": "Delvarok work an ore seam in teams, drumming to keep each other placed.",
   "habitat": {
    "biomes": [
     "hollow_deep"
@@ -636,7 +672,7 @@
     2,
     4
    ],
-   "locomotion": "burrow",
+   "locomotion": "ground",
    "temperament": "territorial"
   },
   "likes": [
@@ -707,28 +743,34 @@
   ],
   "ride": null,
   "visual": {
-   "body": "rodent",
-   "size": 1.2,
+   "body": "ape",
+   "shape": {
+    "head": 1.0,
+    "neck": 0.8,
+    "legs": 0.9,
+    "width": 1.4
+   },
+   "size": 1.3,
    "bulk": 1.5,
    "colors": {
-    "main": "#625668",
-    "belly": "#b9a49c",
-    "accent": "#f08a40"
+    "main": "#7a2f34",
+    "belly": "#e8c4a0",
+    "accent": "#46e0c0"
    },
    "features": [
-    "whiskers",
-    "tusks",
+    "horns_straight",
     "back_crystals",
-    "ears_round"
+    "tusks"
    ],
-   "glow": 0.15
+   "glow": 0.25,
+   "hook": "Has grown a geode round each fist and drums them in time so the team never tunnels into itself."
   }
  },
  {
   "num": 142,
   "id": "gravemaul",
   "name": "Gravemaul",
-  "title": "Undermountain King",
+  "title": "Vault Pillar",
   "elements": [
    "stone",
    "brawn"
@@ -758,7 +800,7 @@
     1,
     1
    ],
-   "locomotion": "burrow",
+   "locomotion": "ground",
    "temperament": "territorial"
   },
   "likes": [
@@ -780,7 +822,7 @@
   "moves": [
    {
     "level": 1,
-    "id": "claw_rake"
+    "id": "headlong_charge"
    },
    {
     "level": 1,
@@ -833,24 +875,31 @@
     "chance": 0.3
    }
   ],
-  "ride": "ground",
+  "ride": null,
   "visual": {
-   "body": "rodent",
+   "body": "ape",
+   "shape": {
+    "head": 0.7,
+    "neck": 0.7,
+    "legs": 1.1,
+    "width": 1.6
+   },
    "size": 3.0,
    "bulk": 1.6,
    "colors": {
-    "main": "#4a3f52",
-    "belly": "#a8928a",
-    "accent": "#ffa630"
+    "main": "#4a1522",
+    "belly": "#c99a80",
+    "accent": "#5ffff0"
    },
    "features": [
-    "tusks",
     "back_crystals",
     "horns_curved",
-    "whiskers",
-    "back_spikes"
+    "tusks",
+    "back_spikes",
+    "gem_forehead"
    ],
-   "glow": 0.3
+   "glow": 0.5,
+   "hook": "Props the cavern roof on its back and walks on two fists too heavy to lift without thought."
   }
  },
  {
@@ -939,7 +988,7 @@
    "level": 48,
    "bond": 50,
    "item": null,
-   "condition": "Let it watch 10 captures.",
+   "condition": "Let it watch 10 captures. It seals itself in thread and comes out winged.",
    "condition_id": "captures_witnessed_10"
   },
   "work": {
@@ -958,32 +1007,38 @@
   ],
   "ride": null,
   "visual": {
-   "body": "serpent",
+   "body": "worm",
+   "shape": {
+    "head": 1.2,
+    "length": 1.3,
+    "width": 0.8
+   },
    "size": 0.35,
-   "bulk": 1.1,
+   "bulk": 1.0,
    "colors": {
-    "main": "#b8ffd8",
-    "belly": "#f4fff0",
-    "accent": "#6fd8ff"
+    "main": "#ff9f6a",
+    "belly": "#fff2d8",
+    "accent": "#7af7ff"
    },
    "features": [
     "antennae",
-    "halo"
+    "spots"
    ],
-   "glow": 0.85
+   "glow": 0.85,
+   "hook": "Hangs glowing threads from the roof and reels up what blunders in."
   }
  },
  {
   "num": 144,
   "id": "lumivra",
   "name": "Lumivra",
-  "title": "Riverlight Wyrm",
+  "title": "Riverlight Guide",
   "elements": [
    "lumen"
   ],
   "rarity": "uncommon",
   "stage": 2,
-  "lore": "Lumivra swim the black rivers lit from end to end. Lost beasts follow the light upstream to open air.",
+  "lore": "Lumivra lead lost beasts upstream to open air, flying just above the water.",
   "habitat": {
    "biomes": [
     "hollow_deep"
@@ -1006,7 +1061,7 @@
     1,
     2
    ],
-   "locomotion": "water",
+   "locomotion": "flying",
    "temperament": "docile"
   },
   "likes": [
@@ -1019,10 +1074,10 @@
    "loud_noise"
   ],
   "stats": {
-   "hp": 86,
+   "hp": 84,
    "atk": 58,
-   "def": 66,
-   "spd": 72,
+   "def": 64,
+   "spd": 76,
    "focus": 90
   },
   "moves": [
@@ -1073,24 +1128,31 @@
     "chance": 0.4
    }
   ],
-  "ride": "water",
+  "ride": "flying",
   "visual": {
-   "body": "serpent",
+   "body": "dragonfly",
+   "shape": {
+    "head": 1.2,
+    "neck": 1.2,
+    "length": 1.6,
+    "width": 1.2,
+    "tail": 1.6
+   },
    "size": 2.0,
-   "bulk": 0.8,
+   "bulk": 0.7,
    "colors": {
-    "main": "#7fe8c8",
-    "belly": "#eafff6",
-    "accent": "#ffe27a"
+    "main": "#1fb5a0",
+    "belly": "#fff6e0",
+    "accent": "#ff7ac0"
    },
    "features": [
-    "whiskers",
-    "fins_side",
-    "tail_fin",
+    "wings_insect",
+    "antennae",
     "halo",
-    "antennae"
+    "tail_feather"
    ],
-   "glow": 0.9
+   "glow": 0.9,
+   "hook": "Flies the black river with its whole long body lit, and hovers until lost beasts catch up."
   }
  },
  {
@@ -1192,19 +1254,27 @@
   "ride": null,
   "visual": {
    "body": "fish",
+   "shape": {
+    "head": 1.5,
+    "length": 0.8,
+    "width": 1.1,
+    "tail": 1.3
+   },
    "size": 0.4,
    "bulk": 0.9,
    "colors": {
-    "main": "#f2d4dc",
-    "belly": "#fff4f4",
-    "accent": "#a88ae8"
+    "main": "#cfeee0",
+    "belly": "#fff8f0",
+    "accent": "#d8588a"
    },
    "features": [
     "whiskers",
     "fins_side",
-    "tail_fin"
+    "tail_fin",
+    "antennae"
    ],
-   "glow": 0.3
+   "glow": 0.3,
+   "hook": "Has no eyes, only a clear dome where the pictures borrowed from nearby minds flicker."
   }
  },
  {
@@ -1322,12 +1392,17 @@
   "ride": null,
   "visual": {
    "body": "crab",
+   "shape": {
+    "head": 1.3,
+    "legs": 1.3,
+    "width": 1.2
+   },
    "size": 1.4,
    "bulk": 1.3,
    "colors": {
-    "main": "#54465a",
-    "belly": "#d8cbb8",
-    "accent": "#9fe04a"
+    "main": "#d8ccb4",
+    "belly": "#4a2f44",
+    "accent": "#a6e83a"
    },
    "features": [
     "fangs",
@@ -1335,14 +1410,15 @@
     "antennae",
     "spots"
    ],
-   "glow": 0.2
+   "glow": 0.2,
+   "hook": "Its shell grows the face of the last thing it saw clearly, and it walks backwards to show it."
   }
  },
  {
   "num": 147,
   "id": "somnyx",
   "name": "Somnyx",
-  "title": "Dreamdust Moth",
+  "title": "Memory Mobile",
   "elements": [
    "mind",
    "shade"
@@ -1441,34 +1517,41 @@
   "ride": "flying",
   "visual": {
    "body": "moth",
+   "shape": {
+    "head": 1.2,
+    "length": 0.9,
+    "width": 1.6,
+    "tail": 1.3
+   },
    "size": 1.5,
    "bulk": 0.9,
    "colors": {
-    "main": "#6a5a9a",
-    "belly": "#d8c8ea",
-    "accent": "#ff9fe0"
+    "main": "#1f3b5c",
+    "belly": "#f6d7a0",
+    "accent": "#ff6f9f"
    },
    "features": [
     "wings_insect",
     "antennae",
     "mane_fur",
-    "spots"
+    "halo"
    ],
-   "glow": 0.45
+   "glow": 0.55,
+   "hook": "Its wings turn slowly like a mobile over a cradle, and each pattern is a memory it has taken."
   }
  },
  {
   "num": 148,
-  "id": "candelith",
-  "name": "Candelith",
-  "title": "Deep Lamp",
+  "id": "aubade",
+  "name": "Aubade",
+  "title": "Dawnbearer",
   "elements": [
    "lumen",
    "stone"
   ],
   "rarity": "epic",
   "stage": 1,
-  "lore": "A Candelith walks the lowest halls carrying the only dawn they ever get. Whole ecosystems rearrange themselves around its route.",
+  "lore": "Aubade walk the lowest halls at an unchanging pace. Whole ecosystems rearrange themselves around the route.",
   "habitat": {
    "biomes": [
     "hollow_deep"
@@ -1565,21 +1648,29 @@
   ],
   "ride": "ground",
   "visual": {
-   "body": "golem",
+   "body": "sauropod",
+   "shape": {
+    "head": 0.7,
+    "neck": 1.6,
+    "legs": 1.2,
+    "length": 1.1,
+    "tail": 1.2
+   },
    "size": 3.8,
-   "bulk": 1.3,
+   "bulk": 1.1,
    "colors": {
-    "main": "#d8c8a0",
-    "belly": "#6a6070",
-    "accent": "#fff27a"
+    "main": "#2f4d63",
+    "belly": "#e9d6b8",
+    "accent": "#ffd45a"
    },
    "features": [
-    "back_crystals",
     "halo",
     "gem_forehead",
+    "back_crystals",
     "sparks"
    ],
-   "glow": 1.0
+   "glow": 1.0,
+   "hook": "Holds a small sun in a cage of horn at the end of its long neck, the only dawn the deep gets."
   }
  },
  {
@@ -1698,21 +1789,29 @@
   "ride": "ground",
   "visual": {
    "body": "feline",
+   "shape": {
+    "head": 0.9,
+    "neck": 1.4,
+    "legs": 1.3,
+    "length": 1.2,
+    "tail": 1.6
+   },
    "size": 2.3,
-   "bulk": 1.2,
+   "bulk": 0.9,
    "colors": {
-    "main": "#1f1a2c",
-    "belly": "#5a4a6a",
-    "accent": "#ff3f5a"
+    "main": "#7d1f2d",
+    "belly": "#2a1620",
+    "accent": "#fff0b0"
    },
    "features": [
     "fangs",
-    "ears_pointed",
-    "mane_fur",
+    "ears_long",
     "tail_whip",
-    "stripes"
+    "stripes",
+    "whiskers"
    ],
-   "glow": 0.4
+   "glow": 0.3,
+   "hook": "Pinches out wicks with the wet pad at the tip of its very long tail, one lantern at a time."
   }
  },
  {
@@ -1824,24 +1923,32 @@
     "chance": 0.6
    }
   ],
-  "ride": "ground",
+  "ride": null,
   "visual": {
-   "body": "feline",
+   "body": "cluster",
+   "shape": {
+    "head": 1.4,
+    "neck": 1.2,
+    "legs": 1.3,
+    "length": 1.2,
+    "width": 1.4,
+    "tail": 1.4
+   },
    "size": 4.0,
    "bulk": 1.1,
    "colors": {
-    "main": "#120f22",
-    "belly": "#3a3358",
-    "accent": "#b98aff"
+    "main": "#08060f",
+    "belly": "#6a5a8c",
+    "accent": "#ff5f7a"
    },
    "features": [
-    "mane_cloud",
-    "horns_curved",
-    "gem_forehead",
-    "tail_whip",
-    "halo"
+    "back_crystals",
+    "tentacles",
+    "halo",
+    "sparks"
    ],
-   "glow": 0.6
+   "glow": 0.6,
+   "hook": "A hole in the dark ringed by drifting fragments, seen only by what it blots out."
   }
  }
 ]
