@@ -511,10 +511,17 @@ def bush_horizon(M,rng):     # the middle distance: three little domes, 24 trian
     for c,r in ((V(0,.62,0),.82),(V(.72,.4,.1),.56),(V(-.66,.42,-.12),.6)):
         octa(M,c,r*1.05,lambda p,d: ramp(BUSH_C,np.clip(.25+.45*d[1]+.2*p[1],0,1)),rng,.16,squash=.85)
 def berries(M,rng,n,r,per):
+    """hanging bunches of round berries, each with its own small shine; per 1 is the far step's single bead"""
+    v,f=ico(0); lit=norm(V(.4,.75,.5))
     for i in range(n):
-        c,rr=BERRY_P[i%4]; d=norm(V(np.cos(i*2.4),rng.uniform(.05,.9),np.sin(i*2.4))); p=c+d*rr*V(1,.8,1)*1.04
+        c,rr=BERRY_P[i%4]; d=norm(V(np.cos(i*2.4),rng.uniform(.05,.9),np.sin(i*2.4))); p=c+d*rr*V(1,.8,1)*1.08
+        side=norm(np.cross(d,V(0,1,0)))
         for k in range(per):
-            q=p+V(rng.uniform(-.08,.08),-.07*k,rng.uniform(-.08,.08))
-            octa(M,q,r,lambda pp,dd: ramp(["#7a1030","#d8264a","#ff5a5a","#ffb0a0"],dd[1]*.55+.45),rng,.02,glow=.1)
-def berrybush(M,rng): bush_body(M,rng,BERRY_P,BUSH_C,42); berries(M,rng,13,.08,2)
+            ox,oy=((0,0),(-.9,-.55),(.9,-.5),(-.05,-1.15),(.15,.75),(-.4,-1.8))[k]
+            q=p+side*ox*r*1.15+V(0,oy*r*1.15,0)+d*rng.uniform(-.5,.6)*r
+            P=q+v*r*rng.uniform(.88,1.12)
+            if per==1: octa(M,q,r*1.3,lambda pp,dd: ramp(["#7a1030","#d8264a","#ff5a5a","#ffb0a0"],dd[1]*.55+.45),rng,.02,glow=.1); continue
+            col=np.array([ramp(["#5c0a2c","#a81440","#e8304c","#ff6a58","#ffd8cc"],np.clip(.30+.30*x[1]+.62*max(0.,float(np.dot(x,lit)))**3,0,1)) for x in v])
+            M.add(P,M._orient(P,np.array(f),v),v,col,(.08,.08),occ=.0)
+def berrybush(M,rng): bush_body(M,rng,BERRY_P,BUSH_C,42); berries(M,rng,11,.047,6)
 def berrybush_far(M,rng): bush_body(M,rng,BERRY_P,BUSH_C,0,True); berries(M,rng,6,.1,1)

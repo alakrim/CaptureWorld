@@ -181,15 +181,17 @@ func hunted() -> bool:
 func _breathe(dt: float) -> void:
 	if winded > 0.0:
 		winded -= dt; _pant -= dt
-		if _pant <= 0.0 and not dead: _pant = 0.62; var F := FX.one; if F.seen(global_position, 40.0): F.dust(mid() + facing() * model.radius() * 0.95, Color("#f2f6f4"), 1, 0.16 + 0.10 * minf(model.radius(), 1.5), 0.3)
+		if _pant <= 0.0 and not dead: _pant = 0.62; Sfx.at("pant", global_position, clampf(1.25 / pow(maxf(model.size, 0.2), 0.3), 0.7, 1.5), -9.0, 30.0); var F := FX.one; if F.seen(global_position, 40.0): F.dust(mid() + facing() * model.radius() * 0.95, Color("#f2f6f4"), 1, 0.16 + 0.10 * minf(model.radius(), 1.5), 0.3)
 		if winded <= 0.0: breath = 0.65; model.motion.pant = 0.0
 	elif hunted():
 		breath -= dt / (4.0 + float(def.stats.spd) / 42.0)
 		if breath <= 0.0: _spent()
 	else: breath = minf(1.0, breath + dt / 11.0)
 func _spent() -> void:
-	breath = 0.0; winded = 5.5; _pant = 0.2; model.motion.pant = 1.0; vel *= 0.4; FX.one.number(mid() + Vector3(0, 0.9, 0), "WINDED", Color("#cfe9ff"), true); Sfx.voice(self, -9.0, 0.85)
-	var pl: Node3D = Game.world.eco.nearest_person(global_position); var c: Beast = pl.companion if pl is Player and is_instance_valid(pl.companion) else null
+	breath = 0.0; winded = 5.5; _pant = 0.2; model.motion.pant = 1.0; vel *= 0.4; Sfx.voice(self, -9.0, 0.85)
+	var pl: Node3D = Game.world.eco.nearest_person(global_position)
+	if not (pl is Player and pl.lock == self): FX.one.number(_beside(1.0) + Vector3(0, 0.5, 0), "winded", Color("#cfe9ff"))      # the locked one says it on its plate
+	var c: Beast = pl.companion if pl is Player and is_instance_valid(pl.companion) else null
 	target = c if c and not c.dead and c.global_position.distance_to(global_position) < 16.0 else pl; state = "fight"; enraged = 5.5; _think = 0.3
 
 # ---- wild mind ----

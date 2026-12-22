@@ -36,10 +36,12 @@ func refresh(pl: Player, view: Vector2, dt: float) -> void:
 	var mine: int = Game.P.level
 	var danger := danger_color(lv, mine)
 	var state := {"name": t.def.name, "lv": lv, "hp": snappedf(hp, 0.005), "trail": snappedf(trail, 0.005), "els": t.def.elements,
-		"rar": Rules.RARITY_COLOR[t.def.rarity], "danger": danger, "status": t.status.keys(), "echo": t.echo}
+		"rar": Rules.RARITY_COLOR[t.def.rarity], "danger": danger, "status": t.status.keys(), "echo": t.echo,
+		# breath: a second line while it runs; once it is spent, what is left of the chance
+		"winded": t.winded > 0.0, "breath": snappedf(t.winded / 5.5 if t.winded > 0.0 else (t.breath if t.state == "flee" else -1.0), 0.01)}
 	var name_w := UI.width(t.def.name, 19, UI.display())
 	var w: float = 44.0 + maxf(name_w + 6.0 + 20.0 * t.def.elements.size(), 120.0)
-	var h := H + (18.0 if not t.status.is_empty() else 0.0)
+	var h := H + (18.0 if not t.status.is_empty() or t.winded > 0.0 else 0.0)
 	state["w"] = w
 	var s := pl.cam.unproject_position(top)
 	var at := Vector2(s.x - w * 0.5, s.y - h - 6.0)
@@ -79,6 +81,15 @@ func _draw() -> void:
 		x += 20.0
 	UI.bar(self, Rect2(42, 26, w - 46.0, 7), st.hp, UI.HP, st.trail)
 	x = 42.0
+	var air: float = st.breath
+	if air >= 0.0:
+		var pale := Color("#bfe6ff")
+		UI.block(self, Rect2(44, 36, w - 50.0, 2), Color(UI.DEEP, 0.75))
+		UI.block(self, Rect2(44, 36, (w - 50.0) * clampf(air, 0.0, 1.0), 2), pale)
+	if st.winded:
+		# three short breaths and the word
+		for i in 3: draw_arc(Vector2(x + 1.0 + i * 4.5, 46), 3.5 + i * 1.2, -0.9, 0.9, 8, Color("#bfe6ff", 1.0 - i * 0.22), 1.4, true)
+		x += 24.0 + UI.text(self, Vector2(x + 20.0, 51), "winded", 14, Color("#d8f0ff"), 0, UI.bold())
 	for k in st.status:
 		var sc := Color(Beast.STATUS_COL[k])
 		draw_circle(Vector2(x + 8, 46), 8.5, Color(UI.DEEP, 0.9))

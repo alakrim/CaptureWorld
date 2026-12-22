@@ -11,10 +11,13 @@ uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
 uniform sampler2D rockp_tex : filter_linear_mipmap, repeat_enable;   // painted blocks: value, crevice, normal
 uniform sampler2D groundp_tex : filter_linear_mipmap, repeat_enable; // painted strokes: grass, earth, pebbles, patches
 uniform float wet = 0.0;
+uniform sampler2D shore_tex : filter_linear_mipmap, repeat_disable;   // metres to open water * 16
 uniform vec3 sky_col : source_color = vec3(0.6, 0.68, 0.74);
 varying vec3 wp; varying float cloud; varying float stony;
 #include "res://shaders/rockpaint.gdshaderinc"
 #include "res://shaders/wind.gdshaderinc"
+#include "res://shaders/bank.gdshaderinc"
+#include "res://shaders/wetline.gdshaderinc"
 float hgt(ivec2 p) { vec2 c = texelFetch(height_tex, clamp(p, ivec2(0), ivec2(1600)), 0).rg; return (c.r * 255.0 + c.g * 65280.0) / 200.0 - 30.0; }
 float rnd(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 void vertex() {
@@ -101,8 +104,19 @@ void fragment() {
 			g = mix(g, mix(joint, slab, gap), stone);
 		}
 	}
+	// about open water the bank is painted like the meadow: lush turf, drifts of dry and of dark, bare earth, each with its own edge
+	float wd_ = shore_dist(shore_tex, uv);
+	if (wd_ < 17.0 && wp.y > 0.2) {
+		float bank = bank_at(g0.rgb, wp.y, wd_, s2.g - 0.5 + (s1.r - 0.5) * 0.35 * near) * (1.0 - path) * (1.0 - smoothstep(3.5, 5.0, wp.y));
+		float p1 = texture(noise_tex, wp.xz * 0.043 + 0.2).r + (s1.r - 0.5) * 0.06 * near; float p2 = texture(noise_tex, wp.xz * 0.107 + 0.6).r + (s1.g - 0.5) * 0.07 * near;
+		vec3 turf = bank_green(g0.rgb) * (1.0 + (s1.g - 0.5) * 0.34 * near + (s2.r - 0.5) * 0.22);
+		turf = mix(turf, turf * vec3(0.81, 0.90, 0.78), smoothstep(0.535, 0.56, p1)); turf = mix(turf, turf * vec3(1.22, 1.10, 0.78), smoothstep(0.445, 0.42, p1));
+		turf = mix(turf, turf * vec3(1.16, 1.18, 0.86), smoothstep(0.56, 0.58, p2)); turf = mix(turf, vec3(0.66, 0.57, 0.37) * (1.0 + (s1.b - 0.2) * 0.4), smoothstep(0.395, 0.37, p2) * 0.8);
+		g = mix(g, turf, bank);
+	}
 	// a strand of pale sand at the water's edge, and on the bed under the shallows (dull where the land itself is dark)
 	float strand = smoothstep(0.85, 0.30, wp.y + (s2.r - 0.5) * 0.45 + (s1.r - 0.5) * 0.12 * near) * smoothstep(-6.0, -1.0, wp.y) * (1.0 - snow) * (1.0 - smoothstep(0.05, 0.22, aux.g));
+	strand *= smoothstep(11.0, 6.0, textureLod(shore_tex, uv, 0.0).r * 15.94 + (s2.r - 0.5) * 4.0);     // a strand only where water is near
 	g = mix(g, vec3(0.90, 0.81, 0.60) * clamp(dot(g0, vec3(0.3, 0.55, 0.15)) * 1.9 - 0.12, 0.22, 1.05) * (1.0 + (s1.g - 0.5) * 0.3 * near) * mix(1.0, 0.88, smoothstep(0.55, 0.05, wp.y)), strand * 0.85);
 	// cliffs: hewn blocks from two sides, larger ones for the distance
 	vec2 ux = vec2(wp.z, -wp.y); vec2 uz = vec2(wp.x, -wp.y);
@@ -156,6 +170,7 @@ void fragment() {
 			EMISSION += sky_col * (mirror + ring * 0.6) * film * mix(0.55, 1.0, path);
 		}
 	}
+	if (wp.y < 1.4) { float foam; ALBEDO = wet_line(ALBEDO, wp, texture(noise_tex, wp.xz * 0.23).r, TIME, (1.0 - smoothstep(0.72, 0.90, n.y)) * (1.0 - lava), foam); EMISSION += vec3(0.10, 0.11, 0.12) * foam; }
 	ALBEDO *= 1.0 - lava; ROUGHNESS = 1.0;
 	cloud = mix(0.60, 1.0, smoothstep(0.40, 0.56, texture(noise_tex, wp.xz * 0.00115 - cloud_off).r));
 }

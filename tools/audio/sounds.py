@@ -93,6 +93,21 @@ def ritual():
     p=lambda n,d=1.4: pluck(midi(n),d,.35)
     fin("bond_won",wet(mix((drum("frame",.6),0,.7),(mix((p("D5",.5),0,1.),(p("F#5",.5),.11,1.),(p("A5",.5),.22,1.)),0,.9),(p("D6"),.36,1.),(p("A5"),.36,.6),(strings(midi("D4"),1.5,2400,.05,.9),.36,.5),(strings(midi("F#4"),1.5,2400,.05,.9),.36,.4),(bell(midi("D6"),1.6,"glass"),.36,.4),(drum("wash",1.6),.34,.35),(grains(1.,16,lambda:ping(2600,5200,.14)),.4,.12)),1.6,.4),.8)
     fin("bond_broke",wet(mix((crack(),0,1.),(thud(64,.5,.11,1.),0,1.),(grains(.7,70,lambda:ping(1400,4800,.07),dens=2.2),.02,.4),(sw(620,150,.7,.6)*ex(.7,.2),.02,.55),(p("Eb4",1.2),.22,.6),(p("A3",1.3),.4,.7)),1.3,.35),.8)
+def hunt():
+    """the chase: a beast out of breath, and a bar of small drums that lies over whatever is playing"""
+    rng.bit_generator.state=np.random.default_rng(41).bit_generator.state
+    def puff(d,a,b,pk):
+        n=int(d*SR); t=np.arange(n)/n; e=np.where(t<pk,np.sin(t/pk*np.pi/2),np.cos((t-pk)/(1-pk)*np.pi/2))**1.6
+        return bp(noise(n),a,b)*e+bp(noise(n),a*.45,a,1)*e*.5
+    fin("pant",mix((puff(.16,900,3200,.6),0,.45),(puff(.27,420,1900,.22),.19,1.),(voice([(0,170),(1,120)],.2,[(520,1.6,1.),(1100,1.5,.6)],.3,.9,.3),.20,.18)),.6)
+    B=.5; y=np.zeros(int(4*B*SR)+SR)                      # one bar at 120; the game matches it to the score
+    def put(beat,x,g):
+        i=int(beat*B*SR); y[i:i+len(x)]+=x[:len(y)-i]*g
+    for beat,g in ((0,1.),(1.5,.55),(2,.8),(3.5,.45)): put(beat,drum("frame",.4),g)
+    for beat in (1,3): put(beat,drum("rim",.2),.32)
+    for k in range(8): put(k/2,drum("shaker",.2),.34 if k%2 else .2)
+    n=int(4*B*SR); y[:SR]+=y[n:n+SR]                       # what rings past the bar comes back at its start
+    save("p_chase",y[:n]/np.abs(y[:n]).max()*.7,3)
 def loop(x,k=1.2):
     k=int(k*SR); w=np.linspace(0,1,k); x=np.atleast_2d(x); y=x[:,:-k].copy(); y[:,:k]=y[:,:k]*np.sqrt(w)+x[:,-k:]*np.sqrt(1-w); return y
 def slow(d,lo,hi,sec): n=int(d*SR); k=max(3,int(d/sec)); return np.interp(np.arange(n)/n*k,np.arange(k+1),rng.uniform(lo,hi,k+1))
@@ -113,5 +128,5 @@ def air():
     for k,x in amb.items(): x=np.stack([hp(c,40) for c in loop(x)]); x*=.09/np.sqrt((x**2).mean()); save("a_"+k,np.tanh(x*1.2)/1.2,2)
 if __name__=="__main__":
     import sys                                    # a name on the command line bakes only that part
-    for f in(hits,voices,moves,ui,air,ritual):
+    for f in(hits,voices,moves,ui,air,ritual,hunt):
         if len(sys.argv)<2 or f.__name__ in sys.argv: f(); print(f.__name__,"done",flush=True)

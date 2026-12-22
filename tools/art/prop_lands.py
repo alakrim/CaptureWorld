@@ -303,15 +303,15 @@ def scree(M,rng,far=False):
 
 # ---- Sunken Coast: pale marram tussocks, red-flowered shrubs, and coral thrown up on the sand
 def marram(M,rng,far=False):
-    for i,(x,z,s) in enumerate(((0,0,1.),(.62,.3,.75),(-.5,.42,.62),(.1,-.6,.55))):
+    """low wiry tussocks laid over by the sea wind, with bare sand between them"""
+    for i,(x,z,s) in enumerate(((0,0,1.),(.95,.45,.8),(-.8,.7,.7),(.2,-.95,.75),(-.7,-.55,.55))):
         if far and i>2: break
-        n=7 if far else 24
+        n=8 if far else 34
         for k in range(n):
-            a=k*2.39996+rng.uniform(-.3,.3); o=V(np.cos(a),0,np.sin(a)); w=V(-o[2],0,o[0])*(.09 if far else .042); b=V(x,-.03,z)+o*rng.uniform(.02,.14)*s; h=rng.uniform(.65,1.15)*s
-            m=b+o*h*.22+V(.1,h*.75,0); t=b+o*h*.5+V(.34*h,h*rng.uniform(.6,.95),0)      # all leaning off the sea wind
-            P=np.array([b-w,b+w,m+w*.7,m-w*.7,t]); c0,c1,c2=hexc("#46682c"),hexc("#8ea43c"),hexc("#dcc468")
-            F=np.array([(0,1,2),(0,2,3),(3,2,4)]); M.add(P,np.vstack([F,F[:,::-1]]),[V(0,1,0)]*5,[c0,c0,c1,c1,c2],np.array([(0,0),(0,0),(0,.3),(0,.3),(0,.6)]),occ=.1)
-            if not far and k%12==0: octa(M,t,.025,lambda p,d: hexc("#d8ac58"),rng,.2,squash=1.8,sway=.6)
+            a=k*2.39996+rng.uniform(-.4,.4); q=rng.uniform(.02,.2)*s; o=V(np.cos(a),0,np.sin(a)); w=V(-o[2],0,o[0])*(.06 if far else .022); b=V(x,-.03,z)+o*q; h=rng.uniform(.28,.54)*s
+            m=b+o*h*.22+V(.22*h,h*.80,0); t=b+o*h*.35+V(h*rng.uniform(.95,1.25),h*rng.uniform(.45,.75),0)      # bent over, all leaning off the sea
+            P=np.array([b-w,b+w,m+w*.65,m-w*.65,t]); c0,c1,c2=hexc("#4c6a30"),hexc("#92a444"),hexc("#dcc66c")
+            F=np.array([(0,1,2),(0,2,3),(3,2,4)]); M.add(P,np.vstack([F,F[:,::-1]]),[V(0,1,0)]*5,[c0,c0,c1,c1,c2],np.array([(0,0),(0,0),(0,.3),(0,.3),(0,.7)]),occ=.1)
 
 def hibiscus(M,rng,far=False):
     leaf=["#1e5c44","#2e8450","#58ac5c","#a4d474"]

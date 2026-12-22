@@ -39,11 +39,13 @@ void fragment() {
 	float glint = pow(sd, 24.0) * 0.30 + smoothstep(0.988, 0.9995, sd + (n - n2) * 0.012) * 0.75; glint *= 1.0 - grey;
 	vec3 c = mix(shallow.rgb, deep.rgb, smoothstep(0.0, tint_depth, depth + (n - 0.5) * tint_depth * 0.3)); c = mix(c, vec3(0.22, 0.26, 0.12), murk * 0.75);
 	float caust = smoothstep(0.045, 0.0, abs(n - n2)) * 0.5; c += caust * (1.0 - murk) * mix(0.28, 0.12, smoothstep(0.0, 5.0, depth));
-	// clear and light over the sand: the shallows keep their bed, pale green-blue
-	float shal = smoothstep(tint_depth * 0.34, 0.0, depth + (n - 0.5) * 0.25) * (1.0 - murk); c = mix(c, vec3(0.62, 0.93, 0.85), shal * 0.75);
-	// the reflected sky laid on in long level strokes, as a painter would
-	vec2 sq = vec2(wp.x * 0.010 + wp.z * 0.004 + TIME * 0.0015, wp.z * 0.085 - wp.x * 0.030); float streak = smoothstep(0.56, 0.66, texture(noise_tex, sq).r) * smoothstep(6.0, 40.0, dist) * (1.0 - murk);
-	ref = mix(ref, cloud_lit.rgb, streak * 0.45 * (1.0 - grey * 0.5));
+	// clear over the sand at the very edge, then a band of bright turquoise before the blue
+	float shal = smoothstep(tint_depth * 0.14, 0.0, depth + (n - 0.5) * 0.12) * (1.0 - murk); c = mix(c, vec3(0.62, 0.95, 0.84), shal * 0.7);
+	float turq = smoothstep(0.02, 0.07 * tint_depth, depth + (n - 0.5) * 0.3) * smoothstep(0.62 * tint_depth, 0.20 * tint_depth, depth + (n2 - 0.5) * tint_depth * 0.25) * (1.0 - murk) * (1.0 - soft * 0.35); c = mix(c, vec3(0.12, 0.76, 0.74), turq * 0.66);
+	// the reflected sky laid on in long level strokes, as a painter would: pale by day, gold when the sun is low
+	vec2 sq = vec2(wp.x * 0.010 + wp.z * 0.004 + TIME * 0.0015, wp.z * 0.085 - wp.x * 0.030);
+	float streak = smoothstep(0.53, 0.62, texture(noise_tex, sq).r + (fine - 0.5) * 0.10) * smoothstep(3.0, 18.0, dist) * (1.0 - murk * 0.4) * (1.0 - grey * 0.6) * smoothstep(0.1, 0.8, depth) * (0.35 + 0.65 * smoothstep(0.30, 0.55, fine2));
+	vec3 stroke = mix(cloud_lit.rgb, sun_col.rgb, smoothstep(0.55, 0.25, sun_dir.y)); ref = mix(ref, stroke, streak * 0.5);
 	// foam: a crisp white lip where water meets land, and behind it a broken line that rolls in
 	float slope = fwidth(depth) / max(length(fwidth(wp.xz)), 0.002);     // on a flat strand the foam is a thin lip, not a sheet
 	float reach = shore / 0.42 * clamp(slope / 0.22, 0.22, 1.4); float edge = depth + ((n2 - 0.5) * 0.30 + sin(TIME * 1.1 + n * 9.0) * 0.05) * reach;
@@ -53,6 +55,6 @@ void fragment() {
 	float weed = murk * smoothstep(1.4, 0.1, depth) * smoothstep(0.52, 0.60, n + (fine - 0.5) * 0.35); c = mix(c, mix(vec3(0.30, 0.42, 0.10), vec3(0.50, 0.62, 0.18), step(0.55, fine2)), weed * step(0.42, fine + fine2 * 0.4));
 	c *= mix(vec3(1.0), vec3(0.72, 0.82, 0.92), paw);
 	glint += paw * (1.0 - grey) * smoothstep(0.72, 0.80, fine) * smoothstep(0.69, 0.77, fine2) * 0.6 * (1.0 - smoothstep(30.0, 90.0, dist));
-	float m = clamp(fres * 0.92, 0.0, 0.9) * (1.0 - paw * 0.35) * (1.0 - foam * 0.8) * (1.0 - murk * 0.4) * (1.0 - shal * 0.7) * (1.0 - weed * 0.8); ALBEDO = c * (1.0 - m); EMISSION = ref * m + sun_col.rgb * glint * (1.0 - foam); ALPHA = clamp(mix(0.30, 0.94, smoothstep(0.0, 3.0, depth)) + foam * 0.7 + weed * 0.6 + m * 0.5 + glint, 0.0, 1.0) * mix(1.0, smoothstep(-0.02, 0.16, depth + (n - 0.5) * 0.3), soft); ROUGHNESS = 1.0;
+	float m = clamp(fres * 0.92, 0.0, 0.9) * (1.0 - paw * 0.35) * (1.0 - foam * 0.8) * (1.0 - murk * 0.4) * (1.0 - shal * 0.7) * (1.0 - turq * 0.45) * (1.0 - weed * 0.8); ALBEDO = c * (1.0 - m); EMISSION = ref * m + sun_col.rgb * glint * (1.0 - foam) + stroke * streak * 0.12 * (1.0 - foam) + vec3(0.01, 0.10, 0.09) * turq * (1.0 - grey) * smoothstep(0.0, 0.5, sun_dir.y); ALPHA = clamp(mix(0.30, 0.94, smoothstep(0.0, 3.0, depth)) + turq * 0.32 + streak * 0.3 + foam * 0.7 + weed * 0.6 + m * 0.5 + glint, 0.0, 1.0) * mix(1.0, smoothstep(-0.02, 0.16, depth + (n - 0.5) * 0.3), soft); ROUGHNESS = 1.0;
 }
 void light() { if (LIGHT_IS_DIRECTIONAL) { DIFFUSE_LIGHT += 0.31831 * LIGHT_COLOR * 0.78; } else { DIFFUSE_LIGHT += 0.31831 * LIGHT_COLOR * ATTENUATION * 0.6; } }

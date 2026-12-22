@@ -95,7 +95,10 @@ func _tuft(n: int, fine: bool, w: float) -> Mesh:
 		var b := out * spread; var knee := b + out * lean * 0.26 + Vector3(0, h * 0.60, 0); var tip := b + out * lean + Vector3(0, h, 0); var c := Color(_r.randf(), 0, 0)
 		var g0 := (knee - b).normalized(); var g1 := (tip - knee).normalized(); var gm := (g0 + g1).normalized()
 		var put := func(p: Vector3, g: Vector3, s: float, u: float) -> void: P.append(p); N.append(g); U.append(Vector2(s, u)); C.append(c)
-		if fine:
+		if fine and i >= 4:       # the two short outer blades are one stiff triangle: nobody sees their missing knee
+			g0 = (tip - b).normalized()
+			for q in [[b, g0, -hw * 1.25, 0.0], [tip, g0, 0.0, 1.0], [b, g0, hw * 1.25, 0.0]]: put.call(q[0], q[1], q[2], q[3])
+		elif fine:
 			for q in [[b, g0, -hw * 0.8, 0.0], [knee, gm, -hw, 0.55], [b, g0, hw * 0.8, 0.0], [b, g0, hw * 0.8, 0.0], [knee, gm, -hw, 0.55], [knee, gm, hw, 0.55], [knee, gm, -hw, 0.55], [tip, g1, 0.0, 1.0], [knee, gm, hw, 0.55]]: put.call(q[0], q[1], q[2], q[3])
 		else:
 			for q in [[b, g0, -hw, 0.30], [tip, g1, 0.0, 1.0], [b, g0, hw, 0.30]]: put.call(q[0], q[1], q[2], q[3])

@@ -77,6 +77,7 @@ const MOODS := {"verdant_vale": ["#ffffff", "#b4cfe8", 0.0, 0.0, 0.0, 470.0, "#f
 const DUST := {"verdant_vale": "#cfd6a4", "whisperwood": "#b9b98e", "mirror_lakes": "#d8dcc0", "sunscar_dunes": "#f0d8a0", "cinderlands": "#8a7470", "frostveil": "#f4faff", "hollow_deep": "#8f86a8", "stormcrest": "#c0c4c8"}
 func dust_color(p: Vector3) -> Color: return Color(DUST.get(biome_at(p.x, p.z), "#d6ccac"))
 var _aux: Image
+var _shore: Image             # metres to open water * 16
 ## How worn the ground is: 0 meadow, 1 middle of a path.
 func trodden(x: float, z: float) -> float:
 	if _aux == null: return 0.0
@@ -195,8 +196,9 @@ func _ready() -> void:
 	solids.append_array(Landmarks.solids(self)); _index_cliffs()
 	if headless: return
 	var ht := Image.create_from_data(1601, 1601, false, Image.FORMAT_RG8, h_raw); _tex.height = ImageTexture.create_from_image(ht)
-	for n in ["ground", "normal", "aux", "rock"]:
+	for n in ["ground", "normal", "aux", "rock", "shore"]:
 		var im := Image.new(); im.load_png_from_buffer(FileAccess.get_file_as_bytes("res://assets/world/%s.bin" % n)); if n == "aux": _aux = im.duplicate()
+		if n == "shore": _shore = im.duplicate()
 		im.generate_mipmaps(); _tex[n] = ImageTexture.create_from_image(im)
 	for n in ["rockp", "groundp", "clouds"]:
 		var im2 := Image.new(); im2.load_png_from_buffer(FileAccess.get_file_as_bytes("res://assets/paint/%s.bin" % n)); im2.generate_mipmaps(); _tex[n] = ImageTexture.create_from_image(im2)
@@ -378,6 +380,7 @@ func _make_props(cs: Array, far: bool) -> Dictionary:
 			if not far: _litter(q, by)
 			if not by.has(t): by[t] = []
 			by[t].append(q); all.append(q)
+		if not far: _lip(c, by)
 	for t in by:
 		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = prop_mesh(t + "_far" if far else t); mm.instance_count = by[t].size()
 		for i in by[t].size(): var q: Dictionary = by[t][i]; q["mm"] = mm; q["mi"] = i; mm.set_instance_transform(i, _xf(q))
@@ -388,6 +391,22 @@ func _stony(t: String) -> bool:
 	for k in ["crystal", "coral", "cactus", "oreknob", "vent", "rock", "basalt", "shells", "driftwood", "charred", "deadtree", "bones", "charstump", "slabs", "mossroot", "moonstone", "mossstump", "slate", "fulgurite", "snowmound", "cairn", "scree", "fancoral", "geode"]:
 		if k in t: return true
 	return false
+## Reeds and water-worn stones stand in groups at the lip of the lakes; scattered here, nothing to gather.
+func _lip(c: int, by: Dictionary) -> void:
+	var x0 := (c % NC) * CHUNK - HALF; var z0 := (c / NC) * CHUNK - HALF; var n := _shore.get_width()
+	for j in 16:
+		for i in 16:
+			var at := Vector2(x0 + i * 4.0 + 2.0, z0 + j * 4.0 + 2.0)
+			if _shore.get_pixel(clampi(int((at.x + HALF) / (HALF * 2.0) * n), 0, n - 1), clampi(int((at.y + HALF) / (HALF * 2.0) * n), 0, n - 1)).r * 15.94 > 6.0: continue
+			var rng := RandomNumberGenerator.new(); rng.seed = hash(Vector2i(int(at.x), int(at.y)))
+			if rng.randf() > 0.34 or not biome_at(at.x, at.y) in ["mirror_lakes", "verdant_vale", "whisperwood", "stormcrest"]: continue
+			var stones := rng.randf() < 0.55
+			for k in rng.randi_range(2, 5):
+				var p := Vector3(at.x + rng.randf_range(-1.8, 1.8), 0, at.y + rng.randf_range(-1.8, 1.8)); p.y = height_at(p.x, p.z)
+				if p.y < (-0.05 if stones else -0.25) or p.y > 0.9: continue
+				var t := "rock_a" if stones else "reeds"
+				if not by.has(t): by[t] = []
+				by[t].append({"i": -1, "type": t, "pos": p, "scale": (rng.randf_range(0.14, 0.5) if k else rng.randf_range(0.4, 0.75)) if stones else rng.randf_range(0.45, 0.85), "rot": rng.randf() * TAU})
 func _litter(q: Dictionary, by: Dictionary) -> void:
 	var here: Dictionary = LITTER.get(biome_at(q.pos.x, q.pos.z), {})
 	if not here.has(q.type): return

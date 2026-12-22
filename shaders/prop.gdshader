@@ -85,7 +85,8 @@ void fragment() {
 	// what lies below the lens hides nothing: leave bushes and flowers whole
 	near = max(near, smoothstep(0.2, 1.4, CAMERA_POSITION_WORLD.y - wv.y));
 	if (near < fract(52.98 * fract(dot(floor(FRAGCOORD.xy), vec2(0.06711056, 0.00583715))))) discard;
-	if (t < 0.86) { float off = length(q - ax * clamp(t, 0.0, 1.0)); float keep = max(smoothstep(0.45, 1.65, off), smoothstep(0.62, 0.86, t)); vec2 p = mod(floor(FRAGCOORD.xy), 4.0); if (keep < fract(52.98 * fract(dot(floor(FRAGCOORD.xy), vec2(0.06711056, 0.00583715))))) discard; }
+	if (t < 0.86) { float off = length(q - ax * clamp(t, 0.0, 1.0)); float keep = max(smoothstep(0.45, 1.65, off), smoothstep(0.62, 0.86, t)); keep = max(keep, (1.0 - smoothstep(0.60, 0.85, wv.y - origin.y)) * (1.0 - smoothstep(1.2, 1.6, wv.y - player_pos.y)));     // nothing below the knee hides anyone: no dots in the low grass
+	vec2 p = mod(floor(FRAGCOORD.xy), 4.0); if (keep < fract(52.98 * fract(dot(floor(FRAGCOORD.xy), vec2(0.06711056, 0.00583715))))) discard; }
 	if (foe_size > 0.0) {
 		vec3 ay = foe_pos - CAMERA_POSITION_WORLD; float u = dot(q, ay) / max(dot(ay, ay), 0.01);
 		if (u < 0.9) {

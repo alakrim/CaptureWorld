@@ -5,6 +5,7 @@ extends Node
 const TRACK := {"verdant_vale": "vale", "mirror_lakes": "vale", "sunken_coast": "vale", "whisperwood": "wood", "sunscar_dunes": "dunes", "gloomfen": "deep", "hollow_deep": "deep", "stormcrest": "heights", "frostveil": "heights", "cinderlands": "ember"}
 const AIR := {"verdant_vale": "birds", "whisperwood": "birds", "mirror_lakes": "birds", "sunken_coast": "sea", "sunscar_dunes": "wind", "gloomfen": "marsh", "hollow_deep": "cave", "stormcrest": "wind", "frostveil": "snow", "cinderlands": "ember"}
 const GROUND := {"verdant_vale": "grass", "whisperwood": "grass", "mirror_lakes": "grass", "sunken_coast": "sand", "sunscar_dunes": "sand", "gloomfen": "grass", "hollow_deep": "stone", "stormcrest": "grass", "frostveil": "snow", "cinderlands": "dirt"}
+const BPM := {"title": 74.0, "vale": 80.0, "wood": 66.0, "dunes": 84.0, "deep": 56.0, "heights": 68.0, "ember": 76.0, "night": 58.0, "battle": 132.0}
 const VOICE := {"canine": "hound", "feline": "hound", "ursine": "big", "cervine": "deer", "bovine": "big", "elephant": "big", "sauropod": "whale", "avian": "bird", "raptor": "raptor", "bat": "bird", "moth": "insect", "beetle": "insect", "mantis": "insect", "dragonfly": "insect", "spider": "insect", "scorpion": "insect", "centipede": "insect", "crab": "insect", "strider": "insect",
 	"frog": "frog", "worm": "worm", "snail": "worm", "blob": "worm", "serpent": "worm", "octopus": "worm", "jelly": "wisp", "wisp": "wisp", "eyeling": "wisp", "cluster": "wisp", "ray": "whale", "fish": "whale", "seal": "whale", "seahorse": "whale", "golem": "stone", "treant": "stone", "turtle": "stone", "ape": "big", "lizard": "raptor", "biped": "raptor"}
 const CAST := {"ember": "ember", "tide": "tide", "stone": "stone", "gale": "gale", "volt": "volt", "mind": "mind", "flora": "gale", "frost": "gale", "venom": "tide", "shade": "mind", "lumen": "mind", "brawn": "stone"}
@@ -25,6 +26,8 @@ var _on := false
 var _quiet := 0.0           # while above zero the land holds its breath
 var _mute := 0.0            # and the music with it
 var _rise: AudioStreamPlayer
+var _drums: AudioStreamPlayer   # the small drums of a chase, over the piece and in its time
+var _chase := false
 
 func _ready() -> void:
 	if DisplayServer.get_name() == "headless": return
@@ -33,12 +36,13 @@ func _ready() -> void:
 	for i in 14: _pool.append(_new(-7.0))
 	for i in 2: _mus.append(_new(-80.0)); _amb.append(_new(-80.0))
 	_rise = _new(-12.0)
+	_drums = _new(-80.0)
 func _new(db: float) -> AudioStreamPlayer:
 	var p := AudioStreamPlayer.new(); p.volume_db = db; add_child(p); return p
 func _get_stream(n: String) -> AudioStream:
 	if not _s.has(n):
 		var f := "res://assets/audio/%s.ogg" % n; var st: AudioStream = load(f) if ResourceLoader.exists(f) else null
-		if st and n.left(2) in ["m_", "a_"]: (st as AudioStreamOggVorbis).loop = true
+		if st and n.left(2) in ["m_", "a_", "p_"]: (st as AudioStreamOggVorbis).loop = true
 		_s[n] = st
 	return _s[n]
 func _vol(k: String, d: float) -> float: return linear_to_db(clampf(float(Game.P.get("settings", {}).get(k, d)), 0.0001, 1.0))
@@ -56,7 +60,9 @@ func rise_stop() -> void:
 
 func _process(dt: float) -> void:
 	if not _on: return
-	_heat = maxf(0.0, _heat - dt); _tick -= dt; _quiet = maxf(0.0, _quiet - dt); _mute = maxf(0.0, _mute - dt)
+	_heat = maxf(0.0, _heat - dt); _tick -= dt
+	_drum(dt)
+	_quiet = maxf(0.0, _quiet - dt); _mute = maxf(0.0, _mute - dt)
 	if _tick <= 0.0: _tick = 0.4; _choose()
 	_mood_t += dt; _rest = maxf(0.0, _rest - dt)
 	var mv := _vol("vol", 0.8) + _vol("music", 0.7); var av := _vol("vol", 0.8)
@@ -66,6 +72,17 @@ func _process(dt: float) -> void:
 		if m.playing and m.volume_db < -66.0 and want < -60.0 and _mute <= 0.0: m.stop()
 		var a := _amb[i]; var wa := -15.0 + av if i == _ai and _air != "" and _quiet <= 0.0 else -70.0; a.volume_db = move_toward(a.volume_db, wa, dt * (24.0 if wa > a.volume_db else (90.0 if _quiet > 0.0 else 14.0)))
 		if a.playing and a.volume_db < -66.0 and wa < -60.0 and _quiet <= 0.0: a.stop()
+## While something is being run down the drums come in; they stop when it stands or gets away.
+func _drum(dt: float) -> void:
+	var want := -17.0 + _vol("vol", 0.8) + _vol("music", 0.7) if _chase and _mute <= 0.0 else -60.0
+	if want > -60.0 and not _drums.playing:
+		var st := _get_stream("p_chase"); if st == null: return
+		# the bar is written at 120: slow pieces are taken in double time, so that it always drives
+		var bpm: float = BPM.get(_track, 90.0); var twice := 2.0 if bpm < 100.0 else 1.0; var m := _mus[_mi]
+		_drums.stream = st; _drums.pitch_scale = bpm * twice / 120.0; _drums.volume_db = -34.0
+		_drums.play(fmod(m.get_playback_position() * bpm / 60.0 * twice * 0.5, 2.0) if m.playing else 0.0)
+	_drums.volume_db = move_toward(_drums.volume_db, want, dt * (30.0 if want > _drums.volume_db else 22.0))
+	if _drums.playing and _drums.volume_db < -55.0 and want <= -60.0: _drums.stop()
 ## The piece follows the place, the hour and the danger. A quiet piece is heard two or three times, then the land speaks alone for a while.
 func _choose() -> void:
 	var home: Node = Game.world.get_parent() if Game.world else null; var at_title: bool = home != null and is_instance_valid(home.get("title")); var want := ""
@@ -79,6 +96,8 @@ func _choose() -> void:
 	elif want not in ["title", "battle"] and _rest <= 0.0 and _mus[_mi].stream and _mood_t > _mus[_mi].stream.get_length() * 2.0 - 5.0: _rest = randf_range(45.0, 90.0); _mood_t = -_rest
 	elif _rest <= 0.0 and not _mus[_mi].playing and _mus[_mi].stream: _mus[_mi].volume_db = -40.0; _mus[_mi].play(); _mood_t = 0.0
 	if Game.world == null: return
+	var p: Variant = home.get("player") if home else null
+	_chase = p is Player and is_instance_valid(p) and Game.world.eco.near((p as Player).global_position, 32.0).any(func(b): return is_instance_valid(b) and b.kind == Beast.WILD and not b.dead and b.state == "flee" and b.hunted())
 	var w: String = Game.weather_in(Game.biome); var air := "rain" if w in ["rain", "storm"] else ("snow" if w == "snow" else ("wind" if w in ["sandstorm", "ashfall"] else String(AIR.get(Game.biome, "wind"))))
 	if air == "birds" and Game.is_night(): air = "night"
 	if air != _air: var sa := _get_stream("a_" + air); if sa: _air = air; _ai = 1 - _ai; _amb[_ai].stream = sa; _amb[_ai].volume_db = -40.0; _amb[_ai].play(randf() * 8.0)

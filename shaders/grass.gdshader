@@ -5,12 +5,14 @@ render_mode cull_disabled, specular_disabled;
 // NORMAL: direction of growth. UV: signed half width, height along the blade. COLOR: tone, petal, which petal colour.
 #include "res://shaders/wind.gdshaderinc"
 #include "res://shaders/heather.gdshaderinc"
+#include "res://shaders/bank.gdshaderinc"
 global uniform vec3 player_pos;
 uniform sampler2D height_tex : filter_nearest, repeat_disable;
 uniform sampler2D ground_tex : source_color, filter_linear, repeat_disable;
 uniform sampler2D aux_tex : filter_linear, repeat_disable;
 uniform sampler2D rock_tex : source_color, filter_linear, repeat_disable;
 uniform sampler2D noise_tex : filter_linear, repeat_enable;
+uniform sampler2D shore_tex : filter_linear, repeat_disable;
 uniform float area = 50.0;
 uniform vec4 mown[4];          // fights flatten the grass: centre and radius, so marks and small beasts show
 uniform vec4 wake[7];          // where a runner has just been: x, z, half width, how fresh
@@ -30,6 +32,8 @@ void vertex() {
 	float dens = textureLod(aux_tex, uv, 0.0).r; float r = fract(sin(dot(floor(o * 3.0), vec2(12.9898, 78.233))) * 43758.5453);
 	float edge = smoothstep(area * 0.5, area * mix(0.26, 0.36, smoothstep(28.0, 36.0, area)), distance(o, ctr) * mix(0.86, 1.14, r)); float gy = ground(o);
 	float tall = textureLod(noise_tex, o * 0.021, 0.0).r;
+	float bank = bank_at(textureLod(ground_tex, uv, 0.0).rgb, gy, shore_dist(shore_tex, uv), r - 0.5) * (1.0 - smoothstep(3.5, 5.0, gy));
+	dens = max(dens, bank * 0.85 * smoothstep(0.38, 0.47, textureLod(noise_tex, o * 0.107 + 0.6, 0.0).r));     // bare earth stays bare
 	// short turf that shows the paws of beasts, with stands of tall grass in it
 	float r2 = fract(r * 57.31); float stand = smoothstep(0.50, 0.66, tall + (r2 - 0.5) * 0.20); float hk = mix(mix(0.42, 0.60, r2), mix(1.0, 1.36, r2), stand);
 	float k = step(r * 0.85 + 0.08, dens) * edge * hk * mix(0.62, 1.0, smoothstep(0.1, 0.7, dens)); float wk = bloom > 0.5 ? 1.0 : mix(0.86, 1.04, stand) / hk;
@@ -62,6 +66,7 @@ void vertex() {
 	wpos += side * UV.x * k * wk * (1.0 + cd * 0.022);
 	VERTEX = (inverse(MODEL_MATRIX) * vec4(wpos, 1.0)).xyz; NORMAL = inverse(mat3(MODEL_MATRIX)) * vec3(0.0, 1.0, 0.0);
 	vec3 g = soft_bright(textureLod(ground_tex, uv, 0.0).rgb);
+	g = mix(g, soft_bright(bank_green(textureLod(ground_tex, uv, 0.0).rgb)), bank * (1.0 - smoothstep(0.02, 0.35, dens - bank * 0.85)));
 	// a soft continuous meadow: dark at the foot, sun-caught tips, drifts of olive and of cool green
 	float patchy = textureLod(noise_tex, o * 0.047 + 0.37, 0.0).r; float green = smoothstep(0.0, 0.10, g.g - max(g.r, g.b));
 	vec3 tone = mix(vec3(0.86, 0.97, 0.92), vec3(1.10, 1.03, 0.88), smoothstep(0.3, 0.7, patchy)) * mix(0.90, 1.10, COLOR.r);

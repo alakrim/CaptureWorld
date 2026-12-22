@@ -28,6 +28,8 @@ func refresh(pl: Player, stone: String, view: Vector2, right: float, bonding: bo
 	var known: bool = int(Game.P.fam.get(t.data.id, 0)) >= 2 or Game.P.caught.has(t.data.id)
 	var ready: bool = known and ctx.condition and t.def.capture.condition_id != "none"
 	var tip: String = ("Ready. " if ready else "") + (String(t.def.capture.condition) if known else "Its habits are still unknown to you.")
+	if t.winded > 0.0: tip = "Winded, easier to hold. " + tip
+	elif t.stagger > 0.0: tip = "Off balance, easier to hold. " + tip
 	if t.bait_t > 0: tip = ("Eating its favourite. " if t.bait == "preferred" else "Eating. ") + tip
 	var word := Rules.chance_word(ch)
 	var head := 116.0 + UI.width(word, 15, UI.bold())          # stone, five diamonds and the word
