@@ -32,6 +32,7 @@ func rules() -> void:
 	trade()
 	names()
 	village_day()
+	shapes()
 	ok(DB.order.size() == 150, "150 beasts"); var names := {}; for id in DB.order: names[DB.beasts[id].name] = true
 	ok(names.size() == 150, "names are unique")
 	for id in DB.order:
@@ -49,6 +50,13 @@ func rules() -> void:
 		print("   %-9s %5.1f%%  %5.1f%%  %5.1f%%" % [r, 100 * s[0] / n, 100 * s[1] / n, 100 * s[2] / n])
 	for i in DB.items: var it: Dictionary = DB.items[i]; for k in it.recipe: ok(DB.items.has(k), i + " recipe " + k)
 
+func shapes() -> void:
+	var stale := []
+	for id in DB.order:
+		var m := BeastModel.new(); add_child(m); m.setup(id); if BeastModel._baked.get(id, [""])[0] != m._print(): stale.append(id)
+		var st: Vector3 = m.seat(); if DB.beasts[id].ride != null: ok(st.x > 0.12 * m.size and st.x < m.crown() + 0.05 and absf(st.z) < 0.8 * m.size, id + " has a seat on its back")
+		m.queue_free()
+	ok(stale.is_empty(), "stored shapes match the models, else run tools/shapes.sh: " + ", ".join(stale))
 func fights() -> void:
 	await boot(); calm(); goto(40, 250); var R := {}
 	for gap in [-3, 0, 4]:

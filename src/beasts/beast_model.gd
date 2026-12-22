@@ -38,6 +38,7 @@ var chest_off := Vector2.ZERO
 var _inner: Node3D
 var _tilt := Vector2.ZERO
 static var _geos := {}
+static var _baked := {}         # measured beforehand by tools/shapes.sh
 static var _paint := {}
 ## strokes per metre, strength, hewn stone or brush, how far the strokes bend the light
 const PAINT := {"human": [1.5, 0.26, 0.0, 0.22], "golem": [0.42, 0.62, 1.0, 0.55], "treant": [0.60, 0.55, 1.0, 0.50], "turtle": [0.9, 0.34, 0.0, 0.35], "jelly": [0.5, 0.16, 0.0, 0.10], "blob": [0.5, 0.18, 0.0, 0.12], "octopus": [0.6, 0.22, 0.0, 0.15], "worm": [0.7, 0.24, 0.0, 0.18], "eyeling": [0.6, 0.18, 0.0, 0.1], "wisp": [0.6, 0.14, 0.0, 0.0], "fish": [0.7, 0.22, 0.0, 0.18], "frog": [0.7, 0.24, 0.0, 0.2], "crab": [0.7, 0.30, 0.0, 0.25], "beetle": [0.7, 0.26, 0.0, 0.2], "ray": [0.6, 0.24, 0.0, 0.2]}
@@ -67,10 +68,17 @@ func setup(beast_id: String) -> void:
 	for i in 2:
 		if b.has("wing%d" % i): wings.append([b["wing%d" % i], b.get("wing%db" % i, -1), -1.0 if i == 0 else 1.0])
 		if b.has("arm%d" % i): arms.append([b["arm%d" % i], b.get("arm%db" % i, -1), -1.0 if i == 0 else 1.0])
-	if not _geos.has(id): _geos[id] = _measure(b)
+	if not _geos.has(id):
+		if _baked.is_empty(): var f := FileAccess.open("res://assets/world/shapes.bin", FileAccess.READ); _baked = f.get_var() if f else {"": 0}
+		var kept: Array = _baked.get(id, []); _geos[id] = kept[1] if kept.size() == 2 and kept[0] == _print() else _measure(b)
 	geo = _geos[id]; legs = geo.legs
 	if motion == null: motion = BeastMotion.new(self)
 	motion._pace = clampf(sqrt(size), 0.85, 1.7)
+## Tells a rebuilt model from the one that was measured.
+func _print() -> String:
+	var mi: MeshInstance3D
+	for q: MeshInstance3D in _inner.find_children("*", "MeshInstance3D", true, false): if q.mesh and q.skin: mi = q
+	var bb := mi.mesh.get_aabb(); return "%d %s %s" % [mi.mesh.surface_get_array_len(0), bb.position.snapped(Vector3.ONE * 0.001), bb.size.snapped(Vector3.ONE * 0.001)]
 ## Reads leg lengths, footholds, belly height and body width from the mesh, so poses fit every shape.
 func _measure(b: Dictionary) -> Dictionary:
 	var mi: MeshInstance3D
@@ -111,7 +119,7 @@ func _measure(b: Dictionary) -> Dictionary:
 		need.sort(); out.sit = a; out.sit_y = maxf(-float(out.hind) * 0.60, need[int(need.size() * 0.97)] if need.size() else -9.0)
 		for q in out.legs: if not q.back and q.has("l1"): var h := skel.get_bone_global_rest(q.u).origin - rest_root; gap = maxf(gap, rest_root.y + out.sit_y + h.y * cs - h.z * sn - q.fy - (q.l1 + q.l2) * 0.985)
 		if gap <= 0.0: break
-	out["seat"] = SEATS[id] if SEATS.has(id) else _find_seat(V, arr[Mesh.ARRAY_NORMAL], own, trunkish); return out
+	out["seat"] = _find_seat(V, arr[Mesh.ARRAY_NORMAL], own, trunkish); return out
 func height() -> float: return size * {"sauropod": 2.2, "strider": 1.6, "cervine": 1.6, "serpent": 1.2, "treant": 1.4, "jelly": 1.2}.get(body, 1.25)
 ## How deep it sits when out of its depth: about to the chest.
 func draught() -> float: return clampf(rest_root.y * size * 0.92, height() * 0.26, height() * 0.55) * lerpf(0.55, 1.0, smoothstep(0.8, 1.8, size))
@@ -120,7 +128,7 @@ func crown() -> float: return maxf(float(geo.crown) * size, height()) * scale.y
 ## Shapes the rule below cannot read: a bell tower, a skirt of tentacles, a neck full of wool.
 const SEATS := {"campanox": Vector3(0.92, 0.6, -0.42), "dirgebell": Vector3(0.92, 0.6, 0.30), "sonnavar": Vector3(0.86, 0.75, -0.26)}
 ## Where a rider sits: height of the back, how far the body reaches behind it, how far behind the middle the seat is.
-func seat() -> Vector3: return geo.seat * size
+func seat() -> Vector3: return SEATS.get(id, geo.seat) * size
 ## Level backs carry the rider between hip and shoulder; upright bodies carry them piggyback. Heads, crests and tails do not count.
 func _find_seat(V: PackedVector3Array, N: PackedVector3Array, own: PackedInt32Array, trunkish: Array) -> Vector3:
 	var ys := PackedFloat32Array(); var zs := PackedFloat32Array(); var tail := 0.0; var idx := PackedInt32Array(); var all := 0.0
