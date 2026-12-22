@@ -28,6 +28,7 @@ var grade := 0.0               # how steeply the ground rises ahead: 1 is a slop
 var pivot := 0.0               # braking hard to go the other way
 var looked := 9.0              # seconds since the player last turned the view by hand
 var _focus := Vector3.INF      # the point the lens circles, a soft copy of where the Warden is
+var _hill := 0.0               # how much the lens tips with the slope it looks along, so the feet stay in the picture
 var _leap := 0.0               # a jump asked for a moment too early still counts
 var _air_t := 0.0              # and so does one a moment too late
 var _cut := false
@@ -291,7 +292,7 @@ func _clear_view(focus: Vector3, shift: float, dist: float, dt: float) -> void:
 					if b != lock: targets.append([b.mid(), 1.0])
 				targets.append([lock.global_position + Vector3(0, lock.model.height() * 0.9, 0), 2.0])
 				far += global_position.distance_to(lock.global_position)
-			_aside = Lens.pick(focus, cam_yaw, cam_pitch, shift, dist, _half_tan(), targets, Lens.blockers(focus, minf(far + 6.0, 32.0)), swing, pull)
+			_aside = Lens.pick(focus, cam_yaw, cam_pitch + _hill, shift, dist, _half_tan(), targets, Lens.blockers(focus, minf(far + 6.0, 32.0)), swing, pull)
 	swing = lerpf(swing, _aside.x, minf(1.0, dt * 4.0))
 	pull = lerpf(pull, _aside.y, minf(1.0, dt * (6.0 if _aside.y < pull else 2.5)))
 
@@ -306,14 +307,18 @@ func _follow(dt: float) -> Vector3:
 	if lock == null and not busy and speed_now > 1.0 and looked > 1.1 and move_in != Vector2.ZERO:
 		var off := wrapf(atan2(-vel.x, -vel.z) - cam_yaw, -PI, PI); var ease_in := clampf((looked - 1.1) * 1.5, 0.0, 1.0)
 		cam_yaw += sin(off) * ease_in * dt * 0.60 * clampf(speed_now / RUN, 0.0, 1.4)
-		cam_pitch = lerpf(cam_pitch, -0.14 + clampf(-grade, -0.6, 0.6) * -0.22, ease_in * (1.0 - exp(-dt * 0.55)))
+		cam_pitch = lerpf(cam_pitch, -0.14, ease_in * (1.0 - exp(-dt * 0.55)))
 	return _focus
 func _camera(dt: float) -> void:
 	var r := model.position.y; var focus := _follow(dt) + Vector3(0, 1.42 + r * 0.8, 0); var dist := cam_dist + (clampf((companion.model.size - 1.2) * 0.5, 0.0, 1.6) if is_instance_valid(companion) and not riding else 0.0) + ((1.0 + seat_back * 1.05 + clampf(r - 1.5, 0.0, 6.0) * 1.15 + clampf(companion.model.radius() - 1.2, 0.0, 4.0) * 0.5) if riding and companion else 0.0)     # tall, broad mounts need room, or their back fills the view
 	if lock and not busy: var d := lock.global_position - global_position; if d.length() > 1.0: cam_yaw = lerp_angle(cam_yaw, atan2(-d.x, -d.z), minf(1.0, dt * 1.7)); dist += clampf(lock.model.size * 1.3 - 1.0, 0.4, 8.0)
 	_battle = lerpf(_battle, 1.0 if lock and not busy and not riding else 0.0, minf(1.0, dt * 2.6)); dist += _battle * 0.7; focus.y += _battle * 0.40 # stand aside, so the Warden never hides the duel
+	if grounded and not climbing and not swimming:
+		var ahead := Vector3(-sin(cam_yaw), 0, -cos(cam_yaw)); var up: float = (Game.world.height_at(global_position.x - ahead.x * 2.6, global_position.z - ahead.z * 2.6) - global_position.y) / 2.6; var down: float = (global_position.y - Game.world.height_at(global_position.x + ahead.x * 1.6, global_position.z + ahead.z * 1.6)) / 1.6
+		var lean: float = ((up if absf(up) < 0.95 else 0.0) + (down if absf(down) < 0.95 else 0.0)) * 0.5      # anything steeper is a wall or a ledge, not a hill
+		_hill = lerpf(_hill, -clampf(lean, 0.0, 0.7) * 0.44 - clampf(lean, -0.7, 0.0) * 0.20, 1.0 - exp(-dt * 2.6))
 	_clear_view(focus, 0.52 + _battle * 1.05, dist, dt)
-	var q := Basis.from_euler(Vector3(cam_pitch - _battle * 0.05 - (clampf(seat_back * 0.05, 0.05, 0.22) if riding else 0.0), cam_yaw + swing, 0)); focus += q.x * (0.52 + _battle * 1.05); var want := focus + q.z * dist * pull; want.y += maxf(0.0, pull - 1.0) * dist * 0.3
+	var q := Basis.from_euler(Vector3(maxf(cam_pitch + _hill, -1.25) - _battle * 0.05 - (clampf(seat_back * 0.05, 0.05, 0.22) if riding else 0.0), cam_yaw + swing, 0)); focus += q.x * (0.52 + _battle * 1.05); var want := focus + q.z * dist * pull; want.y += maxf(0.0, pull - 1.0) * dist * 0.3
 	# hewn faces stand a little in front of the slope behind them, so the lens keeps a shoulder's width from both sides
 	var room := 1.0
 	for k in range(1, 13): var s := focus.lerp(want, k / 12.0); if s.y < _wall(s, q.x) + 0.35 or Game.world.in_stone(s, 0.45): room = maxf(0.16, (k - 1.0) / 12.0); break

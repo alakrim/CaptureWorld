@@ -7,7 +7,7 @@ The goal is the picture in `docs/art/style_reference.jpg`. Compare with `tools/p
 - Trees in separate sunlit clumps with boughs and sky between, round leafy bushes, snow pines and palms to match; stones, bushes and lone trees dot the middle distance.
 - Cliffs of one painted stone in big leaning masses. The Warden climbs them hand over hand for stamina and vaults over the brow; the lens stays out of the stone.
 - Movement: own steering with quick starts, hard stops and skids, walk or run by how far the stick is pushed, short and long jumps. Feet are planted in the world and roll from heel to toe (`src/player/warden_motion.gd`; measure slide with the `drive` scenario of `tools/play.sh`). Beasts plant their feet as well.
-- The lens sits closer, follows softly and drifts round behind a runner when nobody touches it.
+- The lens sits closer, follows softly and drifts round behind a runner when nobody touches it. It tips with the slope it looks along, and grass between lens and Warden stays below the shins.
 - One wind for grass, trees, cloth, smoke and dust (`src/world/wind.gd`, `shaders/wind.gdshaderinc`), painted wind lines, dust, prints and splashes from running feet.
 - Gusts cross the meadow as a light band and lean the crowns; cloud shadows sail with them. Each land has small life of its own (whirling leaves, seeds, butterflies, embers, motes, cat's paws on water). Film motion with `tools/gust.sh`, which renders every frame; strips made by `tools/play.sh` hold the shader clock still.
 - 27 more beasts redrawn after the look-alikes were sorted out; all ten lands have their own shapes, ground and landmark sizes.
@@ -19,7 +19,7 @@ The goal is the picture in `docs/art/style_reference.jpg`. Compare with `tools/p
 - A new Warden is led by one hint at a time (`src/core/guide.gd`, `src/ui/hint_view.gd`), kept in the save and switchable; markers lead the way until the first task is done. Controller sticks and in-game buttons work, menus do not yet.
 
 ## Still open
-1. **Verdant Vale against the reference**: tree crowns are flat parasols, grey cliffs crowd the distance where a misty valley should open, stone too blue, bushes too smooth. In work.
+1. **Verdant Vale against the reference**: crowns and the open valley are done. Next: warmer stone, leafy bushes, a wide sandy path, clearer blue ridges with mist. In work.
 2. **Beasts**: ignis' mane and flora_grazor's cloak of leaves against the reference, then twelve of the roughly 40 bodies that are still generated.
 3. **Budget**: `tools/play.sh out.jpg budget` reads the world alone (repeatable) and with beasts; near-oak stands at 417k of 420k.
 4. **First steps** were checked in staged scenes, not in ten real minutes of play by a stranger.

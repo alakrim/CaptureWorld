@@ -39,6 +39,10 @@ void vertex() {
 	else k *= 1.0 - 0.55 * ling;     // the grass is short among the heather
 	float cd = distance(vec3(o.x, gy + 0.3, o.y), CAMERA_POSITION_WORLD);
 	k *= smoothstep(0.7, 2.6, cd); // no blade may stand before the lens
+	// nor hide the Warden above the shins, nor fill the picture where the ground rises towards the lens
+	vec2 eye = CAMERA_POSITION_WORLD.xz; vec2 line = player_pos.xz - eye; float s_ = clamp(dot(o - eye, line) / max(dot(line, line), 0.01), 0.0, 1.0); float lane = smoothstep(1.5, 0.6, distance(o, eye + line * s_)) * step(s_, 0.97);
+	float room = (mix(CAMERA_POSITION_WORLD.y, player_pos.y + 0.30, s_) - gy) / 0.80; k = mix(k, min(k, max(room, 0.16)), lane);
+	k = mix(k, min(k, max((CAMERA_POSITION_WORLD.y - 0.32 * cd - gy) / 0.80, 0.22)), smoothstep(5.0, 3.0, cd));
 	vec3 v = mat3(MODEL_MATRIX) * VERTEX * k; vec3 grow = normalize(mat3(MODEL_MATRIX) * NORMAL);
 	float gust = wind_gust(o) * min(wind, 1.6); float t = TIME * (1.6 + wind * 0.4);
 	float h = UV.y; float hh = clamp(VERTEX.y / 0.72, 0.0, 1.0); vec2 bend = (wind_dir * (0.08 * wind + gust * 0.62) + 0.05 * vec2(sin(t + o.x), cos(t * 1.2 + o.y)) * wind + wind_dir * sin(t * 2.6 - dot(o, wind_dir) * 1.4) * 0.07 * gust) * k;
