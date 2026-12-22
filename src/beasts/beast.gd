@@ -266,14 +266,32 @@ func _steer() -> Vector3:
 			if l > keep + 0.6: sp = rs * 0.85
 			elif l < keep - 1.0: to = -to; sp = rs * 0.4
 			else: to = to.cross(Vector3.UP) * (1.0 if nid % 2 else -1.0); sp = rs * 0.16
+			if kind == COMPANION:
+				var aside := _off_the_view(target.global_position)
+				if aside != Vector3.ZERO: to = aside; sp = rs * 0.8
 		"follow":
 			if target == null: return Vector3.ZERO
+			if target is Player and is_instance_valid(target.lock):
+				var clear := _off_the_view(target.lock.global_position)
+				if clear != Vector3.ZERO: return clear * rs * 0.8
 			var fb: Basis = target.model.global_basis.orthonormalized(); var tp: Vector3 = target.global_position + fb.x * (1.9 + model.radius() * 1.1) - fb.z * (0.6 + model.radius() * 0.8 + maxf(0.0, model.radius() - 1.1) * 1.6 + minf(target.speed_now, 8.0) * 0.16); to = tp - p; var l2 := Vector2(to.x, to.z).length(); if loco == "flying": alt_goal = rest_alt() if target.speed_now < 1.0 and l2 < 3.0 else 2.2
 			if l2 > 45.0: global_position = tp; return Vector3.ZERO
 			if l2 < 1.4 and target.speed_now < 0.6: return Vector3.ZERO
 			# match the Warden's pace, then close the gap: runs beside, not behind
 			var go := Vector3(to.x, 0, to.z) * 1.6 + (Vector3(target.vel.x, 0, target.vel.z) if target is Player else Vector3.ZERO); return go.limit_length(maxf(rs, 13.0))
 	to.y = 0.0; return to.normalized() * sp if to.length() > 0.05 else Vector3.ZERO
+## A companion that stands between the lens and its foe steps out of the way.
+func _off_the_view(foe: Vector3) -> Vector3:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null: return Vector3.ZERO
+	var line := Vector2(foe.x - cam.global_position.x, foe.z - cam.global_position.z)
+	var me := Vector2(global_position.x - cam.global_position.x, global_position.z - cam.global_position.z)
+	var t := me.dot(line) / maxf(0.01, line.length_squared())
+	var off := me - line * t
+	if t <= 0.1 or t >= 0.92 or off.length() > model.radius() * 0.8 + 0.5: return Vector3.ZERO
+	var side := Vector2(-line.y, line.x).normalized()
+	if side.dot(off) < 0.0: side = -side
+	return Vector3(side.x, 0, side.y)
 func _face(d: Vector3, k: float) -> void: if Vector2(d.x, d.z).length() > 0.05: yaw = lerp_angle(yaw, atan2(-d.x, -d.z), k)
 func _move(want: Vector3, dt: float) -> void:
 	var W: World = Game.world; var p := global_position; vel = vel.lerp(want, minf(1.0, dt * 5.0)); var flying := loco in ["flying", "hover"]; var h0 := W.height_at(p.x, p.z)

@@ -208,8 +208,11 @@ func _process(dt: float) -> void:
 	_touchp.stick_p = stick_p
 	_touchp.run = pl.sprint
 	_touchp.hint_stick = DisplayServer.is_touchscreen_available()
-	_touchp.verb = hint
-	if hint != "": _touchp.icon = _verb_icon()
+	if _war and main._use.get("k", "") in ["prop", "pick"]:           # no gathering prompt amid a fight
+		_touchp.verb = ""
+		btns.erase("use")
+	else: _touchp.verb = hint
+	if _touchp.verb != "": _touchp.icon = _verb_icon()
 	if btns.has("use"): _touchp.at = btns.use.pos
 	_touchp.pressed = "use" in held.values()
 	_touchp.refresh(dt)

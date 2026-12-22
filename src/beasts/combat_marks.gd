@@ -11,6 +11,7 @@ var _ordered: Beast
 var _trail := 0.0
 var _held: Beast
 var _grow := 0.0
+var _mown := {}               # beast id -> how far its patch of grass has been pressed down, 0..1
 
 func _ready() -> void:
 	top_level = true
@@ -40,7 +41,9 @@ static func attackers(p: Player) -> Array:
 
 func _process(dt: float) -> void:
 	_mesh.clear_surfaces()
-	if pl == null or not is_instance_valid(pl) or not Game.world.main.hud.visible: return
+	if pl == null or not is_instance_valid(pl) or not Game.world.main.hud.visible:
+		if not _mown.is_empty() and Game.world.meadow: _mown = {}; Game.world.meadow.mow(PackedVector4Array())
+		return
 	_clock += dt
 	var lock: Beast = pl.lock if is_instance_valid(pl.lock) else null
 	var foes := attackers(pl)
@@ -54,6 +57,7 @@ func _process(dt: float) -> void:
 		_held = lock
 		_grow = 0.0
 	_grow = minf(1.0, _grow + dt / 0.18)
+	_mow(lock, c, foes, dt)
 	if lock == null and foes.is_empty() and _trail <= 0.0: return
 	_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
 	_mesh.surface_add_vertex(Vector3.ZERO)          # a surface may not be empty
@@ -94,11 +98,31 @@ func _process(dt: float) -> void:
 				at += 0.9
 	_mesh.surface_end()
 
+# The grass lies down under whoever is marked, so rings and small beasts can be seen.
+func _mow(lock: Beast, c: Beast, foes: Array, dt: float) -> void:
+	var W: World = Game.world
+	if W.meadow == null: return
+	var want: Array = []
+	if lock: want.append(lock)
+	if c and not c.dead and (lock or not foes.is_empty()): want.append(c)
+	for b in foes:
+		if b != lock and want.size() < 4: want.append(b)
+	var spots := PackedVector4Array()
+	var next := {}
+	for b in want:
+		var id: int = b.get_instance_id()
+		next[id] = minf(1.0, float(_mown.get(id, 0.0)) + dt / 0.25)
+		var p: Vector3 = b.global_position
+		spots.append(Vector4(p.x, p.y, p.z, (_radius(b) * (0.8 if b == c else 1.0) + 0.7) * next[id]))
+	if next.is_empty() and _mown.is_empty(): return
+	_mown = next
+	W.meadow.mow(spots)
+
 func _radius(b: Beast) -> float:
 	return b.model.radius() * 1.2 + 0.35
 
 func _ground(p: Vector3) -> Vector3:
-	return Vector3(p.x, maxf(Game.world.height_at(p.x, p.z), 0.02) + 0.14, p.z)
+	return Vector3(p.x, maxf(Game.world.height_at(p.x, p.z), 0.02) + 0.18, p.z)
 
 func _quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, col: Color) -> void:
 	_mesh.surface_set_color(col)

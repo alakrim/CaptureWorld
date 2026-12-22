@@ -10,6 +10,7 @@ uniform sampler2D ground_tex : source_color, filter_linear, repeat_disable;
 uniform sampler2D aux_tex : filter_linear, repeat_disable;
 uniform sampler2D noise_tex : filter_linear, repeat_enable;
 uniform float area = 50.0;
+uniform vec4 mown[4];          // fights flatten the grass: centre and radius, so marks and small beasts show
 uniform float bloom = 0.0;     // 1: a flower that only stands in the drifts painted on the far ground
 varying vec3 col; varying float cloud;
 float hgt(ivec2 p) { vec2 c = texelFetch(height_tex, clamp(p, ivec2(0), ivec2(1600)), 0).rg; return (c.r * 255.0 + c.g * 65280.0) / 200.0 - 30.0; }
@@ -34,6 +35,9 @@ void vertex() {
 	float h = UV.y; float hh = clamp(VERTEX.y / 0.72, 0.0, 1.0); vec2 bend = (vec2(0.32, 0.18) * (gust - 0.35) * 1.5 + 0.05 * vec2(sin(t + o.x), cos(t * 1.2 + o.y))) * wind * k;
 	v.xz += bend * hh * hh;
 	vec2 away = o - player_pos.xz; float pd = length(away); v.xz += normalize(away + 1e-4) * smoothstep(1.3, 0.2, pd) * 0.45 * hh; v.y *= mix(1.0, 0.5, smoothstep(1.2, 0.2, pd));
+	for (int i = 0; i < 4; i++) {
+		if (mown[i].w > 0.0) { float low = smoothstep(mown[i].w, mown[i].w * 0.7, distance(o, mown[i].xz)); v.y *= mix(1.0, 0.24, low); v.xz *= mix(1.0, 0.6, low); }
+	}
 	vec3 wpos = vec3(o.x, gy - 0.04, o.y) + v;
 	vec3 look = normalize(CAMERA_POSITION_WORLD - wpos); vec3 side = cross(grow, look); side = normalize(side + vec3(1e-4, 0.0, 0.0));
 	wpos += side * UV.x * k * (1.0 + cd * 0.022);

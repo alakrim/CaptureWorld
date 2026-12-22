@@ -50,6 +50,28 @@ func walk_up(q: Dictionary, gap := 1.0) -> void:
 func wants(k: String) -> bool:
 	return want.is_empty() or k in want
 
+# A fight begun with a tree between lens and foe.
+func trunk(from: Vector2) -> void:
+	var q := find(["oak", "birch", "pine"], from)
+	if q.is_empty(): return
+	await calm(Vector2(q.pos.x + 1.0, q.pos.z + 4.0), 0.0)
+	M.player.cam_yaw = atan2(M.player.global_position.x - q.pos.x, M.player.global_position.z - q.pos.z)
+	var p: Vector3 = M.player.global_position
+	var away: Vector3 = Vector3(q.pos.x - p.x, 0, q.pos.z - p.z).normalized()
+	var f: Beast = Game.world.eco.spawn("flora_grazor", 8, q.pos + away * 4.0, 0)
+	f.set_process(false)
+	M.player.swing = 0.0
+	await w(6)
+	await snap("trunk_before")
+	M.player.set_lock(f)
+	await w(20)
+	await snap("trunk_locked")
+	await w(40)
+	await snap("trunk_later")
+	print("beasts [0] swing ", M.player.swing, " pull ", M.player.pull)
+	M.player.set_lock(null)
+	f.queue_free(); Game.world.eco.beasts.erase(f)
+
 # Companion and a land beast out of their depth.
 func afloat(id: String, lv: int) -> void:
 	var W: World = Game.world
@@ -418,5 +440,6 @@ func _ready() -> void:
 		await duel("swim", sp, [["grimharn", 20, 8.0, 1.0]])
 		await duel("echo", Vector2(95, 260), [["forgrun", 24, 10.0, 1.0]], true)
 		await duel("two", Vector2(95, 260), [["flora_grazor", 18, 8.0, 3.0], ["flora_grazor", 18, 8.0, -3.0]])
+		await trunk(Vector2(95, 260))
 		await duel("behind", Vector2(95, 260), [["flora_grazor", 18, 8.0, 0.0], ["marauk", 18, -9.0, 2.0]])
 	get_tree().quit()

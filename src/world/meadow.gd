@@ -12,6 +12,12 @@ func build(W: World) -> void:
 	_layer(W, _tuft(8, false, 0.040), [3000, 6800, 15000][Q], [38.0, 52.0, 72.0][Q], 0.0)
 	_layer(W, _flower(), [260, 900, 2200][Q], [24.0, 34.0, 46.0][Q], 1.0)
 
+## Presses the grass down in up to four circles (centre and radius).
+func mow(spots: PackedVector4Array) -> void:
+	spots.resize(4)
+	for mm in get_children():
+		if mm is MultiMeshInstance3D: mm.material_override.set_shader_parameter("mown", spots)
+
 ## Thins the meadow on a device that struggles.
 func thin() -> void:
 	for mm in layers: mm.visible_instance_count = maxi(200, (mm.visible_instance_count if mm.visible_instance_count > 0 else mm.instance_count) * 2 / 3)
