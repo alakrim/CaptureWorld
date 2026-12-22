@@ -26,7 +26,8 @@ func _ready() -> void:
 			M.menu.open(arg); if a.size() > 3: M.menu._sel = Game.P.party[0].uid if arg == "Beasts" else a[3]; M.menu.show_tab(arg)
 			await w(4)
 		"at":
-			var s: Array = Game.world.meta.centers[arg]; Game.P.inv.merge({"warm_cloak": 1, "cool_wrap": 1, "fen_mask": 1}); tp(s[0] + float(a[4] if a.size() > 4 else 40), s[1] + 40, float(a[3]) if a.size() > 3 else 0.6)
+			var s: Array = Game.world.meta.centers[arg]; Game.P.inv.merge({"warm_cloak": 1, "cool_wrap": 1, "fen_mask": 1}); if a.size() > 5: Game.P.clock = float(a[5])
+			tp(s[0] + float(a[4] if a.size() > 4 else 40), s[1] + 40, float(a[3]) if a.size() > 3 else 0.6)
 			for i in 9: Game.world.eco.try_spawn(M.player.global_position, true)
 			await w(16)
 		"ride": tp(40, 250, 0.4); Game.P.party[0] = Rules.new_beast(arg, 40); Game.P.party[0].bond = 80.0; Game.P.inv["saddle"] = 1; M.summon(); await w(3); M.player.toggle_ride(); M.player.stick_test = Vector2(0, -1); await w(16)

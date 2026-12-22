@@ -28,7 +28,7 @@ void fragment() {
 	float slope = n.y + (n2 - 0.5) * 0.12;
 	float r = 1.0 - smoothstep(0.70, 0.78, slope);
 	vec3 aux = texture(aux_tex, uv).rgb;
-	ALBEDO = mix(g, rock, r) * mix(1.0, 0.72, wet * (1.0 - r * 0.5));
+	ALBEDO = soft_bright(mix(g, rock, r)) * mix(1.0, 0.72, wet * (1.0 - r * 0.5));
 	vec3 nn = normalize(mix(n, normalize(mix(n, fn, 0.55)), r * smoothstep(160.0, 40.0, d)));
 	NORMAL = normalize((VIEW_MATRIX * vec4(nn, 0.0)).xyz);
 	float lava = smoothstep(0.35, 0.7, aux.g + (n2 - 0.5) * 0.3);

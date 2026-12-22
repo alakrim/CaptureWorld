@@ -135,8 +135,9 @@ func _options() -> void:
 	B("Save now", func(): Game.save(); Game.toast.emit("Saved", Color.WHITE)); L("Keys: WASD move, Shift run, Space jump and glide, C crouch, Ctrl dodge, Q lock on, X send beast, 1-4 moves, F bondstone, B bait, E use, R ride, Tab menu.", 15, Color(1, 1, 1, 0.55))
 class MapView extends Control:
 	var main: Node
+	var tex: Texture2D = load("res://assets/world/map.png")   # held here: a texture dropped after _draw renders white
 	func _draw() -> void:
-		var s := minf(size.x, size.y); var o := Vector2((size.x - s) * 0.5, 0); draw_texture_rect(load("res://assets/world/map.png"), Rect2(o, Vector2(s, s)), false); var f := ThemeDB.fallback_font; var X := func(p: Vector3) -> Vector2: return o + Vector2(p.x + 1600, p.z + 1600) / 3200.0 * s
+		var s := minf(size.x, size.y); var o := Vector2((size.x - s) * 0.5, 0); draw_texture_rect(tex, Rect2(o, Vector2(s, s)), false); var f := ThemeDB.fallback_font; var X := func(p: Vector3) -> Vector2: return o + Vector2(p.x + 1600, p.z + 1600) / 3200.0 * s
 		for b in Game.world.meta.centers: var c: Array = Game.world.meta.centers[b]; var p: Vector2 = X.call(Vector3(c[0], 0, c[1])); var t: String = DB.biomes[b].name if Game.P.biomes.has(b) else "???"; var w := f.get_string_size(t, 0, -1, 15).x; draw_string_outline(f, p - Vector2(w / 2, 22), t, 0, -1, 14, 5, Color(0, 0, 0, 0.6)); draw_string(f, p - Vector2(w / 2, 22), t, 0, -1, 15)
 		for k in Game.world.meta.sites: var p2: Vector2 = X.call(Game.world.site_pos(k)); draw_circle(p2, 5, Color("#7af0e0") if k != "hearthwall" else Color("#ffd070"))
 		for q in Game.P.built: if q.id in ["tent", "campfire"]: draw_rect(Rect2(X.call(Vector3(q.x, 0, q.z)) - Vector2(4, 4), Vector2(8, 8)), Color("#ff9a50"))
