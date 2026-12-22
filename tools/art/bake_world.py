@@ -3,7 +3,7 @@
 World: 3200 m square centred on 0,0; x east, z south; sea level y=0. Grid N=1601 at 2 m."""
 import numpy as np, json, io, pathlib, sys, tempfile
 from PIL import Image
-from scipy.ndimage import gaussian_filter, distance_transform_edt, zoom, maximum_filter
+from scipy.ndimage import gaussian_filter, distance_transform_edt, zoom, maximum_filter,grey_opening
 OUT=pathlib.Path(__file__).parents[2]/"assets/world"; OUT.mkdir(parents=True,exist_ok=True)
 N=1601; S=2.0; H=1600.0; ax=np.arange(N)*S-H; X,Z=np.meshgrid(ax,ax)   # arrays indexed [z,x]
 CACHE=pathlib.Path(tempfile.gettempdir())/"cw_noise"; CACHE.mkdir(exist_ok=True)
@@ -69,6 +69,7 @@ for k,(x,z,fx,fz,Hm,L,Wd) in enumerate([(-92,236,.62,.78,25,105,64),(66,112,-.25
     for q,(a,b,R) in SITES.items(): keep=keep*ss(R*1.25,R*1.8,np.hypot(X-a,Z-b))
     h=h+np.maximum(m*lat,foot*(back<4))*Hm*keep
 low=gaussian_filter(h,7); pk=ss(9,2.5,P)*(h>.8); h=h*(1-pk)+np.maximum(low,1.3)*pk
+o_=grey_opening(h,size=9); cut=np.maximum(h-o_-3.5,0)*ss(8,16,h); h=h-cut*.9; k_=ss(.1,1.5,gaussian_filter(cut,1.5)); h=h*(1-k_)+gaussian_filter(h,1.0)*k_     # no summit ends in a point
 fn=fbm(1/26,3,460); fen=ss(.45,.9,W[4])*ss(5,18,P)*ss(7.5,3.5,h)*(h>-.5); bowl=ss(-.22,.12,fn)*fen; pool=ss(.03,.30,fn)*fen          # still pools between the hummocks of the fen
 for k,(x,z,R) in SITES.items(): dry=ss(R*1.1,R*1.9,np.hypot(X-x,Z-z)); pool*=dry; bowl*=dry
 h=h*(1-bowl)+np.minimum(h,.62+.10*h)*bowl; h=gaussian_filter(h,1.6)*bowl+h*(1-bowl); h=h*(1-pool)-1.10*pool
@@ -234,6 +235,31 @@ for x,y,z,a,sxz,sy,t in cl:                      # green on the ledges: where th
         bx,bz=x-np.sin(a)*d*sxz+np.cos(a)*u,z-np.cos(a)*d*sxz-np.sin(a)*u; i,j=int((bx+H)/S+.5),int((bz+H)/S+.5)
         if h[j,i]>top+.3 and IDS[bid[j,i]] in("verdant_vale","whisperwood","mirror_lakes","stormcrest") and P[j,i]>6 and wetm[j,i]>2:
             tree=rb.random()<.25; recs.append((TY.index("oak") if tree else bush_,bx,bz,rb.uniform(.4,.55) if tree else rb.uniform(1.0,1.8),rb.random())); break
+# the middle distance of the open lands: something small every twenty paces or so, in groups with calm between
+rd=np.random.default_rng(555); G_=23.0; occd=occ.copy()
+def room(x,z,rad=2):
+    i,j=int((x+H)/S),int((z+H)/S)
+    if not(3<i<N-4 and 3<j<N-4) or IDS[bid[j,i]] not in("verdant_vale","mirror_lakes"): return None
+    if h[j,i]<1.3 or slope[j,i]<.9 or wetm[j,i]<2.8 or P[j,i]<5.5 or trod[j,i]>.15 or vd[j,i]<46: return None
+    if any((x-s[0])**2+(z-s[1])**2<s[2]**2 for s in SITES.values()) or occd[j-rad:j+rad+1,i-rad:i+rad+1].any(): return None
+    occd[j,i]=True; return i,j
+def put(t,x,z,s): recs.append((TY.index(t),x,z,s,rd.random()))
+for gx in np.arange(-H+30,H-30,G_):
+    for gz in np.arange(-H+30,H-30,G_):
+        x,z=gx+rd.uniform(2,G_-2),gz+rd.uniform(2,G_-2); what=rd.random()
+        if room(x,z) is None: continue
+        ang=rd.uniform(0,6.3)
+        def near(d): a=ang+rd.uniform(-1.2,1.2); return x+np.cos(a)*d,z+np.sin(a)*d
+        if what<.17:                                   # grey stones half sunk in the grass
+            put("rock_b",x,z,rd.uniform(.45,.75))
+            for _ in range(rd.integers(1,3)): put("rock_b",*near(rd.uniform(1.2,2.6)),rd.uniform(.22,.38))
+        elif what<.34:                                 # low bushes
+            for k in range(rd.integers(2,5)): put("bush",*(near(rd.uniform(1.0,2.8)) if k else (x,z)),rd.uniform(.6,1.15))
+        elif what<.43:                                 # a tree on its own
+            put("oak" if rd.random()<.7 else "birch",x,z,rd.uniform(.9,1.25))
+            if rd.random()<.5: put("bush",*near(rd.uniform(2.0,3.2)),rd.uniform(.6,.9))
+        elif what<.62:                                 # a drift of flowers
+            for _ in range(rd.integers(14,26)): u,v=rd.normal(0,3.6),rd.normal(0,1.5); put("flowerpatch",x+u*np.cos(ang)-v*np.sin(ang),z+u*np.sin(ang)+v*np.cos(ang),rd.uniform(.8,1.3))
 FL=dict(verdant_vale=.60,mirror_lakes=.45,whisperwood=.16,stormcrest=.22,sunken_coast=.22)   # flowers grow in drifts
 M=420000; fx_=rng.uniform(-H+20,H-20,M); fz_=rng.uniform(-H+20,H-20,M); ii=((fx_+H)/S).astype(int); jj=((fz_+H)/S).astype(int); lot=rng.random(M)
 for x,z,i,j,b,l in zip(fx_,fz_,ii,jj,bid[jj,ii],lot):
@@ -245,6 +271,7 @@ for t,x,z,sz,_ in recs:
         i,j=int((x+H)/S),int((z+H)/S); k=W[9][j,i]
         if k>.3: c=hx("#4fb4ff")*.9 if t==TY.index("crystal") else (hx("#b45cf0") if (int(x)+int(z))%2 else hx("#35c8b8"))*.75; a=glow[j-r_:j+r_+1,i-r_:i+r_+1]; np.maximum(a,f_[...,None]*c*min(sz,1.3)*k,out=a)
 png(col*shade*(1-.25*W[9][...,None])+glow*.85,"ground.bin")
+recs=[r for r in recs if not(r[0]==TY.index("rock_b") and np.hypot(r[1]+79.7,r[2]-262)<8)]     # no boulder in the way of the first view
 C=64; q=np.array(recs); cx=((q[:,1]+H)//C).astype(int); cz=((q[:,2]+H)//C).astype(int); nc=int(2*H//C); o=np.lexsort((q[:,0],cz*nc+cx)); q=q[o]; key=(cz*nc+cx)[o]
 rec=np.zeros(len(q),dtype=[("x","<u2"),("z","<u2"),("t","u1"),("s","u1"),("r","u1"),("p","u1")]); rec["x"]=(q[:,1]+H)*20; rec["z"]=(q[:,2]+H)*20; rec["t"]=q[:,0]; rec["s"]=(q[:,3]*100).clip(0,255); rec["r"]=q[:,4]*255
 rec.tofile(OUT/"props.bin"); off=np.searchsorted(key,np.arange(nc*nc+1)).astype("<u4"); off.tofile(OUT/"props_index.bin")

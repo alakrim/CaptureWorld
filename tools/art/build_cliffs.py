@@ -100,18 +100,18 @@ def cushion(M,r,pts,F,m,others):
         V=np.array(V); L=np.linalg.norm(np.diff(V,axis=0),axis=1).sum()
         if L<1.2: continue
         O=np.array(O); O=unit_rows(O+np.r_[O[:1],O[:-1]]+np.r_[O[1:],O[-1:]])
-        n=len(V); T=np.array([r.uniform(.30,.48) for _ in range(n)])*(1 if m.h>6 else .75); T[0]*=.3; T[-1]*=.3
-        w=np.ones(n); w[0]=w[-1]=.35; up=np.array([0.,1,0])
-        sec=[(-.60,-.06,.95),(-.28,.80,1.0),(.14,.90,1.0),(.38,.20,.85),(.30,-.55,.40),(-.06,-.70,.25)]
-        P=np.array([[V[i]+O[i]*u*w[i]*(1.15 if i%2 else .95)+up*v*T[i] for u,v,_ in sec] for i in range(n)]); K=len(sec)
+        n=len(V); T=np.array([r.uniform(.06,.12) for _ in range(n)]); T[0]*=.2; T[-1]*=.2
+        w=np.ones(n); w[0]=w[-1]=.4; up=np.array([0.,1,0])
+        sec=[(-.60,-.05,.74),(-.30,1.0,.98),(-.06,.55,.80),(.04,-.3,.55)]     # a low swell that ends on the edge itself
+        P=np.array([[V[i]+O[i]*u*w[i]*(1.2 if i%2 else .85)+up*v*T[i] for u,v,_ in sec] for i in range(n)]); K=len(sec)
         Fq=[]
         for i in range(n-1):
             for k in range(K-1): a=i*K+k; Fq+=[(a,a+1,a+K+1),(a,a+K+1,a+K)]
         P=P.reshape(-1,3); Fq=np.array(Fq); light=np.array([q[2] for q in sec]*n)
-        g=np.cross(P[Fq[:,1]]-P[Fq[:,0]],P[Fq[:,2]]-P[Fq[:,0]]); c=np.repeat(V,2*(K-1),axis=0)[:len(Fq)]
-        if (g*(P[Fq].mean(1)-c-np.array([0,.02,0]))).sum()<0: Fq=Fq[:,::-1]
-        idx={tuple(np.round(q,4)):l for q,l in zip(P,light)}
-        emit(M,P,Fq,lambda v,nn: np.array([idx[tuple(np.round(q,4))] for q in v]),lambda v,nn: np.ones(len(v)),flat=.1)
+        g=np.cross(P[Fq[:,1]]-P[Fq[:,0]],P[Fq[:,2]]-P[Fq[:,0]])
+        if g[:,1].sum()<0: Fq=Fq[:,::-1]
+        idx={tuple(np.round(q,4)):l for q,l in zip(P,light)}; turfy={tuple(np.round(q,4)):g_ for q,g_ in zip(P,[1.,1.,.75,0.]*n)}   # no green wall: the front is stone under hanging blades
+        emit(M,P,Fq,lambda v,nn: np.array([idx[tuple(np.round(q,4))] for q in v]),lambda v,nn: np.array([turfy[tuple(np.round(q,4))] for q in v]),flat=.0)
         blades=[]; tone=[]
         def blade(a,tip,half,side,l0,l1):
             tri=[a-side*half,tip,a+side*half]; blades.extend(tri); tone.extend([l0,l1,l0]); blades.extend(tri[::-1]); tone.extend([l0,l1,l0])
@@ -122,17 +122,17 @@ def cushion(M,r,pts,F,m,others):
                 l=np.linalg.norm(V[i+1]-V[i])
                 if acc+l>=s_ or i==n-2: break
                 acc+=l
-            u=np.clip((s_-acc)/(l+1e-9),0,1); q=V[i]+(V[i+1]-V[i])*u; o=unit(O[i]+(O[i+1]-O[i])*u); side=unit(np.cross(up,o)); th=T[i]+(T[i+1]-T[i])*u
-            vine=r.random()<.12 and m.h>5
-            for k in range(2 if vine else 3):
-                a=q+o*.34+up*th*.15+side*r.uniform(-.16,.16)
-                ln=r.uniform(.8,1.5) if vine else r.uniform(.25,.62)
-                blade(a,a+o*r.uniform(.02,.14)-up*ln+side*r.uniform(-.15,.15),.07 if not vine else .055,side,.75,.55 if vine else .7)
-            a=q-o*r.uniform(0,.3)+up*th*.7
-            for k in range(2): blade(a+side*r.uniform(-.15,.15),a+o*r.uniform(-.1,.2)+up*r.uniform(.2,.42)+side*r.uniform(-.2,.2),.06,side,.8,1.0)
-            s_+=r.uniform(.26,.42)
-        B=np.array(blades); idx2={k:l for k,l in enumerate(tone)}
-        M.add(B,np.arange(len(B)).reshape(-1,3),np.tile(unit((0,1,.5)),(len(B),1)),np.c_[np.array(tone),np.ones(len(B)),np.zeros(len(B))],np.zeros((len(B),2)),"root")
+            u=np.clip((s_-acc)/(l+1e-9),0,1); q=V[i]+(V[i+1]-V[i])*u; o=unit(O[i]+(O[i+1]-O[i])*u); side=unit(np.cross(up,o)); s_+=r.uniform(.06,.10)
+            if any(m_.depth(q)>.1 for m_ in others): continue
+            a=q+o*.08+up*.01+side*r.uniform(-.08,.08)      # over the edge: arching out, then down
+            blade(a,a+o*r.uniform(.1,.28)-up*r.uniform(.04,.34 if r.random()<.9 else .65)+side*r.uniform(-.14,.14),.022,side,r.uniform(.56,.82),r.uniform(.5,.9))
+            a=q-o*r.uniform(0,.14)+side*r.uniform(-.1,.1)  # and standing along it, as the meadow stands
+            blade(a,a+o*r.uniform(.0,.24)+up*r.uniform(.12,.40)+side*r.uniform(-.17,.17),.021,side,r.uniform(.56,.76),r.uniform(.82,1.0))
+            a=q-o*r.uniform(.1,.55)+up*.06+side*r.uniform(-.1,.1)
+            blade(a,a+o*r.uniform(-.05,.14)+up*r.uniform(.08,.28)+side*r.uniform(-.14,.14),.02,side,r.uniform(.6,.8),r.uniform(.8,1.0))
+        if blades:
+            B=np.array(blades)
+            M.add(B,np.arange(len(B)).reshape(-1,3),np.tile(unit((0,1,.35)),(len(B),1)),np.c_[np.array(tone),np.ones(len(B)),np.zeros(len(B))],np.zeros((len(B),2)),"root")
 def unit_rows(v): return v/(np.linalg.norm(v,axis=1,keepdims=True)+1e-9)
 def scree(M,r,x,z,s):
     P=np.array([np.array([x,s*.22,z])+unit(r.normal(0,1,3))*s*np.array([1.,.66,.85])*r.uniform(.72,1.05) for _ in range(11)])

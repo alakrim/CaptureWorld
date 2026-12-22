@@ -312,29 +312,34 @@ STORMPINE=pine(6.6,2.15,9,11,["#2c4c56","#3a5e62","#4c746c","#668a78","#8aa68c"]
 # ---- palm
 def palm(far):
     def f(M,rng):
-        pts=np.array([V(1.7*abs(t)**1.7-.2*np.sin(t*np.pi),7.2*t,0) for t in np.linspace(-.05,1,5 if far else 15)])
-        rr=np.linspace(.29,.15,len(pts))
-        if not far: rr=rr*(1+.13*(np.arange(len(pts))%2)); rr[0]*=1.4; rr[1]*=1.15
+        trunk=lambda t: V(2.1*abs(t)**1.9-.3*np.sin(t*np.pi),7.0*t,0)
+        ts=np.linspace(-.05,1,5 if far else 23); pts=np.array([trunk(t) for t in ts])
+        rr=np.linspace(.3,.16,len(pts))
+        if not far: rr=rr*(1+.2*(np.arange(len(pts))%2)); rr[0]*=1.45; rr[1]*=1.15   # ringed
         M.paint=(-.4,1.6)
-        limb(M,pts,rr,lambda p,n: ramp(["#6e5236","#98744e","#bb9866"],p[1]/7.4)*(1+.13*np.sin(p[1]*9)),5 if far else 9,cap=False)
-        M.paint=(0,0); top=V(1.7,7.25,0)
-        n=11 if not far else 5 if far==2 else 9
-        for ringi,(cnt,L,lift,dark) in enumerate(((n,3.6,.4,0.),(7,2.9,1.0,.08),(4,1.7,2.1,-.08),(3,2.6,-.35,.5)) if not far else ((n,3.9,.55,0.),) if far==2 else ((n,3.7,.5,0.),(4,2.2,1.6,0.))):
+        limb(M,pts,rr,lambda p,n: ramp(["#7a5c3e","#a68258","#c8a674"],p[1]/7.)*(1+.2*np.sin(p[1]*13.5)),5 if far else 8,cap=False)
+        M.paint=(0,0); top=trunk(1.)+V(0,.05,0)
+        green=["#2e6034","#4a8a38","#78aa3e","#b4c450"]
+        # fronds of three ages: young ones stand, grown ones arch, old ones hang; (count, length, rise, fall, shade)
+        ages=((5,4.3,1.0,1.25,0.),(4,3.0,1.55,1.0,-.12),(4,4.0,.35,1.5,.1),(2,2.8,-.25,.7,.6))
+        if far==2: ages=((7,4.4,.8,1.3,0.),)
+        elif far: ages=((6,4.3,.9,1.3,0.),(4,3.0,1.5,1.0,-.1))
+        k=0
+        for cnt,L,rise,fall,dark in ages:
             for i in range(cnt):
-                a=i*2*np.pi/cnt+ringi*.6+rng.uniform(-.2,.2); d=V(np.cos(a),0,np.sin(a)); s=V(-d[2],0,d[0]); l=L*rng.uniform(.85,1.12)
-                m=2 if far==2 else 3 if far else 6
-                path=[top+d*l*t+V(0,l*(lift*t-(lift+.32)*t*t),0) for t in np.linspace(.03,1,m)]
-                w=[l*.27*np.sin(np.pi*(.16+.8*t))+.02 for t in np.linspace(0,1,m)]
-                cols=[ramp(["#8a6a34","#a8883e","#c4a858"],.2+.7*t) if dark>.3 else ramp(["#2c5a32","#47823a","#73a23e","#aebc4c"],.12+.8*t+rng.uniform(-.08,.08)-dark) for t in np.linspace(0,1,m)]
-                nr=[norm(d*.25*(j/m)+V(0,1,0)) for j in range(m)]
-                for q in ((-1,1) if not far else (0,)):   # two halves folded down from the rib
-                    if far: ribbon(M,path,[s]*m,[x*1.15 for x in w],cols,nr,list(np.linspace(0,.4,m)),"frond")
-                    else:
-                        sv=norm(s*q+V(0,-.42,0)); 
-                        half_ribbon(M,path,sv,w,cols,[norm(x+s*q*.5) for x in nr],list(np.linspace(0,.4,m)),q)
+                a=k*2.39996+rng.uniform(-.25,.25); k+=1; d=V(np.cos(a),0,np.sin(a)); s=V(-d[2],0,d[0]); l=L*rng.uniform(.86,1.14)
+                m=3 if far==2 else 4 if far else 8; up=rise*rng.uniform(.8,1.2)
+                path=[top+d*l*t*(1-.12*t)+V(0,l*(up*t-fall*t*t)*.55,0) for t in np.linspace(.02,1,m)]
+                w=[l*.25*np.sin(np.pi*(.14+.82*t))+.02 for t in np.linspace(0,1,m)]
+                cols=[ramp(["#8a6a34","#a8883e","#c4a858"],.2+.7*t) if dark>.3 else ramp(green,.15+.75*t+rng.uniform(-.08,.08)-dark) for t in np.linspace(0,1,m)]
+                nr=[norm(d*.45*(j/m)+V(0,1,0)) for j in range(m)]
+                if far: ribbon(M,path,[s]*m,[x*1.2 for x in w],cols,nr,list(np.linspace(0,.4,m)),"frond")
+                else:   # two halves folded down from the rib, so it shows its breadth from the side
+                    for q in (-1,1): half_ribbon(M,path,norm(s*q+V(0,-.6,0)),w,cols,[norm(x+s*q*.5) for x in nr],list(np.linspace(0,.4,m)),q)
+                    limb(M,path[:-1],np.linspace(.055,.015,m-1),lambda p,n: hexc("#9aa63c"),3,cap=False)
         if not far:
             for k,a in enumerate((0,1.0,2.1,3.1,4.2,5.0,5.7)):
-                lump(M,top+V(np.cos(a)*(.26+.1*(k%2)),-.2-.25*(k%2),np.sin(a)*(.26+.1*(k%2))),.23,lambda p,d: ramp(["#4a3020","#80582e","#b08844"],d[1]*.5+.5),rng,1,.04)
+                lump(M,top+V(np.cos(a)*(.28+.1*(k%2)),-.25-.25*(k%2),np.sin(a)*(.28+.1*(k%2))),.24,lambda p,d: ramp(["#4a3020","#80582e","#b08844"],d[1]*.5+.5),rng,1,.04)
     return f
 def half_ribbon(M,pts,sv,widths,colors,normals,sway,side):
     n=len(pts); P=[];N=[];C=[];U=[];U2=[]
@@ -413,21 +418,51 @@ def blades_tuft(M,rng,c):
         a=rng.uniform(0,6.3); o=V(np.cos(a),0,np.sin(a)); s=V(-o[2],0,o[0]); h=rng.uniform(.25,.5)
         P=np.array([c-s*.035,c+s*.035,c+o*h*.45+V(0,h,0)]); M.add(P,np.array([(0,1,2),(0,2,1)]),[V(0,1,0)]*3,[hexc("#2c5038"),hexc("#2c5038"),hexc("#7ab07a")],np.array([(0,0),(0,0),(0,.4)]),occ=.1)
 
-# ---- bushes: the same clumps, low to the ground. Aimed at (63,92,47) in the middle, (99,131,66) in the sun
-BUSH_C=["#3c4e34","#4a6039","#5c7440","#728a49","#8ca057"]; BERRY_C=["#3e5037","#4c623b","#5e7642","#748c4b","#8ea259"]
-BUSH_P=[(V(0,.72,0),.66),(V(.66,.46,.14),.54),(V(-.62,.44,-.2),.56),(V(.1,.36,.62),.50),(V(-.12,.34,-.6),.47),(V(-.42,.24,.5),.38),(V(.55,.22,-.45),.36)]
-BERRY_P=[(V(0,.6,0),.55),(V(.5,.38,.14),.45),(V(-.46,.40,-.16),.46),(V(0,.32,.46),.40),(V(.05,.28,-.45),.34)]
-def bush_body(M,rng,parts,stops,per,cell,far=False):
-    y0=0.; y1=max(c[1]+r*.85 for c,r in parts)
-    for c,r in parts:
-        leaf_clump(M,rng,c,r*(1.06 if far else 1),stops,1 if far else 0,5 if far else int(round(per*r**1.3)),y0,y1,cell,.85,hue(rng))
-def bush(M,rng,far=False): bush_body(M,rng,BUSH_P,BUSH_C,34,"leaf",far)
+# ---- bushes: round domes of leaves in one green, soft light on top, dark only down at the foot
+BUSH_C=["#1e3420","#2c4a28","#3c5e30","#527638","#6c8e44"]
+BUSH_P=[(V(0,.66,0),.70),(V(.64,.44,.14),.56),(V(-.60,.42,-.2),.58),(V(.1,.36,.60),.52),(V(-.12,.34,-.58),.50),(V(-.46,.24,.46),.40),(V(.55,.24,-.45),.38)]
+BERRY_P=[(V(0,.6,0),.57),(V(.5,.38,.14),.47),(V(-.46,.40,-.16),.48),(V(0,.32,.46),.42),(V(.05,.28,-.45),.36)]
+def bush_dome(M,rng,c,r,stops,far,cards,top,sub):
+    c=np.asarray(c,float); q=V(1,.88,1); mid=V(0,.15,0)
+    def color(p,d,sh=0.):
+        h=np.clip(p[1]/top,0,1); t=.12+.52*smooth(0.,.5,h)+.36*d[1]+.10*float(np.dot(d,LIT))+sh
+        return np.clip(ramp(stops,t)*(1+.03*noise3(p,1.3)),0,1)
+    lit=lambda p,d: norm(d*.75+norm(p-mid)*.35+V(0,.3,0))    # one soft light over the whole bush, a little of each dome
+    v,f=ico(sub); P=c+v*(r*.80)*q; i=f.reshape(-1); T=P[i]; F=np.arange(len(i)).reshape(-1,3)
+    fn=np.cross(T[1::3]-T[0::3],T[2::3]-T[0::3]); bad=np.einsum("ij,ij->i",fn,(T[0::3]+T[1::3]+T[2::3])/3-c)<0; F[bad]=F[bad][:,::-1]
+    uv=np.array([cell_uv("leaf",*((.5,.22),(.27,.68),(.73,.68))[j%3]) for j in range(len(i))])
+    M.add(T,F,np.array([lit(c+d*r,d) for d in v])[i],np.array([color(c+d*r*q,d,-.03) for d in v])[i],(0,.08),uv2=uv,occ=.12)
+    for d in fib(cards,rng):
+        d=norm(d+rng.normal(0,.14,3))
+        if d[1]<-.45: continue
+        p=c+d*r*q*rng.uniform(.84,1.0); face=norm(d+rng.normal(0,.3,3))
+        up=V(0,1,0)+rng.normal(0,.6,3); up=norm(up-face*np.dot(up,face)); side=np.cross(up,face)
+        w=r*(.60 if far else .43)*rng.uniform(.8,1.2); Q=[p+side*x*w+up*y*w for x,y in ((-1,1),(1,1),(1,-1),(-1,-1))]
+        D=[norm((x-c)/(q*r)) for x in Q]; sh=rng.uniform(-.03,.05)
+        uvq=[cell_uv("leaf",u,v_) for u,v_ in ((0,0),(1,0),(1,1),(0,1))]
+        quad(M,Q,[lit(x,y) for x,y in zip(Q,D)],[color(x,y,sh) for x,y in zip(Q,D)],uvq,.18,both=False,occ=.1)
+def bush_body(M,rng,parts,stops,per,far=False):
+    top=max(c[1]+r*.88 for c,r in parts)
+    for k,(c,r) in enumerate(parts):
+        bush_dome(M,rng,c,r*(1.08 if far else 1),stops,far,6 if far else int(round(per*r**1.3)),top,1 if k==0 and not far else 0)
+def blooms(M,rng,parts,n,cols,r):
+    for i in range(n):
+        c,rr=parts[i%len(parts)]; d=norm(V(np.cos(i*2.4),rng.uniform(.25,1.),np.sin(i*2.4))); p=c+d*rr*V(1,.88,1)*1.06
+        for k in range(3):     # a spray of little blossoms, never one flat chip
+            off=rng.uniform(-1,1,3)*r*2.2; off-=d*float(np.dot(off,d))
+            octa(M,p+off,r*rng.uniform(.6,.9),lambda pp,dd: ramp(cols,dd[1]*.5+.5),rng,.05,squash=.8,glow=.05)
+def bush(M,rng,far=False):
+    bush_body(M,rng,BUSH_P,BUSH_C,40,far)
+    if not far: blooms(M,rng,BUSH_P,6,["#d8c470","#fff0b0","#fffef2"],.034)
 def bush_far(M,rng): bush(M,rng,True)
+def bush_horizon(M,rng):     # the middle distance: three little domes, 24 triangles
+    for c,r in ((V(0,.62,0),.82),(V(.72,.4,.1),.56),(V(-.66,.42,-.12),.6)):
+        octa(M,c,r*1.05,lambda p,d: ramp(BUSH_C,np.clip(.25+.45*d[1]+.2*p[1],0,1)),rng,.16,squash=.85)
 def berries(M,rng,n,r,per):
     for i in range(n):
         c,rr=BERRY_P[i%4]; d=norm(V(np.cos(i*2.4),rng.uniform(.05,.9),np.sin(i*2.4))); p=c+d*rr*V(1,.8,1)*1.04
         for k in range(per):
             q=p+V(rng.uniform(-.08,.08),-.07*k,rng.uniform(-.08,.08))
             octa(M,q,r,lambda pp,dd: ramp(["#7a1030","#d8264a","#ff5a5a","#ffb0a0"],dd[1]*.55+.45),rng,.02,glow=.1)
-def berrybush(M,rng): bush_body(M,rng,BERRY_P,BERRY_C,36,"leaf"); berries(M,rng,13,.075,2)
-def berrybush_far(M,rng): bush_body(M,rng,BERRY_P,BERRY_C,0,"leaf",True); berries(M,rng,6,.09,1)
+def berrybush(M,rng): bush_body(M,rng,BERRY_P,BUSH_C,42); berries(M,rng,13,.08,2)
+def berrybush_far(M,rng): bush_body(M,rng,BERRY_P,BUSH_C,0,True); berries(M,rng,6,.1,1)

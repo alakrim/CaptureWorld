@@ -17,6 +17,8 @@ const REGIONAL := {"rock_b": {"sunscar_dunes": ["sandrock_b"], "sunken_coast": [
 	"deadtree": {"gloomfen": ["willow", "deadtree", "willow"]}, "mushtree": {"gloomfen": ["lantern_fungus", "lantern_fungus", "mushtree"], "hollow_deep": ["glowcap"]}}
 const SMALL := ["bush", "reeds", "fern", "berrybush", "flowerpatch", "coral", "oreknob", "rock_a"]
 const HAS_FAR := ["oak", "birch", "pine", "giant", "mushtree", "palm", "cactus", "deadtree", "snowpine", "charred", "stormpine"]
+## stones and bushes that also dot the middle distance, in the two lands of open meadow
+const DRESSED := ["verdant_vale", "mirror_lakes"]
 ## what a prop gives: [item, min, max, tool that doubles or unlocks, hits]
 const HARVEST := {"oak": ["wood", 3, 5, "axe", 4], "birch": ["wood", 2, 4, "axe", 3], "pine": ["wood", 3, 5, "axe", 4], "giant": ["wood", 6, 10, "axe", 7], "snowpine": ["wood", 3, 5, "axe", 4], "stormpine": ["wood", 3, 4, "axe", 4], "deadtree": ["wood", 2, 3, "axe", 3], "charred": ["wood", 2, 3, "axe", 3], "palm": ["wood", 2, 3, "axe", 3],
 	"mushtree": ["glow_mushroom", 1, 3, "", 2], "cactus": ["fibre", 2, 4, "", 3], "rock_a": ["stone", 2, 3, "pick", 3], "rock_b": ["stone", 3, 5, "pick", 4], "rock_c": ["stone", 5, 9, "pick", 7], "oreknob": ["ore", 2, 4, "pick!", 5], "crystal": ["crystal", 1, 3, "pick!", 5],
@@ -229,6 +231,7 @@ func prop_mat(kind: String) -> ShaderMaterial:
 			"near": m.set_shader_parameter("far_limit", NEAR)
 			"small": m.set_shader_parameter("far_limit", [55.0, 80.0, 100.0][Game.quality])
 			"far": m.set_shader_parameter("near_limit", NEAR); m.set_shader_parameter("far_limit", far)
+			"fbush": m.set_shader_parameter("near_limit", NEAR); m.set_shader_parameter("far_limit", [200.0, 280.0, 360.0][Game.quality])
 			"solid": m.set_shader_parameter("far_limit", 900.0); m.set_shader_parameter("sway", 0.0)
 			"land", "landfar": m.set_shader_parameter("far_limit", 1e5); m.set_shader_parameter("height_sway", 0.0)
 		_mats[kind] = m
@@ -325,7 +328,7 @@ func _make_props(cs: Array, far: bool) -> Dictionary:
 	var node := Node3D.new(); add_child(node); var by := {}; var all := []
 	for c in cs:
 		for q in chunk_props(c):
-			if far and not q.type in HAS_FAR: continue
+			if far and not q.type in HAS_FAR and not (q.type in ["bush", "rock_b"] and biome_at(q.pos.x, q.pos.z) in DRESSED): continue
 			var t: String = q.type
 			# three habits of oak, one to each stretch of country: variety without another draw call in a tile
 			if t == "oak": t = ["oak", "oak_b", "oak_c"][(int((q.pos.x + HALF) / 256.0) + 2 * int((q.pos.z + HALF) / 256.0)) % 3]
@@ -337,7 +340,7 @@ func _make_props(cs: Array, far: bool) -> Dictionary:
 	for t in by:
 		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = prop_mesh(t + "_far" if far else t); mm.instance_count = by[t].size()
 		for i in by[t].size(): var q: Dictionary = by[t][i]; q["mm"] = mm; q["mi"] = i; mm.set_instance_transform(i, _xf(q))
-		var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.material_override = prop_mat(("rock" if t.begins_with("rock_") else "") + ("far" if far else ("small" if t in SMALL else "near"))); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if far or t in ["fern", "reeds", "flowerpatch"] or (Game.quality == 0 and t in SMALL) else GeometryInstance3D.SHADOW_CASTING_SETTING_ON; node.add_child(mi)
+		var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.material_override = prop_mat("fbush" if far and t == "bush" else (("rock" if t.begins_with("rock_") else "") + ("far" if far else ("small" if t in SMALL and not (t == "bush" and biome_at(by[t][0].pos.x, by[t][0].pos.z) in DRESSED) else "near")))); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if far or t in ["fern", "reeds", "flowerpatch"] or (Game.quality == 0 and t in SMALL) else GeometryInstance3D.SHADOW_CASTING_SETTING_ON; node.add_child(mi)
 	return {"node": node, "props": all}
 func _litter(q: Dictionary, by: Dictionary) -> void:
 	var here: Dictionary = LITTER.get(biome_at(q.pos.x, q.pos.z), {})
