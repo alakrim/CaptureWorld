@@ -132,6 +132,7 @@ func _draw() -> void:
 	if pl.exposure > 0.02: _bar(Vector2(24, 104), 120, 5, pl.exposure, Color("#ff9a50")); _text(Vector2(150, 111), main.hazard(), 14, Color("#ffc090"))
 	# tracked task
 	var ty := 134.0
+	if P.quests.is_empty() and main.next_giver() != "": _text(Vector2(24, ty), "Speak with %s" % main.NPC_NAMES[main.next_giver()], 15, Color("#ffe3a0")); ty += 20
 	for id in P.quests.keys().slice(0, 2):
 		var q: Dictionary = DB.quest_by_id[id]; _text(Vector2(24, ty), q.name, 14, Color("#ffe3a0")); ty += 17
 		if Game.quest_complete(id): _text(Vector2(32, ty), "Return to %s" % main.NPC_NAMES[q.giver], 14, Color("#c8f0a0")); ty += 16

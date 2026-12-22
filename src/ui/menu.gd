@@ -125,6 +125,7 @@ func _map() -> void:
 var _ip := "192.168.1."
 func _coop() -> void:
 	L("Co-op", 22, Color("#ffe3a0")); L("Up to six Wardens on the same network, or over the internet by address if port %d is open. Everyone keeps their own beasts, bag and tasks. The host's world is shared." % Net.PORT, 15, Color(1, 1, 1, 0.75)); var n := row(); L("Your name", 16, Color.WHITE, n); var ne := LineEdit.new(); ne.text = Game.P.name; ne.max_length = 16; ne.custom_minimum_size.x = 240; ne.text_changed.connect(func(t): Game.P.name = t); n.add_child(ne)
+	if OS.has_feature("web"): L("Browsers cannot open this kind of connection. Co-op works in the Android and computer versions.", 17, Color("#ffc0a0")); return
 	if Net.online: L("You are %s with %d other(s)." % ["hosting on " + ", ".join(Net.addresses()) if multiplayer.is_server() else "visiting", multiplayer.get_peers().size()], 17, Color("#a8f0d0")); B("Leave", Net.leave)
 	else: B("Host my world", Net.host); var r := row(); var e := LineEdit.new(); e.text = _ip; e.custom_minimum_size.x = 300; e.text_changed.connect(func(t): _ip = t); r.add_child(e); B("Join this address", func(): Net.join(_ip.strip_edges()), r)
 func _options() -> void:

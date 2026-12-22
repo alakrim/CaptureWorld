@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CaptureWorld</title>
+<meta name="claude:search" content="CaptureWorld, a playable 3D open-world creature-bonding game in the browser. Explore a painted island, meet 150 original beasts, earn a bond with bait, stealth and timing, fight alongside your companion and build a camp. Touch and keyboard controls, early test build.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#16323a;color:#fff6e0;font:17px/1.45 "Trebuchet MS","Segoe UI",system-ui,sans-serif;touch-action:none;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}
+#load{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(16px,4vw,44px);background:linear-gradient(#0a1c2200 35%,#0a1c22e6 92%),url(cover.jpg) 50% 40%/cover #16323a}
+h1{margin:0;font-size:clamp(32px,7vw,64px);line-height:1.05;text-shadow:0 2px 14px #0a1c22aa}
+#load p{margin:6px 0 14px;max-width:60ch;text-shadow:0 1px 6px #0a1c22}
+#bar{height:12px;border-radius:6px;background:#0a1c22b0;overflow:hidden;max-width:560px}
+#bar i{display:block;height:100%;width:0;background:#ffb648;border-radius:6px}
+#say{margin-top:8px;font-size:15px;min-height:1.5em}
+button{font:inherit;font-weight:700;min-height:44px;padding:0 20px;border:0;border-radius:22px;background:#ffb648;color:#2a1a08;cursor:pointer}
+button:focus-visible{outline:3px solid #fff}
+#turn{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;background:#16323af2}
+#turn b{font-size:24px}
+#turn svg{width:96px;height:96px}
+@media(orientation:portrait) and (pointer:coarse){#turn.on{display:flex}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0">This browser cannot draw the game.</canvas>
+<div id="load">
+  <h1>CaptureWorld</h1>
+  <p>Early test build. Thumbs or keyboard: left side moves, right side looks, big buttons act. Your journey is saved in this browser when it allows it.</p>
+  <div id="bar" role="progressbar" aria-label="Loading"><i></i></div>
+  <div id="say" aria-live="polite">Starting</div>
+</div>
+<div id="turn" class="on">
+  <svg viewBox="0 0 96 96" fill="none" stroke="#ffb648" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="10" y="34" width="76" height="42" rx="7"/><path d="M30 20a34 34 0 0 1 36 0M66 20l-1-11M66 20l-11 1"/></svg>
+  <b>Turn your phone sideways</b>
+  <button id="anyway" type="button">Play upright anyway</button>
+</div>
+<script>
+// The engine asks for index.wasm and index.pck. Both ship in pieces that hosts accept: hand it the joined streams.
+const PARTS = /*PARTS*/{};
+{
+  const real = window.fetch.bind(window), bar = document.querySelector('#bar i'), say = document.getElementById('say');
+  let got = 0; const total = Object.values(PARTS).reduce((a, p) => a + p.bytes, 0);
+  const joined = p => {
+    let i = 0, rd = null;
+    let s = new ReadableStream({ async pull(c) {
+      for (;;) {
+        if (!rd) { if (i >= p.files.length) return c.close(); const r = await real(p.files[i++]); if (!r.ok) throw new Error('Could not load ' + r.url); rd = r.body.getReader(); }
+        const { done, value } = await rd.read(); if (done) { rd = null; continue; }
+        got += value.length; const k = Math.min(1, got / total); bar.style.width = (k * 100).toFixed(1) + '%'; say.textContent = k < 1 ? `Loading ${(got / 1e6).toFixed(0)} of ${(total / 1e6).toFixed(0)} MB` : 'Waking the island';
+        return c.enqueue(value);
+      }
+    } });
+    if (p.gzip) s = s.pipeThrough(new DecompressionStream('gzip'));
+    return new Response(s, { headers: { 'content-type': p.type } });
+  };
+  window.fetch = (u, o) => { const p = PARTS[String(u.url || u).split(/[?#]/)[0].split('/').pop()]; return p ? Promise.resolve(joined(p)) : real(u, o); };
+  document.getElementById('anyway').onclick = () => document.getElementById('turn').classList.remove('on');
+}
+</script>
+<script src="index.js"></script>
+<script>
+{
+  const say = document.getElementById('say');
+  const fail = e => { say.textContent = 'The game could not start here. ' + (e && e.message ? e.message : e || ''); };
+  const missing = Engine.getMissingFeatures({ threads: false });
+  if (missing.length) fail('Missing in this browser: ' + missing.join(', '));
+  else new Engine(/*CONFIG*/{}).startGame({}).then(() => { document.getElementById('load').hidden = true; document.getElementById('canvas').focus(); }, fail);
+}
+</script>
+</body>
+</html>

@@ -223,8 +223,20 @@ func hazard() -> String:
 	if B.temp >= 2 and Game.count("cool_wrap") < 1 and not (Game.biome == "sunscar_dunes" and Game.is_night()): return "Burning heat: craft a Cool Wrap"
 	if B.get("hazard", "") == "poison_fog" and Game.weather_in(Game.biome) == "fog" and Game.count("fen_mask") < 1: return "Poison fog: craft a Fen Mask"
 	return ""
+## Who to see next: someone waiting for a finished task, or, with nothing to do, the next person with one.
+func next_giver() -> String:
+	for id in Game.P.quests:
+		if Game.quest_complete(id): return DB.quest_by_id[id].giver
+	if Game.P.quests.is_empty():
+		for main_line in [true, false]:
+			for q in DB.quests:
+				if bool(q.main) == main_line and Game.quest_available(q): return q.giver
+	return ""
 func markers() -> Array:
-	var out := []; if player.global_position.distance_to(W.site_pos("hearthwall")) > 60: out.append([W.site_pos("hearthwall"), Color("#ffd070")])
+	var out := []; var ng := next_giver()
+	for n in npcs:
+		if n.id == ng: out.append([n.pos, Color("#c8f0a0")])
+	if ng == "": if player.global_position.distance_to(W.site_pos("hearthwall")) > 60: out.append([W.site_pos("hearthwall"), Color("#ffd070")])
 	for id in Game.P.quests: var q: Dictionary = DB.quest_by_id[id]; for i in q.steps.size(): if q.steps[i].type in ["reach", "echo"] and Game.P.quests[id].prog[i] < 1: out.append([W.site_pos(q.steps[i].target), Color("#7af0e0")]); break
 	return out
 

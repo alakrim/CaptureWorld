@@ -26,7 +26,7 @@ Android needs the SDK, a JDK and a debug keystore set in Godot's editor settings
 | | Touch | Keyboard |
 |---|---|---|
 | Move, look | left thumb, right thumb | WASD, mouse drag |
-| Run | push the stick to the edge | Shift |
+| Run | push the thumb past the edge of the stick | Shift |
 | Jump, glide (hold) | double chevron up | Space |
 | Crouch, dodge | bar chevron, double arrow | C, Ctrl |
 | Lock on | crosshair | Q |
