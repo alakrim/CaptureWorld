@@ -281,6 +281,7 @@ func _steer() -> Vector3:
 			var go := Vector3(to.x, 0, to.z) * 1.6 + (Vector3(target.vel.x, 0, target.vel.z) if target is Player else Vector3.ZERO); return go.limit_length(maxf(rs, 13.0))
 	to.y = 0.0; return to.normalized() * sp if to.length() > 0.05 else Vector3.ZERO
 var _veiled := 0.0
+func unveil() -> void: _veiled = 0.0; model.mat.set_shader_parameter("veil", 0.0)
 ## How much to thin out: a flyer about to fill the lens, or a companion cut by the edge of the picture.
 func _veil(cam: Camera3D) -> float:
 	var flyer := loco in ["flying", "hover"] and kind != COMPANION

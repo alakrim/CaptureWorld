@@ -101,27 +101,29 @@ func _measure(b: Dictionary) -> Dictionary:
 		else: fz = H.z
 		out.legs.append(q)
 	if out.leg <= 0.0: out.leg = maxf(rest_root.y, 0.2)
-	out.sit = asin(clampf((float(out.hind) * 0.60 - 0.02) / maxf(0.25, cz - fz), 0.45, 0.80)); out["crown"] = crown; return out
+	out.sit = asin(clampf((float(out.hind) * 0.60 - 0.02) / maxf(0.25, cz - fz), 0.45, 0.80)); out["crown"] = crown; out["seat"] = _find_seat(V, arr[Mesh.ARRAY_NORMAL], own, trunkish); return out
 func height() -> float: return size * {"sauropod": 2.2, "strider": 1.6, "cervine": 1.6, "serpent": 1.2, "treant": 1.4, "jelly": 1.2}.get(body, 1.25)
 ## How deep it sits when out of its depth: about to the chest.
 func draught() -> float: return clampf(rest_root.y * size * 0.92, height() * 0.26, height() * 0.55) * lerpf(0.55, 1.0, smoothstep(0.8, 1.8, size))
 ## Highest point of the model in its rest pose: antlers, crests and all.
 func crown() -> float: return maxf(float(geo.crown) * size, height()) * scale.y
-static var _seats := {}
-## Where a rider sits, read from the mesh: x = height of the back, y = how far the body reaches behind it.
-func seat(id: String) -> Vector2:
-	if not _seats.has(id):
-		var top := 0.0; var tail := 0.0; var all := 0.0
-		for mi in find_children("*", "MeshInstance3D", true, false):
-			if mi.mesh == null: continue
-			var V: PackedVector3Array = mi.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]; var ys := PackedFloat32Array()
-			for v in V:
-				tail = maxf(tail, v.z); all = maxf(all, v.y)
-				if absf(v.x) < 0.10 and absf(v.z) < 0.16: ys.append(v.y)
-			ys.sort()
-			if ys.size() > 0: top = maxf(top, ys[int(ys.size() * 0.86)])
-		_seats[id] = Vector2(top if top > 0.0 else all * 0.7, tail)
-	return _seats[id] * size
+## Where a rider sits: height of the back, how far the body reaches behind it, how far behind the middle the seat is.
+func seat() -> Vector3: return geo.seat * size
+## Level backs carry the rider between hip and shoulder; upright bodies carry them piggyback. Heads, crests and tails do not count.
+func _find_seat(V: PackedVector3Array, N: PackedVector3Array, own: PackedInt32Array, trunkish: Array) -> Vector3:
+	var ys := PackedFloat32Array(); var zs := PackedFloat32Array(); var tail := 0.0; var idx := PackedInt32Array(); var all := 0.0
+	for i in V.size():
+		tail = maxf(tail, V[i].z); all = maxf(all, V[i].y)
+		if own[i] in trunkish and absf(V[i].x) < 0.16: ys.append(V[i].y); zs.append(V[i].z); idx.append(i)
+	if ys.size() < 12: return Vector3(all * 0.7, tail, 0.0)
+	ys.sort(); zs.sort(); var n := ys.size(); var y0 := ys[int(n * 0.05)]; var y1 := ys[int(n * 0.95)]; var z0 := zs[int(n * 0.05)]; var z1 := zs[int(n * 0.95)]
+	var got := PackedFloat32Array()
+	if y1 - y0 > 1.25 * (z1 - z0):
+		for i in idx: if N[i].z > 0.3 and absf(V[i].x) < 0.13 and V[i].y > lerpf(y0, y1, 0.40) and V[i].y < lerpf(y0, y1, 0.75): got.append(V[i].z)
+		got.sort(); return Vector3(lerpf(y0, y1, 0.62), tail, (got[int(got.size() * 0.55)] if got.size() else z1) + 0.04)
+	var hip: float = skel.get_bone_global_rest(b_root).origin.z; var sho: float = skel.get_bone_global_rest(b_chest).origin.z if b_chest >= 0 else hip; var at := clampf(lerpf(hip, sho, 0.40), z0, z1)
+	for i in idx: if N[i].y > 0.3 and absf(V[i].z - at) < 0.15 and absf(V[i].x) < 0.12: got.append(V[i].y)
+	got.sort(); return Vector3(got[int(got.size() * 0.60)] if got.size() else lerpf(y0, y1, 0.9), tail, at)
 func radius() -> float: return size * {"sauropod": 0.9, "elephant": 0.75, "bovine": 0.7, "serpent": 0.7, "worm": 0.7, "cervine": 0.65}.get(body, 0.55) + 0.15
 func windup(kind: String, secs: float) -> void: motion.windup(kind, secs)
 func strike(kind := "") -> void: motion.release(kind)

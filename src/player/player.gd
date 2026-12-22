@@ -163,8 +163,8 @@ func _move(dt: float) -> void:
 	if vel.length() > 0.3 and (lock == null or sprint or roll > 0): yaw = lerp_angle(yaw, atan2(-vel.x, -vel.z), minf(1.0, dt * 10.0))
 	elif lock and act > 0.0: var d := lock.global_position - np; yaw = lerp_angle(yaw, atan2(-d.x, -d.z), minf(1.0, dt * 10.0))
 	model.rotation.y = yaw
-	if mount: companion.global_position = np; companion.yaw = yaw; companion.model.rotation.y = yaw; companion.model.speed = speed_now; companion.alt = 0.0; companion.model.pose = "fly" if rk == "flying" and not grounded else ("swim" if rk == "water" and gh < 0 else "idle"); var st: Vector2 = companion.model.seat(companion.data.id); var bs := companion.model.motion.back_shift(); model.position.y = st.x - 0.72 + bs.y * 0.9; motion.ride_width = clampf(float(companion.model.geo.half) * companion.model.size * 1.1, 0.3, 1.0); model.position.z = 0.0; seat_back = st.y
-	else: model.position.y = 0.0
+	if mount: companion.global_position = np; companion.yaw = yaw; companion.model.rotation.y = yaw; companion.model.speed = speed_now; companion.alt = 0.0; companion.model.pose = "fly" if rk == "flying" and not grounded else ("swim" if rk == "water" and gh < 0 else "idle"); var st: Vector3 = companion.model.seat(); var bs := companion.model.motion.back_shift(); model.position.y = st.x - 0.72 + bs.y * 0.9; motion.ride_width = clampf(float(companion.model.geo.half) * companion.model.size * 1.1, 0.3, 1.0); model.position = Vector3(0, model.position.y, 0) + Basis(Vector3.UP, yaw) * Vector3(0, 0, st.z); seat_back = st.y - st.z
+	else: model.position = Vector3.ZERO
 var jump_held := false
 func jump() -> void:
 	if busy or downed: return
@@ -177,7 +177,7 @@ func toggle_ride() -> void:
 	if companion.def.ride == null: Game.toast.emit("%s cannot carry you" % Game.bname(companion.data), Color("#ffc0a0")); return
 	if Game.count("saddle") < 1: Game.toast.emit("You need a Beast Saddle to ride", Color("#ffc0a0")); return
 	if companion.data.bond < 30.0: Game.toast.emit("%s does not trust you enough yet (bond 30)" % Game.bname(companion.data), Color("#ffc0a0")); return
-	riding = true; companion.set_process(false); companion.order_target = null; Sfx.voice(companion, -9.0); Sfx.play("roll", 0.9, -16)
+	riding = true; companion.set_process(false); companion.unveil(); companion.order_target = null; Sfx.voice(companion, -9.0); Sfx.play("roll", 0.9, -16)
 
 func _survive(dt: float) -> void:
 	var P: Dictionary = Game.P; P.food = maxf(0.0, P.food - dt * 0.055); _hurt = maxf(0.0, _hurt - dt * 3.0); mat.set_shader_parameter("flash", Color(1, 0.4, 0.3, _hurt * 0.6)); _regen += dt

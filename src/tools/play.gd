@@ -90,7 +90,10 @@ func _ready() -> void:
 		"arrive":
 			tp(95, 260, -0.7); await w(20); if arg == "evolve": M._evolved = str(Game.active_beast().uid)
 			M.summon(); M.hud.visible = false; await w(int(a[3]) if a.size() > 3 else 6)
-		"ride": tp(40, 250, 0.4); Game.P.party[0] = Rules.new_beast(arg, 40); Game.P.party[0].bond = 80.0; Game.P.inv["saddle"] = 1; M.summon(); await w(3); M.player.toggle_ride(); M.player.stick_test = Vector2(0, -1); await w(16)
+		"ride":
+			# ride <id> [turn] : in the saddle, seen from behind or turned by some radians
+			tp(40, 250, 0.4); Game.P.party[0] = Rules.new_beast(arg, 40); Game.P.party[0].bond = 80.0; Game.P.inv["saddle"] = 1; M.summon(); await w(3); M.player.toggle_ride(); M.player.stick_test = Vector2(0, -1); await w(16)
+			if a.size() > 3: M.hud.visible = false; M.player.stick_test = Vector2.ZERO; M.player.cam_yaw += float(a[3]); await w(6)
 		"poster":
 			var W: World = Game.world; W.eco.set_process(false); for b in W.eco.beasts: if b.kind == Beast.WILD: b.queue_free()
 			var P2: Array = Array(arg.split(",")).map(func(x): return float(x)); tp(P2[0], P2[1], P2[2]); M.hud.visible = a.size() > 3; var c := M.player.companion; var fb := Basis(Vector3.UP, P2[2]); await w(2); M.player.model.rotation.y = P2[2]
