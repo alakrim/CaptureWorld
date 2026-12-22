@@ -49,9 +49,10 @@ func _process(dt: float) -> void:
 func _draw() -> void:
 	var a := smoothstep(0.6, 1.6, t) * (1.0 - smoothstep(SECS - 1.8, SECS - 0.6, t))
 	var at := Vector2(size.x * 0.5, size.y * 0.82)
-	UI.glow(self, at, 260, 62, Color(0, 0.05, 0.03, 0.8 * a))
+	UI.glow(self, at, 300, 72, Color(0, 0.05, 0.03, 0.85 * a))
+	UI.ribbon(self, at + Vector2(0, -6), 250, 70, Color(UI.INK, 0.72 * a), Color(UI.BRASS, 0.5 * a))
 	UI.text(self, at + Vector2(0, -2), "Hearthwall", 40, Color(UI.CREAM, a), 1, UI.display())
-	UI.rule(self, at + Vector2(0, 18), 200.0, Color(UI.BRASS, a))
+	UI.rule(self, at + Vector2(0, 16), 110.0, Color(UI.BRASS, a))
 	UI.glow(self, Vector2(size.x * 0.5, size.y - 25.0), 90, 22, Color(0, 0.05, 0.03, 0.6))
 	UI.text(self, Vector2(size.x * 0.5, size.y - 20.0), "Tap to skip", 15, Color(UI.PARCH, 0.8 * (1.0 - smoothstep(SECS - 1.0, SECS, t))), 1, null)
 

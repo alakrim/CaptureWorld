@@ -85,6 +85,9 @@ class Chart extends Control:
 			var f := UI.display()
 			var sz := 16 if known else 14
 			var w := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x
+			# a name gives way to the marks that crowd the village
+			var home: Vector2 = to.call(Game.world.site_pos("hearthwall"))
+			if absf(p.x - home.x) < w * 0.5 + 18.0 and p.y > home.y - 46.0 and p.y < home.y + 16.0: p.y = home.y - 48.0
 			UI.ribbon(self, p, w + 6, 20, Color(paper, 0.9 if known else 0.6), Color(ink, 0.7))
 			draw_string(f, p + Vector2(-w * 0.5, 5), t, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, Color(ink, 1.0 if known else 0.65))
 		var mark := func(p: Vector2, icon: String, col: Color, r := 9.0):

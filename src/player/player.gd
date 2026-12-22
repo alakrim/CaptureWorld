@@ -51,7 +51,7 @@ static func human_mat() -> ShaderMaterial:
 	return a
 
 func _process(dt: float) -> void:
-	_t += dt; _keys(); if not downed: _survive(dt); _move(dt)
+	_t += dt; _keys(); if not downed: _survive(dt); _move(dt); _face_speaker(dt)
 	_camera(dt); _watch(); pose(dt); Game.world.update_focus(global_position); Game.P.pos = [global_position.x, global_position.y, global_position.z]
 	if lock and (not is_instance_valid(lock) or lock.dead or lock.global_position.distance_to(global_position) > 48.0): set_lock(null)
 func _keys() -> void:
@@ -61,6 +61,56 @@ func _keys() -> void:
 	if stick_test != Vector2.ZERO: move_in = stick_test
 	elif k != Vector2.ZERO: move_in = k.normalized(); sprint = Input.is_physical_key_pressed(KEY_SHIFT)
 	elif hud and hud.stick_id == -1: move_in = Vector2.ZERO
+# ---- conversation: over the Warden's shoulder at whoever is speaking ----
+var talk_with: Node3D
+var _talk_k := 0.0
+var _talk_side := 1.0
+var _talk_cam := Transform3D.IDENTITY
+
+func talk_to(n: Node3D) -> void:
+	talk_with = n
+	var f := _toward(n)
+	var r := f.cross(Vector3.UP)
+	# stand the lens on the side away from the companion, unless something is in the way there
+	_talk_side = 1.0
+	if companion and is_instance_valid(companion) and (companion.global_position - global_position).dot(r) > 0.0: _talk_side = -1.0
+	var back := global_position - f * 2.35
+	if _crowded(back + r * _talk_side * 1.15) and not _crowded(back - r * _talk_side * 1.15): _talk_side = -_talk_side
+
+func _toward(n: Node3D) -> Vector3:
+	var d := n.global_position - global_position
+	d.y = 0.0
+	return d.normalized() if d.length() > 0.05 else Vector3(-sin(yaw), 0, -cos(yaw))
+
+func _crowded(at: Vector3) -> bool:
+	return Game.world.solids.any(func(s): return Vector2(s[0].x - at.x, s[0].z - at.z).length() < s[1] + 0.3)
+
+# turns to the speaker, and steps back if standing on their toes
+func _face_speaker(dt: float) -> void:
+	if talk_with == null or not is_instance_valid(talk_with): return
+	var f := _toward(talk_with)
+	var apart := Vector2(talk_with.global_position.x - global_position.x, talk_with.global_position.z - global_position.z).length()
+	if apart < 1.7:
+		global_position -= f * minf(dt * 2.5, 1.7 - apart)
+		global_position.y = Game.world.height_at(global_position.x, global_position.z)
+	yaw = lerp_angle(yaw, atan2(-f.x, -f.z), minf(1.0, dt * 8.0))
+	model.rotation.y = yaw
+
+func _talk_camera(dt: float) -> void:
+	var on := talk_with != null and is_instance_valid(talk_with)
+	_talk_k = move_toward(_talk_k, 1.0 if on else 0.0, dt * 4.0)
+	if _talk_k <= 0.0: return
+	if on:
+		var f := _toward(talk_with)
+		var eye := global_position - f * 2.35 + f.cross(Vector3.UP) * _talk_side * 1.15
+		eye.y = maxf(global_position.y, Game.world.height_at(eye.x, eye.z)) + 1.95
+		var at := talk_with.global_position.lerp(global_position, 0.1)
+		at.y = talk_with.global_position.y + 0.8
+		_talk_cam = Transform3D(Basis.looking_at(at - eye), eye)
+	var k := smoothstep(0.0, 1.0, _talk_k)
+	cam.global_transform = cam.global_transform.interpolate_with(_talk_cam, k)
+	cam.fov = lerpf(cam.fov, 42.0, k)
+
 # The head turns to the locked beast, or to the companion now and then while standing still.
 func _watch() -> void:
 	var at: Node3D = lock if lock else (companion if is_instance_valid(companion) and not riding and speed_now < 0.3 and sin(_t * 0.4) > 0.55 else null); if at == null: motion.look = Vector2.ZERO; return
@@ -157,6 +207,7 @@ func _camera(dt: float) -> void:
 	for k in range(1, 11): var s := focus.lerp(want, k / 10.0); if s.y < _wall(s, q.x) + 0.35: want = focus.lerp(want, maxf(0.16, (k - 1.0) / 10.0)); want.y = maxf(want.y, Game.world.height_at(want.x, want.z) + 0.4); break
 	if Game.world.height_at(want.x, want.z) < 0.0: want.y = maxf(want.y, 0.55)   # stay above the water line
 	cam.global_position = cam.global_position.lerp(want, minf(1.0, dt * 14.0)) if cam.global_position.distance_to(want) < 20.0 else want; var tr := FX.one.shake * FX.one.shake; cam.global_basis = q * Basis.from_euler(Vector3(sin(_t * 47.0) + sin(_t * 31.0), sin(_t * 41.0 + 1.0) + sin(_t * 27.0), sin(_t * 37.0 + 2.0)) * tr * 0.020); cam.fov = lerpf(cam.fov, 62.0 if speed_now > 7.0 else 55.0, dt * 3.0)
+	_talk_camera(dt)
 func _wall(p: Vector3, side: Vector3) -> float: var s := side * 0.9; return maxf(Game.world.height_at(p.x, p.z), maxf(Game.world.height_at(p.x + s.x, p.z + s.z), Game.world.height_at(p.x - s.x, p.z - s.z)) - 0.9)
 func pose(dt: float) -> void: act = maxf(0.0, act - dt * 2.0); motion.step(dt); _gear()
 ## Plays a gesture: throw, chop, pick, wave, point. `act` stays above zero while hands are busy.

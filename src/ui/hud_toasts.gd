@@ -3,7 +3,8 @@ class_name HudToasts extends Control
 ## Lives beside the HUD so notes still show over the menu.
 
 const LIFE := 3.4
-var list: Array = []
+var list: Array = []         # the note on screen
+var waiting: Array = []      # [text, colour] still to be said
 var top := false             # stack from the top while a speaker owns the bottom
 var single := false          # over the journal only the newest shows, low in the middle
 
@@ -32,17 +33,54 @@ class Note extends Control:
 		else: UI.icon(self, icon, p, 18, color.lerp(Color.WHITE, 0.2))
 		UI.text(self, Vector2(40, size.y * 0.5 + 5), text, 16, color.lerp(Color.WHITE, 0.45), 0, null, false)
 
+# One note at a time. News of the same kind is gathered into the note that is showing or waiting.
 func add(t: String, c: Color) -> void:
 	if t == "": return
+	var now: Note = list[-1] if not list.is_empty() else null
+	if now:
+		var joined := merge(now.text, t)
+		if joined != "":
+			_say(now, joined)
+			now.left = LIFE
+			return
+		for w in waiting:
+			joined = merge(w[0], t)
+			if joined != "": w[0] = joined; return
+		if waiting.size() < 6: waiting.append([t, c])
+		return
+	_show(t, c)
+
+## The one line that says both, or "" when they are different news.
+static func merge(a: String, b: String) -> String:
+	if a == b: return a
+	if a.begins_with("+") and b.begins_with("+"):
+		var parts := a.split("  ·  ")
+		var name := b.substr(b.find(" ") + 1)
+		for i in parts.size():
+			if parts[i].substr(parts[i].find(" ") + 1) == name:
+				parts[i] = "+%d %s" % [int(parts[i]) + int(b), name]
+				return "  ·  ".join(parts)
+		if parts.size() >= 3: return ""
+		parts.append(b)
+		return "  ·  ".join(parts)
+	var at := a.find(" reached level ")
+	if at > 0 and b.begins_with(a.substr(0, at + 15)): return b
+	return ""
+
+func _show(t: String, c: Color) -> void:
 	var n := Note.new()
-	n.text = t
 	n.color = c
+	n.text = t
 	_dress(n)
-	n.size = Vector2(minf(UI.width(t, 16) + 58.0, size.x - 40.0), 34)
-	n.position = Vector2((size.x - n.size.x) * 0.5, size.y)
+	_say(n, t)
+	n.position = Vector2((size.x - n.size.x) * 0.5, -n.size.y if top else size.y)
 	add_child(n)
 	list.append(n)
-	if list.size() > 4: _drop(list[0])
+
+func _say(n: Note, t: String) -> void:
+	n.text = t
+	n.size = Vector2(minf(UI.width(t, 16) + 58.0, size.x - 40.0), 34)
+	n.queue_redraw()
 
 func _dress(n: Note) -> void:
 	var t := n.text
@@ -71,17 +109,15 @@ func _drop(n: Note) -> void:
 	tw.tween_property(n, "modulate:a", 0.0, 0.18)
 	tw.tween_callback(n.queue_free)
 
-## `base` is the bottom edge of the stack; `cx` its middle.
 func _process(dt: float) -> void:
-	var y := 12.0 if top else size.y - (10.0 if single else 16.0)
-	for i in range(list.size() - 1, -1, -1):
-		var n: Note = list[i]
-		n.left -= dt
-		if not top: y -= n.size.y
-		var k := minf(1.0, dt * 14.0)
-		if top and n.position.y > 80.0: n.position.y = -n.size.y     # come down from above
-		n.position = Vector2((size.x - n.size.x) * 0.5, lerpf(n.position.y, y, k))
-		n.modulate.a = minf(n.modulate.a + dt * 7.0, 1.0)
-		y += n.size.y + 6.0 if top else -6.0
-		n.visible = not (top or single) or i == list.size() - 1
-		if n.left <= 0.0: _drop(n)
+	if list.is_empty():
+		if not waiting.is_empty(): var w: Array = waiting.pop_front(); _show(w[0], w[1])
+		return
+	var n: Note = list[-1]
+	# others waiting their turn hurry this one along
+	n.left -= dt * (2.2 if not waiting.is_empty() else 1.0)
+	var y := 12.0 if top else size.y - (10.0 if single else 16.0) - n.size.y
+	if top and n.position.y > 80.0: n.position.y = -n.size.y     # come down from above
+	n.position = Vector2((size.x - n.size.x) * 0.5, lerpf(n.position.y, y, minf(1.0, dt * 14.0)))
+	n.modulate.a = minf(n.modulate.a + dt * 7.0, 1.0)
+	if n.left <= 0.0: _drop(n)

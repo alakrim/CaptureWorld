@@ -38,7 +38,7 @@ func _ready() -> void:
 	match a[1]:
 		"arrival":
 			# arrival <seconds> : a moment of the first sight of the village
-			Game.P.clock = 0.40; var A: Arrival = M.ui.get_children().filter(func(c): return c is Arrival)[0]; A.t = float(arg); A.modulate.a = 1.0; await w(4)
+			Game.P.clock = 0.40; var A: Arrival = M.ui.get_children().filter(func(c): return c is Arrival)[0]; await w(30); A.t = float(arg); await w(3)
 		"village":
 			M.player.cam_yaw = PI * 0.0; await w(20)
 			# village banner | toast: the big moments and the notes, caught mid-way

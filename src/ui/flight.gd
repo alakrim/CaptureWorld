@@ -1,6 +1,6 @@
 class_name Flight extends Node
 ## The camera over the Vale behind the title: a slow closed loop south of the village, looking at
-## the roofs and the mesas beyond. Its height is measured against the real ground, trees and rock
+## the roofs and the mesas beyond, coming down to the grass where there is a clearing. Its height is measured against the real ground, trees and rock
 ## before it starts, so it never passes through anything even when the island is rebuilt.
 
 const PERIOD := 38.0
@@ -9,6 +9,10 @@ var t := 0.0
 var cam: Camera3D
 var active := true
 var height := PackedFloat32Array()
+var dip := PackedFloat32Array()   # 0..1, how far the lens has come down to meadow height
+var dips := []                    # sample index of each low pass
+var _clock := PackedFloat32Array()  # seconds at each sample: the lens lingers where it is low
+var _near := []                   # [beast, seconds of its pass, flies]
 var _rock := []                   # [centre, radius, top] of the hewn cliff pieces near the loop
 
 func _ready() -> void:
@@ -76,22 +80,122 @@ func _measure() -> void:
 		var s := 0.0
 		for k in range(-6, 7): s += high[posmod(i + k, STEPS)]
 		height[i] = s / 13.0
+	_come_down()
+
+## What the lens needs when skimming the grass: only what is right around and just ahead of it.
+func need_low(a: float) -> float:
+	var p := flat(a)
+	var y := maxf(Game.world.height_at(p.x, p.y) + 3.0, top_at(p, 2.0) + 1.0)
+	var dir := (aim(a) - p).normalized()
+	for d in [5.0, 9.0, 13.0, 17.0, 21.0]: y = maxf(y, top_at(p + dir * d, 1.5) - 0.02 * d + 0.3)
+	return y
+
+# Finds the two longest clearings on the loop and brings the flight down through them.
+func _come_down() -> void:
+	var W: World = Game.world
+	var low := PackedFloat32Array()
+	var hard := PackedFloat32Array()     # never brush anything, on the way down or up
+	for i in STEPS:
+		low.append(need_low(i * TAU / STEPS))
+		hard.append(top_at(flat(i * TAU / STEPS), 3.0) + 1.2)
+	var floor_at := PackedFloat32Array()
+	for i in STEPS:
+		var y := 0.0
+		for k in range(-4, 5): y = maxf(y, hard[posmod(i + k, STEPS)] - absi(k) * 0.9)
+		floor_at.append(maxf(y, maxf(low[i], (low[posmod(i - 1, STEPS)] + low[i] + low[(i + 1) % STEPS]) / 3.0)))
+	var rank := []                       # [how low it can go there (five samples of height over the grass), sample]
+	for i in STEPS:
+		var p := flat(i * TAU / STEPS)
+		var worst := 0.0
+		for k in range(-2, 3):
+			var q := flat((i + k) * TAU / STEPS)
+			worst += floor_at[posmod(i + k, STEPS)] - W.height_at(q.x, q.y)
+			var on := q + (aim((i + k) * TAU / STEPS) - q).normalized() * 14.0
+			worst += maxf(0.0, W.height_at(q.x, q.y) - W.height_at(on.x, on.y) - 1.0) * 2.0      # not off the edge of a ledge
+		rank.append([worst, i])
+	rank.sort_custom(func(x, y): return x[0] < y[0])
+	dips = []
+	for r in rank:
+		if dips.size() < 2 and r[0] < 30.0 and dips.all(func(d): return absi(wrapi(r[1] - d, -STEPS / 2, STEPS / 2)) >= 20): dips.append(r[1])
+	dip.resize(STEPS)
+	for i in STEPS:
+		var w := 0.0
+		for d in dips: w = maxf(w, 1.0 - smoothstep(1.0, 11.0, absf(wrapf(float(i - d), -STEPS / 2.0, STEPS / 2.0))))
+		dip[i] = w
+		var p := flat(i * TAU / STEPS)
+		height[i] = minf(height[i], maxf(lerpf(height[i], W.height_at(p.x, p.y) + 3.2, w), floor_at[i]))
+		height[i] = maxf(height[i], floor_at[i])
+	# seconds along the loop, spending longer down low
+	_clock.resize(STEPS + 1)
+	_clock[0] = 0.0
+	for i in STEPS: _clock[i + 1] = _clock[i] + 1.0 + 1.4 * dip[i]
+	for i in STEPS + 1: _clock[i] *= PERIOD / _clock[STEPS] if i < STEPS else 1.0
+	_clock[STEPS] = PERIOD
+
+## Position on the loop, in samples, at a moment.
+func _at(secs: float) -> float:
+	var s := fposmod(secs, PERIOD)
+	var i := clampi(_clock.bsearch(s, false) - 1, 0, STEPS - 1)
+	return i + (s - _clock[i]) / maxf(_clock[i + 1] - _clock[i], 0.001)
 
 func eye(secs: float) -> Vector3:
-	var u := fposmod(secs / PERIOD, 1.0) * STEPS
-	var i := int(u)
-	var y := lerpf(height[i % STEPS], height[(i + 1) % STEPS], u - i)
-	var p := flat(secs / PERIOD * TAU)
+	var u := _at(secs)
+	var i := int(u) % STEPS
+	var y := lerpf(height[i], height[(i + 1) % STEPS], u - int(u))
+	var p := flat(u * TAU / STEPS)
 	return Vector3(p.x, y, p.y)
 
 func place(secs: float) -> void:
 	var W: World = Game.world
-	var a := secs / PERIOD * TAU
+	var u := _at(secs)
+	var a := u * TAU / STEPS
 	var from := eye(secs)
 	var to := aim(a)
 	cam.position = from
-	cam.look_at(Vector3(to.x, W.height_at(to.x, to.y) + 7.0 + sin(a) * 1.0, to.y))
+	cam.look_at(Vector3(to.x, W.height_at(to.x, to.y) + lerpf(7.0 + sin(a), 2.5, dip[int(u) % STEPS]), to.y))
 	W.update_focus(ground_ahead(cam))
+	_drive(secs)
+
+## Beasts that the lens brushes past on each low pass: two grazing, one crossing in the air.
+func wildlife(E: Ecosystem) -> void:
+	var W: World = Game.world
+	for d in dips:
+		var secs := _clock[d]
+		var from := eye(secs)
+		var f := aim(d * TAU / STEPS) - Vector2(from.x, from.z)
+		f = f.normalized()
+		var r := Vector2(-f.y, f.x)
+		for q in [["flora_grazor", 10.0, 3.5], ["sowkin", 8.0, -1.0], ["daisel", 14.0, 7.0]]:
+			var p: Vector2 = Vector2(from.x, from.z) + f * q[1] + r * q[2]
+			for k in 12:                  # not standing in a wall or a bush
+				if top_at(p, 2.2) - W.height_at(p.x, p.y) < 0.9: break
+				p += f * (0.6 if k % 2 else -0.3) + r * (0.9 if q[2] > 0.0 else -0.9)
+			var b := E.spawn(q[0], 5, Vector3(p.x, 0, p.y))
+			b.set_process(false)
+			b.model.pose = "graze" if q[0] != "sowkin" else "alert"
+			b.global_position.y = W.height_at(p.x, p.y)
+			b.model.rotation.y = atan2(-r.x, -r.y) + 0.5
+			_near.append([b, secs, false])
+		var fly := E.spawn("piffinch", 5, Vector3(from.x, 0, from.z))
+		fly.set_process(false)
+		fly.model.pose = "fly"
+		_near.append([fly, secs, true])
+
+func _drive(secs: float) -> void:
+	for q in _near:
+		var b: Beast = q[0]
+		if not is_instance_valid(b): continue
+		var off := wrapf(secs - q[1], -PERIOD * 0.5, PERIOD * 0.5)
+		if q[2]:
+			# across the foreground, right to left, just as the lens is lowest
+			b.visible = absf(off) < 3.0
+			var from := eye(q[1])
+			var fw := -cam.global_basis.z
+			var at := from + Vector3(fw.x, 0, fw.z).normalized() * 9.0 - cam.global_basis.x * off * 4.5
+			b.global_position = at + Vector3(0, 0.6 + sin(off * 2.0) * 0.4, 0)
+			var v := -cam.global_basis.x
+			b.model.rotation.y = atan2(-v.x, -v.z)
+		if b.visible: b.model.animate(minf(get_process_delta_time(), 0.05))
 
 ## Where the world should be detailed: the ground a little way ahead of the lens.
 static func ground_ahead(c: Camera3D) -> Vector3:

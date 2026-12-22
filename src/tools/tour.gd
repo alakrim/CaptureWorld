@@ -1,0 +1,322 @@
+extends "res://src/tools/play.gd"
+## The first hour, moment by moment, as a player meets it: scenes/tour.tscn -- outdir [step,step,...]
+## Every step is photographed in order, so what looks unfinished can be seen and fixed.
+var dir := ""
+var want: PackedStringArray = []
+var n := 0
+
+func snap(name: String) -> void:
+	n += 1
+	var im := await grab()
+	im.save_jpg("%s/%02d_%s.jpg" % [dir, n, name], 0.92)
+	print("beasts [0] ", n, " ", name)
+
+func quiet() -> void:
+	M.hud._banner.queue.clear()
+	M.hud._banner.cur = {}
+	M.hud._banner.visible = false
+	M.hud.banner_t = 0.0
+
+func calm(at: Vector2, yaw: float) -> void:
+	if M.menu.visible: M.menu.toggle()
+	M.dialog.close()
+	M.player.busy = false
+	M.hud.visible = true
+	var E: Ecosystem = Game.world.eco
+	for i in range(E.beasts.size() - 1, -1, -1):
+		var b = E.beasts[i]
+		if not is_instance_valid(b): E.beasts.remove_at(i)
+		elif b.kind == Beast.WILD: E.beasts.remove_at(i); b.queue_free()
+	M.player.set_lock(null)
+	quiet()
+	tp(at.x, at.y, yaw)
+	await w(20)
+
+# the nearest thing of a kind to gather
+func find(types: Array, from: Vector2) -> Dictionary:
+	var best := {}
+	var bd := 1e9
+	for q in Game.world.props_around(Vector3(from.x, 0, from.y), 120.0):
+		if not q.type in types: continue
+		var d: float = Vector2(q.pos.x - from.x, q.pos.z - from.y).length()
+		if d < bd: bd = d; best = q
+	return best
+
+func walk_up(q: Dictionary, gap := 1.0) -> void:
+	var r: float = float(World.RADII.get(q.type, 0.4)) * q.scale + gap
+	var yaw := 0.7
+	await calm(Vector2(q.pos.x + sin(yaw) * r, q.pos.z + cos(yaw) * r), yaw)
+
+func wants(k: String) -> bool:
+	return want.is_empty() or k in want
+
+func _ready() -> void:
+	var a := OS.get_cmdline_user_args()
+	dir = a[0]
+	if a.size() > 1: want = a[1].replace("\\", "").split(",")
+	Game.quality = 1
+	M = load("res://scenes/main.tscn").instantiate()
+	Game.new_profile("Aren", "ignis")
+	if OS.has_environment("UI"): Game.P.settings["ui"] = float(OS.get_environment("UI"))
+	M.set_script(load("res://src/main.gd"))
+	add_child(M)
+	M.start()
+	Game.P.clock = 0.40
+	Game.P.weather = "clear"
+	Game.world.eco.set_process(false)
+	await w(30)
+	var c: Vector3 = Game.world.site_pos("hearthwall")
+	var elder: Vector3 = M.npcs[0].pos
+	if wants("talk"):
+		await calm(Vector2(c.x, c.z + 14.0), 0.0)
+		await w(60)
+		await snap("first_view")
+		await calm(Vector2(elder.x + 0.6, elder.z + 2.2), 0.1)
+		await snap("elder_prompt")
+		M.interact()
+		await w(50)
+		await snap("elder_offer")
+		var b: Array = M.dialog.find_children("*", "Button", true, false)
+		if not b.is_empty(): b[0].pressed.emit()
+		await w(8)
+		await snap("accepted")
+		await w(70)
+		await snap("tracking")
+	if wants("walk"):
+		if Game.P.quests.is_empty(): Game.quest_start("m01")
+		await calm(Vector2(c.x + 8.0, c.z - 46.0), 0.4)
+		await snap("to_marker")
+	if wants("gather"):
+		var q := find(["bush", "fern", "reeds"], Vector2(c.x + 30.0, c.z - 70.0))
+		await walk_up(q, 0.9)
+		await snap("plant_prompt")
+		M.interact()
+		await w(5)
+		await snap("plant_swing")
+		await w(8)
+		await snap("plant_after")
+		q = find(["rock", "rock_s", "rock_b", "boulder", "rocks"], Vector2(c.x - 30.0, c.z - 70.0))
+		if q.is_empty(): q = find(World.HARVEST.keys().filter(func(k): return k.begins_with("rock")), Vector2(c.x, c.z - 60.0))
+		await walk_up(q, 0.9)
+		M.interact()
+		await w(9)
+		await snap("stone_swing")
+		for i in 3: await w(30); M.interact()
+		await w(10)
+		await snap("stone_after")
+	if wants("wild"):
+		await calm(Vector2(95, 260), -0.7)
+		var f := foe("flora_grazor", 4, 13.0, 2.0)
+		f.set_process(false)
+		f.model.pose = "graze"
+		f.yaw = M.player.cam_yaw + 1.9
+		f.model.rotation.y = f.yaw
+		for k in 30: f.model.animate(0.05)
+		await w(20)
+		await snap("wild_seen")
+		M.player.set_lock(f)
+		await w(30)
+		await snap("wild_locked")
+		Game.P.inv["sweet_berry"] = 3
+		M.throw_bait("sweet_berry")
+		await w(30)
+		await snap("lure")
+		f.data.hp *= 0.25
+		Game.P.inv["stone_rough"] = 5
+		quiet()
+		M.throw_stone("stone_rough")
+		await w(14)
+		await snap("throw")
+		await w(40)
+		await snap("ritual")
+		await tap_ring()
+		await snap("ritual_tap")
+		var bd: Bonding = M.hud.bonding
+		bd.phase = "end"
+		bd.settle(false, bd.beast.data)
+		await w(14)
+		await snap("broke_free")
+		await w(100)
+		f.dead = false
+		f.bonding = false
+		M.player.set_lock(f)
+		quiet()
+		M.throw_stone("stone_rough")
+		await w(60)
+		bd = M.hud.bonding
+		bd.phase = "end"
+		bd.settle(true, bd.beast.data)
+		await w(20)
+		await snap("bond_won")
+		await w(60)
+		await snap("bond_after")
+		await w(110)
+		await snap("bond_settled")
+		M.menu.open("Beasts")
+		M.menu._sel = Game.P.party[-1].uid
+		M.menu.show_tab("Beasts")
+		await w(20)
+		await snap("new_companion")
+	if wants("level"):
+		await calm(Vector2(95, 260), -0.7)
+		await w(60)
+		Game.gain_xp(200)
+		await w(30)
+		await snap("level_up")
+		await w(150)
+		var me: Dictionary = Game.active_beast()
+		me.level = 24
+		me.bond = 80.0
+		Game.gain_beast_xp(me, 100000)
+		await w(30)
+		await snap("beast_grew")
+		await w(200)
+		M.menu.open("Beasts")
+		M.menu._sel = me.uid
+		M.menu.show_tab("Beasts")
+		await w(20)
+		await snap("evolution_offer")
+	if wants("craft"):
+		for k in ["wood", "stone", "fiber", "sweet_berry", "soft_fur", "cloth", "ingot"]:
+			if DB.items.has(k): Game.P.inv[k] = 40
+		await calm(Vector2(c.x + 7.0, c.z - 1.8), 0.0)
+		await snap("bench_prompt")
+		M.interact()
+		await w(20)
+		await snap("craft_menu")
+		Game.P.inv["wood"] = 40
+		M.menu._item = "warm_cloak"
+		M.menu.show_tab("Craft")
+		await w(4)
+		var made := Game.craft("warm_cloak")
+		print("beasts [0] crafted ", made)
+		M.menu.again()
+		await w(6)
+		await snap("crafted")
+		if M.menu.visible: M.menu.toggle()
+		await w(12)
+		await snap("craft_blow")
+		await w(22)
+		await snap("craft_blow2")
+	if wants("camp"):
+		for k in ["wood", "stone", "fiber", "cloth", "ingot"]:
+			if DB.items.has(k): Game.P.inv[k] = 60
+		await calm(Vector2(95, 262), -0.7)
+		quiet()
+		M.build("campfire")
+		await w(6)
+		await snap("placed_fire")
+		await w(40)
+		M.player.yaw += 1.4
+		M.build("tent")
+		await w(30)
+		await snap("placed_tent")
+		await w(200)
+		await snap("camp_quiet")
+		var s: Dictionary = M.built.filter(func(x): return x.data.id == "campfire" and x.node != null)[-1]
+		tp(s.data.x + sin(-0.7) * 2.2, s.data.z + cos(-0.7) * 2.2, -0.7)
+		await w(30)
+		await snap("camp_prompt")
+		M.interact()
+		await w(40)
+		await snap("camp_dialog")
+		Game.P.clock = 0.90
+		M.dialog.close()
+		M.player.busy = false
+		M.hud.visible = true
+		await w(30)
+		await snap("night_camp")
+		M._rest(s.data)
+		await w(20)
+		await snap("rested")
+	if wants("night"):
+		Game.P.clock = 0.92
+		await calm(Vector2(c.x + 4.0, c.z + 16.0), 0.2)
+		await w(30)
+		await snap("night_village")
+		await calm(Vector2(95, 260), -0.7)
+		var f2 := foe("flora_grazor", 6, 10.0, 1.0)
+		f2.set_process(false)
+		M.player.set_lock(f2)
+		await w(30)
+		await snap("night_fight")
+		Game.P.clock = 0.40
+	if wants("ride"):
+		await calm(Vector2(40, 250), 0.4)
+		Game.P.party[0] = Rules.new_beast("ignirath", 40)
+		Game.P.party[0].bond = 80.0
+		Game.P.active = 0
+		Game.P.inv["saddle"] = 1
+		M.summon()
+		await w(10)
+		await snap("ride_ready")
+		M.player.toggle_ride()
+		M.player.stick_test = Vector2(0, -1)
+		await w(40)
+		await snap("riding")
+		M.player.stick_test = Vector2.ZERO
+		M.player.toggle_ride()
+	if wants("fly"):
+		Game.P.inv["glider"] = 1
+		await calm(Vector2(40, 330), 0.6)
+		M.player.global_position.y += 30.0
+		M.player.grounded = false
+		M.player.gliding = true
+		M.player.jump_held = true
+		M.player.cam.global_position = M.player.global_position
+		M.player.stick_test = Vector2(0, -1)
+		await w(30)
+		await snap("gliding")
+		M.player.stick_test = Vector2.ZERO
+		M.player.gliding = false
+		M.player.jump_held = false
+	if wants("swim"):
+		var W: World = Game.world
+		var sp := Vector2.ZERO
+		for r in range(0, 400, 6):
+			for k in 16:
+				var q2 := Vector2(-690 + cos(k * 0.39) * r, 330 + sin(k * 0.39) * r)
+				if sp == Vector2.ZERO and W.height_at(q2.x, q2.y) < -2.2: sp = q2
+		await calm(sp, 0.4)
+		M.player.global_position.y = -0.9
+		M.player.stick_test = Vector2(0, -1)
+		await w(40)
+		await snap("swimming")
+		M.player.stick_test = Vector2.ZERO
+	if wants("storm"):
+		await calm(Vector2(95, 260), -0.7)
+		for t in range(0, 400):
+			Game.P.day = t / 10
+			Game.P.clock = 0.30 + 0.04 * (t % 10)
+			if Game.weather_in("verdant_vale") in ["storm", "rain"]: break
+		await w(90)
+		await snap("storm")
+		Game.P.clock = 0.40
+	if wants("faint"):
+		await calm(Vector2(95, 260), -0.7)
+		M.player.take_hit(9999.0, null, true)
+		await w(20)
+		await snap("fallen")
+		await w(75)
+		await snap("waking")
+		await w(60)
+		await snap("woke")
+	if wants("map"):
+		await calm(Vector2(c.x, c.z + 14.0), 0.0)
+		M.menu.open("Map")
+		await w(20)
+		await snap("map")
+		if M.menu.visible: M.menu.toggle()
+	if wants("friend"):
+		await calm(Vector2(c.x + 1.0, c.z + 14.0), 0.0)
+		var rp := RemotePlayer.new()
+		rp.nick = "Brisa"
+		rp.peer = 2
+		Game.world.add_child(rp)
+		var at: Vector3 = M.player.global_position + Vector3(0.9, 0, -3.0)
+		rp.global_position = at
+		rp.net_p = at
+		rp.net_yaw = PI
+		await w(20)
+		await snap("friend")
+	get_tree().quit()

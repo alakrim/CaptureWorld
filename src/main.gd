@@ -38,8 +38,9 @@ func start(arrive := false) -> void:
 		W.eco.beasts.clear(); W.eco.set_process(true); W.refresh_props()
 	make_world()
 	player = Player.new(); W.add_child(player); var p: Array = Game.P.pos; player.global_position = Vector3(p[0], W.height_at(p[0], p[2]), p[2]); W.eco.persons[1] = player; Game.biome = W.biome_at(p[0], p[2])
-	Game.apply_ui(); hud = HUD.new(); hud.main = self; hud.pl = player; ui.add_child(hud); menu = GameMenu.new(); menu.main = self; ui.add_child(menu); dialog = Dialog.new(); ui.add_child(dialog); dialog.on_close = func(): player.busy = false; talking_to = ""; hud.visible = true
+	Game.apply_ui(); hud = HUD.new(); hud.main = self; hud.pl = player; ui.add_child(hud); menu = GameMenu.new(); menu.main = self; ui.add_child(menu); dialog = Dialog.new(); ui.add_child(dialog); dialog.on_close = func(): player.busy = false; player.talk_with = null; talking_to = ""; hud.visible = true
 	Game.leveled.connect(_on_leveled); Game.journal.connect(func(e: String, id: String, _n: float, _i: Dictionary): if e == "evolve": for q in Game.P.party: if q.id == id: _evolved = str(q.uid))
+	Game.journal.connect(func(e: String, _id: String, _n: float, _i: Dictionary): _crafted = _crafted or e == "craft")
 	for s in Game.P.built: _place_built(s)
 	summon(); camp_beasts(); W.update_focus(player.global_position); for i in 40: W.eco.try_spawn(player.global_position, true) if W.eco.beasts.size() < W.eco.MAX[Game.quality] else 0
 	if arrive: var a := Arrival.new(); a.main = self; ui.add_child(a)
@@ -170,9 +171,15 @@ class CampBeast extends BeastModel:
 # ---- interaction ----
 func _process(dt: float) -> void:
 	if player == null: return
+	if _crafted and not menu.visible: _crafted = false; _work()
 	_t += dt; if _t < 0.2: return
 	_t = 0.0; var p := player.global_position; var b := W.biome_at(p.x, p.z); Game.biome = b; Game.altar = W.site_near(p, 6.0); if Game.altar == "hearthwall": Game.altar = ""
-	if b != _biome_seen: _biome_seen = b; banner(DB.biomes[b].name); Sfx.play("place_name", 1.0, -9); if not Game.P.biomes.has(b): Game.P.biomes[b] = true; Game.journal.emit("discover", b, 1, {}); Game.gain_xp(60)
+	_tell_growth()
+	if b != _biome_seen:
+		# the first look has a greeting of its own, so the country is only named on a crossing
+		if _biome_seen != "": banner(DB.biomes[b].name); Sfx.play("place_name", 1.0, -9)
+		_biome_seen = b
+		if not Game.P.biomes.has(b): Game.P.biomes[b] = true; Game.journal.emit("discover", b, 1, {}); Game.gain_xp(60)
 	if Game.altar != "" and not Game.altar in Game.P.get("altars", []): Game.P["altars"] = Game.P.get("altars", []) + [Game.altar]; Game.toast.emit("The altar notices you", Color("#a0fff0"))
 	if Game.altar != "": Game.journal.emit("reach", Game.altar, 1, {})
 	var mark := Landmarks.near(p); if mark != "" and Game.find_landmark(mark): Game.toast.emit(Landmarks.by_id(mark).lore, Color("#f4e4c0"))
@@ -189,7 +196,7 @@ func interact() -> void:
 	match _use.get("k", ""):
 		"npc": _talk(_use.v)
 		"altar": _altar()
-		"pick": var q: Dictionary = _use.v; player.gesture("pick"); Game.give(q.item, 1); q.node.queue_free(); pickups.erase(q); Sfx.play("pick", 1.0, -8)
+		"pick": var q: Dictionary = _use.v; player.gesture("pick"); FX.one.after(0.3, _motes.bind(q.pos + Vector3(0, 0.2, 0), Color("#fff0b0"))); Game.give(q.item, 1); q.node.queue_free(); pickups.erase(q); Sfx.play("pick", 1.0, -8)
 		"built":
 			match _use.v.data.id:
 				"campfire", "tent": player.busy = true; hud.visible = false; dialog.say("Camp", "Resting heals everyone and passes the night.", [["Rest", _rest.bind(_use.v.data)], ["Cook", func(): menu.open("Craft")], ["Leave"]])
@@ -202,18 +209,67 @@ func _gather(q: Dictionary) -> void:
 	var h: Array = World.HARVEST[q.type]; var tool: String = h[3].trim_suffix("!"); if h[3].ends_with("!") and Game.count(tool) < 1: Game.toast.emit("You need a %s" % DB.item_name(tool), Color("#ffc0a0")); return
 	player.tool_in_hand = "tool_pick" if tool.contains("pick") else "tool_axe"; player.gesture("chop" if tool != "" else "pick"); Game.P.stamina = maxf(0.0, Game.P.stamina - 3.0); var d: Vector3 = q.pos - player.global_position; player.yaw = atan2(-d.x, -d.z); Sfx.play("throw", 1.3, -20); FX.one.after(0.27 if tool != "" else 0.12, _chip.bind(q, h[0], q.pos - d.normalized() * minf(0.45 * q.scale, 1.0) + Vector3(0, 0.95, 0), -d.normalized()))
 	var better: bool = tool != "" and Game.count(tool) > 0; _hits[q.i] = int(_hits.get(q.i, 0)) + (2 if better else 1); if _hits[q.i] < h[4]: return
-	_hits.erase(q.i); Game.give(h[0], int(randi_range(h[1], h[2]) * (2 if better and not h[3].ends_with("!") else 1))); Game.gain_xp(3); W.hide_prop(q.i)
+	_hits.erase(q.i); FX.one.after(0.5, _motes.bind(q.pos + Vector3(0, 0.6, 0), Color("#d8f4a0") if h[0] in ["wood", "fibre", "sweet_berry"] else Color("#cfe8ff"))); Game.give(h[0], int(randi_range(h[1], h[2]) * (2 if better and not h[3].ends_with("!") else 1))); Game.gain_xp(3); W.hide_prop(q.i)
 	if randf() < 0.12 and h[0] in ["wood", "stone"]: Game.give("resin" if h[0] == "wood" else "stone_chip", 1)
 	var e: Array = EVO_NODE.get(Game.biome, ["", ""]); if q.type == e[0] and randf() < 0.05: Game.give(e[1], 1)
 # The blow lands a moment after the swing starts.
 func _chip(q: Dictionary, gives: String, at: Vector3, away: Vector3) -> void: Sfx.play("chop" if gives == "wood" else ("mine" if gives in ["stone", "ore", "crystal"] else "pick"), randf_range(0.9, 1.1), -7); W.shake_prop(q); FX.one.chips(at, "wood" if gives == "wood" else ("stone" if gives in ["stone", "ore", "crystal"] else "leaf"), away)
+# What was gathered leaps into the pack.
+func _motes(from: Vector3, c: Color) -> void:
+	if not FX.one.on: return
+	for i in FX.one.count(10):
+		var o := from + FX.any_dir() * 0.45
+		var time := randf_range(0.35, 0.65)
+		var to := player.global_position + Vector3(0, 1.25, 0)
+		FX.one.put(FX.GLOW if i % 3 else FX.STAR, o, (to - o) / time + Vector3(0, 3.0, 0), time, randf_range(0.10, 0.2), 0.05, c, 0.75, -6.0 / time)
+
+var _crafted := false
+# The work just done at a bench, seen once the journal is put away: two blows and a shower of sparks.
+func _work() -> void:
+	var at := Vector3.INF
+	for s in built:
+		var p := Vector3(s.data.x, 0, s.data.z)
+		if s.data.id in ["workbench", "forge", "campfire"] and Vector2(p.x - player.global_position.x, p.z - player.global_position.z).length() < 5.5: at = p; at.y = W.height_at(p.x, p.z) + 0.95; break
+	if at == Vector3.INF or player.riding: return
+	var d := at - player.global_position
+	player.yaw = atan2(-d.x, -d.z)
+	player.tool_in_hand = "tool_hammer"
+	for k in 2:
+		FX.one.after(0.7 * k + 0.02, func(): if is_instance_valid(player): player.gesture("chop"))
+		FX.one.after(0.7 * k + 0.3, func(): FX.one.burst(at, Color("#ffd070"), 14, 1.0, 0.5); FX.one.put(FX.STAR, at, Vector3.ZERO, 0.25, 0.25, 0.9, Color("#fff4c0"), 0.8); Sfx.play("craft", 1.0 + 0.2 * k))
+
+# A companion that has met every condition for a new shape is announced once.
+func _tell_growth() -> void:
+	for b in Game.P.party:
+		if not DB.beasts[b.id].evolution: continue
+		var checks := Rules.evolution_checks(b, Game.world_state(), Game.P.inv)
+		var key := "%s:%s" % [b.uid, b.id]
+		var told: Array = Game.P.get("told", [])
+		if key in told or not checks.all(func(c): return c[1]): continue
+		Game.P["told"] = told + [key]
+		hud.announce(Game.bname(b), "Ready to grow  ·  see your beasts", "levelup", b.id)
+
+var _veil: ColorRect
+## Dips to black while the world is rearranged, so that nothing jumps.
+func dip(then: Callable, hold := 0.3) -> void:
+	if W.headless: then.call(); return
+	if _veil == null:
+		_veil = ColorRect.new(); _veil.color = Color("#07100c"); _veil.modulate.a = 0.0; _veil.z_index = 60
+		_veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); ui.add_child(_veil)
+	_veil.mouse_filter = Control.MOUSE_FILTER_STOP
+	var tw := _veil.create_tween()
+	tw.tween_property(_veil, "modulate:a", 1.0, 0.35)
+	tw.tween_callback(then)
+	tw.tween_interval(hold)
+	tw.tween_property(_veil, "modulate:a", 0.0, 0.6)
+	tw.tween_callback(func(): _veil.mouse_filter = Control.MOUSE_FILTER_IGNORE)
 func _forage(p: Vector3) -> void:
 	for q in pickups.duplicate(): if q.pos.distance_to(p) > 90.0: q.node.queue_free(); pickups.erase(q)
 	if pickups.size() >= 9 or randf() > 0.25: return
 	var a := randf() * TAU; var s := p + Vector3(cos(a), 0, sin(a)) * randf_range(20, 60); s.y = W.height_at(s.x, s.z); var item: String = DB.biomes[W.biome_at(s.x, s.z)].forage.pick_random(); if s.y < (-1.2 if item in ["pearl_clam", "river_minnow"] else 0.4) or W.normal_at(s.x, s.z).y < 0.8: return
 	pickups.append({"item": item, "pos": s, "node": W.place_static("pickup", s, randf() * 6.0, 1.1)})
 func _talk(n: Dictionary) -> void:
-	player.busy = true; hud.visible = false; talking_to = n.id; var who: String = NPC_NAMES[n.id]
+	player.busy = true; hud.visible = false; talking_to = n.id; var who: String = NPC_NAMES[n.id]; player.talk_to(n.node)
 	for id in Game.P.quests: var q: Dictionary = DB.quest_by_id[id]; if q.giver == n.id and Game.quest_complete(id): dialog.say(who, q.done if q.done != "" else "Good. I had a feeling about you, and I am rarely glad about those.", [["Thank you", func(): Game.quest_turn_in(id)]]); return
 	for q in DB.quests: if q.giver == n.id and Game.quest_available(q): dialog.say(who, q.intro, [["I will do it", func(): Game.quest_start(q.id)], ["Not now"]]); return
 	for id in Game.P.quests: var q: Dictionary = DB.quest_by_id[id]; if q.giver == n.id: dialog.say(who, "Still working on \"%s\"? Take your time. The beasts do." % q.name, [["On my way"]]); return
@@ -231,8 +287,9 @@ func _call_mythic(id: String) -> void:
 	if Game.take("firstborn_shard"): _wake(id, false)
 	else: Game.toast.emit("The altar wants a Firstborn Shard", Color("#ffc0a0"))
 func _rest(s: Dictionary) -> void:
-	Game.rest(); summon(); banner("Morning" if Game.P.clock < 0.4 else "Rested")
-	if s.id == "tent": Game.P.home = [s.x, s.z]
+	dip(func():
+		Game.rest(); summon(); banner("Morning" if Game.P.clock < 0.4 else "Rested")
+		if s.id == "tent": Game.P.home = [s.x, s.z], 0.6)
 func _wake(id: String, echo: bool) -> void:
 	var p := player.global_position - player.model.global_basis.z * 9.0; var lv := clampi(int(DB.beasts[id].habitat.level_range[0]) if echo else DB.beasts[id].habitat.level_range[1], 12, 70); var b := W.eco.spawn(id, lv, p, 0, echo); FX.one.ring(p, Color("#a0fff0"), 10.0, 1.4); Sfx.play("thunder"); banner(("Echo of " if echo else "") + DB.beasts[id].name); player.set_lock(b); if echo: b.target = player; b.state = "fight"; b.enraged = 60.0
 
@@ -265,7 +322,9 @@ func reward(id: String, level: int, echo: bool) -> void:
 	if d.ecology.locomotion == "flying" and d.stage + int(d.rarity in ["rare", "epic"]) >= 3 and randf() < 0.12: Game.give("sky_plume", 1)
 	if echo: var s: String = d.habitat.biomes[0]; Game.P["calmed"] = Game.P.get("calmed", []) + [s]; Game.journal.emit("echo", s, 1, {}); Game.give("firstborn_shard", 1); banner("The echo rests")
 func warden_down() -> void:
-	banner("You fall"); player.set_lock(null); Sfx.play("fail"); await get_tree().create_timer(2.6).timeout
+	banner("You fall"); player.set_lock(null); Sfx.play("fail"); await get_tree().create_timer(2.2).timeout
+	dip(_wake_at_home, 0.5)
+func _wake_at_home() -> void:
 	var lost := []; for k in Game.P.inv.keys(): if DB.items[k].kind in ["resource", "material"] and Game.count(k) > 3: var n := int(Game.count(k) * 0.2); if n > 0: Game.take(k, n); lost.append(k)
 	for b in W.eco.beasts: if is_instance_valid(b) and b.kind == Beast.WILD and b.state == "fight": b.state = "idle"; b.target = null
 	var h: Array = Game.P.home; player.global_position = Vector3(h[0], W.height_at(h[0], h[1]), h[1]); player.vel = Vector3.ZERO; player.downed = false; Game.P.hp = Game.max_hp() * 0.6; Game.P.food = maxf(Game.P.food, 30.0); player.exposure = 0.0; for b in Game.P.party: b.hp = maxf(b.hp, Rules.stat(b, "hp") * 0.3)
@@ -302,12 +361,23 @@ func build(id: String) -> void:
 	if W.site_near(p, 24.0) != "" or p.y < 0.4 or W.normal_at(p.x, p.z).y < 0.86: Game.toast.emit("The ground here will not do", Color("#ffc0a0")); return
 	if built.any(func(s): return Vector2(s.data.x - p.x, s.data.z - p.z).length() < (4.5 if "pen" in [id, s.data.id] else 1.8)): Game.toast.emit("Too close to something else", Color("#ffc0a0")); return
 	if Game.P.built.size() >= 60 or not Game.pay(DB.structures[id].cost): return
-	var s := {"id": id, "x": p.x, "z": p.z, "r": player.yaw}; Game.P.built.append(s); _place_built(s); Sfx.play("place", 1.0, -5); if id == "tent": Game.P.home = [p.x, p.z]
+	var s := {"id": id, "x": p.x, "z": p.z, "r": player.yaw}; Game.P.built.append(s); _place_built(s); Sfx.play("place", 1.0, -5); _raise(built[-1].node, p, r); if id == "tent": Game.P.home = [p.x, p.z]
 	Game.journal.emit("build", id, 1, {}); Game.gain_xp(20); camp_beasts(); Game.save()
 func _place_built(s: Dictionary) -> void:
 	var p := Vector3(s.x, W.height_at(s.x, s.z), s.z); var n := W.place_static(s.id, p, s.r); W.place_halos({s.id: [Transform3D()]}, n); var sol := [p, {"campfire": 0.7, "workbench": 0.9, "tent": 1.3, "chest": 0.6, "forge": 1.0, "totem": 0.4, "wall": 1.6, "planter": 0.9}.get(s.id, 0.0)]; if sol[1] > 0: W.solids.append(sol)
 	if s.id == "campfire": _fire(Vector3.ZERO, n); W.eco.fires.pop_back(); W.eco.fires.append(p)
 	built.append({"node": n, "data": s, "solid": sol})
+# A new piece of camp goes up with a swing of the hammer, a ring of dust and a little bounce.
+func _raise(n: Node3D, p: Vector3, reach: float) -> void:
+	if W.headless or n == null: return
+	player.tool_in_hand = "tool_hammer"; player.gesture("chop")
+	var full := n.scale
+	n.scale = full * 0.15
+	n.create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).tween_property(n, "scale", full, 0.45)
+	for i in 12:
+		var q := p + Vector3(cos(i * TAU / 12.0), 0, sin(i * TAU / 12.0)) * minf(reach * 0.55, 1.8)
+		q.y = W.height_at(q.x, q.z) + 0.1
+		FX.one.dust(q, W.dust_color(q), 2, 0.3, 1.2)
 func pack_up() -> void:
 	var b := {}; var bd := 7.0; for s in built: if s.node: var d := Vector2(s.data.x - player.global_position.x, s.data.z - player.global_position.z).length(); if d < bd: bd = d; b = s
 	if b.is_empty(): Game.toast.emit("Nothing of yours nearby", Color("#ffc0a0")); return

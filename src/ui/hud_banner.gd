@@ -20,12 +20,14 @@ func push(title: String, over := "", icon := "", color := UI.BRASS, portrait := 
 func refresh(dt: float, hold: bool) -> void:
 	if cur.is_empty():
 		if hold or queue.is_empty(): return
+		visible = true
 		cur = queue.pop_front()
 		tex = DB.icon(cur.portrait) if cur.portrait != "" else null
 		_t = 0.0
 	_t += dt * (1.6 if not queue.is_empty() else 1.0)
 	if _t >= TIME:
 		cur = {}
+		visible = false
 		queue_redraw()
 		return
 	visible = not hold

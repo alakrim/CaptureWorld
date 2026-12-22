@@ -49,7 +49,7 @@ func step(dt: float) -> void:
 	if _was_air and not airborne and free: land(maxf(0.0, -_vy))
 	_was_air = airborne
 	var ride := _s("ride", p.riding, dt, 5.0); var swim := _s("swim", p.swimming and not p.riding, dt, 4.0); var air := _s("air", airborne and not p.gliding, dt, 9.0); var gl := _s("glide", p.gliding, dt, 7.0); var cr := _s("crouch", p.crouching and free, dt, 6.0); var climb := _s("climb", p.climbing, dt, 6.0)
-	var s := v / sqrt(9.8 * LEG); var run := smoothstep(1.25, 2.1, s) * (1.0 - cr); var mv := smoothstep(0.02, 0.3, s) * (1.0 - ride) * (1.0 - swim) * (1.0 - maxf(air, gl)); var calm := _s("calm", v < 0.15 and p.grounded and not p.riding and act == "" and not p.crouching and not p.downed, dt, 1.6)
+	var s := v / sqrt(9.8 * LEG); var run := smoothstep(1.25, 2.1, s) * (1.0 - cr); var mv := smoothstep(0.02, 0.3, s) * (1.0 - ride) * (1.0 - swim) * (1.0 - maxf(air, gl)); var calm := _s("calm", v < 0.15 and p.grounded and not p.riding and act == "" and not p.crouching and not p.downed and not p.busy, dt, 1.6)
 	var duty := lerpf(0.62, 0.33, run); var amp := lerpf(0.30, 0.62, clampf(s / 2.4, 0.0, 1.0)); var stride := 2.0 * sin(amp) * LEG / duty * (1.0 + 0.15 * run); var was := phase
 	phase += dt * minf(v / stride, 2.9) if climb < 0.5 else dt * 1.7; var c := phase * TAU
 	if on_step.is_valid() and mv > 0.4 and int(phase * 2.0 + 0.1) != int(was * 2.0 + 0.1): on_step.call(run)
@@ -106,6 +106,7 @@ func step(dt: float) -> void:
 				cx += 0.24 * a; hx += 0.25 * a; roll += sin(e * 2.2) * 0.10 * a
 			"brow": var a := _env(e, 0.0, 0.4, T - 0.5, T); ax[1] = lerpf(ax[1], 1.55, a); az[1] = lerpf(az[1], 0.45, a); ex[1] = lerpf(ex[1], 2.0, a); hy += sin(e * 1.8) * 0.6 * a; cy += sin(e * 1.8) * 0.2 * a
 		if act_t >= T: act = ""
+	elif calm < 0.5: _next = maxf(_next, 8.0)
 	elif calm > 0.95:
 		_next -= dt
 		if _next < 0.0: _next = randf_range(7.0, 15.0); play(["strap", "stretch", "brow"].pick_random() if routine == "" else "brow")

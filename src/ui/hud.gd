@@ -99,9 +99,13 @@ func _ready() -> void:
 	_done_n = Game.P.done.size()
 
 func _on_toast(t: String, c: Color) -> void:
-	# these two have a banner of their own
-	if t.begins_with("Warden level ") or t.begins_with("Task complete: "): return
+	# these have a banner of their own
+	if t.begins_with("Warden level ") or t.begins_with("Task complete: ") or t.ends_with(" accepted the bond"): return
 	if is_instance_valid(_toasts) and _toasts.is_inside_tree(): _toasts.add(t, c)
+
+## A big moment from outside the HUD.
+func announce(title: String, over: String, icon: String, portrait := "") -> void:
+	_banner.push(title, over, icon, UI.GOOD, portrait)
 
 func _on_leveled(what: String) -> void:
 	if what == "warden": _banner.push("Level %d" % Game.P.level, "Warden level up", "levelup", UI.STAMINA)
@@ -169,6 +173,7 @@ func _process(dt: float) -> void:
 	var ritual := _ritual.refresh(bonding if is_instance_valid(bonding) else null, dt)
 	_world.modulate.a = move_toward(_world.modulate.a, 0.0 if ritual else 1.0, dt * 6.0)
 	_world.visible = _world.modulate.a > 0.01
+	if is_instance_valid(_toasts): _toasts.visible = not ritual
 	_banner.refresh(dt, ritual or pl.lock != null)
 	var low: bool = Game.P.hp < Game.max_hp() * 0.3
 	_hurt.visible = low
@@ -236,7 +241,7 @@ func _feed_buttons(dt: float) -> void:
 		for i in 4:
 			var key := "m%d" % i
 			if i >= b.moves.size():
-				_put(key, {"off": true}, dt)
+				_put(key, {"off": true}, dt, false)        # nothing to show until a move is learned
 				continue
 			var m: Dictionary = DB.moves[b.moves[i]]
 			var left: float = c.cds.get(b.moves[i], 0.0) if alive else 0.0

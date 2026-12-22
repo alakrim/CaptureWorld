@@ -123,6 +123,7 @@ func _find_stage() -> void:
 
 func _wildlife() -> void:
 	var E: Ecosystem = Game.world.eco
+	flight.wildlife(E)
 	for h in [["flora_grazor", 34.0, 410.0, 3], ["daisel", -28.0, 412.0, 4], ["sowkin", 58.0, 404.0, 2], ["flora_grazor", -56.0, 398.0, 2], ["bramlet", 8.0, 405.0, 2]]:
 		if not DB.beasts.has(h[0]): continue
 		for i in h[3]:
@@ -457,7 +458,7 @@ func _frame() -> void:
 	else:
 		var at := _ground(stage_at.x, stage_at.y - 3.0)
 		cam.fov = 40
-		cam.global_position = at + Vector3(0, 2.15, 6.4)
+		cam.global_position = at + Vector3(0, 1.18, 6.4)
 		cam.look_at(at + Vector3(0, 0.12, 0))
 		Game.world.update_focus(at)
 

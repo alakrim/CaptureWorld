@@ -109,7 +109,9 @@ static func craft(m: GameMenu) -> void:
 	var shelf: VBoxContainer = s[0]
 	var card: VBoxContainer = s[1]
 	var all: Array = DB.items.keys().filter(func(i): return not DB.items[i].recipe.is_empty())
-	if not m._item in all: m._item = all[0]
+	if not m._item in all:
+		var ready: Array = all.filter(func(i): return st.has(DB.items[i].station) and Game.can_pay(DB.items[i].recipe))
+		m._item = all[0] if ready.is_empty() else ready[0]
 	for group in [["Ready to make", true], ["Not yet", false]]:
 		var ids: Array = all.filter(func(i): return (st.has(DB.items[i].station) and Game.can_pay(DB.items[i].recipe)) == group[1])
 		if ids.is_empty(): continue
