@@ -1,6 +1,10 @@
 // Shared painterly light. Shade is never flat: cool sky light comes from above, warm bounce from the ground.
+#ifndef NIGHT_FADE
+#define NIGHT_FADE 0.55
+#endif
 global uniform vec3 sky_fill;
 global uniform vec3 ground_fill;
+global uniform float moonlit;   // by night colours fade towards silver blue, lamps bring them back
 // pale ground (snow, sand) would clip under full sun: roll its highlights off
 vec3 soft_bright(vec3 c) { float m = max(c.r, max(c.g, c.b)); return c * mix(1.0, 0.80, smoothstep(0.50, 0.88, m)); }
 vec3 sky_light(float up) { return mix(ground_fill, sky_fill, up * 0.5 + 0.5); }
@@ -11,7 +15,8 @@ void toon_lit(vec3 n, vec3 l, vec3 v, float att, vec3 lc, vec3 alb, bool dir, fl
 	if (dir) {
 		float sun = lit * att;
 		diff += sky_light(up) + lc * (0.10 * d + sun * 0.72 + smoothstep(0.78, 0.96, d) * att * 0.18);
-		diff += lc * vec3(0.30, 0.08, -0.04) * smoothstep(0.40, 0.50, d) * smoothstep(0.66, 0.54, d) * att * 0.55; // a warm seam where light turns to shade
+		diff += lc * vec3(0.30, 0.08, -0.04) * smoothstep(0.40, 0.50, d) * smoothstep(0.66, 0.54, d) * att * 0.55 * (1.0 - moonlit); // a warm seam where light turns to shade
+		vec3 silver = dot(alb, vec3(0.30, 0.55, 0.15)) * vec3(0.72, 1.0, 1.42); diff *= mix(vec3(1.0), silver / max(alb, vec3(0.03)), moonlit * NIGHT_FADE);
 	} else { diff += lc * lit * att; }
 	float rim = pow(1.0 - max(dot(n, v), 0.0), 3.5) * smoothstep(0.35, 0.7, d) * (dir ? mix(0.25, 1.0, att) : att * 0.5);
 	spec += lc * rim * 0.20 * gloss;

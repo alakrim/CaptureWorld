@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode diffuse_burley, specular_disabled, shadows_disabled;
+#define NIGHT_FADE 0.16
 #include "res://shaders/toon.gdshaderinc"
 uniform vec4 tint : source_color = vec4(1.0);
 uniform vec4 flash : source_color = vec4(1.0, 1.0, 1.0, 0.0);

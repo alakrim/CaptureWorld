@@ -25,7 +25,7 @@ void fragment() {
 	// meadow: strokes near by, warm and cool patches further out
 	float st = (s1.r - 0.5) * 0.55 * near + (s2.r - 0.5) * 0.62;
 	vec3 g = texture(ground_tex, uv).rgb; vec3 g0 = g; float off = 1.0 - smoothstep(0.30, 0.55, aux.b);
-	float sand = smoothstep(0.14, 0.30, g0.r - g0.b) * smoothstep(0.26, 0.42, g0.r) * smoothstep(0.0, 0.10, g0.r - g0.g) * off; float snow = smoothstep(0.38, 0.55, min(g0.r, g0.b)) * smoothstep(-0.04, 0.04, g0.b - g0.r) * off;
+	float sand = smoothstep(0.14, 0.30, g0.r - g0.b) * smoothstep(0.26, 0.42, g0.r) * smoothstep(0.0, 0.10, g0.r - g0.g) * off * (1.0 - smoothstep(0.05, 0.22, aux.g)); float snow = smoothstep(0.38, 0.55, min(g0.r, g0.b)) * smoothstep(-0.04, 0.04, g0.b - g0.r) * off;
 	g *= 1.0 + st * 0.62 * (1.0 - sand * 0.45) * (1.0 - snow * 0.72);
 	vec2 rip = vec2(0.0);
 	if (sand + snow > 0.02) { // the wind combs sand into ripples and snow into long soft drifts
@@ -62,7 +62,14 @@ void fragment() {
 	ALBEDO = soft_bright(mix(g, rock, r)) * mix(1.0, 0.72, wet * (1.0 - r * 0.5));
 	NORMAL = normalize((VIEW_MATRIX * vec4(mix(normalize(mix(n, vec3(0.0, 1.0, 0.0), 0.25) - vec3(rip.x, 0.0, rip.y)), nn, r), 0.0)).xyz);
 	float lava = smoothstep(0.35, 0.7, aux.g + (s2.r - 0.5) * 0.4);
-	EMISSION = mix(vec3(0.0), mix(vec3(1.0, 0.16, 0.02), vec3(1.0, 0.72, 0.2), smoothstep(0.4, 0.7, texture(noise_tex, wp.xz * 0.05 + TIME * 0.008).r)), lava) * 1.3;
+	EMISSION = vec3(0.0);
+	if (lava > 0.01) { // slow plates of dark crust ride on the melt; the seams and the banks glow
+		vec2 fl = wp.xz + (texture(noise_tex, wp.xz * 0.02 + TIME * 0.004).rg - 0.5) * 5.0 + vec2(TIME * 0.22, TIME * 0.13);
+		vec4 pl = texture(rockp_tex, fl * 0.052); vec4 ps = texture(rockp_tex, fl.yx * 0.17 + 0.3); float crust = smoothstep(0.42, 0.86, pl.g * mix(1.0, ps.g, 0.5) + (texture(noise_tex, wp.xz * 0.035 - TIME * 0.006).r - 0.5) * 0.9);
+		float bank = smoothstep(0.75, 0.40, aux.g); crust *= 1.0 - bank * 0.8; float heat = 0.5 + 0.5 * sin(TIME * 0.9 + pl.r * 9.0 + ps.r * 4.0);
+		vec3 melt = mix(vec3(1.0, 0.24, 0.02), vec3(1.0, 0.74, 0.22), smoothstep(0.30, 0.85, 1.0 - pl.g * 0.7 + heat * 0.22 + bank * 0.25)); vec3 skin = mix(vec3(0.20, 0.035, 0.02), vec3(0.62, 0.10, 0.015), smoothstep(0.55, 0.15, pl.r * 0.6 + ps.r * 0.4) + heat * 0.12);
+		EMISSION = mix(melt * 1.25, skin, crust * 0.88) * lava;
+	}
 	// frost and quartz catch the light, one grain at a time
 	if (snow + sand > 0.02 && d < 38.0) { vec2 gc = wp.xz * 9.0; vec2 gi = floor(gc); float gh = fract(sin(dot(gi, vec2(12.9898, 78.233))) * 43758.5453); vec2 gp = fract(gc) - 0.5 - (vec2(fract(gh * 57.0), fract(gh * 131.0)) - 0.5) * 0.6; float gl = step(0.90, gh) * smoothstep(0.16, 0.02, length(gp)) * pow(0.5 + 0.5 * sin(gh * 400.0 + dot(CAMERA_POSITION_WORLD.xz, vec2(2.1, 1.7)) + TIME * 0.9), 6.0); EMISSION += vec3(0.95, 1.0, 1.0) * gl * (snow * 0.9 + sand * 0.35) * (1.0 - r) * (1.0 - smoothstep(16.0, 38.0, d)); }
 	EMISSION += vec3(0.030, 0.048, 0.080) * snow * (1.0 - r);
