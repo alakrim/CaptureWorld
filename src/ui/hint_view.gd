@@ -81,7 +81,7 @@ func _need() -> Dictionary:
 		"bond": locked and pl.lock.state != "flee" and (pl.lock.hp_ratio() < 0.45 or pl.lock.asleep()) and Game.count(hud.stone) > 0,
 		"camp": main.build_spot("campfire")[1] == "" and quests.has("m01") and quests.m01.prog[3] < 1 and Game.count("wood") >= int(DB.structures.campfire.cost.wood) and Game.count("stone") >= int(DB.structures.campfire.cost.get("stone", 0)),
 		"craft": hud.hint == "Craft" and quests.has("m02"),
-		"map": not Game.P.done.is_empty() or pl.global_position.distance_to(village) > 130.0,
+		"map": not Game.P.done.is_empty() or not quests.has("m01") and pl.global_position.distance_to(village) > 130.0,
 	}
 
 func _ahead(b: Beast) -> bool:
@@ -122,10 +122,10 @@ func refresh(dt: float) -> void:
 		queue_redraw()
 		_sig = current
 
-## Over the elder's head, or the bush to pick, until the first task is done.
+## Over the elder's head, or the bush to pick, until the first two tasks are done.
 func _beacons() -> Array:
 	var out := []
-	if not Guide.on() or not Game.P.get("tour", false) or "m01" in Game.P.done or main.menu.visible or hud._war or hud.pl.busy: return out
+	if not Guide.on() or not Game.P.get("tour", false) or "m02" in Game.P.done or main.menu.visible or hud._war or hud.pl.busy: return out
 	var cam := get_viewport().get_camera_3d()
 	if cam == null: return out
 	for m in main.markers():

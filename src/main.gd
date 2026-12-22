@@ -14,6 +14,7 @@ var camp_nodes := []
 var pickups := []              # {node, item, pos}
 var _use := {}
 var _t := 0.0
+var _now := 0.0
 var _hits := {}
 var ui: CanvasLayer
 var nav: FocusNav
@@ -193,7 +194,7 @@ func _process(dt: float) -> void:
 	if player == null: return
 	if FX.one.on: _tend_fires()
 	if _crafted and not menu.visible: _crafted = false; _work()
-	_t += dt; if _t < 0.2: return
+	_now += dt; _t += dt; if _t < 0.2: return
 	_t = 0.0; var p := player.global_position; var b := W.biome_at(p.x, p.z); Game.biome = b; Game.altar = W.site_near(p, 6.0); if Game.altar == "hearthwall": Game.altar = ""
 	_tell_growth()
 	if b != _biome_seen:
@@ -421,23 +422,51 @@ func _tutor() -> void:
 	var at := road_point(50.0, -9.0)
 	if player.global_position.distance_to(at) > 80.0: return
 	_friend = W.eco.spawn("bramlet", 2, at)
-## Where the first task can be done, for the marker: the nearest bush, tree or rock it asks for.
+## Where the first two tasks can be done, for the marker: the nearest bush, tree or rock that is still missing, flat
+## ground for a fire, the bench, the first beast to befriend.
 var _spot := {}
 func task_spot() -> Vector3:
-	if not Game.P.quests.has("m01"): return Vector3.INF
-	var pr: Array = Game.P.quests.m01.prog; var q: Dictionary = DB.quest_by_id.m01
-	for i in 3:
-		if pr[i] >= q.steps[i].count: continue
-		var want: String = q.steps[i].target
-		if _spot.get("want", "") != want or Game.P.harvest.has(_spot.get("i", "")) or player.global_position.distance_to(_spot.get("at", Vector3.ZERO)) > 90.0:
-			_spot = {"want": want, "at": Vector3.INF}
-			var near := 1e9
-			for o in W.props_around(player.global_position, 90.0):
-				if not World.HARVEST.has(o.type) or World.HARVEST[o.type][0] != want or String(World.HARVEST[o.type][3]).ends_with("!"): continue
-				var d: float = o.pos.distance_to(player.global_position)
-				if d < near: near = d; _spot = {"want": want, "at": o.pos, "i": str(o.i)}
-		return _spot.at
+	var P: Dictionary = Game.P
+	for id in ["m01", "m02"]:
+		if not P.quests.has(id): continue
+		var steps: Array = DB.quest_by_id[id].steps
+		for i in steps.size():
+			var s: Dictionary = steps[i]; var left: int = int(s.count) - int(P.quests[id].prog[i])
+			if left <= 0: continue
+			match s.type:
+				"gather": return _spot_of(s.target)
+				"build":
+					var short := _missing(DB.structures[s.target].cost, 1)
+					return _spot_of(short) if short != "" else (Vector3.INF if build_spot(s.target)[1] == "" else _spot_of("flat"))
+				"craft":
+					var short := _missing(DB.items[s.target].recipe, left)
+					return _spot_of(short) if short != "" else _spot_of("bench")
+				"capture": return _friend.global_position if is_instance_valid(_friend) and not _friend.dead else Vector3.INF
+			return Vector3.INF
 	return Vector3.INF
+func _missing(cost: Dictionary, times: int) -> String:
+	for k in cost: if Game.count(k) < int(cost[k]) * times: return k
+	return ""
+func _spot_of(want: String) -> Vector3:
+	var here := player.global_position
+	if want == "bench":
+		var best := Vector3.INF
+		for s in built: var q := Vector3(s.data.x, here.y, s.data.z); if s.data.id == "workbench" and q.distance_to(here) < best.distance_to(here): best = q
+		return best if best.distance_to(here) > 3.0 else Vector3.INF
+	if _spot.get("want", "") == want and not Game.P.harvest.has(_spot.get("i", "")) and here.distance_to(_spot.at) <= 90.0 and _now < _spot.until: return _spot.at
+	_spot = {"want": want, "at": Vector3.INF, "until": _now + 4.0}
+	if want == "flat":
+		for r in [6.0, 10.0, 15.0, 22.0, 30.0, 40.0]:
+			for k in 12:
+				var q: Vector3 = here + Vector3(cos(k * TAU / 12.0), 0, sin(k * TAU / 12.0)) * r; q.y = W.height_at(q.x, q.z)
+				if q.y > 0.5 and absf(q.y - here.y) < r * 0.5 and W.normal_at(q.x, q.z).y > 0.93 and W.site_near(q, 28.0) == "": _spot.at = q; _spot.until = INF; return q
+		return Vector3.INF
+	var near := 1e9
+	for o in W.props_around(here, 90.0):
+		if not World.HARVEST.has(o.type) or World.HARVEST[o.type][0] != want or String(World.HARVEST[o.type][3]).ends_with("!"): continue
+		var d: float = o.pos.distance_to(here)
+		if d < near: near = d; _spot = {"want": want, "at": o.pos, "i": str(o.i), "until": INF}
+	return _spot.at
 
 # ---- the village day ----
 var life: VillageLife

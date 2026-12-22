@@ -37,10 +37,6 @@ def campfire(M,rng):
         a=i*1.2566+.3; rod(M,(np.cos(a)*.52,.08,np.sin(a)*.52),(-np.cos(a)*.08,.42,-np.sin(a)*.08),.085,.065,DARK[0],6)
     for i in range(6): a=i*1.05; stone(M,(np.cos(a)*.22,.06,np.sin(a)*.22),(.11,.06,.11),rng,col=X("#ff7a22"),paint=(0,0))
     for q in range(len(M.uv)-6,len(M.uv)): M.uv[q][:,0]=.85
-    flame(M,(0,.12,0),.95,.25,rng,X("#ff5a18"),X("#ffc040"),6)
-    flame(M,(.14,.12,.08),.62,.13,rng,X("#ff6a18"),X("#ffd050"))
-    flame(M,(-.13,.12,-.06),.55,.14,rng,X("#ff7a20"),X("#ffd860"))
-    flame(M,(0,.14,0),.5,.14,rng,X("#ffd050"),X("#fff6c0"))
     # a kettle over the flames on a forked stand
     for x in (-.82,.82):
         rod(M,(x,-.05,0),(x,1.38,0),.045,.035,DARK[1],5); rod(M,(x,1.3,0),(x*.92,1.52,.08),.03,.02,DARK[1],4)
@@ -207,7 +203,6 @@ def forge(M,rng):
         p=(rng.uniform(-.55,.55),.77+rng.uniform(0,.05),rng.uniform(-.14,.4)); hot=rng.random()<.62
         stone(M,p,(.11,.07,.11),rng,col=mix(X("#ff5a14"),X("#ffc040"),rng.random()) if hot else X("#2c2226"),paint=(0,0))
         if hot: M.uv[-1][:,0]=.9
-    for x in (-.24,.08,.33): flame(M,(x,.8,.16+x*.2),.34,.08,rng,X("#ff6a18"),X("#ffe070"),4,1.4)
     for x in (-.82,.82): beam(M,[V(x,.82,.55),V(x*.98,1.7,.55)],.14,IRON[0],rng)
     lo=[V(-.95,1.62,-.3),V(.95,1.62,-.3),V(.95,1.62,.75),V(-.95,1.62,.75)]; hi=[V(-.34,2.35,.14),V(.34,2.35,.14),V(.34,2.35,.66),V(-.34,2.35,.66)]
     for i in range(4):

@@ -303,12 +303,21 @@ const LAMPS := {"tent": [[Vector3(0.27, 1.5, -1.52), 2.0, 0.6]], "workbench": [[
 ## one draw call of soft additive cards round every lamp and window placed with place_many
 func place_halos(many: Dictionary, parent: Node = null) -> void:
 	if headless: return
+	_flames(many, parent if parent else self)
 	var at := []
 	for n in many: if LAMPS.has(n): for t in many[n]: for l in LAMPS[n]: at.append([t * (l[0] as Vector3), l[1], l[2]])
 	if at.is_empty(): return
 	var q := QuadMesh.new(); q.size = Vector2.ONE; var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_custom_data = true; mm.mesh = q; mm.instance_count = at.size()
 	for i in at.size(): mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * at[i][1]), at[i][0])); mm.set_instance_custom_data(i, Color(at[i][2], 0, 0))
 	var m := ShaderMaterial.new(); m.shader = load("res://shaders/halo.gdshader"); var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.material_override = m; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mi.extra_cull_margin = 2.0; (parent if parent else self).add_child(mi)
+## fires: foot, width, height and how broad (see flame.gdshader)
+const FLAMES := {"campfire": [[Vector3(0, 0.10, 0), 0.95, 1.05, 1.0]], "forge": [[Vector3(-0.30, 0.80, 0.18), 0.46, 0.50, 0.9], [Vector3(0.12, 0.80, 0.10), 0.56, 0.62, 1.0], [Vector3(0.44, 0.80, 0.22), 0.36, 0.40, 0.7]]}
+func _flames(many: Dictionary, parent: Node) -> void:
+	var at := []; for n in many: if FLAMES.has(n): for t in many[n]: for f in FLAMES[n]: at.append([t * (f[0] as Vector3), f[1], f[2], f[3]])
+	if at.is_empty(): return
+	var q := QuadMesh.new(); q.size = Vector2.ONE; var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_custom_data = true; mm.mesh = q; mm.instance_count = at.size()
+	for i in at.size(): mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(at[i][1], at[i][2], at[i][1])), at[i][0])); mm.set_instance_custom_data(i, Color(fposmod(i * 0.37 + 0.13, 1.0), at[i][3], 0))
+	var m := ShaderMaterial.new(); m.shader = load("res://shaders/flame.gdshader"); var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.material_override = m; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mi.extra_cull_margin = 1.0; parent.add_child(mi)
 ## many copies of one still prop in one draw call (village clutter, walls, houses)
 func place_many(n: String, at: Array, shadows := true) -> void:
 	if headless: return

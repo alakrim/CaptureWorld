@@ -18,6 +18,8 @@ var _press := 0.0
 var _read := 0.0
 var _stuck := 0
 var _what := ""
+var _here := Vector3.ZERO
+var _since := 0.0
 func _process(_dt: float) -> void:
 	if _beat > 0 and Time.get_ticks_msec() - _beat > 40000: print("news ERROR: stalled"); get_tree().quit(1)
 func tick() -> void:
@@ -47,6 +49,8 @@ func think() -> void:
 		if _read > 2.5: _read = 0.0; var b: Button = M.dialog._c.get_child(0); say("answers \"%s\" to: %s" % [b.text, M.dialog._l.text.left(70)]); b.pressed.emit()
 		await tick(); return
 	_read = 0.0
+	if pl.global_position.distance_to(_here) > 3.0: _here = pl.global_position; _since = sec
+	if sec - _since > 45.0: say("ERROR: 45 seconds on one spot at %.0f, %.0f doing %s" % [pl.global_position.x, pl.global_position.z, _what]); _since = sec; _side = PI; _side_t = 3.0; await snap()
 	if pl.busy: _what = "watch"; pl.drive = Vector2.ZERO; await tick(); return
 	if M.menu.visible: M.menu.close(); await tick(); return
 	if pl.companion == null and M._waiting() and sec > 9.0: once("call", "calls the companion"); M._call_out(); await tick(); return
@@ -102,8 +106,13 @@ func gather_until(cost: Dictionary) -> bool:
 func need_for(id: String) -> void: if await gather_until(DB.structures[id].cost): await raise(id)
 func raise(id: String) -> void:
 	var why: String = M.build_spot(id)[1]
-	if why == "": M.player.drive = Vector2.ZERO; if press(1.5): M.build(id); say("builds " + id)
-	else: once("why" + id + why, "cannot build here: " + why); var c: Vector3 = Game.world.site_pos("hearthwall"); await go(M.player.global_position + (M.player.global_position - c).normalized() * 12.0, 1.0, false)
+	if why == "":
+		M.player.drive = Vector2.ZERO
+		if press(1.5): M.build(id); say("builds " + id)
+	else:
+		once("why" + id + why, "cannot build here: " + why); var c: Vector3 = Game.world.site_pos("hearthwall")
+		var out := M.player.global_position - c; out.y = 0.0
+		await go(c + out.normalized() * (60.0 if out.length() > 48.0 else 52.0) + Vector3(sin(sec * 0.2), 0, cos(sec * 0.2)) * 9.0, 1.0, false); return
 	await tick()
 func make_stones() -> void:
 	if not await gather_until({"stone": 15, "fibre": 10} if Game.count("stone_rough") < 1 or true else {}): return
