@@ -1,6 +1,6 @@
 #!/bin/bash
 # all headless tests, a few at a time: tests/run.sh [name ...]
 cd "$(dirname "$0")/.."; E=$(tools/check.sh); [[ $E == "scripts compile" ]] || { echo "$E"; exit 1; }; O=$(mktemp -d); export NET_PORT=$((20000 + $$ % 30000)); T=(${@:-rules fights eco climb story bond guide net})
-one() { export XDG_DATA_HOME=$(mktemp -d); F="--fixed-fps 20"; [[ $1 == host || $1 == join ]] && F="--max-fps 40"; timeout 240 godot --headless --path . $F res://tests/test.tscn -- $1 > $2/$1.txt 2>&1; echo "exit $?" >> $2/$1.txt; rm -rf "$XDG_DATA_HOME"; }
+one() { export XDG_DATA_HOME=$(mktemp -d); F="--fixed-fps 20"; [[ $1 == host || $1 == join ]] && F="--max-fps 40"; timeout ${LIMIT:-240} godot --headless --path . $F res://tests/test.tscn -- $1 > $2/$1.txt 2>&1; echo "exit $?" >> $2/$1.txt; grep -q " checks, " $2/$1.txt || echo "FAIL $1 gave no result" >> $2/$1.txt; rm -rf "$XDG_DATA_HOME"; }
 for t in "${T[@]}"; do while [ "$(jobs -rp | wc -l)" -ge 3 ]; do wait -n; done; if [ $t == net ]; then (one host $O & one join $O; wait) & else one $t $O & fi; done; wait
 for f in $O/*.txt; do grep -vE "^$|^Godot|leaked|RID|resources still|ObjectDB|at: (cleanup|clear)|Orphan" $f | cut -c1-230 | uniq -c | sed -E 's/^ +1 //' | head -${LINES_MAX:-45}; done; rm -rf $O
