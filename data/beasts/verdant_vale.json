@@ -1,0 +1,1914 @@
+[
+ {
+  "num": 1,
+  "id": "ignis",
+  "name": "Ignis",
+  "title": "Emberling Wolf",
+  "elements": [
+   "ember"
+  ],
+  "rarity": "uncommon",
+  "stage": 1,
+  "lore": "Young Ignis keep a coal warm in their throat and drop it into dry grass to flush out Nubbin. They sit very still beside Wardens they are judging.",
+  "habitat": {
+   "biomes": [
+    "verdant_vale",
+    "cinderlands"
+   ],
+   "spots": [
+    "sunny ridges",
+    "burnt clearings",
+    "warm rock ledges"
+   ],
+   "active": "day",
+   "weather": [
+    "clear"
+   ],
+   "level_range": [
+    3,
+    12
+   ]
+  },
+  "ecology": {
+   "diet": "carnivore",
+   "prey": [
+    "nubbin",
+    "piffinch"
+   ],
+   "social": "pack",
+   "group_size": [
+    2,
+    4
+   ],
+   "locomotion": "ground",
+   "temperament": "territorial"
+  },
+  "likes": [
+   "ember_pepper",
+   "warm_stones",
+   "fire"
+  ],
+  "dislikes": [
+   "rain",
+   "loud_noise"
+  ],
+  "stats": {
+   "hp": 56,
+   "atk": 66,
+   "def": 46,
+   "spd": 70,
+   "focus": 44
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "tackle"
+   },
+   {
+    "level": 1,
+    "id": "ember_bite"
+   },
+   {
+    "level": 6,
+    "id": "cinder_spit"
+   },
+   {
+    "level": 10,
+    "id": "claw_rake"
+   },
+   {
+    "level": 15,
+    "id": "flame_dash"
+   },
+   {
+    "level": 19,
+    "id": "kindle_heart"
+   },
+   {
+    "level": 24,
+    "id": "scorch_ring"
+   }
+  ],
+  "capture": {
+   "difficulty": 40,
+   "preferred_bait": "ember_pepper",
+   "condition": "Only lowers its guard when a fire burns nearby. Light one upwind and wait for it to sit.",
+   "condition_id": "near_fire"
+  },
+  "evolution": {
+   "to": "ignirath",
+   "level": 18,
+   "bond": 55,
+   "item": null,
+   "condition": "Win 25 battles together.",
+   "condition_id": "battles_won_25"
+  },
+  "work": {
+   "kindling": 2,
+   "guarding": 2
+  },
+  "drops": [
+   {
+    "item": "ember_tuft",
+    "chance": 0.5
+   },
+   {
+    "item": "soft_fur",
+    "chance": 0.3
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "canine",
+   "size": 0.8,
+   "bulk": 1.0,
+   "colors": {
+    "main": "#d9501f",
+    "belly": "#f8dcaa",
+    "accent": "#ffae2b"
+   },
+   "features": [
+    "horns_curved",
+    "mane_flame",
+    "tail_flame",
+    "ears_pointed"
+   ],
+   "glow": 0.4
+  }
+ },
+ {
+  "num": 2,
+  "id": "ignirath",
+  "name": "Ignirath",
+  "title": "Ridgefire Stalker",
+  "elements": [
+   "ember"
+  ],
+  "rarity": "rare",
+  "stage": 2,
+  "lore": "Ignirath hunt in pairs along cliff edges, one burning a line through the grass while the other waits where the prey must break cover.",
+  "habitat": {
+   "biomes": [
+    "verdant_vale",
+    "cinderlands"
+   ],
+   "spots": [
+    "cliff edges",
+    "scorched meadow"
+   ],
+   "active": "day",
+   "weather": [
+    "clear"
+   ],
+   "level_range": [
+    12,
+    18
+   ]
+  },
+  "ecology": {
+   "diet": "carnivore",
+   "prey": [
+    "nubbin",
+    "warrenok",
+    "bramlet"
+   ],
+   "social": "pair",
+   "group_size": [
+    2,
+    2
+   ],
+   "locomotion": "ground",
+   "temperament": "territorial"
+  },
+  "likes": [
+   "ember_pepper",
+   "warm_stones",
+   "high_places"
+  ],
+  "dislikes": [
+   "rain",
+   "shallow_water"
+  ],
+  "stats": {
+   "hp": 78,
+   "atk": 96,
+   "def": 66,
+   "spd": 90,
+   "focus": 58
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "ember_bite"
+   },
+   {
+    "level": 1,
+    "id": "claw_rake"
+   },
+   {
+    "level": 8,
+    "id": "cinder_spit"
+   },
+   {
+    "level": 18,
+    "id": "flame_dash"
+   },
+   {
+    "level": 24,
+    "id": "war_cry"
+   },
+   {
+    "level": 29,
+    "id": "scorch_ring"
+   },
+   {
+    "level": 38,
+    "id": "magma_lance"
+   }
+  ],
+  "capture": {
+   "difficulty": 58,
+   "preferred_bait": "ember_pepper",
+   "condition": "Will not be offered anything while it still has its footing. Break its stance during a lunge, then feed it.",
+   "condition_id": "staggered"
+  },
+  "evolution": {
+   "to": "ignavarr",
+   "level": 28,
+   "bond": 75,
+   "item": "cinder_core",
+   "condition": "Give a Cinder Core while standing in the Cinderlands, where its mane can draw on the old heat.",
+   "condition_id": "in_biome_cinderlands"
+  },
+  "work": {
+   "kindling": 3,
+   "guarding": 3
+  },
+  "drops": [
+   {
+    "item": "ember_tuft",
+    "chance": 0.6
+   },
+   {
+    "item": "tough_hide",
+    "chance": 0.3
+   }
+  ],
+  "ride": "ground",
+  "visual": {
+   "body": "canine",
+   "size": 1.5,
+   "bulk": 1.15,
+   "colors": {
+    "main": "#c93c1a",
+    "belly": "#f5d29c",
+    "accent": "#ffa31f"
+   },
+   "features": [
+    "horns_curved",
+    "mane_flame",
+    "tail_flame",
+    "ears_pointed",
+    "fangs"
+   ],
+   "glow": 0.55
+  }
+ },
+ {
+  "num": 3,
+  "id": "ignavarr",
+  "name": "Ignavarr",
+  "title": "Crownfire Sovereign",
+  "elements": [
+   "ember",
+   "brawn"
+  ],
+  "rarity": "epic",
+  "stage": 3,
+  "lore": "An Ignavarr no longer chases. It walks the ridge at noon with its mane roaring, and the rest of the valley rearranges itself to stay out of the way.",
+  "habitat": {
+   "biomes": [
+    "verdant_vale",
+    "cinderlands"
+   ],
+   "spots": [
+    "highest ridge",
+    "old burn scars"
+   ],
+   "active": "day",
+   "weather": [
+    "clear"
+   ],
+   "level_range": [
+    22,
+    28
+   ]
+  },
+  "ecology": {
+   "diet": "carnivore",
+   "prey": [
+    "flora_grazor",
+    "warrenok"
+   ],
+   "social": "solitary",
+   "group_size": [
+    1,
+    1
+   ],
+   "locomotion": "ground",
+   "temperament": "apex"
+  },
+  "likes": [
+   "ember_pepper",
+   "warm_stones",
+   "high_places"
+  ],
+  "dislikes": [
+   "rain",
+   "crowds"
+  ],
+  "stats": {
+   "hp": 112,
+   "atk": 138,
+   "def": 98,
+   "spd": 108,
+   "focus": 70
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "flame_dash"
+   },
+   {
+    "level": 1,
+    "id": "claw_rake"
+   },
+   {
+    "level": 30,
+    "id": "scorch_ring"
+   },
+   {
+    "level": 32,
+    "id": "war_cry"
+   },
+   {
+    "level": 36,
+    "id": "headlong_charge"
+   },
+   {
+    "level": 40,
+    "id": "magma_lance"
+   },
+   {
+    "level": 48,
+    "id": "last_coal"
+   }
+  ],
+  "capture": {
+   "difficulty": 80,
+   "preferred_bait": "ember_pepper",
+   "condition": "Accepts a bond only from someone who has pushed it to its last strength without fleeing.",
+   "condition_id": "low_hp"
+  },
+  "evolution": null,
+  "work": {
+   "kindling": 4,
+   "guarding": 4,
+   "hauling": 2
+  },
+  "drops": [
+   {
+    "item": "ember_tuft",
+    "chance": 0.8
+   },
+   {
+    "item": "hardwood_horn",
+    "chance": 0.3
+   }
+  ],
+  "ride": "ground",
+  "visual": {
+   "body": "canine",
+   "size": 2.2,
+   "bulk": 1.3,
+   "colors": {
+    "main": "#b72e16",
+    "belly": "#f3c98a",
+    "accent": "#ffc23a"
+   },
+   "features": [
+    "horns_curved",
+    "mane_flame",
+    "tail_flame",
+    "fangs",
+    "sparks"
+   ],
+   "glow": 0.75
+  }
+ },
+ {
+  "num": 4,
+  "id": "pibbet",
+  "name": "Pibbet",
+  "title": "Dewdrop Hopper",
+  "elements": [
+   "tide"
+  ],
+  "rarity": "uncommon",
+  "stage": 1,
+  "lore": "A Pibbet fills its throat sac from the morning mist and shares the water with whatever sits beside it, friend or not.",
+  "habitat": {
+   "biomes": [
+    "verdant_vale",
+    "mirror_lakes"
+   ],
+   "spots": [
+    "stream banks",
+    "misty hollows"
+   ],
+   "active": "dawn_dusk",
+   "weather": [
+    "rain",
+    "fog",
+    "clear"
+   ],
+   "level_range": [
+    2,
+    11
+   ]
+  },
+  "ecology": {
+   "diet": "omnivore",
+   "prey": [
+    "daisel"
+   ],
+   "social": "pair",
+   "group_size": [
+    1,
+    3
+   ],
+   "locomotion": "ground",
+   "temperament": "curious"
+  },
+  "likes": [
+   "river_minnow",
+   "rain",
+   "shallow_water"
+  ],
+  "dislikes": [
+   "fire",
+   "sudden_movement"
+  ],
+  "stats": {
+   "hp": 70,
+   "atk": 48,
+   "def": 56,
+   "spd": 48,
+   "focus": 58
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "tackle"
+   },
+   {
+    "level": 1,
+    "id": "water_jab"
+   },
+   {
+    "level": 6,
+    "id": "bubble_ward"
+   },
+   {
+    "level": 11,
+    "id": "riptide_rush"
+   },
+   {
+    "level": 16,
+    "id": "soothing_rain"
+   },
+   {
+    "level": 22,
+    "id": "whirl_pool"
+   }
+  ],
+  "capture": {
+   "difficulty": 36,
+   "preferred_bait": "river_minnow",
+   "condition": "Comes close only in rain, when it feels it has somewhere to hide.",
+   "condition_id": "in_rain"
+  },
+  "evolution": {
+   "to": "rillobard",
+   "level": 17,
+   "bond": 55,
+   "item": null,
+   "condition": "Level up during rainfall.",
+   "condition_id": "weather_rain"
+  },
+  "work": {
+   "watering": 2,
+   "medicine": 1
+  },
+  "drops": [
+   {
+    "item": "scale",
+    "chance": 0.4
+   },
+   {
+    "item": "resin",
+    "chance": 0.2
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "frog",
+   "size": 0.5,
+   "bulk": 1.1,
+   "colors": {
+    "main": "#3fa9c9",
+    "belly": "#e8f6d8",
+    "accent": "#2d6fd0"
+   },
+   "features": [
+    "ears_round",
+    "antennae",
+    "spots"
+   ],
+   "glow": 0.2
+  }
+ },
+ {
+  "num": 5,
+  "id": "rillobard",
+  "name": "Rillobard",
+  "title": "Stream Minstrel",
+  "elements": [
+   "tide"
+  ],
+  "rarity": "rare",
+  "stage": 2,
+  "lore": "Rillobard drum on their swollen throats to call rain to a dry patch of meadow, then charge a toll of insects from those who come to drink.",
+  "habitat": {
+   "biomes": [
+    "verdant_vale",
+    "mirror_lakes"
+   ],
+   "spots": [
+    "waterfall pools",
+    "stream banks"
+   ],
+   "active": "dawn_dusk",
+   "weather": [
+    "rain",
+    "fog"
+   ],
+   "level_range": [
+    11,
+    18
+   ]
+  },
+  "ecology": {
+   "diet": "omnivore",
+   "prey": [
+    "daisel"
+   ],
+   "social": "solitary",
+   "group_size": [
+    1,
+    1
+   ],
+   "locomotion": "water",
+   "temperament": "curious"
+  },
+  "likes": [
+   "river_minnow",
+   "rain",
+   "music"
+  ],
+  "dislikes": [
+   "fire",
+   "loud_noise"
+  ],
+  "stats": {
+   "hp": 106,
+   "atk": 68,
+   "def": 84,
+   "spd": 56,
+   "focus": 86
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "water_jab"
+   },
+   {
+    "level": 1,
+    "id": "bubble_ward"
+   },
+   {
+    "level": 12,
+    "id": "riptide_rush"
+   },
+   {
+    "level": 18,
+    "id": "tackle"
+   },
+   {
+    "level": 22,
+    "id": "soothing_rain"
+   },
+   {
+    "level": 30,
+    "id": "whirl_pool"
+   },
+   {
+    "level": 40,
+    "id": "geyser_burst"
+   }
+  ],
+  "capture": {
+   "difficulty": 56,
+   "preferred_bait": "river_minnow",
+   "condition": "Stops drumming only when your companion lies down. A beast ready to fight keeps it in the water.",
+   "condition_id": "companion_resting"
+  },
+  "evolution": null,
+  "work": {
+   "watering": 4,
+   "medicine": 2
+  },
+  "drops": [
+   {
+    "item": "scale",
+    "chance": 0.5
+   },
+   {
+    "item": "resin",
+    "chance": 0.3
+   }
+  ],
+  "ride": "water",
+  "visual": {
+   "body": "frog",
+   "size": 1.5,
+   "bulk": 1.35,
+   "colors": {
+    "main": "#2f8fc0",
+    "belly": "#dff2cf",
+    "accent": "#1f5bb8"
+   },
+   "features": [
+    "whiskers",
+    "back_leaves",
+    "spots",
+    "crest_spikes"
+   ],
+   "glow": 0.25
+  }
+ },
+ {
+  "num": 6,
+  "id": "clovet",
+  "name": "Clovet",
+  "title": "Meadow Sprig Cat",
+  "elements": [
+   "flora",
+   "lumen"
+  ],
+  "rarity": "uncommon",
+  "stage": 1,
+  "lore": "Clovet nap in clover with their leaf ruff turned to the sun. Scratched grass grows back greener where one has slept.",
+  "habitat": {
+   "biomes": [
+    "verdant_vale"
+   ],
+   "spots": [
+    "clover fields",
+    "sunlit banks"
+   ],
+   "active": "day",
+   "weather": [
+    "clear"
+   ],
+   "level_range": [
+    2,
+    11
+   ]
+  },
+  "ecology": {
+   "diet": "herbivore",
+   "prey": [],
+   "social": "solitary",
+   "group_size": [
+    1,
+    2
+   ],
+   "locomotion": "ground",
+   "temperament": "curious"
+  },
+  "likes": [
+   "sweet_berry",
+   "sunlight",
+   "flowers"
+  ],
+  "dislikes": [
+   "smoke",
+   "darkness"
+  ],
+  "stats": {
+   "hp": 56,
+   "atk": 50,
+   "def": 48,
+   "spd": 68,
+   "focus": 62
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "leaf_flick"
+   },
+   {
+    "level": 1,
+    "id": "tackle"
+   },
+   {
+    "level": 6,
+    "id": "light_mote"
+   },
+   {
+    "level": 10,
+    "id": "vine_lash"
+   },
+   {
+    "level": 15,
+    "id": "sap_mend"
+   },
+   {
+    "level": 21,
+    "id": "dawn_dash"
+   }
+  ],
+  "capture": {
+   "difficulty": 34,
+   "preferred_bait": "sweet_berry",
+   "condition": "Plays at dawn and dusk. Set berries down and let it come to you while the light is low.",
+   "condition_id": "at_dawn_dusk"
+  },
+  "evolution": {
+   "to": "clovenne",
+   "level": 17,
+   "bond": 60,
+   "item": null,
+   "condition": "Level up in daylight.",
+   "condition_id": "at_day"
+  },
+  "work": {
+   "planting": 2,
+   "medicine": 2
+  },
+  "drops": [
+   {
+    "item": "leaf_fibre",
+    "chance": 0.6
+   },
+   {
+    "item": "light_dust",
+    "chance": 0.2
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "feline",
+   "size": 0.55,
+   "bulk": 0.85,
+   "colors": {
+    "main": "#7fc24a",
+    "belly": "#fbf3cf",
+    "accent": "#ffd95a"
+   },
+   "features": [
+    "mane_leaf",
+    "tail_leaf",
+    "ears_pointed",
+    "flowers"
+   ],
+   "glow": 0.2
+  }
+ },
+ {
+  "num": 7,
+  "id": "clovenne",
+  "name": "Clovenne",
+  "title": "Sunwreath Prowler",
+  "elements": [
+   "flora",
+   "lumen"
+  ],
+  "rarity": "rare",
+  "stage": 2,
+  "lore": "Clovenne walk a fixed round each day, mending trampled ground and sitting beside hurt beasts until they can stand.",
+  "habitat": {
+   "biomes": [
+    "verdant_vale"
+   ],
+   "spots": [
+    "flower terraces",
+    "cliff gardens"
+   ],
+   "active": "day",
+   "weather": [
+    "clear"
+   ],
+   "level_range": [
+    11,
+    18
+   ]
+  },
+  "ecology": {
+   "diet": "herbivore",
+   "prey": [],
+   "social": "solitary",
+   "group_size": [
+    1,
+    1
+   ],
+   "locomotion": "ground",
+   "temperament": "docile"
+  },
+  "likes": [
+   "sweet_berry",
+   "sunlight",
+   "flowers"
+  ],
+  "dislikes": [
+   "smoke",
+   "darkness"
+  ],
+  "stats": {
+   "hp": 80,
+   "atk": 68,
+   "def": 70,
+   "spd": 82,
+   "focus": 90
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "vine_lash"
+   },
+   {
+    "level": 1,
+    "id": "light_mote"
+   },
+   {
+    "level": 12,
+    "id": "sap_mend"
+   },
+   {
+    "level": 19,
+    "id": "mending_glow"
+   },
+   {
+    "level": 25,
+    "id": "pollen_cloud"
+   },
+   {
+    "level": 31,
+    "id": "halo_guard"
+   },
+   {
+    "level": 40,
+    "id": "sun_ray"
+   }
+  ],
+  "capture": {
+   "difficulty": 55,
+   "preferred_bait": "sweet_berry",
+   "condition": "Trusts a Warden who already walks with a flora or lumen companion.",
+   "condition_id": "companion_same_element"
+  },
+  "evolution": null,
+  "work": {
+   "planting": 3,
+   "medicine": 4
+  },
+  "drops": [
+   {
+    "item": "leaf_fibre",
+    "chance": 0.7
+   },
+   {
+    "item": "light_dust",
+    "chance": 0.4
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "feline",
+   "size": 1.2,
+   "bulk": 0.95,
+   "colors": {
+    "main": "#5fae3a",
+    "belly": "#f8efc4",
+    "accent": "#ffcf3f"
+   },
+   "features": [
+    "mane_leaf",
+    "tail_leaf",
+    "flowers",
+    "ears_pointed",
+    "halo"
+   ],
+   "glow": 0.4
+  }
+ },
+ {
+  "num": 8,
+  "id": "bramlet",
+  "name": "Bramlet",
+  "title": "Sprout Calf",
+  "elements": [
+   "flora"
+  ],
+  "rarity": "common",
+  "stage": 1,
+  "lore": "Bramlet follow the herd's path one hoof-print behind, nibbling what the grown ones loosen. A frightened calf freezes and pretends to be a shrub.",
+  "habitat": {
+   "biomes": [
+    "verdant_vale"
+   ],
+   "spots": [
+    "tall meadow",
+    "herd trails"
+   ],
+   "active": "day",
+   "weather": [],
+   "level_range": [
+    4,
+    13
+   ]
+  },
+  "ecology": {
+   "diet": "herbivore",
+   "prey": [],
+   "social": "herd",
+   "group_size": [
+    2,
+    5
+   ],
+   "locomotion": "ground",
+   "temperament": "docile"
+  },
+  "likes": [
+   "sweet_berry",
+   "tall_grass",
+   "sunlight"
+  ],
+  "dislikes": [
+   "fire",
+   "sudden_movement"
+  ],
+  "stats": {
+   "hp": 70,
+   "atk": 46,
+   "def": 58,
+   "spd": 36,
+   "focus": 36
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "tackle"
+   },
+   {
+    "level": 1,
+    "id": "leaf_flick"
+   },
+   {
+    "level": 7,
+    "id": "vine_lash"
+   },
+   {
+    "level": 10,
+    "id": "lick_wounds"
+   },
+   {
+    "level": 14,
+    "id": "bramble_charge"
+   },
+   {
+    "level": 20,
+    "id": "sap_mend"
+   }
+  ],
+  "capture": {
+   "difficulty": 28,
+   "preferred_bait": "sweet_berry",
+   "condition": "Approach from behind the tall grass. Once it has frozen as a shrub it will not eat.",
+   "condition_id": "unseen"
+  },
+  "evolution": {
+   "to": "flora_grazor",
+   "level": 18,
+   "bond": 70,
+   "item": null,
+   "condition": "Feed it its favourite food 15 times. A calf grows up only where it feels fed.",
+   "condition_id": "fed_favourite_15"
+  },
+  "work": {
+   "gathering": 2,
+   "planting": 1
+  },
+  "drops": [
+   {
+    "item": "leaf_fibre",
+    "chance": 0.6
+   },
+   {
+    "item": "tough_hide",
+    "chance": 0.2
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "bovine",
+   "size": 0.8,
+   "bulk": 1.2,
+   "colors": {
+    "main": "#8cc457",
+    "belly": "#e4efc0",
+    "accent": "#4f9a2e"
+   },
+   "features": [
+    "antlers",
+    "tail_leaf",
+    "back_leaves",
+    "ears_long"
+   ],
+   "glow": 0.0
+  }
+ },
+ {
+  "num": 9,
+  "id": "flora_grazor",
+  "name": "Flora-Grazor",
+  "title": "Leafmane Grazer",
+  "elements": [
+   "flora",
+   "brawn"
+  ],
+  "rarity": "rare",
+  "stage": 2,
+  "lore": "Flora-Grazor graze with eyes shut and ears open, seeding the ground behind them. A herd leader will take a blow rather than leave a calf.",
+  "habitat": {
+   "biomes": [
+    "verdant_vale"
+   ],
+   "spots": [
+    "open meadow",
+    "valley floor"
+   ],
+   "active": "day",
+   "weather": [
+    "clear",
+    "fog"
+   ],
+   "level_range": [
+    10,
+    18
+   ]
+  },
+  "ecology": {
+   "diet": "herbivore",
+   "prey": [],
+   "social": "herd",
+   "group_size": [
+    1,
+    4
+   ],
+   "locomotion": "ground",
+   "temperament": "docile"
+  },
+  "likes": [
+   "sweet_berry",
+   "tall_grass",
+   "flowers"
+  ],
+  "dislikes": [
+   "fire",
+   "loud_noise"
+  ],
+  "stats": {
+   "hp": 112,
+   "atk": 76,
+   "def": 96,
+   "spd": 42,
+   "focus": 58
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "leaf_flick"
+   },
+   {
+    "level": 1,
+    "id": "tackle"
+   },
+   {
+    "level": 9,
+    "id": "vine_lash"
+   },
+   {
+    "level": 14,
+    "id": "root_snare"
+   },
+   {
+    "level": 20,
+    "id": "bramble_charge"
+   },
+   {
+    "level": 26,
+    "id": "sap_mend"
+   },
+   {
+    "level": 36,
+    "id": "thorn_volley"
+   }
+  ],
+  "capture": {
+   "difficulty": 66,
+   "preferred_bait": "sweet_berry",
+   "condition": "Will only consider a bond with its head down mid-graze. Any fight nearby ends the meal and the chance.",
+   "condition_id": "while_eating"
+  },
+  "evolution": null,
+  "work": {
+   "planting": 4,
+   "lumbering": 2,
+   "hauling": 3
+  },
+  "drops": [
+   {
+    "item": "leaf_fibre",
+    "chance": 0.8
+   },
+   {
+    "item": "hardwood_horn",
+    "chance": 0.35
+   },
+   {
+    "item": "tough_hide",
+    "chance": 0.4
+   }
+  ],
+  "ride": "ground",
+  "visual": {
+   "body": "bovine",
+   "size": 2.1,
+   "bulk": 1.35,
+   "colors": {
+    "main": "#7db84c",
+    "belly": "#dde9b4",
+    "accent": "#3f8f2a"
+   },
+   "features": [
+    "antlers",
+    "mane_leaf",
+    "tail_leaf",
+    "flowers",
+    "ears_long"
+   ],
+   "glow": 0.05
+  }
+ },
+ {
+  "num": 10,
+  "id": "nubbin",
+  "name": "Nubbin",
+  "title": "Burrow Scrapper",
+  "elements": [
+   "brawn",
+   "stone"
+  ],
+  "rarity": "common",
+  "stage": 1,
+  "lore": "Nubbin post one lookout on a mound while the rest dig. The lookout's thumping tells the whole meadow that a hunter is near.",
+  "habitat": {
+   "biomes": [
+    "verdant_vale"
+   ],
+   "spots": [
+    "grassy mounds",
+    "path edges"
+   ],
+   "active": "day",
+   "weather": [],
+   "level_range": [
+    1,
+    9
+   ]
+  },
+  "ecology": {
+   "diet": "herbivore",
+   "prey": [],
+   "social": "herd",
+   "group_size": [
+    3,
+    7
+   ],
+   "locomotion": "burrow",
+   "temperament": "skittish"
+  },
+  "likes": [
+   "sweet_berry",
+   "tall_grass",
+   "shiny_things"
+  ],
+  "dislikes": [
+   "sudden_movement",
+   "high_places"
+  ],
+  "stats": {
+   "hp": 48,
+   "atk": 52,
+   "def": 42,
+   "spd": 74,
+   "focus": 30
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "tackle"
+   },
+   {
+    "level": 1,
+    "id": "claw_rake"
+   },
+   {
+    "level": 6,
+    "id": "pebble_shot"
+   },
+   {
+    "level": 12,
+    "id": "crunch"
+   },
+   {
+    "level": 18,
+    "id": "headlong_charge"
+   }
+  ],
+  "capture": {
+   "difficulty": 14,
+   "preferred_bait": "sweet_berry",
+   "condition": "Takes berries from anyone who holds still long enough.",
+   "condition_id": "none"
+  },
+  "evolution": {
+   "to": "warrenok",
+   "level": 14,
+   "bond": 30,
+   "item": null,
+   "condition": "Grows into a warden of the warren with time and a little trust.",
+   "condition_id": null
+  },
+  "work": {
+   "gathering": 2,
+   "mining": 1
+  },
+  "drops": [
+   {
+    "item": "soft_fur",
+    "chance": 0.6
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "rodent",
+   "size": 0.35,
+   "bulk": 1.15,
+   "colors": {
+    "main": "#b98a54",
+    "belly": "#f2e2bd",
+    "accent": "#6e4a2c"
+   },
+   "features": [
+    "ears_round",
+    "tail_fluffy",
+    "tusks"
+   ],
+   "glow": 0.0
+  }
+ },
+ {
+  "num": 11,
+  "id": "warrenok",
+  "name": "Warrenok",
+  "title": "Warren Bulwark",
+  "elements": [
+   "brawn",
+   "stone"
+  ],
+  "rarity": "uncommon",
+  "stage": 2,
+  "lore": "Warrenok plug their tunnel mouths with their own bodies, stony foreheads outward, and can hold that pose for half a day.",
+  "habitat": {
+   "biomes": [
+    "verdant_vale"
+   ],
+   "spots": [
+    "warren hills",
+    "rocky slopes"
+   ],
+   "active": "day",
+   "weather": [],
+   "level_range": [
+    12,
+    18
+   ]
+  },
+  "ecology": {
+   "diet": "herbivore",
+   "prey": [],
+   "social": "herd",
+   "group_size": [
+    1,
+    3
+   ],
+   "locomotion": "burrow",
+   "temperament": "territorial"
+  },
+  "likes": [
+   "bitter_root",
+   "warm_stones",
+   "tall_grass"
+  ],
+  "dislikes": [
+   "shallow_water",
+   "high_places"
+  ],
+  "stats": {
+   "hp": 84,
+   "atk": 72,
+   "def": 92,
+   "spd": 52,
+   "focus": 40
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "tackle"
+   },
+   {
+    "level": 1,
+    "id": "pebble_shot"
+   },
+   {
+    "level": 14,
+    "id": "harden_hide"
+   },
+   {
+    "level": 18,
+    "id": "crunch"
+   },
+   {
+    "level": 23,
+    "id": "rock_ram"
+   },
+   {
+    "level": 30,
+    "id": "ground_pound"
+   }
+  ],
+  "capture": {
+   "difficulty": 38,
+   "preferred_bait": "bitter_root",
+   "condition": "Its forehead shrugs off everything from the front. Unbalance it, then offer the root.",
+   "condition_id": "staggered"
+  },
+  "evolution": null,
+  "work": {
+   "mining": 3,
+   "gathering": 2,
+   "hauling": 2
+  },
+  "drops": [
+   {
+    "item": "tough_hide",
+    "chance": 0.5
+   },
+   {
+    "item": "stone_chip",
+    "chance": 0.5
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "rodent",
+   "size": 0.9,
+   "bulk": 1.55,
+   "colors": {
+    "main": "#9c7248",
+    "belly": "#ead8ae",
+    "accent": "#8f8a80"
+   },
+   "features": [
+    "ears_round",
+    "tusks",
+    "back_shell",
+    "tail_club"
+   ],
+   "glow": 0.0
+  }
+ },
+ {
+  "num": 12,
+  "id": "piffinch",
+  "name": "Piffinch",
+  "title": "Thistle Chirper",
+  "elements": [
+   "gale"
+  ],
+  "rarity": "common",
+  "stage": 1,
+  "lore": "Flocks of Piffinch rise in one puff when anything moves below, and settle again in the same spot a minute later.",
+  "habitat": {
+   "biomes": [
+    "verdant_vale",
+    "mirror_lakes"
+   ],
+   "spots": [
+    "thistle patches",
+    "lone trees"
+   ],
+   "active": "day",
+   "weather": [
+    "clear"
+   ],
+   "level_range": [
+    1,
+    10
+   ]
+  },
+  "ecology": {
+   "diet": "herbivore",
+   "prey": [],
+   "social": "flock",
+   "group_size": [
+    4,
+    9
+   ],
+   "locomotion": "flying",
+   "temperament": "skittish"
+  },
+  "likes": [
+   "sweet_berry",
+   "wind",
+   "flowers"
+  ],
+  "dislikes": [
+   "loud_noise",
+   "strong_smells"
+  ],
+  "stats": {
+   "hp": 52,
+   "atk": 56,
+   "def": 40,
+   "spd": 100,
+   "focus": 58
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "gust_cut"
+   },
+   {
+    "level": 1,
+    "id": "tackle"
+   },
+   {
+    "level": 7,
+    "id": "wing_buffet"
+   },
+   {
+    "level": 11,
+    "id": "tail_wind"
+   },
+   {
+    "level": 19,
+    "id": "dive_strike"
+   }
+  ],
+  "capture": {
+   "difficulty": 18,
+   "preferred_bait": "sweet_berry",
+   "condition": "Scatter berries and back away. It forgets you once it starts pecking.",
+   "condition_id": "while_eating"
+  },
+  "evolution": null,
+  "work": {
+   "gathering": 2,
+   "planting": 1
+  },
+  "drops": [
+   {
+    "item": "feather",
+    "chance": 0.8
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "avian",
+   "size": 0.3,
+   "bulk": 1.1,
+   "colors": {
+    "main": "#8fd3c8",
+    "belly": "#fdf6de",
+    "accent": "#f0a23c"
+   },
+   "features": [
+    "wings_feather",
+    "crest_feather",
+    "beak",
+    "tail_feather"
+   ],
+   "glow": 0.0
+  }
+ },
+ {
+  "num": 13,
+  "id": "daisel",
+  "name": "Daisel",
+  "title": "Pollen Drifter",
+  "elements": [
+   "lumen",
+   "flora"
+  ],
+  "rarity": "common",
+  "stage": 1,
+  "lore": "Daisel carry pollen between flower terraces and glow faintly after a sunny day. Their dusting closes small wounds on grazing beasts.",
+  "habitat": {
+   "biomes": [
+    "verdant_vale",
+    "whisperwood"
+   ],
+   "spots": [
+    "flower terraces",
+    "stream banks"
+   ],
+   "active": "day",
+   "weather": [
+    "clear"
+   ],
+   "level_range": [
+    2,
+    10
+   ]
+  },
+  "ecology": {
+   "diet": "herbivore",
+   "prey": [],
+   "social": "swarm",
+   "group_size": [
+    3,
+    8
+   ],
+   "locomotion": "hover",
+   "temperament": "docile"
+  },
+  "likes": [
+   "honey_comb",
+   "flowers",
+   "sunlight"
+  ],
+  "dislikes": [
+   "wind",
+   "rain"
+  ],
+  "stats": {
+   "hp": 58,
+   "atk": 40,
+   "def": 48,
+   "spd": 76,
+   "focus": 88
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "light_mote"
+   },
+   {
+    "level": 1,
+    "id": "leaf_flick"
+   },
+   {
+    "level": 8,
+    "id": "pollen_cloud"
+   },
+   {
+    "level": 15,
+    "id": "mending_glow"
+   },
+   {
+    "level": 24,
+    "id": "prism_burst"
+   }
+  ],
+  "capture": {
+   "difficulty": 20,
+   "preferred_bait": "honey_comb",
+   "condition": "Gentle and easy, as long as you wait for calm air.",
+   "condition_id": "none"
+  },
+  "evolution": null,
+  "work": {
+   "planting": 3,
+   "medicine": 2
+  },
+  "drops": [
+   {
+    "item": "light_dust",
+    "chance": 0.5
+   },
+   {
+    "item": "leaf_fibre",
+    "chance": 0.3
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "moth",
+   "size": 0.4,
+   "bulk": 0.8,
+   "colors": {
+    "main": "#ffe48a",
+    "belly": "#fffbe6",
+    "accent": "#f48fb1"
+   },
+   "features": [
+    "wings_insect",
+    "antennae",
+    "flowers"
+   ],
+   "glow": 0.35
+  }
+ },
+ {
+  "num": 14,
+  "id": "kestrahl",
+  "name": "Kestrahl",
+  "title": "Cliffwind Hunter",
+  "elements": [
+   "gale"
+  ],
+  "rarity": "uncommon",
+  "stage": 1,
+  "lore": "Kestrahl hang motionless on the updraft beside the cliffs, then fold and drop on whatever stopped watching the sky.",
+  "habitat": {
+   "biomes": [
+    "verdant_vale",
+    "stormcrest"
+   ],
+   "spots": [
+    "cliff faces",
+    "high crags"
+   ],
+   "active": "day",
+   "weather": [
+    "clear"
+   ],
+   "level_range": [
+    8,
+    18
+   ]
+  },
+  "ecology": {
+   "diet": "carnivore",
+   "prey": [
+    "nubbin",
+    "daisel",
+    "piffinch"
+   ],
+   "social": "solitary",
+   "group_size": [
+    1,
+    2
+   ],
+   "locomotion": "flying",
+   "temperament": "territorial"
+  },
+  "likes": [
+   "raw_meat",
+   "high_places",
+   "wind"
+  ],
+  "dislikes": [
+   "fog",
+   "crowds"
+  ],
+  "stats": {
+   "hp": 62,
+   "atk": 82,
+   "def": 48,
+   "spd": 122,
+   "focus": 56
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "gust_cut"
+   },
+   {
+    "level": 1,
+    "id": "claw_rake"
+   },
+   {
+    "level": 9,
+    "id": "wing_buffet"
+   },
+   {
+    "level": 16,
+    "id": "dive_strike"
+   },
+   {
+    "level": 22,
+    "id": "tail_wind"
+   },
+   {
+    "level": 34,
+    "id": "feather_storm"
+   }
+  ],
+  "capture": {
+   "difficulty": 46,
+   "preferred_bait": "raw_meat",
+   "condition": "Will not take food from below. Climb until you stand level with its roost.",
+   "condition_id": "high_ground"
+  },
+  "evolution": null,
+  "work": {
+   "gathering": 3,
+   "hauling": 1
+  },
+  "drops": [
+   {
+    "item": "feather",
+    "chance": 0.8
+   },
+   {
+    "item": "raw_meat",
+    "chance": 0.3
+   }
+  ],
+  "ride": "flying",
+  "visual": {
+   "body": "raptor",
+   "size": 1.6,
+   "bulk": 0.85,
+   "colors": {
+    "main": "#c98a4b",
+    "belly": "#f7ecd2",
+    "accent": "#3f9ea0"
+   },
+   "features": [
+    "wings_feather",
+    "crest_feather",
+    "beak",
+    "tail_feather"
+   ],
+   "glow": 0.0
+  }
+ },
+ {
+  "num": 15,
+  "id": "orrowen",
+  "name": "Orrowen",
+  "title": "Echo of the Grazing Hill",
+  "elements": [
+   "brawn",
+   "flora"
+  ],
+  "rarity": "mythic",
+  "stage": 1,
+  "lore": "Orrowen sleeps so long that meadow and saplings cover it. When it rises to graze, herds walk with it and hunters stop hunting until it lies down.",
+  "habitat": {
+   "biomes": [
+    "verdant_vale"
+   ],
+   "spots": [
+    "a hill that was not there before",
+    "misted valley head"
+   ],
+   "active": "dawn_dusk",
+   "weather": [
+    "fog"
+   ],
+   "level_range": [
+    18,
+    28
+   ]
+  },
+  "ecology": {
+   "diet": "herbivore",
+   "prey": [],
+   "social": "solitary",
+   "group_size": [
+    1,
+    1
+   ],
+   "locomotion": "ground",
+   "temperament": "apex"
+  },
+  "likes": [
+   "sweet_berry",
+   "tall_grass",
+   "silence"
+  ],
+  "dislikes": [
+   "fire",
+   "loud_noise"
+  ],
+  "stats": {
+   "hp": 170,
+   "atk": 110,
+   "def": 150,
+   "spd": 60,
+   "focus": 110
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "ground_pound"
+   },
+   {
+    "level": 1,
+    "id": "vine_lash"
+   },
+   {
+    "level": 25,
+    "id": "sap_mend"
+   },
+   {
+    "level": 30,
+    "id": "root_snare"
+   },
+   {
+    "level": 36,
+    "id": "thorn_volley"
+   },
+   {
+    "level": 45,
+    "id": "overgrowth"
+   },
+   {
+    "level": 55,
+    "id": "grazing_hill"
+   }
+  ],
+  "capture": {
+   "difficulty": 94,
+   "preferred_bait": "sweet_berry",
+   "condition": "Appears only in morning or evening fog. Rest your companion, sit down, and let it decide you are part of the meadow.",
+   "condition_id": "companion_resting"
+  },
+  "evolution": null,
+  "work": {
+   "planting": 5,
+   "lumbering": 4,
+   "hauling": 5
+  },
+  "drops": [
+   {
+    "item": "hardwood_horn",
+    "chance": 1.0
+   },
+   {
+    "item": "leaf_fibre",
+    "chance": 1.0
+   },
+   {
+    "item": "beast_bone",
+    "chance": 0.3
+   }
+  ],
+  "ride": "ground",
+  "visual": {
+   "body": "turtle",
+   "size": 5.0,
+   "bulk": 1.5,
+   "colors": {
+    "main": "#6f9e4a",
+    "belly": "#cdbf92",
+    "accent": "#e9d9ff"
+   },
+   "features": [
+    "back_moss",
+    "back_leaves",
+    "antlers",
+    "flowers",
+    "mane_leaf"
+   ],
+   "glow": 0.15
+  }
+ }
+]

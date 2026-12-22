@@ -1,0 +1,152 @@
+{
+ "size": 3200,
+ "n": 1601,
+ "step": 2.0,
+ "chunk": 64,
+ "biomes": [
+  "verdant_vale",
+  "whisperwood",
+  "mirror_lakes",
+  "sunscar_dunes",
+  "gloomfen",
+  "stormcrest",
+  "frostveil",
+  "cinderlands",
+  "sunken_coast",
+  "hollow_deep"
+ ],
+ "centers": {
+  "verdant_vale": [
+   0,
+   330
+  ],
+  "whisperwood": [
+   600,
+   420
+  ],
+  "mirror_lakes": [
+   -600,
+   420
+  ],
+  "sunscar_dunes": [
+   1010,
+   -20
+  ],
+  "gloomfen": [
+   -1040,
+   20
+  ],
+  "stormcrest": [
+   -120,
+   -330
+  ],
+  "frostveil": [
+   -480,
+   -900
+  ],
+  "cinderlands": [
+   560,
+   -870
+  ],
+  "sunken_coast": [
+   40,
+   1090
+  ],
+  "hollow_deep": [
+   480,
+   -270
+  ]
+ },
+ "sites": {
+  "hearthwall": [
+   0,
+   13.82,
+   360,
+   46
+  ],
+  "verdant_vale": [
+   170,
+   14.75,
+   170,
+   20
+  ],
+  "whisperwood": [
+   700,
+   14.01,
+   520,
+   20
+  ],
+  "mirror_lakes": [
+   -690,
+   3.0,
+   330,
+   20
+  ],
+  "sunscar_dunes": [
+   1090,
+   14.83,
+   60,
+   20
+  ],
+  "gloomfen": [
+   -1090,
+   3.0,
+   100,
+   20
+  ],
+  "stormcrest": [
+   -160,
+   81.74,
+   -420,
+   20
+  ],
+  "frostveil": [
+   -520,
+   63.88,
+   -980,
+   20
+  ],
+  "cinderlands": [
+   395,
+   61.12,
+   -1010,
+   20
+  ],
+  "sunken_coast": [
+   120,
+   3.06,
+   1130,
+   20
+  ],
+  "hollow_deep": [
+   470,
+   6.72,
+   -260,
+   20
+  ]
+ },
+ "prop_types": [
+  "oak",
+  "birch",
+  "pine",
+  "giant",
+  "mushtree",
+  "palm",
+  "cactus",
+  "deadtree",
+  "snowpine",
+  "charred",
+  "crystal",
+  "coral",
+  "stormpine",
+  "bush",
+  "rock_a",
+  "rock_b",
+  "rock_c",
+  "reeds",
+  "fern",
+  "berrybush",
+  "oreknob",
+  "flowerpatch"
+ ]
+}

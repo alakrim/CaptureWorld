@@ -1,0 +1,101 @@
+#!/usr/bin/env python3
+"""Bakes the island of Verdance: heights, painted ground, normals, biome ids, prop scatter, map.
+World: 3200 m square centred on 0,0; x east, z south; sea level y=0. Grid N=1601 at 2 m."""
+import numpy as np, json, io, pathlib, sys
+from PIL import Image
+from scipy.ndimage import gaussian_filter, distance_transform_edt, zoom, maximum_filter
+OUT=pathlib.Path(__file__).parents[2]/"assets/world"; OUT.mkdir(parents=True,exist_ok=True)
+N=1601; S=2.0; H=1600.0; ax=np.arange(N)*S-H; X,Z=np.meshgrid(ax,ax)   # arrays indexed [z,x]
+def perlin(x,z,f,seed):
+    r=np.random.default_rng(seed); a=r.uniform(0,2*np.pi,(256,256)); gx,gz=np.cos(a),np.sin(a); x=x*f+1000; z=z*f+1000; i=np.floor(x).astype(int); j=np.floor(z).astype(int); u=x-i; v=z-j
+    F=lambda t:t*t*t*(t*(t*6-15)+10); g=lambda di,dj:gx[(j+dj)%256,(i+di)%256]*(u-di)+gz[(j+dj)%256,(i+di)%256]*(v-dj)
+    return 1.5*((g(0,0)*(1-F(u))+g(1,0)*F(u))*(1-F(v))+(g(0,1)*(1-F(u))+g(1,1)*F(u))*F(v))
+def fbm(f,o,seed,x=None,z=None,ridge=False):
+    x=X if x is None else x; z=Z if z is None else z; s=0;a=1;t=0
+    for k in range(o): n=perlin(x,z,f*2**k,seed+k*17); s=s+a*((1-2*np.abs(n)) if ridge else n); t+=a; a*=.5
+    return s/t
+ss=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
+B=[("verdant_vale",(0,330),1.15),("whisperwood",(600,420),1.),("mirror_lakes",(-600,420),1.),("sunscar_dunes",(1010,-20),1.),("gloomfen",(-1040,20),1.),("stormcrest",(-120,-330),1.),("frostveil",(-480,-900),1.05),("cinderlands",(560,-870),1.05),("sunken_coast",(40,1090),1.05),("hollow_deep",(480,-270),.78)]
+IDS=[b[0] for b in B]
+wx=X+70*fbm(1/260,3,5); wz=Z+70*fbm(1/260,3,9)
+D=np.stack([np.hypot(wx-c[0],wz-c[1])/s for _,c,s in B]); W=np.exp(-(D-D.min(0))/34); W/=W.sum(0); bid=D.argmin(0)
+n1=fbm(1/240,4,21); n2=fbm(1/64,3,33); n3=fbm(1/170,3,47); n4=fbm(1/150,3,58); rd=fbm(1/330,5,71,ridge=True); fine=fbm(1/22,2,90)
+scarp=lambda n,t,w,h:h*ss(t,t+w,n)
+cliff=scarp(n3,.10,.055,13)+scarp(n4,.22,.05,15)
+hv=13+11*n1+2.6*n2+cliff
+hw=16+12*n1+3.5*n2+scarp(n3,.16,.06,9)
+hl=4.5+13*n1+2.5*n2-7*ss(.05,.35,-n4)+scarp(n3,.24,.05,12)
+du=np.hypot(X-1010,Z+20); dw=X*.055+Z*.03+2.2*n1; hd=13+8*n1+6.5*(1-np.abs(np.sin(dw)))**1.3+scarp(n4,.27,.04,20)
+hg=1.1+2.6*n2+4*n1
+hs=38+62*np.clip(rd*.7+.35,0,None)**1.5+16*n1+scarp(n3,.06,.05,20)+scarp(n4,.12,.05,18)
+hf=30+16*n1+3*n2+scarp(n3,.08,.05,19)+scarp(n4,.18,.05,16)
+cv=np.hypot(X-600,Z+930); cone=130*np.clip(1-cv/430,0,1)**1.7; crater=ss(70,38,cv)*42; hc=22+9*n1+5*n2+cone-crater+scarp(n3,.15,.05,12)
+hk=4+7*n1+2*n2+scarp(n4,.2,.05,11)
+hh=np.hypot(wx-480,wz+270); hp=62-56*ss(205,150,hh)+2.5*n2+scarp(n4,.2,.04,15)*ss(170,120,hh)
+Hs=np.stack([hv,hw,hl,hd,hg,hs,hf,hc,hk,hp]); h=(Hs*W).sum(0)
+r=np.hypot(X,Z*1.02)/1500+.09*n1+.05*n3; h=h*(1-ss(.84,1.0,r))+(-22)*ss(.86,1.02,r)
+def place(x,z): return int(round((x+H)/S)),int(round((z+H)/S))
+SITES={"hearthwall":(0,360,46),"verdant_vale":(170,170,20),"whisperwood":(700,520,20),"mirror_lakes":(-690,330,20),"sunscar_dunes":(1090,60,20),"gloomfen":(-1090,100,20),"stormcrest":(-160,-420,20),"frostveil":(-520,-980,20),"cinderlands":(395,-1010,20),"sunken_coast":(120,1130,20),"hollow_deep":(470,-260,20)}
+sites={}
+for k,(x,z,R) in SITES.items():
+    i,j=place(x,z); d=np.hypot(X-x,Z-z); y=max(3.0,float(np.median(h[d<R]))); h=h+(y-h)*ss(R*1.9,R*.8,d); sites[k]=[x,round(y,2),z,R]
+# paths from the village to every altar, bending with noise
+P=np.full_like(h,1e9); vx,vz=0,360
+order=[("hearthwall","verdant_vale"),("hearthwall","whisperwood"),("hearthwall","mirror_lakes"),("hearthwall","sunken_coast"),("mirror_lakes","gloomfen"),("verdant_vale","stormcrest"),("stormcrest","frostveil"),("whisperwood","sunscar_dunes"),("verdant_vale","hollow_deep"),("hollow_deep","cinderlands")]
+px=X+26*fbm(1/120,2,140); pz=Z+26*fbm(1/120,2,150)
+for a,b in order:
+    A,Bb=np.array(SITES[a][:2],float),np.array(SITES[b][:2],float); d=Bb-A; t=np.clip(((px-A[0])*d[0]+(pz-A[1])*d[1])/(d@d),0,1); P=np.minimum(P,np.hypot(px-A[0]-t*d[0],pz-A[1]-t*d[1]))
+low=gaussian_filter(h,7); pk=ss(9,2.5,P)*(h>.8); h=h*(1-pk)+np.maximum(low,1.3)*pk
+# light thermal erosion rounds noise but keeps scarps
+for _ in range(14):
+    for axis in(0,1):
+        d=np.diff(h,axis=axis); m=np.clip(np.abs(d)-2.6,0,None)*np.sign(d)*.22; pad=[(0,0),(0,0)]; pad[axis]=(0,1); a=np.pad(m,pad); pad[axis]=(1,0); b=np.pad(m,pad); h=h+a-b
+h=np.clip(h,-24,250); np.round((h+30)*200).astype("<u2").tofile(OUT/"height.bin"); h=np.round((h+30)*200)/200-30
+gz,gx=np.gradient(h,S); nl=np.sqrt(gx**2+gz**2+1); nrm=np.stack([-gx/nl,1/nl,-gz/nl],-1); slope=1/nl
+def png(a,name): Image.fromarray(np.clip(np.round(a),0,255).astype("u1")).save(b:=io.BytesIO(),"PNG",compress_level=9); (OUT/name).write_bytes(b.getvalue())
+png((nrm*.5+.5)*255,"normal.bin")
+hx=lambda s:np.array([int(s[i:i+2],16) for i in(1,3,5)],float)
+#            ground A    ground B    rock       grass density, spare
+PAL=dict(verdant_vale=("#7fb53c","#a3c94e","#a9a59b",1.),whisperwood=("#4c8440","#6b9a45","#7f8578",.8),mirror_lakes=("#73b758","#9cca6c","#a4aaa8",.95),sunscar_dunes=("#e6c078","#f1d596","#c78d5c",.04),gloomfen=("#6b7446","#827d4c","#6b6a62",.55),
+ stormcrest=("#83a572","#9fb285","#848a9c",.6),frostveil=("#e6f1f8","#cfe2f0","#8fa6bd",.06),cinderlands=("#57494a","#6f5852","#4b4146",.05),sunken_coast=("#8cc46c","#e8d9a4","#b9ab95",.6),hollow_deep=("#4a4668","#5c5a84","#4d4870",.25))
+col=np.zeros((N,N,3)); rock=np.zeros((N,N,3)); g=np.zeros((N,N)); mixn=np.clip(.5+1.1*n2+.5*fine,0,1)[...,None]
+for k,b in enumerate(IDS): a,c,q,d=PAL[b]; w=W[k][...,None]; col+=w*(hx(a)*(1-mixn)+hx(c)*mixn); rock+=w*hx(q); g+=W[k]*d
+steep=ss(.80,.68,slope); g*=1-ss(.9,.78,slope)
+snow=ss(105,125,h+8*n2)*(1-W[7]); col=col*(1-snow[...,None])+hx("#eef5fa")*snow[...,None]; g*=1-snow
+sand=ss(2.6,1.2,h+.8*fine)*(1-W[4]*.8)*(1-W[9]); sc=hx("#ecd9a6")*(1-W[6][...,None])+hx("#cfdde6")*W[6][...,None]; sc=sc*(1-W[7][...,None])+hx("#4a4043")*W[7][...,None]; col=col*(1-sand[...,None])+sc*sand[...,None]; g*=1-sand
+pth=ss(4.4,2.0,P+1.6*fine)*(h>.8); col=col*(1-pth[...,None]*.85)+hx("#c9a876")*pth[...,None]*.85; g*=1-ss(5.2,2.6,P+1.6*fine)
+for k,(x,z,R) in SITES.items(): d=np.hypot(X-x,Z-z); q=ss(R*.75,R*.4,d+4*fine)*(.75 if k=="hearthwall" else .45); col=col*(1-q[...,None])+hx("#c9b08a")*q[...,None]; g*=1-ss(R*.8,R*.5,d)
+lava=ss(.035,.0,np.abs(fbm(1/110,2,200))-.012)*ss(.45,.7,W[7])*ss(.86,.93,slope)*(cv>150)*ss(12,20,P); lava=np.maximum(lava,ss(44,36,cv)*ss(110,100,h)); h_l=lava[...,None]; col=col*(1-h_l)+hx("#ff7a1e")*h_l; g*=1-lava
+under=ss(0,-7,h)[...,None]; col=col*(1-under)+hx("#4d8f93")*under; g*=h>.5
+ao=np.clip((h-gaussian_filter(h,5))/7,-1,1)[...,None]; col*=1+.16*ao; shade=1+.05*fine[...,None]
+png(col*shade,"ground.bin"); png(np.stack([g*255,lava*255,(sand+pth).clip(0,1)*255],-1),"aux.bin"); png(rock[::4,::4],"rock.bin"); bid[::4,::4].astype("u1").tofile(OUT/"biome.bin")
+# ---- scatter:  type table must match src/world/props.gd
+TY=["oak","birch","pine","giant","mushtree","palm","cactus","deadtree","snowpine","charred","crystal","coral","stormpine","bush","rock_a","rock_b","rock_c","reeds","fern","berrybush","oreknob","flowerpatch"]
+MIXT=dict(verdant_vale=dict(oak=5,birch=2,bush=7,rock_a=2.2,rock_b=1.6,rock_c=.7,berrybush=1.4,flowerpatch=9),whisperwood=dict(giant=4,oak=6,mushtree=3,fern=12,bush=4,rock_a=1.5,rock_b=1,berrybush=1,flowerpatch=2),mirror_lakes=dict(birch=6,oak=1.5,bush=4,reeds=9,rock_a=2,rock_b=1,berrybush=1,flowerpatch=6),
+ sunscar_dunes=dict(cactus=3.2,palm=.7,rock_b=2,rock_c=1.3,deadtree=.6,oreknob=.7),gloomfen=dict(deadtree=6,mushtree=3,reeds=9,fern=5,rock_a=1.5,bush=2),stormcrest=dict(stormpine=5,rock_a=3,rock_b=2.6,rock_c=1.6,bush=2,oreknob=.9,flowerpatch=2),
+ frostveil=dict(snowpine=6,rock_b=2,rock_c=1.4,crystal=.6,oreknob=.6),cinderlands=dict(charred=4,rock_b=3,rock_c=2,oreknob=1.2,crystal=.25),sunken_coast=dict(palm=5,coral=3,rock_a=2,rock_b=1,bush=2,reeds=2,flowerpatch=3),hollow_deep=dict(crystal=7,mushtree=5,rock_c=2,rock_b=2,oreknob=1.6,fern=4))
+rng=np.random.default_rng(777); recs=[]; clump=fbm(1/95,2,301); occ=np.zeros((N,N),bool)
+M=230000; gx_=rng.uniform(-H+20,H-20,M); gz_=rng.uniform(-H+20,H-20,M); ii=((gx_+H)/S).astype(int); jj=((gz_+H)/S).astype(int); b_=bid[jj,ii]
+SMALL={"fern","flowerpatch","reeds","bush"}
+for x,z,i,j,b in zip(gx_,gz_,ii,jj,b_):
+    mx=MIXT[IDS[b]]; ks=list(mx); tot=sum(mx.values()); 
+    if rng.random()>tot/42*(1+1.1*clump[j,i]*1.6): continue
+    t=ks[np.searchsorted(np.cumsum([mx[k] for k in ks]),rng.random()*tot)]; hh_=h[j,i]; sl=slope[j,i]
+    if t=="reeds":
+        if not -.5<hh_<1.6: continue
+    elif t=="coral":
+        if not -14<hh_<.6: continue
+    elif hh_<1.3 and not(t in("deadtree","palm") and hh_>.4): continue
+    if sl<(.72 if t.startswith("rock") else .86) or P[j,i]<(3 if t in SMALL else 6) or lava[j,i]>.05: continue
+    if any((x-s[0])**2+(z-s[1])**2<(s[2]*(1.12 if k=="hearthwall" else .8))**2 for k,s in SITES.items()): continue
+    rad=0 if t in SMALL else(2 if t not in("giant","rock_c") else 4)
+    if rad and occ[max(0,j-rad):j+rad+1,max(0,i-rad):i+rad+1].any(): continue
+    if rad: occ[j,i]=True
+    recs.append((TY.index(t),x,z,rng.uniform(.78,1.3)*(1.15 if clump[j,i]>.2 else 1),rng.random()))
+C=64; q=np.array(recs); cx=((q[:,1]+H)//C).astype(int); cz=((q[:,2]+H)//C).astype(int); nc=int(2*H//C); o=np.lexsort((q[:,0],cz*nc+cx)); q=q[o]; key=(cz*nc+cx)[o]
+rec=np.zeros(len(q),dtype=[("x","<u2"),("z","<u2"),("t","u1"),("s","u1"),("r","u1"),("p","u1")]); rec["x"]=(q[:,1]+H)*20; rec["z"]=(q[:,2]+H)*20; rec["t"]=q[:,0]; rec["s"]=(q[:,3]*100).clip(0,255); rec["r"]=q[:,4]*255
+rec.tofile(OUT/"props.bin"); off=np.searchsorted(key,np.arange(nc*nc+1)).astype("<u4"); off.tofile(OUT/"props_index.bin")
+# map image
+L=np.clip((nrm@(np.array([-.5,.75,-.45])))/1.0,0,1.2)[...,None]; mp=(col*(1-steep[...,None])+rock*steep[...,None])*(.45+.6*L); wat=(h<0)[...,None]; mp=mp*(1-wat)+(hx("#3f93c8")*(1+np.clip(h[...,None],-14,0)/30))*wat; Image.fromarray(mp[::2,::2].clip(0,255).astype("u1")).resize((800,800)).save(OUT/"map.png")
+json.dump(dict(size=3200,n=N,step=S,chunk=C,biomes=IDS,centers={b[0]:b[1] for b in B},sites=sites,prop_types=TY),open(OUT/"world.json","w"),indent=1)
+print("height",h.min().round(1),h.max().round(1),"props",len(q),{TY[k]:int(v) for k,v in zip(*np.unique(q[:,0].astype(int),return_counts=True))}); print({b:round(float((bid==i)[h>0].mean()*100),1) for i,b in enumerate(IDS)},sites)

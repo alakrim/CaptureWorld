@@ -1,0 +1,1860 @@
+[
+ {
+  "num": 121,
+  "id": "cobblet",
+  "name": "Cobblet",
+  "title": "Cup Hermit",
+  "elements": [
+   "tide"
+  ],
+  "rarity": "common",
+  "stage": 1,
+  "lore": "Cobblet move house into anything hollow, including dropped cups from the drowned city. They queue by size to swap.",
+  "habitat": {
+   "biomes": [
+    "sunken_coast"
+   ],
+   "spots": [
+    "tide pools",
+    "pebble beach"
+   ],
+   "active": "any",
+   "weather": [],
+   "level_range": [
+    15,
+    22
+   ]
+  },
+  "ecology": {
+   "diet": "omnivore",
+   "prey": [],
+   "social": "swarm",
+   "group_size": [
+    4,
+    9
+   ],
+   "locomotion": "ground",
+   "temperament": "skittish"
+  },
+  "likes": [
+   "pearl_clam",
+   "shiny_things",
+   "shallow_water"
+  ],
+  "dislikes": [
+   "heat",
+   "sudden_movement"
+  ],
+  "stats": {
+   "hp": 54,
+   "atk": 48,
+   "def": 82,
+   "spd": 38,
+   "focus": 34
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "water_jab"
+   },
+   {
+    "level": 1,
+    "id": "tackle"
+   },
+   {
+    "level": 8,
+    "id": "bubble_ward"
+   },
+   {
+    "level": 14,
+    "id": "fin_slash"
+   },
+   {
+    "level": 22,
+    "id": "riptide_rush"
+   }
+  ],
+  "capture": {
+   "difficulty": 14,
+   "preferred_bait": "pearl_clam",
+   "condition": "Will take a better house or a good snack, and check both carefully.",
+   "condition_id": "none"
+  },
+  "evolution": {
+   "to": "clangour",
+   "level": 26,
+   "bond": 35,
+   "item": null,
+   "condition": "Level up on the Sunken Coast, where the right shells wash up.",
+   "condition_id": "in_biome_sunken_coast"
+  },
+  "work": {
+   "gathering": 3,
+   "watering": 1
+  },
+  "drops": [
+   {
+    "item": "shell_plate",
+    "chance": 0.5
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "crab",
+   "size": 0.35,
+   "bulk": 1.1,
+   "colors": {
+    "main": "#e07a62",
+    "belly": "#ffe2c4",
+    "accent": "#4fb8c4"
+   },
+   "features": [
+    "back_shell",
+    "antennae"
+   ],
+   "glow": 0.0
+  }
+ },
+ {
+  "num": 122,
+  "id": "clangour",
+  "name": "Clangour",
+  "title": "Bellhouse Crab",
+  "elements": [
+   "tide"
+  ],
+  "rarity": "uncommon",
+  "stage": 2,
+  "lore": "Clangour wear bronze bells salvaged from the drowned city and strike them to claim a stretch of reef. At low tide the coast rings.",
+  "habitat": {
+   "biomes": [
+    "sunken_coast"
+   ],
+   "spots": [
+    "reef shelf",
+    "sunken steps"
+   ],
+   "active": "any",
+   "weather": [
+    "fog",
+    "clear"
+   ],
+   "level_range": [
+    26,
+    36
+   ]
+  },
+  "ecology": {
+   "diet": "omnivore",
+   "prey": [],
+   "social": "solitary",
+   "group_size": [
+    1,
+    1
+   ],
+   "locomotion": "water",
+   "temperament": "territorial"
+  },
+  "likes": [
+   "pearl_clam",
+   "music",
+   "shiny_things"
+  ],
+  "dislikes": [
+   "sunlight",
+   "heat"
+  ],
+  "stats": {
+   "hp": 86,
+   "atk": 74,
+   "def": 118,
+   "spd": 34,
+   "focus": 52
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "water_jab"
+   },
+   {
+    "level": 1,
+    "id": "fin_slash"
+   },
+   {
+    "level": 27,
+    "id": "bubble_ward"
+   },
+   {
+    "level": 29,
+    "id": "crunch"
+   },
+   {
+    "level": 33,
+    "id": "whirl_pool"
+   },
+   {
+    "level": 38,
+    "id": "ground_pound"
+   }
+  ],
+  "capture": {
+   "difficulty": 40,
+   "preferred_bait": "pearl_clam",
+   "condition": "It hides inside the bell. Ring it hard enough to daze the tenant.",
+   "condition_id": "staggered"
+  },
+  "evolution": {
+   "to": "campanox",
+   "level": 42,
+   "bond": 55,
+   "item": "tide_pearl",
+   "condition": "Give a Tide Pearl at night.",
+   "condition_id": "at_night"
+  },
+  "work": {
+   "mining": 2,
+   "gathering": 3,
+   "hauling": 2
+  },
+  "drops": [
+   {
+    "item": "shell_plate",
+    "chance": 0.8
+   },
+   {
+    "item": "ore_nugget",
+    "chance": 0.3
+   }
+  ],
+  "ride": "water",
+  "visual": {
+   "body": "crab",
+   "size": 1.5,
+   "bulk": 1.4,
+   "colors": {
+    "main": "#c85a48",
+    "belly": "#f8d8b8",
+    "accent": "#c9a24a"
+   },
+   "features": [
+    "back_shell",
+    "antennae",
+    "tusks",
+    "back_moss"
+   ],
+   "glow": 0.05
+  }
+ },
+ {
+  "num": 123,
+  "id": "campanox",
+  "name": "Campanox",
+  "title": "Drowned Belfry",
+  "elements": [
+   "tide"
+  ],
+  "rarity": "rare",
+  "stage": 3,
+  "lore": "A Campanox carries an entire belfry and tolls it before storms. Harbour folk take their boats in without looking at the sky.",
+  "habitat": {
+   "biomes": [
+    "sunken_coast"
+   ],
+   "spots": [
+    "drowned city square"
+   ],
+   "active": "night",
+   "weather": [
+    "storm",
+    "fog"
+   ],
+   "level_range": [
+    42,
+    50
+   ]
+  },
+  "ecology": {
+   "diet": "omnivore",
+   "prey": [
+    "razorfen",
+    "zallus"
+   ],
+   "social": "solitary",
+   "group_size": [
+    1,
+    1
+   ],
+   "locomotion": "water",
+   "temperament": "territorial"
+  },
+  "likes": [
+   "pearl_clam",
+   "music",
+   "rain"
+  ],
+  "dislikes": [
+   "sunlight",
+   "crowds"
+  ],
+  "stats": {
+   "hp": 134,
+   "atk": 96,
+   "def": 148,
+   "spd": 30,
+   "focus": 70
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "water_jab"
+   },
+   {
+    "level": 1,
+    "id": "crunch"
+   },
+   {
+    "level": 43,
+    "id": "whirl_pool"
+   },
+   {
+    "level": 44,
+    "id": "riptide_rush"
+   },
+   {
+    "level": 45,
+    "id": "ground_pound"
+   },
+   {
+    "level": 47,
+    "id": "geyser_burst"
+   },
+   {
+    "level": 50,
+    "id": "drowned_bell"
+   }
+  ],
+  "capture": {
+   "difficulty": 66,
+   "preferred_bait": "pearl_clam",
+   "condition": "Stops tolling only when the storm is loud enough to do the job itself.",
+   "condition_id": "in_storm"
+  },
+  "evolution": null,
+  "work": {
+   "mining": 3,
+   "hauling": 5,
+   "guarding": 4
+  },
+  "drops": [
+   {
+    "item": "shell_plate",
+    "chance": 1.0
+   },
+   {
+    "item": "ore_nugget",
+    "chance": 0.6
+   },
+   {
+    "item": "crystal_shard",
+    "chance": 0.3
+   }
+  ],
+  "ride": "water",
+  "visual": {
+   "body": "crab",
+   "size": 3.6,
+   "bulk": 1.6,
+   "colors": {
+    "main": "#8a3f40",
+    "belly": "#e8c8a8",
+    "accent": "#3fae9a"
+   },
+   "features": [
+    "back_shell",
+    "back_crystals",
+    "antennae",
+    "tusks",
+    "back_moss"
+   ],
+   "glow": 0.2
+  }
+ },
+ {
+  "num": 124,
+  "id": "squibb",
+  "name": "Squibb",
+  "title": "Chip Snatcher",
+  "elements": [
+   "gale"
+  ],
+  "rarity": "common",
+  "stage": 1,
+  "lore": "Squibb steal food in midair and then drop it arguing over it. A flock over one spot means a picnic or a corpse.",
+  "habitat": {
+   "biomes": [
+    "sunken_coast"
+   ],
+   "spots": [
+    "beach",
+    "harbour posts"
+   ],
+   "active": "day",
+   "weather": [],
+   "level_range": [
+    15,
+    24
+   ]
+  },
+  "ecology": {
+   "diet": "omnivore",
+   "prey": [],
+   "social": "flock",
+   "group_size": [
+    5,
+    12
+   ],
+   "locomotion": "flying",
+   "temperament": "curious"
+  },
+  "likes": [
+   "river_minnow",
+   "shiny_things",
+   "wind"
+  ],
+  "dislikes": [
+   "fog",
+   "loud_noise"
+  ],
+  "stats": {
+   "hp": 50,
+   "atk": 58,
+   "def": 40,
+   "spd": 86,
+   "focus": 36
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "gust_cut"
+   },
+   {
+    "level": 1,
+    "id": "tackle"
+   },
+   {
+    "level": 8,
+    "id": "wing_buffet"
+   },
+   {
+    "level": 17,
+    "id": "dive_strike"
+   },
+   {
+    "level": 23,
+    "id": "war_cry"
+   }
+  ],
+  "capture": {
+   "difficulty": 15,
+   "preferred_bait": "river_minnow",
+   "condition": "Takes it before you have finished offering it.",
+   "condition_id": "none"
+  },
+  "evolution": {
+   "to": "marauk",
+   "level": 30,
+   "bond": 40,
+   "item": null,
+   "condition": "Let it watch 10 captures. It picks up your tricks.",
+   "condition_id": "captures_witnessed_10"
+  },
+  "work": {
+   "gathering": 3
+  },
+  "drops": [
+   {
+    "item": "feather",
+    "chance": 0.7
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "avian",
+   "size": 0.5,
+   "bulk": 1.0,
+   "colors": {
+    "main": "#f4f4ee",
+    "belly": "#ffffff",
+    "accent": "#f2a02e"
+   },
+   "features": [
+    "wings_feather",
+    "beak",
+    "tail_feather"
+   ],
+   "glow": 0.0
+  }
+ },
+ {
+  "num": 125,
+  "id": "marauk",
+  "name": "Marauk",
+  "title": "Squall Bandit",
+  "elements": [
+   "gale",
+   "shade"
+  ],
+  "rarity": "uncommon",
+  "stage": 2,
+  "lore": "Marauk do not fish. They wait for others to fish and then make the catch too frightening to keep.",
+  "habitat": {
+   "biomes": [
+    "sunken_coast"
+   ],
+   "spots": [
+    "sea stacks",
+    "wreck masts"
+   ],
+   "active": "any",
+   "weather": [
+    "storm",
+    "fog"
+   ],
+   "level_range": [
+    30,
+    40
+   ]
+  },
+  "ecology": {
+   "diet": "carnivore",
+   "prey": [
+    "squibb",
+    "flickit"
+   ],
+   "social": "flock",
+   "group_size": [
+    2,
+    4
+   ],
+   "locomotion": "flying",
+   "temperament": "aggressive"
+  },
+  "likes": [
+   "raw_meat",
+   "strong_smells",
+   "shiny_things"
+  ],
+  "dislikes": [
+   "sunlight",
+   "silence"
+  ],
+  "stats": {
+   "hp": 72,
+   "atk": 92,
+   "def": 56,
+   "spd": 92,
+   "focus": 50
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "gust_cut"
+   },
+   {
+    "level": 1,
+    "id": "dusk_claw"
+   },
+   {
+    "level": 30,
+    "id": "dive_strike"
+   },
+   {
+    "level": 34,
+    "id": "dread_howl"
+   },
+   {
+    "level": 38,
+    "id": "shadow_step"
+   },
+   {
+    "level": 44,
+    "id": "feather_storm"
+   }
+  ],
+  "capture": {
+   "difficulty": 38,
+   "preferred_bait": "raw_meat",
+   "condition": "A bully that only bargains with someone who looks easy to rob. Let it think so.",
+   "condition_id": "low_hp"
+  },
+  "evolution": null,
+  "work": {
+   "gathering": 4,
+   "hauling": 2
+  },
+  "drops": [
+   {
+    "item": "feather",
+    "chance": 0.8
+   },
+   {
+    "item": "shadow_silk",
+    "chance": 0.2
+   }
+  ],
+  "ride": "flying",
+  "visual": {
+   "body": "avian",
+   "size": 1.5,
+   "bulk": 0.95,
+   "colors": {
+    "main": "#3f4250",
+    "belly": "#c8c4c0",
+    "accent": "#e8503a"
+   },
+   "features": [
+    "wings_feather",
+    "crest_feather",
+    "beak",
+    "tail_feather"
+   ],
+   "glow": 0.05
+  }
+ },
+ {
+  "num": 126,
+  "id": "flickit",
+  "name": "Flickit",
+  "title": "Shoal Spark",
+  "elements": [
+   "tide"
+  ],
+  "rarity": "common",
+  "stage": 1,
+  "lore": "Flickit school in the drowned streets and turn as one in the shape of a much larger fish. It works on everyone once.",
+  "habitat": {
+   "biomes": [
+    "sunken_coast"
+   ],
+   "spots": [
+    "drowned streets",
+    "shallows"
+   ],
+   "active": "any",
+   "weather": [],
+   "level_range": [
+    15,
+    26
+   ]
+  },
+  "ecology": {
+   "diet": "herbivore",
+   "prey": [],
+   "social": "swarm",
+   "group_size": [
+    8,
+    20
+   ],
+   "locomotion": "water",
+   "temperament": "skittish"
+  },
+  "likes": [
+   "bitter_root",
+   "shallow_water",
+   "sunlight"
+  ],
+  "dislikes": [
+   "loud_noise",
+   "darkness"
+  ],
+  "stats": {
+   "hp": 64,
+   "atk": 62,
+   "def": 59,
+   "spd": 99,
+   "focus": 46
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "water_jab"
+   },
+   {
+    "level": 1,
+    "id": "tackle"
+   },
+   {
+    "level": 10,
+    "id": "bubble_ward"
+   },
+   {
+    "level": 16,
+    "id": "fin_slash"
+   },
+   {
+    "level": 26,
+    "id": "riptide_rush"
+   }
+  ],
+  "capture": {
+   "difficulty": 11,
+   "preferred_bait": "bitter_root",
+   "condition": "Swim with them and you count as part of the shape.",
+   "condition_id": "in_water"
+  },
+  "evolution": null,
+  "work": {
+   "watering": 2
+  },
+  "drops": [
+   {
+    "item": "scale",
+    "chance": 0.7
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "fish",
+   "size": 0.3,
+   "bulk": 0.8,
+   "colors": {
+    "main": "#a8d8e8",
+    "belly": "#f8feff",
+    "accent": "#5a8fe0"
+   },
+   "features": [
+    "fins_side",
+    "tail_fin",
+    "stripes"
+   ],
+   "glow": 0.15
+  }
+ },
+ {
+  "num": 127,
+  "id": "paddon",
+  "name": "Paddon",
+  "title": "Kelp Turtle",
+  "elements": [
+   "tide",
+   "flora"
+  ],
+  "rarity": "common",
+  "stage": 1,
+  "lore": "Paddon graze the sea meadows and grow a little of them on their backs. Small fish follow one for shade and lunch.",
+  "habitat": {
+   "biomes": [
+    "sunken_coast"
+   ],
+   "spots": [
+    "kelp beds",
+    "sandbars"
+   ],
+   "active": "day",
+   "weather": [],
+   "level_range": [
+    16,
+    30
+   ]
+  },
+  "ecology": {
+   "diet": "herbivore",
+   "prey": [],
+   "social": "herd",
+   "group_size": [
+    2,
+    5
+   ],
+   "locomotion": "water",
+   "temperament": "docile"
+  },
+  "likes": [
+   "frost_melon",
+   "sunlight",
+   "shallow_water"
+  ],
+  "dislikes": [
+   "loud_noise",
+   "storm_nectar"
+  ],
+  "stats": {
+   "hp": 69,
+   "atk": 42,
+   "def": 65,
+   "spd": 29,
+   "focus": 45
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "water_jab"
+   },
+   {
+    "level": 1,
+    "id": "leaf_flick"
+   },
+   {
+    "level": 12,
+    "id": "sap_mend"
+   },
+   {
+    "level": 18,
+    "id": "bubble_ward"
+   },
+   {
+    "level": 28,
+    "id": "soothing_rain"
+   }
+  ],
+  "capture": {
+   "difficulty": 23,
+   "preferred_bait": "frost_melon",
+   "condition": "A slow chewer. There is plenty of time, as long as the sea stays quiet.",
+   "condition_id": "while_eating"
+  },
+  "evolution": {
+   "to": "archelisk",
+   "level": 32,
+   "bond": 50,
+   "item": null,
+   "condition": "Travel 20 km together. They mature on long journeys.",
+   "condition_id": "distance_travelled_20km"
+  },
+  "work": {
+   "planting": 2,
+   "hauling": 2,
+   "watering": 2
+  },
+  "drops": [
+   {
+    "item": "shell_plate",
+    "chance": 0.4
+   },
+   {
+    "item": "leaf_fibre",
+    "chance": 0.4
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "turtle",
+   "size": 0.8,
+   "bulk": 1.3,
+   "colors": {
+    "main": "#4f9a8a",
+    "belly": "#e8e4b8",
+    "accent": "#7fbf4a"
+   },
+   "features": [
+    "back_shell",
+    "back_leaves",
+    "fins_side"
+   ],
+   "glow": 0.0
+  }
+ },
+ {
+  "num": 128,
+  "id": "archelisk",
+  "name": "Archelisk",
+  "title": "Island Elder",
+  "elements": [
+   "tide",
+   "flora"
+  ],
+  "rarity": "uncommon",
+  "stage": 2,
+  "lore": "Archelisk surface for days at a time and get mistaken for islands. They do not mind a campfire but will dive if you chop anything.",
+  "habitat": {
+   "biomes": [
+    "sunken_coast"
+   ],
+   "spots": [
+    "offshore",
+    "outer reef"
+   ],
+   "active": "any",
+   "weather": [
+    "clear",
+    "rain"
+   ],
+   "level_range": [
+    34,
+    48
+   ]
+  },
+  "ecology": {
+   "diet": "herbivore",
+   "prey": [],
+   "social": "solitary",
+   "group_size": [
+    1,
+    2
+   ],
+   "locomotion": "water",
+   "temperament": "docile"
+  },
+  "likes": [
+   "frost_melon",
+   "rain",
+   "music"
+  ],
+  "dislikes": [
+   "fire",
+   "loud_noise"
+  ],
+  "stats": {
+   "hp": 124,
+   "atk": 58,
+   "def": 110,
+   "spd": 34,
+   "focus": 54
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "water_jab"
+   },
+   {
+    "level": 1,
+    "id": "leaf_flick"
+   },
+   {
+    "level": 33,
+    "id": "sap_mend"
+   },
+   {
+    "level": 35,
+    "id": "root_snare"
+   },
+   {
+    "level": 38,
+    "id": "soothing_rain"
+   },
+   {
+    "level": 41,
+    "id": "geyser_burst"
+   },
+   {
+    "level": 45,
+    "id": "thorn_volley"
+   }
+  ],
+  "capture": {
+   "difficulty": 42,
+   "preferred_bait": "frost_melon",
+   "condition": "An island does not entertain fighters. Rest your companion.",
+   "condition_id": "companion_resting"
+  },
+  "evolution": null,
+  "work": {
+   "planting": 4,
+   "hauling": 5,
+   "watering": 3
+  },
+  "drops": [
+   {
+    "item": "shell_plate",
+    "chance": 0.9
+   },
+   {
+    "item": "leaf_fibre",
+    "chance": 0.6
+   }
+  ],
+  "ride": "water",
+  "visual": {
+   "body": "turtle",
+   "size": 3.6,
+   "bulk": 1.5,
+   "colors": {
+    "main": "#3a7f76",
+    "belly": "#ddd8a4",
+    "accent": "#69a83a"
+   },
+   "features": [
+    "back_shell",
+    "back_leaves",
+    "back_moss",
+    "flowers",
+    "fins_side"
+   ],
+   "glow": 0.05
+  }
+ },
+ {
+  "num": 129,
+  "id": "medupe",
+  "name": "Medupe",
+  "title": "Glass Bloom",
+  "elements": [
+   "volt"
+  ],
+  "rarity": "common",
+  "stage": 1,
+  "lore": "Medupe drift in on the tide and light up where they touch each other. Waders learn the pretty part of the water is the part to avoid.",
+  "habitat": {
+   "biomes": [
+    "sunken_coast"
+   ],
+   "spots": [
+    "tide pools",
+    "lagoon"
+   ],
+   "active": "night",
+   "weather": [],
+   "level_range": [
+    15,
+    28
+   ]
+  },
+  "ecology": {
+   "diet": "carnivore",
+   "prey": [
+    "flickit"
+   ],
+   "social": "swarm",
+   "group_size": [
+    5,
+    10
+   ],
+   "locomotion": "water",
+   "temperament": "docile"
+  },
+  "likes": [
+   "storm_nectar",
+   "moonlight",
+   "darkness"
+  ],
+  "dislikes": [
+   "wind",
+   "sunlight"
+  ],
+  "stats": {
+   "hp": 77,
+   "atk": 56,
+   "def": 53,
+   "spd": 53,
+   "focus": 90
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "static_nip"
+   },
+   {
+    "level": 1,
+    "id": "spark_shot"
+   },
+   {
+    "level": 10,
+    "id": "numbing_pulse"
+   },
+   {
+    "level": 18,
+    "id": "charge_up"
+   },
+   {
+    "level": 28,
+    "id": "arc_field"
+   }
+  ],
+  "capture": {
+   "difficulty": 19,
+   "preferred_bait": "storm_nectar",
+   "condition": "Visible by its own light. Pour the nectar in the water and wait.",
+   "condition_id": "at_night"
+  },
+  "evolution": null,
+  "work": {
+   "generating": 3
+  },
+  "drops": [
+   {
+    "item": "static_wool",
+    "chance": 0.3
+   },
+   {
+    "item": "resin",
+    "chance": 0.3
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "wisp",
+   "size": 0.6,
+   "bulk": 1.0,
+   "colors": {
+    "main": "#9fc8ff",
+    "belly": "#f0f8ff",
+    "accent": "#ff8fd0"
+   },
+   "features": [
+    "tentacles",
+    "sparks",
+    "halo"
+   ],
+   "glow": 0.7
+  }
+ },
+ {
+  "num": 130,
+  "id": "zallus",
+  "name": "Zallus",
+  "title": "Current Eel",
+  "elements": [
+   "volt",
+   "tide"
+  ],
+  "rarity": "uncommon",
+  "stage": 1,
+  "lore": "Zallus lie in the old city's drains and charge the whole channel before feeding. Fish floating belly up mark a recent meal.",
+  "habitat": {
+   "biomes": [
+    "sunken_coast"
+   ],
+   "spots": [
+    "drowned drains",
+    "reef cracks"
+   ],
+   "active": "night",
+   "weather": [
+    "storm",
+    "clear"
+   ],
+   "level_range": [
+    22,
+    40
+   ]
+  },
+  "ecology": {
+   "diet": "carnivore",
+   "prey": [
+    "flickit",
+    "cobblet",
+    "medupe"
+   ],
+   "social": "solitary",
+   "group_size": [
+    1,
+    1
+   ],
+   "locomotion": "water",
+   "temperament": "aggressive"
+  },
+  "likes": [
+   "storm_nectar",
+   "darkness",
+   "thunder"
+  ],
+  "dislikes": [
+   "sunlight",
+   "mud"
+  ],
+  "stats": {
+   "hp": 76,
+   "atk": 86,
+   "def": 56,
+   "spd": 82,
+   "focus": 68
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "static_nip"
+   },
+   {
+    "level": 1,
+    "id": "water_jab"
+   },
+   {
+    "level": 14,
+    "id": "spark_shot"
+   },
+   {
+    "level": 24,
+    "id": "bolt_rush"
+   },
+   {
+    "level": 32,
+    "id": "arc_field"
+   },
+   {
+    "level": 42,
+    "id": "thunder_spear"
+   }
+  ],
+  "capture": {
+   "difficulty": 44,
+   "preferred_bait": "storm_nectar",
+   "condition": "It will not meet anyone who keeps dry. Get in, and be quick.",
+   "condition_id": "in_water"
+  },
+  "evolution": null,
+  "work": {
+   "generating": 4
+  },
+  "drops": [
+   {
+    "item": "scale",
+    "chance": 0.6
+   },
+   {
+    "item": "static_wool",
+    "chance": 0.4
+   }
+  ],
+  "ride": "water",
+  "visual": {
+   "body": "serpent",
+   "size": 1.6,
+   "bulk": 0.9,
+   "colors": {
+    "main": "#34507a",
+    "belly": "#e8d868",
+    "accent": "#5ff0e8"
+   },
+   "features": [
+    "fangs",
+    "fins_side",
+    "tail_fin",
+    "sparks"
+   ],
+   "glow": 0.45
+  }
+ },
+ {
+  "num": 131,
+  "id": "mantelle",
+  "name": "Mantelle",
+  "title": "Tide Kite",
+  "elements": [
+   "tide",
+   "gale"
+  ],
+  "rarity": "rare",
+  "stage": 1,
+  "lore": "Mantelle leap clear of the sea and glide a bowshot before slapping down. A fleet of them crossing the bay means fair weather tomorrow.",
+  "habitat": {
+   "biomes": [
+    "sunken_coast"
+   ],
+   "spots": [
+    "open bay",
+    "sandbar channels"
+   ],
+   "active": "dawn_dusk",
+   "weather": [
+    "clear"
+   ],
+   "level_range": [
+    24,
+    44
+   ]
+  },
+  "ecology": {
+   "diet": "omnivore",
+   "prey": [],
+   "social": "flock",
+   "group_size": [
+    2,
+    6
+   ],
+   "locomotion": "water",
+   "temperament": "curious"
+  },
+  "likes": [
+   "pearl_clam",
+   "wind",
+   "music"
+  ],
+  "dislikes": [
+   "mud",
+   "loud_noise"
+  ],
+  "stats": {
+   "hp": 102,
+   "atk": 68,
+   "def": 74,
+   "spd": 102,
+   "focus": 84
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "water_jab"
+   },
+   {
+    "level": 1,
+    "id": "gust_cut"
+   },
+   {
+    "level": 20,
+    "id": "fin_slash"
+   },
+   {
+    "level": 30,
+    "id": "dive_strike"
+   },
+   {
+    "level": 36,
+    "id": "whirl_pool"
+   },
+   {
+    "level": 42,
+    "id": "feather_storm"
+   }
+  ],
+  "capture": {
+   "difficulty": 53,
+   "preferred_bait": "pearl_clam",
+   "condition": "They leap at sunrise and sunset. Toss the clam high enough to be caught in the air.",
+   "condition_id": "at_dawn_dusk"
+  },
+  "evolution": null,
+  "work": {
+   "hauling": 4,
+   "gathering": 2
+  },
+  "drops": [
+   {
+    "item": "scale",
+    "chance": 0.8
+   }
+  ],
+  "ride": "water",
+  "visual": {
+   "body": "ray",
+   "size": 2.4,
+   "bulk": 0.9,
+   "colors": {
+    "main": "#2f6fa8",
+    "belly": "#f2f6f8",
+    "accent": "#7fe0d8"
+   },
+   "features": [
+    "fins_side",
+    "tail_whip",
+    "spots",
+    "crest_spikes"
+   ],
+   "glow": 0.1
+  }
+ },
+ {
+  "num": 132,
+  "id": "razorfen",
+  "name": "Razorfen",
+  "title": "Reef Reaver",
+  "elements": [
+   "tide",
+   "brawn"
+  ],
+  "rarity": "common",
+  "stage": 1,
+  "lore": "Razorfen cannot stop swimming and are irritable about it. They bump anything new twice and bite on the third pass.",
+  "habitat": {
+   "biomes": [
+    "sunken_coast"
+   ],
+   "spots": [
+    "reef drop",
+    "wrecks"
+   ],
+   "active": "day",
+   "weather": [],
+   "level_range": [
+    28,
+    46
+   ]
+  },
+  "ecology": {
+   "diet": "carnivore",
+   "prey": [
+    "flickit",
+    "paddon"
+   ],
+   "social": "solitary",
+   "group_size": [
+    1,
+    3
+   ],
+   "locomotion": "water",
+   "temperament": "aggressive"
+  },
+  "likes": [
+   "raw_meat",
+   "strong_smells",
+   "shallow_water"
+  ],
+  "dislikes": [
+   "thunder",
+   "crowds"
+  ],
+  "stats": {
+   "hp": 72,
+   "atk": 100,
+   "def": 56,
+   "spd": 96,
+   "focus": 30
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "fin_slash"
+   },
+   {
+    "level": 1,
+    "id": "tackle"
+   },
+   {
+    "level": 30,
+    "id": "riptide_rush"
+   },
+   {
+    "level": 35,
+    "id": "crunch"
+   },
+   {
+    "level": 42,
+    "id": "headlong_charge"
+   }
+  ],
+  "capture": {
+   "difficulty": 34,
+   "preferred_bait": "raw_meat",
+   "condition": "The only time it circles slowly is around food already in its mouth.",
+   "condition_id": "while_eating"
+  },
+  "evolution": null,
+  "work": {
+   "hauling": 3,
+   "guarding": 3
+  },
+  "drops": [
+   {
+    "item": "scale",
+    "chance": 0.6
+   },
+   {
+    "item": "raw_meat",
+    "chance": 0.4
+   }
+  ],
+  "ride": "water",
+  "visual": {
+   "body": "fish",
+   "size": 2.0,
+   "bulk": 1.15,
+   "colors": {
+    "main": "#6a7f8f",
+    "belly": "#f0eee6",
+    "accent": "#d8483a"
+   },
+   "features": [
+    "fangs",
+    "fins_side",
+    "tail_fin",
+    "crest_spikes"
+   ],
+   "glow": 0.0
+  }
+ },
+ {
+  "num": 133,
+  "id": "octavel",
+  "name": "Octavel",
+  "title": "Gallery Keeper",
+  "elements": [
+   "shade",
+   "tide"
+  ],
+  "rarity": "epic",
+  "stage": 1,
+  "lore": "An Octavel furnishes a drowned room with things it likes and rearranges them nightly. Take one item and it will find you, even inland.",
+  "habitat": {
+   "biomes": [
+    "sunken_coast"
+   ],
+   "spots": [
+    "drowned museum",
+    "flooded vaults"
+   ],
+   "active": "night",
+   "weather": [
+    "fog"
+   ],
+   "level_range": [
+    30,
+    48
+   ]
+  },
+  "ecology": {
+   "diet": "carnivore",
+   "prey": [
+    "cobblet",
+    "clangour"
+   ],
+   "social": "solitary",
+   "group_size": [
+    1,
+    1
+   ],
+   "locomotion": "water",
+   "temperament": "curious"
+  },
+  "likes": [
+   "pearl_clam",
+   "shiny_things",
+   "silence"
+  ],
+  "dislikes": [
+   "sunlight",
+   "loud_noise"
+  ],
+  "stats": {
+   "hp": 106,
+   "atk": 94,
+   "def": 82,
+   "spd": 90,
+   "focus": 128
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "gloom_orb"
+   },
+   {
+    "level": 1,
+    "id": "water_jab"
+   },
+   {
+    "level": 32,
+    "id": "night_veil"
+   },
+   {
+    "level": 36,
+    "id": "whirl_pool"
+   },
+   {
+    "level": 39,
+    "id": "shadow_step"
+   },
+   {
+    "level": 43,
+    "id": "umbral_lance"
+   },
+   {
+    "level": 50,
+    "id": "unseen"
+   }
+  ],
+  "capture": {
+   "difficulty": 76,
+   "preferred_bait": "pearl_clam",
+   "condition": "Come in fog with a gift for the collection and take nothing. It watches your hands.",
+   "condition_id": "in_fog"
+  },
+  "evolution": null,
+  "work": {
+   "crafting": 5,
+   "gathering": 5,
+   "medicine": 2
+  },
+  "drops": [
+   {
+    "item": "shadow_silk",
+    "chance": 0.7
+   },
+   {
+    "item": "dream_dust",
+    "chance": 0.4
+   },
+   {
+    "item": "shell_plate",
+    "chance": 0.3
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "biped",
+   "size": 2.0,
+   "bulk": 0.9,
+   "colors": {
+    "main": "#5a3560",
+    "belly": "#e8a8a0",
+    "accent": "#4ff0d0"
+   },
+   "features": [
+    "tentacles",
+    "gem_forehead",
+    "spots",
+    "halo"
+   ],
+   "glow": 0.35
+  }
+ },
+ {
+  "num": 134,
+  "id": "atollar",
+  "name": "Atollar",
+  "title": "Reef Colossus",
+  "elements": [
+   "stone",
+   "tide"
+  ],
+  "rarity": "epic",
+  "stage": 1,
+  "lore": "An Atollar is a reef that stands up at spring tide to move somewhere with better current, taking its residents along.",
+  "habitat": {
+   "biomes": [
+    "sunken_coast"
+   ],
+   "spots": [
+    "outer reef"
+   ],
+   "active": "any",
+   "weather": [
+    "clear",
+    "storm"
+   ],
+   "level_range": [
+    36,
+    50
+   ]
+  },
+  "ecology": {
+   "diet": "mineral",
+   "prey": [],
+   "social": "solitary",
+   "group_size": [
+    1,
+    1
+   ],
+   "locomotion": "water",
+   "temperament": "docile"
+  },
+  "likes": [
+   "crystal_sugar",
+   "shallow_water",
+   "sunlight"
+  ],
+  "dislikes": [
+   "mud",
+   "fire"
+  ],
+  "stats": {
+   "hp": 142,
+   "atk": 96,
+   "def": 140,
+   "spd": 26,
+   "focus": 84
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "pebble_shot"
+   },
+   {
+    "level": 1,
+    "id": "water_jab"
+   },
+   {
+    "level": 38,
+    "id": "harden_hide"
+   },
+   {
+    "level": 40,
+    "id": "soothing_rain"
+   },
+   {
+    "level": 43,
+    "id": "boulder_roll"
+   },
+   {
+    "level": 46,
+    "id": "crystal_spike"
+   },
+   {
+    "level": 52,
+    "id": "mountain_fall"
+   }
+  ],
+  "capture": {
+   "difficulty": 78,
+   "preferred_bait": "crystal_sugar",
+   "condition": "Climb down among its roots at high water. From shore it is just rock.",
+   "condition_id": "in_water"
+  },
+  "evolution": null,
+  "work": {
+   "mining": 4,
+   "hauling": 4,
+   "watering": 4
+  },
+  "drops": [
+   {
+    "item": "stone_chip",
+    "chance": 0.8
+   },
+   {
+    "item": "shell_plate",
+    "chance": 0.8
+   },
+   {
+    "item": "crystal_shard",
+    "chance": 0.5
+   }
+  ],
+  "ride": "water",
+  "visual": {
+   "body": "golem",
+   "size": 4.6,
+   "bulk": 1.55,
+   "colors": {
+    "main": "#d8706a",
+    "belly": "#f0d8b0",
+    "accent": "#4fd8c8"
+   },
+   "features": [
+    "back_crystals",
+    "back_shell",
+    "antennae",
+    "spots"
+   ],
+   "glow": 0.25
+  }
+ },
+ {
+  "num": 135,
+  "id": "thalimar",
+  "name": "Thalimar",
+  "title": "Echo of the Drowned Bell",
+  "elements": [
+   "tide",
+   "mind"
+  ],
+  "rarity": "mythic",
+  "stage": 1,
+  "lore": "Thalimar sounds once beneath the bay and every sleeper on the coast dreams of the same streets. It rises where the bell tower used to stand.",
+  "habitat": {
+   "biomes": [
+    "sunken_coast"
+   ],
+   "spots": [
+    "the bell trench"
+   ],
+   "active": "night",
+   "weather": [
+    "fog",
+    "storm"
+   ],
+   "level_range": [
+    48,
+    60
+   ]
+  },
+  "ecology": {
+   "diet": "energy",
+   "prey": [],
+   "social": "solitary",
+   "group_size": [
+    1,
+    1
+   ],
+   "locomotion": "water",
+   "temperament": "apex"
+  },
+  "likes": [
+   "pearl_clam",
+   "music",
+   "moonlight"
+  ],
+  "dislikes": [
+   "fire",
+   "crowds"
+  ],
+  "stats": {
+   "hp": 152,
+   "atk": 104,
+   "def": 122,
+   "spd": 92,
+   "focus": 148
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "water_jab"
+   },
+   {
+    "level": 1,
+    "id": "dream_tap"
+   },
+   {
+    "level": 40,
+    "id": "lull_song"
+   },
+   {
+    "level": 44,
+    "id": "whirl_pool"
+   },
+   {
+    "level": 48,
+    "id": "thought_wave"
+   },
+   {
+    "level": 52,
+    "id": "geyser_burst"
+   },
+   {
+    "level": 58,
+    "id": "drowned_bell"
+   }
+  ],
+  "capture": {
+   "difficulty": 95,
+   "preferred_bait": "pearl_clam",
+   "condition": "Row over the trench in a storm with your companion recalled to silence, and answer its toll.",
+   "condition_id": "in_storm"
+  },
+  "evolution": null,
+  "work": {
+   "watering": 5,
+   "medicine": 5,
+   "hauling": 5
+  },
+  "drops": [
+   {
+    "item": "scale",
+    "chance": 1.0
+   },
+   {
+    "item": "dream_dust",
+    "chance": 1.0
+   },
+   {
+    "item": "shell_plate",
+    "chance": 0.6
+   }
+  ],
+  "ride": "water",
+  "visual": {
+   "body": "serpent",
+   "size": 6.0,
+   "bulk": 1.2,
+   "colors": {
+    "main": "#1f4f8a",
+    "belly": "#b8e0d8",
+    "accent": "#ffd86b"
+   },
+   "features": [
+    "mane_cloud",
+    "fins_side",
+    "tail_fin",
+    "halo",
+    "whiskers"
+   ],
+   "glow": 0.6
+  }
+ }
+]

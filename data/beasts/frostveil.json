@@ -1,0 +1,1866 @@
+[
+ {
+  "num": 91,
+  "id": "cubrin",
+  "name": "Cubrin",
+  "title": "Snowball Cub",
+  "elements": [
+   "frost"
+  ],
+  "rarity": "common",
+  "stage": 1,
+  "lore": "Cubrin tumble down drifts on purpose and arrive as snowballs. Their mothers dig them out without hurry.",
+  "habitat": {
+   "biomes": [
+    "frostveil"
+   ],
+   "spots": [
+    "snowfields",
+    "den slopes"
+   ],
+   "active": "day",
+   "weather": [
+    "snow",
+    "clear"
+   ],
+   "level_range": [
+    30,
+    36
+   ]
+  },
+  "ecology": {
+   "diet": "omnivore",
+   "prey": [],
+   "social": "pair",
+   "group_size": [
+    1,
+    3
+   ],
+   "locomotion": "ground",
+   "temperament": "curious"
+  },
+  "likes": [
+   "honey_comb",
+   "snow",
+   "shiny_things"
+  ],
+  "dislikes": [
+   "fire",
+   "heat"
+  ],
+  "stats": {
+   "hp": 72,
+   "atk": 52,
+   "def": 52,
+   "spd": 36,
+   "focus": 38
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "tackle"
+   },
+   {
+    "level": 1,
+    "id": "ice_nip"
+   },
+   {
+    "level": 10,
+    "id": "snow_cloak"
+   },
+   {
+    "level": 16,
+    "id": "claw_rake"
+   },
+   {
+    "level": 25,
+    "id": "glacier_slide"
+   }
+  ],
+  "capture": {
+   "difficulty": 26,
+   "preferred_bait": "honey_comb",
+   "condition": "Too busy playing in falling snow to be careful.",
+   "condition_id": "in_snow"
+  },
+  "evolution": {
+   "to": "hollorn",
+   "level": 38,
+   "bond": 40,
+   "item": null,
+   "condition": "Level up while snow is falling.",
+   "condition_id": "weather_snow"
+  },
+  "work": {
+   "cooling": 2,
+   "gathering": 1
+  },
+  "drops": [
+   {
+    "item": "soft_fur",
+    "chance": 0.6
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "ursine",
+   "size": 0.7,
+   "bulk": 1.4,
+   "colors": {
+    "main": "#dcebf5",
+    "belly": "#ffffff",
+    "accent": "#6fb8e8"
+   },
+   "features": [
+    "ears_round",
+    "mane_fur"
+   ],
+   "glow": 0.05
+  }
+ },
+ {
+  "num": 92,
+  "id": "hollorn",
+  "name": "Hollorn",
+  "title": "Drift Digger",
+  "elements": [
+   "frost"
+  ],
+  "rarity": "uncommon",
+  "stage": 2,
+  "lore": "Hollorn excavate snow halls with several rooms and sublet the cold ones to meat. They wake badly.",
+  "habitat": {
+   "biomes": [
+    "frostveil"
+   ],
+   "spots": [
+    "den slopes",
+    "ice banks"
+   ],
+   "active": "day",
+   "weather": [
+    "snow"
+   ],
+   "level_range": [
+    38,
+    45
+   ]
+  },
+  "ecology": {
+   "diet": "omnivore",
+   "prey": [
+    "lopsa",
+    "emprell"
+   ],
+   "social": "solitary",
+   "group_size": [
+    1,
+    1
+   ],
+   "locomotion": "ground",
+   "temperament": "territorial"
+  },
+  "likes": [
+   "honey_comb",
+   "snow",
+   "darkness"
+  ],
+  "dislikes": [
+   "fire",
+   "loud_noise"
+  ],
+  "stats": {
+   "hp": 108,
+   "atk": 80,
+   "def": 82,
+   "spd": 38,
+   "focus": 54
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "ice_nip"
+   },
+   {
+    "level": 1,
+    "id": "claw_rake"
+   },
+   {
+    "level": 20,
+    "id": "snow_cloak"
+   },
+   {
+    "level": 39,
+    "id": "crunch"
+   },
+   {
+    "level": 42,
+    "id": "hail_burst"
+   },
+   {
+    "level": 46,
+    "id": "glacier_slide"
+   }
+  ],
+  "capture": {
+   "difficulty": 45,
+   "preferred_bait": "honey_comb",
+   "condition": "Do not fight it awake. Creep into the den and set the comb by its nose.",
+   "condition_id": "while_asleep"
+  },
+  "evolution": {
+   "to": "glacimaw",
+   "level": 48,
+   "bond": 60,
+   "item": "rime_crystal",
+   "condition": "Give a Rime Crystal.",
+   "condition_id": null
+  },
+  "work": {
+   "cooling": 3,
+   "mining": 2,
+   "hauling": 3
+  },
+  "drops": [
+   {
+    "item": "soft_fur",
+    "chance": 0.7
+   },
+   {
+    "item": "tough_hide",
+    "chance": 0.4
+   }
+  ],
+  "ride": "ground",
+  "visual": {
+   "body": "ursine",
+   "size": 1.8,
+   "bulk": 1.5,
+   "colors": {
+    "main": "#b9d3e6",
+    "belly": "#f2f8fc",
+    "accent": "#4a98d8"
+   },
+   "features": [
+    "mane_fur",
+    "ears_round",
+    "tusks",
+    "back_crystals"
+   ],
+   "glow": 0.1
+  }
+ },
+ {
+  "num": 93,
+  "id": "glacimaw",
+  "name": "Glacimaw",
+  "title": "Glacier Matriarch",
+  "elements": [
+   "frost"
+  ],
+  "rarity": "rare",
+  "stage": 3,
+  "lore": "A Glacimaw carries old ice on her shoulders and will walk a full day to put herself between a cub and anything at all.",
+  "habitat": {
+   "biomes": [
+    "frostveil"
+   ],
+   "spots": [
+    "glacier tongue"
+   ],
+   "active": "any",
+   "weather": [
+    "snow",
+    "fog"
+   ],
+   "level_range": [
+    46,
+    52
+   ]
+  },
+  "ecology": {
+   "diet": "omnivore",
+   "prey": [
+    "lopsa",
+    "emprell",
+    "sleetail"
+   ],
+   "social": "solitary",
+   "group_size": [
+    1,
+    2
+   ],
+   "locomotion": "ground",
+   "temperament": "territorial"
+  },
+  "likes": [
+   "honey_comb",
+   "snow",
+   "silence"
+  ],
+  "dislikes": [
+   "fire",
+   "sudden_movement"
+  ],
+  "stats": {
+   "hp": 142,
+   "atk": 106,
+   "def": 114,
+   "spd": 42,
+   "focus": 74
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "crunch"
+   },
+   {
+    "level": 1,
+    "id": "ice_nip"
+   },
+   {
+    "level": 30,
+    "id": "hail_burst"
+   },
+   {
+    "level": 40,
+    "id": "glacier_slide"
+   },
+   {
+    "level": 49,
+    "id": "war_cry"
+   },
+   {
+    "level": 52,
+    "id": "frost_beam"
+   },
+   {
+    "level": 58,
+    "id": "white_breath"
+   }
+  ],
+  "capture": {
+   "difficulty": 68,
+   "preferred_bait": "honey_comb",
+   "condition": "Only a Warden already trusted by a frost beast may come near her.",
+   "condition_id": "companion_same_element"
+  },
+  "evolution": null,
+  "work": {
+   "cooling": 5,
+   "hauling": 4,
+   "guarding": 4
+  },
+  "drops": [
+   {
+    "item": "soft_fur",
+    "chance": 1.0
+   },
+   {
+    "item": "ice_shard",
+    "chance": 0.8
+   },
+   {
+    "item": "beast_bone",
+    "chance": 0.3
+   }
+  ],
+  "ride": "ground",
+  "visual": {
+   "body": "ursine",
+   "size": 3.3,
+   "bulk": 1.6,
+   "colors": {
+    "main": "#8fb8d8",
+    "belly": "#e8f4fb",
+    "accent": "#2f78c8"
+   },
+   "features": [
+    "back_crystals",
+    "mane_fur",
+    "tusks",
+    "back_spikes"
+   ],
+   "glow": 0.3
+  }
+ },
+ {
+  "num": 94,
+  "id": "sleetail",
+  "name": "Sleetail",
+  "title": "Frostbrush Fox",
+  "elements": [
+   "frost"
+  ],
+  "rarity": "uncommon",
+  "stage": 1,
+  "lore": "Sleetail listen for movement under the snow, leap, and go in head first. They miss often and pretend otherwise.",
+  "habitat": {
+   "biomes": [
+    "frostveil"
+   ],
+   "spots": [
+    "tundra flats",
+    "snow ridges"
+   ],
+   "active": "dawn_dusk",
+   "weather": [
+    "clear",
+    "snow"
+   ],
+   "level_range": [
+    32,
+    42
+   ]
+  },
+  "ecology": {
+   "diet": "carnivore",
+   "prey": [
+    "lopsa"
+   ],
+   "social": "pair",
+   "group_size": [
+    1,
+    2
+   ],
+   "locomotion": "ground",
+   "temperament": "curious"
+  },
+  "likes": [
+   "raw_meat",
+   "snow",
+   "shiny_things"
+  ],
+  "dislikes": [
+   "heat",
+   "crowds"
+  ],
+  "stats": {
+   "hp": 50,
+   "atk": 62,
+   "def": 46,
+   "spd": 88,
+   "focus": 40
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "ice_nip"
+   },
+   {
+    "level": 1,
+    "id": "tackle"
+   },
+   {
+    "level": 8,
+    "id": "rime_dart"
+   },
+   {
+    "level": 14,
+    "id": "snow_cloak"
+   },
+   {
+    "level": 20,
+    "id": "claw_rake"
+   }
+  ],
+  "capture": {
+   "difficulty": 39,
+   "preferred_bait": "raw_meat",
+   "condition": "Approaches in the low light, when the snow is blue and so is it.",
+   "condition_id": "at_dawn_dusk"
+  },
+  "evolution": {
+   "to": "skarrow",
+   "level": 42,
+   "bond": 70,
+   "item": "dawn_glass",
+   "condition": "Give Dawn Glass under an aurora.",
+   "condition_id": "weather_aurora"
+  },
+  "work": {
+   "cooling": 2,
+   "gathering": 2
+  },
+  "drops": [
+   {
+    "item": "soft_fur",
+    "chance": 0.6
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "canine",
+   "size": 0.6,
+   "bulk": 0.8,
+   "colors": {
+    "main": "#c6e2f2",
+    "belly": "#ffffff",
+    "accent": "#7f9ff0"
+   },
+   "features": [
+    "ears_pointed",
+    "tail_fluffy",
+    "whiskers"
+   ],
+   "glow": 0.15
+  }
+ },
+ {
+  "num": 95,
+  "id": "skarrow",
+  "name": "Skarrow",
+  "title": "Aurora Runner",
+  "elements": [
+   "frost",
+   "lumen"
+  ],
+  "rarity": "rare",
+  "stage": 2,
+  "lore": "Skarrow run the ridgelines on aurora nights leaving a trail of coloured frost. Lost travellers who follow it reach shelter.",
+  "habitat": {
+   "biomes": [
+    "frostveil"
+   ],
+   "spots": [
+    "ridge lines"
+   ],
+   "active": "night",
+   "weather": [
+    "aurora",
+    "clear"
+   ],
+   "level_range": [
+    44,
+    52
+   ]
+  },
+  "ecology": {
+   "diet": "carnivore",
+   "prey": [
+    "lopsa",
+    "waddik"
+   ],
+   "social": "pair",
+   "group_size": [
+    1,
+    2
+   ],
+   "locomotion": "ground",
+   "temperament": "skittish"
+  },
+  "likes": [
+   "raw_meat",
+   "moonlight",
+   "snow"
+  ],
+  "dislikes": [
+   "fire",
+   "loud_noise"
+  ],
+  "stats": {
+   "hp": 74,
+   "atk": 84,
+   "def": 62,
+   "spd": 108,
+   "focus": 72
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "ice_nip"
+   },
+   {
+    "level": 1,
+    "id": "rime_dart"
+   },
+   {
+    "level": 30,
+    "id": "glint_peck"
+   },
+   {
+    "level": 43,
+    "id": "dawn_dash"
+   },
+   {
+    "level": 46,
+    "id": "mending_glow"
+   },
+   {
+    "level": 51,
+    "id": "frost_beam"
+   }
+  ],
+  "capture": {
+   "difficulty": 61,
+   "preferred_bait": "raw_meat",
+   "condition": "Only stops running under the night sky. Stand still on its route with meat.",
+   "condition_id": "at_night"
+  },
+  "evolution": null,
+  "work": {
+   "cooling": 3,
+   "generating": 2
+  },
+  "drops": [
+   {
+    "item": "soft_fur",
+    "chance": 0.7
+   },
+   {
+    "item": "light_dust",
+    "chance": 0.5
+   }
+  ],
+  "ride": "ground",
+  "visual": {
+   "body": "canine",
+   "size": 1.6,
+   "bulk": 0.85,
+   "colors": {
+    "main": "#a9c8f4",
+    "belly": "#f4fbff",
+    "accent": "#5ff0c0"
+   },
+   "features": [
+    "ears_pointed",
+    "tail_fluffy",
+    "mane_cloud",
+    "gem_forehead"
+   ],
+   "glow": 0.55
+  }
+ },
+ {
+  "num": 96,
+  "id": "lopsa",
+  "name": "Lopsa",
+  "title": "Drifthare",
+  "elements": [
+   "frost"
+  ],
+  "rarity": "common",
+  "stage": 1,
+  "lore": "Lopsa freeze at the first sign of trouble and trust their coat completely. Half the tundra's hunters are fed by the ones standing on dark rock.",
+  "habitat": {
+   "biomes": [
+    "frostveil"
+   ],
+   "spots": [
+    "tundra flats"
+   ],
+   "active": "day",
+   "weather": [],
+   "level_range": [
+    30,
+    37
+   ]
+  },
+  "ecology": {
+   "diet": "herbivore",
+   "prey": [],
+   "social": "herd",
+   "group_size": [
+    4,
+    9
+   ],
+   "locomotion": "burrow",
+   "temperament": "skittish"
+  },
+  "likes": [
+   "bitter_root",
+   "silence",
+   "tall_grass"
+  ],
+  "dislikes": [
+   "sudden_movement",
+   "loud_noise"
+  ],
+  "stats": {
+   "hp": 50,
+   "atk": 40,
+   "def": 46,
+   "spd": 74,
+   "focus": 36
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "tackle"
+   },
+   {
+    "level": 1,
+    "id": "rime_dart"
+   },
+   {
+    "level": 12,
+    "id": "snow_cloak"
+   },
+   {
+    "level": 22,
+    "id": "glacier_slide"
+   },
+   {
+    "level": 28,
+    "id": "headlong_charge"
+   }
+  ],
+  "capture": {
+   "difficulty": 18,
+   "preferred_bait": "bitter_root",
+   "condition": "Believes it is invisible. Do not let it see you disagree.",
+   "condition_id": "unseen"
+  },
+  "evolution": {
+   "to": "harrowhare",
+   "level": 40,
+   "bond": 35,
+   "item": null,
+   "condition": "Let it watch 10 captures. It learns that it can do more than hide.",
+   "condition_id": "captures_witnessed_10"
+  },
+  "work": {
+   "gathering": 2,
+   "cooling": 1
+  },
+  "drops": [
+   {
+    "item": "soft_fur",
+    "chance": 0.8
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "rodent",
+   "size": 0.5,
+   "bulk": 1.0,
+   "colors": {
+    "main": "#eef4f8",
+    "belly": "#ffffff",
+    "accent": "#7aa0c0"
+   },
+   "features": [
+    "ears_long",
+    "tail_fluffy"
+   ],
+   "glow": 0.0
+  }
+ },
+ {
+  "num": 97,
+  "id": "harrowhare",
+  "name": "Harrowhare",
+  "title": "Snowshoe Kicker",
+  "elements": [
+   "frost",
+   "brawn"
+  ],
+  "rarity": "uncommon",
+  "stage": 2,
+  "lore": "A Harrowhare has stopped freezing. It meets foxes with both hind feet and keeps the lookout for the whole warren.",
+  "habitat": {
+   "biomes": [
+    "frostveil"
+   ],
+   "spots": [
+    "tundra rises"
+   ],
+   "active": "day",
+   "weather": [],
+   "level_range": [
+    40,
+    48
+   ]
+  },
+  "ecology": {
+   "diet": "herbivore",
+   "prey": [],
+   "social": "herd",
+   "group_size": [
+    1,
+    3
+   ],
+   "locomotion": "ground",
+   "temperament": "territorial"
+  },
+  "likes": [
+   "bitter_root",
+   "snow",
+   "high_places"
+  ],
+  "dislikes": [
+   "fire",
+   "crowds"
+  ],
+  "stats": {
+   "hp": 78,
+   "atk": 98,
+   "def": 64,
+   "spd": 94,
+   "focus": 36
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "tackle"
+   },
+   {
+    "level": 1,
+    "id": "rime_dart"
+   },
+   {
+    "level": 25,
+    "id": "glacier_slide"
+   },
+   {
+    "level": 41,
+    "id": "war_cry"
+   },
+   {
+    "level": 44,
+    "id": "hail_burst"
+   },
+   {
+    "level": 48,
+    "id": "ground_pound"
+   }
+  ],
+  "capture": {
+   "difficulty": 40,
+   "preferred_bait": "bitter_root",
+   "condition": "Kicks first. Get it off its big feet, then offer the root.",
+   "condition_id": "staggered"
+  },
+  "evolution": null,
+  "work": {
+   "hauling": 2,
+   "guarding": 3,
+   "cooling": 2
+  },
+  "drops": [
+   {
+    "item": "soft_fur",
+    "chance": 0.6
+   },
+   {
+    "item": "tough_hide",
+    "chance": 0.4
+   }
+  ],
+  "ride": "ground",
+  "visual": {
+   "body": "rodent",
+   "size": 1.5,
+   "bulk": 1.15,
+   "colors": {
+    "main": "#dbe7f0",
+    "belly": "#ffffff",
+    "accent": "#3f6f9f"
+   },
+   "features": [
+    "ears_long",
+    "tail_fluffy",
+    "horns_straight",
+    "mane_fur"
+   ],
+   "glow": 0.05
+  }
+ },
+ {
+  "num": 98,
+  "id": "waddik",
+  "name": "Waddik",
+  "title": "Floe Shuffler",
+  "elements": [
+   "frost",
+   "tide"
+  ],
+  "rarity": "common",
+  "stage": 1,
+  "lore": "Waddik huddle in a turning circle so everyone gets a turn in the middle. One always tries to stay there.",
+  "habitat": {
+   "biomes": [
+    "frostveil"
+   ],
+   "spots": [
+    "ice shore",
+    "floes"
+   ],
+   "active": "day",
+   "weather": [
+    "snow",
+    "clear"
+   ],
+   "level_range": [
+    30,
+    38
+   ]
+  },
+  "ecology": {
+   "diet": "carnivore",
+   "prey": [],
+   "social": "flock",
+   "group_size": [
+    6,
+    15
+   ],
+   "locomotion": "water",
+   "temperament": "docile"
+  },
+  "likes": [
+   "river_minnow",
+   "cold",
+   "crowds"
+  ],
+  "dislikes": [
+   "heat",
+   "mud"
+  ],
+  "stats": {
+   "hp": 68,
+   "atk": 46,
+   "def": 58,
+   "spd": 46,
+   "focus": 42
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "ice_nip"
+   },
+   {
+    "level": 1,
+    "id": "water_jab"
+   },
+   {
+    "level": 12,
+    "id": "snow_cloak"
+   },
+   {
+    "level": 18,
+    "id": "fin_slash"
+   },
+   {
+    "level": 24,
+    "id": "glacier_slide"
+   }
+  ],
+  "capture": {
+   "difficulty": 13,
+   "preferred_bait": "river_minnow",
+   "condition": "Will follow a fish anywhere, in single file, with friends.",
+   "condition_id": "none"
+  },
+  "evolution": {
+   "to": "emprell",
+   "level": 40,
+   "bond": 45,
+   "item": null,
+   "condition": "Level up in Frostveil.",
+   "condition_id": "in_biome_frostveil"
+  },
+  "work": {
+   "cooling": 2,
+   "watering": 1
+  },
+  "drops": [
+   {
+    "item": "feather",
+    "chance": 0.5
+   },
+   {
+    "item": "scale",
+    "chance": 0.2
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "avian",
+   "size": 0.6,
+   "bulk": 1.4,
+   "colors": {
+    "main": "#3f5f80",
+    "belly": "#f4f8fa",
+    "accent": "#ffb040"
+   },
+   "features": [
+    "beak",
+    "fins_side"
+   ],
+   "glow": 0.0
+  }
+ },
+ {
+  "num": 99,
+  "id": "emprell",
+  "name": "Emprell",
+  "title": "Floe Marshal",
+  "elements": [
+   "frost",
+   "tide"
+  ],
+  "rarity": "uncommon",
+  "stage": 2,
+  "lore": "Emprell keep the colony's order with a look and lead the dives. They stay on the ice edge until the last one is out of the water.",
+  "habitat": {
+   "biomes": [
+    "frostveil"
+   ],
+   "spots": [
+    "colony shelf"
+   ],
+   "active": "day",
+   "weather": [],
+   "level_range": [
+    40,
+    48
+   ]
+  },
+  "ecology": {
+   "diet": "carnivore",
+   "prey": [],
+   "social": "flock",
+   "group_size": [
+    1,
+    3
+   ],
+   "locomotion": "water",
+   "temperament": "territorial"
+  },
+  "likes": [
+   "river_minnow",
+   "cold",
+   "music"
+  ],
+  "dislikes": [
+   "heat",
+   "fire"
+  ],
+  "stats": {
+   "hp": 94,
+   "atk": 74,
+   "def": 78,
+   "spd": 58,
+   "focus": 68
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "ice_nip"
+   },
+   {
+    "level": 1,
+    "id": "water_jab"
+   },
+   {
+    "level": 20,
+    "id": "fin_slash"
+   },
+   {
+    "level": 40,
+    "id": "bubble_ward"
+   },
+   {
+    "level": 43,
+    "id": "hail_burst"
+   },
+   {
+    "level": 47,
+    "id": "riptide_rush"
+   }
+  ],
+  "capture": {
+   "difficulty": 37,
+   "preferred_bait": "river_minnow",
+   "condition": "Judges you by whether you will get in the freezing water with the colony.",
+   "condition_id": "in_water"
+  },
+  "evolution": null,
+  "work": {
+   "cooling": 3,
+   "guarding": 3
+  },
+  "drops": [
+   {
+    "item": "feather",
+    "chance": 0.7
+   },
+   {
+    "item": "scale",
+    "chance": 0.4
+   }
+  ],
+  "ride": "water",
+  "visual": {
+   "body": "avian",
+   "size": 1.6,
+   "bulk": 1.25,
+   "colors": {
+    "main": "#2a3f66",
+    "belly": "#eef4f8",
+    "accent": "#ffcf30"
+   },
+   "features": [
+    "beak",
+    "crest_feather",
+    "fins_side",
+    "mane_fur"
+   ],
+   "glow": 0.05
+  }
+ },
+ {
+  "num": 100,
+  "id": "tuskarn",
+  "name": "Tuskarn",
+  "title": "Tundra Plough",
+  "elements": [
+   "brawn",
+   "frost"
+  ],
+  "rarity": "common",
+  "stage": 1,
+  "lore": "Tuskarn sweep snow aside with their tusks to reach the lichen, and half the tundra grazes in the furrow behind them.",
+  "habitat": {
+   "biomes": [
+    "frostveil"
+   ],
+   "spots": [
+    "open tundra"
+   ],
+   "active": "day",
+   "weather": [],
+   "level_range": [
+    32,
+    44
+   ]
+  },
+  "ecology": {
+   "diet": "herbivore",
+   "prey": [],
+   "social": "herd",
+   "group_size": [
+    3,
+    6
+   ],
+   "locomotion": "ground",
+   "temperament": "docile"
+  },
+  "likes": [
+   "bitter_root",
+   "snow",
+   "silence"
+  ],
+  "dislikes": [
+   "fire",
+   "sudden_movement"
+  ],
+  "stats": {
+   "hp": 106,
+   "atk": 66,
+   "def": 80,
+   "spd": 34,
+   "focus": 34
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "tackle"
+   },
+   {
+    "level": 1,
+    "id": "ice_nip"
+   },
+   {
+    "level": 14,
+    "id": "headlong_charge"
+   },
+   {
+    "level": 26,
+    "id": "snow_cloak"
+   },
+   {
+    "level": 38,
+    "id": "glacier_slide"
+   }
+  ],
+  "capture": {
+   "difficulty": 33,
+   "preferred_bait": "bitter_root",
+   "condition": "The herd closes ranks at any fighter. Arrive with yours at rest.",
+   "condition_id": "companion_resting"
+  },
+  "evolution": null,
+  "work": {
+   "hauling": 5,
+   "mining": 2
+  },
+  "drops": [
+   {
+    "item": "tough_hide",
+    "chance": 0.7
+   },
+   {
+    "item": "soft_fur",
+    "chance": 0.6
+   },
+   {
+    "item": "beast_bone",
+    "chance": 0.2
+   }
+  ],
+  "ride": "ground",
+  "visual": {
+   "body": "bovine",
+   "size": 2.6,
+   "bulk": 1.6,
+   "colors": {
+    "main": "#8a6f62",
+    "belly": "#cdb9a6",
+    "accent": "#dff1fa"
+   },
+   "features": [
+    "tusks",
+    "mane_fur",
+    "horns_curved"
+   ],
+   "glow": 0.0
+  }
+ },
+ {
+  "num": 101,
+  "id": "niveth",
+  "name": "Niveth",
+  "title": "Silent Drift",
+  "elements": [
+   "frost",
+   "gale"
+  ],
+  "rarity": "rare",
+  "stage": 1,
+  "lore": "Niveth cross the white sky without a sound and take hares before the shadow arrives. They blink one eye at a time.",
+  "habitat": {
+   "biomes": [
+    "frostveil"
+   ],
+   "spots": [
+    "ice spires",
+    "tundra sky"
+   ],
+   "active": "dawn_dusk",
+   "weather": [
+    "snow",
+    "clear"
+   ],
+   "level_range": [
+    36,
+    50
+   ]
+  },
+  "ecology": {
+   "diet": "carnivore",
+   "prey": [
+    "lopsa",
+    "waddik",
+    "sleetail"
+   ],
+   "social": "solitary",
+   "group_size": [
+    1,
+    1
+   ],
+   "locomotion": "flying",
+   "temperament": "territorial"
+  },
+  "likes": [
+   "raw_meat",
+   "moonlight",
+   "high_places"
+  ],
+  "dislikes": [
+   "heat",
+   "loud_noise"
+  ],
+  "stats": {
+   "hp": 72,
+   "atk": 100,
+   "def": 58,
+   "spd": 108,
+   "focus": 72
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "gust_cut"
+   },
+   {
+    "level": 1,
+    "id": "ice_nip"
+   },
+   {
+    "level": 20,
+    "id": "rime_dart"
+   },
+   {
+    "level": 36,
+    "id": "dive_strike"
+   },
+   {
+    "level": 40,
+    "id": "snow_cloak"
+   },
+   {
+    "level": 46,
+    "id": "feather_storm"
+   },
+   {
+    "level": 50,
+    "id": "frost_beam"
+   }
+  ],
+  "capture": {
+   "difficulty": 63,
+   "preferred_bait": "raw_meat",
+   "condition": "It hunts by being unnoticed and expects the same courtesy. Approach under snow cover.",
+   "condition_id": "unseen"
+  },
+  "evolution": null,
+  "work": {
+   "gathering": 3,
+   "cooling": 3
+  },
+  "drops": [
+   {
+    "item": "feather",
+    "chance": 0.9
+   },
+   {
+    "item": "ice_shard",
+    "chance": 0.4
+   }
+  ],
+  "ride": "flying",
+  "visual": {
+   "body": "raptor",
+   "size": 1.6,
+   "bulk": 0.9,
+   "colors": {
+    "main": "#f2f7fb",
+    "belly": "#ffffff",
+    "accent": "#5a7fd8"
+   },
+   "features": [
+    "wings_feather",
+    "crest_feather",
+    "beak",
+    "tail_feather",
+    "spots"
+   ],
+   "glow": 0.1
+  }
+ },
+ {
+  "num": 102,
+  "id": "borealin",
+  "name": "Borealin",
+  "title": "Skyribbon Sprite",
+  "elements": [
+   "lumen"
+  ],
+  "rarity": "uncommon",
+  "stage": 1,
+  "lore": "Borealin are loose threads of aurora that come down to look around. They copy the movements of whoever watches them.",
+  "habitat": {
+   "biomes": [
+    "frostveil"
+   ],
+   "spots": [
+    "frozen lakes",
+    "glacier cave"
+   ],
+   "active": "night",
+   "weather": [
+    "aurora"
+   ],
+   "level_range": [
+    34,
+    50
+   ]
+  },
+  "ecology": {
+   "diet": "energy",
+   "prey": [],
+   "social": "flock",
+   "group_size": [
+    3,
+    6
+   ],
+   "locomotion": "hover",
+   "temperament": "curious"
+  },
+  "likes": [
+   "crystal_sugar",
+   "music",
+   "moonlight"
+  ],
+  "dislikes": [
+   "fire",
+   "smoke"
+  ],
+  "stats": {
+   "hp": 61,
+   "atk": 50,
+   "def": 57,
+   "spd": 79,
+   "focus": 123
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "light_mote"
+   },
+   {
+    "level": 1,
+    "id": "glint_peck"
+   },
+   {
+    "level": 20,
+    "id": "mending_glow"
+   },
+   {
+    "level": 28,
+    "id": "halo_guard"
+   },
+   {
+    "level": 36,
+    "id": "prism_burst"
+   }
+  ],
+  "capture": {
+   "difficulty": 46,
+   "preferred_bait": "crystal_sugar",
+   "condition": "Visible only while the aurora is up. Dance, and it may dance closer.",
+   "condition_id": "at_night"
+  },
+  "evolution": null,
+  "work": {
+   "generating": 3,
+   "medicine": 3
+  },
+  "drops": [
+   {
+    "item": "light_dust",
+    "chance": 0.8
+   },
+   {
+    "item": "crystal_shard",
+    "chance": 0.3
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "wisp",
+   "size": 0.9,
+   "bulk": 0.8,
+   "colors": {
+    "main": "#5ff0c8",
+    "belly": "#e0fff5",
+    "accent": "#c27fff"
+   },
+   "features": [
+    "halo",
+    "tail_feather",
+    "sparks",
+    "mane_cloud"
+   ],
+   "glow": 0.95
+  }
+ },
+ {
+  "num": 103,
+  "id": "bergrim",
+  "name": "Bergrim",
+  "title": "Berg Walker",
+  "elements": [
+   "frost",
+   "stone"
+  ],
+  "rarity": "epic",
+  "stage": 1,
+  "lore": "A Bergrim is a piece of glacier that got up. It walks toward the sea for years and can be talked out of it very slowly.",
+  "habitat": {
+   "biomes": [
+    "frostveil"
+   ],
+   "spots": [
+    "glacier face",
+    "moraine"
+   ],
+   "active": "any",
+   "weather": [
+    "snow",
+    "fog"
+   ],
+   "level_range": [
+    44,
+    54
+   ]
+  },
+  "ecology": {
+   "diet": "mineral",
+   "prey": [],
+   "social": "solitary",
+   "group_size": [
+    1,
+    1
+   ],
+   "locomotion": "ground",
+   "temperament": "docile"
+  },
+  "likes": [
+   "crystal_sugar",
+   "snow",
+   "silence"
+  ],
+  "dislikes": [
+   "fire",
+   "heat"
+  ],
+  "stats": {
+   "hp": 150,
+   "atk": 96,
+   "def": 134,
+   "spd": 24,
+   "focus": 76
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "ice_nip"
+   },
+   {
+    "level": 1,
+    "id": "rock_ram"
+   },
+   {
+    "level": 40,
+    "id": "snow_cloak"
+   },
+   {
+    "level": 45,
+    "id": "frost_beam"
+   },
+   {
+    "level": 48,
+    "id": "quake_stomp"
+   },
+   {
+    "level": 52,
+    "id": "crystal_spike"
+   },
+   {
+    "level": 58,
+    "id": "white_breath"
+   }
+  ],
+  "capture": {
+   "difficulty": 76,
+   "preferred_bait": "crystal_sugar",
+   "condition": "Feels nothing through the ice until it cracks or slows. Burn it to get its attention.",
+   "condition_id": "statused"
+  },
+  "evolution": null,
+  "work": {
+   "cooling": 5,
+   "mining": 4,
+   "hauling": 5
+  },
+  "drops": [
+   {
+    "item": "ice_shard",
+    "chance": 1.0
+   },
+   {
+    "item": "stone_chip",
+    "chance": 0.6
+   },
+   {
+    "item": "crystal_shard",
+    "chance": 0.4
+   }
+  ],
+  "ride": "ground",
+  "visual": {
+   "body": "golem",
+   "size": 4.0,
+   "bulk": 1.55,
+   "colors": {
+    "main": "#9fd0ea",
+    "belly": "#e6f6ff",
+    "accent": "#3f6fb0"
+   },
+   "features": [
+    "back_crystals",
+    "back_spikes",
+    "gem_forehead"
+   ],
+   "glow": 0.4
+  }
+ },
+ {
+  "num": 104,
+  "id": "narvisk",
+  "name": "Narvisk",
+  "title": "Ice Piercer",
+  "elements": [
+   "frost",
+   "tide"
+  ],
+  "rarity": "uncommon",
+  "stage": 1,
+  "lore": "Narvisk punch breathing holes through thin ice with their single spire, and every seal and bird on the shelf depends on where they choose.",
+  "habitat": {
+   "biomes": [
+    "frostveil"
+   ],
+   "spots": [
+    "under the floes",
+    "glacier inlet"
+   ],
+   "active": "any",
+   "weather": [
+    "clear",
+    "snow"
+   ],
+   "level_range": [
+    34,
+    46
+   ]
+  },
+  "ecology": {
+   "diet": "carnivore",
+   "prey": [
+    "waddik"
+   ],
+   "social": "pack",
+   "group_size": [
+    2,
+    5
+   ],
+   "locomotion": "water",
+   "temperament": "curious"
+  },
+  "likes": [
+   "river_minnow",
+   "cold",
+   "music"
+  ],
+  "dislikes": [
+   "loud_noise",
+   "heat"
+  ],
+  "stats": {
+   "hp": 84,
+   "atk": 76,
+   "def": 64,
+   "spd": 62,
+   "focus": 56
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "ice_nip"
+   },
+   {
+    "level": 1,
+    "id": "water_jab"
+   },
+   {
+    "level": 20,
+    "id": "rime_dart"
+   },
+   {
+    "level": 30,
+    "id": "fin_slash"
+   },
+   {
+    "level": 36,
+    "id": "glacier_slide"
+   },
+   {
+    "level": 42,
+    "id": "whirl_pool"
+   }
+  ],
+  "capture": {
+   "difficulty": 43,
+   "preferred_bait": "river_minnow",
+   "condition": "Only surfaces beside someone floating, never someone standing over it.",
+   "condition_id": "in_water"
+  },
+  "evolution": null,
+  "work": {
+   "cooling": 3,
+   "hauling": 3
+  },
+  "drops": [
+   {
+    "item": "scale",
+    "chance": 0.6
+   },
+   {
+    "item": "hardwood_horn",
+    "chance": 0.4
+   }
+  ],
+  "ride": "water",
+  "visual": {
+   "body": "fish",
+   "size": 2.2,
+   "bulk": 1.1,
+   "colors": {
+    "main": "#6f8fb8",
+    "belly": "#e9f2f6",
+    "accent": "#cfefff"
+   },
+   "features": [
+    "horn_single",
+    "fins_side",
+    "tail_fin",
+    "spots"
+   ],
+   "glow": 0.15
+  }
+ },
+ {
+  "num": 105,
+  "id": "ysmirel",
+  "name": "Ysmirel",
+  "title": "Echo of the White Breath",
+  "elements": [
+   "frost",
+   "mind"
+  ],
+  "rarity": "mythic",
+  "stage": 1,
+  "lore": "Ysmirel exhales and a valley goes still, sound included. Those who have met it remember a question but not the words.",
+  "habitat": {
+   "biomes": [
+    "frostveil"
+   ],
+   "spots": [
+    "the silent valley"
+   ],
+   "active": "night",
+   "weather": [
+    "aurora",
+    "snow"
+   ],
+   "level_range": [
+    52,
+    60
+   ]
+  },
+  "ecology": {
+   "diet": "energy",
+   "prey": [],
+   "social": "solitary",
+   "group_size": [
+    1,
+    1
+   ],
+   "locomotion": "hover",
+   "temperament": "apex"
+  },
+  "likes": [
+   "frost_melon",
+   "silence",
+   "snow"
+  ],
+  "dislikes": [
+   "fire",
+   "loud_noise"
+  ],
+  "stats": {
+   "hp": 134,
+   "atk": 100,
+   "def": 118,
+   "spd": 104,
+   "focus": 154
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "rime_dart"
+   },
+   {
+    "level": 1,
+    "id": "dream_tap"
+   },
+   {
+    "level": 40,
+    "id": "lull_song"
+   },
+   {
+    "level": 48,
+    "id": "frost_beam"
+   },
+   {
+    "level": 52,
+    "id": "thought_wave"
+   },
+   {
+    "level": 55,
+    "id": "deep_chill"
+   },
+   {
+    "level": 60,
+    "id": "white_breath"
+   }
+  ],
+  "capture": {
+   "difficulty": 97,
+   "preferred_bait": "frost_melon",
+   "condition": "It sleeps only while the aurora burns. Cross the valley without a sound and set the melon before it.",
+   "condition_id": "while_asleep"
+  },
+  "evolution": null,
+  "work": {
+   "cooling": 5,
+   "medicine": 4
+  },
+  "drops": [
+   {
+    "item": "ice_shard",
+    "chance": 1.0
+   },
+   {
+    "item": "dream_dust",
+    "chance": 1.0
+   },
+   {
+    "item": "scale",
+    "chance": 0.5
+   }
+  ],
+  "ride": "flying",
+  "visual": {
+   "body": "serpent",
+   "size": 4.8,
+   "bulk": 0.9,
+   "colors": {
+    "main": "#e6f4ff",
+    "belly": "#b8d8f8",
+    "accent": "#8a7ff0"
+   },
+   "features": [
+    "mane_cloud",
+    "antlers",
+    "whiskers",
+    "halo",
+    "back_crystals"
+   ],
+   "glow": 0.7
+  }
+ }
+]

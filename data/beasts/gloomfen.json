@@ -1,0 +1,1865 @@
+[
+ {
+  "num": 61,
+  "id": "blorp",
+  "name": "Blorp",
+  "title": "Bubble Tadfrog",
+  "elements": [
+   "venom"
+  ],
+  "rarity": "common",
+  "stage": 1,
+  "lore": "Blorp blow bubbles of fen gas that pop with a smell nobody forgets. A whole pond of them can keep a heron away.",
+  "habitat": {
+   "biomes": [
+    "gloomfen"
+   ],
+   "spots": [
+    "bog pools",
+    "rotting logs"
+   ],
+   "active": "any",
+   "weather": [
+    "rain",
+    "fog"
+   ],
+   "level_range": [
+    20,
+    27
+   ]
+  },
+  "ecology": {
+   "diet": "omnivore",
+   "prey": [],
+   "social": "swarm",
+   "group_size": [
+    4,
+    10
+   ],
+   "locomotion": "water",
+   "temperament": "docile"
+  },
+  "likes": [
+   "glow_mushroom",
+   "mud",
+   "rain"
+  ],
+  "dislikes": [
+   "sunlight",
+   "fire"
+  ],
+  "stats": {
+   "hp": 66,
+   "atk": 44,
+   "def": 54,
+   "spd": 46,
+   "focus": 48
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "acid_spit"
+   },
+   {
+    "level": 1,
+    "id": "tackle"
+   },
+   {
+    "level": 10,
+    "id": "slime_slide"
+   },
+   {
+    "level": 15,
+    "id": "shed_skin"
+   },
+   {
+    "level": 22,
+    "id": "spore_burst"
+   }
+  ],
+  "capture": {
+   "difficulty": 14,
+   "preferred_bait": "glow_mushroom",
+   "condition": "Sings in the rain with its eyes shut.",
+   "condition_id": "in_rain"
+  },
+  "evolution": {
+   "to": "croaklurg",
+   "level": 27,
+   "bond": 30,
+   "item": null,
+   "condition": "Level up in poison fog, which it breathes to fill out.",
+   "condition_id": "weather_fog"
+  },
+  "work": {
+   "medicine": 1,
+   "watering": 1
+  },
+  "drops": [
+   {
+    "item": "venom_sac",
+    "chance": 0.4
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "frog",
+   "size": 0.35,
+   "bulk": 1.3,
+   "colors": {
+    "main": "#8b5fb0",
+    "belly": "#d9e79a",
+    "accent": "#5ccf9a"
+   },
+   "features": [
+    "spots",
+    "antennae"
+   ],
+   "glow": 0.15
+  }
+ },
+ {
+  "num": 62,
+  "id": "croaklurg",
+  "name": "Croaklurg",
+  "title": "Mire Belcher",
+  "elements": [
+   "venom"
+  ],
+  "rarity": "uncommon",
+  "stage": 2,
+  "lore": "Croaklurg sit like mossy boulders and swallow whatever lands on them. The bulge stays visible for some time.",
+  "habitat": {
+   "biomes": [
+    "gloomfen"
+   ],
+   "spots": [
+    "deep mud",
+    "causeway edges"
+   ],
+   "active": "dawn_dusk",
+   "weather": [
+    "fog",
+    "rain"
+   ],
+   "level_range": [
+    28,
+    35
+   ]
+  },
+  "ecology": {
+   "diet": "carnivore",
+   "prey": [
+    "whindle",
+    "mudpin"
+   ],
+   "social": "solitary",
+   "group_size": [
+    1,
+    1
+   ],
+   "locomotion": "water",
+   "temperament": "territorial"
+  },
+  "likes": [
+   "raw_meat",
+   "mud",
+   "fog"
+  ],
+  "dislikes": [
+   "sunlight",
+   "sudden_movement"
+  ],
+  "stats": {
+   "hp": 104,
+   "atk": 72,
+   "def": 80,
+   "spd": 38,
+   "focus": 60
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "acid_spit"
+   },
+   {
+    "level": 1,
+    "id": "tackle"
+   },
+   {
+    "level": 12,
+    "id": "slime_slide"
+   },
+   {
+    "level": 29,
+    "id": "crunch"
+   },
+   {
+    "level": 32,
+    "id": "paralytic_mist"
+   },
+   {
+    "level": 36,
+    "id": "blight_bomb"
+   }
+  ],
+  "capture": {
+   "difficulty": 38,
+   "preferred_bait": "raw_meat",
+   "condition": "Cannot move or spit with its mouth full. Toss a first meal, then offer the second.",
+   "condition_id": "while_eating"
+  },
+  "evolution": {
+   "to": "miasmaw",
+   "level": 38,
+   "bond": 50,
+   "item": "venom_gland",
+   "condition": "Give a Venom Gland in thick fog.",
+   "condition_id": "weather_fog"
+  },
+  "work": {
+   "medicine": 3,
+   "hauling": 1
+  },
+  "drops": [
+   {
+    "item": "venom_sac",
+    "chance": 0.6
+   },
+   {
+    "item": "resin",
+    "chance": 0.3
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "frog",
+   "size": 1.4,
+   "bulk": 1.55,
+   "colors": {
+    "main": "#6f4a94",
+    "belly": "#cfd988",
+    "accent": "#49b889"
+   },
+   "features": [
+    "back_moss",
+    "back_mushrooms",
+    "spots",
+    "whiskers"
+   ],
+   "glow": 0.2
+  }
+ },
+ {
+  "num": 63,
+  "id": "miasmaw",
+  "name": "Miasmaw",
+  "title": "Fog Glutton",
+  "elements": [
+   "venom"
+  ],
+  "rarity": "rare",
+  "stage": 3,
+  "lore": "A Miasmaw breathes out the morning fog of its whole basin and breathes it back in with anything lost inside.",
+  "habitat": {
+   "biomes": [
+    "gloomfen"
+   ],
+   "spots": [
+    "heart of the fen"
+   ],
+   "active": "night",
+   "weather": [
+    "fog"
+   ],
+   "level_range": [
+    37,
+    42
+   ]
+  },
+  "ecology": {
+   "diet": "carnivore",
+   "prey": [
+    "mudpin",
+    "gauntle",
+    "sluve"
+   ],
+   "social": "solitary",
+   "group_size": [
+    1,
+    1
+   ],
+   "locomotion": "water",
+   "temperament": "apex"
+  },
+  "likes": [
+   "glow_mushroom",
+   "fog",
+   "darkness"
+  ],
+  "dislikes": [
+   "wind",
+   "fire"
+  ],
+  "stats": {
+   "hp": 150,
+   "atk": 98,
+   "def": 102,
+   "spd": 32,
+   "focus": 90
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "acid_spit"
+   },
+   {
+    "level": 1,
+    "id": "crunch"
+   },
+   {
+    "level": 35,
+    "id": "paralytic_mist"
+   },
+   {
+    "level": 38,
+    "id": "war_cry"
+   },
+   {
+    "level": 43,
+    "id": "blight_bomb"
+   },
+   {
+    "level": 52,
+    "id": "slow_mouth"
+   }
+  ],
+  "capture": {
+   "difficulty": 68,
+   "preferred_bait": "glow_mushroom",
+   "condition": "It reads any waiting fighter as a threat and dives. Rest your companion and stand in its fog alone.",
+   "condition_id": "companion_resting"
+  },
+  "evolution": null,
+  "work": {
+   "medicine": 4,
+   "hauling": 3,
+   "guarding": 2
+  },
+  "drops": [
+   {
+    "item": "venom_sac",
+    "chance": 1.0
+   },
+   {
+    "item": "beast_bone",
+    "chance": 0.4
+   }
+  ],
+  "ride": "water",
+  "visual": {
+   "body": "frog",
+   "size": 3.4,
+   "bulk": 1.6,
+   "colors": {
+    "main": "#533573",
+    "belly": "#b9c46f",
+    "accent": "#8fffc0"
+   },
+   "features": [
+    "back_mushrooms",
+    "back_moss",
+    "horns_curved",
+    "fangs",
+    "tentacles"
+   ],
+   "glow": 0.5
+  }
+ },
+ {
+  "num": 64,
+  "id": "sluve",
+  "name": "Sluve",
+  "title": "Draining Ribbon",
+  "elements": [
+   "venom"
+  ],
+  "rarity": "common",
+  "stage": 1,
+  "lore": "Sluve cling to the legs of waders and leave a numb patch behind. Fen healers keep them in jars and speak well of them.",
+  "habitat": {
+   "biomes": [
+    "gloomfen"
+   ],
+   "spots": [
+    "shallows",
+    "reed clumps"
+   ],
+   "active": "any",
+   "weather": [],
+   "level_range": [
+    20,
+    28
+   ]
+  },
+  "ecology": {
+   "diet": "carnivore",
+   "prey": [],
+   "social": "swarm",
+   "group_size": [
+    3,
+    9
+   ],
+   "locomotion": "water",
+   "temperament": "curious"
+  },
+  "likes": [
+   "raw_meat",
+   "shallow_water",
+   "warm_stones"
+  ],
+  "dislikes": [
+   "salt_lick",
+   "sunlight"
+  ],
+  "stats": {
+   "hp": 58,
+   "atk": 56,
+   "def": 50,
+   "spd": 52,
+   "focus": 34
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "toxic_sting"
+   },
+   {
+    "level": 1,
+    "id": "tackle"
+   },
+   {
+    "level": 9,
+    "id": "slime_slide"
+   },
+   {
+    "level": 17,
+    "id": "shed_skin"
+   },
+   {
+    "level": 24,
+    "id": "paralytic_mist"
+   }
+  ],
+  "capture": {
+   "difficulty": 16,
+   "preferred_bait": "raw_meat",
+   "condition": "Latches onto anyone standing in its pool. Let it.",
+   "condition_id": "in_water"
+  },
+  "evolution": {
+   "to": "sluvereth",
+   "level": 30,
+   "bond": 40,
+   "item": null,
+   "condition": "Win 25 battles together.",
+   "condition_id": "battles_won_25"
+  },
+  "work": {
+   "medicine": 3
+  },
+  "drops": [
+   {
+    "item": "venom_sac",
+    "chance": 0.3
+   },
+   {
+    "item": "resin",
+    "chance": 0.3
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "serpent",
+   "size": 0.3,
+   "bulk": 0.7,
+   "colors": {
+    "main": "#6a3f6e",
+    "belly": "#c78fb0",
+    "accent": "#d6f05a"
+   },
+   "features": [
+    "fins_side",
+    "fangs"
+   ],
+   "glow": 0.1
+  }
+ },
+ {
+  "num": 65,
+  "id": "sluvereth",
+  "name": "Sluvereth",
+  "title": "Marsh Lamprey",
+  "elements": [
+   "venom",
+   "shade"
+  ],
+  "rarity": "uncommon",
+  "stage": 2,
+  "lore": "Sluvereth coil under floating mats and take a measured sip from large sleepers, who rarely notice until they try to stand.",
+  "habitat": {
+   "biomes": [
+    "gloomfen"
+   ],
+   "spots": [
+    "floating mats",
+    "black channels"
+   ],
+   "active": "night",
+   "weather": [],
+   "level_range": [
+    30,
+    40
+   ]
+  },
+  "ecology": {
+   "diet": "carnivore",
+   "prey": [
+    "croaklurg",
+    "grimharn"
+   ],
+   "social": "solitary",
+   "group_size": [
+    1,
+    2
+   ],
+   "locomotion": "water",
+   "temperament": "aggressive"
+  },
+  "likes": [
+   "raw_meat",
+   "darkness",
+   "mud"
+  ],
+  "dislikes": [
+   "salt_lick",
+   "fire"
+  ],
+  "stats": {
+   "hp": 82,
+   "atk": 86,
+   "def": 62,
+   "spd": 74,
+   "focus": 54
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "toxic_sting"
+   },
+   {
+    "level": 1,
+    "id": "dusk_claw"
+   },
+   {
+    "level": 12,
+    "id": "slime_slide"
+   },
+   {
+    "level": 30,
+    "id": "hunger_bind"
+   },
+   {
+    "level": 34,
+    "id": "shadow_step"
+   },
+   {
+    "level": 40,
+    "id": "blight_bomb"
+   }
+  ],
+  "capture": {
+   "difficulty": 42,
+   "preferred_bait": "raw_meat",
+   "condition": "Healthy, it only sees food. Numb or poisoned, it grows timid and listens.",
+   "condition_id": "statused"
+  },
+  "evolution": null,
+  "work": {
+   "medicine": 3,
+   "guarding": 2
+  },
+  "drops": [
+   {
+    "item": "venom_sac",
+    "chance": 0.5
+   },
+   {
+    "item": "scale",
+    "chance": 0.4
+   }
+  ],
+  "ride": "water",
+  "visual": {
+   "body": "serpent",
+   "size": 1.5,
+   "bulk": 0.9,
+   "colors": {
+    "main": "#46294f",
+    "belly": "#a8688f",
+    "accent": "#c8ff3a"
+   },
+   "features": [
+    "fangs",
+    "fins_side",
+    "crest_spikes",
+    "tail_fin"
+   ],
+   "glow": 0.3
+  }
+ },
+ {
+  "num": 66,
+  "id": "wickle",
+  "name": "Wickle",
+  "title": "Fen Candle",
+  "elements": [
+   "shade"
+  ],
+  "rarity": "uncommon",
+  "stage": 1,
+  "lore": "Wickle drift just ahead of travellers, always over firm ground until the last step. They seem sorry afterwards.",
+  "habitat": {
+   "biomes": [
+    "gloomfen"
+   ],
+   "spots": [
+    "sunken path",
+    "dead grove"
+   ],
+   "active": "night",
+   "weather": [
+    "fog"
+   ],
+   "level_range": [
+    24,
+    34
+   ]
+  },
+  "ecology": {
+   "diet": "energy",
+   "prey": [],
+   "social": "pair",
+   "group_size": [
+    1,
+    3
+   ],
+   "locomotion": "hover",
+   "temperament": "curious"
+  },
+  "likes": [
+   "dream_petal",
+   "fog",
+   "music"
+  ],
+  "dislikes": [
+   "sunlight",
+   "wind"
+  ],
+  "stats": {
+   "hp": 58,
+   "atk": 46,
+   "def": 46,
+   "spd": 66,
+   "focus": 72
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "gloom_orb"
+   },
+   {
+    "level": 1,
+    "id": "tackle"
+   },
+   {
+    "level": 9,
+    "id": "night_veil"
+   },
+   {
+    "level": 18,
+    "id": "hunger_bind"
+   },
+   {
+    "level": 25,
+    "id": "shadow_step"
+   },
+   {
+    "level": 31,
+    "id": "dread_howl"
+   }
+  ],
+  "capture": {
+   "difficulty": 35,
+   "preferred_bait": "dream_petal",
+   "condition": "Its flame is only solid enough to touch inside fog.",
+   "condition_id": "in_fog"
+  },
+  "evolution": {
+   "to": "gallowick",
+   "level": 34,
+   "bond": 55,
+   "item": "night_ink",
+   "condition": "Give Night Ink after dark.",
+   "condition_id": "at_night"
+  },
+  "work": {
+   "kindling": 1,
+   "generating": 2
+  },
+  "drops": [
+   {
+    "item": "shadow_silk",
+    "chance": 0.4
+   },
+   {
+    "item": "dream_dust",
+    "chance": 0.2
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "wisp",
+   "size": 0.6,
+   "bulk": 0.8,
+   "colors": {
+    "main": "#4b3a6a",
+    "belly": "#8d7bb0",
+    "accent": "#b9ff6a"
+   },
+   "features": [
+    "tail_flame",
+    "sparks",
+    "halo"
+   ],
+   "glow": 0.9
+  }
+ },
+ {
+  "num": 67,
+  "id": "gallowick",
+  "name": "Gallowick",
+  "title": "Mire Lantern",
+  "elements": [
+   "shade"
+  ],
+  "rarity": "rare",
+  "stage": 2,
+  "lore": "A Gallowick keeps the voices of those it misled and plays them back to bring others. Wardens learn not to answer to their own names at night.",
+  "habitat": {
+   "biomes": [
+    "gloomfen"
+   ],
+   "spots": [
+    "drowned village",
+    "dead grove"
+   ],
+   "active": "night",
+   "weather": [
+    "fog",
+    "storm"
+   ],
+   "level_range": [
+    36,
+    42
+   ]
+  },
+  "ecology": {
+   "diet": "energy",
+   "prey": [],
+   "social": "solitary",
+   "group_size": [
+    1,
+    1
+   ],
+   "locomotion": "hover",
+   "temperament": "aggressive"
+  },
+  "likes": [
+   "dream_petal",
+   "darkness",
+   "silence"
+  ],
+  "dislikes": [
+   "sunlight",
+   "loud_noise"
+  ],
+  "stats": {
+   "hp": 84,
+   "atk": 62,
+   "def": 66,
+   "spd": 76,
+   "focus": 110
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "gloom_orb"
+   },
+   {
+    "level": 1,
+    "id": "night_veil"
+   },
+   {
+    "level": 20,
+    "id": "hunger_bind"
+   },
+   {
+    "level": 36,
+    "id": "dread_howl"
+   },
+   {
+    "level": 39,
+    "id": "shadow_step"
+   },
+   {
+    "level": 44,
+    "id": "umbral_lance"
+   }
+  ],
+  "capture": {
+   "difficulty": 60,
+   "preferred_bait": "dream_petal",
+   "condition": "Put your own light out and come from behind the lantern. It cannot see what it does not light.",
+   "condition_id": "unseen"
+  },
+  "evolution": null,
+  "work": {
+   "generating": 3,
+   "guarding": 3
+  },
+  "drops": [
+   {
+    "item": "shadow_silk",
+    "chance": 0.7
+   },
+   {
+    "item": "dream_dust",
+    "chance": 0.4
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "wisp",
+   "size": 1.6,
+   "bulk": 0.9,
+   "colors": {
+    "main": "#33254f",
+    "belly": "#6d5a94",
+    "accent": "#9dff4a"
+   },
+   "features": [
+    "tail_flame",
+    "halo",
+    "horns_curved",
+    "tentacles"
+   ],
+   "glow": 0.95
+  }
+ },
+ {
+  "num": 68,
+  "id": "mudpin",
+  "name": "Mudpin",
+  "title": "Bog Pincher",
+  "elements": [
+   "venom",
+   "stone"
+  ],
+  "rarity": "common",
+  "stage": 1,
+  "lore": "Mudpin plaster themselves with fen clay that dries to a crust. They scuttle sideways into one another and apologise with a pinch.",
+  "habitat": {
+   "biomes": [
+    "gloomfen"
+   ],
+   "spots": [
+    "mud banks",
+    "root knots"
+   ],
+   "active": "any",
+   "weather": [],
+   "level_range": [
+    21,
+    30
+   ]
+  },
+  "ecology": {
+   "diet": "omnivore",
+   "prey": [],
+   "social": "swarm",
+   "group_size": [
+    3,
+    7
+   ],
+   "locomotion": "ground",
+   "temperament": "skittish"
+  },
+  "likes": [
+   "bitter_root",
+   "mud",
+   "strong_smells"
+  ],
+  "dislikes": [
+   "sunlight",
+   "loud_noise"
+  ],
+  "stats": {
+   "hp": 56,
+   "atk": 58,
+   "def": 82,
+   "spd": 40,
+   "focus": 32
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "toxic_sting"
+   },
+   {
+    "level": 1,
+    "id": "pebble_shot"
+   },
+   {
+    "level": 8,
+    "id": "harden_hide"
+   },
+   {
+    "level": 16,
+    "id": "slime_slide"
+   },
+   {
+    "level": 23,
+    "id": "rock_ram"
+   }
+  ],
+  "capture": {
+   "difficulty": 19,
+   "preferred_bait": "bitter_root",
+   "condition": "Grabs what you hold out and does not let go, which is most of the job.",
+   "condition_id": "none"
+  },
+  "evolution": {
+   "to": "quagclaw",
+   "level": 30,
+   "bond": 35,
+   "item": null,
+   "condition": "Level up in rain while its crust is soft enough to shed.",
+   "condition_id": "weather_rain"
+  },
+  "work": {
+   "mining": 2,
+   "gathering": 2
+  },
+  "drops": [
+   {
+    "item": "shell_plate",
+    "chance": 0.5
+   },
+   {
+    "item": "venom_sac",
+    "chance": 0.2
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "crab",
+   "size": 0.45,
+   "bulk": 1.2,
+   "colors": {
+    "main": "#7a6a48",
+    "belly": "#c9b98a",
+    "accent": "#a05fc0"
+   },
+   "features": [
+    "back_moss",
+    "antennae"
+   ],
+   "glow": 0.0
+  }
+ },
+ {
+  "num": 69,
+  "id": "quagclaw",
+  "name": "Quagclaw",
+  "title": "Crustplate Snapper",
+  "elements": [
+   "venom",
+   "stone"
+  ],
+  "rarity": "uncommon",
+  "stage": 2,
+  "lore": "Quagclaw bury themselves to the eyestalks in the causeway and grab ankles. Each keeps a collection of boots.",
+  "habitat": {
+   "biomes": [
+    "gloomfen"
+   ],
+   "spots": [
+    "causeway",
+    "sunken stones"
+   ],
+   "active": "dawn_dusk",
+   "weather": [],
+   "level_range": [
+    31,
+    39
+   ]
+  },
+  "ecology": {
+   "diet": "omnivore",
+   "prey": [],
+   "social": "solitary",
+   "group_size": [
+    1,
+    1
+   ],
+   "locomotion": "burrow",
+   "temperament": "territorial"
+  },
+  "likes": [
+   "bitter_root",
+   "mud",
+   "shiny_things"
+  ],
+  "dislikes": [
+   "sunlight",
+   "wind"
+  ],
+  "stats": {
+   "hp": 84,
+   "atk": 86,
+   "def": 112,
+   "spd": 40,
+   "focus": 38
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "toxic_sting"
+   },
+   {
+    "level": 1,
+    "id": "rock_ram"
+   },
+   {
+    "level": 12,
+    "id": "harden_hide"
+   },
+   {
+    "level": 32,
+    "id": "boulder_roll"
+   },
+   {
+    "level": 35,
+    "id": "acid_spit"
+   },
+   {
+    "level": 40,
+    "id": "quake_stomp"
+   }
+  ],
+  "capture": {
+   "difficulty": 41,
+   "preferred_bait": "bitter_root",
+   "condition": "The crust has to crack before it will treat you as more than a boot. Stagger it.",
+   "condition_id": "staggered"
+  },
+  "evolution": null,
+  "work": {
+   "mining": 3,
+   "guarding": 3,
+   "hauling": 2
+  },
+  "drops": [
+   {
+    "item": "shell_plate",
+    "chance": 0.8
+   },
+   {
+    "item": "ore_nugget",
+    "chance": 0.2
+   }
+  ],
+  "ride": "ground",
+  "visual": {
+   "body": "crab",
+   "size": 1.6,
+   "bulk": 1.5,
+   "colors": {
+    "main": "#5e5038",
+    "belly": "#b4a274",
+    "accent": "#8e45b5"
+   },
+   "features": [
+    "back_shell",
+    "back_moss",
+    "tusks",
+    "back_spikes"
+   ],
+   "glow": 0.05
+  }
+ },
+ {
+  "num": 70,
+  "id": "whindle",
+  "name": "Whindle",
+  "title": "Needlewing",
+  "elements": [
+   "venom"
+  ],
+  "rarity": "common",
+  "stage": 1,
+  "lore": "Whindle whine at one pitch in the dark and at another when they have found you. Everything in the fen eats them and there are always more.",
+  "habitat": {
+   "biomes": [
+    "gloomfen"
+   ],
+   "spots": [
+    "still pools",
+    "reed beds"
+   ],
+   "active": "dawn_dusk",
+   "weather": [],
+   "level_range": [
+    20,
+    30
+   ]
+  },
+  "ecology": {
+   "diet": "carnivore",
+   "prey": [],
+   "social": "swarm",
+   "group_size": [
+    6,
+    15
+   ],
+   "locomotion": "hover",
+   "temperament": "aggressive"
+  },
+  "likes": [
+   "honey_comb",
+   "warm_stones",
+   "strong_smells"
+  ],
+  "dislikes": [
+   "wind",
+   "smoke"
+  ],
+  "stats": {
+   "hp": 54,
+   "atk": 70,
+   "def": 42,
+   "spd": 124,
+   "focus": 40
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "toxic_sting"
+   },
+   {
+    "level": 1,
+    "id": "tackle"
+   },
+   {
+    "level": 8,
+    "id": "slime_slide"
+   },
+   {
+    "level": 14,
+    "id": "paralytic_mist"
+   },
+   {
+    "level": 22,
+    "id": "shed_skin"
+   }
+  ],
+  "capture": {
+   "difficulty": 12,
+   "preferred_bait": "honey_comb",
+   "condition": "Calm while feeding at first and last light.",
+   "condition_id": "at_dawn_dusk"
+  },
+  "evolution": null,
+  "work": {
+   "medicine": 1,
+   "crafting": 1
+  },
+  "drops": [
+   {
+    "item": "venom_sac",
+    "chance": 0.3
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "moth",
+   "size": 0.3,
+   "bulk": 0.6,
+   "colors": {
+    "main": "#7b5a86",
+    "belly": "#b9a3c0",
+    "accent": "#e8ff5a"
+   },
+   "features": [
+    "wings_insect",
+    "antennae",
+    "fangs"
+   ],
+   "glow": 0.2
+  }
+ },
+ {
+  "num": 71,
+  "id": "gauntle",
+  "name": "Gauntle",
+  "title": "Stilt Mourner",
+  "elements": [
+   "shade"
+  ],
+  "rarity": "uncommon",
+  "stage": 1,
+  "lore": "Gauntle stand on one leg among dead trees and look exactly like one. They strike only when a ripple has passed under them twice.",
+  "habitat": {
+   "biomes": [
+    "gloomfen"
+   ],
+   "spots": [
+    "dead grove",
+    "shallow flats"
+   ],
+   "active": "dawn_dusk",
+   "weather": [
+    "fog",
+    "rain"
+   ],
+   "level_range": [
+    26,
+    38
+   ]
+  },
+  "ecology": {
+   "diet": "carnivore",
+   "prey": [
+    "blorp",
+    "whindle",
+    "sluve"
+   ],
+   "social": "solitary",
+   "group_size": [
+    1,
+    1
+   ],
+   "locomotion": "flying",
+   "temperament": "skittish"
+  },
+  "likes": [
+   "river_minnow",
+   "fog",
+   "silence"
+  ],
+  "dislikes": [
+   "loud_noise",
+   "sudden_movement"
+  ],
+  "stats": {
+   "hp": 68,
+   "atk": 82,
+   "def": 50,
+   "spd": 78,
+   "focus": 62
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "dusk_claw"
+   },
+   {
+    "level": 1,
+    "id": "tackle"
+   },
+   {
+    "level": 14,
+    "id": "shadow_step"
+   },
+   {
+    "level": 20,
+    "id": "gloom_orb"
+   },
+   {
+    "level": 28,
+    "id": "dread_howl"
+   },
+   {
+    "level": 38,
+    "id": "umbral_lance"
+   }
+  ],
+  "capture": {
+   "difficulty": 45,
+   "preferred_bait": "river_minnow",
+   "condition": "One clumsy step and it lifts off for the day. Stalk it from among the dead trunks.",
+   "condition_id": "unseen"
+  },
+  "evolution": null,
+  "work": {
+   "gathering": 3
+  },
+  "drops": [
+   {
+    "item": "feather",
+    "chance": 0.7
+   },
+   {
+    "item": "beast_bone",
+    "chance": 0.2
+   }
+  ],
+  "ride": "flying",
+  "visual": {
+   "body": "avian",
+   "size": 1.8,
+   "bulk": 0.6,
+   "colors": {
+    "main": "#5a5670",
+    "belly": "#c9c4cf",
+    "accent": "#e0b84a"
+   },
+   "features": [
+    "beak",
+    "wings_feather",
+    "crest_feather",
+    "tail_feather"
+   ],
+   "glow": 0.0
+  }
+ },
+ {
+  "num": 72,
+  "id": "snagrel",
+  "name": "Snagrel",
+  "title": "Deadwood Child",
+  "elements": [
+   "flora",
+   "shade"
+  ],
+  "rarity": "uncommon",
+  "stage": 1,
+  "lore": "Snagrel hold up branches like the trees around them and shuffle closer when nobody is looking. They want to be included.",
+  "habitat": {
+   "biomes": [
+    "gloomfen"
+   ],
+   "spots": [
+    "dead grove",
+    "trail forks"
+   ],
+   "active": "night",
+   "weather": [
+    "fog"
+   ],
+   "level_range": [
+    24,
+    36
+   ]
+  },
+  "ecology": {
+   "diet": "mineral",
+   "prey": [],
+   "social": "solitary",
+   "group_size": [
+    1,
+    3
+   ],
+   "locomotion": "ground",
+   "temperament": "curious"
+  },
+  "likes": [
+   "crystal_sugar",
+   "moonlight",
+   "music"
+  ],
+  "dislikes": [
+   "fire",
+   "crowds"
+  ],
+  "stats": {
+   "hp": 86,
+   "atk": 66,
+   "def": 84,
+   "spd": 40,
+   "focus": 64
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "vine_lash"
+   },
+   {
+    "level": 1,
+    "id": "dusk_claw"
+   },
+   {
+    "level": 12,
+    "id": "root_snare"
+   },
+   {
+    "level": 19,
+    "id": "night_veil"
+   },
+   {
+    "level": 27,
+    "id": "bramble_charge"
+   },
+   {
+    "level": 33,
+    "id": "hunger_bind"
+   }
+  ],
+  "capture": {
+   "difficulty": 34,
+   "preferred_bait": "crystal_sugar",
+   "condition": "Only approaches a Warden who already keeps a flora or shade companion, proof that strays are welcome.",
+   "condition_id": "companion_same_element"
+  },
+  "evolution": null,
+  "work": {
+   "lumbering": 2,
+   "planting": 2
+  },
+  "drops": [
+   {
+    "item": "resin",
+    "chance": 0.5
+   },
+   {
+    "item": "leaf_fibre",
+    "chance": 0.3
+   },
+   {
+    "item": "shadow_silk",
+    "chance": 0.2
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "biped",
+   "size": 1.3,
+   "bulk": 0.7,
+   "colors": {
+    "main": "#5f5147",
+    "belly": "#a3927a",
+    "accent": "#b8f27a"
+   },
+   "features": [
+    "antlers",
+    "back_mushrooms",
+    "back_moss"
+   ],
+   "glow": 0.3
+  }
+ },
+ {
+  "num": 73,
+  "id": "grimharn",
+  "name": "Grimharn",
+  "title": "Log-Still Jaw",
+  "elements": [
+   "venom",
+   "brawn"
+  ],
+  "rarity": "rare",
+  "stage": 1,
+  "lore": "A Grimharn can wait a month for one good crossing. Moss and small frogs settle on it in the meantime, and it leaves them be.",
+  "habitat": {
+   "biomes": [
+    "gloomfen"
+   ],
+   "spots": [
+    "causeway fords",
+    "brown channels"
+   ],
+   "active": "any",
+   "weather": [
+    "rain"
+   ],
+   "level_range": [
+    32,
+    42
+   ]
+  },
+  "ecology": {
+   "diet": "carnivore",
+   "prey": [
+    "croaklurg",
+    "mudpin",
+    "gauntle"
+   ],
+   "social": "solitary",
+   "group_size": [
+    1,
+    1
+   ],
+   "locomotion": "water",
+   "temperament": "aggressive"
+  },
+  "likes": [
+   "raw_meat",
+   "mud",
+   "warm_stones"
+  ],
+  "dislikes": [
+   "cold",
+   "loud_noise"
+  ],
+  "stats": {
+   "hp": 112,
+   "atk": 110,
+   "def": 98,
+   "spd": 46,
+   "focus": 44
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "toxic_sting"
+   },
+   {
+    "level": 1,
+    "id": "crunch"
+   },
+   {
+    "level": 20,
+    "id": "slime_slide"
+   },
+   {
+    "level": 30,
+    "id": "headlong_charge"
+   },
+   {
+    "level": 34,
+    "id": "war_cry"
+   },
+   {
+    "level": 40,
+    "id": "blight_bomb"
+   }
+  ],
+  "capture": {
+   "difficulty": 63,
+   "preferred_bait": "raw_meat",
+   "condition": "It only respects a bigger bite than its own. Bring it to the edge of exhaustion before offering meat.",
+   "condition_id": "low_hp"
+  },
+  "evolution": null,
+  "work": {
+   "hauling": 4,
+   "guarding": 4
+  },
+  "drops": [
+   {
+    "item": "scale",
+    "chance": 0.8
+   },
+   {
+    "item": "tough_hide",
+    "chance": 0.6
+   },
+   {
+    "item": "raw_meat",
+    "chance": 0.4
+   }
+  ],
+  "ride": "water",
+  "visual": {
+   "body": "lizard",
+   "size": 2.2,
+   "bulk": 1.5,
+   "colors": {
+    "main": "#5c6b3a",
+    "belly": "#b9b77a",
+    "accent": "#8d4fb0"
+   },
+   "features": [
+    "back_spikes",
+    "back_moss",
+    "fangs",
+    "tail_club"
+   ],
+   "glow": 0.0
+  }
+ },
+ {
+  "num": 74,
+  "id": "morblight",
+  "name": "Morblight",
+  "title": "Blightcrown Stag",
+  "elements": [
+   "venom",
+   "flora"
+  ],
+  "rarity": "epic",
+  "stage": 1,
+  "lore": "A Morblight grazes the sick growth that nothing else will touch and carries it in its antlers. The ground behind it comes up clean.",
+  "habitat": {
+   "biomes": [
+    "gloomfen"
+   ],
+   "spots": [
+    "poisoned glade"
+   ],
+   "active": "dawn_dusk",
+   "weather": [
+    "fog"
+   ],
+   "level_range": [
+    34,
+    42
+   ]
+  },
+  "ecology": {
+   "diet": "herbivore",
+   "prey": [],
+   "social": "solitary",
+   "group_size": [
+    1,
+    1
+   ],
+   "locomotion": "ground",
+   "temperament": "docile"
+  },
+  "likes": [
+   "bitter_root",
+   "fog",
+   "flowers"
+  ],
+  "dislikes": [
+   "fire",
+   "crowds"
+  ],
+  "stats": {
+   "hp": 118,
+   "atk": 84,
+   "def": 96,
+   "spd": 82,
+   "focus": 108
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "toxic_sting"
+   },
+   {
+    "level": 1,
+    "id": "vine_lash"
+   },
+   {
+    "level": 30,
+    "id": "sap_mend"
+   },
+   {
+    "level": 34,
+    "id": "spore_burst"
+   },
+   {
+    "level": 38,
+    "id": "paralytic_mist"
+   },
+   {
+    "level": 43,
+    "id": "blight_bomb"
+   },
+   {
+    "level": 52,
+    "id": "overgrowth"
+   }
+  ],
+  "capture": {
+   "difficulty": 72,
+   "preferred_bait": "bitter_root",
+   "condition": "It heals whatever it pities. Approach with a poisoned companion and it will come to you, but strike it and it leaves the region.",
+   "condition_id": "statused"
+  },
+  "evolution": null,
+  "work": {
+   "medicine": 5,
+   "planting": 4
+  },
+  "drops": [
+   {
+    "item": "venom_sac",
+    "chance": 0.6
+   },
+   {
+    "item": "hardwood_horn",
+    "chance": 0.6
+   },
+   {
+    "item": "leaf_fibre",
+    "chance": 0.5
+   }
+  ],
+  "ride": "ground",
+  "visual": {
+   "body": "cervine",
+   "size": 2.6,
+   "bulk": 1.0,
+   "colors": {
+    "main": "#6e6a86",
+    "belly": "#d9d3c3",
+    "accent": "#b6e83f"
+   },
+   "features": [
+    "antlers",
+    "back_mushrooms",
+    "mane_leaf",
+    "flowers"
+   ],
+   "glow": 0.4
+  }
+ },
+ {
+  "num": 75,
+  "id": "vexulon",
+  "name": "Vexulon",
+  "title": "Echo of the Slow Mouth",
+  "elements": [
+   "venom",
+   "shade"
+  ],
+  "rarity": "mythic",
+  "stage": 1,
+  "lore": "Vexulon lies with its jaws open and level with the mud, and waits for the world to walk in. It has never been seen to hurry.",
+  "habitat": {
+   "biomes": [
+    "gloomfen"
+   ],
+   "spots": [
+    "the sinking pool"
+   ],
+   "active": "night",
+   "weather": [
+    "fog"
+   ],
+   "level_range": [
+    42,
+    50
+   ]
+  },
+  "ecology": {
+   "diet": "carnivore",
+   "prey": [
+    "croaklurg",
+    "grimharn",
+    "sluvereth"
+   ],
+   "social": "solitary",
+   "group_size": [
+    1,
+    1
+   ],
+   "locomotion": "water",
+   "temperament": "apex"
+  },
+  "likes": [
+   "raw_meat",
+   "fog",
+   "strong_smells"
+  ],
+  "dislikes": [
+   "sunlight",
+   "wind"
+  ],
+  "stats": {
+   "hp": 180,
+   "atk": 124,
+   "def": 138,
+   "spd": 40,
+   "focus": 112
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "toxic_sting"
+   },
+   {
+    "level": 1,
+    "id": "dusk_claw"
+   },
+   {
+    "level": 40,
+    "id": "hunger_bind"
+   },
+   {
+    "level": 42,
+    "id": "dread_howl"
+   },
+   {
+    "level": 46,
+    "id": "blight_bomb"
+   },
+   {
+    "level": 50,
+    "id": "umbral_lance"
+   },
+   {
+    "level": 58,
+    "id": "slow_mouth"
+   }
+  ],
+  "capture": {
+   "difficulty": 95,
+   "preferred_bait": "raw_meat",
+   "condition": "The jaws close once a night. Feed them something worthy and speak while they are shut.",
+   "condition_id": "while_eating"
+  },
+  "evolution": null,
+  "work": {
+   "medicine": 5,
+   "hauling": 5
+  },
+  "drops": [
+   {
+    "item": "venom_sac",
+    "chance": 1.0
+   },
+   {
+    "item": "beast_bone",
+    "chance": 1.0
+   },
+   {
+    "item": "shell_plate",
+    "chance": 0.5
+   }
+  ],
+  "ride": "water",
+  "visual": {
+   "body": "turtle",
+   "size": 5.5,
+   "bulk": 1.6,
+   "colors": {
+    "main": "#3f3550",
+    "belly": "#7a7a58",
+    "accent": "#aef25a"
+   },
+   "features": [
+    "back_shell",
+    "back_moss",
+    "tentacles",
+    "fangs",
+    "back_mushrooms"
+   ],
+   "glow": 0.45
+  }
+ }
+]

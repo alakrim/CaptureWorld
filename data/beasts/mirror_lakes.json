@@ -1,0 +1,1858 @@
+[
+ {
+  "num": 31,
+  "id": "minnock",
+  "name": "Minnock",
+  "title": "Silverflick Fry",
+  "elements": [
+   "tide"
+  ],
+  "rarity": "common",
+  "stage": 1,
+  "lore": "Minnock school in the shallows and turn together at any shadow. A single one left behind will trail a wading Warden for company.",
+  "habitat": {
+   "biomes": [
+    "mirror_lakes"
+   ],
+   "spots": [
+    "reed shallows",
+    "stream mouths"
+   ],
+   "active": "day",
+   "weather": [],
+   "level_range": [
+    6,
+    13
+   ]
+  },
+  "ecology": {
+   "diet": "omnivore",
+   "prey": [],
+   "social": "swarm",
+   "group_size": [
+    5,
+    12
+   ],
+   "locomotion": "water",
+   "temperament": "skittish"
+  },
+  "likes": [
+   "river_minnow",
+   "shallow_water",
+   "shiny_things"
+  ],
+  "dislikes": [
+   "sudden_movement",
+   "mud"
+  ],
+  "stats": {
+   "hp": 50,
+   "atk": 50,
+   "def": 42,
+   "spd": 72,
+   "focus": 40
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "water_jab"
+   },
+   {
+    "level": 1,
+    "id": "tackle"
+   },
+   {
+    "level": 7,
+    "id": "fin_slash"
+   },
+   {
+    "level": 11,
+    "id": "bubble_ward"
+   },
+   {
+    "level": 15,
+    "id": "riptide_rush"
+   }
+  ],
+  "capture": {
+   "difficulty": 12,
+   "preferred_bait": "river_minnow",
+   "condition": "Wade in and hold still. The school forgets your legs are legs.",
+   "condition_id": "in_water"
+  },
+  "evolution": {
+   "to": "pikemarr",
+   "level": 16,
+   "bond": 30,
+   "item": null,
+   "condition": "Win 25 battles together.",
+   "condition_id": "battles_won_25"
+  },
+  "work": {
+   "watering": 2
+  },
+  "drops": [
+   {
+    "item": "scale",
+    "chance": 0.6
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "fish",
+   "size": 0.3,
+   "bulk": 0.8,
+   "colors": {
+    "main": "#7fc4dd",
+    "belly": "#eef7f5",
+    "accent": "#ff9e57"
+   },
+   "features": [
+    "fins_side",
+    "tail_fin",
+    "whiskers"
+   ],
+   "glow": 0.1
+  }
+ },
+ {
+  "num": 32,
+  "id": "pikemarr",
+  "name": "Pikemarr",
+  "title": "Reedblade Hunter",
+  "elements": [
+   "tide"
+  ],
+  "rarity": "uncommon",
+  "stage": 2,
+  "lore": "Pikemarr hang motionless among reed stems with the striped flank matching the shadows. They eat their own young's cousins without hesitation.",
+  "habitat": {
+   "biomes": [
+    "mirror_lakes"
+   ],
+   "spots": [
+    "reed beds",
+    "drop-offs"
+   ],
+   "active": "dawn_dusk",
+   "weather": [],
+   "level_range": [
+    16,
+    23
+   ]
+  },
+  "ecology": {
+   "diet": "carnivore",
+   "prey": [
+    "minnock",
+    "glubbit"
+   ],
+   "social": "solitary",
+   "group_size": [
+    1,
+    1
+   ],
+   "locomotion": "water",
+   "temperament": "aggressive"
+  },
+  "likes": [
+   "river_minnow",
+   "fog",
+   "shiny_things"
+  ],
+  "dislikes": [
+   "loud_noise",
+   "sunlight"
+  ],
+  "stats": {
+   "hp": 70,
+   "atk": 94,
+   "def": 56,
+   "spd": 92,
+   "focus": 40
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "water_jab"
+   },
+   {
+    "level": 1,
+    "id": "fin_slash"
+   },
+   {
+    "level": 18,
+    "id": "riptide_rush"
+   },
+   {
+    "level": 21,
+    "id": "crunch"
+   },
+   {
+    "level": 28,
+    "id": "whirl_pool"
+   }
+  ],
+  "capture": {
+   "difficulty": 40,
+   "preferred_bait": "river_minnow",
+   "condition": "Hunts at the change of light and bites whatever is offered then.",
+   "condition_id": "at_dawn_dusk"
+  },
+  "evolution": {
+   "to": "leviantu",
+   "level": 28,
+   "bond": 55,
+   "item": "tide_pearl",
+   "condition": "Give a Tide Pearl during a storm.",
+   "condition_id": "weather_storm"
+  },
+  "work": {
+   "gathering": 3
+  },
+  "drops": [
+   {
+    "item": "scale",
+    "chance": 0.7
+   },
+   {
+    "item": "raw_meat",
+    "chance": 0.3
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "fish",
+   "size": 1.0,
+   "bulk": 0.85,
+   "colors": {
+    "main": "#3f8f8a",
+    "belly": "#e6edc4",
+    "accent": "#e8b83a"
+   },
+   "features": [
+    "fangs",
+    "fins_side",
+    "tail_fin",
+    "stripes"
+   ],
+   "glow": 0.1
+  }
+ },
+ {
+  "num": 33,
+  "id": "leviantu",
+  "name": "Leviantu",
+  "title": "Lakebed Tyrant",
+  "elements": [
+   "tide"
+  ],
+  "rarity": "rare",
+  "stage": 3,
+  "lore": "A Leviantu owns one deep basin and surfaces only to take something from the shore. Fishers know it by the line of bubbles and leave.",
+  "habitat": {
+   "biomes": [
+    "mirror_lakes"
+   ],
+   "spots": [
+    "deep basins"
+   ],
+   "active": "night",
+   "weather": [
+    "rain",
+    "storm"
+   ],
+   "level_range": [
+    24,
+    30
+   ]
+  },
+  "ecology": {
+   "diet": "carnivore",
+   "prey": [
+    "pikemarr",
+    "teelo",
+    "dabble"
+   ],
+   "social": "solitary",
+   "group_size": [
+    1,
+    1
+   ],
+   "locomotion": "water",
+   "temperament": "apex"
+  },
+  "likes": [
+   "raw_meat",
+   "darkness",
+   "rain"
+  ],
+  "dislikes": [
+   "loud_noise",
+   "warm_stones"
+  ],
+  "stats": {
+   "hp": 116,
+   "atk": 120,
+   "def": 90,
+   "spd": 80,
+   "focus": 70
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "fin_slash"
+   },
+   {
+    "level": 1,
+    "id": "crunch"
+   },
+   {
+    "level": 24,
+    "id": "riptide_rush"
+   },
+   {
+    "level": 30,
+    "id": "whirl_pool"
+   },
+   {
+    "level": 34,
+    "id": "war_cry"
+   },
+   {
+    "level": 40,
+    "id": "geyser_burst"
+   },
+   {
+    "level": 52,
+    "id": "drowned_bell"
+   }
+  ],
+  "capture": {
+   "difficulty": 69,
+   "preferred_bait": "raw_meat",
+   "condition": "It will not surrender in water it rules. Exhaust it before offering anything.",
+   "condition_id": "low_hp"
+  },
+  "evolution": null,
+  "work": {
+   "watering": 4,
+   "hauling": 4
+  },
+  "drops": [
+   {
+    "item": "scale",
+    "chance": 0.9
+   },
+   {
+    "item": "hardwood_horn",
+    "chance": 0.3
+   },
+   {
+    "item": "raw_meat",
+    "chance": 0.5
+   }
+  ],
+  "ride": "water",
+  "visual": {
+   "body": "fish",
+   "size": 3.8,
+   "bulk": 1.3,
+   "colors": {
+    "main": "#245e73",
+    "belly": "#c3d9bd",
+    "accent": "#f08a3c"
+   },
+   "features": [
+    "fangs",
+    "whiskers",
+    "back_spikes",
+    "fins_side",
+    "tail_fin"
+   ],
+   "glow": 0.3
+  }
+ },
+ {
+  "num": 34,
+  "id": "shellop",
+  "name": "Shellop",
+  "title": "Pebbleback Paddler",
+  "elements": [
+   "tide",
+   "stone"
+  ],
+  "rarity": "common",
+  "stage": 1,
+  "lore": "Shellop sleep in the shallows as rows of stepping stones. Stepping on one is how most people learn what they are.",
+  "habitat": {
+   "biomes": [
+    "mirror_lakes"
+   ],
+   "spots": [
+    "pebble shores",
+    "fords"
+   ],
+   "active": "day",
+   "weather": [],
+   "level_range": [
+    7,
+    15
+   ]
+  },
+  "ecology": {
+   "diet": "herbivore",
+   "prey": [],
+   "social": "herd",
+   "group_size": [
+    3,
+    6
+   ],
+   "locomotion": "water",
+   "temperament": "docile"
+  },
+  "likes": [
+   "pearl_clam",
+   "warm_stones",
+   "sunlight"
+  ],
+  "dislikes": [
+   "sudden_movement",
+   "cold"
+  ],
+  "stats": {
+   "hp": 66,
+   "atk": 46,
+   "def": 80,
+   "spd": 30,
+   "focus": 38
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "water_jab"
+   },
+   {
+    "level": 1,
+    "id": "pebble_shot"
+   },
+   {
+    "level": 8,
+    "id": "harden_hide"
+   },
+   {
+    "level": 12,
+    "id": "bubble_ward"
+   },
+   {
+    "level": 17,
+    "id": "rock_ram"
+   }
+  ],
+  "capture": {
+   "difficulty": 20,
+   "preferred_bait": "pearl_clam",
+   "condition": "Slow to decide and slower to refuse.",
+   "condition_id": "none"
+  },
+  "evolution": {
+   "to": "basaltide",
+   "level": 18,
+   "bond": 40,
+   "item": "geode_heart",
+   "condition": "Give a Geode Heart. The new shell grows around it.",
+   "condition_id": null
+  },
+  "work": {
+   "watering": 2,
+   "mining": 1
+  },
+  "drops": [
+   {
+    "item": "shell_plate",
+    "chance": 0.5
+   },
+   {
+    "item": "stone_chip",
+    "chance": 0.3
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "turtle",
+   "size": 0.5,
+   "bulk": 1.3,
+   "colors": {
+    "main": "#8d9a8c",
+    "belly": "#d9e7c8",
+    "accent": "#3d9ecb"
+   },
+   "features": [
+    "back_shell",
+    "back_moss",
+    "beak"
+   ],
+   "glow": 0.0
+  }
+ },
+ {
+  "num": 35,
+  "id": "basaltide",
+  "name": "Basaltide",
+  "title": "Ford Guardian",
+  "elements": [
+   "tide",
+   "stone"
+  ],
+  "rarity": "uncommon",
+  "stage": 2,
+  "lore": "Basaltide block narrow channels with their shells and let the pool behind them deepen. Smaller beasts shelter in the water they make.",
+  "habitat": {
+   "biomes": [
+    "mirror_lakes"
+   ],
+   "spots": [
+    "waterfall foot",
+    "channel mouths"
+   ],
+   "active": "day",
+   "weather": [],
+   "level_range": [
+    18,
+    26
+   ]
+  },
+  "ecology": {
+   "diet": "herbivore",
+   "prey": [],
+   "social": "solitary",
+   "group_size": [
+    1,
+    2
+   ],
+   "locomotion": "water",
+   "temperament": "territorial"
+  },
+  "likes": [
+   "pearl_clam",
+   "warm_stones",
+   "rain"
+  ],
+  "dislikes": [
+   "sudden_movement",
+   "cold"
+  ],
+  "stats": {
+   "hp": 104,
+   "atk": 68,
+   "def": 122,
+   "spd": 32,
+   "focus": 54
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "fin_slash"
+   },
+   {
+    "level": 1,
+    "id": "pebble_shot"
+   },
+   {
+    "level": 14,
+    "id": "harden_hide"
+   },
+   {
+    "level": 20,
+    "id": "rock_ram"
+   },
+   {
+    "level": 26,
+    "id": "whirl_pool"
+   },
+   {
+    "level": 31,
+    "id": "quake_stomp"
+   },
+   {
+    "level": 38,
+    "id": "crystal_spike"
+   }
+  ],
+  "capture": {
+   "difficulty": 44,
+   "preferred_bait": "pearl_clam",
+   "condition": "Pulls in and waits out any attack. Rock it off balance so the head stays out.",
+   "condition_id": "staggered"
+  },
+  "evolution": null,
+  "work": {
+   "watering": 3,
+   "mining": 2,
+   "hauling": 3
+  },
+  "drops": [
+   {
+    "item": "shell_plate",
+    "chance": 0.8
+   },
+   {
+    "item": "stone_chip",
+    "chance": 0.5
+   }
+  ],
+  "ride": "water",
+  "visual": {
+   "body": "turtle",
+   "size": 1.8,
+   "bulk": 1.55,
+   "colors": {
+    "main": "#5f6d6b",
+    "belly": "#c6d6b4",
+    "accent": "#2f86c4"
+   },
+   "features": [
+    "back_shell",
+    "back_crystals",
+    "back_moss",
+    "tusks"
+   ],
+   "glow": 0.1
+  }
+ },
+ {
+  "num": 36,
+  "id": "teelo",
+  "name": "Teelo",
+  "title": "Skimming Duckling",
+  "elements": [
+   "tide",
+   "gale"
+  ],
+  "rarity": "common",
+  "stage": 1,
+  "lore": "Teelo run across the surface to take off and rarely manage it first try. The whole raft applauds by quacking.",
+  "habitat": {
+   "biomes": [
+    "mirror_lakes",
+    "verdant_vale"
+   ],
+   "spots": [
+    "open water",
+    "lily edges"
+   ],
+   "active": "day",
+   "weather": [
+    "clear",
+    "rain"
+   ],
+   "level_range": [
+    6,
+    14
+   ]
+  },
+  "ecology": {
+   "diet": "omnivore",
+   "prey": [],
+   "social": "flock",
+   "group_size": [
+    4,
+    8
+   ],
+   "locomotion": "flying",
+   "temperament": "curious"
+  },
+  "likes": [
+   "sweet_berry",
+   "rain",
+   "music"
+  ],
+  "dislikes": [
+   "loud_noise",
+   "smoke"
+  ],
+  "stats": {
+   "hp": 60,
+   "atk": 46,
+   "def": 46,
+   "spd": 68,
+   "focus": 42
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "water_jab"
+   },
+   {
+    "level": 1,
+    "id": "gust_cut"
+   },
+   {
+    "level": 8,
+    "id": "wing_buffet"
+   },
+   {
+    "level": 13,
+    "id": "bubble_ward"
+   },
+   {
+    "level": 19,
+    "id": "dive_strike"
+   }
+  ],
+  "capture": {
+   "difficulty": 14,
+   "preferred_bait": "sweet_berry",
+   "condition": "Feels safe afloat and paddles right up to a floating berry.",
+   "condition_id": "in_water"
+  },
+  "evolution": {
+   "to": "vellaquin",
+   "level": 18,
+   "bond": 45,
+   "item": null,
+   "condition": "Level up in the rain.",
+   "condition_id": "weather_rain"
+  },
+  "work": {
+   "watering": 2,
+   "gathering": 1
+  },
+  "drops": [
+   {
+    "item": "feather",
+    "chance": 0.7
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "avian",
+   "size": 0.35,
+   "bulk": 1.25,
+   "colors": {
+    "main": "#5bb4d6",
+    "belly": "#fff4cf",
+    "accent": "#ffa63d"
+   },
+   "features": [
+    "beak",
+    "wings_feather",
+    "tail_fluffy"
+   ],
+   "glow": 0.0
+  }
+ },
+ {
+  "num": 37,
+  "id": "vellaquin",
+  "name": "Vellaquin",
+  "title": "Mistwing Glider",
+  "elements": [
+   "tide",
+   "gale"
+  ],
+  "rarity": "uncommon",
+  "stage": 2,
+  "lore": "Vellaquin circle above waterfalls and comb spray from their long tail plumes. Where they roost, rain tends to follow by evening.",
+  "habitat": {
+   "biomes": [
+    "mirror_lakes"
+   ],
+   "spots": [
+    "waterfall mist",
+    "cliff ledges"
+   ],
+   "active": "any",
+   "weather": [
+    "rain",
+    "fog"
+   ],
+   "level_range": [
+    18,
+    28
+   ]
+  },
+  "ecology": {
+   "diet": "omnivore",
+   "prey": [
+    "minnock",
+    "zimmer"
+   ],
+   "social": "flock",
+   "group_size": [
+    2,
+    4
+   ],
+   "locomotion": "flying",
+   "temperament": "skittish"
+  },
+  "likes": [
+   "river_minnow",
+   "rain",
+   "high_places"
+  ],
+  "dislikes": [
+   "smoke",
+   "loud_noise"
+  ],
+  "stats": {
+   "hp": 80,
+   "atk": 66,
+   "def": 62,
+   "spd": 94,
+   "focus": 68
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "gust_cut"
+   },
+   {
+    "level": 1,
+    "id": "water_jab"
+   },
+   {
+    "level": 14,
+    "id": "wing_buffet"
+   },
+   {
+    "level": 21,
+    "id": "riptide_rush"
+   },
+   {
+    "level": 27,
+    "id": "updraft_mend"
+   },
+   {
+    "level": 35,
+    "id": "feather_storm"
+   },
+   {
+    "level": 40,
+    "id": "soothing_rain"
+   }
+  ],
+  "capture": {
+   "difficulty": 36,
+   "preferred_bait": "river_minnow",
+   "condition": "Dry feathers make it nervous. Meet it in rain.",
+   "condition_id": "in_rain"
+  },
+  "evolution": null,
+  "work": {
+   "watering": 3,
+   "hauling": 2
+  },
+  "drops": [
+   {
+    "item": "feather",
+    "chance": 0.8
+   },
+   {
+    "item": "light_dust",
+    "chance": 0.2
+   }
+  ],
+  "ride": "flying",
+  "visual": {
+   "body": "avian",
+   "size": 1.6,
+   "bulk": 0.8,
+   "colors": {
+    "main": "#4a9fc9",
+    "belly": "#f4fbff",
+    "accent": "#b58ce0"
+   },
+   "features": [
+    "wings_feather",
+    "crest_feather",
+    "tail_feather",
+    "beak"
+   ],
+   "glow": 0.2
+  }
+ },
+ {
+  "num": 38,
+  "id": "lotlet",
+  "name": "Lotlet",
+  "title": "Lily Newt",
+  "elements": [
+   "tide",
+   "lumen"
+  ],
+  "rarity": "uncommon",
+  "stage": 1,
+  "lore": "Lotlet regrow anything they lose within a week and do not mind sharing the trick: water they have swum in soothes burns.",
+  "habitat": {
+   "biomes": [
+    "mirror_lakes"
+   ],
+   "spots": [
+    "lily pools",
+    "spring heads"
+   ],
+   "active": "dawn_dusk",
+   "weather": [
+    "clear",
+    "fog"
+   ],
+   "level_range": [
+    9,
+    18
+   ]
+  },
+  "ecology": {
+   "diet": "carnivore",
+   "prey": [
+    "zimmer"
+   ],
+   "social": "solitary",
+   "group_size": [
+    1,
+    2
+   ],
+   "locomotion": "water",
+   "temperament": "curious"
+  },
+  "likes": [
+   "pearl_clam",
+   "moonlight",
+   "flowers"
+  ],
+  "dislikes": [
+   "mud",
+   "smoke"
+  ],
+  "stats": {
+   "hp": 66,
+   "atk": 44,
+   "def": 52,
+   "spd": 54,
+   "focus": 70
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "water_jab"
+   },
+   {
+    "level": 1,
+    "id": "light_mote"
+   },
+   {
+    "level": 10,
+    "id": "soothing_rain"
+   },
+   {
+    "level": 14,
+    "id": "fin_slash"
+   },
+   {
+    "level": 20,
+    "id": "mending_glow"
+   },
+   {
+    "level": 26,
+    "id": "whirl_pool"
+   }
+  ],
+  "capture": {
+   "difficulty": 37,
+   "preferred_bait": "pearl_clam",
+   "condition": "Curious about ailments. Show it a burned or poisoned companion and it swims over to look.",
+   "condition_id": "statused"
+  },
+  "evolution": {
+   "to": "axilume",
+   "level": 22,
+   "bond": 75,
+   "item": "dawn_glass",
+   "condition": "Give Dawn Glass to a Lotlet that trusts you.",
+   "condition_id": null
+  },
+  "work": {
+   "medicine": 3,
+   "watering": 2
+  },
+  "drops": [
+   {
+    "item": "scale",
+    "chance": 0.3
+   },
+   {
+    "item": "light_dust",
+    "chance": 0.4
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "lizard",
+   "size": 0.4,
+   "bulk": 1.0,
+   "colors": {
+    "main": "#f4a9c0",
+    "belly": "#fff0ec",
+    "accent": "#66c7e0"
+   },
+   "features": [
+    "antennae",
+    "tail_fin",
+    "gem_forehead"
+   ],
+   "glow": 0.3
+  }
+ },
+ {
+  "num": 39,
+  "id": "axilume",
+  "name": "Axilume",
+  "title": "Springlight Healer",
+  "elements": [
+   "tide",
+   "lumen"
+  ],
+  "rarity": "rare",
+  "stage": 2,
+  "lore": "Axilume keep a single spring clear and light it at night so wounded beasts can find it. No hunting happens on its banks.",
+  "habitat": {
+   "biomes": [
+    "mirror_lakes"
+   ],
+   "spots": [
+    "sacred spring",
+    "hidden grotto"
+   ],
+   "active": "night",
+   "weather": [
+    "clear",
+    "fog"
+   ],
+   "level_range": [
+    22,
+    30
+   ]
+  },
+  "ecology": {
+   "diet": "carnivore",
+   "prey": [],
+   "social": "solitary",
+   "group_size": [
+    1,
+    1
+   ],
+   "locomotion": "water",
+   "temperament": "docile"
+  },
+  "likes": [
+   "pearl_clam",
+   "moonlight",
+   "music"
+  ],
+  "dislikes": [
+   "smoke",
+   "mud"
+  ],
+  "stats": {
+   "hp": 106,
+   "atk": 58,
+   "def": 76,
+   "spd": 62,
+   "focus": 90
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "water_jab"
+   },
+   {
+    "level": 1,
+    "id": "mending_glow"
+   },
+   {
+    "level": 18,
+    "id": "soothing_rain"
+   },
+   {
+    "level": 24,
+    "id": "halo_guard"
+   },
+   {
+    "level": 29,
+    "id": "prism_burst"
+   },
+   {
+    "level": 38,
+    "id": "geyser_burst"
+   },
+   {
+    "level": 45,
+    "id": "sun_ray"
+   }
+  ],
+  "capture": {
+   "difficulty": 58,
+   "preferred_bait": "pearl_clam",
+   "condition": "No trick to it, except that it refuses anyone who has attacked at its spring. One strike and it is gone until the next night.",
+   "condition_id": "none"
+  },
+  "evolution": null,
+  "work": {
+   "medicine": 5,
+   "watering": 3
+  },
+  "drops": [
+   {
+    "item": "light_dust",
+    "chance": 0.8
+   },
+   {
+    "item": "scale",
+    "chance": 0.4
+   }
+  ],
+  "ride": "water",
+  "visual": {
+   "body": "lizard",
+   "size": 1.5,
+   "bulk": 1.05,
+   "colors": {
+    "main": "#e07fa8",
+    "belly": "#fde8e4",
+    "accent": "#4fd3e8"
+   },
+   "features": [
+    "antennae",
+    "mane_cloud",
+    "tail_fin",
+    "gem_forehead",
+    "halo"
+   ],
+   "glow": 0.55
+  }
+ },
+ {
+  "num": 40,
+  "id": "zimmer",
+  "name": "Zimmer",
+  "title": "Static Skimmer",
+  "elements": [
+   "volt"
+  ],
+  "rarity": "common",
+  "stage": 1,
+  "lore": "Zimmer charge their wings by beating them over still water. Hundreds rising at once make the air smell sharp and your hair stand up.",
+  "habitat": {
+   "biomes": [
+    "mirror_lakes"
+   ],
+   "spots": [
+    "lily pads",
+    "reed tops"
+   ],
+   "active": "day",
+   "weather": [
+    "clear",
+    "storm"
+   ],
+   "level_range": [
+    6,
+    16
+   ]
+  },
+  "ecology": {
+   "diet": "herbivore",
+   "prey": [],
+   "social": "swarm",
+   "group_size": [
+    6,
+    14
+   ],
+   "locomotion": "hover",
+   "temperament": "skittish"
+  },
+  "likes": [
+   "honey_comb",
+   "sunlight",
+   "flowers"
+  ],
+  "dislikes": [
+   "wind",
+   "rain"
+  ],
+  "stats": {
+   "hp": 52,
+   "atk": 61,
+   "def": 40,
+   "spd": 130,
+   "focus": 47
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "static_nip"
+   },
+   {
+    "level": 1,
+    "id": "tackle"
+   },
+   {
+    "level": 6,
+    "id": "spark_shot"
+   },
+   {
+    "level": 12,
+    "id": "numbing_pulse"
+   },
+   {
+    "level": 19,
+    "id": "bolt_rush"
+   }
+  ],
+  "capture": {
+   "difficulty": 17,
+   "preferred_bait": "honey_comb",
+   "condition": "Stops to feed for a few seconds at a time. Be ready before it lands.",
+   "condition_id": "while_eating"
+  },
+  "evolution": null,
+  "work": {
+   "generating": 2
+  },
+  "drops": [
+   {
+    "item": "static_wool",
+    "chance": 0.3
+   },
+   {
+    "item": "crystal_shard",
+    "chance": 0.15
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "moth",
+   "size": 0.3,
+   "bulk": 0.6,
+   "colors": {
+    "main": "#f3cf3a",
+    "belly": "#5fc9c2",
+    "accent": "#ff7a5c"
+   },
+   "features": [
+    "wings_insect",
+    "antennae",
+    "sparks"
+   ],
+   "glow": 0.5
+  }
+ },
+ {
+  "num": 41,
+  "id": "dabble",
+  "name": "Dabble",
+  "title": "Damwright",
+  "elements": [
+   "tide",
+   "brawn"
+  ],
+  "rarity": "common",
+  "stage": 1,
+  "lore": "Dabble rebuild their dams every night and complain the whole time. A lodge with a gap in it keeps the family awake.",
+  "habitat": {
+   "biomes": [
+    "mirror_lakes"
+   ],
+   "spots": [
+    "dam ponds",
+    "willow banks"
+   ],
+   "active": "dawn_dusk",
+   "weather": [],
+   "level_range": [
+    8,
+    18
+   ]
+  },
+  "ecology": {
+   "diet": "herbivore",
+   "prey": [],
+   "social": "pack",
+   "group_size": [
+    2,
+    5
+   ],
+   "locomotion": "water",
+   "temperament": "curious"
+  },
+  "likes": [
+   "bitter_root",
+   "shiny_things",
+   "mud"
+  ],
+  "dislikes": [
+   "loud_noise",
+   "fire"
+  ],
+  "stats": {
+   "hp": 86,
+   "atk": 71,
+   "def": 73,
+   "spd": 55,
+   "focus": 46
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "water_jab"
+   },
+   {
+    "level": 1,
+    "id": "tackle"
+   },
+   {
+    "level": 10,
+    "id": "crunch"
+   },
+   {
+    "level": 14,
+    "id": "bubble_ward"
+   },
+   {
+    "level": 20,
+    "id": "headlong_charge"
+   }
+  ],
+  "capture": {
+   "difficulty": 22,
+   "preferred_bait": "bitter_root",
+   "condition": "Has work to do and no time for a fight. Sit your companion down and lend the root.",
+   "condition_id": "companion_resting"
+  },
+  "evolution": null,
+  "work": {
+   "lumbering": 3,
+   "crafting": 3,
+   "watering": 1
+  },
+  "drops": [
+   {
+    "item": "soft_fur",
+    "chance": 0.5
+   },
+   {
+    "item": "resin",
+    "chance": 0.3
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "rodent",
+   "size": 0.6,
+   "bulk": 1.4,
+   "colors": {
+    "main": "#8a5f3f",
+    "belly": "#e3caa0",
+    "accent": "#3f9fcf"
+   },
+   "features": [
+    "tail_club",
+    "ears_round",
+    "tusks",
+    "whiskers"
+   ],
+   "glow": 0.0
+  }
+ },
+ {
+  "num": 42,
+  "id": "veyla",
+  "name": "Veyla",
+  "title": "Silt Phantom",
+  "elements": [
+   "mind",
+   "tide"
+  ],
+  "rarity": "rare",
+  "stage": 1,
+  "lore": "Veyla lie under a skin of silt and send their prey a picture of calm water. Waders report feeling very relaxed just before the sting.",
+  "habitat": {
+   "biomes": [
+    "mirror_lakes"
+   ],
+   "spots": [
+    "sandy shallows",
+    "still coves"
+   ],
+   "active": "day",
+   "weather": [
+    "fog",
+    "clear"
+   ],
+   "level_range": [
+    15,
+    27
+   ]
+  },
+  "ecology": {
+   "diet": "carnivore",
+   "prey": [
+    "minnock",
+    "glubbit"
+   ],
+   "social": "solitary",
+   "group_size": [
+    1,
+    1
+   ],
+   "locomotion": "water",
+   "temperament": "territorial"
+  },
+  "likes": [
+   "dream_petal",
+   "silence",
+   "shallow_water"
+  ],
+  "dislikes": [
+   "sudden_movement",
+   "loud_noise"
+  ],
+  "stats": {
+   "hp": 82,
+   "atk": 70,
+   "def": 68,
+   "spd": 70,
+   "focus": 116
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "dream_tap"
+   },
+   {
+    "level": 1,
+    "id": "water_jab"
+   },
+   {
+    "level": 16,
+    "id": "phase_drift"
+   },
+   {
+    "level": 21,
+    "id": "fin_slash"
+   },
+   {
+    "level": 27,
+    "id": "thought_wave"
+   },
+   {
+    "level": 38,
+    "id": "nightmare_lance"
+   }
+  ],
+  "capture": {
+   "difficulty": 59,
+   "preferred_bait": "dream_petal",
+   "condition": "It reads intent in the ripples. Approach from the bank, never through the water.",
+   "condition_id": "unseen"
+  },
+  "evolution": null,
+  "work": {
+   "medicine": 2,
+   "guarding": 3
+  },
+  "drops": [
+   {
+    "item": "dream_dust",
+    "chance": 0.6
+   },
+   {
+    "item": "scale",
+    "chance": 0.4
+   }
+  ],
+  "ride": "water",
+  "visual": {
+   "body": "ray",
+   "size": 1.6,
+   "bulk": 1.0,
+   "colors": {
+    "main": "#6d8fc4",
+    "belly": "#e9dcef",
+    "accent": "#f08fc0"
+   },
+   "features": [
+    "gem_forehead",
+    "tail_whip",
+    "fins_side",
+    "spots"
+   ],
+   "glow": 0.4
+  }
+ },
+ {
+  "num": 43,
+  "id": "glubbit",
+  "name": "Glubbit",
+  "title": "Reed Croaker",
+  "elements": [
+   "flora",
+   "tide"
+  ],
+  "rarity": "common",
+  "stage": 1,
+  "lore": "Glubbit wear a lily bud that opens when they feel safe. A closed bud across the whole pond means a predator is close.",
+  "habitat": {
+   "biomes": [
+    "mirror_lakes"
+   ],
+   "spots": [
+    "lily pads",
+    "muddy banks"
+   ],
+   "active": "dawn_dusk",
+   "weather": [
+    "rain"
+   ],
+   "level_range": [
+    7,
+    16
+   ]
+  },
+  "ecology": {
+   "diet": "herbivore",
+   "prey": [],
+   "social": "swarm",
+   "group_size": [
+    3,
+    9
+   ],
+   "locomotion": "water",
+   "temperament": "docile"
+  },
+  "likes": [
+   "honey_comb",
+   "rain",
+   "mud"
+  ],
+  "dislikes": [
+   "sunlight",
+   "cold"
+  ],
+  "stats": {
+   "hp": 79,
+   "atk": 51,
+   "def": 66,
+   "spd": 69,
+   "focus": 66
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "leaf_flick"
+   },
+   {
+    "level": 1,
+    "id": "water_jab"
+   },
+   {
+    "level": 9,
+    "id": "sap_mend"
+   },
+   {
+    "level": 13,
+    "id": "root_snare"
+   },
+   {
+    "level": 18,
+    "id": "bubble_ward"
+   }
+  ],
+  "capture": {
+   "difficulty": 13,
+   "preferred_bait": "honey_comb",
+   "condition": "Happiest and least careful in the rain.",
+   "condition_id": "in_rain"
+  },
+  "evolution": null,
+  "work": {
+   "planting": 2,
+   "watering": 2
+  },
+  "drops": [
+   {
+    "item": "leaf_fibre",
+    "chance": 0.6
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "frog",
+   "size": 0.35,
+   "bulk": 1.2,
+   "colors": {
+    "main": "#7ab648",
+    "belly": "#f0f3c6",
+    "accent": "#f27fa5"
+   },
+   "features": [
+    "flowers",
+    "back_leaves"
+   ],
+   "glow": 0.0
+  }
+ },
+ {
+  "num": 44,
+  "id": "skarne",
+  "name": "Skarne",
+  "title": "Spray Piercer",
+  "elements": [
+   "gale"
+  ],
+  "rarity": "rare",
+  "stage": 1,
+  "lore": "Skarne dive through a waterfall to come out where fish are not looking. A nesting pair will drive off anything, however large.",
+  "habitat": {
+   "biomes": [
+    "mirror_lakes",
+    "stormcrest"
+   ],
+   "spots": [
+    "falls crest",
+    "lake crags"
+   ],
+   "active": "day",
+   "weather": [
+    "clear"
+   ],
+   "level_range": [
+    16,
+    28
+   ]
+  },
+  "ecology": {
+   "diet": "carnivore",
+   "prey": [
+    "minnock",
+    "teelo",
+    "pikemarr"
+   ],
+   "social": "pair",
+   "group_size": [
+    1,
+    2
+   ],
+   "locomotion": "flying",
+   "temperament": "aggressive"
+  },
+  "likes": [
+   "river_minnow",
+   "high_places",
+   "shiny_things"
+  ],
+  "dislikes": [
+   "fog",
+   "smoke"
+  ],
+  "stats": {
+   "hp": 70,
+   "atk": 112,
+   "def": 60,
+   "spd": 126,
+   "focus": 62
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "gust_cut"
+   },
+   {
+    "level": 1,
+    "id": "claw_rake"
+   },
+   {
+    "level": 18,
+    "id": "dive_strike"
+   },
+   {
+    "level": 22,
+    "id": "tail_wind"
+   },
+   {
+    "level": 28,
+    "id": "dust_devil"
+   },
+   {
+    "level": 36,
+    "id": "feather_storm"
+   }
+  ],
+  "capture": {
+   "difficulty": 57,
+   "preferred_bait": "river_minnow",
+   "condition": "Meets eyes only with those on the crags. Climb to the falls crest.",
+   "condition_id": "high_ground"
+  },
+  "evolution": null,
+  "work": {
+   "gathering": 4,
+   "hauling": 2
+  },
+  "drops": [
+   {
+    "item": "feather",
+    "chance": 0.9
+   },
+   {
+    "item": "raw_meat",
+    "chance": 0.3
+   }
+  ],
+  "ride": "flying",
+  "visual": {
+   "body": "raptor",
+   "size": 1.7,
+   "bulk": 0.8,
+   "colors": {
+    "main": "#e8eef0",
+    "belly": "#ffffff",
+    "accent": "#2f7f95"
+   },
+   "features": [
+    "wings_feather",
+    "crest_spikes",
+    "beak",
+    "tail_feather",
+    "stripes"
+   ],
+   "glow": 0.05
+  }
+ },
+ {
+  "num": 45,
+  "id": "oculmere",
+  "name": "Oculmere",
+  "title": "Echo of the Still Eye",
+  "elements": [
+   "mind",
+   "tide"
+  ],
+  "rarity": "mythic",
+  "stage": 1,
+  "lore": "Where Oculmere rests, the lake stops moving and shows things that have not happened. It rises only for someone who can leave the surface unbroken.",
+  "habitat": {
+   "biomes": [
+    "mirror_lakes"
+   ],
+   "spots": [
+    "centre of the deepest lake"
+   ],
+   "active": "night",
+   "weather": [
+    "fog"
+   ],
+   "level_range": [
+    30,
+    38
+   ]
+  },
+  "ecology": {
+   "diet": "energy",
+   "prey": [],
+   "social": "solitary",
+   "group_size": [
+    1,
+    1
+   ],
+   "locomotion": "water",
+   "temperament": "apex"
+  },
+  "likes": [
+   "dream_petal",
+   "moonlight",
+   "silence"
+  ],
+  "dislikes": [
+   "loud_noise",
+   "sudden_movement"
+  ],
+  "stats": {
+   "hp": 150,
+   "atk": 84,
+   "def": 112,
+   "spd": 94,
+   "focus": 160
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "thought_wave"
+   },
+   {
+    "level": 1,
+    "id": "fin_slash"
+   },
+   {
+    "level": 32,
+    "id": "lull_song"
+   },
+   {
+    "level": 36,
+    "id": "soothing_rain"
+   },
+   {
+    "level": 42,
+    "id": "nightmare_lance"
+   },
+   {
+    "level": 48,
+    "id": "geyser_burst"
+   },
+   {
+    "level": 56,
+    "id": "still_eye"
+   }
+  ],
+  "capture": {
+   "difficulty": 97,
+   "preferred_bait": "dream_petal",
+   "condition": "At night in fog, on glass-calm water. Set the petal afloat and wait without moving. Any splash ends it.",
+   "condition_id": "at_night"
+  },
+  "evolution": null,
+  "work": {
+   "medicine": 5,
+   "watering": 5
+  },
+  "drops": [
+   {
+    "item": "dream_dust",
+    "chance": 1.0
+   },
+   {
+    "item": "scale",
+    "chance": 0.8
+   }
+  ],
+  "ride": "water",
+  "visual": {
+   "body": "ray",
+   "size": 4.5,
+   "bulk": 1.2,
+   "colors": {
+    "main": "#3e5fa0",
+    "belly": "#cfe8ee",
+    "accent": "#ff9ed2"
+   },
+   "features": [
+    "gem_forehead",
+    "halo",
+    "tail_fin",
+    "whiskers",
+    "tentacles"
+   ],
+   "glow": 0.7
+  }
+ }
+]

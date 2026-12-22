@@ -1,0 +1,1851 @@
+[
+ {
+  "num": 76,
+  "id": "tiklet",
+  "name": "Tiklet",
+  "title": "Static Kid",
+  "elements": [
+   "volt"
+  ],
+  "rarity": "common",
+  "stage": 1,
+  "lore": "Tiklet rub against every rock they pass and then touch noses to share the shock. They think this is very funny.",
+  "habitat": {
+   "biomes": [
+    "stormcrest"
+   ],
+   "spots": [
+    "grass ledges",
+    "scree"
+   ],
+   "active": "day",
+   "weather": [],
+   "level_range": [
+    25,
+    32
+   ]
+  },
+  "ecology": {
+   "diet": "herbivore",
+   "prey": [],
+   "social": "herd",
+   "group_size": [
+    3,
+    7
+   ],
+   "locomotion": "ground",
+   "temperament": "curious"
+  },
+  "likes": [
+   "salt_lick",
+   "high_places",
+   "thunder"
+  ],
+  "dislikes": [
+   "rain",
+   "shallow_water"
+  ],
+  "stats": {
+   "hp": 54,
+   "atk": 58,
+   "def": 50,
+   "spd": 66,
+   "focus": 32
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "tackle"
+   },
+   {
+    "level": 1,
+    "id": "static_nip"
+   },
+   {
+    "level": 9,
+    "id": "spark_shot"
+   },
+   {
+    "level": 14,
+    "id": "headlong_charge"
+   },
+   {
+    "level": 20,
+    "id": "charge_up"
+   }
+  ],
+  "capture": {
+   "difficulty": 23,
+   "preferred_bait": "salt_lick",
+   "condition": "Follows the salt anywhere, sparking as it goes.",
+   "condition_id": "none"
+  },
+  "evolution": {
+   "to": "tarrigan",
+   "level": 32,
+   "bond": 35,
+   "item": null,
+   "condition": "Level up during a thunderstorm.",
+   "condition_id": "weather_storm"
+  },
+  "work": {
+   "generating": 2,
+   "gathering": 1
+  },
+  "drops": [
+   {
+    "item": "static_wool",
+    "chance": 0.6
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "cervine",
+   "size": 0.6,
+   "bulk": 1.1,
+   "colors": {
+    "main": "#e8e2c8",
+    "belly": "#fff9e8",
+    "accent": "#f2c42c"
+   },
+   "features": [
+    "horns_ram",
+    "mane_cloud",
+    "ears_long",
+    "sparks"
+   ],
+   "glow": 0.3
+  }
+ },
+ {
+  "num": 77,
+  "id": "tarrigan",
+  "name": "Tarrigan",
+  "title": "Charged Ram",
+  "elements": [
+   "volt"
+  ],
+  "rarity": "uncommon",
+  "stage": 2,
+  "lore": "Tarrigan butt heads on narrow ledges, and each clash can be heard and seen from the valley. The loser walks away with its fleece on end.",
+  "habitat": {
+   "biomes": [
+    "stormcrest"
+   ],
+   "spots": [
+    "ledge paths",
+    "saddle"
+   ],
+   "active": "day",
+   "weather": [
+    "storm",
+    "clear"
+   ],
+   "level_range": [
+    32,
+    40
+   ]
+  },
+  "ecology": {
+   "diet": "herbivore",
+   "prey": [],
+   "social": "herd",
+   "group_size": [
+    2,
+    5
+   ],
+   "locomotion": "ground",
+   "temperament": "territorial"
+  },
+  "likes": [
+   "salt_lick",
+   "thunder",
+   "high_places"
+  ],
+  "dislikes": [
+   "shallow_water",
+   "crowds"
+  ],
+  "stats": {
+   "hp": 82,
+   "atk": 88,
+   "def": 74,
+   "spd": 76,
+   "focus": 42
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "static_nip"
+   },
+   {
+    "level": 1,
+    "id": "headlong_charge"
+   },
+   {
+    "level": 9,
+    "id": "spark_shot"
+   },
+   {
+    "level": 33,
+    "id": "bolt_rush"
+   },
+   {
+    "level": 38,
+    "id": "charge_up"
+   }
+  ],
+  "capture": {
+   "difficulty": 42,
+   "preferred_bait": "salt_lick",
+   "condition": "Meets every stranger head first. Make it miss a charge, then offer salt while it reels.",
+   "condition_id": "staggered"
+  },
+  "evolution": {
+   "to": "fulmigor",
+   "level": 43,
+   "bond": 55,
+   "item": "storm_shard",
+   "condition": "Give a Storm Shard on the peaks of Stormcrest.",
+   "condition_id": "in_biome_stormcrest"
+  },
+  "work": {
+   "generating": 3,
+   "hauling": 3
+  },
+  "drops": [
+   {
+    "item": "static_wool",
+    "chance": 0.7
+   },
+   {
+    "item": "hardwood_horn",
+    "chance": 0.4
+   }
+  ],
+  "ride": "ground",
+  "visual": {
+   "body": "cervine",
+   "size": 1.5,
+   "bulk": 1.3,
+   "colors": {
+    "main": "#cfc8b0",
+    "belly": "#f8f2de",
+    "accent": "#f0b400"
+   },
+   "features": [
+    "horns_ram",
+    "mane_cloud",
+    "ears_long",
+    "sparks"
+   ],
+   "glow": 0.45
+  }
+ },
+ {
+  "num": 78,
+  "id": "fulmigor",
+  "name": "Fulmigor",
+  "title": "Thunderfleece Patriarch",
+  "elements": [
+   "volt"
+  ],
+  "rarity": "rare",
+  "stage": 3,
+  "lore": "A Fulmigor stands on the highest point in every storm and takes the strikes meant for its herd. Its horns hum for days.",
+  "habitat": {
+   "biomes": [
+    "stormcrest"
+   ],
+   "spots": [
+    "summit crags"
+   ],
+   "active": "any",
+   "weather": [
+    "storm"
+   ],
+   "level_range": [
+    42,
+    48
+   ]
+  },
+  "ecology": {
+   "diet": "herbivore",
+   "prey": [],
+   "social": "herd",
+   "group_size": [
+    1,
+    2
+   ],
+   "locomotion": "ground",
+   "temperament": "territorial"
+  },
+  "likes": [
+   "salt_lick",
+   "thunder",
+   "wind"
+  ],
+  "dislikes": [
+   "shallow_water",
+   "fog"
+  ],
+  "stats": {
+   "hp": 116,
+   "atk": 112,
+   "def": 100,
+   "spd": 98,
+   "focus": 66
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "headlong_charge"
+   },
+   {
+    "level": 1,
+    "id": "static_nip"
+   },
+   {
+    "level": 30,
+    "id": "bolt_rush"
+   },
+   {
+    "level": 43,
+    "id": "arc_field"
+   },
+   {
+    "level": 46,
+    "id": "charge_up"
+   },
+   {
+    "level": 48,
+    "id": "ground_pound"
+   },
+   {
+    "level": 54,
+    "id": "sky_verdict"
+   }
+  ],
+  "capture": {
+   "difficulty": 69,
+   "preferred_bait": "salt_lick",
+   "condition": "It will only weigh a person who stands on the summit in the same storm it does.",
+   "condition_id": "in_storm"
+  },
+  "evolution": null,
+  "work": {
+   "generating": 5,
+   "hauling": 4,
+   "guarding": 3
+  },
+  "drops": [
+   {
+    "item": "static_wool",
+    "chance": 1.0
+   },
+   {
+    "item": "hardwood_horn",
+    "chance": 0.6
+   }
+  ],
+  "ride": "ground",
+  "visual": {
+   "body": "cervine",
+   "size": 2.8,
+   "bulk": 1.35,
+   "colors": {
+    "main": "#b9b4c8",
+    "belly": "#eee9f5",
+    "accent": "#ffd21f"
+   },
+   "features": [
+    "horns_ram",
+    "mane_cloud",
+    "antlers",
+    "sparks",
+    "halo"
+   ],
+   "glow": 0.7
+  }
+ },
+ {
+  "num": 79,
+  "id": "skirl",
+  "name": "Skirl",
+  "title": "Gale Fledgling",
+  "elements": [
+   "gale"
+  ],
+  "rarity": "uncommon",
+  "stage": 1,
+  "lore": "Skirl shriek into the updraft and listen to the echo to find their way home. They practise diving on hats.",
+  "habitat": {
+   "biomes": [
+    "stormcrest"
+   ],
+   "spots": [
+    "nest ledges",
+    "wind gaps"
+   ],
+   "active": "day",
+   "weather": [
+    "clear"
+   ],
+   "level_range": [
+    25,
+    32
+   ]
+  },
+  "ecology": {
+   "diet": "carnivore",
+   "prey": [
+    "piko",
+    "flurra"
+   ],
+   "social": "pair",
+   "group_size": [
+    1,
+    3
+   ],
+   "locomotion": "flying",
+   "temperament": "curious"
+  },
+  "likes": [
+   "raw_meat",
+   "wind",
+   "shiny_things"
+  ],
+  "dislikes": [
+   "fog",
+   "rain"
+  ],
+  "stats": {
+   "hp": 54,
+   "atk": 68,
+   "def": 42,
+   "spd": 84,
+   "focus": 40
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "gust_cut"
+   },
+   {
+    "level": 1,
+    "id": "claw_rake"
+   },
+   {
+    "level": 10,
+    "id": "wing_buffet"
+   },
+   {
+    "level": 16,
+    "id": "tail_wind"
+   },
+   {
+    "level": 23,
+    "id": "dive_strike"
+   }
+  ],
+  "capture": {
+   "difficulty": 41,
+   "preferred_bait": "raw_meat",
+   "condition": "Takes food only on the ledges, where nothing can pin it down.",
+   "condition_id": "high_ground"
+  },
+  "evolution": {
+   "to": "skirlamar",
+   "level": 33,
+   "bond": 55,
+   "item": null,
+   "condition": "Travel 20 km together.",
+   "condition_id": "distance_travelled_20km"
+  },
+  "work": {
+   "gathering": 2
+  },
+  "drops": [
+   {
+    "item": "feather",
+    "chance": 0.7
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "raptor",
+   "size": 0.8,
+   "bulk": 0.9,
+   "colors": {
+    "main": "#5f9fb0",
+    "belly": "#eef4ee",
+    "accent": "#f27a3c"
+   },
+   "features": [
+    "wings_feather",
+    "beak",
+    "tail_feather"
+   ],
+   "glow": 0.0
+  }
+ },
+ {
+  "num": 80,
+  "id": "skirlamar",
+  "name": "Skirlamar",
+  "title": "Ridge Rider",
+  "elements": [
+   "gale"
+  ],
+  "rarity": "rare",
+  "stage": 2,
+  "lore": "Skirlamar circle a whole massif each morning and drive rivals out of the wind itself. Climbers take the shriek as a weather report.",
+  "habitat": {
+   "biomes": [
+    "stormcrest"
+   ],
+   "spots": [
+    "wind spires",
+    "high ridge"
+   ],
+   "active": "day",
+   "weather": [],
+   "level_range": [
+    34,
+    42
+   ]
+  },
+  "ecology": {
+   "diet": "carnivore",
+   "prey": [
+    "piko",
+    "tiklet"
+   ],
+   "social": "pair",
+   "group_size": [
+    1,
+    2
+   ],
+   "locomotion": "flying",
+   "temperament": "territorial"
+  },
+  "likes": [
+   "raw_meat",
+   "wind",
+   "high_places"
+  ],
+  "dislikes": [
+   "fog",
+   "smoke"
+  ],
+  "stats": {
+   "hp": 74,
+   "atk": 102,
+   "def": 62,
+   "spd": 112,
+   "focus": 40
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "gust_cut"
+   },
+   {
+    "level": 1,
+    "id": "wing_buffet"
+   },
+   {
+    "level": 23,
+    "id": "dive_strike"
+   },
+   {
+    "level": 27,
+    "id": "tail_wind"
+   },
+   {
+    "level": 36,
+    "id": "dust_devil"
+   },
+   {
+    "level": 42,
+    "id": "feather_storm"
+   }
+  ],
+  "capture": {
+   "difficulty": 63,
+   "preferred_bait": "raw_meat",
+   "condition": "It will not land while it holds the air. Break its flight mid-dive.",
+   "condition_id": "staggered"
+  },
+  "evolution": {
+   "to": "vantorix",
+   "level": 45,
+   "bond": 75,
+   "item": "sky_plume",
+   "condition": "Win 60 battles together, then give a Sky Plume.",
+   "condition_id": "battles_won_60"
+  },
+  "work": {
+   "gathering": 3,
+   "hauling": 3
+  },
+  "drops": [
+   {
+    "item": "feather",
+    "chance": 0.9
+   },
+   {
+    "item": "beast_bone",
+    "chance": 0.2
+   }
+  ],
+  "ride": "flying",
+  "visual": {
+   "body": "raptor",
+   "size": 1.7,
+   "bulk": 0.95,
+   "colors": {
+    "main": "#3f7f98",
+    "belly": "#e4eee8",
+    "accent": "#f2602c"
+   },
+   "features": [
+    "wings_feather",
+    "crest_feather",
+    "beak",
+    "tail_feather"
+   ],
+   "glow": 0.1
+  }
+ },
+ {
+  "num": 81,
+  "id": "vantorix",
+  "name": "Vantorix",
+  "title": "Tempest Crown",
+  "elements": [
+   "gale"
+  ],
+  "rarity": "epic",
+  "stage": 3,
+  "lore": "Vantorix nest inside standing storms where nothing else can follow. One wingbeat on the way out flattens a slope of pines.",
+  "habitat": {
+   "biomes": [
+    "stormcrest"
+   ],
+   "spots": [
+    "storm eye",
+    "highest spire"
+   ],
+   "active": "any",
+   "weather": [
+    "storm",
+    "clear"
+   ],
+   "level_range": [
+    44,
+    52
+   ]
+  },
+  "ecology": {
+   "diet": "carnivore",
+   "prey": [
+    "tarrigan",
+    "nimbray",
+    "piko"
+   ],
+   "social": "solitary",
+   "group_size": [
+    1,
+    1
+   ],
+   "locomotion": "flying",
+   "temperament": "apex"
+  },
+  "likes": [
+   "raw_meat",
+   "wind",
+   "thunder"
+  ],
+  "dislikes": [
+   "fog",
+   "crowds"
+  ],
+  "stats": {
+   "hp": 104,
+   "atk": 140,
+   "def": 86,
+   "spd": 148,
+   "focus": 54
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "wing_buffet"
+   },
+   {
+    "level": 1,
+    "id": "dive_strike"
+   },
+   {
+    "level": 30,
+    "id": "tail_wind"
+   },
+   {
+    "level": 45,
+    "id": "feather_storm"
+   },
+   {
+    "level": 47,
+    "id": "war_cry"
+   },
+   {
+    "level": 50,
+    "id": "updraft_mend"
+   },
+   {
+    "level": 56,
+    "id": "long_wing"
+   }
+  ],
+  "capture": {
+   "difficulty": 83,
+   "preferred_bait": "raw_meat",
+   "condition": "It bows to nothing it can still fight. Outlast it on its own crag.",
+   "condition_id": "low_hp"
+  },
+  "evolution": null,
+  "work": {
+   "gathering": 4,
+   "hauling": 5,
+   "guarding": 4
+  },
+  "drops": [
+   {
+    "item": "feather",
+    "chance": 1.0
+   },
+   {
+    "item": "hardwood_horn",
+    "chance": 0.3
+   }
+  ],
+  "ride": "flying",
+  "visual": {
+   "body": "raptor",
+   "size": 3.4,
+   "bulk": 1.1,
+   "colors": {
+    "main": "#2d5f80",
+    "belly": "#dbe9ee",
+    "accent": "#ffb11f"
+   },
+   "features": [
+    "wings_feather",
+    "crest_spikes",
+    "beak",
+    "tail_feather",
+    "halo"
+   ],
+   "glow": 0.35
+  }
+ },
+ {
+  "num": 82,
+  "id": "ampet",
+  "name": "Ampet",
+  "title": "Spark Skink",
+  "elements": [
+   "volt",
+   "stone"
+  ],
+  "rarity": "common",
+  "stage": 1,
+  "lore": "Ampet lie on ore veins to charge. Prospectors follow the snapping sound to find copper.",
+  "habitat": {
+   "biomes": [
+    "stormcrest"
+   ],
+   "spots": [
+    "ore outcrops",
+    "caves mouths"
+   ],
+   "active": "day",
+   "weather": [],
+   "level_range": [
+    26,
+    34
+   ]
+  },
+  "ecology": {
+   "diet": "mineral",
+   "prey": [],
+   "social": "solitary",
+   "group_size": [
+    1,
+    3
+   ],
+   "locomotion": "ground",
+   "temperament": "skittish"
+  },
+  "likes": [
+   "crystal_sugar",
+   "warm_stones",
+   "shiny_things"
+  ],
+  "dislikes": [
+   "rain",
+   "shallow_water"
+  ],
+  "stats": {
+   "hp": 52,
+   "atk": 56,
+   "def": 60,
+   "spd": 64,
+   "focus": 36
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "static_nip"
+   },
+   {
+    "level": 1,
+    "id": "pebble_shot"
+   },
+   {
+    "level": 10,
+    "id": "spark_shot"
+   },
+   {
+    "level": 15,
+    "id": "harden_hide"
+   },
+   {
+    "level": 24,
+    "id": "bolt_rush"
+   }
+  ],
+  "capture": {
+   "difficulty": 21,
+   "preferred_bait": "crystal_sugar",
+   "condition": "Sluggish up here without warmth. Light a fire and it comes to bask.",
+   "condition_id": "near_fire"
+  },
+  "evolution": {
+   "to": "amperoc",
+   "level": 36,
+   "bond": 40,
+   "item": null,
+   "condition": "Win 25 battles together.",
+   "condition_id": "battles_won_25"
+  },
+  "work": {
+   "generating": 2,
+   "mining": 2
+  },
+  "drops": [
+   {
+    "item": "scale",
+    "chance": 0.5
+   },
+   {
+    "item": "ore_nugget",
+    "chance": 0.3
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "lizard",
+   "size": 0.4,
+   "bulk": 1.0,
+   "colors": {
+    "main": "#8a8f9e",
+    "belly": "#d8d4c4",
+    "accent": "#ffe12b"
+   },
+   "features": [
+    "sparks",
+    "back_crystals"
+   ],
+   "glow": 0.45
+  }
+ },
+ {
+  "num": 83,
+  "id": "amperoc",
+  "name": "Amperoc",
+  "title": "Capacitor Drake",
+  "elements": [
+   "volt",
+   "stone"
+  ],
+  "rarity": "uncommon",
+  "stage": 2,
+  "lore": "Amperoc swallow ore and grow it out along their spines. Before discharging they stamp twice, which is the only fair warning on the mountain.",
+  "habitat": {
+   "biomes": [
+    "stormcrest"
+   ],
+   "spots": [
+    "ore caverns",
+    "lightning scars"
+   ],
+   "active": "any",
+   "weather": [
+    "storm"
+   ],
+   "level_range": [
+    36,
+    45
+   ]
+  },
+  "ecology": {
+   "diet": "mineral",
+   "prey": [],
+   "social": "solitary",
+   "group_size": [
+    1,
+    1
+   ],
+   "locomotion": "ground",
+   "temperament": "territorial"
+  },
+  "likes": [
+   "crystal_sugar",
+   "thunder",
+   "shiny_things"
+  ],
+  "dislikes": [
+   "rain",
+   "snow"
+  ],
+  "stats": {
+   "hp": 80,
+   "atk": 80,
+   "def": 100,
+   "spd": 56,
+   "focus": 52
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "static_nip"
+   },
+   {
+    "level": 1,
+    "id": "pebble_shot"
+   },
+   {
+    "level": 12,
+    "id": "harden_hide"
+   },
+   {
+    "level": 37,
+    "id": "arc_field"
+   },
+   {
+    "level": 40,
+    "id": "rock_ram"
+   },
+   {
+    "level": 46,
+    "id": "thunder_spear"
+   }
+  ],
+  "capture": {
+   "difficulty": 45,
+   "preferred_bait": "crystal_sugar",
+   "condition": "Stored charge keeps it defiant until a status disrupts the flow.",
+   "condition_id": "statused"
+  },
+  "evolution": null,
+  "work": {
+   "generating": 4,
+   "mining": 4
+  },
+  "drops": [
+   {
+    "item": "ore_nugget",
+    "chance": 0.6
+   },
+   {
+    "item": "crystal_shard",
+    "chance": 0.5
+   },
+   {
+    "item": "scale",
+    "chance": 0.4
+   }
+  ],
+  "ride": "ground",
+  "visual": {
+   "body": "lizard",
+   "size": 1.5,
+   "bulk": 1.3,
+   "colors": {
+    "main": "#6c7288",
+    "belly": "#c9c4ae",
+    "accent": "#ffd000"
+   },
+   "features": [
+    "back_crystals",
+    "back_spikes",
+    "horns_straight",
+    "sparks",
+    "tail_club"
+   ],
+   "glow": 0.55
+  }
+ },
+ {
+  "num": 84,
+  "id": "piko",
+  "name": "Piko",
+  "title": "Whistle Marmot",
+  "elements": [
+   "stone"
+  ],
+  "rarity": "common",
+  "stage": 1,
+  "lore": "Piko whistle one note for eagles and two for people. Their winter burrows are lined with anything soft, including other animals' fur.",
+  "habitat": {
+   "biomes": [
+    "stormcrest"
+   ],
+   "spots": [
+    "rock piles",
+    "grass ledges"
+   ],
+   "active": "day",
+   "weather": [
+    "clear"
+   ],
+   "level_range": [
+    25,
+    34
+   ]
+  },
+  "ecology": {
+   "diet": "herbivore",
+   "prey": [],
+   "social": "herd",
+   "group_size": [
+    3,
+    8
+   ],
+   "locomotion": "burrow",
+   "temperament": "skittish"
+  },
+  "likes": [
+   "bitter_root",
+   "sunlight",
+   "warm_stones"
+  ],
+  "dislikes": [
+   "thunder",
+   "sudden_movement"
+  ],
+  "stats": {
+   "hp": 85,
+   "atk": 59,
+   "def": 80,
+   "spd": 64,
+   "focus": 41
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "tackle"
+   },
+   {
+    "level": 1,
+    "id": "pebble_shot"
+   },
+   {
+    "level": 11,
+    "id": "harden_hide"
+   },
+   {
+    "level": 19,
+    "id": "rock_ram"
+   },
+   {
+    "level": 25,
+    "id": "war_cry"
+   }
+  ],
+  "capture": {
+   "difficulty": 17,
+   "preferred_bait": "bitter_root",
+   "condition": "Curious enough about a new root to forget to whistle.",
+   "condition_id": "none"
+  },
+  "evolution": null,
+  "work": {
+   "mining": 2,
+   "gathering": 2
+  },
+  "drops": [
+   {
+    "item": "soft_fur",
+    "chance": 0.6
+   },
+   {
+    "item": "stone_chip",
+    "chance": 0.3
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "rodent",
+   "size": 0.45,
+   "bulk": 1.45,
+   "colors": {
+    "main": "#9a8772",
+    "belly": "#e6d9c0",
+    "accent": "#c05f3a"
+   },
+   "features": [
+    "ears_round",
+    "tail_fluffy",
+    "stripes"
+   ],
+   "glow": 0.0
+  }
+ },
+ {
+  "num": 85,
+  "id": "flurra",
+  "name": "Flurra",
+  "title": "Updraft Moth",
+  "elements": [
+   "gale"
+  ],
+  "rarity": "common",
+  "stage": 1,
+  "lore": "Flurra ride rising air without flapping and arrive wherever the weather is going. Eagle chicks learn to hunt on them.",
+  "habitat": {
+   "biomes": [
+    "stormcrest"
+   ],
+   "spots": [
+    "windward slopes",
+    "flower ledges"
+   ],
+   "active": "day",
+   "weather": [
+    "clear"
+   ],
+   "level_range": [
+    25,
+    33
+   ]
+  },
+  "ecology": {
+   "diet": "herbivore",
+   "prey": [],
+   "social": "flock",
+   "group_size": [
+    5,
+    12
+   ],
+   "locomotion": "hover",
+   "temperament": "docile"
+  },
+  "likes": [
+   "honey_comb",
+   "flowers",
+   "wind"
+  ],
+  "dislikes": [
+   "rain",
+   "thunder"
+  ],
+  "stats": {
+   "hp": 61,
+   "atk": 49,
+   "def": 49,
+   "spd": 100,
+   "focus": 71
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "gust_cut"
+   },
+   {
+    "level": 1,
+    "id": "tackle"
+   },
+   {
+    "level": 8,
+    "id": "tail_wind"
+   },
+   {
+    "level": 18,
+    "id": "updraft_mend"
+   },
+   {
+    "level": 28,
+    "id": "dust_devil"
+   }
+  ],
+  "capture": {
+   "difficulty": 15,
+   "preferred_bait": "honey_comb",
+   "condition": "Drifts to anything sweet held up into the breeze.",
+   "condition_id": "none"
+  },
+  "evolution": null,
+  "work": {
+   "gathering": 2,
+   "planting": 2
+  },
+  "drops": [
+   {
+    "item": "feather",
+    "chance": 0.3
+   },
+   {
+    "item": "light_dust",
+    "chance": 0.3
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "moth",
+   "size": 0.6,
+   "bulk": 0.9,
+   "colors": {
+    "main": "#b8e8df",
+    "belly": "#ffffff",
+    "accent": "#9a7fd0"
+   },
+   "features": [
+    "wings_insect",
+    "antennae",
+    "tail_feather"
+   ],
+   "glow": 0.1
+  }
+ },
+ {
+  "num": 86,
+  "id": "nimbray",
+  "name": "Nimbray",
+  "title": "Cloud Skate",
+  "elements": [
+   "gale",
+   "volt"
+  ],
+  "rarity": "rare",
+  "stage": 1,
+  "lore": "Nimbray glide in the underside of thunderheads and trail their tails to draw down charge. In fair weather they sink and doze on the peaks.",
+  "habitat": {
+   "biomes": [
+    "stormcrest"
+   ],
+   "spots": [
+    "cloud sea",
+    "summit shelf"
+   ],
+   "active": "any",
+   "weather": [
+    "storm",
+    "fog"
+   ],
+   "level_range": [
+    34,
+    46
+   ]
+  },
+  "ecology": {
+   "diet": "energy",
+   "prey": [],
+   "social": "flock",
+   "group_size": [
+    2,
+    4
+   ],
+   "locomotion": "hover",
+   "temperament": "docile"
+  },
+  "likes": [
+   "storm_nectar",
+   "rain",
+   "thunder"
+  ],
+  "dislikes": [
+   "fire",
+   "loud_noise"
+  ],
+  "stats": {
+   "hp": 98,
+   "atk": 70,
+   "def": 72,
+   "spd": 92,
+   "focus": 98
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "gust_cut"
+   },
+   {
+    "level": 1,
+    "id": "spark_shot"
+   },
+   {
+    "level": 20,
+    "id": "numbing_pulse"
+   },
+   {
+    "level": 30,
+    "id": "updraft_mend"
+   },
+   {
+    "level": 37,
+    "id": "arc_field"
+   },
+   {
+    "level": 44,
+    "id": "feather_storm"
+   }
+  ],
+  "capture": {
+   "difficulty": 58,
+   "preferred_bait": "storm_nectar",
+   "condition": "Only within reach when it dozes in clear weather. Climb up and wake it with nectar.",
+   "condition_id": "while_asleep"
+  },
+  "evolution": null,
+  "work": {
+   "generating": 4,
+   "hauling": 3
+  },
+  "drops": [
+   {
+    "item": "static_wool",
+    "chance": 0.5
+   },
+   {
+    "item": "scale",
+    "chance": 0.5
+   }
+  ],
+  "ride": "flying",
+  "visual": {
+   "body": "ray",
+   "size": 2.6,
+   "bulk": 0.9,
+   "colors": {
+    "main": "#7f8fd0",
+    "belly": "#e8ecff",
+    "accent": "#fff066"
+   },
+   "features": [
+    "wings_membrane",
+    "tail_whip",
+    "sparks",
+    "spots"
+   ],
+   "glow": 0.5
+  }
+ },
+ {
+  "num": 87,
+  "id": "ravock",
+  "name": "Ravock",
+  "title": "Cliff Lynx",
+  "elements": [
+   "brawn",
+   "volt"
+  ],
+  "rarity": "rare",
+  "stage": 1,
+  "lore": "Ravock cross sheer faces by routes no one else can see and wait above the salt licks. Their ear tufts crackle before they spring.",
+  "habitat": {
+   "biomes": [
+    "stormcrest"
+   ],
+   "spots": [
+    "sheer faces",
+    "salt licks"
+   ],
+   "active": "dawn_dusk",
+   "weather": [
+    "clear",
+    "storm"
+   ],
+   "level_range": [
+    30,
+    44
+   ]
+  },
+  "ecology": {
+   "diet": "carnivore",
+   "prey": [
+    "tiklet",
+    "piko",
+    "tarrigan"
+   ],
+   "social": "solitary",
+   "group_size": [
+    1,
+    1
+   ],
+   "locomotion": "ground",
+   "temperament": "aggressive"
+  },
+  "likes": [
+   "raw_meat",
+   "high_places",
+   "cold"
+  ],
+  "dislikes": [
+   "shallow_water",
+   "loud_noise"
+  ],
+  "stats": {
+   "hp": 80,
+   "atk": 108,
+   "def": 70,
+   "spd": 112,
+   "focus": 46
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "claw_rake"
+   },
+   {
+    "level": 1,
+    "id": "static_nip"
+   },
+   {
+    "level": 28,
+    "id": "bolt_rush"
+   },
+   {
+    "level": 31,
+    "id": "crunch"
+   },
+   {
+    "level": 36,
+    "id": "war_cry"
+   },
+   {
+    "level": 44,
+    "id": "thunder_spear"
+   }
+  ],
+  "capture": {
+   "difficulty": 62,
+   "preferred_bait": "raw_meat",
+   "condition": "It guards a kill with its whole attention. Set out your own meat away from the lick and wait.",
+   "condition_id": "while_eating"
+  },
+  "evolution": null,
+  "work": {
+   "guarding": 4,
+   "gathering": 2
+  },
+  "drops": [
+   {
+    "item": "soft_fur",
+    "chance": 0.5
+   },
+   {
+    "item": "tough_hide",
+    "chance": 0.4
+   }
+  ],
+  "ride": "ground",
+  "visual": {
+   "body": "feline",
+   "size": 1.6,
+   "bulk": 1.15,
+   "colors": {
+    "main": "#a89a8a",
+    "belly": "#efe8da",
+    "accent": "#3a6fd8"
+   },
+   "features": [
+    "ears_pointed",
+    "whiskers",
+    "sparks",
+    "fangs",
+    "stripes"
+   ],
+   "glow": 0.25
+  }
+ },
+ {
+  "num": 88,
+  "id": "gustle",
+  "name": "Gustle",
+  "title": "Ledge Puff",
+  "elements": [
+   "gale"
+  ],
+  "rarity": "common",
+  "stage": 1,
+  "lore": "Gustle are round enough to be blown off the mountain and unbothered when it happens. They float back up by lunchtime.",
+  "habitat": {
+   "biomes": [
+    "stormcrest"
+   ],
+   "spots": [
+    "ledges",
+    "cairns"
+   ],
+   "active": "day",
+   "weather": [],
+   "level_range": [
+    26,
+    36
+   ]
+  },
+  "ecology": {
+   "diet": "omnivore",
+   "prey": [],
+   "social": "flock",
+   "group_size": [
+    4,
+    9
+   ],
+   "locomotion": "flying",
+   "temperament": "docile"
+  },
+  "likes": [
+   "sweet_berry",
+   "wind",
+   "shiny_things"
+  ],
+  "dislikes": [
+   "snow",
+   "loud_noise"
+  ],
+  "stats": {
+   "hp": 81,
+   "atk": 53,
+   "def": 68,
+   "spd": 78,
+   "focus": 50
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "gust_cut"
+   },
+   {
+    "level": 1,
+    "id": "tackle"
+   },
+   {
+    "level": 9,
+    "id": "wing_buffet"
+   },
+   {
+    "level": 15,
+    "id": "tail_wind"
+   },
+   {
+    "level": 26,
+    "id": "updraft_mend"
+   }
+  ],
+  "capture": {
+   "difficulty": 11,
+   "preferred_bait": "sweet_berry",
+   "condition": "Will sit on your hand and then refuse to leave.",
+   "condition_id": "none"
+  },
+  "evolution": null,
+  "work": {
+   "gathering": 2,
+   "hauling": 1
+  },
+  "drops": [
+   {
+    "item": "feather",
+    "chance": 0.8
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "avian",
+   "size": 0.35,
+   "bulk": 1.5,
+   "colors": {
+    "main": "#c5ded8",
+    "belly": "#fff6e6",
+    "accent": "#e2697a"
+   },
+   "features": [
+    "wings_feather",
+    "crest_feather",
+    "beak"
+   ],
+   "glow": 0.0
+  }
+ },
+ {
+  "num": 89,
+  "id": "zappeg",
+  "name": "Zappeg",
+  "title": "Humming Weevil",
+  "elements": [
+   "volt"
+  ],
+  "rarity": "uncommon",
+  "stage": 1,
+  "lore": "Zappeg tap rods of ore with their snouts to tune them, then sit between two and hum while current jumps across.",
+  "habitat": {
+   "biomes": [
+    "stormcrest"
+   ],
+   "spots": [
+    "ore gullies",
+    "lightning scars"
+   ],
+   "active": "any",
+   "weather": [
+    "storm",
+    "rain"
+   ],
+   "level_range": [
+    28,
+    40
+   ]
+  },
+  "ecology": {
+   "diet": "mineral",
+   "prey": [],
+   "social": "swarm",
+   "group_size": [
+    4,
+    10
+   ],
+   "locomotion": "ground",
+   "temperament": "curious"
+  },
+  "likes": [
+   "crystal_sugar",
+   "thunder",
+   "music"
+  ],
+  "dislikes": [
+   "wind",
+   "shallow_water"
+  ],
+  "stats": {
+   "hp": 74,
+   "atk": 62,
+   "def": 90,
+   "spd": 48,
+   "focus": 76
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "static_nip"
+   },
+   {
+    "level": 1,
+    "id": "tackle"
+   },
+   {
+    "level": 12,
+    "id": "charge_up"
+   },
+   {
+    "level": 18,
+    "id": "numbing_pulse"
+   },
+   {
+    "level": 28,
+    "id": "arc_field"
+   },
+   {
+    "level": 40,
+    "id": "thunder_spear"
+   }
+  ],
+  "capture": {
+   "difficulty": 34,
+   "preferred_bait": "crystal_sugar",
+   "condition": "Too full of charge to care who is near once the thunder starts.",
+   "condition_id": "in_storm"
+  },
+  "evolution": null,
+  "work": {
+   "generating": 4,
+   "crafting": 2
+  },
+  "drops": [
+   {
+    "item": "shell_plate",
+    "chance": 0.4
+   },
+   {
+    "item": "static_wool",
+    "chance": 0.3
+   },
+   {
+    "item": "ore_nugget",
+    "chance": 0.2
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "beetle",
+   "size": 0.5,
+   "bulk": 1.2,
+   "colors": {
+    "main": "#4b4f68",
+    "belly": "#c9c2a0",
+    "accent": "#ffe135"
+   },
+   "features": [
+    "antennae",
+    "horn_single",
+    "sparks",
+    "spots"
+   ],
+   "glow": 0.6
+  }
+ },
+ {
+  "num": 90,
+  "id": "aerovane",
+  "name": "Aerovane",
+  "title": "Echo of the Long Wing",
+  "elements": [
+   "gale",
+   "volt"
+  ],
+  "rarity": "mythic",
+  "stage": 1,
+  "lore": "Aerovane has not been seen to land in living memory. It crosses the peaks ahead of the great storms, and the thunder follows its shadow.",
+  "habitat": {
+   "biomes": [
+    "stormcrest"
+   ],
+   "spots": [
+    "above the summit"
+   ],
+   "active": "any",
+   "weather": [
+    "storm"
+   ],
+   "level_range": [
+    48,
+    55
+   ]
+  },
+  "ecology": {
+   "diet": "energy",
+   "prey": [],
+   "social": "solitary",
+   "group_size": [
+    1,
+    1
+   ],
+   "locomotion": "flying",
+   "temperament": "apex"
+  },
+  "likes": [
+   "storm_nectar",
+   "wind",
+   "thunder"
+  ],
+  "dislikes": [
+   "fog",
+   "silence"
+  ],
+  "stats": {
+   "hp": 118,
+   "atk": 134,
+   "def": 96,
+   "spd": 156,
+   "focus": 116
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "gust_cut"
+   },
+   {
+    "level": 1,
+    "id": "spark_shot"
+   },
+   {
+    "level": 40,
+    "id": "tail_wind"
+   },
+   {
+    "level": 46,
+    "id": "thunder_spear"
+   },
+   {
+    "level": 50,
+    "id": "feather_storm"
+   },
+   {
+    "level": 54,
+    "id": "arc_field"
+   },
+   {
+    "level": 58,
+    "id": "long_wing"
+   }
+  ],
+  "capture": {
+   "difficulty": 98,
+   "preferred_bait": "storm_nectar",
+   "condition": "From the highest spire, in a storm, raise the nectar and hold your ground through three passes.",
+   "condition_id": "high_ground"
+  },
+  "evolution": null,
+  "work": {
+   "generating": 5,
+   "hauling": 5,
+   "guarding": 5
+  },
+  "drops": [
+   {
+    "item": "feather",
+    "chance": 1.0
+   },
+   {
+    "item": "static_wool",
+    "chance": 1.0
+   },
+   {
+    "item": "crystal_shard",
+    "chance": 0.5
+   }
+  ],
+  "ride": "flying",
+  "visual": {
+   "body": "avian",
+   "size": 5.5,
+   "bulk": 0.8,
+   "colors": {
+    "main": "#3a4f9a",
+    "belly": "#cfe0ff",
+    "accent": "#ffe64a"
+   },
+   "features": [
+    "wings_feather",
+    "crest_feather",
+    "tail_feather",
+    "halo",
+    "sparks"
+   ],
+   "glow": 0.8
+  }
+ }
+]

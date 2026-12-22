@@ -1,0 +1,1847 @@
+[
+ {
+  "num": 136,
+  "id": "squeel",
+  "name": "Squeel",
+  "title": "Echo Pup",
+  "elements": [
+   "shade"
+  ],
+  "rarity": "common",
+  "stage": 1,
+  "lore": "Squeel hang in rows and map the cavern by shrieking in turn. When one row goes quiet, the others already know why.",
+  "habitat": {
+   "biomes": [
+    "hollow_deep"
+   ],
+   "spots": [
+    "stalactite halls"
+   ],
+   "active": "night",
+   "weather": [],
+   "level_range": [
+    40,
+    46
+   ]
+  },
+  "ecology": {
+   "diet": "carnivore",
+   "prey": [
+    "lumlet"
+   ],
+   "social": "flock",
+   "group_size": [
+    6,
+    15
+   ],
+   "locomotion": "flying",
+   "temperament": "skittish"
+  },
+  "likes": [
+   "sun_dates",
+   "darkness",
+   "high_places"
+  ],
+  "dislikes": [
+   "sunlight",
+   "music"
+  ],
+  "stats": {
+   "hp": 51,
+   "atk": 54,
+   "def": 36,
+   "spd": 76,
+   "focus": 33
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "dusk_claw"
+   },
+   {
+    "level": 1,
+    "id": "tackle"
+   },
+   {
+    "level": 9,
+    "id": "gloom_orb"
+   },
+   {
+    "level": 15,
+    "id": "night_veil"
+   },
+   {
+    "level": 24,
+    "id": "shadow_step"
+   }
+  ],
+  "capture": {
+   "difficulty": 22,
+   "preferred_bait": "sun_dates",
+   "condition": "Its ears are good and its eyes are poor. Hold perfectly still with the fruit held out.",
+   "condition_id": "unseen"
+  },
+  "evolution": {
+   "to": "dirgewing",
+   "level": 47,
+   "bond": 40,
+   "item": null,
+   "condition": "Level up in the Hollow Deep.",
+   "condition_id": "in_biome_hollow_deep"
+  },
+  "work": {
+   "gathering": 2
+  },
+  "drops": [
+   {
+    "item": "soft_fur",
+    "chance": 0.4
+   },
+   {
+    "item": "shadow_silk",
+    "chance": 0.2
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "raptor",
+   "size": 0.5,
+   "bulk": 1.0,
+   "colors": {
+    "main": "#4a3f5e",
+    "belly": "#c2a7b8",
+    "accent": "#ff7a9a"
+   },
+   "features": [
+    "wings_membrane",
+    "ears_long",
+    "fangs"
+   ],
+   "glow": 0.1
+  }
+ },
+ {
+  "num": 137,
+  "id": "dirgewing",
+  "name": "Dirgewing",
+  "title": "Chasm Caller",
+  "elements": [
+   "shade",
+   "gale"
+  ],
+  "rarity": "uncommon",
+  "stage": 2,
+  "lore": "Dirgewing sing one low note down the chasms and listen a long while. They know every way out and use it to herd prey into the dead ends.",
+  "habitat": {
+   "biomes": [
+    "hollow_deep"
+   ],
+   "spots": [
+    "chasm rim",
+    "wind shafts"
+   ],
+   "active": "night",
+   "weather": [],
+   "level_range": [
+    48,
+    54
+   ]
+  },
+  "ecology": {
+   "diet": "carnivore",
+   "prey": [
+    "lumlet",
+    "squeel",
+    "palefin"
+   ],
+   "social": "pair",
+   "group_size": [
+    1,
+    2
+   ],
+   "locomotion": "flying",
+   "temperament": "aggressive"
+  },
+  "likes": [
+   "raw_meat",
+   "wind",
+   "darkness"
+  ],
+  "dislikes": [
+   "sunlight",
+   "loud_noise"
+  ],
+  "stats": {
+   "hp": 80,
+   "atk": 90,
+   "def": 54,
+   "spd": 96,
+   "focus": 56
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "dusk_claw"
+   },
+   {
+    "level": 1,
+    "id": "gloom_orb"
+   },
+   {
+    "level": 30,
+    "id": "dive_strike"
+   },
+   {
+    "level": 48,
+    "id": "dread_howl"
+   },
+   {
+    "level": 50,
+    "id": "dust_devil"
+   },
+   {
+    "level": 52,
+    "id": "shadow_step"
+   }
+  ],
+  "capture": {
+   "difficulty": 44,
+   "preferred_bait": "raw_meat",
+   "condition": "Disrupt its song mid-note and it drops, dazed and suddenly polite.",
+   "condition_id": "staggered"
+  },
+  "evolution": null,
+  "work": {
+   "gathering": 3,
+   "hauling": 3
+  },
+  "drops": [
+   {
+    "item": "shadow_silk",
+    "chance": 0.5
+   },
+   {
+    "item": "tough_hide",
+    "chance": 0.3
+   }
+  ],
+  "ride": "flying",
+  "visual": {
+   "body": "raptor",
+   "size": 1.7,
+   "bulk": 0.9,
+   "colors": {
+    "main": "#2f2744",
+    "belly": "#9a82a8",
+    "accent": "#ff4f7e"
+   },
+   "features": [
+    "wings_membrane",
+    "ears_long",
+    "fangs",
+    "tail_whip"
+   ],
+   "glow": 0.3
+  }
+ },
+ {
+  "num": 138,
+  "id": "prismet",
+  "name": "Prismet",
+  "title": "Facet Gecko",
+  "elements": [
+   "lumen"
+  ],
+  "rarity": "common",
+  "stage": 1,
+  "lore": "Prismet charge their back crystals near any light and spend it slowly in the dark. A Warden's lantern draws every one of them in the cave.",
+  "habitat": {
+   "biomes": [
+    "hollow_deep"
+   ],
+   "spots": [
+    "crystal galleries"
+   ],
+   "active": "any",
+   "weather": [],
+   "level_range": [
+    40,
+    48
+   ]
+  },
+  "ecology": {
+   "diet": "mineral",
+   "prey": [],
+   "social": "solitary",
+   "group_size": [
+    1,
+    4
+   ],
+   "locomotion": "ground",
+   "temperament": "curious"
+  },
+  "likes": [
+   "crystal_sugar",
+   "shiny_things",
+   "sunlight"
+  ],
+  "dislikes": [
+   "darkness",
+   "mud"
+  ],
+  "stats": {
+   "hp": 54,
+   "atk": 52,
+   "def": 62,
+   "spd": 58,
+   "focus": 40
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "light_mote"
+   },
+   {
+    "level": 1,
+    "id": "tackle"
+   },
+   {
+    "level": 8,
+    "id": "glint_peck"
+   },
+   {
+    "level": 14,
+    "id": "halo_guard"
+   },
+   {
+    "level": 24,
+    "id": "dawn_dash"
+   }
+  ],
+  "capture": {
+   "difficulty": 23,
+   "preferred_bait": "crystal_sugar",
+   "condition": "Any flame will do. It climbs toward the light.",
+   "condition_id": "near_fire"
+  },
+  "evolution": {
+   "to": "prismarch",
+   "level": 48,
+   "bond": 45,
+   "item": "dawn_glass",
+   "condition": "Give Dawn Glass.",
+   "condition_id": null
+  },
+  "work": {
+   "generating": 2,
+   "mining": 2
+  },
+  "drops": [
+   {
+    "item": "crystal_shard",
+    "chance": 0.5
+   },
+   {
+    "item": "scale",
+    "chance": 0.3
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "lizard",
+   "size": 0.45,
+   "bulk": 1.0,
+   "colors": {
+    "main": "#9fe8e0",
+    "belly": "#fff9d8",
+    "accent": "#ff9fd6"
+   },
+   "features": [
+    "back_crystals",
+    "gem_forehead"
+   ],
+   "glow": 0.7
+  }
+ },
+ {
+  "num": 139,
+  "id": "prismarch",
+  "name": "Prismarch",
+  "title": "Gallery Regent",
+  "elements": [
+   "lumen",
+   "stone"
+  ],
+  "rarity": "uncommon",
+  "stage": 2,
+  "lore": "A Prismarch arranges crystals around its roost so that one spark lights the whole gallery. Intruders are suddenly very visible.",
+  "habitat": {
+   "biomes": [
+    "hollow_deep"
+   ],
+   "spots": [
+    "great crystal hall"
+   ],
+   "active": "any",
+   "weather": [],
+   "level_range": [
+    50,
+    56
+   ]
+  },
+  "ecology": {
+   "diet": "mineral",
+   "prey": [],
+   "social": "solitary",
+   "group_size": [
+    1,
+    1
+   ],
+   "locomotion": "ground",
+   "temperament": "territorial"
+  },
+  "likes": [
+   "crystal_sugar",
+   "shiny_things",
+   "silence"
+  ],
+  "dislikes": [
+   "mud",
+   "smoke"
+  ],
+  "stats": {
+   "hp": 88,
+   "atk": 74,
+   "def": 100,
+   "spd": 56,
+   "focus": 56
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "light_mote"
+   },
+   {
+    "level": 1,
+    "id": "pebble_shot"
+   },
+   {
+    "level": 20,
+    "id": "glint_peck"
+   },
+   {
+    "level": 49,
+    "id": "prism_burst"
+   },
+   {
+    "level": 52,
+    "id": "crystal_spike"
+   },
+   {
+    "level": 55,
+    "id": "sun_ray"
+   }
+  ],
+  "capture": {
+   "difficulty": 46,
+   "preferred_bait": "crystal_sugar",
+   "condition": "It guards its gallery until its light is nearly spent.",
+   "condition_id": "low_hp"
+  },
+  "evolution": null,
+  "work": {
+   "generating": 4,
+   "mining": 3,
+   "hauling": 2
+  },
+  "drops": [
+   {
+    "item": "crystal_shard",
+    "chance": 0.8
+   },
+   {
+    "item": "light_dust",
+    "chance": 0.4
+   }
+  ],
+  "ride": "ground",
+  "visual": {
+   "body": "lizard",
+   "size": 1.6,
+   "bulk": 1.2,
+   "colors": {
+    "main": "#6fd0e8",
+    "belly": "#fdf0c8",
+    "accent": "#ff72c8"
+   },
+   "features": [
+    "back_crystals",
+    "horns_straight",
+    "gem_forehead",
+    "crest_spikes"
+   ],
+   "glow": 0.8
+  }
+ },
+ {
+  "num": 140,
+  "id": "delvin",
+  "name": "Delvin",
+  "title": "Grit Mole",
+  "elements": [
+   "stone"
+  ],
+  "rarity": "common",
+  "stage": 1,
+  "lore": "Delvin taste the rock to find their way and leave tunnels that miners borrow. They hate being thanked in a loud voice.",
+  "habitat": {
+   "biomes": [
+    "hollow_deep"
+   ],
+   "spots": [
+    "soft seams",
+    "tunnel floors"
+   ],
+   "active": "any",
+   "weather": [],
+   "level_range": [
+    40,
+    45
+   ]
+  },
+  "ecology": {
+   "diet": "mineral",
+   "prey": [],
+   "social": "herd",
+   "group_size": [
+    3,
+    6
+   ],
+   "locomotion": "burrow",
+   "temperament": "skittish"
+  },
+  "likes": [
+   "crystal_sugar",
+   "darkness",
+   "mud"
+  ],
+  "dislikes": [
+   "loud_noise",
+   "sunlight"
+  ],
+  "stats": {
+   "hp": 62,
+   "atk": 48,
+   "def": 72,
+   "spd": 40,
+   "focus": 36
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "pebble_shot"
+   },
+   {
+    "level": 1,
+    "id": "claw_rake"
+   },
+   {
+    "level": 9,
+    "id": "harden_hide"
+   },
+   {
+    "level": 15,
+    "id": "dust_veil"
+   },
+   {
+    "level": 23,
+    "id": "rock_ram"
+   }
+  ],
+  "capture": {
+   "difficulty": 17,
+   "preferred_bait": "crystal_sugar",
+   "condition": "Follows its nose to sweetness and bumps into you.",
+   "condition_id": "none"
+  },
+  "evolution": {
+   "to": "delvarok",
+   "level": 45,
+   "bond": 30,
+   "item": null,
+   "condition": "Win 25 battles together.",
+   "condition_id": "battles_won_25"
+  },
+  "work": {
+   "mining": 3
+  },
+  "drops": [
+   {
+    "item": "stone_chip",
+    "chance": 0.6
+   },
+   {
+    "item": "soft_fur",
+    "chance": 0.3
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "rodent",
+   "size": 0.4,
+   "bulk": 1.3,
+   "colors": {
+    "main": "#7a6e78",
+    "belly": "#cbb8b0",
+    "accent": "#e8a060"
+   },
+   "features": [
+    "whiskers",
+    "tusks"
+   ],
+   "glow": 0.0
+  }
+ },
+ {
+  "num": 141,
+  "id": "delvarok",
+  "name": "Delvarok",
+  "title": "Seam Breaker",
+  "elements": [
+   "stone"
+  ],
+  "rarity": "uncommon",
+  "stage": 2,
+  "lore": "Delvarok work in teams along an ore seam, drumming to keep from tunnelling into each other.",
+  "habitat": {
+   "biomes": [
+    "hollow_deep"
+   ],
+   "spots": [
+    "ore seams",
+    "collapsed mines"
+   ],
+   "active": "any",
+   "weather": [],
+   "level_range": [
+    46,
+    52
+   ]
+  },
+  "ecology": {
+   "diet": "mineral",
+   "prey": [],
+   "social": "pack",
+   "group_size": [
+    2,
+    4
+   ],
+   "locomotion": "burrow",
+   "temperament": "territorial"
+  },
+  "likes": [
+   "crystal_sugar",
+   "shiny_things",
+   "music"
+  ],
+  "dislikes": [
+   "shallow_water",
+   "sunlight"
+  ],
+  "stats": {
+   "hp": 90,
+   "atk": 86,
+   "def": 102,
+   "spd": 44,
+   "focus": 38
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "pebble_shot"
+   },
+   {
+    "level": 1,
+    "id": "claw_rake"
+   },
+   {
+    "level": 30,
+    "id": "rock_ram"
+   },
+   {
+    "level": 46,
+    "id": "boulder_roll"
+   },
+   {
+    "level": 49,
+    "id": "quake_stomp"
+   }
+  ],
+  "capture": {
+   "difficulty": 40,
+   "preferred_bait": "crystal_sugar",
+   "condition": "Stops digging only when knocked off its claws.",
+   "condition_id": "staggered"
+  },
+  "evolution": {
+   "to": "gravemaul",
+   "level": 55,
+   "bond": 55,
+   "item": "geode_heart",
+   "condition": "Give a Geode Heart at an altar of the Unseen.",
+   "condition_id": "at_altar"
+  },
+  "work": {
+   "mining": 4,
+   "hauling": 3
+  },
+  "drops": [
+   {
+    "item": "stone_chip",
+    "chance": 0.7
+   },
+   {
+    "item": "ore_nugget",
+    "chance": 0.5
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "rodent",
+   "size": 1.2,
+   "bulk": 1.5,
+   "colors": {
+    "main": "#625668",
+    "belly": "#b9a49c",
+    "accent": "#f08a40"
+   },
+   "features": [
+    "whiskers",
+    "tusks",
+    "back_crystals",
+    "ears_round"
+   ],
+   "glow": 0.15
+  }
+ },
+ {
+  "num": 142,
+  "id": "gravemaul",
+  "name": "Gravemaul",
+  "title": "Undermountain King",
+  "elements": [
+   "stone",
+   "brawn"
+  ],
+  "rarity": "rare",
+  "stage": 3,
+  "lore": "A Gravemaul can bring down a gallery with one blow and therefore almost never strikes. It is very careful about where it sits.",
+  "habitat": {
+   "biomes": [
+    "hollow_deep"
+   ],
+   "spots": [
+    "deepest seam"
+   ],
+   "active": "any",
+   "weather": [],
+   "level_range": [
+    55,
+    60
+   ]
+  },
+  "ecology": {
+   "diet": "mineral",
+   "prey": [],
+   "social": "solitary",
+   "group_size": [
+    1,
+    1
+   ],
+   "locomotion": "burrow",
+   "temperament": "territorial"
+  },
+  "likes": [
+   "crystal_sugar",
+   "silence",
+   "shiny_things"
+  ],
+  "dislikes": [
+   "loud_noise",
+   "shallow_water"
+  ],
+  "stats": {
+   "hp": 130,
+   "atk": 112,
+   "def": 136,
+   "spd": 36,
+   "focus": 58
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "claw_rake"
+   },
+   {
+    "level": 1,
+    "id": "rock_ram"
+   },
+   {
+    "level": 55,
+    "id": "quake_stomp"
+   },
+   {
+    "level": 56,
+    "id": "ground_pound"
+   },
+   {
+    "level": 57,
+    "id": "crystal_spike"
+   },
+   {
+    "level": 58,
+    "id": "war_cry"
+   },
+   {
+    "level": 60,
+    "id": "mountain_fall"
+   }
+  ],
+  "capture": {
+   "difficulty": 69,
+   "preferred_bait": "crystal_sugar",
+   "condition": "Any hint of a fight and it collapses the way between you. Come with your companion at rest.",
+   "condition_id": "companion_resting"
+  },
+  "evolution": null,
+  "work": {
+   "mining": 5,
+   "hauling": 5,
+   "guarding": 3
+  },
+  "drops": [
+   {
+    "item": "ore_nugget",
+    "chance": 1.0
+   },
+   {
+    "item": "stone_chip",
+    "chance": 0.8
+   },
+   {
+    "item": "beast_bone",
+    "chance": 0.3
+   }
+  ],
+  "ride": "ground",
+  "visual": {
+   "body": "rodent",
+   "size": 3.0,
+   "bulk": 1.6,
+   "colors": {
+    "main": "#4a3f52",
+    "belly": "#a8928a",
+    "accent": "#ffa630"
+   },
+   "features": [
+    "tusks",
+    "back_crystals",
+    "horns_curved",
+    "whiskers",
+    "back_spikes"
+   ],
+   "glow": 0.3
+  }
+ },
+ {
+  "num": 143,
+  "id": "lumlet",
+  "name": "Lumlet",
+  "title": "Threadlight Grub",
+  "elements": [
+   "lumen"
+  ],
+  "rarity": "common",
+  "stage": 1,
+  "lore": "Lumlet hang shining threads from the ceiling and reel up what blunders into them. A cavern full of them looks like a clear night.",
+  "habitat": {
+   "biomes": [
+    "hollow_deep"
+   ],
+   "spots": [
+    "ceiling grottos",
+    "damp walls"
+   ],
+   "active": "any",
+   "weather": [],
+   "level_range": [
+    40,
+    47
+   ]
+  },
+  "ecology": {
+   "diet": "omnivore",
+   "prey": [],
+   "social": "swarm",
+   "group_size": [
+    8,
+    20
+   ],
+   "locomotion": "burrow",
+   "temperament": "docile"
+  },
+  "likes": [
+   "honey_comb",
+   "silence",
+   "shallow_water"
+  ],
+  "dislikes": [
+   "wind",
+   "fire"
+  ],
+  "stats": {
+   "hp": 60,
+   "atk": 40,
+   "def": 56,
+   "spd": 34,
+   "focus": 62
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "light_mote"
+   },
+   {
+    "level": 1,
+    "id": "tackle"
+   },
+   {
+    "level": 10,
+    "id": "glint_peck"
+   },
+   {
+    "level": 16,
+    "id": "halo_guard"
+   },
+   {
+    "level": 28,
+    "id": "mending_glow"
+   }
+  ],
+  "capture": {
+   "difficulty": 12,
+   "preferred_bait": "honey_comb",
+   "condition": "Lowers itself on a thread to investigate.",
+   "condition_id": "none"
+  },
+  "evolution": {
+   "to": "lumivra",
+   "level": 48,
+   "bond": 50,
+   "item": null,
+   "condition": "Let it watch 10 captures.",
+   "condition_id": "captures_witnessed_10"
+  },
+  "work": {
+   "generating": 2,
+   "crafting": 2
+  },
+  "drops": [
+   {
+    "item": "shadow_silk",
+    "chance": 0.5
+   },
+   {
+    "item": "light_dust",
+    "chance": 0.4
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "serpent",
+   "size": 0.35,
+   "bulk": 1.1,
+   "colors": {
+    "main": "#b8ffd8",
+    "belly": "#f4fff0",
+    "accent": "#6fd8ff"
+   },
+   "features": [
+    "antennae",
+    "halo"
+   ],
+   "glow": 0.85
+  }
+ },
+ {
+  "num": 144,
+  "id": "lumivra",
+  "name": "Lumivra",
+  "title": "Riverlight Wyrm",
+  "elements": [
+   "lumen"
+  ],
+  "rarity": "uncommon",
+  "stage": 2,
+  "lore": "Lumivra swim the black rivers lit from end to end. Lost beasts follow the light upstream to open air.",
+  "habitat": {
+   "biomes": [
+    "hollow_deep"
+   ],
+   "spots": [
+    "underground river"
+   ],
+   "active": "any",
+   "weather": [],
+   "level_range": [
+    50,
+    56
+   ]
+  },
+  "ecology": {
+   "diet": "omnivore",
+   "prey": [],
+   "social": "solitary",
+   "group_size": [
+    1,
+    2
+   ],
+   "locomotion": "water",
+   "temperament": "docile"
+  },
+  "likes": [
+   "honey_comb",
+   "silence",
+   "music"
+  ],
+  "dislikes": [
+   "smoke",
+   "loud_noise"
+  ],
+  "stats": {
+   "hp": 86,
+   "atk": 58,
+   "def": 66,
+   "spd": 72,
+   "focus": 90
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "light_mote"
+   },
+   {
+    "level": 1,
+    "id": "glint_peck"
+   },
+   {
+    "level": 20,
+    "id": "halo_guard"
+   },
+   {
+    "level": 30,
+    "id": "mending_glow"
+   },
+   {
+    "level": 49,
+    "id": "prism_burst"
+   },
+   {
+    "level": 54,
+    "id": "sun_ray"
+   }
+  ],
+  "capture": {
+   "difficulty": 38,
+   "preferred_bait": "honey_comb",
+   "condition": "Wade into its river in the dark. It guides only those already in the current.",
+   "condition_id": "in_water"
+  },
+  "evolution": null,
+  "work": {
+   "generating": 4,
+   "medicine": 3,
+   "watering": 2
+  },
+  "drops": [
+   {
+    "item": "light_dust",
+    "chance": 0.8
+   },
+   {
+    "item": "scale",
+    "chance": 0.4
+   }
+  ],
+  "ride": "water",
+  "visual": {
+   "body": "serpent",
+   "size": 2.0,
+   "bulk": 0.8,
+   "colors": {
+    "main": "#7fe8c8",
+    "belly": "#eafff6",
+    "accent": "#ffe27a"
+   },
+   "features": [
+    "whiskers",
+    "fins_side",
+    "tail_fin",
+    "halo",
+    "antennae"
+   ],
+   "glow": 0.9
+  }
+ },
+ {
+  "num": 145,
+  "id": "palefin",
+  "name": "Palefin",
+  "title": "Blind Dreamer",
+  "elements": [
+   "mind"
+  ],
+  "rarity": "common",
+  "stage": 1,
+  "lore": "Palefin have no eyes and borrow what nearby minds are seeing. Looking into a pool of them, you may briefly see yourself from below.",
+  "habitat": {
+   "biomes": [
+    "hollow_deep"
+   ],
+   "spots": [
+    "still pools"
+   ],
+   "active": "any",
+   "weather": [],
+   "level_range": [
+    40,
+    50
+   ]
+  },
+  "ecology": {
+   "diet": "carnivore",
+   "prey": [
+    "lumlet"
+   ],
+   "social": "swarm",
+   "group_size": [
+    4,
+    9
+   ],
+   "locomotion": "water",
+   "temperament": "curious"
+  },
+  "likes": [
+   "glow_mushroom",
+   "silence",
+   "shallow_water"
+  ],
+  "dislikes": [
+   "sudden_movement",
+   "loud_noise"
+  ],
+  "stats": {
+   "hp": 68,
+   "atk": 47,
+   "def": 54,
+   "spd": 66,
+   "focus": 94
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "dream_tap"
+   },
+   {
+    "level": 1,
+    "id": "tackle"
+   },
+   {
+    "level": 9,
+    "id": "echo_slap"
+   },
+   {
+    "level": 16,
+    "id": "lull_song"
+   },
+   {
+    "level": 26,
+    "id": "phase_drift"
+   }
+  ],
+  "capture": {
+   "difficulty": 24,
+   "preferred_bait": "glow_mushroom",
+   "condition": "Wakes when the surface world sleeps.",
+   "condition_id": "at_night"
+  },
+  "evolution": null,
+  "work": {
+   "medicine": 2
+  },
+  "drops": [
+   {
+    "item": "scale",
+    "chance": 0.5
+   },
+   {
+    "item": "dream_dust",
+    "chance": 0.3
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "fish",
+   "size": 0.4,
+   "bulk": 0.9,
+   "colors": {
+    "main": "#f2d4dc",
+    "belly": "#fff4f4",
+    "accent": "#a88ae8"
+   },
+   "features": [
+    "whiskers",
+    "fins_side",
+    "tail_fin"
+   ],
+   "glow": 0.3
+  }
+ },
+ {
+  "num": 146,
+  "id": "skulkrab",
+  "name": "Skulkrab",
+  "title": "Borrowed Face",
+  "elements": [
+   "shade",
+   "venom"
+  ],
+  "rarity": "rare",
+  "stage": 1,
+  "lore": "A Skulkrab's shell grows the outline of whatever it last saw clearly. Miners count their friends twice.",
+  "habitat": {
+   "biomes": [
+    "hollow_deep"
+   ],
+   "spots": [
+    "bone pits",
+    "narrow passes"
+   ],
+   "active": "any",
+   "weather": [],
+   "level_range": [
+    48,
+    58
+   ]
+  },
+  "ecology": {
+   "diet": "carnivore",
+   "prey": [
+    "delvin",
+    "squeel"
+   ],
+   "social": "solitary",
+   "group_size": [
+    1,
+    1
+   ],
+   "locomotion": "ground",
+   "temperament": "aggressive"
+  },
+  "likes": [
+   "raw_meat",
+   "strong_smells",
+   "darkness"
+  ],
+  "dislikes": [
+   "sunlight",
+   "fire"
+  ],
+  "stats": {
+   "hp": 96,
+   "atk": 100,
+   "def": 112,
+   "spd": 52,
+   "focus": 70
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "dusk_claw"
+   },
+   {
+    "level": 1,
+    "id": "toxic_sting"
+   },
+   {
+    "level": 30,
+    "id": "night_veil"
+   },
+   {
+    "level": 40,
+    "id": "hunger_bind"
+   },
+   {
+    "level": 45,
+    "id": "acid_spit"
+   },
+   {
+    "level": 50,
+    "id": "shadow_step"
+   },
+   {
+    "level": 54,
+    "id": "umbral_lance"
+   }
+  ],
+  "capture": {
+   "difficulty": 60,
+   "preferred_bait": "raw_meat",
+   "condition": "Under firelight the false face slides off and it behaves like any shy crab. Keep the fire between you.",
+   "condition_id": "near_fire"
+  },
+  "evolution": null,
+  "work": {
+   "guarding": 4,
+   "mining": 2
+  },
+  "drops": [
+   {
+    "item": "shell_plate",
+    "chance": 0.7
+   },
+   {
+    "item": "venom_sac",
+    "chance": 0.5
+   },
+   {
+    "item": "beast_bone",
+    "chance": 0.4
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "crab",
+   "size": 1.4,
+   "bulk": 1.3,
+   "colors": {
+    "main": "#54465a",
+    "belly": "#d8cbb8",
+    "accent": "#9fe04a"
+   },
+   "features": [
+    "fangs",
+    "back_spikes",
+    "antennae",
+    "spots"
+   ],
+   "glow": 0.2
+  }
+ },
+ {
+  "num": 147,
+  "id": "somnyx",
+  "name": "Somnyx",
+  "title": "Dreamdust Moth",
+  "elements": [
+   "mind",
+   "shade"
+  ],
+  "rarity": "rare",
+  "stage": 1,
+  "lore": "Somnyx fan sleepers with slow wings and drink the edges of their dreams. Those they visit wake rested and missing one memory.",
+  "habitat": {
+   "biomes": [
+    "hollow_deep"
+   ],
+   "spots": [
+    "fungal vaults"
+   ],
+   "active": "night",
+   "weather": [],
+   "level_range": [
+    46,
+    56
+   ]
+  },
+  "ecology": {
+   "diet": "energy",
+   "prey": [],
+   "social": "solitary",
+   "group_size": [
+    1,
+    2
+   ],
+   "locomotion": "flying",
+   "temperament": "curious"
+  },
+  "likes": [
+   "dream_petal",
+   "darkness",
+   "flowers"
+  ],
+  "dislikes": [
+   "fire",
+   "wind"
+  ],
+  "stats": {
+   "hp": 80,
+   "atk": 58,
+   "def": 62,
+   "spd": 92,
+   "focus": 128
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "dream_tap"
+   },
+   {
+    "level": 1,
+    "id": "gloom_orb"
+   },
+   {
+    "level": 20,
+    "id": "lull_song"
+   },
+   {
+    "level": 40,
+    "id": "thought_wave"
+   },
+   {
+    "level": 44,
+    "id": "night_veil"
+   },
+   {
+    "level": 52,
+    "id": "nightmare_lance"
+   }
+  ],
+  "capture": {
+   "difficulty": 64,
+   "preferred_bait": "dream_petal",
+   "condition": "It approaches sleepers only. Lie down with the petal on your chest and do not flinch.",
+   "condition_id": "while_asleep"
+  },
+  "evolution": null,
+  "work": {
+   "medicine": 4,
+   "gathering": 3
+  },
+  "drops": [
+   {
+    "item": "dream_dust",
+    "chance": 0.9
+   },
+   {
+    "item": "shadow_silk",
+    "chance": 0.4
+   }
+  ],
+  "ride": "flying",
+  "visual": {
+   "body": "moth",
+   "size": 1.5,
+   "bulk": 0.9,
+   "colors": {
+    "main": "#6a5a9a",
+    "belly": "#d8c8ea",
+    "accent": "#ff9fe0"
+   },
+   "features": [
+    "wings_insect",
+    "antennae",
+    "mane_fur",
+    "spots"
+   ],
+   "glow": 0.45
+  }
+ },
+ {
+  "num": 148,
+  "id": "candelith",
+  "name": "Candelith",
+  "title": "Deep Lamp",
+  "elements": [
+   "lumen",
+   "stone"
+  ],
+  "rarity": "epic",
+  "stage": 1,
+  "lore": "A Candelith walks the lowest halls carrying the only dawn they ever get. Whole ecosystems rearrange themselves around its route.",
+  "habitat": {
+   "biomes": [
+    "hollow_deep"
+   ],
+   "spots": [
+    "great crystal hall",
+    "abyss road"
+   ],
+   "active": "any",
+   "weather": [],
+   "level_range": [
+    52,
+    60
+   ]
+  },
+  "ecology": {
+   "diet": "energy",
+   "prey": [],
+   "social": "solitary",
+   "group_size": [
+    1,
+    1
+   ],
+   "locomotion": "ground",
+   "temperament": "docile"
+  },
+  "likes": [
+   "crystal_sugar",
+   "silence",
+   "shiny_things"
+  ],
+  "dislikes": [
+   "smoke",
+   "loud_noise"
+  ],
+  "stats": {
+   "hp": 120,
+   "atk": 76,
+   "def": 130,
+   "spd": 40,
+   "focus": 128
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "light_mote"
+   },
+   {
+    "level": 1,
+    "id": "pebble_shot"
+   },
+   {
+    "level": 35,
+    "id": "halo_guard"
+   },
+   {
+    "level": 45,
+    "id": "mending_glow"
+   },
+   {
+    "level": 50,
+    "id": "prism_burst"
+   },
+   {
+    "level": 55,
+    "id": "sun_ray"
+   },
+   {
+    "level": 60,
+    "id": "first_dawn"
+   }
+  ],
+  "capture": {
+   "difficulty": 80,
+   "preferred_bait": "crystal_sugar",
+   "condition": "It opens only to another light. Bring a lumen or stone companion.",
+   "condition_id": "companion_same_element"
+  },
+  "evolution": null,
+  "work": {
+   "generating": 5,
+   "mining": 4,
+   "medicine": 3
+  },
+  "drops": [
+   {
+    "item": "light_dust",
+    "chance": 1.0
+   },
+   {
+    "item": "crystal_shard",
+    "chance": 1.0
+   }
+  ],
+  "ride": "ground",
+  "visual": {
+   "body": "golem",
+   "size": 3.8,
+   "bulk": 1.3,
+   "colors": {
+    "main": "#d8c8a0",
+    "belly": "#6a6070",
+    "accent": "#fff27a"
+   },
+   "features": [
+    "back_crystals",
+    "halo",
+    "gem_forehead",
+    "sparks"
+   ],
+   "glow": 1.0
+  }
+ },
+ {
+  "num": 149,
+  "id": "umbrant",
+  "name": "Umbrant",
+  "title": "Lampsnuffer",
+  "elements": [
+   "shade",
+   "brawn"
+  ],
+  "rarity": "epic",
+  "stage": 1,
+  "lore": "An Umbrant puts out lights first and attends to their owners afterwards. It has learned what a lantern means.",
+  "habitat": {
+   "biomes": [
+    "hollow_deep"
+   ],
+   "spots": [
+    "abandoned camps",
+    "abyss road"
+   ],
+   "active": "night",
+   "weather": [],
+   "level_range": [
+    52,
+    60
+   ]
+  },
+  "ecology": {
+   "diet": "carnivore",
+   "prey": [
+    "delvarok",
+    "lumivra",
+    "prismarch"
+   ],
+   "social": "solitary",
+   "group_size": [
+    1,
+    1
+   ],
+   "locomotion": "ground",
+   "temperament": "aggressive"
+  },
+  "likes": [
+   "raw_meat",
+   "darkness",
+   "silence"
+  ],
+  "dislikes": [
+   "sunlight",
+   "fire"
+  ],
+  "stats": {
+   "hp": 108,
+   "atk": 136,
+   "def": 80,
+   "spd": 124,
+   "focus": 66
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "dusk_claw"
+   },
+   {
+    "level": 1,
+    "id": "claw_rake"
+   },
+   {
+    "level": 35,
+    "id": "shadow_step"
+   },
+   {
+    "level": 45,
+    "id": "dread_howl"
+   },
+   {
+    "level": 50,
+    "id": "crunch"
+   },
+   {
+    "level": 55,
+    "id": "umbral_lance"
+   },
+   {
+    "level": 60,
+    "id": "unseen"
+   }
+  ],
+  "capture": {
+   "difficulty": 83,
+   "preferred_bait": "raw_meat",
+   "condition": "It stalks from above and is unsettled by being looked down on. Climb higher than it does, then put out your light.",
+   "condition_id": "high_ground"
+  },
+  "evolution": null,
+  "work": {
+   "guarding": 5,
+   "gathering": 3
+  },
+  "drops": [
+   {
+    "item": "shadow_silk",
+    "chance": 0.8
+   },
+   {
+    "item": "tough_hide",
+    "chance": 0.6
+   },
+   {
+    "item": "beast_bone",
+    "chance": 0.4
+   }
+  ],
+  "ride": "ground",
+  "visual": {
+   "body": "feline",
+   "size": 2.3,
+   "bulk": 1.2,
+   "colors": {
+    "main": "#1f1a2c",
+    "belly": "#5a4a6a",
+    "accent": "#ff3f5a"
+   },
+   "features": [
+    "fangs",
+    "ears_pointed",
+    "mane_fur",
+    "tail_whip",
+    "stripes"
+   ],
+   "glow": 0.4
+  }
+ },
+ {
+  "num": 150,
+  "id": "noctael",
+  "name": "Noctael",
+  "title": "Echo of the Unseen",
+  "elements": [
+   "shade",
+   "mind"
+  ],
+  "rarity": "mythic",
+  "stage": 1,
+  "lore": "No one has described Noctael the same way twice. The one sure sign is that your companion stares at an empty corner and will not stop.",
+  "habitat": {
+   "biomes": [
+    "hollow_deep"
+   ],
+   "spots": [
+    "the lightless floor"
+   ],
+   "active": "night",
+   "weather": [],
+   "level_range": [
+    60,
+    70
+   ]
+  },
+  "ecology": {
+   "diet": "energy",
+   "prey": [],
+   "social": "solitary",
+   "group_size": [
+    1,
+    1
+   ],
+   "locomotion": "hover",
+   "temperament": "apex"
+  },
+  "likes": [
+   "glow_mushroom",
+   "darkness",
+   "silence"
+  ],
+  "dislikes": [
+   "sunlight",
+   "fire"
+  ],
+  "stats": {
+   "hp": 118,
+   "atk": 120,
+   "def": 100,
+   "spd": 142,
+   "focus": 140
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "dusk_claw"
+   },
+   {
+    "level": 1,
+    "id": "dream_tap"
+   },
+   {
+    "level": 40,
+    "id": "night_veil"
+   },
+   {
+    "level": 50,
+    "id": "nightmare_lance"
+   },
+   {
+    "level": 55,
+    "id": "umbral_lance"
+   },
+   {
+    "level": 58,
+    "id": "thought_wave"
+   },
+   {
+    "level": 60,
+    "id": "unseen"
+   }
+  ],
+  "capture": {
+   "difficulty": 100,
+   "preferred_bait": "glow_mushroom",
+   "condition": "Put out every light and do not look at it. Set down the mushroom and speak to the empty side of the cave.",
+   "condition_id": "unseen"
+  },
+  "evolution": null,
+  "work": {
+   "guarding": 5,
+   "gathering": 5,
+   "medicine": 4
+  },
+  "drops": [
+   {
+    "item": "shadow_silk",
+    "chance": 1.0
+   },
+   {
+    "item": "dream_dust",
+    "chance": 1.0
+   },
+   {
+    "item": "crystal_shard",
+    "chance": 0.6
+   }
+  ],
+  "ride": "ground",
+  "visual": {
+   "body": "feline",
+   "size": 4.0,
+   "bulk": 1.1,
+   "colors": {
+    "main": "#120f22",
+    "belly": "#3a3358",
+    "accent": "#b98aff"
+   },
+   "features": [
+    "mane_cloud",
+    "horns_curved",
+    "gem_forehead",
+    "tail_whip",
+    "halo"
+   ],
+   "glow": 0.6
+  }
+ }
+]

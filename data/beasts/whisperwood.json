@@ -1,0 +1,1867 @@
+[
+ {
+  "num": 16,
+  "id": "mycub",
+  "name": "Mycub",
+  "title": "Capling Bear",
+  "elements": [
+   "flora",
+   "venom"
+  ],
+  "rarity": "common",
+  "stage": 1,
+  "lore": "Mycub roll in rotting logs to seed their own backs. A sneeze sends up a puff of spores that even their mothers avoid.",
+  "habitat": {
+   "biomes": [
+    "whisperwood"
+   ],
+   "spots": [
+    "fallen logs",
+    "mushroom rings"
+   ],
+   "active": "any",
+   "weather": [
+    "rain",
+    "fog"
+   ],
+   "level_range": [
+    8,
+    16
+   ]
+  },
+  "ecology": {
+   "diet": "omnivore",
+   "prey": [],
+   "social": "pair",
+   "group_size": [
+    1,
+    3
+   ],
+   "locomotion": "ground",
+   "temperament": "curious"
+  },
+  "likes": [
+   "glow_mushroom",
+   "mud",
+   "strong_smells"
+  ],
+  "dislikes": [
+   "fire",
+   "wind"
+  ],
+  "stats": {
+   "hp": 70,
+   "atk": 50,
+   "def": 56,
+   "spd": 34,
+   "focus": 40
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "tackle"
+   },
+   {
+    "level": 1,
+    "id": "leaf_flick"
+   },
+   {
+    "level": 8,
+    "id": "spore_burst"
+   },
+   {
+    "level": 12,
+    "id": "claw_rake"
+   },
+   {
+    "level": 16,
+    "id": "vine_lash"
+   },
+   {
+    "level": 20,
+    "id": "shed_skin"
+   }
+  ],
+  "capture": {
+   "difficulty": 24,
+   "preferred_bait": "glow_mushroom",
+   "condition": "Too busy digging into a mushroom to mind a stranger, if the stranger brought a better one.",
+   "condition_id": "while_eating"
+  },
+  "evolution": {
+   "to": "mycaloth",
+   "level": 18,
+   "bond": 45,
+   "item": null,
+   "condition": "Level up in forest fog, when its cap spores take root.",
+   "condition_id": "weather_fog"
+  },
+  "work": {
+   "gathering": 2,
+   "medicine": 1
+  },
+  "drops": [
+   {
+    "item": "leaf_fibre",
+    "chance": 0.5
+   },
+   {
+    "item": "soft_fur",
+    "chance": 0.3
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "ursine",
+   "size": 0.7,
+   "bulk": 1.3,
+   "colors": {
+    "main": "#8a6a4f",
+    "belly": "#ead9bd",
+    "accent": "#d8584e"
+   },
+   "features": [
+    "back_mushrooms",
+    "ears_round",
+    "spots"
+   ],
+   "glow": 0.15
+  }
+ },
+ {
+  "num": 17,
+  "id": "mycaloth",
+  "name": "Mycaloth",
+  "title": "Rotwood Forager",
+  "elements": [
+   "flora",
+   "venom"
+  ],
+  "rarity": "uncommon",
+  "stage": 2,
+  "lore": "Mycaloth tear open dead trunks and leave a trail of new fungus behind. Where one has fed, the forest recovers faster and smells worse.",
+  "habitat": {
+   "biomes": [
+    "whisperwood"
+   ],
+   "spots": [
+    "deadfall clearings",
+    "damp hollows"
+   ],
+   "active": "any",
+   "weather": [
+    "rain",
+    "fog"
+   ],
+   "level_range": [
+    16,
+    22
+   ]
+  },
+  "ecology": {
+   "diet": "omnivore",
+   "prey": [
+    "cherrow",
+    "gribble"
+   ],
+   "social": "solitary",
+   "group_size": [
+    1,
+    1
+   ],
+   "locomotion": "ground",
+   "temperament": "territorial"
+  },
+  "likes": [
+   "glow_mushroom",
+   "mud",
+   "strong_smells"
+  ],
+  "dislikes": [
+   "fire",
+   "sunlight"
+  ],
+  "stats": {
+   "hp": 102,
+   "atk": 78,
+   "def": 86,
+   "spd": 38,
+   "focus": 56
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "claw_rake"
+   },
+   {
+    "level": 1,
+    "id": "leaf_flick"
+   },
+   {
+    "level": 18,
+    "id": "spore_burst"
+   },
+   {
+    "level": 21,
+    "id": "crunch"
+   },
+   {
+    "level": 24,
+    "id": "paralytic_mist"
+   },
+   {
+    "level": 28,
+    "id": "bramble_charge"
+   },
+   {
+    "level": 34,
+    "id": "blight_bomb"
+   }
+  ],
+  "capture": {
+   "difficulty": 42,
+   "preferred_bait": "glow_mushroom",
+   "condition": "Its own spores make it immune to nothing else. Burn, soak or numb it and it will accept medicine as a truce.",
+   "condition_id": "statused"
+  },
+  "evolution": {
+   "to": "morwarden",
+   "level": 28,
+   "bond": 65,
+   "item": "elder_seed",
+   "condition": "Give an Elder Seed at night.",
+   "condition_id": "at_night"
+  },
+  "work": {
+   "medicine": 3,
+   "lumbering": 2
+  },
+  "drops": [
+   {
+    "item": "leaf_fibre",
+    "chance": 0.6
+   },
+   {
+    "item": "venom_sac",
+    "chance": 0.3
+   }
+  ],
+  "ride": "ground",
+  "visual": {
+   "body": "ursine",
+   "size": 1.6,
+   "bulk": 1.45,
+   "colors": {
+    "main": "#75573f",
+    "belly": "#dcc7a3",
+    "accent": "#c0453f"
+   },
+   "features": [
+    "back_mushrooms",
+    "back_moss",
+    "ears_round",
+    "fangs"
+   ],
+   "glow": 0.3
+  }
+ },
+ {
+  "num": 18,
+  "id": "morwarden",
+  "name": "Morwarden",
+  "title": "Lantern-Cap Elder",
+  "elements": [
+   "flora",
+   "venom"
+  ],
+  "rarity": "rare",
+  "stage": 3,
+  "lore": "A Morwarden tends one grove for decades, smothering intruders in sleep-spores and composting whatever does not wake.",
+  "habitat": {
+   "biomes": [
+    "whisperwood"
+   ],
+   "spots": [
+    "oldest grove",
+    "root halls"
+   ],
+   "active": "night",
+   "weather": [
+    "fog"
+   ],
+   "level_range": [
+    22,
+    28
+   ]
+  },
+  "ecology": {
+   "diet": "omnivore",
+   "prey": [
+    "wispen",
+    "gribble"
+   ],
+   "social": "solitary",
+   "group_size": [
+    1,
+    1
+   ],
+   "locomotion": "ground",
+   "temperament": "territorial"
+  },
+  "likes": [
+   "glow_mushroom",
+   "darkness",
+   "silence"
+  ],
+  "dislikes": [
+   "fire",
+   "wind"
+  ],
+  "stats": {
+   "hp": 130,
+   "atk": 98,
+   "def": 108,
+   "spd": 40,
+   "focus": 90
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "spore_burst"
+   },
+   {
+    "level": 1,
+    "id": "crunch"
+   },
+   {
+    "level": 29,
+    "id": "paralytic_mist"
+   },
+   {
+    "level": 34,
+    "id": "thorn_volley"
+   },
+   {
+    "level": 40,
+    "id": "blight_bomb"
+   },
+   {
+    "level": 50,
+    "id": "overgrowth"
+   }
+  ],
+  "capture": {
+   "difficulty": 68,
+   "preferred_bait": "glow_mushroom",
+   "condition": "Only in thick fog, when its caps light up and it believes the grove is closed.",
+   "condition_id": "in_fog"
+  },
+  "evolution": null,
+  "work": {
+   "medicine": 4,
+   "lumbering": 3,
+   "guarding": 3
+  },
+  "drops": [
+   {
+    "item": "leaf_fibre",
+    "chance": 0.9
+   },
+   {
+    "item": "venom_sac",
+    "chance": 0.5
+   },
+   {
+    "item": "resin",
+    "chance": 0.5
+   }
+  ],
+  "ride": "ground",
+  "visual": {
+   "body": "ursine",
+   "size": 3.0,
+   "bulk": 1.55,
+   "colors": {
+    "main": "#5c4a3d",
+    "belly": "#cbb98e",
+    "accent": "#7fe0a8"
+   },
+   "features": [
+    "back_mushrooms",
+    "back_moss",
+    "mane_leaf",
+    "antlers",
+    "fangs"
+   ],
+   "glow": 0.55
+  }
+ },
+ {
+  "num": 19,
+  "id": "gribble",
+  "name": "Gribble",
+  "title": "Bark Nibbler",
+  "elements": [
+   "flora"
+  ],
+  "rarity": "common",
+  "stage": 1,
+  "lore": "Gribble chew winding tunnels under bark and click to each other through the wood. They go silent all at once when something heavy walks by.",
+  "habitat": {
+   "biomes": [
+    "whisperwood"
+   ],
+   "spots": [
+    "old trunks",
+    "fallen logs"
+   ],
+   "active": "day",
+   "weather": [],
+   "level_range": [
+    8,
+    16
+   ]
+  },
+  "ecology": {
+   "diet": "herbivore",
+   "prey": [],
+   "social": "swarm",
+   "group_size": [
+    4,
+    10
+   ],
+   "locomotion": "ground",
+   "temperament": "skittish"
+  },
+  "likes": [
+   "honey_comb",
+   "rain",
+   "darkness"
+  ],
+  "dislikes": [
+   "loud_noise",
+   "fire"
+  ],
+  "stats": {
+   "hp": 48,
+   "atk": 56,
+   "def": 80,
+   "spd": 36,
+   "focus": 34
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "tackle"
+   },
+   {
+    "level": 1,
+    "id": "leaf_flick"
+   },
+   {
+    "level": 7,
+    "id": "vine_lash"
+   },
+   {
+    "level": 12,
+    "id": "headlong_charge"
+   },
+   {
+    "level": 17,
+    "id": "bramble_charge"
+   }
+  ],
+  "capture": {
+   "difficulty": 15,
+   "preferred_bait": "honey_comb",
+   "condition": "Sticks to anything sweet, including the hand holding it.",
+   "condition_id": "none"
+  },
+  "evolution": {
+   "to": "stagbrec",
+   "level": 18,
+   "bond": 40,
+   "item": null,
+   "condition": "Win 25 battles together.",
+   "condition_id": "battles_won_25"
+  },
+  "work": {
+   "lumbering": 2,
+   "gathering": 1
+  },
+  "drops": [
+   {
+    "item": "resin",
+    "chance": 0.5
+   },
+   {
+    "item": "shell_plate",
+    "chance": 0.2
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "beetle",
+   "size": 0.35,
+   "bulk": 1.2,
+   "colors": {
+    "main": "#6e8b3d",
+    "belly": "#c9b97c",
+    "accent": "#e2a23a"
+   },
+   "features": [
+    "antennae",
+    "back_leaves"
+   ],
+   "glow": 0.0
+  }
+ },
+ {
+  "num": 20,
+  "id": "stagbrec",
+  "name": "Stagbrec",
+  "title": "Timberhorn Beetle",
+  "elements": [
+   "flora",
+   "brawn"
+  ],
+  "rarity": "uncommon",
+  "stage": 2,
+  "lore": "Stagbrec settle territory by locking horns on a branch until one is thrown off. The winner saps the tree and lets nobody else near the wound.",
+  "habitat": {
+   "biomes": [
+    "whisperwood"
+   ],
+   "spots": [
+    "tall oaks",
+    "sap scars"
+   ],
+   "active": "dawn_dusk",
+   "weather": [],
+   "level_range": [
+    18,
+    26
+   ]
+  },
+  "ecology": {
+   "diet": "herbivore",
+   "prey": [],
+   "social": "solitary",
+   "group_size": [
+    1,
+    1
+   ],
+   "locomotion": "ground",
+   "temperament": "territorial"
+  },
+  "likes": [
+   "honey_comb",
+   "high_places",
+   "strong_smells"
+  ],
+  "dislikes": [
+   "rain",
+   "fire"
+  ],
+  "stats": {
+   "hp": 78,
+   "atk": 98,
+   "def": 106,
+   "spd": 46,
+   "focus": 42
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "vine_lash"
+   },
+   {
+    "level": 1,
+    "id": "tackle"
+   },
+   {
+    "level": 18,
+    "id": "root_snare"
+   },
+   {
+    "level": 22,
+    "id": "headlong_charge"
+   },
+   {
+    "level": 26,
+    "id": "bramble_charge"
+   },
+   {
+    "level": 36,
+    "id": "thorn_volley"
+   }
+  ],
+  "capture": {
+   "difficulty": 40,
+   "preferred_bait": "honey_comb",
+   "condition": "Treats you as a rival. Knock it off its footing first, then share the sap.",
+   "condition_id": "staggered"
+  },
+  "evolution": null,
+  "work": {
+   "lumbering": 4,
+   "hauling": 3
+  },
+  "drops": [
+   {
+    "item": "shell_plate",
+    "chance": 0.7
+   },
+   {
+    "item": "hardwood_horn",
+    "chance": 0.4
+   }
+  ],
+  "ride": "ground",
+  "visual": {
+   "body": "beetle",
+   "size": 1.6,
+   "bulk": 1.3,
+   "colors": {
+    "main": "#4f6b2e",
+    "belly": "#bfa86a",
+    "accent": "#c9772f"
+   },
+   "features": [
+    "horn_single",
+    "antlers",
+    "back_shell",
+    "antennae"
+   ],
+   "glow": 0.0
+  }
+ },
+ {
+  "num": 21,
+  "id": "hushling",
+  "name": "Hushling",
+  "title": "Dimlight Kit",
+  "elements": [
+   "shade"
+  ],
+  "rarity": "uncommon",
+  "stage": 1,
+  "lore": "Hushling practise stalking on anything that moves, including Wardens' bootlaces. When noticed they pretend to be washing a paw.",
+  "habitat": {
+   "biomes": [
+    "whisperwood"
+   ],
+   "spots": [
+    "root tangles",
+    "dim glades"
+   ],
+   "active": "night",
+   "weather": [],
+   "level_range": [
+    10,
+    20
+   ]
+  },
+  "ecology": {
+   "diet": "carnivore",
+   "prey": [
+    "cherrow"
+   ],
+   "social": "pair",
+   "group_size": [
+    1,
+    2
+   ],
+   "locomotion": "ground",
+   "temperament": "curious"
+  },
+  "likes": [
+   "raw_meat",
+   "darkness",
+   "silence"
+  ],
+  "dislikes": [
+   "loud_noise",
+   "sunlight"
+  ],
+  "stats": {
+   "hp": 52,
+   "atk": 66,
+   "def": 42,
+   "spd": 80,
+   "focus": 46
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "tackle"
+   },
+   {
+    "level": 1,
+    "id": "dusk_claw"
+   },
+   {
+    "level": 8,
+    "id": "gloom_orb"
+   },
+   {
+    "level": 13,
+    "id": "night_veil"
+   },
+   {
+    "level": 18,
+    "id": "shadow_step"
+   },
+   {
+    "level": 23,
+    "id": "dread_howl"
+   }
+  ],
+  "capture": {
+   "difficulty": 38,
+   "preferred_bait": "raw_meat",
+   "condition": "Comes out fully only after dark, and follows light-footed Wardens to see what they are up to.",
+   "condition_id": "at_night"
+  },
+  "evolution": {
+   "to": "vashqar",
+   "level": 24,
+   "bond": 60,
+   "item": null,
+   "condition": "Level up at night.",
+   "condition_id": "at_night"
+  },
+  "work": {
+   "gathering": 2
+  },
+  "drops": [
+   {
+    "item": "shadow_silk",
+    "chance": 0.3
+   },
+   {
+    "item": "soft_fur",
+    "chance": 0.4
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "feline",
+   "size": 0.6,
+   "bulk": 0.8,
+   "colors": {
+    "main": "#3d3656",
+    "belly": "#a99bc4",
+    "accent": "#f4d35e"
+   },
+   "features": [
+    "ears_long",
+    "whiskers",
+    "tail_whip"
+   ],
+   "glow": 0.3
+  }
+ },
+ {
+  "num": 22,
+  "id": "vashqar",
+  "name": "Vashqar",
+  "title": "Hush Stalker",
+  "elements": [
+   "shade"
+  ],
+  "rarity": "rare",
+  "stage": 2,
+  "lore": "Vashqar hunt inside the silence they carry. Birdsong stops a few breaths before one passes, which is the only warning.",
+  "habitat": {
+   "biomes": [
+    "whisperwood"
+   ],
+   "spots": [
+    "root halls",
+    "black thickets"
+   ],
+   "active": "night",
+   "weather": [
+    "fog"
+   ],
+   "level_range": [
+    22,
+    28
+   ]
+  },
+  "ecology": {
+   "diet": "carnivore",
+   "prey": [
+    "cherrow",
+    "hoolra",
+    "sonnel"
+   ],
+   "social": "solitary",
+   "group_size": [
+    1,
+    1
+   ],
+   "locomotion": "ground",
+   "temperament": "aggressive"
+  },
+  "likes": [
+   "raw_meat",
+   "darkness",
+   "fog"
+  ],
+  "dislikes": [
+   "sunlight",
+   "fire"
+  ],
+  "stats": {
+   "hp": 70,
+   "atk": 96,
+   "def": 56,
+   "spd": 104,
+   "focus": 54
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "dusk_claw"
+   },
+   {
+    "level": 1,
+    "id": "shadow_step"
+   },
+   {
+    "level": 24,
+    "id": "night_veil"
+   },
+   {
+    "level": 27,
+    "id": "dread_howl"
+   },
+   {
+    "level": 31,
+    "id": "crunch"
+   },
+   {
+    "level": 38,
+    "id": "umbral_lance"
+   }
+  ],
+  "capture": {
+   "difficulty": 62,
+   "preferred_bait": "raw_meat",
+   "condition": "It never accepts anything from someone it noticed first. Stay downwind, stay crouched, strike the bond before it turns.",
+   "condition_id": "unseen"
+  },
+  "evolution": null,
+  "work": {
+   "guarding": 4,
+   "gathering": 2
+  },
+  "drops": [
+   {
+    "item": "shadow_silk",
+    "chance": 0.6
+   },
+   {
+    "item": "tough_hide",
+    "chance": 0.3
+   }
+  ],
+  "ride": "ground",
+  "visual": {
+   "body": "feline",
+   "size": 1.6,
+   "bulk": 0.9,
+   "colors": {
+    "main": "#2b2540",
+    "belly": "#7e709e",
+    "accent": "#c8f24a"
+   },
+   "features": [
+    "ears_long",
+    "fangs",
+    "whiskers",
+    "tail_whip",
+    "stripes"
+   ],
+   "glow": 0.45
+  }
+ },
+ {
+  "num": 23,
+  "id": "sonnel",
+  "name": "Sonnel",
+  "title": "Drowsy Fawn",
+  "elements": [
+   "mind"
+  ],
+  "rarity": "uncommon",
+  "stage": 1,
+  "lore": "Sonnel dream on their feet, and nearby beasts yawn along. A fawn that is startled awake forgets where it was and follows whoever is closest.",
+  "habitat": {
+   "biomes": [
+    "whisperwood"
+   ],
+   "spots": [
+    "moonlit glades",
+    "fern beds"
+   ],
+   "active": "dawn_dusk",
+   "weather": [
+    "fog",
+    "clear"
+   ],
+   "level_range": [
+    10,
+    19
+   ]
+  },
+  "ecology": {
+   "diet": "herbivore",
+   "prey": [],
+   "social": "herd",
+   "group_size": [
+    2,
+    4
+   ],
+   "locomotion": "ground",
+   "temperament": "skittish"
+  },
+  "likes": [
+   "dream_petal",
+   "silence",
+   "moonlight"
+  ],
+  "dislikes": [
+   "loud_noise",
+   "sudden_movement"
+  ],
+  "stats": {
+   "hp": 60,
+   "atk": 40,
+   "def": 50,
+   "spd": 66,
+   "focus": 68
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "dream_tap"
+   },
+   {
+    "level": 1,
+    "id": "tackle"
+   },
+   {
+    "level": 8,
+    "id": "lull_song"
+   },
+   {
+    "level": 12,
+    "id": "echo_slap"
+   },
+   {
+    "level": 17,
+    "id": "phase_drift"
+   },
+   {
+    "level": 25,
+    "id": "thought_wave"
+   }
+  ],
+  "capture": {
+   "difficulty": 38,
+   "preferred_bait": "dream_petal",
+   "condition": "Wait for its head to droop. Lay the petal under its nose without stepping on a twig.",
+   "condition_id": "while_asleep"
+  },
+  "evolution": {
+   "to": "sonnavar",
+   "level": 26,
+   "bond": 70,
+   "item": "dream_shell",
+   "condition": "Give a Dream Shell at dawn or dusk.",
+   "condition_id": "at_dawn_dusk"
+  },
+  "work": {
+   "medicine": 2,
+   "planting": 1
+  },
+  "drops": [
+   {
+    "item": "soft_fur",
+    "chance": 0.4
+   },
+   {
+    "item": "dream_dust",
+    "chance": 0.4
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "cervine",
+   "size": 0.9,
+   "bulk": 0.75,
+   "colors": {
+    "main": "#c9a3c4",
+    "belly": "#fbeef2",
+    "accent": "#7fd1d8"
+   },
+   "features": [
+    "antlers",
+    "ears_long",
+    "tail_fluffy",
+    "spots"
+   ],
+   "glow": 0.25
+  }
+ },
+ {
+  "num": 24,
+  "id": "sonnavar",
+  "name": "Sonnavar",
+  "title": "Reverie Stag",
+  "elements": [
+   "mind"
+  ],
+  "rarity": "rare",
+  "stage": 2,
+  "lore": "Sonnavar lead lost travellers in slow circles until they sleep, then stand guard over them. Nobody can say whether this is kindness.",
+  "habitat": {
+   "biomes": [
+    "whisperwood"
+   ],
+   "spots": [
+    "fern cathedral",
+    "stone circle"
+   ],
+   "active": "dawn_dusk",
+   "weather": [
+    "fog"
+   ],
+   "level_range": [
+    20,
+    28
+   ]
+  },
+  "ecology": {
+   "diet": "herbivore",
+   "prey": [],
+   "social": "solitary",
+   "group_size": [
+    1,
+    1
+   ],
+   "locomotion": "ground",
+   "temperament": "curious"
+  },
+  "likes": [
+   "dream_petal",
+   "silence",
+   "moonlight"
+  ],
+  "dislikes": [
+   "fire",
+   "loud_noise"
+  ],
+  "stats": {
+   "hp": 88,
+   "atk": 58,
+   "def": 70,
+   "spd": 80,
+   "focus": 102
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "echo_slap"
+   },
+   {
+    "level": 1,
+    "id": "phase_drift"
+   },
+   {
+    "level": 22,
+    "id": "lull_song"
+   },
+   {
+    "level": 27,
+    "id": "thought_wave"
+   },
+   {
+    "level": 32,
+    "id": "focus_trance"
+   },
+   {
+    "level": 40,
+    "id": "nightmare_lance"
+   }
+  ],
+  "capture": {
+   "difficulty": 60,
+   "preferred_bait": "dream_petal",
+   "condition": "It tests whether you will stop. Wear it down, then offer the petal instead of the last blow.",
+   "condition_id": "low_hp"
+  },
+  "evolution": null,
+  "work": {
+   "medicine": 4,
+   "hauling": 2
+  },
+  "drops": [
+   {
+    "item": "dream_dust",
+    "chance": 0.7
+   },
+   {
+    "item": "hardwood_horn",
+    "chance": 0.3
+   }
+  ],
+  "ride": "ground",
+  "visual": {
+   "body": "cervine",
+   "size": 2.0,
+   "bulk": 0.9,
+   "colors": {
+    "main": "#9c74b0",
+    "belly": "#f4e4f0",
+    "accent": "#66e0e0"
+   },
+   "features": [
+    "antlers",
+    "mane_cloud",
+    "ears_long",
+    "halo",
+    "flowers"
+   ],
+   "glow": 0.55
+  }
+ },
+ {
+  "num": 25,
+  "id": "wispen",
+  "name": "Wispen",
+  "title": "Fungus Light",
+  "elements": [
+   "lumen"
+  ],
+  "rarity": "common",
+  "stage": 1,
+  "lore": "Wispen gather over ripe fungus and blink in slow patterns. Foragers follow them to food, and hunters follow the foragers.",
+  "habitat": {
+   "biomes": [
+    "whisperwood",
+    "hollow_deep"
+   ],
+   "spots": [
+    "mushroom rings",
+    "stream hollows"
+   ],
+   "active": "night",
+   "weather": [],
+   "level_range": [
+    8,
+    20
+   ]
+  },
+  "ecology": {
+   "diet": "energy",
+   "prey": [],
+   "social": "swarm",
+   "group_size": [
+    3,
+    7
+   ],
+   "locomotion": "hover",
+   "temperament": "curious"
+  },
+  "likes": [
+   "glow_mushroom",
+   "silence",
+   "darkness"
+  ],
+  "dislikes": [
+   "wind",
+   "rain"
+  ],
+  "stats": {
+   "hp": 54,
+   "atk": 36,
+   "def": 46,
+   "spd": 70,
+   "focus": 100
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "light_mote"
+   },
+   {
+    "level": 1,
+    "id": "glint_peck"
+   },
+   {
+    "level": 10,
+    "id": "halo_guard"
+   },
+   {
+    "level": 13,
+    "id": "mending_glow"
+   },
+   {
+    "level": 22,
+    "id": "prism_burst"
+   }
+  ],
+  "capture": {
+   "difficulty": 22,
+   "preferred_bait": "glow_mushroom",
+   "condition": "Visible and approachable only after sunset. Hold the mushroom out and stay still while it inspects it.",
+   "condition_id": "at_night"
+  },
+  "evolution": null,
+  "work": {
+   "generating": 2,
+   "medicine": 1
+  },
+  "drops": [
+   {
+    "item": "light_dust",
+    "chance": 0.7
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "wisp",
+   "size": 0.4,
+   "bulk": 0.9,
+   "colors": {
+    "main": "#bdf3c8",
+    "belly": "#ffffff",
+    "accent": "#ffd86b"
+   },
+   "features": [
+    "halo",
+    "sparks"
+   ],
+   "glow": 0.8
+  }
+ },
+ {
+  "num": 26,
+  "id": "cherrow",
+  "name": "Cherrow",
+  "title": "Acorn Thief",
+  "elements": [
+   "brawn"
+  ],
+  "rarity": "common",
+  "stage": 1,
+  "lore": "Cherrow bury more than they can remember, so half the young trees here were planted by mistake. They scold anything that walks under their cache.",
+  "habitat": {
+   "biomes": [
+    "whisperwood"
+   ],
+   "spots": [
+    "branches",
+    "root hollows"
+   ],
+   "active": "day",
+   "weather": [],
+   "level_range": [
+    8,
+    18
+   ]
+  },
+  "ecology": {
+   "diet": "herbivore",
+   "prey": [],
+   "social": "pair",
+   "group_size": [
+    1,
+    3
+   ],
+   "locomotion": "ground",
+   "temperament": "skittish"
+  },
+  "likes": [
+   "sweet_berry",
+   "shiny_things",
+   "high_places"
+  ],
+  "dislikes": [
+   "darkness",
+   "loud_noise"
+  ],
+  "stats": {
+   "hp": 62,
+   "atk": 66,
+   "def": 47,
+   "spd": 118,
+   "focus": 37
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "tackle"
+   },
+   {
+    "level": 1,
+    "id": "claw_rake"
+   },
+   {
+    "level": 9,
+    "id": "war_cry"
+   },
+   {
+    "level": 15,
+    "id": "headlong_charge"
+   },
+   {
+    "level": 21,
+    "id": "crunch"
+   }
+  ],
+  "capture": {
+   "difficulty": 16,
+   "preferred_bait": "sweet_berry",
+   "condition": "Will trade with anyone, and expects to get the better end of it.",
+   "condition_id": "none"
+  },
+  "evolution": null,
+  "work": {
+   "gathering": 3,
+   "planting": 2
+  },
+  "drops": [
+   {
+    "item": "soft_fur",
+    "chance": 0.5
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "rodent",
+   "size": 0.4,
+   "bulk": 0.9,
+   "colors": {
+    "main": "#b5613a",
+    "belly": "#f5dfbf",
+    "accent": "#5f3a2a"
+   },
+   "features": [
+    "tail_fluffy",
+    "ears_pointed",
+    "stripes"
+   ],
+   "glow": 0.0
+  }
+ },
+ {
+  "num": 27,
+  "id": "nettix",
+  "name": "Nettix",
+  "title": "Coil Nettle",
+  "elements": [
+   "venom",
+   "flora"
+  ],
+  "rarity": "common",
+  "stage": 1,
+  "lore": "A Nettix lies along a branch looking like a stinging vine, and lets small beasts find out the difference.",
+  "habitat": {
+   "biomes": [
+    "whisperwood",
+    "gloomfen"
+   ],
+   "spots": [
+    "low branches",
+    "bramble walls"
+   ],
+   "active": "any",
+   "weather": [
+    "rain"
+   ],
+   "level_range": [
+    10,
+    22
+   ]
+  },
+  "ecology": {
+   "diet": "carnivore",
+   "prey": [
+    "cherrow",
+    "mycub"
+   ],
+   "social": "solitary",
+   "group_size": [
+    1,
+    1
+   ],
+   "locomotion": "ground",
+   "temperament": "territorial"
+  },
+  "likes": [
+   "raw_meat",
+   "shallow_water",
+   "warm_stones"
+  ],
+  "dislikes": [
+   "cold",
+   "sudden_movement"
+  ],
+  "stats": {
+   "hp": 68,
+   "atk": 82,
+   "def": 56,
+   "spd": 75,
+   "focus": 49
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "toxic_sting"
+   },
+   {
+    "level": 1,
+    "id": "vine_lash"
+   },
+   {
+    "level": 7,
+    "id": "acid_spit"
+   },
+   {
+    "level": 12,
+    "id": "root_snare"
+   },
+   {
+    "level": 18,
+    "id": "slime_slide"
+   },
+   {
+    "level": 24,
+    "id": "spore_burst"
+   }
+  ],
+  "capture": {
+   "difficulty": 30,
+   "preferred_bait": "raw_meat",
+   "condition": "Sleeps coiled after a meal. Approach then, and never from the head end.",
+   "condition_id": "while_asleep"
+  },
+  "evolution": null,
+  "work": {
+   "crafting": 2,
+   "guarding": 1
+  },
+  "drops": [
+   {
+    "item": "venom_sac",
+    "chance": 0.4
+   },
+   {
+    "item": "scale",
+    "chance": 0.4
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "serpent",
+   "size": 0.4,
+   "bulk": 0.9,
+   "colors": {
+    "main": "#5e9a3c",
+    "belly": "#d9e58a",
+    "accent": "#a34fb8"
+   },
+   "features": [
+    "fangs",
+    "back_leaves",
+    "crest_spikes"
+   ],
+   "glow": 0.1
+  }
+ },
+ {
+  "num": 28,
+  "id": "hoolra",
+  "name": "Hoolra",
+  "title": "Twilight Watcher",
+  "elements": [
+   "shade",
+   "gale"
+  ],
+  "rarity": "uncommon",
+  "stage": 1,
+  "lore": "Hoolra turn their heads to follow a Warden for an hour without blinking. Their wingbeats make no sound at all.",
+  "habitat": {
+   "biomes": [
+    "whisperwood"
+   ],
+   "spots": [
+    "high boughs",
+    "hollow trunks"
+   ],
+   "active": "night",
+   "weather": [],
+   "level_range": [
+    12,
+    24
+   ]
+  },
+  "ecology": {
+   "diet": "carnivore",
+   "prey": [
+    "cherrow",
+    "gribble"
+   ],
+   "social": "solitary",
+   "group_size": [
+    1,
+    2
+   ],
+   "locomotion": "flying",
+   "temperament": "curious"
+  },
+  "likes": [
+   "raw_meat",
+   "moonlight",
+   "silence"
+  ],
+  "dislikes": [
+   "loud_noise",
+   "sunlight"
+  ],
+  "stats": {
+   "hp": 62,
+   "atk": 70,
+   "def": 46,
+   "spd": 84,
+   "focus": 78
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "gust_cut"
+   },
+   {
+    "level": 1,
+    "id": "dusk_claw"
+   },
+   {
+    "level": 11,
+    "id": "night_veil"
+   },
+   {
+    "level": 19,
+    "id": "dive_strike"
+   },
+   {
+    "level": 26,
+    "id": "shadow_step"
+   },
+   {
+    "level": 32,
+    "id": "dread_howl"
+   }
+  ],
+  "capture": {
+   "difficulty": 44,
+   "preferred_bait": "raw_meat",
+   "condition": "Will not come down while your companion is alert. Have it rest and meet the stare.",
+   "condition_id": "companion_resting"
+  },
+  "evolution": null,
+  "work": {
+   "gathering": 2,
+   "guarding": 2
+  },
+  "drops": [
+   {
+    "item": "feather",
+    "chance": 0.7
+   },
+   {
+    "item": "shadow_silk",
+    "chance": 0.2
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "raptor",
+   "size": 0.9,
+   "bulk": 0.9,
+   "colors": {
+    "main": "#4a4a6e",
+    "belly": "#c8c0d8",
+    "accent": "#ffb84d"
+   },
+   "features": [
+    "wings_feather",
+    "ears_pointed",
+    "beak",
+    "tail_feather"
+   ],
+   "glow": 0.25
+  }
+ },
+ {
+  "num": 29,
+  "id": "eldroot",
+  "name": "Eldroot",
+  "title": "Walking Stump",
+  "elements": [
+   "flora",
+   "stone"
+  ],
+  "rarity": "epic",
+  "stage": 1,
+  "lore": "Eldroot stand rooted for a season, then move overnight to better soil, taking their boulders with them. Birds nest on them and are never disturbed.",
+  "habitat": {
+   "biomes": [
+    "whisperwood"
+   ],
+   "spots": [
+    "root maze",
+    "mossy ridge"
+   ],
+   "active": "any",
+   "weather": [
+    "rain"
+   ],
+   "level_range": [
+    20,
+    28
+   ]
+  },
+  "ecology": {
+   "diet": "mineral",
+   "prey": [],
+   "social": "solitary",
+   "group_size": [
+    1,
+    1
+   ],
+   "locomotion": "ground",
+   "temperament": "territorial"
+  },
+  "likes": [
+   "crystal_sugar",
+   "rain",
+   "mud"
+  ],
+  "dislikes": [
+   "fire",
+   "cold"
+  ],
+  "stats": {
+   "hp": 140,
+   "atk": 92,
+   "def": 134,
+   "spd": 24,
+   "focus": 80
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "vine_lash"
+   },
+   {
+    "level": 1,
+    "id": "pebble_shot"
+   },
+   {
+    "level": 20,
+    "id": "root_snare"
+   },
+   {
+    "level": 25,
+    "id": "harden_hide"
+   },
+   {
+    "level": 31,
+    "id": "quake_stomp"
+   },
+   {
+    "level": 36,
+    "id": "thorn_volley"
+   },
+   {
+    "level": 46,
+    "id": "overgrowth"
+   }
+  ],
+  "capture": {
+   "difficulty": 74,
+   "preferred_bait": "crystal_sugar",
+   "condition": "Drinks through its feet in rain and cannot uproot. That is the only time it will listen.",
+   "condition_id": "in_rain"
+  },
+  "evolution": null,
+  "work": {
+   "lumbering": 5,
+   "planting": 4,
+   "mining": 3
+  },
+  "drops": [
+   {
+    "item": "resin",
+    "chance": 0.8
+   },
+   {
+    "item": "stone_chip",
+    "chance": 0.6
+   },
+   {
+    "item": "leaf_fibre",
+    "chance": 0.6
+   }
+  ],
+  "ride": "ground",
+  "visual": {
+   "body": "golem",
+   "size": 3.4,
+   "bulk": 1.5,
+   "colors": {
+    "main": "#6b5237",
+    "belly": "#8fa05a",
+    "accent": "#b6e36a"
+   },
+   "features": [
+    "back_moss",
+    "back_leaves",
+    "antlers",
+    "back_mushrooms"
+   ],
+   "glow": 0.2
+  }
+ },
+ {
+  "num": 30,
+  "id": "sylquor",
+  "name": "Sylquor",
+  "title": "Echo of the Listening Root",
+  "elements": [
+   "mind",
+   "flora"
+  ],
+  "rarity": "mythic",
+  "stage": 1,
+  "lore": "Sylquor threads itself through the root web and repeats what it hears there, sometimes in your own voice. It surfaces where the forest has gone quiet.",
+  "habitat": {
+   "biomes": [
+    "whisperwood"
+   ],
+   "spots": [
+    "heart of the root maze"
+   ],
+   "active": "night",
+   "weather": [
+    "fog"
+   ],
+   "level_range": [
+    28,
+    36
+   ]
+  },
+  "ecology": {
+   "diet": "energy",
+   "prey": [],
+   "social": "solitary",
+   "group_size": [
+    1,
+    1
+   ],
+   "locomotion": "burrow",
+   "temperament": "apex"
+  },
+  "likes": [
+   "dream_petal",
+   "silence",
+   "music"
+  ],
+  "dislikes": [
+   "fire",
+   "loud_noise"
+  ],
+  "stats": {
+   "hp": 124,
+   "atk": 90,
+   "def": 108,
+   "spd": 112,
+   "focus": 166
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "echo_slap"
+   },
+   {
+    "level": 1,
+    "id": "vine_lash"
+   },
+   {
+    "level": 30,
+    "id": "lull_song"
+   },
+   {
+    "level": 34,
+    "id": "thought_wave"
+   },
+   {
+    "level": 38,
+    "id": "root_snare"
+   },
+   {
+    "level": 44,
+    "id": "nightmare_lance"
+   },
+   {
+    "level": 54,
+    "id": "still_eye"
+   }
+  ],
+  "capture": {
+   "difficulty": 96,
+   "preferred_bait": "dream_petal",
+   "condition": "Speaks only to what it already recognises. Bring a mind or flora companion, make no sound, and do not attack first.",
+   "condition_id": "companion_same_element"
+  },
+  "evolution": null,
+  "work": {
+   "medicine": 5,
+   "planting": 5
+  },
+  "drops": [
+   {
+    "item": "dream_dust",
+    "chance": 1.0
+   },
+   {
+    "item": "resin",
+    "chance": 0.8
+   }
+  ],
+  "ride": "ground",
+  "visual": {
+   "body": "serpent",
+   "size": 4.2,
+   "bulk": 1.0,
+   "colors": {
+    "main": "#7a5a8c",
+    "belly": "#d8cfa8",
+    "accent": "#7ff0d0"
+   },
+   "features": [
+    "antlers",
+    "back_leaves",
+    "mane_leaf",
+    "gem_forehead",
+    "tentacles"
+   ],
+   "glow": 0.6
+  }
+ }
+]

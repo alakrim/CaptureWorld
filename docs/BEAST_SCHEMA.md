@@ -50,8 +50,9 @@ beast's *primary* home. Run `python3 tools/validate_data.py` after every edit. T
   "drops": [{"item":"ember_tuft","chance":0.5}],  // 1-3, ids from material list
   "ride": null,                  // null | "ground" | "flying" | "water"  (only if size >= 1.5)
   "visual": {                    // drives the procedural 3D model
-    "body": "canine",            // canine feline bovine cervine ursine rodent lizard serpent avian raptor
-                                 // fish ray crab beetle moth frog turtle golem wisp biped
+    "body": "canine",            // one of the 40 body plans listed under "Body plans"
+    "shape": {"head":1.0,"neck":1.0,"legs":1.0,"length":1.0,"width":1.0,"tail":1.0},
+                                 // proportion multipliers, 0.6 .. 1.6; omit a key for 1.0. Use these boldly.
     "size": 1.0,                 // shoulder height in metres 0.3 .. 6.0
     "bulk": 1.0,                 // 0.6 slim .. 1.6 heavy
     "colors": {"main":"#d8481f","belly":"#f6d9a5","accent":"#ffb02e"},
@@ -81,8 +82,21 @@ common 10-35 · uncommon 25-50 · rare 45-70 · epic 65-88 · mythic 92-100. Lat
 - A line's stages share body family, palette family and a primary element, and escalate features and size.
 - At least 24 `flying` or `hover` beasts, spread over at least 7 biomes. At least 14 `water` beasts.
 - Every element is the primary of at least 9 beasts.
-- Every body type is used at least 3 times.
+- Silhouette variety: every body plan is used at least twice and none more than 7 times. Four-legged plans
+  (canine feline bovine cervine ursine rodent lizard turtle elephant sauropod hedgehog) together make up at most 50 beasts.
+- Most beasts set at least two `shape` values away from 1.0, so two beasts sharing a plan still read differently.
 - Every biome has a real food web: herbivores at the base, 2-4 predators whose `prey` lives in the same biome.
+
+## Body plans
+| group | plans |
+|---|---|
+| four-legged | canine feline bovine cervine ursine rodent lizard turtle elephant (trunk, pillar legs) sauropod (very long neck) hedgehog (round, bristled) |
+| two-legged | biped (upright mammal, arms) ape (knuckle-walker, huge arms) hopper (big hind legs, small arms, heavy tail) strider (long-legged running bird, no visible wings) golem (boulder body, big arms) treant (trunk body, branch arms, root legs) |
+| winged | avian raptor (big-winged bird) bat (membrane wings, tiny feet) moth dragonfly (long body, four narrow wings) |
+| many-legged | crab beetle spider (8 legs, round abdomen) scorpion (pincers, arched stinger tail) mantis (upright forebody, scythe arms) centipede (long, many legs) |
+| legless land | serpent worm (thick burrower, round mouth) snail (spiral shell, eye stalks) blob (soft dome) |
+| amphibious / water | frog seal (flippers, whiskered) fish ray seahorse (upright, curled tail) octopus (domed head, 8 arms) jelly (bell and trailing arms) |
+| floating | wisp cluster (core with orbiting shards) eyeling (one great eye in a shell of petals or plates) |
 
 ## Allowed ids
 **features**: horns_curved horns_straight horns_ram antlers horn_single crest_feather crest_spikes mane_flame mane_leaf mane_fur

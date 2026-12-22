@@ -1,0 +1,1851 @@
+[
+ {
+  "num": 106,
+  "id": "scorrel",
+  "name": "Scorrel",
+  "title": "Kiln Newt",
+  "elements": [
+   "ember"
+  ],
+  "rarity": "common",
+  "stage": 1,
+  "lore": "Scorrel sleep on cooling lava and wake with a new crust to scratch off. The flakes stay warm for a day, which campers value.",
+  "habitat": {
+   "biomes": [
+    "cinderlands"
+   ],
+   "spots": [
+    "cooling flows",
+    "vent rims"
+   ],
+   "active": "any",
+   "weather": [],
+   "level_range": [
+    35,
+    42
+   ]
+  },
+  "ecology": {
+   "diet": "omnivore",
+   "prey": [],
+   "social": "pair",
+   "group_size": [
+    1,
+    4
+   ],
+   "locomotion": "ground",
+   "temperament": "curious"
+  },
+  "likes": [
+   "ember_pepper",
+   "fire",
+   "warm_stones"
+  ],
+  "dislikes": [
+   "rain",
+   "cold"
+  ],
+  "stats": {
+   "hp": 52,
+   "atk": 58,
+   "def": 56,
+   "spd": 48,
+   "focus": 36
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "ember_bite"
+   },
+   {
+    "level": 1,
+    "id": "tackle"
+   },
+   {
+    "level": 10,
+    "id": "cinder_spit"
+   },
+   {
+    "level": 16,
+    "id": "claw_rake"
+   },
+   {
+    "level": 26,
+    "id": "flame_dash"
+   }
+  ],
+  "capture": {
+   "difficulty": 25,
+   "preferred_bait": "ember_pepper",
+   "condition": "Crawls straight toward any campfire and forgets to leave.",
+   "condition_id": "near_fire"
+  },
+  "evolution": {
+   "to": "scorchide",
+   "level": 43,
+   "bond": 40,
+   "item": null,
+   "condition": "Level up during ashfall.",
+   "condition_id": "weather_ashfall"
+  },
+  "work": {
+   "kindling": 2
+  },
+  "drops": [
+   {
+    "item": "ember_tuft",
+    "chance": 0.4
+   },
+   {
+    "item": "scale",
+    "chance": 0.4
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "lizard",
+   "size": 0.4,
+   "bulk": 1.0,
+   "colors": {
+    "main": "#e2622c",
+    "belly": "#ffd38a",
+    "accent": "#4a2b2b"
+   },
+   "features": [
+    "spots",
+    "tail_flame"
+   ],
+   "glow": 0.4
+  }
+ },
+ {
+  "num": 107,
+  "id": "scorchide",
+  "name": "Scorchide",
+  "title": "Crustback Lizard",
+  "elements": [
+   "ember"
+  ],
+  "rarity": "uncommon",
+  "stage": 2,
+  "lore": "Scorchide let the ash settle on them until they pass for rubble, then crack open at the joints when something edible steps close.",
+  "habitat": {
+   "biomes": [
+    "cinderlands"
+   ],
+   "spots": [
+    "ash flats",
+    "basalt shelves"
+   ],
+   "active": "any",
+   "weather": [
+    "ashfall"
+   ],
+   "level_range": [
+    43,
+    49
+   ]
+  },
+  "ecology": {
+   "diet": "carnivore",
+   "prey": [
+    "fumara",
+    "sootick",
+    "emberu"
+   ],
+   "social": "solitary",
+   "group_size": [
+    1,
+    1
+   ],
+   "locomotion": "ground",
+   "temperament": "territorial"
+  },
+  "likes": [
+   "ember_pepper",
+   "fire",
+   "smoke"
+  ],
+  "dislikes": [
+   "rain",
+   "shallow_water"
+  ],
+  "stats": {
+   "hp": 84,
+   "atk": 80,
+   "def": 100,
+   "spd": 46,
+   "focus": 50
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "ember_bite"
+   },
+   {
+    "level": 1,
+    "id": "claw_rake"
+   },
+   {
+    "level": 20,
+    "id": "flame_dash"
+   },
+   {
+    "level": 44,
+    "id": "scorch_ring"
+   },
+   {
+    "level": 47,
+    "id": "ashen_shroud"
+   }
+  ],
+  "capture": {
+   "difficulty": 44,
+   "preferred_bait": "ember_pepper",
+   "condition": "The crust shrugs off kindness. Soak or poison it so a seam opens.",
+   "condition_id": "statused"
+  },
+  "evolution": {
+   "to": "calderax",
+   "level": 52,
+   "bond": 55,
+   "item": "cinder_core",
+   "condition": "Give a Cinder Core at an altar of the Last Coal.",
+   "condition_id": "at_altar"
+  },
+  "work": {
+   "kindling": 3,
+   "mining": 2
+  },
+  "drops": [
+   {
+    "item": "ember_tuft",
+    "chance": 0.5
+   },
+   {
+    "item": "scale",
+    "chance": 0.6
+   }
+  ],
+  "ride": "ground",
+  "visual": {
+   "body": "lizard",
+   "size": 1.5,
+   "bulk": 1.3,
+   "colors": {
+    "main": "#9c3a24",
+    "belly": "#e8a85c",
+    "accent": "#ff8b1f"
+   },
+   "features": [
+    "back_spikes",
+    "back_crystals",
+    "tail_flame",
+    "fangs"
+   ],
+   "glow": 0.55
+  }
+ },
+ {
+  "num": 108,
+  "id": "calderax",
+  "name": "Calderax",
+  "title": "Caldera Drake",
+  "elements": [
+   "ember"
+  ],
+  "rarity": "rare",
+  "stage": 3,
+  "lore": "A Calderax swims the lava lake with only its ridge showing. When it hauls out, the rock under it softens.",
+  "habitat": {
+   "biomes": [
+    "cinderlands"
+   ],
+   "spots": [
+    "lava lake",
+    "crater floor"
+   ],
+   "active": "any",
+   "weather": [
+    "ashfall",
+    "clear"
+   ],
+   "level_range": [
+    50,
+    58
+   ]
+  },
+  "ecology": {
+   "diet": "carnivore",
+   "prey": [
+    "scorchide",
+    "magmel",
+    "pumbra"
+   ],
+   "social": "solitary",
+   "group_size": [
+    1,
+    1
+   ],
+   "locomotion": "ground",
+   "temperament": "aggressive"
+  },
+  "likes": [
+   "ember_pepper",
+   "fire",
+   "shiny_things"
+  ],
+  "dislikes": [
+   "rain",
+   "cold"
+  ],
+  "stats": {
+   "hp": 120,
+   "atk": 118,
+   "def": 112,
+   "spd": 60,
+   "focus": 76
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "ember_bite"
+   },
+   {
+    "level": 1,
+    "id": "crunch"
+   },
+   {
+    "level": 44,
+    "id": "scorch_ring"
+   },
+   {
+    "level": 46,
+    "id": "flame_dash"
+   },
+   {
+    "level": 50,
+    "id": "ground_pound"
+   },
+   {
+    "level": 53,
+    "id": "magma_lance"
+   },
+   {
+    "level": 58,
+    "id": "last_coal"
+   }
+  ],
+  "capture": {
+   "difficulty": 69,
+   "preferred_bait": "ember_pepper",
+   "condition": "It has never yielded to anything it could still burn. Bring it to the brink.",
+   "condition_id": "low_hp"
+  },
+  "evolution": null,
+  "work": {
+   "kindling": 5,
+   "mining": 3,
+   "hauling": 4
+  },
+  "drops": [
+   {
+    "item": "ember_tuft",
+    "chance": 1.0
+   },
+   {
+    "item": "scale",
+    "chance": 0.8
+   },
+   {
+    "item": "ore_nugget",
+    "chance": 0.4
+   }
+  ],
+  "ride": "ground",
+  "visual": {
+   "body": "lizard",
+   "size": 3.2,
+   "bulk": 1.45,
+   "colors": {
+    "main": "#7c2318",
+    "belly": "#f0a640",
+    "accent": "#ffd23a"
+   },
+   "features": [
+    "back_spikes",
+    "horns_straight",
+    "tail_flame",
+    "fangs",
+    "back_crystals"
+   ],
+   "glow": 0.75
+  }
+ },
+ {
+  "num": 109,
+  "id": "pumbra",
+  "name": "Pumbra",
+  "title": "Pumice Hatchling",
+  "elements": [
+   "stone",
+   "ember"
+  ],
+  "rarity": "common",
+  "stage": 1,
+  "lore": "Pumbra are light enough to float on a lava river and ride it downstream to better feeding, arguing about where to get off.",
+  "habitat": {
+   "biomes": [
+    "cinderlands"
+   ],
+   "spots": [
+    "lava banks",
+    "pumice beds"
+   ],
+   "active": "any",
+   "weather": [],
+   "level_range": [
+    35,
+    43
+   ]
+  },
+  "ecology": {
+   "diet": "mineral",
+   "prey": [],
+   "social": "herd",
+   "group_size": [
+    3,
+    6
+   ],
+   "locomotion": "ground",
+   "temperament": "docile"
+  },
+  "likes": [
+   "crystal_sugar",
+   "warm_stones",
+   "fire"
+  ],
+  "dislikes": [
+   "rain",
+   "cold"
+  ],
+  "stats": {
+   "hp": 66,
+   "atk": 42,
+   "def": 82,
+   "spd": 28,
+   "focus": 40
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "pebble_shot"
+   },
+   {
+    "level": 1,
+    "id": "cinder_spit"
+   },
+   {
+    "level": 12,
+    "id": "harden_hide"
+   },
+   {
+    "level": 19,
+    "id": "rock_ram"
+   },
+   {
+    "level": 30,
+    "id": "boulder_roll"
+   }
+  ],
+  "capture": {
+   "difficulty": 22,
+   "preferred_bait": "crystal_sugar",
+   "condition": "Draws near any open flame to toast its shell.",
+   "condition_id": "near_fire"
+  },
+  "evolution": {
+   "to": "obsidune",
+   "level": 45,
+   "bond": 45,
+   "item": "geode_heart",
+   "condition": "Give a Geode Heart.",
+   "condition_id": null
+  },
+  "work": {
+   "mining": 2,
+   "hauling": 1
+  },
+  "drops": [
+   {
+    "item": "stone_chip",
+    "chance": 0.6
+   },
+   {
+    "item": "shell_plate",
+    "chance": 0.3
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "turtle",
+   "size": 0.5,
+   "bulk": 1.4,
+   "colors": {
+    "main": "#7d6f6a",
+    "belly": "#e8c49a",
+    "accent": "#ff7b2e"
+   },
+   "features": [
+    "back_shell",
+    "spots"
+   ],
+   "glow": 0.25
+  }
+ },
+ {
+  "num": 110,
+  "id": "obsidune",
+  "name": "Obsidune",
+  "title": "Glassback Tortoise",
+  "elements": [
+   "stone",
+   "ember"
+  ],
+  "rarity": "uncommon",
+  "stage": 2,
+  "lore": "Obsidune grow plates of black glass that ring when struck. Pyre tenders follow the sound to safe crossings, because one only walks where the crust holds.",
+  "habitat": {
+   "biomes": [
+    "cinderlands"
+   ],
+   "spots": [
+    "glass fields",
+    "river crossings"
+   ],
+   "active": "any",
+   "weather": [],
+   "level_range": [
+    45,
+    54
+   ]
+  },
+  "ecology": {
+   "diet": "mineral",
+   "prey": [],
+   "social": "solitary",
+   "group_size": [
+    1,
+    2
+   ],
+   "locomotion": "ground",
+   "temperament": "docile"
+  },
+  "likes": [
+   "crystal_sugar",
+   "warm_stones",
+   "music"
+  ],
+  "dislikes": [
+   "rain",
+   "snow"
+  ],
+  "stats": {
+   "hp": 104,
+   "atk": 68,
+   "def": 126,
+   "spd": 28,
+   "focus": 50
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "pebble_shot"
+   },
+   {
+    "level": 1,
+    "id": "cinder_spit"
+   },
+   {
+    "level": 12,
+    "id": "harden_hide"
+   },
+   {
+    "level": 46,
+    "id": "quake_stomp"
+   },
+   {
+    "level": 50,
+    "id": "crystal_spike"
+   },
+   {
+    "level": 54,
+    "id": "magma_lance"
+   }
+  ],
+  "capture": {
+   "difficulty": 45,
+   "preferred_bait": "crystal_sugar",
+   "condition": "Will not stick its neck out while another beast stands ready.",
+   "condition_id": "companion_resting"
+  },
+  "evolution": null,
+  "work": {
+   "mining": 4,
+   "hauling": 4,
+   "kindling": 2
+  },
+  "drops": [
+   {
+    "item": "shell_plate",
+    "chance": 0.8
+   },
+   {
+    "item": "crystal_shard",
+    "chance": 0.4
+   }
+  ],
+  "ride": "ground",
+  "visual": {
+   "body": "turtle",
+   "size": 2.0,
+   "bulk": 1.6,
+   "colors": {
+    "main": "#2e2a36",
+    "belly": "#a8664a",
+    "accent": "#ff9a2e"
+   },
+   "features": [
+    "back_shell",
+    "back_crystals",
+    "beak",
+    "spots"
+   ],
+   "glow": 0.45
+  }
+ },
+ {
+  "num": 111,
+  "id": "emberu",
+  "name": "Emberu",
+  "title": "Sparkling Wren",
+  "elements": [
+   "ember",
+   "gale"
+  ],
+  "rarity": "common",
+  "stage": 1,
+  "lore": "Emberu build nests from live coals and fan them all night in shifts. A cold nest means the flock has moved.",
+  "habitat": {
+   "biomes": [
+    "cinderlands"
+   ],
+   "spots": [
+    "vent chimneys",
+    "charred snags"
+   ],
+   "active": "day",
+   "weather": [],
+   "level_range": [
+    38,
+    48
+   ]
+  },
+  "ecology": {
+   "diet": "omnivore",
+   "prey": [],
+   "social": "flock",
+   "group_size": [
+    4,
+    9
+   ],
+   "locomotion": "flying",
+   "temperament": "skittish"
+  },
+  "likes": [
+   "ember_pepper",
+   "fire",
+   "wind"
+  ],
+  "dislikes": [
+   "rain",
+   "snow"
+  ],
+  "stats": {
+   "hp": 43,
+   "atk": 52,
+   "def": 32,
+   "spd": 80,
+   "focus": 43
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "cinder_spit"
+   },
+   {
+    "level": 1,
+    "id": "gust_cut"
+   },
+   {
+    "level": 12,
+    "id": "wing_buffet"
+   },
+   {
+    "level": 22,
+    "id": "flame_dash"
+   },
+   {
+    "level": 30,
+    "id": "tail_wind"
+   }
+  ],
+  "capture": {
+   "difficulty": 30,
+   "preferred_bait": "ember_pepper",
+   "condition": "Feeds in turns with one bird on watch. Offer enough that even the watcher looks down.",
+   "condition_id": "while_eating"
+  },
+  "evolution": {
+   "to": "pyrelle",
+   "level": 48,
+   "bond": 65,
+   "item": "sky_plume",
+   "condition": "Give a Sky Plume while ash is falling.",
+   "condition_id": "weather_ashfall"
+  },
+  "work": {
+   "kindling": 3,
+   "gathering": 1
+  },
+  "drops": [
+   {
+    "item": "feather",
+    "chance": 0.5
+   },
+   {
+    "item": "ember_tuft",
+    "chance": 0.3
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "avian",
+   "size": 0.35,
+   "bulk": 1.0,
+   "colors": {
+    "main": "#f0852d",
+    "belly": "#ffe0a0",
+    "accent": "#c1302a"
+   },
+   "features": [
+    "wings_feather",
+    "tail_flame",
+    "beak",
+    "crest_feather"
+   ],
+   "glow": 0.5
+  }
+ },
+ {
+  "num": 112,
+  "id": "pyrelle",
+  "name": "Pyrelle",
+  "title": "Pyre Dancer",
+  "elements": [
+   "ember",
+   "gale"
+  ],
+  "rarity": "rare",
+  "stage": 2,
+  "lore": "Pyrelle dance in the thermals above open lava to court, and the pair that rises highest nests first. They ignore everything below while dancing.",
+  "habitat": {
+   "biomes": [
+    "cinderlands"
+   ],
+   "spots": [
+    "crater rim",
+    "thermals"
+   ],
+   "active": "dawn_dusk",
+   "weather": [
+    "clear",
+    "ashfall"
+   ],
+   "level_range": [
+    48,
+    58
+   ]
+  },
+  "ecology": {
+   "diet": "omnivore",
+   "prey": [],
+   "social": "pair",
+   "group_size": [
+    2,
+    2
+   ],
+   "locomotion": "flying",
+   "temperament": "curious"
+  },
+  "likes": [
+   "ember_pepper",
+   "music",
+   "high_places"
+  ],
+  "dislikes": [
+   "rain",
+   "cold"
+  ],
+  "stats": {
+   "hp": 80,
+   "atk": 94,
+   "def": 58,
+   "spd": 112,
+   "focus": 56
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "cinder_spit"
+   },
+   {
+    "level": 1,
+    "id": "gust_cut"
+   },
+   {
+    "level": 30,
+    "id": "dive_strike"
+   },
+   {
+    "level": 49,
+    "id": "scorch_ring"
+   },
+   {
+    "level": 52,
+    "id": "feather_storm"
+   },
+   {
+    "level": 56,
+    "id": "magma_lance"
+   }
+  ],
+  "capture": {
+   "difficulty": 62,
+   "preferred_bait": "ember_pepper",
+   "condition": "They dance at the turn of the day. Wait on the rim with both hands open.",
+   "condition_id": "at_dawn_dusk"
+  },
+  "evolution": null,
+  "work": {
+   "kindling": 4,
+   "gathering": 2
+  },
+  "drops": [
+   {
+    "item": "feather",
+    "chance": 1.0
+   },
+   {
+    "item": "ember_tuft",
+    "chance": 0.5
+   }
+  ],
+  "ride": "flying",
+  "visual": {
+   "body": "avian",
+   "size": 1.8,
+   "bulk": 0.8,
+   "colors": {
+    "main": "#d93a2a",
+    "belly": "#ffc76a",
+    "accent": "#ffe14d"
+   },
+   "features": [
+    "wings_feather",
+    "tail_feather",
+    "tail_flame",
+    "crest_feather",
+    "halo"
+   ],
+   "glow": 0.65
+  }
+ },
+ {
+  "num": 113,
+  "id": "sootick",
+  "name": "Sootick",
+  "title": "Cinder Beetle",
+  "elements": [
+   "ember"
+  ],
+  "rarity": "common",
+  "stage": 1,
+  "lore": "Sootick eat soot and leave clean rock behind. A burst of them from underfoot means the ground is about to open.",
+  "habitat": {
+   "biomes": [
+    "cinderlands"
+   ],
+   "spots": [
+    "ash drifts",
+    "vent cracks"
+   ],
+   "active": "any",
+   "weather": [],
+   "level_range": [
+    35,
+    45
+   ]
+  },
+  "ecology": {
+   "diet": "mineral",
+   "prey": [],
+   "social": "swarm",
+   "group_size": [
+    5,
+    12
+   ],
+   "locomotion": "ground",
+   "temperament": "skittish"
+  },
+  "likes": [
+   "crystal_sugar",
+   "smoke",
+   "warm_stones"
+  ],
+  "dislikes": [
+   "shallow_water",
+   "wind"
+  ],
+  "stats": {
+   "hp": 66,
+   "atk": 66,
+   "def": 96,
+   "spd": 58,
+   "focus": 43
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "ember_bite"
+   },
+   {
+    "level": 1,
+    "id": "tackle"
+   },
+   {
+    "level": 8,
+    "id": "cinder_spit"
+   },
+   {
+    "level": 18,
+    "id": "headlong_charge"
+   },
+   {
+    "level": 26,
+    "id": "ashen_shroud"
+   }
+  ],
+  "capture": {
+   "difficulty": 12,
+   "preferred_bait": "crystal_sugar",
+   "condition": "Climbs onto the sugar and then onto you.",
+   "condition_id": "none"
+  },
+  "evolution": null,
+  "work": {
+   "kindling": 1,
+   "mining": 1
+  },
+  "drops": [
+   {
+    "item": "shell_plate",
+    "chance": 0.3
+   },
+   {
+    "item": "ember_tuft",
+    "chance": 0.2
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "beetle",
+   "size": 0.3,
+   "bulk": 1.3,
+   "colors": {
+    "main": "#3a2e30",
+    "belly": "#c2603a",
+    "accent": "#ff6a1f"
+   },
+   "features": [
+    "antennae",
+    "back_shell",
+    "sparks"
+   ],
+   "glow": 0.35
+  }
+ },
+ {
+  "num": 114,
+  "id": "fumara",
+  "name": "Fumara",
+  "title": "Ashwing",
+  "elements": [
+   "shade",
+   "ember"
+  ],
+  "rarity": "common",
+  "stage": 1,
+  "lore": "Fumara settle on anything still and pale it to grey. Sleepers in the Cinderlands wake looking like statues.",
+  "habitat": {
+   "biomes": [
+    "cinderlands"
+   ],
+   "spots": [
+    "ash forest",
+    "cave vents"
+   ],
+   "active": "night",
+   "weather": [
+    "ashfall",
+    "fog"
+   ],
+   "level_range": [
+    36,
+    46
+   ]
+  },
+  "ecology": {
+   "diet": "energy",
+   "prey": [],
+   "social": "swarm",
+   "group_size": [
+    4,
+    10
+   ],
+   "locomotion": "hover",
+   "temperament": "curious"
+  },
+  "likes": [
+   "dream_petal",
+   "smoke",
+   "darkness"
+  ],
+  "dislikes": [
+   "rain",
+   "wind"
+  ],
+  "stats": {
+   "hp": 61,
+   "atk": 54,
+   "def": 51,
+   "spd": 88,
+   "focus": 76
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "gloom_orb"
+   },
+   {
+    "level": 1,
+    "id": "cinder_spit"
+   },
+   {
+    "level": 12,
+    "id": "night_veil"
+   },
+   {
+    "level": 20,
+    "id": "hunger_bind"
+   },
+   {
+    "level": 28,
+    "id": "shadow_step"
+   }
+  ],
+  "capture": {
+   "difficulty": 24,
+   "preferred_bait": "dream_petal",
+   "condition": "Out only after dark, drawn to anyone who keeps very still.",
+   "condition_id": "at_night"
+  },
+  "evolution": null,
+  "work": {
+   "kindling": 1,
+   "generating": 1
+  },
+  "drops": [
+   {
+    "item": "light_dust",
+    "chance": 0.3
+   },
+   {
+    "item": "shadow_silk",
+    "chance": 0.3
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "moth",
+   "size": 0.6,
+   "bulk": 0.9,
+   "colors": {
+    "main": "#5a5054",
+    "belly": "#a89a96",
+    "accent": "#ff7438"
+   },
+   "features": [
+    "wings_insect",
+    "antennae",
+    "spots"
+   ],
+   "glow": 0.35
+  }
+ },
+ {
+  "num": 115,
+  "id": "magmel",
+  "name": "Magmel",
+  "title": "Lava Gulper",
+  "elements": [
+   "ember"
+  ],
+  "rarity": "uncommon",
+  "stage": 1,
+  "lore": "Magmel leap between lava channels in the hour before an eruption. Old pyre tenders count the leaps and decide whether to pack.",
+  "habitat": {
+   "biomes": [
+    "cinderlands"
+   ],
+   "spots": [
+    "lava rivers"
+   ],
+   "active": "any",
+   "weather": [],
+   "level_range": [
+    40,
+    52
+   ]
+  },
+  "ecology": {
+   "diet": "carnivore",
+   "prey": [
+    "sootick"
+   ],
+   "social": "solitary",
+   "group_size": [
+    1,
+    3
+   ],
+   "locomotion": "water",
+   "temperament": "territorial"
+  },
+  "likes": [
+   "raw_meat",
+   "fire",
+   "warm_stones"
+  ],
+  "dislikes": [
+   "rain",
+   "cold"
+  ],
+  "stats": {
+   "hp": 96,
+   "atk": 82,
+   "def": 74,
+   "spd": 56,
+   "focus": 58
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "ember_bite"
+   },
+   {
+    "level": 1,
+    "id": "cinder_spit"
+   },
+   {
+    "level": 20,
+    "id": "flame_dash"
+   },
+   {
+    "level": 42,
+    "id": "crunch"
+   },
+   {
+    "level": 50,
+    "id": "magma_lance"
+   }
+  ],
+  "capture": {
+   "difficulty": 43,
+   "preferred_bait": "raw_meat",
+   "condition": "Only comes to the bank when something burns there and the meat smells of smoke.",
+   "condition_id": "near_fire"
+  },
+  "evolution": null,
+  "work": {
+   "kindling": 4
+  },
+  "drops": [
+   {
+    "item": "scale",
+    "chance": 0.7
+   },
+   {
+    "item": "ember_tuft",
+    "chance": 0.4
+   }
+  ],
+  "ride": "water",
+  "visual": {
+   "body": "fish",
+   "size": 1.5,
+   "bulk": 1.3,
+   "colors": {
+    "main": "#c8361c",
+    "belly": "#ffb347",
+    "accent": "#ffe066"
+   },
+   "features": [
+    "fangs",
+    "fins_side",
+    "tail_fin",
+    "whiskers"
+   ],
+   "glow": 0.8
+  }
+ },
+ {
+  "num": 116,
+  "id": "slagor",
+  "name": "Slagor",
+  "title": "Slag Heap",
+  "elements": [
+   "stone",
+   "ember"
+  ],
+  "rarity": "common",
+  "stage": 1,
+  "lore": "Slagor are what forms when a flow swallows old iron. They shuffle about collecting more metal and will take buckles off your pack.",
+  "habitat": {
+   "biomes": [
+    "cinderlands"
+   ],
+   "spots": [
+    "old forges",
+    "iron flows"
+   ],
+   "active": "any",
+   "weather": [],
+   "level_range": [
+    42,
+    55
+   ]
+  },
+  "ecology": {
+   "diet": "mineral",
+   "prey": [],
+   "social": "solitary",
+   "group_size": [
+    1,
+    3
+   ],
+   "locomotion": "ground",
+   "temperament": "curious"
+  },
+  "likes": [
+   "crystal_sugar",
+   "shiny_things",
+   "fire"
+  ],
+  "dislikes": [
+   "shallow_water",
+   "snow"
+  ],
+  "stats": {
+   "hp": 90,
+   "atk": 68,
+   "def": 98,
+   "spd": 26,
+   "focus": 36
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "rock_ram"
+   },
+   {
+    "level": 1,
+    "id": "ember_bite"
+   },
+   {
+    "level": 40,
+    "id": "harden_hide"
+   },
+   {
+    "level": 45,
+    "id": "boulder_roll"
+   },
+   {
+    "level": 50,
+    "id": "quake_stomp"
+   }
+  ],
+  "capture": {
+   "difficulty": 32,
+   "preferred_bait": "crystal_sugar",
+   "condition": "Its arms are too busy grabbing to guard its knees. Topple it first.",
+   "condition_id": "staggered"
+  },
+  "evolution": null,
+  "work": {
+   "mining": 4,
+   "crafting": 2,
+   "kindling": 2
+  },
+  "drops": [
+   {
+    "item": "ore_nugget",
+    "chance": 0.7
+   },
+   {
+    "item": "stone_chip",
+    "chance": 0.5
+   }
+  ],
+  "ride": "ground",
+  "visual": {
+   "body": "golem",
+   "size": 1.6,
+   "bulk": 1.5,
+   "colors": {
+    "main": "#554a48",
+    "belly": "#8f6a56",
+    "accent": "#ff8a24"
+   },
+   "features": [
+    "back_spikes",
+    "gem_forehead",
+    "spots"
+   ],
+   "glow": 0.5
+  }
+ },
+ {
+  "num": 117,
+  "id": "cindrel",
+  "name": "Cindrel",
+  "title": "Ash Courser",
+  "elements": [
+   "ember",
+   "shade"
+  ],
+  "rarity": "epic",
+  "stage": 1,
+  "lore": "A Cindrel pack is heard before it is seen and then not seen at all. They run inside falling ash and test a traveller for a whole night before closing.",
+  "habitat": {
+   "biomes": [
+    "cinderlands"
+   ],
+   "spots": [
+    "ash plains",
+    "burnt forest"
+   ],
+   "active": "night",
+   "weather": [
+    "ashfall"
+   ],
+   "level_range": [
+    46,
+    58
+   ]
+  },
+  "ecology": {
+   "diet": "carnivore",
+   "prey": [
+    "pumbra",
+    "scorrel",
+    "emberu"
+   ],
+   "social": "pack",
+   "group_size": [
+    2,
+    4
+   ],
+   "locomotion": "ground",
+   "temperament": "aggressive"
+  },
+  "likes": [
+   "raw_meat",
+   "smoke",
+   "darkness"
+  ],
+  "dislikes": [
+   "rain",
+   "sunlight"
+  ],
+  "stats": {
+   "hp": 98,
+   "atk": 118,
+   "def": 76,
+   "spd": 130,
+   "focus": 70
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "ember_bite"
+   },
+   {
+    "level": 1,
+    "id": "dusk_claw"
+   },
+   {
+    "level": 47,
+    "id": "flame_dash"
+   },
+   {
+    "level": 49,
+    "id": "shadow_step"
+   },
+   {
+    "level": 51,
+    "id": "ashen_shroud"
+   },
+   {
+    "level": 54,
+    "id": "scorch_ring"
+   },
+   {
+    "level": 58,
+    "id": "unseen"
+   }
+  ],
+  "capture": {
+   "difficulty": 78,
+   "preferred_bait": "raw_meat",
+   "condition": "The pack respects its own. Walk with an ember or shade companion and do not run.",
+   "condition_id": "companion_same_element"
+  },
+  "evolution": null,
+  "work": {
+   "guarding": 5,
+   "kindling": 3,
+   "gathering": 2
+  },
+  "drops": [
+   {
+    "item": "ember_tuft",
+    "chance": 0.6
+   },
+   {
+    "item": "shadow_silk",
+    "chance": 0.5
+   },
+   {
+    "item": "tough_hide",
+    "chance": 0.4
+   }
+  ],
+  "ride": "ground",
+  "visual": {
+   "body": "canine",
+   "size": 1.6,
+   "bulk": 0.85,
+   "colors": {
+    "main": "#3b2a2e",
+    "belly": "#9a6a60",
+    "accent": "#ff5a1f"
+   },
+   "features": [
+    "mane_cloud",
+    "ears_pointed",
+    "tail_flame",
+    "fangs",
+    "sparks"
+   ],
+   "glow": 0.65
+  }
+ },
+ {
+  "num": 118,
+  "id": "forgrun",
+  "name": "Forgrun",
+  "title": "Anvil Ape",
+  "elements": [
+   "ember",
+   "brawn"
+  ],
+  "rarity": "epic",
+  "stage": 1,
+  "lore": "Forgrun beat cooling rock into shapes and set them out on ledges. What the shapes are for is argued about, but breaking one is a serious mistake.",
+  "habitat": {
+   "biomes": [
+    "cinderlands"
+   ],
+   "spots": [
+    "basalt workshop",
+    "obsidian ridge"
+   ],
+   "active": "day",
+   "weather": [],
+   "level_range": [
+    46,
+    58
+   ]
+  },
+  "ecology": {
+   "diet": "omnivore",
+   "prey": [],
+   "social": "pack",
+   "group_size": [
+    1,
+    3
+   ],
+   "locomotion": "ground",
+   "temperament": "territorial"
+  },
+  "likes": [
+   "ember_pepper",
+   "shiny_things",
+   "music"
+  ],
+  "dislikes": [
+   "rain",
+   "loud_noise"
+  ],
+  "stats": {
+   "hp": 126,
+   "atk": 120,
+   "def": 96,
+   "spd": 64,
+   "focus": 78
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "claw_rake"
+   },
+   {
+    "level": 1,
+    "id": "cinder_spit"
+   },
+   {
+    "level": 48,
+    "id": "war_cry"
+   },
+   {
+    "level": 50,
+    "id": "headlong_charge"
+   },
+   {
+    "level": 53,
+    "id": "magma_lance"
+   },
+   {
+    "level": 56,
+    "id": "ground_pound"
+   }
+  ],
+  "capture": {
+   "difficulty": 79,
+   "preferred_bait": "ember_pepper",
+   "condition": "It will not look up at a petitioner or down on one. Stand level with its workshop ledge.",
+   "condition_id": "high_ground"
+  },
+  "evolution": null,
+  "work": {
+   "crafting": 5,
+   "mining": 4,
+   "kindling": 4
+  },
+  "drops": [
+   {
+    "item": "ore_nugget",
+    "chance": 0.7
+   },
+   {
+    "item": "tough_hide",
+    "chance": 0.6
+   },
+   {
+    "item": "ember_tuft",
+    "chance": 0.6
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "biped",
+   "size": 2.8,
+   "bulk": 1.55,
+   "colors": {
+    "main": "#4a2f2a",
+    "belly": "#c97a48",
+    "accent": "#ffab1f"
+   },
+   "features": [
+    "horns_curved",
+    "mane_flame",
+    "tusks",
+    "back_spikes"
+   ],
+   "glow": 0.5
+  }
+ },
+ {
+  "num": 119,
+  "id": "ashmaw",
+  "name": "Ashmaw",
+  "title": "Vent Stalker",
+  "elements": [
+   "venom",
+   "ember"
+  ],
+  "rarity": "common",
+  "stage": 1,
+  "lore": "Ashmaw sit at the mouth of sulphur vents with jaws open and let the fumes do the work.",
+  "habitat": {
+   "biomes": [
+    "cinderlands"
+   ],
+   "spots": [
+    "sulphur vents",
+    "yellow crust"
+   ],
+   "active": "any",
+   "weather": [
+    "fog",
+    "ashfall"
+   ],
+   "level_range": [
+    38,
+    48
+   ]
+  },
+  "ecology": {
+   "diet": "carnivore",
+   "prey": [
+    "sootick",
+    "fumara"
+   ],
+   "social": "solitary",
+   "group_size": [
+    1,
+    2
+   ],
+   "locomotion": "burrow",
+   "temperament": "territorial"
+  },
+  "likes": [
+   "raw_meat",
+   "strong_smells",
+   "smoke"
+  ],
+  "dislikes": [
+   "rain",
+   "wind"
+  ],
+  "stats": {
+   "hp": 82,
+   "atk": 73,
+   "def": 80,
+   "spd": 40,
+   "focus": 54
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "acid_spit"
+   },
+   {
+    "level": 1,
+    "id": "ember_bite"
+   },
+   {
+    "level": 14,
+    "id": "slime_slide"
+   },
+   {
+    "level": 26,
+    "id": "spore_burst"
+   },
+   {
+    "level": 36,
+    "id": "paralytic_mist"
+   }
+  ],
+  "capture": {
+   "difficulty": 33,
+   "preferred_bait": "raw_meat",
+   "condition": "The fumes make it drowsy too. Wait until it nods.",
+   "condition_id": "while_asleep"
+  },
+  "evolution": null,
+  "work": {
+   "medicine": 2,
+   "mining": 1
+  },
+  "drops": [
+   {
+    "item": "venom_sac",
+    "chance": 0.6
+   },
+   {
+    "item": "scale",
+    "chance": 0.3
+   }
+  ],
+  "ride": null,
+  "visual": {
+   "body": "frog",
+   "size": 0.9,
+   "bulk": 1.4,
+   "colors": {
+    "main": "#8f8a2a",
+    "belly": "#e0d06a",
+    "accent": "#d8481f"
+   },
+   "features": [
+    "spots",
+    "fangs",
+    "horns_straight"
+   ],
+   "glow": 0.2
+  }
+ },
+ {
+  "num": 120,
+  "id": "pyrrhion",
+  "name": "Pyrrhion",
+  "title": "Echo of the Last Coal",
+  "elements": [
+   "ember",
+   "lumen"
+  ],
+  "rarity": "mythic",
+  "stage": 1,
+  "lore": "Pyrrhion sleeps as a grey mound that can be mistaken for a dead hill. One breath turns it white, and the night over the whole caldera becomes day.",
+  "habitat": {
+   "biomes": [
+    "cinderlands"
+   ],
+   "spots": [
+    "the grey mound",
+    "caldera heart"
+   ],
+   "active": "night",
+   "weather": [
+    "ashfall"
+   ],
+   "level_range": [
+    55,
+    60
+   ]
+  },
+  "ecology": {
+   "diet": "energy",
+   "prey": [],
+   "social": "solitary",
+   "group_size": [
+    1,
+    1
+   ],
+   "locomotion": "ground",
+   "temperament": "apex"
+  },
+  "likes": [
+   "ember_pepper",
+   "fire",
+   "silence"
+  ],
+  "dislikes": [
+   "rain",
+   "cold"
+  ],
+  "stats": {
+   "hp": 142,
+   "atk": 146,
+   "def": 110,
+   "spd": 92,
+   "focus": 138
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "ember_bite"
+   },
+   {
+    "level": 1,
+    "id": "light_mote"
+   },
+   {
+    "level": 48,
+    "id": "scorch_ring"
+   },
+   {
+    "level": 50,
+    "id": "magma_lance"
+   },
+   {
+    "level": 54,
+    "id": "sun_ray"
+   },
+   {
+    "level": 56,
+    "id": "prism_burst"
+   },
+   {
+    "level": 60,
+    "id": "last_coal"
+   }
+  ],
+  "capture": {
+   "difficulty": 99,
+   "preferred_bait": "ember_pepper",
+   "condition": "Keep one small fire alive beside it through an entire night. If it goes out, so does the chance.",
+   "condition_id": "near_fire"
+  },
+  "evolution": null,
+  "work": {
+   "kindling": 5,
+   "generating": 5,
+   "guarding": 5
+  },
+  "drops": [
+   {
+    "item": "ember_tuft",
+    "chance": 1.0
+   },
+   {
+    "item": "light_dust",
+    "chance": 1.0
+   },
+   {
+    "item": "crystal_shard",
+    "chance": 0.6
+   }
+  ],
+  "ride": "ground",
+  "visual": {
+   "body": "ursine",
+   "size": 5.2,
+   "bulk": 1.5,
+   "colors": {
+    "main": "#8a8286",
+    "belly": "#f5cf8a",
+    "accent": "#fff0a0"
+   },
+   "features": [
+    "mane_flame",
+    "horns_curved",
+    "back_crystals",
+    "halo",
+    "tail_flame"
+   ],
+   "glow": 1.0
+  }
+ }
+]

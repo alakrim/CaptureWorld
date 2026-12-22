@@ -9,7 +9,8 @@ def ids(label):
 FEATURES,BAIT,TAGS=ids("features"),ids("bait items"),ids("likes/dislikes extra tags")
 CAPC,EVC,EVI=ids("capture condition_id"),ids("evolution condition_id"),ids("evolution items")
 WORK,MATS=ids("work skills"),ids("materials")
-BODIES=set("canine feline bovine cervine ursine rodent lizard serpent avian raptor fish ray crab beetle moth frog turtle golem wisp biped".split())
+BODIES=set("canine feline bovine cervine ursine rodent lizard turtle elephant sauropod hedgehog biped ape hopper strider golem treant avian raptor bat moth dragonfly crab beetle spider scorpion mantis centipede serpent worm snail blob frog seal fish ray seahorse octopus jelly wisp cluster eyeling".split())
+QUADS="canine feline bovine cervine ursine rodent lizard turtle elephant sauropod hedgehog".split(); SHAPE={"head","neck","legs","length","width","tail"}
 BAND=dict(verdant_vale=(1,18),whisperwood=(8,28),mirror_lakes=(6,30),sunscar_dunes=(18,40),gloomfen=(20,42),stormcrest=(25,48),frostveil=(30,52),cinderlands=(35,58),sunken_coast=(15,50),hollow_deep=(40,60))
 EL=set(json.loads((R/"data/elements.json").read_text())["names"]); MV=json.loads((R/"data/moves.json").read_text())
 BUD={1:dict(common=(230,270),uncommon=(250,290),rare=(270,310),epic=(300,340)),2:dict(common=(320,360),uncommon=(340,380),rare=(360,400),epic=(390,430)),
@@ -71,7 +72,7 @@ for i,x in allb.items():
             chk(10<=ev["level"]<=60 and 0<=ev["bond"]<=100,w,"evo level/bond"); chk(ev["item"] is None or ev["item"] in EVI,w,"evo item"); chk(ev["condition_id"] is None or ev["condition_id"] in EVC,w,"evo condition_id")
         if st>1: chk(i in into,w,"stage>1 but nothing evolves into it")
         chk(1<=len(x["work"])<=3 and set(x["work"])<=WORK and all(1<=v<=5 for v in x["work"].values()),w,"work"); chk(1<=len(x["drops"])<=3 and all(d["item"] in MATS and 0<d["chance"]<=1 for d in x["drops"]),w,"drops")
-        v=x["visual"]; chk(v["body"] in BODIES,w,"body"); chk(.3<=v["size"]<=6,w,"size"); chk(.6<=v["bulk"]<=1.6,w,"bulk")
+        v=x["visual"]; sh=v.get("shape",{}); chk(set(sh)<=SHAPE and all(.6<=q<=1.6 for q in sh.values()),w,"shape"); chk(v["body"] in BODIES,w,"body"); chk(.3<=v["size"]<=6,w,"size"); chk(.6<=v["bulk"]<=1.6,w,"bulk")
         chk(set(v["colors"])=={"main","belly","accent"} and all(hexc.match(q) for q in v["colors"].values()),w,"colors"); chk(2<=len(v["features"])<=5 and set(v["features"])<=FEATURES,w,f"features {set(v['features'])-FEATURES}"); chk(0<=v["glow"]<=1,w,"glow")
         chk(x["ride"] in(None,"ground","flying","water") and (not x["ride"] or v["size"]>=1.5),w,"ride"); chk(len(x["lore"])>30 and x["title"] and x["name"],w,"lore/title")
     except (KeyError,TypeError,ValueError) as e: errs.append(f"{w}: {type(e).__name__} {e}")
@@ -80,7 +81,7 @@ def count(f): return collections.Counter(f(x) for x in B if "elements" in x)
 if not only:
     chk(sorted(x["num"] for x in B)==list(range(1,151)),"roster","nums not 1..150"); chk(len({x["name"] for x in B})==len(B),"roster","duplicate names")
     c=count(lambda x:x["elements"][0]); [chk(c[e]>=9,"roster",f"element {e} primary only {c[e]}x (min 9)") for e in EL]
-    c=count(lambda x:x["visual"]["body"]); [chk(c[e]>=3,"roster",f"body {e} only {c[e]}x (min 3)") for e in BODIES]
+    c=count(lambda x:x["visual"]["body"]); [chk(2<=c[e]<=7,"roster",f"body {e} {c[e]}x (want 2-7)") for e in BODIES]; q=sum(c[e] for e in QUADS); chk(q<=50,"roster",f"{q} four-legged beasts (max 50)"); q=sum(1 for x in B if sum(abs(k-1)>.05 for k in x["visual"].get("shape",{}).values())>=2); chk(q>=100,"roster",f"only {q} beasts with 2+ shape changes (want 100+)")
     m=collections.Counter(x["_f"] for x in B if x["rarity"]=="mythic"); chk(all(m[b]==1 for b in BAND),"roster",f"mythics per biome {dict(m)}")
     fl=[x for x in B if x["ecology"]["locomotion"] in("flying","hover")]; chk(len(fl)>=24 and len({x["_f"] for x in fl})>=7,"roster",f"fliers {len(fl)}")
     chk(sum(x["ecology"]["locomotion"]=="water" for x in B)>=14,"roster","fewer than 14 water beasts")
