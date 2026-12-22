@@ -282,7 +282,21 @@ func _steer() -> Vector3:
 			var way: float = target.model.global_basis.orthonormalized().get_euler().y
 			if _heel == INF: _heel = way
 			elif target.speed_now > 0.7: _heel = lerp_angle(_heel, way, minf(1.0, _dt * 2.6))
-			var fb := Basis(Vector3.UP, _heel); var tp: Vector3 = target.global_position + fb.x * (1.9 + model.radius() * 1.1) - fb.z * (0.6 + model.radius() * 0.8 + maxf(0.0, model.radius() - 1.1) * 1.6 + minf(target.speed_now, 8.0) * 0.16); to = tp - p; var l2 := Vector2(to.x, to.z).length(); if loco == "flying": alt_goal = rest_alt() if target.speed_now < 1.0 and l2 < 3.0 else 2.2
+			var fb := Basis(Vector3.UP, _heel); var tp: Vector3 = target.global_position + fb.x * (1.9 + model.radius() * 1.1) - fb.z * (0.6 + model.radius() * 0.8 + maxf(0.0, model.radius() - 1.1) * 1.6 + minf(target.speed_now, 8.0) * 0.16); var lens := get_viewport().get_camera_3d() if target is Player and owner_id == Net.me() else null
+			if lens:
+				# seen from the lens its place is beside the Warden or beyond, on the side it is already on
+				var fwd := Vector3(-lens.global_basis.z.x, 0, -lens.global_basis.z.z).normalized(); var right := fwd.cross(Vector3.UP)
+				var rel: Vector3 = tp - target.global_position; var mine: float = (p - target.global_position).dot(right)
+				var across := rel.dot(right); var side := signf(mine) if absf(mine) > 0.6 else (1.0 if across >= 0.0 else -1.0)
+				var deep := maxf(rel.dot(fwd), 0.2)
+				tp = target.global_position + fwd * deep + right * side * maxf(absf(across), 1.3 + model.radius())
+				# in front of the lens, or all but on it: out of the way at once, round and forwards
+				var out := _off_the_view(target.global_position)
+				if out != Vector3.ZERO or Vector2(p.x - lens.global_position.x, p.z - lens.global_position.z).length() < 2.5 + model.radius():
+					_resting = false; if out == Vector3.ZERO: out = right * side
+					return (out + fwd * 0.6).normalized() * maxf(rs * 0.95, 6.0)
+				if (p - target.global_position).dot(fwd) < -1.2: _resting = false
+			to = tp - p; var l2 := Vector2(to.x, to.z).length(); if loco == "flying": alt_goal = rest_alt() if target.speed_now < 1.0 and l2 < 3.0 else 2.2
 			if l2 > 45.0: global_position = tp; return Vector3.ZERO
 			if _resting and (l2 > 2.6 or (target.speed_now > 1.0 and l2 > 1.2)): _resting = false
 			elif not _resting and l2 < 0.6 and target.speed_now < 0.6: _resting = true

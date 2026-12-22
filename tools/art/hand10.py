@@ -109,6 +109,7 @@ def oculmere(b,s,J,M,rng):
     for ring,n,L,W,z,cols in((0,9,.72,.16,.16,(navy,mirror)),(1,9,.50,.14,.02,(mirror,white))):
         for k in range(n):
             a=2*np.pi*(k+.5*ring)/n; d=V(np.sin(a),np.cos(a),.0); L_=L*(1.0 if np.cos(a)<.5 else .82)
+            if np.cos(a)>.70: continue      # parted at the top, where a rider looks out
             leaf(M,H+V(0,0,z)+d*.24,norm(d+V(0,0,.10-.16*ring)),V(0,0,-1),L_,W,wr if ring==0 else wc,cols[0],cols[1],pink if ring else mix(navy,pink,.45),flut=.16,droop=-.12*ring-.04)
     # the upper and lower lids: broad petals cupped over the ball
     for sy,col in((1,white),(-1,mirror)):

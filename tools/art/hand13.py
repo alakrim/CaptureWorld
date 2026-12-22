@@ -142,9 +142,9 @@ def prismarch(b,s,J,M,rng):
     m=bake(M,s,1500,.024,colour); skin=faces.Skin(s,m["v"],m["f"])
     wr=_one(M,"root"); wc=_one(M,"chest"); wh=_one(M,"head")
     # the organ of crystal: columns round the rear of its back, tallest at the middle, joined by gold collars
-    for x,z,L,W,w in((0,.34,1.02,.105,wr),(-.20,.36,.78,.085,wr),(.20,.36,.78,.085,wr),(-.34,.26,.56,.075,wr),(.34,.26,.56,.075,wr),(-.38,.02,.40,.065,wc),(.38,.02,.40,.065,wc),(-.13,.55,.55,.072,_one(M,"tail1")),(.13,.55,.55,.072,_one(M,"tail1"))):
+    for x,z,L,W,w in((-.40,.30,1.04,.105,wr),(.40,.30,.82,.090,wr),(-.45,.05,.60,.075,wc),(.45,.05,.52,.070,wc),(-.30,.52,.62,.075,wr),(.30,.52,.50,.070,wr),(0,.50,.22,.085,_one(M,"tail1")),(-.14,.60,.26,.060,_one(M,"tail1")),(.14,.60,.24,.060,_one(M,"tail1"))):  # an open V: the rider looks out between the tall pipes
         p=s.surf(V(0,.62,.12),norm(V(x,.34,z-.12))); d=norm(V(x*.55,1,(z-.12)*.55))
-        shard(M,p-d*.06,d,L,W,w,mix(plum,rose,.6),gold if x==0 else pearl if abs(x)<.3 else mint,.4,6)
+        shard(M,p-d*.06,d,L,W,w,mix(plum,rose,.6),gold if x<-.35 else pearl if abs(x)>.35 else mint,.4,6)
         pipe(M,[p+d*.03+(np.cos(t)*norm(np.cross(d,V(0,0,1)))+np.sin(t)*norm(np.cross(d,np.cross(d,V(0,0,1)))))*W*1.12 for t in np.linspace(0,2*np.pi,9)],[.022]*9,lambda q,w=w:w,(gold,gold),4,line=.6,rings=10)
     # a low ring of small crystals for a skirt, and a crown of three
     for k in range(13):

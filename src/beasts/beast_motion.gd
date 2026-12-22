@@ -113,7 +113,7 @@ func step(dt: float) -> void:
 	if freeze > 0.0: freeze -= dt; dt *= 0.06
 	var body := m.body; var sz := m.size; var G := m.geo; var pose := m.pose; var speed := m.speed; t += dt
 	var hover := body in HOVER; var hop := body == "hopper" or body == "frog" or body == "blob"; var bird := body in BIRDS; var up := body in UPRIGHT; var splay := body in BeastModel.SPLAY; var water := body in BeastModel.SWIM
-	var sl := _ease(0, pose == "sleep", dt, 1.4); var gz := _ease(1, pose == "graze", dt, 2.0); var fl := _ease(2, pose == "fly" or pose == "swim", dt, 3.0); var al := _ease(3, pose == "alert", dt, 5.0); var si := _ease(5, pose == "sit" and body in BeastModel.SITTERS, dt, 2.2); var still := _ease(6, speed < 0.15, dt, 3.0)
+	var sl := _ease(0, pose == "sleep", dt, 1.4); var gz := _ease(1, pose == "graze", dt, 2.0); var fl := _ease(2, pose == "fly" or pose == "swim", dt, 3.0); var al := _ease(3, pose == "alert", dt, 5.0); var si := _ease(5, pose == "sit" and (body in BeastModel.SITTERS or m.id == "grimharn"), dt, 2.2); var still := _ease(6, speed < 0.15, dt, 3.0)
 
 	# ---- how the body really moved since the last frame drives the springs
 	var gp := m.global_position; var yr := 0.0; var acc := 0.0; _moved = Vector3.ZERO
@@ -232,7 +232,7 @@ func step(dt: float) -> void:
 	# ---- resting poses
 	var grounded := not hover and not water
 	if si > 0.0: y = lerpf(y, G.sit_y, si); pitch = lerpf(pitch, G.sit, si) + A[0] * si
-	if sl > 0.0 and grounded: y = lerpf(y, -maxf(0.0, float(G.belly) - 0.03), sl); pitch *= 1.0 - sl
+	if sl > 0.0 and grounded: y = lerpf(y, -maxf(0.0, float(G.belly) - (0.16 if m.id == "floestoke" else 0.03)), sl); pitch *= 1.0 - sl
 	elif sl > 0.0: y -= 0.06 * sl; pitch -= 0.10 * sl
 	if pose == "down": _fall += dt
 	else: _fall = maxf(0.0, minf(_fall, 0.6) - dt * 1.6)
@@ -249,15 +249,15 @@ func step(dt: float) -> void:
 	var nd: float = GRAZE_DROP.get(body, -0.35 if up else -0.95); var nib := maxf(0.0, sin(t * 5.5)) * gz; var calm := (1.0 - mv) * (1.0 - gz) * (1.0 - sl) * (1.0 - al)
 	var steady := -(pitch * 0.55 + chest * 0.7) * (0.0 if up else 1.0) * (1.0 - sl) * (1.0 - dn) * (1.0 if _style == "" else 0.25)
 	var ny := m.look_yaw * 0.45 + clampf(yr * 0.14, -0.55, 0.55) + hyaw * 0.5 + sin(t * 0.45) * 0.10 * calm + curl * 1.5; var bob := sin(c * 2.0 + 0.5) * (0.14 if bird else 0.045) * mv * (1.0 - run * 0.5)
-	_rot(m.b_neck, nd * gz + nib * 0.10 - (0.0 if up else 0.42) * sl + al * 0.14 + br * 0.018 + A[6] + steady * 0.6 + bob - rc * 0.55 - dn * 0.3 - si * G.sit * 0.35, ny, 0.0)
-	_rot(m.b_head, _tip.x * 0.16 - nd * 0.35 * gz - 0.18 * sl + A[7] + steady * 0.4 - bob * 0.8 + sin(t * 0.7) * 0.03 + rc * 0.25 - si * G.sit * 0.25, _tip.y * 0.18 + m.look_yaw * 0.45 + hyaw * 0.6 + sin(t * 0.45 - 0.5) * 0.12 * calm + curl * 0.8, hroll + _lag.z * 0.4 + _recoil_side * rc * 0.3)
+	_rot(m.b_neck, nd * gz + nib * 0.10 - (-0.16 if m.id == "floestoke" else (0.0 if up else 0.42)) * sl + al * 0.14 + br * 0.018 + A[6] + steady * 0.6 + bob - rc * 0.55 - dn * 0.3 - si * G.sit * 0.35, ny, 0.0)
+	_rot(m.b_head, _tip.x * 0.16 - nd * 0.35 * gz - 0.18 * sl + A[7] + steady * 0.4 + (0.08 * sl if m.id == "floestoke" else 0.0) - bob * 0.8 + sin(t * 0.7) * 0.03 + rc * 0.25 - si * G.sit * 0.25, _tip.y * 0.18 + m.look_yaw * 0.45 + hyaw * 0.6 + sin(t * 0.45 - 0.5) * 0.12 * calm + curl * 0.8, hroll + _lag.z * 0.4 + _recoil_side * rc * 0.3)
 	_rot(m.b_jaw, -clampf(A[8], -0.05, 1.0) * 0.62 - nib * 0.22 - al * 0.06 - rc * 0.35 - dn * 0.25 - run * mv * (0.16 + 0.08 * sin(c)))
 	blink -= dt; if blink < -0.13: blink = randf_range(1.4, 5.0) if randf() > 0.2 else 0.12
 	if m.b_eyes >= 0: m.skel.set_bone_pose_scale(m.b_eyes, Vector3(1, clampf((1.0 + al * 0.10 - 0.35 * clampf(_wind, 0.0, 1.0) - (1.0 if blink < 0.0 else 0.0) - clampf(rc * 2.2, 0.0, 0.85) - (0.85 * e if emote == "yawn" or emote == "shake" else 0.0)) * (1.0 - sl) * (1.0 - dn), 0.07, 1.12), 1))
 	m.mat.set_shader_parameter("flash", Color(1.0, 0.96, 0.88, _flash * _flash * 0.62))
 
 	# ---- legs
-	if not m.legs.is_empty(): _legs(c, y, z, mv, fl if hover or not splay else 0.0, sl, dn, al, fore, scratch, hop, hopk, bird, splay, run, trot)
+	if not m.legs.is_empty(): _legs(c, y, z, mv, fl if hover or not splay else 0.0, sl, dn, al, fore, scratch, hop, hopk, bird, splay, run, trot, si)
 
 	# ---- tails, trunks, wings, arms
 	var n := m.tails.size(); var sway := body in SWAYERS; var ta := (0.20 + 0.24 * minf(1.0, s) if sway else 0.09 + 0.05 * mv) * (1.0 - sl * 0.75) * (1.0 - dn); var tf := (2.2 + minf(s, 1.6) * 5.0) if sway else 1.7 + mv * 2.2
@@ -265,6 +265,7 @@ func step(dt: float) -> void:
 		var k := float(i + 1) / n; var lx := lerpf(_lag.x, _tip.x, k); var ly := lerpf(_lag.y, _tip.y, k); var soft := 1.9 / n
 		var tx := A[12] * (1.0 if body == "scorpion" else soft * 0.55) + lx * soft * 0.8 + rc * 0.25 * soft - run * mv * 0.12 * soft + cos(c - k * 2.0) * 0.18 * run * mv * soft - gz * 0.05 - si * float(i == 0) * (0.30 if body == "canine" else float(G.sit) * 1.05 + 0.12)
 		var ts := si if body == "canine" and i < 3 else 0.0; tx -= [0.45, 0.22, 0.20][mini(i, 2)] * ts
+		tx -= (0.34 if m.id == "grimharn" else 0.14) * si   # the tail lies along the ground, not through it
 		if body in ["jelly", "wisp"]: tx += 0.12 * sin(t * 2.0 - k * 2.0) - speed * 0.05
 		_rot(m.tails[i], tx, sin(t * tf - k * 2.4) * ta + ly * soft + (sin(t * 15.0 - k * 1.4) * 0.42 * wag * soft) + curl * 1.1 * soft + [0.30, 0.25, 0.20][mini(i, 2)] * ts, 0.0)
 	for i in m.trunk.size(): _rot(m.trunk[i], sin(t * 1.2 - i * 0.7) * 0.10 - gz * (0.15 - nib * 0.2) + A[8] * 0.45 - A[0] * 0.2 + _lag.x * 0.5, sin(t * 0.8 - i * 0.5) * 0.08 + _tip.y * 0.35)
@@ -311,7 +312,7 @@ func _foot(p: float) -> Vector2:
 	p -= floorf(p)
 	if p < _duty: return Vector2(0.5 - p / _duty, 0.0)
 	var q := (p - _duty) / (1.0 - _duty); return Vector2(-0.5 * cos(q * PI), pow(maxf(sin(q * PI), 0.0), 0.6))
-func _legs(c: float, y: float, z: float, mv: float, fl: float, sl: float, dn: float, al: float, fore: float, scratch: float, hop: bool, air: float, bird: bool, splay: bool, run: float, trot: float) -> void:
+func _legs(c: float, y: float, z: float, mv: float, fl: float, sl: float, dn: float, al: float, fore: float, scratch: float, hop: bool, air: float, bird: bool, splay: bool, run: float, trot: float, sit: float) -> void:
 	var four := m.legs.size() == 4; var L: float = m.geo.leg; var loose := maxf(fl, dn)
 	for li in m.legs.size():
 		var q: Dictionary = m.legs[li]; var R: Dictionary = _rest[li]; var i: int = q.i; var back: bool = q.back
@@ -330,6 +331,7 @@ func _legs(c: float, y: float, z: float, mv: float, fl: float, sl: float, dn: fl
 			if hop:
 				var a := smoothstep(0.0, 0.16, air) * (1.0 - smoothstep(0.86, 1.0, air)) * mv; goal.y += y * a + sin(air * PI) * L * 0.22 * mv; goal.z += (-z) * a + (0.30 * cos(air * PI) * L * a if back else -0.25 * L * a)
 			if sl > 0.0: goal = goal.lerp(goal + (R.foot - R.hip) * Vector3(0.35, 0, 0) + Vector3(0, 0, -L * (0.05 if back else 0.62)), sl) if not splay else goal.lerp(R.foot + (R.foot - R.hip) * Vector3(0.22, 0, 0.22), sl)
+			if sit > 0.0 and back and not splay: goal += Vector3(signf(R.foot.x) * L * 0.08, 0, -L * 0.5) * sit   # hind paws come forward so the haunch can fold flat
 			if scratch > 0.0 and back and i == 3: goal = goal.lerp(R.hip + Vector3(0, L * 0.1 + y, -L * (0.75 + 0.14 * sin(t * 32.0))), scratch)
 			if al > 0.0 and splay: goal += (R.foot - R.hip) * Vector3(0.08, 0, 0.08) * al
 			var s := _reach(q, R, goal, splay, 0.0 if bird or splay else -ft.y * 0.3 * mv); hipq = s[0]; kneeq = s[1]; solved = true
