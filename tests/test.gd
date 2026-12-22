@@ -176,6 +176,15 @@ func climb() -> void:
 		else: stuck.append([Vector3i(foot), "wants %.1f got %.1f held %d now %.1f" % [h, top, held, M.player.global_position.y - foot.y]])
 	M.player.stick_test = Vector2.ZERO; print("  climbed %d of %d cliffs" % [up, tried]); for q in stuck: print("   stuck ", q)
 	ok(tried > 5 and up >= tried * 0.8, "cliffs can be climbed (%d of %d)" % [up, tried])
+	# on the wall: hang without the stick, go down, go along, push off
+	var bi := 0; var bd := 1e9
+	for i in range(0, f.size(), 7): var dd := Vector2(f[i] - 93.0, f[i + 2] - 138.0).length(); if dd < bd: bd = dd; bi = i
+	var o2 := Vector2(sin(f[bi + 3]), cos(f[bi + 3])); var pl := M.player; await goto(f[bi] + o2.x * (f[bi + 4] * 1.2 + 2.5), f[bi + 2] + o2.y * (f[bi + 4] * 1.2 + 2.5)); pl.cam_yaw = f[bi + 3]; pl.vel = Vector3.ZERO; Game.P.stamina = 100.0
+	pl.stick_test = Vector2(0, -1); for k in 200: await frames(1); if pl.climbing and pl.global_position.y - f[bi + 1] > 4.6: break
+	pl.stick_test = Vector2.ZERO; var y0 := pl.global_position.y; ok(pl.climbing and y0 - f[bi + 1] > 2.0, "the Warden is on the wall"); await frames(30); ok(pl.climbing and absf(pl.global_position.y - y0) < 0.25, "lets go of the stick and hangs (%.2f)" % (pl.global_position.y - y0))
+	pl.stick_test = Vector2(0, 1); await frames(8); ok(pl.climbing and pl.global_position.y < y0 - 0.4, "climbs down (%.2f)" % (pl.global_position.y - y0))
+	pl.stick_test = Vector2(0, -1); await frames(8); var p0 := pl.global_position; pl.stick_test = Vector2(1, 0); await frames(12); pl.stick_test = Vector2.ZERO; var went := pl.global_position - p0; ok(pl.climbing and Vector2(went.x, went.z).length() > 0.4 and Vector2(went.x, went.z).length() < 2.2 and absf(went.y) < 0.4, "goes along the face (%.2f)" % Vector2(went.x, went.z).length())
+	pl.jump(); await frames(12); ok(not pl.climbing, "pushes off"); await frames(90); ok(pl.grounded and not pl.climbing and pl.global_position.y - f[bi + 1] < 2.0, "and lands on the ground")
 
 ## First-run guidance: every hint shows once, goes when the thing is done and never comes back.
 func guide() -> void:

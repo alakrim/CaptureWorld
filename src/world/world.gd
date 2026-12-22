@@ -131,12 +131,12 @@ func collide(p: Vector3, r: float) -> Vector3:
 	return _stone(p, r)
 var _faces := {}              # 16 m cell -> cliff pieces standing there: [foot, right, out, breadth, profile row, height of the brow, lean]
 var stone_out := Vector2.ZERO   # the way out of the face last touched, for climbers
-var _front := PackedFloat32Array()
+var _front := PackedFloat32Array(); var _relief := PackedFloat32Array(); var _tops := PackedFloat32Array()      # 6 kinds, 33 columns; the relief in 32 rows upwards, the tops in 20 rows outwards, half a metre apart
 func _index_cliffs() -> void:
-	_front = FileAccess.get_file_as_bytes("res://assets/world/cliff_front.bin").to_float32_array()
+	_front = FileAccess.get_file_as_bytes("res://assets/world/cliff_front.bin").to_float32_array(); _relief = FileAccess.get_file_as_bytes("res://assets/world/cliff_relief.bin").to_float32_array(); _tops = FileAccess.get_file_as_bytes("res://assets/world/cliff_tops.bin").to_float32_array()
 	var f := FileAccess.get_file_as_bytes("res://assets/world/cliffs.bin").to_float32_array()
 	for i in range(0, f.size(), 7):
-		var a := f[i + 3]; var sxz := f[i + 4]; var q := [Vector3(f[i], f[i + 1], f[i + 2]), Vector2(cos(a), -sin(a)), Vector2(sin(a), cos(a)), sxz, int(f[i + 6]) * 17, [4.0, 8.0, 13.0][int(f[i + 6]) / 2] * f[i + 5] * 0.84, 0.19 * sxz / f[i + 5]]
+		var a := f[i + 3]; var sxz := f[i + 4]; var q := [Vector3(f[i], f[i + 1], f[i + 2]), Vector2(cos(a), -sin(a)), Vector2(sin(a), cos(a)), sxz, int(f[i + 6]) * 17, [4.0, 8.0, 13.0][int(f[i + 6]) / 2] * f[i + 5] * 0.84, 0.19 * sxz / f[i + 5], f[i + 5]]
 		var R := 5.2 * sxz
 		for cz in range(floori((f[i + 2] - R) / 16.0), floori((f[i + 2] + R) / 16.0) + 1):
 			for cx in range(floori((f[i] - R) / 16.0), floori((f[i] + R) / 16.0) + 1):
@@ -158,6 +158,34 @@ func _stone(p: Vector3, r: float) -> Vector3:
 		if push > 0.0: p.x += out.x * push; p.z += out.y * push; stone_out = out
 	return p
 func in_stone(p: Vector3, r: float) -> bool: return _stone(p, r) != p
+## the turf or ledge of a cliff under someone's feet, as long as they are not well below it; -INF elsewhere
+func ledge_at(p: Vector3) -> float:
+	var best := -INF
+	for q in _faces.get(Vector2i(floori(p.x / 16.0), floori(p.z / 16.0)), []):
+		var foot: Vector3 = q[0]; var d := Vector2(p.x - foot.x, p.z - foot.z); var sxz: float = q[3]; var u: float = (d.dot(q[1]) / sxz + 4.8) / 0.3; var w: float = (d.dot(q[2]) / sxz + 6.0) * 2.0
+		if u < 0.0 or u >= 32.0 or w < 0.0 or w >= 19.0: continue
+		var i := int(u); var j := int(w); var at: int = q[4] / 17 * 660 + j * 33 + i; var lim: float = (p.y + 0.6 - foot.y) / q[7]; var hi := -1.0
+		for c in 4: var y: float = _tops[at + (c & 1) + (c >> 1) * 33]; if y <= lim: hi = maxf(hi, y)
+		if hi < 0.3: continue
+		var sum := 0.0; var all := 0.0
+		for c in 4:
+			var y: float = _tops[at + (c & 1) + (c >> 1) * 33]; if y > lim or y < hi - 0.8: continue
+			var k: float = ((u - i) if c & 1 else 1.0 - (u - i)) * ((w - j) if c >> 1 else 1.0 - (w - j)); sum += y * k; all += k
+		if all > 0.45: best = maxf(best, foot.y + sum / all * q[7])
+	return best
+## how far a point is in front of the stone that is seen there, going by the finished models; negative inside it, INF where no cliff stands
+func stone_gap(p: Vector3, out: Vector2) -> float:
+	var best := INF
+	for q in _faces.get(Vector2i(floori(p.x / 16.0), floori(p.z / 16.0)), []):
+		var way: Vector2 = q[2]; if way.dot(out) < 0.5: continue
+		var foot: Vector3 = q[0]; var d := Vector2(p.x - foot.x, p.z - foot.z); var sxz: float = q[3]; var u: float = (d.dot(q[1]) / sxz + 4.8) / 0.3; var w: float = (p.y - foot.y) / q[7] * 2.0
+		if u < 0.0 or u >= 32.0 or w < -1.0 or w >= 31.0: continue
+		w = maxf(w, 0.0); var i := int(u); var j := int(w); var at: int = q[4] / 17 * 1056 + j * 33 + i; var sum := 0.0; var all := 0.0
+		for c in 4:
+			var z: float = _relief[at + (c & 1) + (c >> 1) * 33]; if z < -4.0: continue
+			var k: float = ((u - i) if c & 1 else 1.0 - (u - i)) * ((w - j) if c >> 1 else 1.0 - (w - j)) + 0.0001; sum += z * k; all += k
+		if all > 0.3: best = minf(best, d.dot(way) - sum / all * sxz)
+	return best
 var smoke: Array = []         # [where, how much] chimneys that are lit
 var solids: Array = []        # [pos, radius] from village and camp structures
 

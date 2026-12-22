@@ -130,7 +130,18 @@ func _ready() -> void:
 			# climb <x,z> <frames> : up the nearest cliff, caught after so many frames
 			var cv := FileAccess.get_file_as_bytes("res://assets/world/cliffs.bin").to_float32_array(); var c2 := arg.split(","); var bi := 0; var bd := 1e9
 			for i in range(0, cv.size(), 7): var dd := Vector2(cv[i] - float(c2[0]), cv[i + 2] - float(c2[1])).length(); if dd < bd: bd = dd; bi = i
-			var co := Vector2(sin(cv[bi + 3]), cos(cv[bi + 3])); tp(cv[bi] + co.x * (cv[bi + 4] * 1.2 + 2.5), cv[bi + 2] + co.y * (cv[bi + 4] * 1.2 + 2.5), cv[bi + 3]); M.hud.visible = false; await w(4); M.player.stick_test = Vector2(0, -1); await w(int(a[3]))
+			var co := Vector2(sin(cv[bi + 3]), cos(cv[bi + 3])); tp(cv[bi] + co.x * (cv[bi + 4] * 1.2 + 2.5), cv[bi + 2] + co.y * (cv[bi + 4] * 1.2 + 2.5), cv[bi + 3]); M.hud.visible = false; await w(4); M.player.stick_test = Vector2(0, -1)
+			# climb <x,z> <frames> <every> <side|back> <program> : a film strip; u d l r = where to, h = hold still, j = leap
+			if a.size() > 5:
+				var pc := Camera3D.new(); add_child(pc); pc.fov = 34; pc.top_level = true; pc.make_current(); var nn := 0; var sh := 0; var pp := M.player; await w(int(a[3])); if pp.companion: pp.companion.visible = false
+				for part in a[6].split(" ", false) if a.size() > 6 else ["u40"]:
+					var dv2: Vector2 = {"u": Vector2(0, -1), "d": Vector2(0, 1), "l": Vector2(-1, 0), "r": Vector2(1, 0)}.get(part[0], Vector2.ZERO)
+					if part[0] == "j": pp.jump(); dv2 = Vector2(0, -1)
+					for i in int(part.substr(1)):
+						pp.stick_test = Vector2.ZERO; pp.drive = dv2; Game.P.stamina = 100.0; pp.cam_yaw = cv[bi + 3]; await w(1); nn += 1
+						var s3 := Vector3(co.y, 0, -co.x); pc.global_position = pp.global_position + (s3 * 5.0 + Vector3(co.x, 0, co.y) * 1.6 if a[5] == "side" else Vector3(co.x, 0, co.y) * 5.0 + s3 * 1.0) + Vector3(0, 1.2, 0); pc.look_at(pp.global_position + Vector3(0, 0.95, 0))
+						if nn % int(a[4]) == 0: (await grab()).save_jpg(a[0].replace(".jpg", "_%03d.jpg" % sh), 0.9); sh += 1
+			else: await w(int(a[3]))
 		"drive":
 			# drive <x,z,yaw> <program> [every] [side] : plays stick moves and films them. f b l r = where to, g = let go, capital = sprint,
 			# w = half stick, j = jump, d = dodge; the number is how many frames (30 a second). Prints speed, turning and foot slide.

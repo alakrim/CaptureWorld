@@ -34,7 +34,11 @@ var _air_t := 0.0              # and so does one a moment too late
 var _cut := false
 var _was_held := false
 var _room := 1.0             # how much of its distance the lens has before stone gets in the way
+const CLIMB := 2.0
 var _face := Vector2.ZERO      # the way out of the cliff the Warden hangs on
+var _on_ledge := false         # stands on the turf of a cliff, not on the terrain below it
+var _edge_v := 0.0              # how fast the Warden moves along the face
+var _let := 0.0                # for a moment after letting go, hands do not catch the stone again
 var riding := false
 var downed := false
 var yaw := 0.0
@@ -143,7 +147,7 @@ func cycle_lock() -> void:
 	set_lock(best)
 
 func _move(dt: float) -> void:
-	var W: World = Game.world; var P: Dictionary = Game.P; var p := global_position; var g := W.height_at(p.x, p.z); var n := W.normal_at(p.x, p.z)
+	var W: World = Game.world; var P: Dictionary = Game.P; var p := global_position; var g := W.height_at(p.x, p.z); var n := W.normal_at(p.x, p.z) if not _on_ledge else Vector3.UP; _on_ledge = false
 	var dir := Vector3(move_in.x, 0, move_in.y).rotated(Vector3.UP, cam_yaw); var mag := minf(1.0, move_in.length()); roll = maxf(0.0, roll - dt * 2.2)
 	# half a push walks, more runs: in between there is no gait, so the legs are never caught half way
 	var spd := (WALK * minf(1.0, mag / 0.5) if mag < 0.5 else lerpf(WALK, RUN, smoothstep(0.5, 0.68, mag))); if crouching: spd = minf(spd, SNEAK)
@@ -173,17 +177,24 @@ func _move(dt: float) -> void:
 		elif into < 0.2: vel += Vector3(n.x, 0, n.z).normalized() * dt * 26.0
 	var np := p + vel * dt; np.x = clampf(np.x, -1590, 1590); np.z = clampf(np.z, -1590, 1590)
 	var gh := W.height_at(np.x, np.z); if mount and rk != "flying" and gh < -0.6 and rk != "water": np.x = p.x; np.z = p.z; gh = g
+	if hung: np -= Vector3(_face.x, 0, _face.y) * 0.08      # keeps hold of a face that leans back
 	np = W.collide(np, 0.35 if not mount else companion.model.radius() * 0.6); gh = W.height_at(np.x, np.z)
+	if not mount and not swimming: var ledge := W.ledge_at(np); if ledge > gh + 0.02: gh = maxf(gh, minf(ledge, p.y + dt * 6.0)); _on_ledge = p.y < ledge + 0.3      # the turf and ledges of the cliffs carry the Warden, in short steps
 	# a cliff face: press on and the Warden goes up it, hand over hand, and swings over the brow
-	var face := W.stone_out; var press := -Vector2(want.x, want.z).dot(face) if face != Vector2.ZERO else 0.0; var cling := false
-	if not mount and not swimming and not gliding and roll <= 0.0 and act <= 0.0:
-		if press > 0.6 and P.stamina > 0.5:
-			cling = true; climbing = true; _face = face; P.stamina = maxf(0.0, P.stamina - dt * 7.0); vel = vel.lerp(Vector3.ZERO, minf(1.0, dt * 8.0))
-		elif face == Vector2.ZERO and hung and grounded: vy = 4.4; grounded = false; vel = Vector3(-_face.x, 0, -_face.y) * 4.2; np.y += 0.36; _face = Vector2.ZERO; Sfx.play("flap", 1.0, -16)
+	var face := W.stone_out; var press := -Vector2(want.x, want.z).dot(face) if face != Vector2.ZERO else 0.0; var cling := false; var rise := 0.0; _let = maxf(0.0, _let - dt)
+	if not mount and not swimming and not gliding and roll <= 0.0 and act <= 0.0 and _let <= 0.0:
+		var into := clampf(press / maxf(spd, 0.1), -1.0, 1.0)
+		if face != Vector2.ZERO and P.stamina > 0.5 and (press > 0.6 or hung and p.y - gh > 0.45):
+			# up with the stick, down with it, along the face, or just hanging there to catch a breath
+			cling = true; climbing = true; _face = face; rise = CLIMB * clampf(into * 1.4, -1.0, 1.0) if absf(into) > 0.2 else 0.0
+			var right := Vector2(-face.y, face.x); var along := Vector2(want.x, want.z).dot(right) / maxf(spd, 0.1); var aside := Vector3(right.x, 0, right.y) * signf(along)
+			var go := CLIMB * 0.75 * along if absf(along) > 0.35 and W.stone_gap(p + aside * 0.7 + Vector3(0, 1.0, 0), face) < 1.0 else 0.0
+			_edge_v = move_toward(_edge_v if hung else 0.0, go, dt * 9.0); vel = Vector3(right.x, 0, right.y) * _edge_v; P.stamina = maxf(0.0, P.stamina - dt * (7.0 if absf(rise) + absf(go) > 0.3 else 2.5))
+		elif face == Vector2.ZERO and hung and grounded and press >= 0.0 and Vector2(want.x, want.z).dot(_face) <= 0.0: vy = 4.4; grounded = false; vel = Vector3(-_face.x, 0, -_face.y) * 4.2; np.y += 0.36; _face = Vector2.ZERO; Sfx.play("flap", 1.0, -16)
 	if face == Vector2.ZERO and not climbing: _face = Vector2.ZERO
 	var floor_y := maxf(gh, -0.80 if swimming else -0.95) if not mount else maxf(gh, 0.0 if rk == "flying" else -0.4)
 	if mount and rk == "flying": var up := (1.0 if jump_held else 0.0) - (1.0 if crouching else 0.0); vy = lerpf(vy, up * 6.0 - (0.0 if mag > 0.2 or up != 0 else 2.0), dt * 3.0); np.y = maxf(floor_y, p.y + vy * dt); grounded = np.y <= floor_y + 0.1
-	elif cling: vy = 0.0; gliding = false; grounded = true; np.y = maxf(p.y + dt * 2.1, floor_y)
+	elif cling: vy = 0.0; gliding = false; grounded = true; np.y = maxf(p.y + dt * rise, floor_y)
 	else:
 		# up quickly, down more quickly, and a short press makes a short hop
 		vy -= dt * (21.0 if vy > 0.0 else 27.0) * (2.1 if _cut and vy > 1.5 else 1.0)
@@ -231,6 +242,11 @@ var jump_held := false
 func jump() -> void:
 	if busy or downed: return
 	if swimming: vy = 6.0; grounded = false; global_position.y += 0.2
+	elif climbing and _face != Vector2.ZERO:
+		# off the wall: away from it when the stick says so or says nothing, else a leap to a higher hold
+		var up := Vector2(-sin(cam_yaw), -cos(cam_yaw)) * -move_in.y + Vector2(cos(cam_yaw), -sin(cam_yaw)) * move_in.x; var away := up.dot(_face) > -0.3
+		if Game.P.stamina <= 6.0: return
+		Game.P.stamina -= 6.0; vy = 6.2 if away else 6.6; vel = Vector3(_face.x, 0, _face.y) * (5.0 if away else 0.0); _let = 0.5 if away else 0.22; climbing = false; grounded = false; _cut = false; _was_held = jump_held; global_position.y += 0.05; Sfx.play("flap", 1.0, -14)
 	elif riding and companion.def.ride == "flying": return
 	elif grounded or _air_t < 0.12 and vy <= 0.0: _take_off(); global_position.y += 0.37
 	else: _leap = 0.13
@@ -238,7 +254,9 @@ func _take_off() -> void:
 	_leap = 0.0
 	if Game.P.stamina <= 4.0: return
 	vy = 7.9; grounded = false; _cut = false; _was_held = jump_held; Game.P.stamina -= 4.0; Sfx.play("flap", 1.0, -14)
-func dodge() -> void: if roll <= 0.0 and Game.P.stamina > 14.0 and grounded and not riding: roll = 1.0; Game.P.stamina -= 14.0; FX.one.skid(global_position, Vector3(sin(yaw), 0, cos(yaw)), 0.7); Sfx.play("roll", 1.0, -10)
+func dodge() -> void:
+	if climbing and _face != Vector2.ZERO: _let = 0.5; climbing = false; grounded = false; vel = Vector3(_face.x, 0, _face.y) * 1.6; return      # lets go
+	if roll <= 0.0 and Game.P.stamina > 14.0 and grounded and not riding: roll = 1.0; Game.P.stamina -= 14.0; FX.one.skid(global_position, Vector3(sin(yaw), 0, cos(yaw)), 0.7); Sfx.play("roll", 1.0, -10)
 func toggle_ride() -> void:
 	if riding: riding = false; companion.state = "follow"; companion.kind = Beast.COMPANION; companion.set_process(true); return
 	if companion == null or companion.dead: return

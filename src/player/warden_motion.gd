@@ -53,7 +53,7 @@ func step(dt: float) -> void:
 	# Two gaits: a walk up to 1.9 m/s and a run from about 4; the way between is crossed quickly. A foot lands `_front`
 	# before the hip, stays where it is on the ground, and leaves `_back` behind it, so a cycle covers just that way / duty.
 	var wk := clampf(v / 1.9, 0.0, 1.0); var run := smoothstep(2.4, 3.9, v) * (1.0 - cr); var spr := smoothstep(6.0, 8.2, v) * (1.0 - cr); var still := (1.0 - ride) * (1.0 - swim) * (1.0 - maxf(air, gl)); var mv := smoothstep(0.05, 0.9, v) * still
-	var calm := _s("calm", v < 0.15 and p.grounded and not p.riding and act == "" and not p.crouching and not p.downed and not p.busy and p.lock == null, dt, 1.6); var skid := _s("skid", p.pivot > 0.0 and free, dt, 11.0); _skid = skid
+	var calm := _s("calm", v < 0.15 and p.grounded and not p.climbing and not p.riding and act == "" and not p.crouching and not p.downed and not p.busy and p.lock == null, dt, 1.6); var skid := _s("skid", p.pivot > 0.0 and free, dt, 11.0); _skid = skid
 	_front = lerpf(lerpf(0.14, 0.37, wk), lerpf(0.29, 0.33, spr), run) * mv; _back = lerpf(lerpf(0.16, 0.45 - cr * 0.08, wk), lerpf(0.52, 0.60, spr), run) * mv; _spr = spr; _dt = dt
 	var duty := lerpf(0.60, lerpf(0.25, 0.21, spr), run); var stride := maxf((_front + _back) / duty, 0.3); var was := phase
 	phase += dt * minf(v / stride, 3.0) if climb < 0.5 else dt * 1.7; var c := phase * TAU
@@ -88,10 +88,14 @@ func step(dt: float) -> void:
 	if swim > 0.0:
 		var go := smoothstep(0.3, 1.6, v); _swim += dt * lerpf(2.2, 5.0, go); var w := _swim; pitch = lerpf(pitch, lerpf(-0.30, -1.38, go), swim); roll += sin(w) * 0.30 * go * swim; hip.y = lerpf(hip.y, lerpf(-0.42 + sin(t * 2.0) * 0.05, -0.18, go), swim); cx = lerpf(cx, 0.10 * go, swim); cy = 0.0
 		for i in 2: var sd := -1.0 if i == 0 else 1.0; var pw := w + (PI if i == 0 else 0.0); ax[i] = lerpf(ax[i], lerpf(0.9 + sin(w * 1.3) * 0.25, PI - fposmod(pw, TAU) + PI * 0.5, go), swim); az[i] = lerpf(az[i], lerpf(sd * (0.75 + cos(w * 1.3) * 0.35), sd * 0.12, go), swim); ex[i] = lerpf(ex[i], lerpf(0.5, 0.25 + 0.7 * maxf(0.0, sin(pw)), go), swim)
-	# ---- steep rock: hands reach in turn
+	# ---- on the rock: holds in the stone that is seen, or hands reaching in turn on steep ground
+	_rock = climb > 0.0 and _grips(dt, p.climbing)
 	if climb > 0.0:
-		pitch = lerpf(pitch, -0.30, climb); hip.y -= 0.08 * climb
-		for i in 2: var up2 := sin(c + (PI if i == 0 else 0.0)); ax[i] = lerpf(ax[i], 2.15 + 0.55 * up2, climb); ex[i] = lerpf(ex[i], 0.75 - 0.45 * up2, climb); az[i] = lerpf(az[i], 0.0, climb)
+		if _rock:
+			hip = hip.lerp(_hang, climb); pitch = lerpf(pitch, -0.16, climb); yaw = lerpf(yaw, 0.0, climb); roll = lerpf(roll, clampf(_hang.x * 0.9, -0.14, 0.14), climb); cx = lerpf(cx, -0.05, climb); cy = lerpf(cy, clampf((_grab[1].y - _grab[0].y) * 0.55, -0.24, 0.24), climb)
+		else:
+			pitch = lerpf(pitch, -0.30, climb); hip.y -= 0.08 * climb
+			for i in 2: var up2 := sin(c + (PI if i == 0 else 0.0)); ax[i] = lerpf(ax[i], 2.15 + 0.55 * up2, climb); ex[i] = lerpf(ex[i], 0.75 - 0.45 * up2, climb); az[i] = lerpf(az[i], 0.0, climb)
 	# ---- in the saddle
 	if ride > 0.0:
 		var fast := clampf(v / 14.0, 0.0, 1.0); pitch = lerpf(pitch, -0.12 - 0.34 * fast + _lean.x, ride); cx = lerpf(cx, 0.06 + 0.05 * br, ride); cy *= 1.0 - ride; roll = lerpf(roll, _lean.y * 1.2, ride); hip.y = lerpf(hip.y, -_dip * 0.4, ride)
@@ -144,13 +148,14 @@ func step(dt: float) -> void:
 	# ---- the head stays level and follows what is interesting
 	_look = _look.lerp(look, minf(1.0, dt * 5.0)); var tilt := pitch if tuck == 0.0 else 0.0
 	var ly := clampf(_look.x, -1.1, 1.1) + sin(t * 0.37) * 0.16 * calm + clampf(yr * 0.05, -0.3, 0.3) + hy; var steady := clampf(-(tilt + cx) * 0.75, -0.7, 1.0) * (1.0 - dn)
-	_r("neck", steady * 0.4 - tuck * 0.5, -(cy + yaw) * 0.4 + ly * 0.4, 0.0); _r("head", steady * 0.6 - tuck * 0.4 + clampf(_look.y, -0.6, 0.6) + hx - br * 0.01 - _rec * 0.3, -(cy + yaw) * 0.6 + ly * 0.6, -roll * 0.5 + hz + _rec * _side * 0.2)
+	_r("neck", steady * 0.4 - tuck * 0.5, -(cy + yaw) * 0.4 + ly * 0.4, 0.0); _r("head", steady * 0.6 - tuck * 0.4 + clampf(_look.y, -0.6, 0.6) + hx + (0.24 * climb if _rock else 0.0) - br * 0.01 - _rec * 0.3, -(cy + yaw) * 0.6 + ly * 0.6, -roll * 0.5 + hz + _rec * _side * 0.2)
 	for i in 2:
 		var sd := -1.0 if i == 0 else 1.0
 		if tuck > 0.0: ax[i] = lerpf(ax[i], 1.3, tuck); ex[i] = lerpf(ex[i], 1.6, tuck); az[i] *= 1.0 - tuck
 		if dn > 0.0: ax[i] = lerpf(ax[i], 2.2 if i == 0 else 0.6, dn); az[i] = lerpf(az[i], sd * 0.5, dn); ex[i] = lerpf(ex[i], 0.7, dn)
 		_r("arm%d" % i, ax[i], ay[i], az[i]); _r("arm%db" % i, ex[i])
 	_legs(hip, pitch, yaw, roll, knee, stepf, mv, run, duty, cr, air, gl, swim, ride, climb, tuck, dn)
+	if _rock: for i in 2: _reach(i, _grab[i] + Vector3(0.0, -0.10, 0.075), climb)
 	p.skel.set_bone_pose_scale(p._b.eyes, Vector3(1, 0.1 if dn > 0.5 or fmod(t, 3.7) < 0.12 or _rec > 0.12 or (act == "stretch" and act_t > 0.6 and act_t < 1.7) else 1.0, 1))
 
 var _front := 0.0; var _back := 0.0; var _spr := 0.0; var _dt := 0.016; var _skid := 0.0; var _sink := 0.0; var _ease := 0.0
@@ -189,7 +194,9 @@ func _legs(hip: Vector3, pitch: float, yaw: float, roll: float, knee: float, ste
 			if mv < 0.95:
 				A = _stand(i, sd, xf, own, cr, _skid).lerp(A, mv); hold[i] = lerpf(1.0, hold[i], mv)
 			if _skid > 0.0: A = A.lerp(Vector3(sd * 0.13, 0.10 if i == 1 else 0.13, -0.40 if i == 1 else 0.20), _skid); tip[i] = lerpf(tip[i], -0.12 if i == 1 else 0.4, _skid); hold[i] = lerpf(hold[i], 1.0, _skid)
-			A.z += -climb * 0.22 - stepf * (0.26 if i == 0 else -0.16); A.y += climb * maxf(0.0, sin(phase * TAU + PI * i)) * 0.42; at[i] = A; _last[i] = A
+			if _rock: A = A.lerp(_grab[i + 2] + Vector3(0.0, 0.05, 0.16), climb); tip[i] = lerpf(tip[i], 0.22, climb); hold[i] = lerpf(hold[i], 1.0, climb); rel[i] *= 1.0 - climb
+			else: A.z -= climb * 0.22; A.y += climb * maxf(0.0, sin(phase * TAU + PI * i)) * 0.42
+			A.z -= stepf * (0.26 if i == 0 else -0.16); at[i] = A; _last[i] = A
 			if own and hold[i] > 0.0: var toe := xf * Vector3(A.x, 0.0, A.z - 0.11); var heel := xf * Vector3(A.x, 0.0, A.z + 0.06); slope[i] = atan(clampf((W.height_at(toe.x, toe.z) - W.height_at(heel.x, heel.z)) / 0.17, -0.6, 0.6)) * (1.0 - _deck)
 			var j: Vector3 = p._rest.root + hip + turned * Vector3(sd * 0.1, -0.04, 0.0); need = maxf(need, (j.y - A.y - sqrt(maxf(0.05, REACH * REACH - Vector2(j.x - A.x, j.z - A.z).length_squared()))) * smoothstep(0.3, 0.9, hold[i]))
 		# no leg is asked to reach further than it can: the hips give way instead, and the foot stays where it stands
@@ -198,7 +205,7 @@ func _legs(hip: Vector3, pitch: float, yaw: float, roll: float, knee: float, ste
 	for i in 2:
 		var sd := -1.0 if i == 0 else 1.0; var thigh := Quaternion.IDENTITY; var lo := 0.0; var foot := Quaternion.IDENTITY
 		if loose < 1.0:
-			var d: Vector3 = at[i] - (p._rest.root + hip + turned * Vector3(sd * 0.1, -0.04, 0.0)); var D := clampf(d.length(), 0.22, REACH); var y := -d.normalized(); var x := Vector3(1.0, 0.0, -sd * (0.10 + cr * 0.35) * (1.0 - run)); x = (x - y * x.dot(y)).normalized()
+			var d: Vector3 = at[i] - (p._rest.root + hip + turned * Vector3(sd * 0.1, -0.04, 0.0)); var D := clampf(d.length(), 0.22, REACH); var y := -d.normalized(); var x := Vector3(1.0, 0.0, -sd * (0.10 + cr * 0.35 + (climb * 0.75 if _rock else 0.0)) * (1.0 - run)); x = (x - y * x.dot(y)).normalized()
 			var B := -acos(clampf((D * D - UPPER * UPPER - LOWER * LOWER) / (2.0 * UPPER * LOWER), -1.0, 1.0)); var a := PI - atan2(-LOWER * sin(B), -(UPPER + LOWER * cos(B))) - 0.025
 			var th := Basis(x, y, x.cross(y)) * Basis(Vector3.RIGHT, a); lo = B + BEND; var shin := th * Basis(Vector3.RIGHT, lo); thigh = (back * th).get_rotation_quaternion()
 			var flat := Basis(Vector3.UP, -sd * lerpf(0.16, 0.05, mv)) * Basis(Vector3.RIGHT, slope[i] - tip[i]); foot = Quaternion(Vector3.RIGHT, rel[i]).slerp((shin.transposed() * flat).get_rotation_quaternion(), hold[i])
@@ -225,3 +232,49 @@ func _stand(i: int, sd: float, xf: Transform3D, own: bool, cr: float, skid: floa
 	if _go[i] < 1.0: _go[i] = minf(1.0, _go[i] + _dt * 5.5); var k: float = _go[i]; now = _from[i].lerp(want, k * k * (3.0 - 2.0 * k)); lift = 0.055 * sin(PI * k)
 	_plant[i] = now; return xf.affine_inverse() * now + Vector3(0, 0.095 + lift, 0)
 var ride_width := 0.45
+
+# ---- climbing: two hands (0, 1) and two feet (2, 3) on holds that stay where they are in the stone while the body goes past.
+# When a hand and the opposite foot are left too far behind, they let go together and take the next hold ahead.
+const NEAR := [Vector3(-0.25, 1.52, 0.0), Vector3(0.25, 1.52, 0.0), Vector3(-0.19, 0.36, 0.0), Vector3(0.19, 0.36, 0.0)]
+var _rock := false; var _hang := Vector3.ZERO; var _grab := [Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO]      # seen from the body
+var _hold := [Vector3.INF, Vector3.INF, Vector3.INF, Vector3.INF]; var _left := [Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO]; var _pull := [1.0, 1.0]; var _was_at := Vector3.INF; var _drift := Vector3.ZERO; var _turn := 0
+func _grips(dt: float, on: bool) -> bool:
+	var W: World = Game.world; if W == null: return false
+	var xf := p.skel.global_transform; var here: Vector3 = p.global_position; var back3 := xf.basis.z; var out := Vector2(back3.x, back3.z).normalized(); var side := Vector3(-out.y, 0.0, out.x) * -1.0; var away := Vector3(out.x, 0.0, out.y)
+	if side.dot(xf.basis.x) < 0.0: side = -side
+	if not on: _was_at = Vector3.INF; _hold = [Vector3.INF, Vector3.INF, Vector3.INF, Vector3.INF]; return _rock      # letting go: the last pose fades out
+	var mid := W.stone_gap(here + Vector3(0, 0.95, 0), out); if mid == INF or absf(mid) > 2.0: return false
+	if _was_at == Vector3.INF: _was_at = here; _drift = Vector3.ZERO; _hang = Vector3(0, 0, 0)
+	var go := (here - _was_at) / maxf(dt, 0.004); _was_at = here; _drift = _drift.lerp(go.limit_length(3.0), minf(1.0, dt * 12.0)); var pace := _drift.length()
+	# how far the body has to stay out, so that neither hip nor chest nor knee is in the stone
+	var chest := W.stone_gap(here + Vector3(0, 1.30, 0), out); var knee := W.stone_gap(here + Vector3(0, 0.55, 0), out); var need := 0.33 - mid
+	if chest != INF: need = maxf(need, 0.34 - chest)
+	if knee != INF: need = maxf(need, 0.27 - knee)
+	var inv := xf.affine_inverse(); var ahead := _drift.normalized() * 0.26 * clampf(pace / 1.0, 0.0, 1.0)
+	for i in 4:
+		var k := (i + 1) % 2 if i < 2 else i % 2      # the right hand goes with the left foot
+		var n: Vector3 = NEAR[i]; var want := here + side * n.x + Vector3(0, n.y, 0) + ahead
+		if _hold[i] == Vector3.INF: _hold[i] = _on_stone(W, want, out, away, mid); _left[i] = _hold[i]
+		var far := Vector3(_hold[i]) - (want - ahead); far -= away * far.dot(away)
+		if _pull[k] >= 1.0 and _pull[1 - k] >= 0.85 and far.length() > (0.22 if pace > 0.3 else 0.14) and (_turn == k or far.length() > 0.34):
+			_pull[k] = 0.0; _turn = 1 - k
+			for m in [k ^ 1, k + 2]: _left[m] = _hold[m]; var nm: Vector3 = NEAR[m]; _hold[m] = _on_stone(W, here + side * nm.x + Vector3(0, nm.y, 0) + ahead * 1.0 + _drift * 0.10, out, away, mid)
+	for k in 2: _pull[k] = minf(1.0, _pull[k] + dt / lerpf(0.34, 0.20, clampf(pace / 2.0, 0.0, 1.0)))
+	var sway := 0.0; var lift := 0.0
+	for i in 4:
+		var k := (i + 1) % 2 if i < 2 else i % 2; var e: float = _pull[k]; var f := e * e * (3.0 - 2.0 * e); var at := Vector3(_left[i]).lerp(_hold[i], f) + away * sin(PI * e) * (0.13 if i < 2 else 0.10); _grab[i] = inv * at
+		var w := 1.0 - 0.8 * sin(PI * e); sway += (_grab[i].x - NEAR[i].x) * 0.18 + signf(NEAR[i].x) * w * 0.035; lift += (_grab[i].y - NEAR[i].y) * 0.12
+	_hang = _hang.lerp(Vector3(clampf(sway, -0.12, 0.12), clampf(lift, -0.10, 0.10) - 0.05, clampf(need, -0.4, 0.8)), 1.0 - exp(-dt * 11.0)); return true
+## the place on the stone in front of a point
+func _on_stone(W: World, at: Vector3, out: Vector2, away: Vector3, mid: float) -> Vector3:
+	var g := W.stone_gap(at, out); if g == INF or absf(g - mid) > 0.55: g = mid + 0.19 * (at.y - p.global_position.y - 0.95)
+	return at - away * g
+## bends arm i so that the wrist comes to `want` (seen from the body), elbow out and down, palm to the stone
+func _reach(i: int, want: Vector3, k: float) -> void:
+	var sd := -1.0 if i == 0 else 1.0; var C: Transform3D = p.skel.get_bone_global_pose(p._b.chest); var l1: Vector3 = p._rest["arm%db" % i]; var l2 := Vector3(sd * 0.012, -0.245, -0.018)
+	var d: Vector3 = C.affine_inverse() * want - p._rest["arm%d" % i]; var a := l1.length(); var b := l2.length(); var D := clampf(d.length(), 0.16, a + b - 0.006); var y := d.normalized(); var pole := Vector3(sd * 0.9, -0.55, 0.30); pole = (pole - y * pole.dot(y)).normalized()
+	var ca := clampf((a * a + D * D - b * b) / (2.0 * a * D), -1.0, 1.0); var e := y * ca * a + pole * sqrt(1.0 - ca * ca) * a
+	var up := _along(e, Vector3(1.0, 0.0, sd * 0.6)) * _along(l1, Vector3.RIGHT).transposed(); var low := up.transposed() * _along(y * D - e, Vector3(0.3, 0.0, sd)) * _along(l2, Vector3.RIGHT).transposed()
+	for q in [["arm%d" % i, up], ["arm%db" % i, low]]: var bone: int = p._b[q[0]]; p.skel.set_bone_pose_rotation(bone, p.skel.get_bone_pose_rotation(bone).slerp((q[1] as Basis).get_rotation_quaternion(), k))
+static func _along(d: Vector3, side: Vector3) -> Basis:
+	var y := -d.normalized(); var x := (side - y * side.dot(y)).normalized(); return Basis(x, y, x.cross(y))
