@@ -88,6 +88,8 @@ func _village() -> void:
 		var a := k * TAU / 18.0 + 0.11; if gates.any(func(g): return absf(wrapf(a - g, -PI, PI)) < 0.16): continue
 		put.call("flowerpatch" if k % 3 else "bush", c + Vector3(cos(a), 0, sin(a)) * (38.2 if k % 2 else 37.6), k * 1.7)
 	for n in many: W.place_many(n, many[n], not n in ["flowerpatch", "flowerpot", "fence", "bench", "signpost"])
+	for q in [["campfire", 0, 0], ["forge", -9, 5]]: var f := c + Vector3(q[1], 0, q[2]); f.y = W.height_at(f.x, f.z); many[q[0]] = [Transform3D(Basis(), f)]
+	W.place_halos(many)
 	for q in [["campfire", 0, 0, 1.0], ["workbench", 7, -4, 0.8], ["forge", -9, 5, 1.1], ["totem", 0, -12, 0.5], ["tent", 13, 7, 1.4], ["chest", -6, -6, 0.6], ["planter", -13, -9, 0.0]]: var p := c + Vector3(q[1], 0, q[2]); p.y = W.height_at(p.x, p.z); W.place_static(q[0], p, atan2(q[1], q[2])); if q[3] > 0: W.solids.append([p, q[3]]); if q[0] in ["campfire", "workbench", "forge"]: built.append({"node": null, "data": {"id": q[0], "x": p.x, "z": p.z, "fixed": true}}); if q[0] == "campfire": _fire(p, W)
 	var spots := {"npc_elder": Vector3(2.6, 0, 1.6), "npc_smith": Vector3(-7.2, 0, 3.6), "npc_scout": Vector3(6, 0, 9), "npc_healer": Vector3(10.4, 0, 5.2)}
 	for id in spots: var n := NPC.new(); n.look = id; W.add_child(n); var p: Vector3 = c + spots[id]; p.y = W.height_at(p.x, p.z); n.global_position = p; n.home_yaw = atan2(-(c.x - p.x), -(c.z - p.z)); npcs.append({"node": n, "id": id, "pos": p}); W.solids.append([p, 0.35])

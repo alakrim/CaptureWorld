@@ -9,9 +9,12 @@ var _super := []              # 13 x 13 merged far terrain tiles of 256 m
 var _super_mesh := []
 var _slod := PackedByteArray()
 var grass_mm: MultiMesh
-const RADII := {"oak": .36, "birch": .25, "pine": .5, "giant": .95, "mushtree": .6, "palm": .4, "cactus": .6, "deadtree": .5, "snowpine": .5, "charred": .5, "crystal": 1.1, "coral": .7, "stormpine": .45, "rock_a": 1.1, "rock_b": 1.3, "rock_c": 2.7, "oreknob": .9, "berrybush": .7}
-## a region may have its own stone: same collision and harvest, another mesh
-const REGIONAL := {"rock_b": ["sunscar_dunes", "sandrock_b"], "rock_c": ["sunscar_dunes", "sandrock_c"], "crystal": ["frostveil", "ice_crystal"]}
+const RADII := {"oak": .36, "birch": .25, "pine": .5, "giant": 1.9, "mushtree": .6, "palm": .4, "cactus": .6, "deadtree": .5, "snowpine": .5, "charred": .5, "crystal": 1.1, "coral": .7, "stormpine": .45, "rock_a": 1.1, "rock_b": 1.3, "rock_c": 2.7, "oreknob": .9, "berrybush": .7}
+## a region may dress a kind of thing its own way: same collision and harvest, another mesh (chosen by index)
+## small things lying beside another, picture only: [mesh, every nth, distance, height (NAN = on the ground)]
+const LITTER := {"gloomfen": {"reeds": ["lilypads", 1, 0.0, 0.09]}, "sunken_coast": {"coral": ["shells", 1, 1.5, NAN], "palm": ["driftwood", 5, 2.6, NAN], "rock_a": ["shells", 1, 2.0, NAN]}}
+const REGIONAL := {"rock_b": {"sunscar_dunes": ["sandrock_b"], "sunken_coast": ["rock_stack", "rock_b", "rock_b"], "cinderlands": ["basalt_b"], "hollow_deep": ["vine_b"]}, "rock_c": {"sunscar_dunes": ["sandrock_c"], "cinderlands": ["basalt_c"], "hollow_deep": ["vine_c"]}, "crystal": {"frostveil": ["ice_crystal"], "cinderlands": ["ember_crystal"], "hollow_deep": ["great_crystal", "crystal", "great_crystal"]}, "oreknob": {"cinderlands": ["ember_vent", "oreknob"]},
+	"deadtree": {"gloomfen": ["willow", "deadtree", "willow"]}, "mushtree": {"gloomfen": ["lantern_fungus", "lantern_fungus", "mushtree"], "hollow_deep": ["glowcap"]}}
 const SMALL := ["bush", "reeds", "fern", "berrybush", "flowerpatch", "coral", "oreknob", "rock_a"]
 const HAS_FAR := ["oak", "birch", "pine", "giant", "mushtree", "palm", "cactus", "deadtree", "snowpine", "charred", "stormpine"]
 ## what a prop gives: [item, min, max, tool that doubles or unlocks, hits]
@@ -202,7 +205,20 @@ func _build_grass() -> void:
 func _build_altars() -> void:
 	for s in meta.sites:
 		if s == "hearthwall": continue
-		var p := site_pos(s); place_static("altar", p, 0.0); solids.append([p, 0.9])
+		var p := site_pos(s); var tinted := "altar_" + biome_at(p.x, p.z); place_static(tinted if ResourceLoader.exists("res://assets/props/%s.glb" % tinted) else "altar", p, 0.0); solids.append([p, 0.9])
+		for i in 7: var a := i * TAU / 7.0 + 0.22; solids.append([p + Vector3(cos(a), 0, sin(a)) * 3.45, 0.45])
+## where the lit things are on the village props (local position, halo size, strength)
+const _PANES := [[Vector3(-1.68, 1.92, -2.05), 2.1, 0.6], [Vector3(1.68, 1.92, -2.05), 2.1, 0.6], [Vector3(-2.52, 1.95, 0.85), 1.8, 0.45], [Vector3(2.52, 1.95, 0.85), 1.8, 0.45], [Vector3(0, 1.95, 2.05), 1.8, 0.45], [Vector3(0.86, 2.1, -2.4), 2.3, 0.7]]
+const LAMPS := {"house": _PANES, "house_b": _PANES, "house_c": _PANES, "gatepost": [[Vector3(0, 2.4, 0), 2.6, 0.75]], "lantern_post": [[Vector3(0, 1.82, -0.5), 2.8, 0.8]], "forge": [[Vector3(0, 1.0, 0.1), 2.6, 0.35]], "campfire": [[Vector3(0, 0.6, 0), 3.6, 0.3]]}
+## one draw call of soft additive cards round every lamp and window placed with place_many
+func place_halos(many: Dictionary) -> void:
+	if headless: return
+	var at := []
+	for n in many: if LAMPS.has(n): for t in many[n]: for l in LAMPS[n]: at.append([t * (l[0] as Vector3), l[1], l[2]])
+	if at.is_empty(): return
+	var q := QuadMesh.new(); q.size = Vector2.ONE; var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_custom_data = true; mm.mesh = q; mm.instance_count = at.size()
+	for i in at.size(): mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * at[i][1]), at[i][0])); mm.set_instance_custom_data(i, Color(at[i][2], 0, 0))
+	var m := ShaderMaterial.new(); m.shader = load("res://shaders/halo.gdshader"); var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.material_override = m; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mi.extra_cull_margin = 2.0; add_child(mi)
 ## many copies of one still prop in one draw call (village clutter, walls, houses)
 func place_many(n: String, at: Array, shadows := true) -> void:
 	if headless: return
@@ -265,7 +281,9 @@ func _make_props(cs: Array, far: bool) -> Dictionary:
 		for q in chunk_props(c):
 			if far and not q.type in HAS_FAR: continue
 			var t: String = q.type
-			if REGIONAL.has(t) and biome_at(q.pos.x, q.pos.z) == REGIONAL[t][0]: t = REGIONAL[t][1]
+			if REGIONAL.has(t):
+				var alt: Array = REGIONAL[t].get(biome_at(q.pos.x, q.pos.z), []); if not alt.is_empty(): t = alt[q.i % alt.size()]
+			if not far: _litter(q, by)
 			if not by.has(t): by[t] = []
 			by[t].append(q); all.append(q)
 	for t in by:
@@ -273,6 +291,17 @@ func _make_props(cs: Array, far: bool) -> Dictionary:
 		for i in by[t].size(): var q: Dictionary = by[t][i]; q["mm"] = mm; q["mi"] = i; mm.set_instance_transform(i, _xf(q))
 		var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.material_override = prop_mat(("rock" if t.begins_with("rock_") else "") + ("far" if far else ("small" if t in SMALL else "near"))); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if far or t in ["fern", "reeds", "flowerpatch"] or (Game.quality == 0 and t in SMALL) else GeometryInstance3D.SHADOW_CASTING_SETTING_ON; node.add_child(mi)
 	return {"node": node, "props": all}
+func _litter(q: Dictionary, by: Dictionary) -> void:
+	var here: Dictionary = LITTER.get(biome_at(q.pos.x, q.pos.z), {})
+	if not here.has(q.type): return
+	var l: Array = here[q.type]; if q.i % int(l[1]) != 0: return
+	var d: Dictionary = q.duplicate(); d.pos += Vector3(cos(q.rot * 3.0), 0, sin(q.rot * 3.0)) * float(l[2])
+	if is_nan(l[3]): d.pos.y = height_at(d.pos.x, d.pos.z)
+	elif q.pos.y >= 0.2: return   # pads only where there is a pool
+	else: d.pos.y = l[3]
+	if d.pos.y < 0.05: return
+	if not by.has(l[0]): by[l[0]] = []
+	by[l[0]].append(d)
 func _xf(q: Dictionary) -> Transform3D:
 	if Game.P.harvest.has(str(q.i)): return Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), q.pos - Vector3(0, 40, 0))
 	return Transform3D(Basis(Vector3.UP, q.rot).scaled(Vector3.ONE * q.scale), q.pos - Vector3(0, 0.05, 0))

@@ -5,7 +5,7 @@ from concurrent.futures import ProcessPoolExecutor
 sys.path.insert(0,str(pathlib.Path(__file__).parent))
 from sculpt import *; from bodies import BODY
 from prop_kit import PMesh, write_prop, bake_ao
-import prop_trees as T, prop_rocks as R, prop_plants as P, prop_village as H, prop_furniture as F, prop_desert as D, prop_frost as I
+import prop_trees as T, prop_rocks as R, prop_plants as P, prop_village as H, prop_furniture as F, prop_desert as D, prop_frost as I, prop_fen as N, prop_cinder as E, prop_deep as G, prop_coast as K, prop_sacred as Q
 OUT=pathlib.Path(__file__).parents[2]/"assets/props"; OUT.mkdir(parents=True,exist_ok=True); X=hexc
 def static(name,fn):
     M=PMesh(); base=name.split("_far")[0]; fn(M,np.random.default_rng(sum(map(ord,base))*7))
@@ -27,9 +27,6 @@ def rock(parts,c0,c1,tris,seed=0,moss=None):
         if moss: q=smooth(.62,.85,fn[:,1]); c=mix(c,X(moss),q[:,None])
         M.add(P,np.arange(len(P)).reshape(-1,3),N,np.repeat(c,3,0),(0,0),"root")
     return f
-def coral(M,rng):
-    for i,(c,d) in enumerate((("#ff7a8a","#ffc2b8"),("#ffa04a","#ffe0a0"),("#b06ae0","#e8c0ff"))):
-        for k in range(5): a=k*1.26+i; b=V(np.cos(i*2.1)*.5,-.1,np.sin(i*2.1)*.5); M.tube([b,b+V(np.cos(a)*.2,.4,np.sin(a)*.2),b+V(np.cos(a)*.42,.9,np.sin(a)*.42),b+V(np.cos(a)*.45,1.25,np.sin(a)*.45)],[.12,.1,.09,.07],"root",X(c),X(d),6,glow=.25)
 # --- structures and items
 W0,W1,ST=X("#6b4a30"),X("#a87c50"),X("#9a948c")
 def box(M,c,h,col,glow=0,yaw=0,top=None):
@@ -40,31 +37,11 @@ def box(M,c,h,col,glow=0,yaw=0,top=None):
             for a,b in((-1,-1),(1,-1),(1,1),(-1,1)): P.append(c+R@((n+u*a+w*b)*h));N.append(R@n);C.append(np.asarray(col)*(1.12 if ax_==1 and sg>0 else .92 if ax_==0 else 1.) if top is None or not(ax_==1 and sg>0) else top)
             F+=[(i,i+1,i+2),(i,i+2,i+3)]
     P=np.array(P); M.add(P,M._orient(P,np.array(F),np.array(N)),N,C,(glow,0),"root")
-def altar(M,rng):
-    for i in range(3): M.tube([V(0,-.4+i*.3,0),V(0,-.1+i*.3,0)],[4.2-i*.8]*2,"root",ST*.75,ST*(.9+.05*i),14)
-    for i in range(7): a=i*2*np.pi/7; b=V(np.cos(a)*3.3,.2,np.sin(a)*3.3); M.crystal(b,norm(V(-np.cos(a)*.12,1,-np.sin(a)*.12)),2.6+.8*(i%2),.42,"root",ST*.7,ST*1.08,0,5); M.crystal(b+V(-np.cos(a)*.4,1.2,-np.sin(a)*.4),norm(V(-np.cos(a),0,-np.sin(a))),.1,.12,"root",X("#6ff0e0"),X("#d0fff8"),1.,4)
-    M.ball(V(0,1.2,0),V(.5,.7,.5),"root",X("#7af0e0"),.9,8,6,X("#e0fffa")); M.tube([V(0,.4,0),V(0,.75,0)],[.8,.5],"root",ST*.8,ST,8)
-def bondstone(c0,c1,ring,g):
-    def f(M,rng):
-        M.ball(V(0,0,0),.16,"root",X(c0),0,10,8,X(c0)*.75); 
-        for ax_ in range(3): 
-            for sg in(-1,1): d=np.zeros(3); d[ax_]=sg; M.crystal(d*.1,d,.1,.055,"root",X(c1),mix(X(c1),V(1,1,1),.5),g,5)
-        M.tube([V(np.cos(a)*.165,np.sin(a)*.165*.25,np.sin(a)*.165) for a in np.linspace(0,2*np.pi,17)],[.022]*17,"root",X(ring),X(ring),5,glow=g*.5)
-    return f
 def orb(M,rng): M.crystal(V(0,-.13,0),V(0,1,0),.3,.1,"root",V(.8,.8,.8),V(1,1,1),1.,6)
 def boat(M,rng):
     M.ball(V(0,.15,0),V(.8,.4,1.7),"root",W1,0,12,6,W0)
 def pickup(M,rng):
     s=Sculpt(); s.bone("root",V(0,0,0)); s.ell(V(0,.16,0),V(.17,.16,.17),"root"); s.ell(V(0,.33,0),V(.08,.06,.08),"root",k=.05); m=s.bake(160,.04); M.add(m["v"],m["f"],m["n"],X("#c89a5a"),(0,0),"root"); M.tube([V(np.cos(a)*.085,.285,np.sin(a)*.085) for a in np.linspace(0,6.283,9)],[.018]*9,"root",X("#7a3a2a"),X("#7a3a2a"),4)
-def tool(kind):
-    """held tools: grip at the origin, handle up +Y, working edge towards -Z"""
-    def f(M,rng):
-        wd,wl=X("#7a5236"),X("#a87a4e"); st,sl=X("#8a94a0"),X("#dfe8ee"); L=.62 if kind!="hammer" else .42
-        M.tube([V(0,-.1,0),V(0,.12,.008),V(0,L*.6,-.004),V(0,L,0)],[.021,.019,.018,.022],"root",wd,wl,7); M.tube([V(0,-.06,0),V(0,.08,.004)],[.026,.024],"root",X("#4a3024"),X("#6a4432"),7)
-        if kind=="axe": M.blade(V(0,L-.05,-.01),V(0,.05,-1),V(1,0,0),.2,.1,"root",st,sl,0,0,th=.35,rings=3,shape="leaf"); M.blade(V(0,L-.05,-.05),V(0,.75,-.7),V(1,0,0),.14,.07,"root",st,sl,0,0,th=.3,rings=2); M.blade(V(0,L-.05,-.05),V(0,-.75,-.7),V(1,0,0),.14,.07,"root",st,sl,0,0,th=.3,rings=2); M.ball(V(0,L-.05,.015),V(.03,.045,.04),"root",st,0,8,5)
-        elif kind=="pick": [M.blade(V(0,L-.04,0),V(0,.12,-q),V(0,1,0),.27,.055,"root",st,sl,0,0,curl=-.35,th=.8,rings=4,shape="spike") for q in(1,-1)]; M.ball(V(0,L-.04,0),V(.032,.04,.045),"root",st,0,8,5)
-        else: _box(M,(0,L,0),(.045,.045,.085),st,"root")
-    return f
 def glider(M,rng):
     """a stitched leaf wing with wooden ribs and a hand bar, hung below the origin"""
     a,b=X("#c8623a"),X("#f2c078"); wd=X("#7a5236"); N=9
@@ -83,23 +60,25 @@ def _box(M,c,h,col,bone):
     k=Mesh(["root"]); box(k,c,V(*h),col); v,n,cc,uv,_,_,f=k.arrays(); M.add(v,f,n,cc,uv,bone)
 JOBS={}
 # occlusion per prop: (strength, radius m, ground darkening height m)
-AO=dict(oak=(.3,1.4,.9),birch=(.3,1.2,.8),giant=(.3,2.4,1.6),pine=(.25,1.2,.8),snowpine=(.2,1.2,.6),stormpine=(.25,1.0,.7),palm=(.6,1.2,.8),mushtree=(.5,1.3,.8),cactus=(.45,.9,.7),deadtree=(.35,1.,.7),charred=(.35,1.,.7),sandrock_b=(.6,1.0,.6,(.62,.52,.55)),sandrock_c=(.6,1.6,1.,(.62,.52,.55)),bush=(.25,.5,.3),berrybush=(.25,.45,.25),
+AO=dict(oak=(.3,1.4,.9),birch=(.22,1.2,0.),giant=(.3,2.4,1.6),pine=(.25,1.2,.8),snowpine=(.2,1.2,.6),stormpine=(.25,1.0,.7),palm=(.6,1.2,.8),mushtree=(.5,1.3,.8),glowcap=(.4,1.3,.8),vine_b=(.6,.9,.6),vine_c=(.6,1.5,1.),basalt_b=(.7,1.0,.6,(.6,.55,.62)),basalt_c=(.7,1.5,1.,(.6,.55,.62)),willow=(.35,1.4,.9),lantern_fungus=(.3,.6,.4),cactus=(.45,.9,.7),deadtree=(.35,1.,.7),charred=(.35,1.,.7),sandrock_b=(.6,1.0,.6,(.62,.52,.55)),sandrock_c=(.6,1.6,1.,(.62,.52,.55)),bush=(.25,.5,.3),berrybush=(.25,.45,.25),
         rock_a=(.8,.7,.3,(.55,.54,.52)),rock_b=(.85,1.1,.5,(.55,.54,.52)),rock_c=(.85,1.9,1.,(.55,.54,.52)),oreknob=(.7,.6,.35),fern=(.35,.4,.2),reeds=(.3,.5,.45),flowerpatch=(.2,.3,.12),
         **{n:(.55,.9,.6) for n in ("house","house_b","house_c")},**{n:(.6,.55,.35) for n in ("wall","gatepost","forge","well","woodpile","cart","haybale","barrels","crates","workbench","chest","tent","totem","planter","flowerpot","campfire","bench","fence","signpost","lantern_post","pen","laundry")})
-for n,mk in (TREES:=dict(oak=T.oak,birch=T.birch,giant=T.giant,pine=T.PINE,snowpine=I.snowpine,stormpine=T.STORMPINE,mushtree=T.mushtree,palm=T.palm,cactus=D.cactus,deadtree=D.snag("#6e5a48","#bca890"),charred=D.snag("#201a1c","#4c3c38",True))).items(): JOBS[n]=mk(False); JOBS[n+"_far"]=mk(True)
+for n,mk in (TREES:=dict(oak=T.oak,birch=T.birch,giant=T.giant,pine=T.PINE,snowpine=I.snowpine,stormpine=T.STORMPINE,mushtree=T.mushtree,palm=T.palm,cactus=D.cactus,deadtree=D.snag("#6e5a48","#bca890"),charred=D.snag("#201a1c","#4c3c38",True),willow=N.willow,lantern_fungus=N.lantern_fungus)).items(): JOBS[n]=mk(False); JOBS[n+"_far"]=mk(True)
+JOBS.update(glowcap=G.GLOWCAP,glowcap_far=G.GLOWCAP_FAR)
 # trees carry their far version and a horizon version as mesh LODs, so distant tiles stay cheap
-LOD={n:JOBS[n+"_far"] for n in ("oak","birch","giant","pine","snowpine","stormpine","mushtree","palm","cactus","deadtree","charred")}
+LOD={n:JOBS[n+"_far"] for n in ("oak","birch","giant","pine","snowpine","stormpine","mushtree","palm","cactus","deadtree","charred","willow","lantern_fungus","glowcap")}
 LOD.update(bush=T.bush_far,berrybush=T.berrybush_far)
 LOD['oreknob']=lambda M,rng: R.oreknob(M,rng,True)
 LOD['rock_c']=lambda M,rng: R.rock_c(M,rng,True)
 LOD['rock_b']=lambda M,rng: R.rock_b(M,rng,True)
 for k_ in ('flowerpatch','fern','reeds'): LOD[k_]=(lambda f: lambda M,rng: f(M,rng,True))(getattr(P,k_))
+LOD['rock_stack']=lambda M,rng: K.rock_stack(M,rng,True)
 LOD['rock_a']=lambda M,rng: R.rock_a(M,rng,True)
 HORIZON={n:TREES[n](2) for n in ("oak","birch","giant","pine","snowpine","stormpine","mushtree","palm")}
-JOBS.update(sandrock_b=D.sand_b,sandrock_c=D.sand_c,bush=T.bush,rock_a=R.rock_a,rock_b=R.rock_b,rock_c=R.rock_c,oreknob=R.oreknob,reeds=P.reeds,fern=P.fern,grass=P.grass,flowerpatch=P.flowerpatch,
- berrybush=T.berrybush,coral=coral,crystal=I.CRYSTAL,ice_crystal=I.ICE,
- altar=altar,**{n:getattr(H,n) for n in ("house","house_b","house_c","wall","gatepost")},
- **{n:getattr(F,n) for n in ("campfire","workbench","forge","totem","tent","chest","pen","planter","barrels","crates","fence","signpost","lantern_post","flowerpot","well","laundry","haybale","cart","woodpile","bench")},stone_rough=bondstone("#8a8478","#7fd0c0","#5a5048",.5),stone_carved=bondstone("#4a6a8a","#7af0ff","#d0c8b8",.7),stone_runed=bondstone("#4a3a78","#e08aff","#e8c050",.9),stone_firstborn=bondstone("#f0ead8","#ffd84a","#ff8a4a",1.),orb=orb,pickup=pickup,tool_axe=tool("axe"),tool_pick=tool("pick"),tool_hammer=tool("hammer"),glider=glider)
+JOBS.update(vine_b=G.vine_pillar(False),vine_c=G.vine_pillar(True),great_crystal=I.GREAT,basalt_b=E.basalt_b,basalt_c=E.basalt_c,ember_vent=E.ember_vent,ember_crystal=E.EMBER_CRYSTAL,lilypads=N.lilypads,sandrock_b=D.sand_b,sandrock_c=D.sand_c,bush=T.bush,rock_a=R.rock_a,rock_b=R.rock_b,rock_c=R.rock_c,oreknob=R.oreknob,reeds=P.reeds,fern=P.fern,grass=P.grass,flowerpatch=P.flowerpatch,
+ berrybush=T.berrybush,coral=K.coral,shells=K.shells,driftwood=K.driftwood,rock_stack=K.rock_stack,crystal=I.CRYSTAL,ice_crystal=I.ICE,
+ altar=Q.altar(""),**{"altar_"+n:Q.altar(n) for n in Q.THEMES},**{n:getattr(H,n) for n in ("house","house_b","house_c","wall","gatepost")},
+ **{n:getattr(F,n) for n in ("campfire","workbench","forge","totem","tent","chest","pen","planter","barrels","crates","fence","signpost","lantern_post","flowerpot","well","laundry","haybale","cart","woodpile","bench")},stone_rough=Q.stone_rough,stone_carved=Q.stone_carved,stone_runed=Q.stone_runed,stone_firstborn=Q.stone_firstborn,orb=orb,pickup=pickup,tool_axe=Q.tool("axe"),tool_pick=Q.tool("pick"),tool_hammer=Q.tool("hammer"),glider=glider)
 def run(j): return static(j,JOBS[j])
 if __name__=="__main__":
     a=sys.argv[1:]; js=[j for j in JOBS if not a or j in a]

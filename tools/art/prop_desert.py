@@ -109,9 +109,11 @@ def snag(c0,c1,ember=False):
             def col(p,n):
                 q=mix(hexc(c0),hexc(c1),np.clip(p[1]/4.5+.25*n[0],0,1))
                 return q*(1+.16*np.sin(np.arctan2(n[2],n[0])*3+p[1]*4.5))
+            first=[]
             def branch(p,d,l,r,depth):
                 m=p+d*l*.55+g.normal(0,l*.13,3); e=m+norm(d+g.normal(0,.5,3)+V(0,.45,0))*l*.5
                 pts=[p,m,e]
+                if not first: first.extend(spline(pts,5))
                 limb(M,pts if far else spline(pts,2),[r,r*.68,r*.4] if far else np.linspace(r,r*.4,5),col,3 if far else 7 if depth==0 else 5,ridge=0 if far else .14,rng=rng,cap=not far and depth>1)
                 if depth>=(1 if far else 2): return
                 for k in range(2 if depth else 3):
@@ -122,9 +124,16 @@ def snag(c0,c1,ember=False):
             for i in range(2 if far else 5):
                 a=i*2*np.pi/5+.3; d=V(np.cos(a),0,np.sin(a)); limb(M,[d*.15+V(0,.45,0),d*.45+V(0,.08,0),d*.95-V(0,.12,0)],[.17,.1,.03],col,4,cap=False)
             M.paint=(0,0)
-            if ember and not far:
-                for i in range(9):
-                    a=i*2.4; y=.3+i*.27; r=.34-.02*i; p=V(np.cos(a)*r*.82+.02*y,y,np.sin(a)*r*.82)
-                    lump(M,p,.075,lambda q,d: mix(hexc("#ff5a1e"),hexc("#ffd04a"),d[1]*.5+.5),rng,0,.3,squash=1.8,glow=1.)
+            if ember and not far:   # jagged seams of fire splitting the bark
+                L=np.array(first); n=len(L)
+                for k in range(5):
+                    a=k*1.257+g.uniform(-.3,.3); i0=1+int(g.integers(0,3)); i1=min(n-1,i0+int(g.integers(4,8))); P=[];N=[];C=[]
+                    for i in range(i0,i1+1):
+                        q=a+(.28 if i%2 else -.28); o=V(np.cos(q),0,np.sin(q)); side=V(-o[2],0,o[0]); rr=np.interp(i/(n-1),[0,1],[.36,.144])*1.09
+                        wd=.045*np.sin(np.pi*(i-i0+.5)/(i1-i0+1))+.004; c=L[i]+o*rr
+                        P+=[c-side*wd,c+side*wd]; N+=[o,o]; C+=[hexc("#e83a08"),hexc("#ff9a24")]
+                    P=np.array(P); F=[]
+                    for i in range(i1-i0): v=i*2; F+=[(v,v+1,v+3),(v,v+3,v+2)]
+                    M.add(P,M._orient(P,np.array(F),np.array(N)),N,C,(1.,0))
         return f
     return mk

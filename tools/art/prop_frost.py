@@ -84,12 +84,12 @@ def prism(M,rng,base,d,h,r,cols,glow,sides=6,occ=.1):
             F=[(0,1,2),(0,2,3)] if i<2 else [(0,1,2)]
             Q=np.array(P); M.add(Q,M._orient(Q,np.array(F),np.tile(nn,(4,1))),np.tile(nn,(4,1)),C,np.array([(glow*(.25+.75*t),0) for t in (t0,t0,t1,t1)]),occ=occ)
 
-def cluster(cols,glow,foot=("#3c3a52","#6a6a8a"),snow=False):
+def cluster(cols,glow,foot=("#3c3a52","#6a6a8a"),snow=False,great=1.):
     def f(M,rng):
-        prism(M,rng,V(0,-.3,0),V(.04,1,0),3.5,.46,cols,glow)
+        prism(M,rng,V(0,-.3,0),V(.04,1,0),3.5*great,.46*great**.7,cols,glow)
         for i in range(6):
             a=i*1.047+.3; o=V(np.cos(a),0,np.sin(a)); q=rng.uniform(.45,.85)
-            prism(M,rng,o*q+V(0,-.25,0),V(0,1,0)+o*rng.uniform(.25,.65),rng.uniform(1.1,2.3),rng.uniform(.18,.3),cols,glow*.9)
+            prism(M,rng,o*q+V(0,-.25,0),V(0,1,0)+o*rng.uniform(.25,.65),rng.uniform(1.1,2.3)*great,rng.uniform(.18,.3)*great**.7,cols,glow*.9)
         for i in range(9):
             a=i*.7; o=V(np.cos(a),0,np.sin(a)); q=rng.uniform(.95,1.4)
             prism(M,rng,o*q+V(0,-.08,0),V(0,1,0)+o*.8+rng.normal(0,.2,3),rng.uniform(.3,.65),rng.uniform(.07,.11),cols,glow,4)
@@ -99,3 +99,4 @@ def cluster(cols,glow,foot=("#3c3a52","#6a6a8a"),snow=False):
     return f
 CRYSTAL=cluster(["#2a1f6e","#4a44b8","#5c9ae0","#8ef0ff","#e8ffff"],.75)
 ICE=cluster(["#4a7ab8","#7ab4e0","#b4e0f4","#e4f8ff","#ffffff"],.22,("#8aa4c4","#b8cce4"),True)
+GREAT=cluster(["#1c1058","#3a2a9a","#5a6ae0","#6ae8f8","#e8ffff"],.85,("#28283e","#54547a"),False,1.7)

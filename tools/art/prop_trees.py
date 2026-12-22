@@ -82,14 +82,24 @@ def oak(far):
     return f
 def birch(far):
     def f(M,rng):
-        masses=[(V(.3,8.4,0),1.5),(V(-1.5,6.8,-.4),1.3),(V(1.65,6.3,.3),1.25),(V(-.1,5.6,1.5),1.05)]
-        white,dark=hexc("#e6e2d4"),hexc("#4a4440")
+        masses=[(V(.45,8.4,0),1.5),(V(-1.45,6.8,-.4),1.3),(V(1.85,6.3,.3),1.25),(V(.05,5.6,1.55),1.05)]
+        white,shade,moss=hexc("#ece8da"),hexc("#cdc9bd"),hexc("#62803a")
         def col(p,n):
-            band=smooth(.30,.46,noise3(V(p[0]*.6,p[1]*3.4,p[2]*.6),1.6))
-            q=mix(white,hexc("#c4bfb4"),smooth(-.2,.8,-n[0])); q=mix(q,dark,band*.9)
-            return mix(q,hexc("#5a5448"),smooth(1.1,0,p[1]))
-        crown_tree(M,rng,far,masses,[V(0,-.45,0),V(0,.3,0),V(.18,2.3,.05),V(.02,4.6,0),V(.16,6.7,-.05),V(.3,8.3,0)],[.25,.15,.115,.095,.065,.035],
-                   col,BIRCH_C,22,"small",1.22,(4,.34),paint=(-.25,.6))
+            q=mix(white,shade,smooth(-.2,.8,-n[0]))*(1+.04*noise3(p,2.3))
+            return mix(q,moss*(1+.2*noise3(p,5.)),smooth(.55,.05,p[1]+.22*noise3(p,4.,1.)))
+        trunk=[V(0,-.45,0),V(-.02,.3,0),V(.22,2.1,.06),V(.08,4.2,.02),V(.02,6.2,-.04),V(.4,8.2,0)]; rad=[.3,.19,.135,.11,.075,.035]
+        crown_tree(M,rng,far,masses,trunk,rad,col,BIRCH_C,22,"small",1.22,(4,.4),paint=(-.12,.6))
+        if far: return
+        tp=np.array(trunk); at=lambda y: V(np.interp(y,tp[:,1],tp[:,0]),y,np.interp(y,tp[:,1],tp[:,2]))
+        wide=lambda y: np.interp(y,tp[:,1],np.interp(np.linspace(0,1,len(tp)),np.linspace(0,1,len(rad)),rad))
+        dark=hexc("#3e3934")
+        for k in range(16):   # lenticels: short dark dashes across the bark
+            y=rng.uniform(.6,5.4); a=k*2.4; o=V(np.cos(a),0,np.sin(a)); s=V(-o[2],0,o[0]); r=wide(y)*1.06; w=r*rng.uniform(.45,.85); h=rng.uniform(.018,.045); c=at(y)+o*r
+            P=np.array([c-s*w-o*r*.22,c+V(0,h,0),c+s*w-o*r*.22,c-V(0,h,0)]); N=np.tile(o,(4,1)); M.add(P,M._orient(P,np.array([(0,1,2),(0,2,3)]),N),N,[dark]*4,(0,0),occ=0.)
+        for y,a,l in ((2.7,2.8,1.25),(3.7,.4,1.05),(4.5,4.4,.9)):   # bare side branches, each forked
+            o=V(np.cos(a),0,np.sin(a)); b=at(y); m=b+o*l*.55+V(0,l*.28,0); e=b+o*l+V(0,l*.75,0); w=wide(y)*.55
+            limb(M,spline([b,m,e],2),np.linspace(w,.012,5),col,5,cap=False)
+            limb(M,[m,m+o*l*.35+V(0,l*.05,0)+V(-o[2],0,o[0])*l*.2],[w*.45,.01],col,4,cap=False)
     return f
 def strand(M,rng,p,L,w,c0,c1,n=3,sway=.45,glow=0.):
     """a beard of hanging moss"""
@@ -116,8 +126,8 @@ def giant(far):
         M.paint=(-.65,.3)
         for i in range(3 if far else 7):
             a=i*2*np.pi/(3 if far else 7)+rng.uniform(-.3,.3); d=V(np.cos(a),0,np.sin(a)); l=rng.uniform(2.1,3.1)
-            pts=[d*.55+V(0,2.1,0),d*1.15+V(0,.75,0),d*1.8+V(0,.22,0),d*l+V(rng.uniform(-.3,.3),-.15,rng.uniform(-.3,.3))]
-            limb(M,pts if far else spline(pts,2),[.5,.34,.2,.05] if far else np.linspace(.52,.05,7),col,3 if far else 6,ridge=.08,rng=rng,cap=False)
+            pts=[d*.25+V(0,2.9,0),d*.9+V(0,1.25,0),d*1.75+V(0,.3,0),d*l+V(rng.uniform(-.3,.3),-.15,rng.uniform(-.3,.3))]
+            limb(M,pts if far else spline(pts,2),[.16,.38,.22,.05] if far else [.1,.27,.42,.34,.24,.15,.05],col,3 if far else 6,ridge=.08,rng=rng,cap=False)
         M.paint=(0,0)
         sage,pale=hexc("#5e8468"),hexc("#b4ccA0")
         for k,(c,r) in enumerate(masses):
@@ -187,20 +197,20 @@ STORMPINE=pine(6.6,2.15,9,11,["#2c4c56","#3a5e62","#4c746c","#668a78","#8aa68c"]
 # ---- palm
 def palm(far):
     def f(M,rng):
-        pts=np.array([V(1.15*t*t,7.4*t,0) for t in np.linspace(-.05,1,5 if far else 15)])
+        pts=np.array([V(1.7*abs(t)**1.7-.2*np.sin(t*np.pi),7.2*t,0) for t in np.linspace(-.05,1,5 if far else 15)])
         rr=np.linspace(.29,.15,len(pts))
         if not far: rr=rr*(1+.13*(np.arange(len(pts))%2)); rr[0]*=1.4; rr[1]*=1.15
         M.paint=(-.4,1.6)
         limb(M,pts,rr,lambda p,n: ramp(["#6e5236","#98744e","#bb9866"],p[1]/7.4)*(1+.13*np.sin(p[1]*9)),5 if far else 9,cap=False)
-        M.paint=(0,0); top=V(1.15,7.45,0)
-        n=9 if far!=2 else 5
-        for ringi,(cnt,L,lift,dark) in enumerate(((n,3.5,.45,0.),(5,2.5,1.15,.12)) if not far else ((n,3.6,.55,0.),)):
+        M.paint=(0,0); top=V(1.7,7.25,0)
+        n=11 if not far else 5 if far==2 else 9
+        for ringi,(cnt,L,lift,dark) in enumerate(((n,3.6,.4,0.),(7,2.9,1.0,.08),(4,1.7,2.1,-.08),(3,2.6,-.35,.5)) if not far else ((n,3.9,.55,0.),) if far==2 else ((n,3.7,.5,0.),(4,2.2,1.6,0.))):
             for i in range(cnt):
                 a=i*2*np.pi/cnt+ringi*.6+rng.uniform(-.2,.2); d=V(np.cos(a),0,np.sin(a)); s=V(-d[2],0,d[0]); l=L*rng.uniform(.85,1.12)
                 m=2 if far==2 else 3 if far else 6
                 path=[top+d*l*t+V(0,l*(lift*t-(lift+.32)*t*t),0) for t in np.linspace(.03,1,m)]
                 w=[l*.27*np.sin(np.pi*(.16+.8*t))+.02 for t in np.linspace(0,1,m)]
-                cols=[ramp(["#2c5a32","#47823a","#73a23e","#aebc4c"],.12+.8*t+rng.uniform(-.08,.08)-dark) for t in np.linspace(0,1,m)]
+                cols=[ramp(["#8a6a34","#a8883e","#c4a858"],.2+.7*t) if dark>.3 else ramp(["#2c5a32","#47823a","#73a23e","#aebc4c"],.12+.8*t+rng.uniform(-.08,.08)-dark) for t in np.linspace(0,1,m)]
                 nr=[norm(d*.25*(j/m)+V(0,1,0)) for j in range(m)]
                 for q in ((-1,1) if not far else (0,)):   # two halves folded down from the rib
                     if far: ribbon(M,path,[s]*m,[x*1.15 for x in w],cols,nr,list(np.linspace(0,.4,m)),"frond")
@@ -208,8 +218,8 @@ def palm(far):
                         sv=norm(s*q+V(0,-.42,0)); 
                         half_ribbon(M,path,sv,w,cols,[norm(x+s*q*.5) for x in nr],list(np.linspace(0,.4,m)),q)
         if not far:
-            for k,a in enumerate((0,2.1,4.2,5.4)):
-                lump(M,top+V(np.cos(a)*.24,-.22-.08*(k%2),np.sin(a)*.24),.2,lambda p,d: ramp(["#4a3020","#80582e","#b08844"],d[1]*.5+.5),rng,1,.04)
+            for k,a in enumerate((0,1.0,2.1,3.1,4.2,5.0,5.7)):
+                lump(M,top+V(np.cos(a)*(.26+.1*(k%2)),-.2-.25*(k%2),np.sin(a)*(.26+.1*(k%2))),.23,lambda p,d: ramp(["#4a3020","#80582e","#b08844"],d[1]*.5+.5),rng,1,.04)
     return f
 def half_ribbon(M,pts,sv,widths,colors,normals,sway,side):
     n=len(pts); P=[];N=[];C=[];U=[];U2=[]
@@ -256,12 +266,15 @@ def stalk(M,rng,base,top,r,far,cols=("#6a6488","#cfc4c0","#efe4d4")):
 MUSH=(( (0,0),4.15,1.95, ["#3b2a72","#54389a","#7a52bc","#b47ad8"],"#f0b8f0","#8ce8e0",(.1,1,-.06)),
       ((1.3,.7),2.5,1.1, ["#1f4a72","#2a6a94","#3a94ac","#6ac8c4"],"#b8f4e0","#f0c8f4",(.3,1,.12)),
       ((-1.05,.8),1.7,.78, ["#6a2a68","#92367c","#bc5492","#e88cb0"],"#ffd0d8","#f8e0b0",(-.34,1,.16)))
-def mushtree(far):
+DEEP=(( (0,0),4.6,1.8, ["#123a58","#1a5a7a","#2a8a9a","#6ad8c8"],"#c8fff0","#9ffce0",(.2,1,.05)),
+      ((1.4,.6),3.0,1.15, ["#22245a","#343a8a","#4a62b8","#8aa8f0"],"#d8e8ff","#a8d0ff",(.36,1,.1)),
+      ((-1.1,.8),1.9,.8, ["#12483e","#1e6a58","#38947a","#80d8b0"],"#e0ffe8","#c8ffd0",(-.34,1,.18)))
+def mushtree(far,MUSH=None,glow=.5,stalks=("#6a6488","#cfc4c0","#efe4d4")):
     def f(M,rng):
-        for n,((x,z),h,r,top,rim,gill,up) in enumerate(MUSH):
+        for n,((x,z),h,r,top,rim,gill,up) in enumerate(MUSH or globals()["MUSH"]):
             up=norm(V(*up)); head=V(x,h,z)+V(up[0],0,up[2])*h*.12
-            M.paint=(-.3,.3); stalk(M,rng,V(x,0,z),head+V(0,r*.12,0),r*.17,far); M.paint=(0,0)
-            cap(M,head,r,r*.66,6 if far==2 else 8 if far else 24 if n==0 else 16,top,rim,gill,up,far)
+            M.paint=(-.3,.3); stalk(M,rng,V(x,0,z),head+V(0,r*.12,0),r*.17,far,stalks); M.paint=(0,0)
+            cap(M,head,r,r*.66,6 if far==2 else 8 if far else 24 if n==0 else 16,top,rim,gill,up,far,min(1.,glow))
             if far: continue
             ax=norm(np.cross(up,V(.2,0,1))); az=np.cross(ax,up)
             for k in range(14 if n==0 else 7):   # pale freckles, raised a little off the skin
