@@ -4,7 +4,11 @@ class_name World extends Node3D
 const HALF := 1600.0
 const CHUNK := 64.0
 const NC := 50
-var NEAR: float = [55.0, 80.0, 105.0][Game.quality]
+var NEAR: float = [42.0, 64.0, 100.0][Game.quality]
+var _super := []              # 13 x 13 merged far terrain tiles of 256 m
+var _super_mesh := []
+var _slod := PackedByteArray()
+var grass_mm: MultiMesh
 const RADII := {"oak": .55, "birch": .4, "pine": .5, "giant": 1.3, "mushtree": .6, "palm": .4, "cactus": .6, "deadtree": .5, "snowpine": .5, "charred": .5, "crystal": 1.1, "coral": .7, "stormpine": .45, "rock_a": 1.1, "rock_b": 1.3, "rock_c": 2.7, "oreknob": .9, "berrybush": .7}
 const SMALL := ["bush", "reeds", "fern", "berrybush", "flowerpatch", "coral", "oreknob", "rock_a"]
 const HAS_FAR := ["oak", "birch", "pine", "giant", "mushtree", "palm", "cactus", "deadtree", "snowpine", "charred", "stormpine"]
@@ -101,6 +105,7 @@ func _ready() -> void:
 	var nz := FastNoiseLite.new(); nz.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH; nz.frequency = 0.012; nz.fractal_octaves = 4; var ni := nz.get_seamless_image(256, 256); ni.generate_mipmaps(); _tex.noise = ImageTexture.create_from_image(ni)
 	_terrain_mat = _mat("terrain"); _grass_mat = _mat("grass"); _water_mat = _mat("water")
 	for s in [2, 4, 8, 16]: _grids.append(_grid(s))
+	for s in [8, 16]: _super_mesh.append(_grid(s, 256.0))
 	_lod.resize(NC * NC); _lod.fill(255)
 	for c in NC * NC:
 		var m := MeshInstance3D.new(); m.position = Vector3((c % NC) * CHUNK - HALF, 0, (c / NC) * CHUNK - HALF); m.material_override = _terrain_mat; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -108,15 +113,26 @@ func _ready() -> void:
 		for a in 9: for b in 9: var v := _h((c % NC) * 32 + a * 4, (c / NC) * 32 + b * 4); lo = minf(lo, v); hi = maxf(hi, v)
 		if hi < -16.0: _chunks.append(null); m.free(); continue
 		m.custom_aabb = AABB(Vector3(0, lo - 14, 0), Vector3(CHUNK, hi - lo + 24, CHUNK)); add_child(m); _chunks.append(m)
+	_merge_far()
 	_water = MeshInstance3D.new(); var pm := PlaneMesh.new(); pm.size = Vector2(2600, 2600); pm.subdivide_width = 60; pm.subdivide_depth = 60; _water.mesh = pm; _water.material_override = _water_mat; _water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(_water)
 	_build_grass(); _build_sky(); _build_weather(); _build_altars()
 
+func _merge_far() -> void:
+	_slod.resize(169); _slod.fill(255)
+	for s in 169:
+		var box := AABB(); var any := false
+		for q in 16:
+			var x: int = (s % 13) * 4 + q % 4; var z: int = (s / 13) * 4 + q / 4
+			if x >= NC or z >= NC or _chunks[z * NC + x] == null: continue
+			var b: AABB = _chunks[z * NC + x].custom_aabb; b.position += _chunks[z * NC + x].position; box = box.merge(b) if any else b; any = true
+		if not any: _super.append(null); continue
+		var m := MeshInstance3D.new(); m.position = Vector3((s % 13) * 256.0 - HALF, 0, (s / 13) * 256.0 - HALF); m.material_override = _terrain_mat; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; box.position -= m.position; m.custom_aabb = box; m.visible = false; add_child(m); _super.append(m)
 func _mat(n: String) -> ShaderMaterial:
 	var m := ShaderMaterial.new(); m.shader = load("res://shaders/%s.gdshader" % n)
 	for k in _tex: m.set_shader_parameter(k + "_tex", _tex[k])
 	return m
-func _grid(step: int) -> Mesh:
-	var n := int(CHUNK) / step; var v := PackedVector3Array(); var uv := PackedVector2Array(); var ix := PackedInt32Array()
+func _grid(step: int, span := CHUNK) -> Mesh:
+	var n := int(span) / step; var v := PackedVector3Array(); var uv := PackedVector2Array(); var ix := PackedInt32Array()
 	for j in n + 1: for i in n + 1: v.append(Vector3(i * step, 0, j * step)); uv.append(Vector2.ZERO)
 	for j in n: for i in n: var a := j * (n + 1) + i; ix.append_array([a, a + 1, a + n + 1, a + 1, a + n + 2, a + n + 1])
 	var edge := []
@@ -138,8 +154,9 @@ func prop_mat(kind: String) -> ShaderMaterial:
 		_mats[kind] = m
 	return _mats[kind]
 func _build_grass() -> void:
-	var n: int = [4500, 10000, 20000][Game.quality]; var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = prop_mesh("grass"); mm.instance_count = n; var r := RandomNumberGenerator.new(); r.seed = 4; var side := int(ceil(sqrt(n))); var a: float = [44.0, 56.0, 72.0][Game.quality]
-	for i in n: mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, r.randf() * TAU).scaled(Vector3.ONE * r.randf_range(0.8, 1.35)), Vector3(((i % side) + r.randf()) * a / side - a / 2, 0, ((i / side) + r.randf()) * a / side - a / 2)))
+	var n: int = [3200, 7200, 18000][Game.quality]; var mm := MultiMesh.new(); grass_mm = mm; mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = prop_mesh("grass"); mm.instance_count = n; var r := RandomNumberGenerator.new(); r.seed = 4; var side := int(ceil(sqrt(n))); var a: float = [38.0, 50.0, 70.0][Game.quality]; var ord := range(n)
+	for i in range(n - 1, 0, -1): var j := r.randi() % (i + 1); var o: int = ord[i]; ord[i] = ord[j]; ord[j] = o
+	for i in n: mm.set_instance_transform(ord[i], Transform3D(Basis(Vector3.UP, r.randf() * TAU).scaled(Vector3.ONE * r.randf_range(0.8, 1.35)), Vector3(((i % side) + r.randf()) * a / side - a / 2, 0, ((i / side) + r.randf()) * a / side - a / 2)))
 	var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.material_override = _grass_mat; mi.custom_aabb = AABB(Vector3(-2000, -50, -2000), Vector3(4000, 400, 4000)); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; _grass_mat.set_shader_parameter("area", a); add_child(mi)
 func _build_altars() -> void:
 	for s in meta.sites:
@@ -168,13 +185,23 @@ func update_focus(p: Vector3) -> void:
 	for k in _fx: _fx[k].global_position = p + Vector3(0, 13.0 if k != "motes" else 2.5, 0)
 	if p.distance_squared_to(_last) > 64.0: _last = p; _stream()
 func _stream() -> void:
+	var K: float = [0.7, 1.0, 1.4][Game.quality]
+	for s in 169:
+		if _super[s] == null: continue
+		var e := maxf(absf((s % 13 + 0.5) * 256.0 - HALF - focus.x), absf((s / 13 + 0.5) * 256.0 - HALF - focus.z)) - 96.0; var l := 9 if e < 230.0 * K else (0 if e < 480.0 * K else 1)
+		if l != _slod[s]:
+			_slod[s] = l; _super[s].visible = l < 9
+			if l < 9: _super[s].mesh = _super_mesh[l]
 	for c in NC * NC:
 		if _chunks[c] == null: continue
-		var d := maxf(absf((c % NC + 0.5) * CHUNK - HALF - focus.x), absf((c / NC + 0.5) * CHUNK - HALF - focus.z)); var k: float = [0.7, 1.0, 1.4][Game.quality]
-		var l := 0 if d < 110 * k else (1 if d < 230 * k else (2 if d < 480 * k else 3))
+		var big: bool = _slod[(c / NC / 4) * 13 + (c % NC) / 4] < 9
+		if _chunks[c].visible == big: _chunks[c].visible = not big
+		if big: continue
+		var d := maxf(absf((c % NC + 0.5) * CHUNK - HALF - focus.x), absf((c / NC + 0.5) * CHUNK - HALF - focus.z))
+		var l := 0 if d < 110 * K else (1 if d < 230 * K else (2 if d < 480 * K else 3))
 		if l != _lod[c]: _lod[c] = l; _chunks[c].mesh = _grids[l]
 	var want := {}; var r := int(ceil((NEAR + 10) / CHUNK)); var cx := int((focus.x + HALF) / CHUNK); var cz := int((focus.z + HALF) / CHUNK)
-	for j in range(cz - r, cz + r + 1): for i in range(cx - r, cx + r + 1): if i >= 0 and j >= 0 and i < NC and j < NC: want[j * NC + i] = true
+	for j in range(cz - r, cz + r + 1): for i in range(cx - r, cx + r + 1): if i >= 0 and j >= 0 and i < NC and j < NC and Vector2(maxf(0.0, absf((i + 0.5) * CHUNK - HALF - focus.x) - CHUNK * 0.5), maxf(0.0, absf((j + 0.5) * CHUNK - HALF - focus.z) - CHUNK * 0.5)).length() < NEAR + 10.0: want[j * NC + i] = true
 	for c in _near.keys(): if not want.has(c): _near[c].node.queue_free(); _near.erase(c)
 	for c in want: if not _near.has(c): _near[c] = _make_props([c], false)
 	var fw := {}; var F: float = prop_mat("far").get_shader_parameter("far_limit"); var sc := 256.0; var fr := int(ceil(F / sc)); var fx := int((focus.x + HALF) / sc); var fz := int((focus.z + HALF) / sc)
@@ -195,7 +222,7 @@ func _make_props(cs: Array, far: bool) -> Dictionary:
 	for t in by:
 		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = prop_mesh(t + "_far" if far else t); mm.instance_count = by[t].size()
 		for i in by[t].size(): var q: Dictionary = by[t][i]; q["mm"] = mm; q["mi"] = i; mm.set_instance_transform(i, _xf(q))
-		var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.material_override = prop_mat("far" if far else ("small" if t in SMALL else "near")); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if far or t in ["fern", "reeds", "flowerpatch"] else GeometryInstance3D.SHADOW_CASTING_SETTING_ON; node.add_child(mi)
+		var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.material_override = prop_mat("far" if far else ("small" if t in SMALL else "near")); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if far or t in ["fern", "reeds", "flowerpatch"] or (Game.quality == 0 and t in SMALL) else GeometryInstance3D.SHADOW_CASTING_SETTING_ON; node.add_child(mi)
 	return {"node": node, "props": all}
 func _xf(q: Dictionary) -> Transform3D:
 	if Game.P.harvest.has(str(q.i)): return Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), q.pos - Vector3(0, 40, 0))
@@ -210,6 +237,7 @@ func shake_prop(q: Dictionary) -> void:
 
 func _process(dt: float) -> void:
 	if headless: return
+	Game.adapt(dt)
 	_t += dt
 	var c: float = Game.P.clock; var ang := (c - 0.25) * TAU; var alt := sin(ang); var day := smoothstep(-0.08, 0.22, alt); var gold := clampf(1.0 - absf(alt - 0.06) / 0.24, 0.0, 1.0)
 	var B: Dictionary = DB.biomes[Game.biome]; weather = Game.weather_in(Game.biome); var k := clampf(dt * 0.5, 0.0, 1.0) if _t > 0.3 else 1.0

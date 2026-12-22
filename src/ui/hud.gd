@@ -28,12 +28,14 @@ func _layout() -> void:
 	btns = {"beast": B.call(-88, -92, 52), "m0": B.call(-192, -44, 33), "m1": B.call(-196, -124, 33), "m2": B.call(-150, -194, 33), "m3": B.call(-68, -208, 33), "throw": B.call(-284, -52, 37), "bait": B.call(-292, -140, 27), "lock": B.call(-252, -208, 27), "jump": B.call(-44, -300, 35), "dodge": B.call(-128, -278, 28), "crouch": B.call(-204, -278, 24), "ride": B.call(-44, -384, 25), "menu": {"pos": Vector2(size.x - 46, 44), "r": 26.0}}
 	if hint != "": btns["use"] = {"pos": Vector2(size.x * 0.5 + 170, size.y * 0.62), "r": 36.0}
 func _process(dt: float) -> void:
+	var pad := Game.safe_pad(); offset_left = pad.x; offset_right = -pad.y
 	for t in toasts: t[2] -= dt
 	toasts = toasts.filter(func(t): return t[2] > 0.0); banner_t = maxf(0.0, banner_t - dt); _flash_t += dt; _layout(); queue_redraw()
 
 # ---- input ----
 func _unhandled_input(e: InputEvent) -> void:
 	if pl == null or not visible: return
+	e = make_input_local(e)
 	if bonding and is_instance_valid(bonding) and bonding.phase in ["pulse", "wait"]:
 		if (e is InputEventScreenTouch and e.pressed) or (e is InputEventMouseButton and e.pressed and not DisplayServer.is_touchscreen_available()) or (e is InputEventKey and e.pressed and not e.echo and e.physical_keycode in [KEY_SPACE, KEY_F, KEY_E]): bonding.tap()
 		return
@@ -123,29 +125,29 @@ func _draw() -> void:
 	var cx := W * 0.5; draw_line(Vector2(cx - 200, 36), Vector2(cx + 200, 36), Color(1, 1, 1, 0.5), 1.5, true); draw_colored_polygon(PackedVector2Array([Vector2(cx - 5, 36), Vector2(cx, 31), Vector2(cx + 5, 36), Vector2(cx, 41)]), Color.WHITE)
 	var head := wrapf(-pl.cam_yaw, -PI, PI)
 	for q in [["N", 0.0], ["E", PI / 2], ["S", PI], ["W", -PI / 2]]: var d := wrapf(q[1] - head, -PI, PI); if absf(d) < 1.15: _text(Vector2(cx + d * 170, 28), q[0], 16, Color(1, 1, 1, 1.0 - absf(d) / 1.3), C)
-	for m in main.markers(): var v: Vector3 = m[0] - pl.global_position; var d2 := wrapf(atan2(v.x, -v.z) - head, -PI, PI); if absf(d2) < 1.15: var mp := Vector2(cx + d2 * 170, 50); draw_circle(mp, 4.5, m[1]); _text(mp + Vector2(0, 19), "%dm" % v.length(), 11, Color(m[1], 0.9), C)
+	for m in main.markers(): var v: Vector3 = m[0] - pl.global_position; var d2 := wrapf(atan2(v.x, -v.z) - head, -PI, PI); if absf(d2) < 1.15: var mp := Vector2(cx + d2 * 170, 50); draw_circle(mp, 4.5, m[1]); _text(mp + Vector2(0, 19), "%dm" % v.length(), 14, Color(m[1], 0.9), C)
 	# warden
 	_text(Vector2(24, 34), "%s  Lv %d" % [P.name, P.level], 17); _bar(Vector2(24, 44), 190, 8, P.hp / Game.max_hp(), Color("#e8604a")); _bar(Vector2(24, 56), 150, 5, P.stamina / 100.0, Color("#f0d060")); _bar(Vector2(24, 65), 110, 4, P.food / 100.0, Color("#90c860")); _bar(Vector2(24, 73), 190, 2, float(P.xp) / Rules.warden_xp_for(P.level), Color("#80d8ff"))
 	var hh := int(P.clock * 24.0); _text(Vector2(24, 96), "%s   Day %d  %02d:%02d   %s" % [DB.biomes[Game.biome].name, P.day, hh, int(fmod(P.clock * 1440.0, 60.0)), Game.weather_in(Game.biome).capitalize()], 13, Color(1, 1, 1, 0.85))
-	if pl.exposure > 0.02: _bar(Vector2(24, 104), 120, 5, pl.exposure, Color("#ff9a50")); _text(Vector2(150, 111), main.hazard(), 12, Color("#ffc090"))
+	if pl.exposure > 0.02: _bar(Vector2(24, 104), 120, 5, pl.exposure, Color("#ff9a50")); _text(Vector2(150, 111), main.hazard(), 14, Color("#ffc090"))
 	# tracked task
 	var ty := 134.0
 	for id in P.quests.keys().slice(0, 2):
 		var q: Dictionary = DB.quest_by_id[id]; _text(Vector2(24, ty), q.name, 14, Color("#ffe3a0")); ty += 17
-		if Game.quest_complete(id): _text(Vector2(32, ty), "Return to %s" % main.NPC_NAMES[q.giver], 12, Color("#c8f0a0")); ty += 16
-		else: for i in q.steps.size(): var s: Dictionary = q.steps[i]; var v: float = P.quests[id].prog[i]; if v < s.count: _text(Vector2(32, ty), s.text + ("  %d/%d" % [v, s.count] if s.count > 1 else ""), 12, Color(1, 1, 1, 0.85)); ty += 15
+		if Game.quest_complete(id): _text(Vector2(32, ty), "Return to %s" % main.NPC_NAMES[q.giver], 14, Color("#c8f0a0")); ty += 16
+		else: for i in q.steps.size(): var s: Dictionary = q.steps[i]; var v: float = P.quests[id].prog[i]; if v < s.count: _text(Vector2(32, ty), s.text + ("  %d/%d" % [v, s.count] if s.count > 1 else ""), 14, Color(1, 1, 1, 0.85)); ty += 15
 		ty += 6
 	_plate(C)
 	# buttons
 	var c := pl.companion; var b := P.party[P.active] as Dictionary if P.party.size() > 0 else {}
 	if not b.is_empty():
 		var bp: Vector2 = btns.beast.pos; var attacking := c != null and is_instance_valid(c) and c.order_target != null; draw_circle(bp, 52, Color(DB.el_color(DB.beasts[b.id].elements[0]).darkened(0.45), 0.85)); var ic := DB.icon(b.id); if ic: draw_texture_rect(ic, Rect2(bp - Vector2(46, 48), Vector2(92, 92)), false, Color.WHITE if b.hp > 0 else Color(0.4, 0.4, 0.4))
-		draw_arc(bp, 52, 0, TAU, 48, Color("#ffcf70") if attacking else Color(1, 1, 1, 0.75), 3.0, true); var nw := maxf(92, font.get_string_size(Game.bname(b), 0, -1, 15).x + 24); draw_colored_polygon(PackedVector2Array([bp + Vector2(-nw / 2 - 8, 56), bp + Vector2(-nw / 2, 44), bp + Vector2(nw / 2, 44), bp + Vector2(nw / 2 + 8, 56), bp + Vector2(nw / 2, 68), bp + Vector2(-nw / 2, 68)]), Color(0.1, 0.14, 0.2, 0.9)); _text(bp + Vector2(0, 61), Game.bname(b), 15, Color.WHITE, C); _bar(bp + Vector2(-46, 71), 92, 6, b.hp / float(Rules.stat(b, "hp")), Color("#5ac8f0")); _text(bp + Vector2(0, -56), "Lv %d" % b.level, 12, LINE, C)
+		draw_arc(bp, 52, 0, TAU, 48, Color("#ffcf70") if attacking else Color(1, 1, 1, 0.75), 3.0, true); var nw := maxf(92, font.get_string_size(Game.bname(b), 0, -1, 15).x + 24); draw_colored_polygon(PackedVector2Array([bp + Vector2(-nw / 2 - 8, 56), bp + Vector2(-nw / 2, 44), bp + Vector2(nw / 2, 44), bp + Vector2(nw / 2 + 8, 56), bp + Vector2(nw / 2, 68), bp + Vector2(-nw / 2, 68)]), Color(0.1, 0.14, 0.2, 0.9)); _text(bp + Vector2(0, 61), Game.bname(b), 15, Color.WHITE, C); _bar(bp + Vector2(-46, 71), 92, 6, b.hp / float(Rules.stat(b, "hp")), Color("#5ac8f0")); _text(bp + Vector2(0, -56), "Lv %d" % b.level, 14, LINE, C)
 		for i in 4:
 			if i >= b.moves.size(): _btn("m%d" % i, Color(INK, 0.3)); continue
-			var m: Dictionary = DB.moves[b.moves[i]]; var cd: float = (c.cds.get(b.moves[i], 0.0) / float(m.cooldown)) if c != null and is_instance_valid(c) else 0.0; var q := _btn("m%d" % i, Color(DB.el_color(m.element).darkened(0.35), 0.85), c != null and is_instance_valid(c) and c.order_move == b.moves[i], cd); var nm: PackedStringArray = m.name.split(" "); for j in nm.size(): _text(q + Vector2(0, 4 + (j - (nm.size() - 1) * 0.5) * 12), nm[j], 11, Color.WHITE, C)
+			var m: Dictionary = DB.moves[b.moves[i]]; var cd: float = (c.cds.get(b.moves[i], 0.0) / float(m.cooldown)) if c != null and is_instance_valid(c) else 0.0; var q := _btn("m%d" % i, Color(DB.el_color(m.element).darkened(0.35), 0.85), c != null and is_instance_valid(c) and c.order_move == b.moves[i], cd); var nm: PackedStringArray = m.name.split(" "); for j in nm.size(): _text(q + Vector2(0, 4 + (j - (nm.size() - 1) * 0.5) * 12), nm[j], 14, Color.WHITE, C)
 	_ico("throw", _btn("throw"), 34, Color("#a8f4ff") if Game.count(stone) > 0 else Color(1, 1, 1, 0.3)); _text(btns.throw.pos + Vector2(0, 32), "x%d" % Game.count(stone), 13, Color.WHITE, C)
-	_ico("bait", _btn("bait"), 26, Color("#ffb0b8") if Game.count(bait_i) > 0 else Color(1, 1, 1, 0.3)); _text(btns.bait.pos + Vector2(0, 26), "x%d" % Game.count(bait_i), 11, Color.WHITE, C)
+	_ico("bait", _btn("bait"), 26, Color("#ffb0b8") if Game.count(bait_i) > 0 else Color(1, 1, 1, 0.3)); _text(btns.bait.pos + Vector2(0, 26), "x%d" % Game.count(bait_i), 14, Color.WHITE, C)
 	_ico("lock", _btn("lock", INK, pl.lock != null), 27); _ico("jump", _btn("jump"), 32); _ico("dodge", _btn("dodge"), 26); _ico("crouch", _btn("crouch", INK, pl.crouching), 24); _ico("menu", _btn("menu"), 26)
 	if c != null and is_instance_valid(c) and c.def.ride: _ico("ride", _btn("ride", INK, pl.riding), 25)
 	if hint != "" and btns.has("use"): _ico("use", _btn("use", Color(0.2, 0.32, 0.2, 0.8)), 34); _text(btns.use.pos + Vector2(46, 6), hint, 16)
@@ -161,13 +163,13 @@ func _plate(C: int) -> void:
 	var top := t.global_position + Vector3(0, t.model.height() + 0.5, 0); if pl.cam.is_position_behind(top): return
 	var s := pl.cam.unproject_position(top); s.x = clampf(s.x, 130, size.x - 330); s.y = clampf(s.y, 130, size.y - 260); var col := Color("#4a9a3a") if t.data.level <= Game.P.level + 3 else (Color("#c89030") if t.data.level <= Game.P.level + 10 else Color("#b83a30")); var o := s - Vector2(70, 40)
 	draw_colored_polygon(PackedVector2Array([o + Vector2(-20, 0), o + Vector2(0, -20), o + Vector2(20, 0), o + Vector2(0, 20)]), Color(col, 0.95)); draw_polyline(PackedVector2Array([o + Vector2(-20, 0), o + Vector2(0, -20), o + Vector2(20, 0), o + Vector2(0, 20), o + Vector2(-20, 0)]), Color.WHITE, 1.6, true); _text(o + Vector2(0, 6), str(int(t.data.level)), 16, Color.WHITE, C)
-	_text(o + Vector2(27, -12), "Level %d" % t.data.level + ("   Echo" if t.echo else ""), 12, Color(1, 1, 1, 0.9)); _text(o + Vector2(27, 8), t.def.name, 19, Rules.RARITY_COLOR[t.def.rarity].lerp(Color.WHITE, 0.45)); _bar(o + Vector2(27, 14), 136, 6, t.hp_ratio(), Color("#ee5a40")); var x := 27.0
-	for e in t.def.elements: draw_circle(o + Vector2(x + 5, 30), 5, DB.el_color(e)); _text(o + Vector2(x + 14, 35), DB.elements.names[e], 12, DB.el_color(e).lightened(0.35)); x += 22 + font.get_string_size(DB.elements.names[e], 0, -1, 12).x
-	for k in t.status: _text(o + Vector2(x, 35), k, 12, Color(Beast.STATUS_COL[k])); x += 8 + font.get_string_size(k, 0, -1, 12).x
+	_text(o + Vector2(27, -12), "Level %d" % t.data.level + ("   Echo" if t.echo else ""), 14, Color(1, 1, 1, 0.9)); _text(o + Vector2(27, 8), t.def.name, 19, Rules.RARITY_COLOR[t.def.rarity].lerp(Color.WHITE, 0.45)); _bar(o + Vector2(27, 14), 136, 6, t.hp_ratio(), Color("#ee5a40")); var x := 27.0
+	for e in t.def.elements: draw_circle(o + Vector2(x + 5, 30), 5, DB.el_color(e)); _text(o + Vector2(x + 14, 35), DB.elements.names[e], 14, DB.el_color(e).lightened(0.35)); x += 22 + font.get_string_size(DB.elements.names[e], 0, -1, 14).x
+	for k in t.status: _text(o + Vector2(x, 35), k, 14, Color(Beast.STATUS_COL[k])); x += 8 + font.get_string_size(k, 0, -1, 14).x
 	if t.echo: return
 	var ctx := Bonding.context(t, stone); var ch := Rules.bond_chance(t.data.id, t.data.level, ctx); var known: bool = int(Game.P.fam.get(t.data.id, 0)) >= 2 or Game.P.caught.has(t.data.id); _text(o + Vector2(27, 53), "Bond: " + Rules.chance_word(ch), 13, Color("#ff9080").lerp(Color("#90f8c0"), clampf(ch * 2.2, 0, 1)))
-	var tip: String = t.def.capture.condition if known else "Its habits are still unknown to you."; var ok: bool = ctx.condition and t.def.capture.condition_id != "none"; _text(o + Vector2(27, 69), (("Ready: " if ok else "") + tip).left(74), 11, Color("#a8f8c8") if ok and known else Color(1, 1, 1, 0.75))
-	if t.bait_t > 0: _text(o + Vector2(27, 84), "Eating" + (" its favourite" if t.bait == "preferred" else ""), 11, Color("#ffc0d8"))
+	var tip: String = t.def.capture.condition if known else "Its habits are still unknown to you."; var ok: bool = ctx.condition and t.def.capture.condition_id != "none"; _text(o + Vector2(27, 69), (("Ready: " if ok else "") + tip).left(74), 14, Color("#a8f8c8") if ok and known else Color(1, 1, 1, 0.75))
+	if t.bait_t > 0: _text(o + Vector2(27, 84), "Eating" + (" its favourite" if t.bait == "preferred" else ""), 14, Color("#ffc0d8"))
 func _ritual(C: int) -> void:
 	if bonding == null or not is_instance_valid(bonding) or not is_instance_valid(bonding.beast) or not bonding.phase in ["pulse", "wait"]: return
 	var c := Vector2(size.x * 0.5, size.y * 0.45); draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0.04, 0.08, 0.28)); draw_arc(c, 150 * Bonding.MARK, 0, TAU, 48, Color("#ffe08a"), 5.0, true); draw_circle(c, 150 * Bonding.MARK - 6, Color(0.5, 0.95, 1.0, 0.18)); if bonding.phase == "pulse": draw_arc(c, 150 * maxf(0.02, bonding.ring), 0, TAU, 64, Color("#8ff6ff"), 4.0, true)

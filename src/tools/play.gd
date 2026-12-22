@@ -5,8 +5,9 @@ func w(n: int) -> void: for i in n: await get_tree().process_frame
 func tp(x: float, z: float, yaw := 0.0) -> void: M.player.global_position = Vector3(x, Game.world.height_at(x, z), z); M.player.cam_yaw = yaw; M.player.yaw = yaw; M.player.cam.global_position = M.player.global_position; Game.world.update_focus(M.player.global_position); M.summon()
 func foe(id: String, lv: int, d: float, side := 0.0) -> Beast: var f := Vector3(-sin(M.player.cam_yaw), 0, -cos(M.player.cam_yaw)); return Game.world.eco.spawn(id, lv, M.player.global_position + f * d + f.cross(Vector3.UP) * side)
 func _ready() -> void:
-	var a := OS.get_cmdline_user_args(); Game.quality = 1; M = load("res://scenes/main.tscn").instantiate(); Game.new_profile("Aren", "ignis"); var arg: String = a[2] if a.size() > 2 else ""
+	var a := OS.get_cmdline_user_args(); Game.quality = int(OS.get_environment("QUALITY")) if OS.has_environment("QUALITY") else 1; M = load("res://scenes/main.tscn").instantiate(); Game.new_profile("Aren", "ignis"); var arg: String = a[2] if a.size() > 2 else ""
 	if a[1] == "title": add_child(M); await w(8); shot(a[0]); return
+	if OS.has_environment("UI"): Game.P.settings["ui"] = float(OS.get_environment("UI"))
 	M.set_script(load("res://src/main.gd")); add_child(M); M.start(); await w(2); Game.P.clock = 0.40
 	match a[1]:
 		"village": M.player.cam_yaw = PI * 0.0; await w(20)

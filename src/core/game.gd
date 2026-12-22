@@ -21,8 +21,35 @@ var _save_t := 0.0
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	if OS.has_feature("mobile"): quality = 1 if OS.get_processor_count() >= 8 else 0
-	journal.connect(_quest_event)
+	journal.connect(_quest_event); apply_ui.call_deferred()
+	if touch(): render_scale = [0.62, 0.8, 1.0][quality]
 	new_profile("Warden", "")
+
+# ---- phones: interface size, screen cut-outs, adaptive resolution ----
+var render_scale := 1.0
+var _cap := 1.0
+var _slow := 0
+var _fast := 0
+var _fps_t := 0.0
+func touch() -> bool: return DisplayServer.is_touchscreen_available() and DisplayServer.get_name() != "headless"
+func ui_scale() -> float: return float(P.settings.get("ui", 1.3 if touch() else 1.0))
+func apply_ui() -> void: get_window().content_scale_factor = ui_scale()
+func safe_pad() -> Vector2:
+	## Left and right margins, in interface units, that keep controls clear of notches.
+	if not OS.has_feature("mobile"): return Vector2.ZERO
+	var s := DisplayServer.get_display_safe_area(); var full := DisplayServer.screen_get_size(); var k := get_window().get_visible_rect().size.x / maxf(1.0, full.x)
+	return Vector2(maxf(0, s.position.x), maxf(0, full.x - s.end.x)) * k
+func adapt(dt: float) -> void:
+	## Holds the frame rate on slower devices by lowering 3D resolution first, then grass.
+	_fps_t += dt
+	if _fps_t < 1.0 or world == null or not touch(): return
+	_fps_t = 0.0; var f := Engine.get_frames_per_second(); _slow = _slow + 1 if f < 33 else 0; _fast = _fast + 1 if f > 54 else 0
+	if _slow >= 3:
+		_slow = 0
+		if render_scale > 0.5: _cap = render_scale - 0.05; render_scale = maxf(0.5, render_scale - 0.1)
+		elif world.grass_mm: world.grass_mm.visible_instance_count = maxi(800, (world.grass_mm.visible_instance_count if world.grass_mm.visible_instance_count > 0 else world.grass_mm.instance_count) * 2 / 3)
+	elif _fast >= 12 and render_scale < _cap: _fast = 0; render_scale = minf(_cap, render_scale + 0.05)
+	if absf(get_viewport().scaling_3d_scale - render_scale) > 0.01: get_viewport().scaling_3d_scale = render_scale
 
 func new_profile(n: String, starter: String) -> void:
 	P = {"v": 1, "name": n, "look": "warden", "level": 1, "xp": 0, "hp": 100.0, "stamina": 100.0, "food": 100.0, "pos": [0.0, 0.0, 372.0], "home": [0.0, 372.0], "inv": {"stone_rough": 5, "sweet_berry": 4, "salve": 3},

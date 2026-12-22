@@ -35,15 +35,15 @@ func _starters(v: VBoxContainer) -> void:
 	for c in v.get_children(): c.queue_free()
 	var l := Label.new(); l.text = "Three young beasts sit by the gate. One of them looks at you." + ("\nStarting again replaces your current journey." if Game.has_save() else ""); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.add_theme_font_size_override("font_size", 22); v.add_child(l); var h := HBoxContainer.new(); h.alignment = BoxContainer.ALIGNMENT_CENTER; h.add_theme_constant_override("separation", 18); v.add_child(h)
 	for id in DB.starters:
-		var d: Dictionary = DB.beasts[id]; var p := PanelContainer.new(); h.add_child(p); var c := VBoxContainer.new(); c.custom_minimum_size.x = 290; p.add_child(c); var t := TextureRect.new(); t.texture = DB.icon(id); t.custom_minimum_size = Vector2(200, 200); t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; c.add_child(t)
-		for q in [[d.name, 24], ["%s  |  %s" % [d.title, " / ".join(d.elements.map(func(e): return DB.elements.names[e]))], 14], [d.lore, 14]]: var x := Label.new(); x.text = q[0]; x.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; x.add_theme_font_size_override("font_size", q[1]); c.add_child(x)
+		var d: Dictionary = DB.beasts[id]; var p := PanelContainer.new(); h.add_child(p); var c := VBoxContainer.new(); c.custom_minimum_size.x = 300; p.add_child(c); var t := TextureRect.new(); t.texture = DB.icon(id); t.custom_minimum_size = Vector2(170, 170); t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; c.add_child(t)
+		for q in [[d.name, 24], ["%s  |  %s" % [d.title, " / ".join(d.elements.map(func(e): return DB.elements.names[e]))], 16], [d.lore, 16]]: var x := Label.new(); x.text = q[0]; x.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; x.add_theme_font_size_override("font_size", q[1]); c.add_child(x)
 		var b := Button.new(); b.text = "Walk with %s" % d.name; b.custom_minimum_size.y = 50; b.pressed.connect(func(): Game.new_profile("Warden", id); start()); c.add_child(b)
 
 func start() -> void:
 	if title: title.queue_free(); title = null
 	W = World.new(); W.main = self; Game.world = W; add_child(W); var fx := FX.new(); W.add_child(fx); W.eco = Ecosystem.new(); W.add_child(W.eco)
 	player = Player.new(); W.add_child(player); var p: Array = Game.P.pos; player.global_position = Vector3(p[0], W.height_at(p[0], p[2]), p[2]); W.eco.persons[1] = player; Game.biome = W.biome_at(p[0], p[2])
-	hud = HUD.new(); hud.main = self; hud.pl = player; ui.add_child(hud); menu = GameMenu.new(); menu.main = self; ui.add_child(menu); dialog = Dialog.new(); ui.add_child(dialog); dialog.on_close = func(): player.busy = false; hud.visible = true
+	Game.apply_ui(); hud = HUD.new(); hud.main = self; hud.pl = player; ui.add_child(hud); menu = GameMenu.new(); menu.main = self; ui.add_child(menu); dialog = Dialog.new(); ui.add_child(dialog); dialog.on_close = func(): player.busy = false; hud.visible = true
 	_village(); for s in Game.P.built: _place_built(s)
 	summon(); camp_beasts(); W.update_focus(player.global_position); for i in 40: W.eco.try_spawn(player.global_position, true) if W.eco.beasts.size() < W.eco.MAX[Game.quality] else 0
 	if Game.P.quests.is_empty() and Game.P.done.is_empty(): banner("Verdance"); Game.toast.emit("Speak with Elder Maren by the fire", Color("#ffe3a0"))
