@@ -260,3 +260,7 @@ func _move(want: Vector3, dt: float) -> void:
 	if is_instance_valid(target) and state in ["alert", "fight", "approach", "follow"]: var a := wrapf(atan2(-(target.global_position.x - p.x), -(target.global_position.z - p.z)) - yaw, -PI, PI); model.look_yaw = lerpf(model.look_yaw, clampf(a, -1.0, 1.0), minf(1.0, dt * 5.0))
 	else: model.look_yaw = lerpf(model.look_yaw, 0.0, minf(1.0, dt * 3.0))
 	if cd < 4900.0 or (cd < 22500.0 and Engine.get_process_frames() % 3 == nid % 3): model.animate(dt if cd < 4900.0 else dt * 3.0)
+## alert, fast beasts slip thrown stones unless they are pinned, busy or asleep
+func speed_dodge() -> bool:
+	if asleep() or stagger > 0.0 or status.has("root") or status.has("stun") or state in ["eat", "graze"]: return false
+	return randf() < clampf((float(def.stats.spd) - 50.0) / 260.0, 0.0, 0.4) * (1.0 if state in ["fight", "flee", "alert"] else 0.4)

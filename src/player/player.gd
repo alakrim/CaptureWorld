@@ -1,0 +1,163 @@
+class_name Player extends Node3D
+## The local Warden: movement, camera, survival, gathering, throwing, riding.
+
+const SKINS := ["warden", "warden_b"]
+var peer := 1
+var companion: Beast
+var skel: Skeleton3D
+var mat: ShaderMaterial
+var _b := {}
+var _rest := {}
+var cam: Camera3D
+var cam_yaw := 0.0
+var cam_pitch := -0.22
+var cam_dist := 5.2
+var move_in := Vector2.ZERO    # from HUD stick or keys
+var sprint := false
+var crouching := false
+var speed_now := 0.0
+var vy := 0.0
+var grounded := true
+var gliding := false
+var swimming := false
+var climbing := false
+var riding := false
+var downed := false
+var yaw := 0.0
+var vel := Vector3.ZERO
+var lock: Beast
+var roll := 0.0
+var act := 0.0                 # arm swing
+var exposure := 0.0
+var _ph := 0.0
+var _t := 0.0
+var _hurt := 0.0
+var _regen := 0.0
+var _step := 0.0
+var busy := false              # bonding ritual or menu
+var model: Node3D
+
+func _ready() -> void:
+	model = make_human(Game.P.look, self); cam = Camera3D.new(); cam.fov = 62; cam.near = 0.1; cam.far = 2600.0; cam.top_level = true; add_child(cam); cam.make_current(); yaw = PI; cam_yaw = PI * 0.94
+func make_human(n: String, into: Node3D) -> Node3D:
+	var m: Node3D = load("res://assets/props/%s.glb" % n).instantiate(); into.add_child(m); skel = m.find_children("*", "Skeleton3D", true, false)[0]; mat = human_mat(); for q: MeshInstance3D in m.find_children("*", "MeshInstance3D", true, false): q.material_override = mat
+	for i in skel.get_bone_count(): _b[skel.get_bone_name(i)] = i; _rest[skel.get_bone_name(i)] = skel.get_bone_rest(i).origin
+	return m
+static func human_mat() -> ShaderMaterial:
+	var a := ShaderMaterial.new(); a.shader = load("res://shaders/beast.gdshader"); if Game.quality > 0: var o := ShaderMaterial.new(); o.shader = load("res://shaders/outline.gdshader"); o.set_shader_parameter("width", 0.7); a.next_pass = o
+	return a
+
+func _process(dt: float) -> void:
+	_t += dt; _keys(); if not downed: _survive(dt); _move(dt)
+	_camera(dt); pose(dt); Game.world.update_focus(global_position); Game.P.pos = [global_position.x, global_position.y, global_position.z]
+	if lock and (not is_instance_valid(lock) or lock.dead or lock.global_position.distance_to(global_position) > 48.0): set_lock(null)
+func _keys() -> void:
+	if busy: move_in = Vector2.ZERO; return
+	var k := Vector2(float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)), float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W)))
+	var hud: HUD = Game.world.main.hud
+	if k != Vector2.ZERO: move_in = k.normalized(); sprint = Input.is_physical_key_pressed(KEY_SHIFT)
+	elif hud and hud.stick_id == -1: move_in = Vector2.ZERO
+func set_lock(b: Beast) -> void: lock = b; if b: Game.see(b.data.id)
+func cycle_lock() -> void:
+	var fw := -cam.global_basis.z; var best: Beast = null; var bs := -9.0
+	for b in Game.world.eco.near(global_position, 40.0):
+		if b.kind == Beast.COMPANION or b == lock or b.dead or (b.kind == Beast.PUPPET and b.owner_id != 0): continue
+		var d: Vector3 = b.global_position - global_position; var s := fw.dot(d.normalized()) * 1.4 - d.length() / 40.0 + (0.5 if b.state == "fight" else 0.0)
+		if s > bs and fw.dot(d.normalized()) > 0.1: bs = s; best = b
+	set_lock(best)
+
+func _move(dt: float) -> void:
+	var W: World = Game.world; var P: Dictionary = Game.P; var p := global_position; var g := W.height_at(p.x, p.z); var n := W.normal_at(p.x, p.z)
+	var dir := Vector3(move_in.x, 0, move_in.y).rotated(Vector3.UP, cam_yaw); var mag := minf(1.0, move_in.length()); roll = maxf(0.0, roll - dt * 2.2)
+	var top := 3.1 if crouching else 5.0; var spd := top * mag
+	if sprint and mag > 0.5 and P.stamina > 1.0 and not crouching: spd = 8.0; P.stamina = maxf(0.0, P.stamina - dt * 7.0)
+	if P.food <= 0.0: spd *= 0.75
+	var mount := riding and is_instance_valid(companion); var rk := ""
+	if mount: rk = companion.def.ride if companion.def.ride else ""; spd = mag * companion.run_speed() * (1.55 if sprint else 1.1)
+	elif riding: riding = false
+	swimming = g < -1.1 and p.y < 0.1 and not mount
+	if swimming: spd = mag * 2.6; P.stamina = maxf(0.0, P.stamina - dt * (4.0 if mag > 0 else 1.5)); if P.stamina <= 0.0: take_hit(dt * 9.0, null, true)
+	if roll > 0.0 and not mount: spd = 10.5; if dir == Vector3.ZERO: dir = Vector3(-sin(yaw), 0, -cos(yaw))
+	if gliding: spd = maxf(spd, 6.0) * 1.35; if mag < 0.1: dir = Vector3(-sin(yaw), 0, -cos(yaw))
+	var want := dir.normalized() * spd if dir.length() > 0.01 else Vector3.ZERO; vel = vel.lerp(want, minf(1.0, dt * (10.0 if grounded else 3.0)))
+	# steep ground: climb with stamina, otherwise slide
+	climbing = false
+	if grounded and not mount and n.y < 0.62 and not swimming:
+		var into := vel.dot(Vector3(n.x, 0, n.z).normalized())
+		if into < -0.3 and P.stamina > 0.5: climbing = true; vel *= 0.36; P.stamina -= dt * 10.0
+		elif into < 0.2: vel += Vector3(n.x, 0, n.z).normalized() * dt * 26.0
+	var np := p + vel * dt; np.x = clampf(np.x, -1590, 1590); np.z = clampf(np.z, -1590, 1590)
+	var gh := W.height_at(np.x, np.z); if mount and rk != "flying" and gh < -0.6 and rk != "water": np.x = p.x; np.z = p.z; gh = g
+	np = W.collide(np, 0.35 if not mount else companion.model.radius() * 0.6); gh = W.height_at(np.x, np.z)
+	var floor_y := maxf(gh, -0.95) if not mount else maxf(gh, 0.0 if rk == "flying" else -0.4)
+	if mount and rk == "flying": var up := (1.0 if jump_held else 0.0) - (1.0 if crouching else 0.0); vy = lerpf(vy, up * 6.0 - (0.0 if mag > 0.2 or up != 0 else 2.0), dt * 3.0); np.y = maxf(floor_y, p.y + vy * dt); grounded = np.y <= floor_y + 0.1
+	else:
+		vy -= dt * 20.0; gliding = jump_held and vy < 0.0 and not grounded and Game.count("glider") > 0 and P.stamina > 0.0 and not mount and p.y - floor_y > 1.0
+		if gliding: vy = maxf(vy, -1.7); P.stamina -= dt * 3.0
+		np.y = p.y + vy * dt
+		if np.y <= floor_y + (0.35 if grounded and vy <= 0.0 else 0.0):
+			if not grounded and vy < -15.0: take_hit((-vy - 15.0) * 6.0, null, true)
+			np.y = floor_y; vy = 0.0; grounded = true
+		else: grounded = false
+	speed_now = Vector2(vel.x, vel.z).length(); global_position = np; P.stats.walked = float(P.stats.walked) + speed_now * dt; _step += speed_now * dt
+	if _step > 25.0: Game.journal.emit("travel", "any", _step, {}); _step = 0.0
+	if vel.length() > 0.3 and (lock == null or sprint or roll > 0): yaw = lerp_angle(yaw, atan2(-vel.x, -vel.z), minf(1.0, dt * 10.0))
+	elif lock and act > 0.0: var d := lock.global_position - np; yaw = lerp_angle(yaw, atan2(-d.x, -d.z), minf(1.0, dt * 10.0))
+	model.rotation.y = yaw
+	if mount: companion.global_position = np; companion.yaw = yaw; companion.model.rotation.y = yaw; companion.model.speed = speed_now; companion.alt = 0.0; companion.model.pose = "fly" if rk == "flying" and not grounded else ("swim" if rk == "water" and gh < 0 else "idle"); model.position.y = companion.model.size * {"avian": 0.55, "raptor": 0.7, "sauropod": 0.85, "beetle": .85, "crab": .75, "ray": .5}.get(companion.def.visual.body, 0.92) - 0.75
+	else: model.position.y = 0.0
+var jump_held := false
+func jump() -> void:
+	if busy or downed: return
+	if swimming: vy = 6.0; grounded = false; global_position.y += 0.2
+	elif grounded and (Game.P.stamina > 4.0) and not (riding and companion.def.ride == "flying"): vy = 7.6; grounded = false; global_position.y += 0.37; Game.P.stamina -= 4.0; Sfx.play("throw", 1.6, -16)
+func dodge() -> void: if roll <= 0.0 and Game.P.stamina > 14.0 and grounded and not riding: roll = 1.0; Game.P.stamina -= 14.0; Sfx.play("throw", 1.2, -10)
+func toggle_ride() -> void:
+	if riding: riding = false; companion.state = "follow"; companion.kind = Beast.COMPANION; companion.set_process(true); return
+	if companion == null or companion.dead: return
+	if companion.def.ride == null: Game.toast.emit("%s cannot carry you" % Game.bname(companion.data), Color("#ffc0a0")); return
+	if Game.count("saddle") < 1: Game.toast.emit("You need a Beast Saddle to ride", Color("#ffc0a0")); return
+	if companion.data.bond < 30.0: Game.toast.emit("%s does not trust you enough yet (bond 30)" % Game.bname(companion.data), Color("#ffc0a0")); return
+	riding = true; companion.set_process(false); companion.order_target = null; Sfx.play("craft")
+
+func _survive(dt: float) -> void:
+	var P: Dictionary = Game.P; P.food = maxf(0.0, P.food - dt * 0.055); _hurt = maxf(0.0, _hurt - dt * 3.0); mat.set_shader_parameter("flash", Color(1, 0.4, 0.3, _hurt * 0.6)); _regen += dt
+	if not sprint and not climbing and not swimming and not gliding: P.stamina = minf(100.0, P.stamina + dt * (14.0 if P.food > 0 else 6.0))
+	if _regen > 7.0 and P.food > 10.0: P.hp = minf(Game.max_hp(), P.hp + dt * 1.6)
+	var need := Game.world.main.hazard(); exposure = clampf(exposure + dt * (0.05 if need != "" else -0.2), 0.0, 1.0)
+	if exposure >= 1.0: take_hit(dt * 3.2, null, true)
+	if companion and not companion.dead and not riding: companion.data.bond = minf(100.0, companion.data.bond + dt * 0.012)
+func take_hit(a: float, by: Beast, env := false) -> void:
+	if downed or (roll > 0.35 and not env): return
+	Game.P.hp -= a; _regen = 0.0
+	if not env: _hurt = 1.0; Sfx.play("hit", 0.9); FX.one.number(global_position + Vector3(0, 1.8, 0), str(int(ceil(a))), Color("#ff8a7a")); if by and companion and not companion.dead and companion.order_target == null and not companion.hold_fire: companion.order_target = by; if lock == null: set_lock(by)
+	if Game.P.hp <= 0.0: Game.P.hp = 0.0; downed = true; riding = false; Game.world.main.warden_down()
+func nearest_prop() -> Dictionary:
+	var best := {}; var bd := 9.0
+	for q in Game.world.props_around(global_position, 5.0):
+		if not World.HARVEST.has(q.type) or q.type == "flowerpatch": continue
+		var d: float = Vector2(q.pos.x - global_position.x, q.pos.z - global_position.z).length() - float(World.RADII.get(q.type, 0.3)) * q.scale; if d < 1.5 and d < bd: bd = d; best = q
+	return best
+func swing() -> void: act = 1.0
+
+func _camera(dt: float) -> void:
+	var r := model.position.y; var focus := global_position + Vector3(0, 1.55 + r * 0.8, 0); var dist := cam_dist + (companion.model.size * 1.2 if riding and companion else 0.0)
+	if lock and not busy: var d := lock.global_position - global_position; if d.length() > 1.0: cam_yaw = lerp_angle(cam_yaw, atan2(-d.x, -d.z), minf(1.0, dt * 1.7)); dist += minf(3.5, lock.model.size)
+	var q := Basis.from_euler(Vector3(cam_pitch, cam_yaw, 0)); focus += q.x * 0.55; var want := focus + q.z * dist
+	for k in 5: var s := focus.lerp(want, (k + 1) / 5.0); var h: float = Game.world.height_at(s.x, s.z) + 0.35; if s.y < h: want = focus.lerp(want, float(k) / 5.0 + 0.08); want.y = maxf(want.y, Game.world.height_at(want.x, want.z) + 0.4); break
+	cam.global_position = cam.global_position.lerp(want, minf(1.0, dt * 14.0)) if cam.global_position.distance_to(want) < 20.0 else want; cam.global_basis = q; cam.fov = lerpf(cam.fov, 70.0 if speed_now > 7.0 else 62.0, dt * 3.0)
+func _r(n: String, x := 0.0, y := 0.0, z := 0.0) -> void: skel.set_bone_pose_rotation(_b[n], Quaternion.from_euler(Vector3(x, y, z)))
+func pose(dt: float) -> void:
+	_ph += dt * speed_now * (1.75 if speed_now < 6 else 1.45); act = maxf(0.0, act - dt * 2.8); var mv := clampf(speed_now / 5.0, 0.0, 1.0); var run := clampf((speed_now - 5.0) / 3.0, 0.0, 1.0); var br := sin(_t * 2.0) * 0.02; var a := (0.55 + 0.3 * run) * mv; var s := sin(_ph)
+	if riding: a = 0.0; mv = 0.0
+	var cr := 0.35 if crouching else 0.0; skel.set_bone_pose_position(_b.root, _rest.root + Vector3(0, absf(cos(_ph)) * 0.05 * mv - cr * 0.55 - (0.5 if downed else 0.0), 0)); _r("root", (-1.4 if downed else (-1.25 if swimming else -0.08 * mv - 0.16 * run - cr * 0.4 - (TAU * (1.0 - roll) if roll > 0.0 else 0.0))), 0, 0)
+	_r("chest", br - cr * 0.3 + sin(act * PI) * -0.25, -s * 0.12 * mv + sin(act * PI) * 0.4); _r("neck"); _r("head", 0.05 + br + cr * 0.6 + (1.0 if swimming else 0.0), s * 0.06 * mv)
+	for i in 2:
+		var q := s if i == 0 else -s; var c := cos(_ph) if i == 0 else -cos(_ph); var sd := -1.0 if i == 0 else 1.0
+		if riding: _r("leg%du" % i, 1.25, 0, sd * 0.45); _r("leg%dl" % i, -1.3)
+		elif not grounded and not swimming: _r("leg%du" % i, 0.5 if i == 0 else -0.1); _r("leg%dl" % i, -0.8)
+		else: _r("leg%du" % i, q * a + cr * 1.7); _r("leg%dl" % i, -maxf(0.0, c) * (0.9 + 0.5 * run) * mv - cr * 2.6)
+		if gliding: _r("arm%d" % i, 0.0, 0.0, sd * 2.7); _r("arm%db" % i); continue
+		if swimming: _r("arm%d" % i, 2.6 + sin(_t * 4 + i * PI) * 0.8); _r("arm%db" % i, 0.3); continue
+		var sw := sin(act * PI) * 2.3 if i == 1 else 0.0; _r("arm%d" % i, -q * a * 0.9 + sw + (0.9 if riding else 0.0), 0, sd * (0.06 + 0.05 * run)); _r("arm%db" % i, 0.18 + (0.9 * run + 0.25) * mv + sw * 0.2)
+	skel.set_bone_pose_scale(_b.eyes, Vector3(1, 0.1 if downed or fmod(_t, 3.7) < 0.12 else 1.0, 1))
