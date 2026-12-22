@@ -29,7 +29,7 @@ var _mist_mat: ShaderMaterial
 var _mist_t := 0.0
 func _build_mist() -> void:
 	if Game.quality == 0: return
-	var q := QuadMesh.new(); q.size = Vector2(2, 2); _mist = MultiMesh.new(); _mist.transform_format = MultiMesh.TRANSFORM_3D; _mist.use_custom_data = true; _mist.mesh = q; _mist.instance_count = 121; _mist.visible_instance_count = 0
+	var q := QuadMesh.new(); q.size = Vector2(2, 2); _mist = MultiMesh.new(); _mist.transform_format = MultiMesh.TRANSFORM_3D; _mist.use_custom_data = true; _mist.mesh = q; _mist.instance_count = 127; _mist.visible_instance_count = 0
 	_mist_mat = ShaderMaterial.new(); _mist_mat.shader = load("res://shaders/mist.gdshader"); _mist_mat.set_shader_parameter("noise_tex", Game.world._tex.noise); var m := MultiMeshInstance3D.new(); m.multimesh = _mist; m.material_override = _mist_mat; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.custom_aabb = AABB(Vector3(-4000, -400, -4000), Vector3(8000, 900, 8000)); add_child(m)
 func _lay_mist(at: Vector3) -> void:
 	var W: World = Game.world; var n := 0; var g := 84.0; var ci := int(floor(at.x / g)); var cj := int(floor(at.z / g))
@@ -39,6 +39,11 @@ func _lay_mist(at: Vector3) -> void:
 			var h := hash(Vector2i(i, j)); var x := (i + 0.2 + (h % 97) / 160.0) * g; var z := (j + 0.2 + (h / 97 % 97) / 160.0) * g; var y := W.height_at(x, z); if y < -2.0: continue
 			var round_ := (W.height_at(x - 70, z) + W.height_at(x + 70, z) + W.height_at(x, z - 70) + W.height_at(x, z + 70)) * 0.25; var low := clampf((round_ - y + 1.5) / 8.0, 0.0, 1.0); if low <= 0.05: continue
 			var hi := 5.0 + low * 7.0; _mist.set_instance_transform(n, Transform3D(Basis(), Vector3(x, maxf(y, 0.0) + hi * 0.62, z))); _mist.set_instance_custom_data(n, Color(34.0 + h % 23, hi, 0.45 + low * 0.55, 0)); n += 1
+	for d in [262.0, 385.0]:      # two standing banks lie between the swells of the valley the first meadow looks into
+		for u in [-55.0, 0.0, 55.0]:
+			if n >= _mist.instance_count: break
+			var x: float = 95.0 + 0.644 * d + 0.765 * u; var z: float = 262.0 - 0.765 * d + 0.644 * u
+			_mist.set_instance_transform(n, Transform3D(Basis(), Vector3(x, W.height_at(x, z) + 7.0, z))); _mist.set_instance_custom_data(n, Color(52.0, 12.0, 1.5, 0)); n += 1
 	_mist.visible_instance_count = n
 func _ready() -> void:
 	_build_mist()

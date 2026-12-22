@@ -46,6 +46,14 @@ for _ in range(14):                             # light thermal erosion rounds t
     for axis in(0,1):
         d=np.diff(h,axis=axis); m=np.clip(np.abs(d)-2.6,0,None)*np.sign(d)*.22; pad=[(0,0),(0,0)]; pad[axis]=(0,1); a=np.pad(m,pad); pad[axis]=(1,0); b=np.pad(m,pad); h=h+a-b
 h=h+sum(W[k]*q for k,q in LEDGE)
+# the view from the first meadow (where the poster stands, and the road out of the village): a calm valley opens
+# to the north-east. No scarps in the middle of it, rolling ground, two low swells further on; cliffs frame it.
+VIEW=(95.,262.,.644,-.765)
+u_=(X-VIEW[0])*VIEW[2]+(Z-VIEW[1])*VIEW[3]; v_=(X-VIEW[0])*-VIEW[3]+(Z-VIEW[1])*VIEW[2]; ang_=np.degrees(np.abs(np.arctan2(v_,u_))); d_=np.hypot(u_,v_)
+vm=ss(36,24,ang_)*ss(12,40,u_)*ss(580,490,d_)
+soft_=gaussian_filter(h,16.)-3.2*ss(30,110,d_)*ss(330,250,d_)+2.4*n2*ss(40,90,d_)
+h=h*(1-vm)+soft_*vm
+h=h+ss(40,22,ang_)*ss(12,40,u_)*(8.*np.exp(-((d_-215+14*n3+v_*.12)/30)**2)+19.*np.exp(-((d_-350-18*n4-v_*.2)/48)**2))
 r=np.hypot(X,Z*1.02)/1500+.09*n1+.05*n3; h=h*(1-ss(.84,1.0,r))+(-22)*ss(.86,1.02,r)
 def place(x,z): return int(round((x+H)/S)),int(round((z+H)/S))
 SITES={"hearthwall":(0,360,46),"verdant_vale":(170,170,20),"whisperwood":(700,520,20),"mirror_lakes":(-690,330,20),"sunscar_dunes":(1090,60,20),"gloomfen":(-1090,100,20),"stormcrest":(-160,-420,20),"frostveil":(-520,-980,20),"cinderlands":(395,-1010,20),"sunken_coast":(120,1130,20),"hollow_deep":(470,-260,20)}
@@ -117,7 +125,7 @@ disks={r:[(a,b) for a in range(-r,r+1) for b in range(-r,r+1) if a*a+b*b<=r*r+1]
 for j,i in cand:
     if taken[j,i]: continue
     dx,dz=-qx[j,i]/qm[j,i],-qz[j,i]/qm[j,i]; x,z=i*S-H,j*S-H; lo=hi=h[j,i]; sb=st=0.
-    if any((x-a)**2+(z-b)**2<(R*1.05)**2 for a,b,R in SITES.values()) or wetm[j,i]<1.: continue
+    if any((x-a)**2+(z-b)**2<(R*1.05)**2 for a,b,R in SITES.values()) or wetm[j,i]<1. or vm[j,i]>.25: continue
     for k in range(1,20):
         q=hl_(x+dx*k*.7,z+dz*k*.7)
         if lo-q<.42: break
@@ -304,6 +312,18 @@ for gx in np.arange(-H+30,H-30,9.0):             # marram stands in thick clumps
         for k in range(int(mr.integers(3,7)) if edge else int(mr.integers(1,4))):
             px,pz=x+mr.normal(0,1.1),z+mr.normal(0,1.1); i,j=int((px+H)/S),int((pz+H)/S)
             if h[j,i]>.7 and slope[j,i]>.85 and wetm[j,i]>1.2 and trod[j,i]<.15 and P[j,i]>4 and not any((px-s[0])**2+(pz-s[1])**2<s[2]**2 for s in SITES.values()): recs.append((TF,px,pz,mr.uniform(1.0,1.6),mr.random()))
+rv=np.random.default_rng(812); PINE_=TY.index("pine")      # rows of small conifers along the sides of the valley view
+for d0 in np.arange(95,340,9.):
+    for side in(-1,1):
+        if rv.random()<.35: continue
+        base=side*np.radians(rv.uniform(20,33))
+        for k in range(int(rv.integers(2,7))):
+            d=d0+rv.normal(0,3); a=base+rv.normal(0,3.2/d0)
+            x=VIEW[0]+(VIEW[2]*np.cos(a)-VIEW[3]*np.sin(a))*d; z=VIEW[1]+(VIEW[3]*np.cos(a)+VIEW[2]*np.sin(a))*d; i,j=int((x+H)/S),int((z+H)/S)
+            if h[j,i]>1.3 and slope[j,i]>.82 and P[j,i]>6 and wetm[j,i]>2 and trod[j,i]<.2 and not any((x-s_[0])**2+(z-s_[1])**2<s_[2]**2 for s_ in SITES.values()): recs.append((PINE_,x,z,rv.uniform(.42,.7),rv.random()))
+CLEAR={TY.index(n) for n in ("oak","birch","pine","rock_a","rock_b","rock_c","bush","berrybush","oreknob")}     # nothing stands in the poster's foreground
+def fore_(x,z): u=(x-VIEW[0])*VIEW[2]+(z-VIEW[1])*VIEW[3]; v=(x-VIEW[0])*-VIEW[3]+(z-VIEW[1])*VIEW[2]; return -4<u<24 and abs(v)<5+u*.6
+recs=[r_ for r_ in recs if not(r_[0] in CLEAR and fore_(r_[1],r_[2]))]
 # crystals and mushrooms light the ground around them in the Hollow Deep
 glow=np.zeros((N,N,3)); r_=8; dd=np.hypot(*np.mgrid[-r_:r_+1,-r_:r_+1]); f_=np.clip(1-dd/r_,0,1)**2
 for t,x,z,sz,_ in recs:

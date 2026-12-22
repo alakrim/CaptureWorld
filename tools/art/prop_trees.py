@@ -116,55 +116,85 @@ def trunk_and_boughs(M,rng,far,trunk,rad,tips,col,paint,root,sides=9):
     M.paint=(0,0)
     return at,wide
 
-OAKS=(  # three habits: crown (centre, half width, up, down), clump size, clumps round the middle
-    dict(env=((0,6.8,0),4.55,4.3,3.1),r=1.72,ring=6,lean=.18),
-    dict(env=((.55,6.6,0),5.1,3.7,2.9),r=1.74,ring=6,lean=-.22),
-    dict(env=((-.1,7.2,0),3.95,4.9,3.5),r=1.68,ring=5,lean=.08))
-# measured off the reference: sunny leaves (113,143,94), middle (72,102,61), shade (52,76,52) on screen
-OAK_C=["#486042","#567344","#6a8a49","#84a051","#a4ba60"]
+# A broadleaf crown is one full mass of many overlapping leafy lobes: deep green and cool below and away from
+# the sun, warm yellow-green on top, its edge ragged with cut-out leaf cards. The boughs are inside it.
+OAKS=(  # three habits: crown centre, half widths (across, up, down), lobe size, lean
+    dict(c=(0,6.4,0),rx=4.45,up=3.9,down=3.7,r=1.55,lean=.18),
+    dict(c=(.4,6.2,0),rx=4.9,up=3.5,down=3.4,r=1.55,lean=-.22),
+    dict(c=(-.1,6.9,0),rx=3.9,up=4.6,down=4.1,r=1.5,lean=.08))
+OAK_C=["#2a4a34","#38603a","#4e7a3c","#739844","#a6bc56"]
+def lobes_of(rng,c,rx,up,down,r,n):
+    """lobes spread over an uneven egg, and a great dark one at its heart"""
+    c=V(*c); out=[(c+V(0,-.2,0),min(rx,up)*(.62 if n>12 else .74),True)]
+    for d in fib(n,rng):
+        d=norm(d+rng.normal(0,.12,3)); k=r*rng.uniform(.82,1.14)*(.86 if d[1]<-.45 else 1.)
+        reach=V(rx-k*.72,(up if d[1]>0 else down)-k*.66,rx-k*.72)*rng.uniform(.88,1.06)
+        out.append((c+d*reach,k,False))
+    return out
+def full_crown(M,rng,far,cl,c,rx,up,down,stops,cards,cell="leaf"):
+    c=V(*c); R=V(rx,max(up,down),rx)
+    for lc,r,heart in cl:
+        warm=rng.uniform(-1,1); tint=V(1+.07*warm,1+.02*warm,1-.08*warm)
+        def color(p,d,sh=0.):
+            u=(p-c)/R; t=.40+.17*d[1]+.12*float(np.dot(d,LIT))+.34*u[1]+.16*float(np.dot(u,LIT))+sh-(.16 if heart else 0.)
+            return np.clip(ramp(stops,t)*(1+.05*noise3(p,1.3))*tint,0,1)
+        nrm=lambda p,d: norm(d*.65+(p-c)/R*.75+V(0,.3,0))
+        v,f=ico(0); k=r*(.9 if heart else .76 if not far else .60)*(1+rng.uniform(-.14,.14,len(v))); P=lc+v*k[:,None]*V(1,.82,1); i=f.reshape(-1); T=P[i]; F=np.arange(len(i)).reshape(-1,3)
+        fn=np.cross(T[1::3]-T[0::3],T[2::3]-T[0::3]); bad=np.einsum("ij,ij->i",fn,(T[0::3]+T[1::3]+T[2::3])/3-lc)<0; F[bad]=F[bad][:,::-1]
+        uv=np.array([cell_uv(cell,*((.5,.22),(.27,.68),(.73,.68))[j%3]) for j in range(len(i))])
+        M.add(T,F,np.array([nrm(P[j],v[j]) for j in range(len(v))])[i],np.array([color(P[j],v[j],-.07) for j in range(len(v))])[i],(0,.1),uv2=uv,occ=.2)
+        if heart: continue
+        h=r*(.86 if far==2 else .80 if far else .48)
+        for j,d in enumerate(fib(cards,rng)):
+            d=norm(d+rng.normal(0,.18,3))
+            if np.dot(d,norm(lc-c))<-.45: continue          # the side turned into the crown is never seen
+            p=lc+d*r*V(1,.82,1)*rng.uniform(.8,1.02); face=norm(d+rng.normal(0,.4,3))
+            u_=V(0,1,0)+rng.normal(0,.5,3); u_=norm(u_-face*np.dot(u_,face)); side=np.cross(u_,face)
+            w=h*rng.uniform(.82,1.2); Q=[p+side*x*w+u_*y*w for x,y in ((-1,1),(1,1),(1,-1),(-1,-1))]
+            sh=rng.uniform(-.06,.07); flip=rng.random()<.5; uvq=[cell_uv(cell,(1-a) if flip else a,b_) for a,b_ in ((0,0),(1,0),(1,1),(0,1))]
+            quad(M,Q,[nrm(x,norm(x-lc)) for x in Q],[color(x,norm(x-lc),sh) for x in Q],uvq,.22,both=False,occ=.2)
+
 def oak_of(v):
     def mk(far):
         def f(M,rng):
-            o=OAKS[v]; lean=o["lean"]; shape=np.random.default_rng(40+v)
-            cl=clumps_of(shape,*o["env"],o["r"],o["ring"]); tips=[c for c,r in cl]
-            trunk=[V(0,-.45,0),V(.02,.35,0),V(lean*.6,1.7,.06),V(lean*.2,3.2,0),V(-lean*.4,5.4,-.06),V(lean,8.2,-.1)]
-            col=bark("#62463a","#94714c",moss="#567a2e",moss_amt=.5 if far else 1.5)
-            at,wide=trunk_and_boughs(M,rng,far,trunk,[.74,.47,.38,.31,.2,.07],tips,col,(-.9,.22),(6,1.15),12)
-            if far!=2:   # the fork: two heavy boughs leaving low
-                M.paint=(-.55,.35)
-                for k,c in enumerate(tips[1:3]):
-                    a=at(2.0+.4*k); m=mix(a,c,.5)+V(0,.45,0)
-                    limb(M,[a,m,c] if far else spline([a,m,c],3),[.3,.18,.04] if far else np.linspace(.32,.05,7),col,4 if far else 7,cap=False)
-                M.paint=(0,0)
-            if far==2: crown(M,shape,far,[(c,r*1.12) for c,r in cl[:len(cl)-2]],OAK_C,3)
-            elif far: crown(M,shape,far,cl,OAK_C,6)
-            else: crown(M,shape,far,cl,OAK_C,28)
+            o=OAKS[v]; lean=o["lean"]; shape=np.random.default_rng(40+v); env=(o["c"],o["rx"],o["up"],o["down"])
+            cl=lobes_of(shape,*env,o["r"]*(1.6 if far==2 else 1.32 if far else 1.),5 if far==2 else 10 if far else 22); tips=[c for c,r,h in cl[1::3]]
+            trunk=[V(0,-.45,0),V(.02,.35,0),V(lean*.6,1.6,.06),V(lean*.2,2.9,0),V(-lean*.4,4.8,-.06),V(lean,7.4,-.1)]
+            col=bark("#5e4236","#96704a",moss="#567a2e",moss_amt=.5 if far else 1.5)
+            M.paint=(-.9,.22)
+            if far==2: limb(M,[trunk[0],trunk[-3]],[.55,.35],col,3,cap=False)
+            else:
+                rad=[.82,.54,.45,.36,.22,.08]
+                if far: limb(M,trunk,rad,col,5,cap=False)
+                else:
+                    pts=spline(trunk,3); limb(M,pts,np.interp(np.linspace(0,1,len(pts)),np.linspace(0,1,len(rad)),rad),col,10,ridge=.12,rng=rng,cap=False)
+                    roots(M,rng,6,.54,1.25,col)
+                for k,c in enumerate(tips[:3 if far else 6]):      # heavy boughs fork low and are lost in the leaves
+                    a=V(lean*.4,shape.uniform(2.2,3.4),0); m=mix(a,c,.5)+V(0,.5,0)
+                    limb(M,[a,m,c] if far else spline([a,m,c],2),[.28,.15,.04] if far else np.linspace(.3,.05,5),col,3 if far else 6,cap=False)
+            M.paint=(0,0)
+            full_crown(M,shape,far,cl,*env,OAK_C,4 if far==2 else 8 if far else 24)
         return f
     return mk
 oak,oak_b,oak_c=oak_of(0),oak_of(1),oak_of(2)
 
+BIRCH_L=["#34543a","#486c3e","#638a40","#88a64a","#b8c660"]
 def birch(far):
     def f(M,rng):
-        shape=np.random.default_rng(52)
-        cl=clumps_of(shape,(0,7.3,0),2.7,2.8,2.4,1.2,5,2)+[(V(-.3,5.0,.6),.95)]; tips=[c for c,r in cl]
+        shape=np.random.default_rng(52); env=((0,6.6,0),2.85,3.9,3.5)
+        cl=lobes_of(shape,*env,1.05*(1.6 if far==2 else 1.32 if far else 1.),5 if far==2 else 9 if far else 20); tips=[c for c,r,h in cl[1::3]]
         white,shade,moss=hexc("#eeeadc"),hexc("#cfcabc"),hexc("#62803a")
         def col(p,n):
             q=mix(white,shade,smooth(-.2,.8,-n[0]))*(1+.04*noise3(p,2.3))
             return mix(q,moss*(1+.2*noise3(p,5.)),smooth(.55,.05,p[1]+.22*noise3(p,4.,1.)))
-        trunk=[V(0,-.45,0),V(-.02,.3,0),V(.2,2.1,.06),V(.08,4.2,.02),V(.02,6.4,-.04),V(.38,8.8,0)]; rad=[.36,.235,.175,.145,.095,.035]
+        trunk=[V(0,-.45,0),V(-.02,.3,0),V(.2,2.1,.06),V(.08,4.2,.02),V(.02,6.4,-.04),V(.3,8.4,0)]; rad=[.38,.25,.19,.155,.1,.04]
         at,wide=trunk_and_boughs(M,rng,far,trunk,rad,tips,col,(-.12,.6),(4,.55),8)
-        stops=["#4e6644","#5e7a49","#749254","#8ea85d","#acc06b"]
-        if far==2: crown(M,shape,far,[(c,r*1.12) for c,r in cl[:7]],stops,3,"small")
-        elif far: crown(M,shape,far,cl,stops,6,"small")
-        else: crown(M,shape,far,cl,stops,26,"small")
+        full_crown(M,shape,far,cl,*env,BIRCH_L,4 if far==2 else 7 if far else 23,"small")
         if far: return
         dark=hexc("#3e3934")
         for k in range(16):   # lenticels: short dark dashes across the bark
-            y=rng.uniform(.6,4.0); a=k*2.4; o=V(np.cos(a),0,np.sin(a)); s=V(-o[2],0,o[0]); r=float(wide(y))*1.06; w=r*rng.uniform(.45,.85); h=rng.uniform(.018,.045); c=at(y)+o*r
+            y=rng.uniform(.6,3.2); a=k*2.4; o=V(np.cos(a),0,np.sin(a)); s=V(-o[2],0,o[0]); r=float(wide(y))*1.06; w=r*rng.uniform(.45,.85); h=rng.uniform(.018,.045); c=at(y)+o*r
             P=np.array([c-s*w-o*r*.22,c+V(0,h,0),c+s*w-o*r*.22,c-V(0,h,0)]); N=np.tile(o,(4,1)); M.add(P,M._orient(P,np.array([(0,1,2),(0,2,3)]),N),N,[dark]*4,(0,0),occ=0.)
-        for y,a,l in ((2.2,2.8,1.1),(3.2,.4,.9)):   # bare side branches, each forked
-            o=V(np.cos(a),0,np.sin(a)); b=at(y); m=b+o*l*.55+V(0,l*.28,0); end=b+o*l+V(0,l*.75,0); w=float(wide(y))*.55
-            limb(M,spline([b,m,end],2),np.linspace(w,.012,5),col,5,cap=False)
     return f
 def strand(M,rng,p,L,w,c0,c1,n=3,sway=.45,glow=0.):
     """a beard of hanging moss"""

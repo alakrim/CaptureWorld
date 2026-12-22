@@ -73,7 +73,7 @@ func height_at(x: float, z: float) -> float:
 	if fx + fz < 1.0: var a := _h(i, j); return a + (b - a) * fx + (c - a) * fz
 	var d := _h(i + 1, j + 1); return d + (c - d) * (1.0 - fx) + (b - d) * (1.0 - fz)
 ## skies of their own: cloud light and shade, how strongly, a low ceiling, stars by day, sight, colour of the sun
-const MOODS := {"cinderlands": ["#e07c4c", "#3a2028", 0.94, 0.42, 0.0, 760.0, "#ffb48a"], "gloomfen": ["#d6dcae", "#5f7c74", 0.85, 0.40, 0.0, 420.0, "#eef0c0"], "hollow_deep": ["#6a66c4", "#1c1c48", 0.95, 0.0, 0.9, 520.0, "#b8c0ff"]}
+const MOODS := {"verdant_vale": ["#ffffff", "#b4cfe8", 0.0, 0.0, 0.0, 540.0, "#ffffff"], "cinderlands": ["#e07c4c", "#3a2028", 0.94, 0.42, 0.0, 760.0, "#ffb48a"], "gloomfen": ["#d6dcae", "#5f7c74", 0.85, 0.40, 0.0, 420.0, "#eef0c0"], "hollow_deep": ["#6a66c4", "#1c1c48", 0.95, 0.0, 0.9, 520.0, "#b8c0ff"]}
 const DUST := {"verdant_vale": "#cfd6a4", "whisperwood": "#b9b98e", "mirror_lakes": "#d8dcc0", "sunscar_dunes": "#f0d8a0", "cinderlands": "#8a7470", "frostveil": "#f4faff", "hollow_deep": "#8f86a8", "stormcrest": "#c0c4c8"}
 func dust_color(p: Vector3) -> Color: return Color(DUST.get(biome_at(p.x, p.z), "#d6ccac"))
 var _aux: Image
