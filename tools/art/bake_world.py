@@ -67,6 +67,9 @@ for k,(x,z,fx,fz,Hm,L,Wd) in enumerate([(-92,236,.62,.78,25,105,64),(66,112,-.25
     for q,(a,b,R) in SITES.items(): keep=keep*ss(R*1.25,R*1.8,np.hypot(X-a,Z-b))
     h=h+np.maximum(m*lat,foot*(back<4))*Hm*keep
 low=gaussian_filter(h,7); pk=ss(9,2.5,P)*(h>.8); h=h*(1-pk)+np.maximum(low,1.3)*pk
+pool=ss(.04,.24,fbm(1/26,3,460))*ss(.55,.9,W[4])*ss(7,16,P)*ss(6.5,3.5,h)*(h>-.5)          # still pools between the hummocks of the fen
+for k,(x,z,R) in SITES.items(): pool*=ss(R*1.1,R*1.7,np.hypot(X-x,Z-z))
+h=h*(1-pool)-1.15*pool
 h=np.clip(h,-24,250); 
 # ---- cliff faces: pieces of hewn rock stand in front of every scarp, looking downhill
 hs1=gaussian_filter(h,.8); qz,qx=np.gradient(hs1,S); qm=np.hypot(qx,qz); cand=np.argwhere((qm>1.05)&(h>-4)&(P>7)); cand=cand[np.argsort(-qm[cand[:,0],cand[:,1]])]; taken=np.zeros((N,N),bool); cl=[]; big=np.zeros((N,N),bool); rc=np.random.default_rng(5)
@@ -104,8 +107,8 @@ def png(a,name): Image.fromarray(np.clip(np.round(a),0,255).astype("u1")).save(b
 png((nrm*.5+.5)*255,"normal.bin")
 hx=lambda s:np.array([int(s[i:i+2],16) for i in(1,3,5)],float)
 #            ground A    ground B    rock       grass density, spare
-PAL=dict(verdant_vale=("#6b8b3a","#93a94c","#b3aea2",1.),whisperwood=("#4f7a40","#6f9348","#959a8a",.8),mirror_lakes=("#668f45","#8aa754","#b4b6b0",.95),sunscar_dunes=("#cda566","#d9b87c","#b67f54",.04),gloomfen=("#6b7446","#827d4c","#6b6a62",.55),
- stormcrest=("#728f62","#93a478","#9b9d9c",.6),frostveil=("#dfe8f0","#c4d5e5","#8fa4b6",.05),cinderlands=("#57494a","#6f5852","#4b4146",.05),sunken_coast=("#6f9a50","#c2b07c","#b9ab95",.6),hollow_deep=("#4a4668","#5c5a84","#4d4870",.25))
+PAL=dict(verdant_vale=("#6b8b3a","#93a94c","#b3aea2",1.),whisperwood=("#4f7a40","#6f9348","#959a8a",.8),mirror_lakes=("#668f45","#8aa754","#b4b6b0",.95),sunscar_dunes=("#cda566","#d9b87c","#b67f54",.04),gloomfen=("#4c6440","#77804a","#5f655c",.62),
+ stormcrest=("#728f62","#93a478","#9b9d9c",.6),frostveil=("#dfe8f0","#c4d5e5","#8fa4b6",.05),cinderlands=("#3f3638","#6a5049","#453a40",.05),sunken_coast=("#6f9a50","#c2b07c","#b9ab95",.6),hollow_deep=("#4a4668","#5c5a84","#4d4870",.25))
 col=np.zeros((N,N,3)); rock=np.zeros((N,N,3)); g=np.zeros((N,N)); mixn=np.clip(.5+1.1*n2+.5*fine,0,1)[...,None]
 for k,b in enumerate(IDS): a,c,q,d=PAL[b]; w=W[k][...,None]; col+=w*(hx(a)*(1-mixn)+hx(c)*mixn); rock+=w*hx(q); g+=W[k]*d
 steep=ss(.80,.68,slope); g*=1-ss(.9,.78,slope)
@@ -121,7 +124,7 @@ trod*=h>.8; g*=1-ss(.34,.62,trod); g*=1-.45*ss(40,34,vd); painted=trod[...,None]
 lava=ss(.035,.0,np.abs(fbm(1/110,2,200))-.012)*ss(.45,.7,W[7])*ss(.86,.93,slope)*(cv>150)*ss(12,20,P); lava=np.maximum(lava,ss(44,36,cv)*ss(110,100,h)); h_l=lava[...,None]; col=col*(1-h_l)+hx("#ff7a1e")*h_l; g*=1-lava
 under=ss(0,-7,h)[...,None]; col=col*(1-under)+hx("#4d8f93")*under; g*=h>.5
 ao=np.clip((h-gaussian_filter(h,5))/7,-1,1)[...,None]; col*=1+.16*ao; shade=1+.05*fine[...,None]
-colm=col*(1-painted)+((hx("#b8935f")*(1-cold)+col*.8*cold))*painted; png(col*shade,"ground.bin"); png(np.stack([g*255,lava*255,trod*255,(1-cold[...,0])*255],-1),"aux.bin"); png(rock[::4,::4],"rock.bin"); bid[::4,::4].astype("u1").tofile(OUT/"biome.bin")
+colm=col*(1-painted)+((hx("#b8935f")*(1-cold)+col*.8*cold))*painted; cracks=.26*np.clip(gaussian_filter(lava,7)*5+ss(.02,.30,fbm(1/70,2,205))*.9,0,1)*ss(.5,.8,W[7])*ss(.80,.92,slope)*(1-trod*.6); png(np.stack([g*255,np.maximum(lava,cracks)*255,trod*255,(1-cold[...,0])*255],-1),"aux.bin"); png(rock[::4,::4],"rock.bin"); bid[::4,::4].astype("u1").tofile(OUT/"biome.bin")
 # ---- scatter:  type table must match src/world/props.gd
 TY=["oak","birch","pine","giant","mushtree","palm","cactus","deadtree","snowpine","charred","crystal","coral","stormpine","bush","rock_a","rock_b","rock_c","reeds","fern","berrybush","oreknob","flowerpatch"]
 MIXT=dict(verdant_vale=dict(oak=5,birch=2,bush=7,rock_a=2.2,rock_b=1.6,rock_c=.7,berrybush=1.4),whisperwood=dict(giant=4,oak=6,mushtree=3,fern=12,bush=4,rock_a=1.5,rock_b=1,berrybush=1),mirror_lakes=dict(birch=6,oak=1.5,bush=4,reeds=9,rock_a=2,rock_b=1,berrybush=1),
@@ -150,6 +153,13 @@ FL=dict(verdant_vale=.60,mirror_lakes=.45,whisperwood=.16,stormcrest=.22,sunken_
 M=420000; fx_=rng.uniform(-H+20,H-20,M); fz_=rng.uniform(-H+20,H-20,M); ii=((fx_+H)/S).astype(int); jj=((fz_+H)/S).astype(int); lot=rng.random(M)
 for x,z,i,j,b,l in zip(fx_,fz_,ii,jj,bid[jj,ii],lot):
     if drift[j,i]>.08 and l<FL.get(IDS[b],0)*(.5+2*drift[j,i]) and h[j,i]>1.3 and slope[j,i]>.9 and trod[j,i]<.2 and np.hypot(x,z-360)>16: recs.append((TY.index("flowerpatch"),x,z,rng.uniform(.8,1.35),rng.random()))
+# crystals and mushrooms light the ground around them in the Hollow Deep
+glow=np.zeros((N,N,3)); r_=8; dd=np.hypot(*np.mgrid[-r_:r_+1,-r_:r_+1]); f_=np.clip(1-dd/r_,0,1)**2
+for t,x,z,sz,_ in recs:
+    if t in(TY.index("crystal"),TY.index("mushtree")):
+        i,j=int((x+H)/S),int((z+H)/S); k=W[9][j,i]
+        if k>.3: c=hx("#4fb4ff")*.9 if t==TY.index("crystal") else (hx("#b45cf0") if (int(x)+int(z))%2 else hx("#35c8b8"))*.75; a=glow[j-r_:j+r_+1,i-r_:i+r_+1]; np.maximum(a,f_[...,None]*c*min(sz,1.3)*k,out=a)
+png(col*shade*(1-.25*W[9][...,None])+glow*.85,"ground.bin")
 C=64; q=np.array(recs); cx=((q[:,1]+H)//C).astype(int); cz=((q[:,2]+H)//C).astype(int); nc=int(2*H//C); o=np.lexsort((q[:,0],cz*nc+cx)); q=q[o]; key=(cz*nc+cx)[o]
 rec=np.zeros(len(q),dtype=[("x","<u2"),("z","<u2"),("t","u1"),("s","u1"),("r","u1"),("p","u1")]); rec["x"]=(q[:,1]+H)*20; rec["z"]=(q[:,2]+H)*20; rec["t"]=q[:,0]; rec["s"]=(q[:,3]*100).clip(0,255); rec["r"]=q[:,4]*255
 rec.tofile(OUT/"props.bin"); off=np.searchsorted(key,np.arange(nc*nc+1)).astype("<u4"); off.tofile(OUT/"props_index.bin")

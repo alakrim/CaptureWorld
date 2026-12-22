@@ -73,8 +73,8 @@
   },
   "temp": 0,
   "hazard": "poison_fog",
-  "fog": "#a3ab86",
-  "sky": "#8a9a88",
+  "fog": "#aeb58a",
+  "sky": "#567a78",
   "ambient": "#909a80",
   "forage": [
    "bitter_root",
@@ -120,8 +120,8 @@
    "clear": 4
   },
   "temp": 2,
-  "fog": "#c09080",
-  "sky": "#a87a78",
+  "fog": "#c4623e",
+  "sky": "#54303c",
   "ambient": "#b89088",
   "forage": [
    "ember_pepper"
@@ -152,8 +152,8 @@
   },
   "temp": -1,
   "dark": 1,
-  "fog": "#3a3560",
-  "sky": "#2a2a58",
+  "fog": "#40427c",
+  "sky": "#14173c",
   "ambient": "#7a70b8",
   "forage": [
    "glow_mushroom",
