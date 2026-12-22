@@ -8,8 +8,14 @@ uniform float far_limit = 1000.0;
 uniform float sway = 1.0;
 uniform vec4 tint : source_color = vec4(1.0);
 uniform float glow_mul = 1.0;
-varying float glow; varying vec3 wv;
+uniform sampler2D leaf_tex : filter_linear_mipmap, repeat_disable;
+uniform sampler2D paint_tex : filter_linear_mipmap, repeat_enable;
+uniform sampler2D ground_tex : filter_linear, repeat_disable, hint_default_transparent;
+// UV2 (see tools/art/prop_kit.py): x > 0 cut-out card from the leaf atlas, x < 0 painted grain,
+// x = 0 and y < 0 "ground cover" (moss, tufts at a rock's foot): takes the colour of the land it stands on
+varying float glow; varying vec3 wv; varying vec3 op; varying vec3 on; varying float card;
 void vertex() {
+	op = VERTEX; on = NORMAL; card = step(0.0001, UV2.x);
 	vec3 o = MODEL_MATRIX[3].xyz; float d = distance(o.xz, player_pos.xz);
 	float k = step(near_limit, d) * smoothstep(far_limit, far_limit * 0.92, d);
 	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -21,9 +27,31 @@ void fragment() {
 	// never let a trunk or canopy hide the Warden: dither away what stands between camera and player
 	vec3 ax = player_pos + vec3(0.0, 1.2, 0.0) - CAMERA_POSITION_WORLD; vec3 q = wv - CAMERA_POSITION_WORLD; float t = dot(q, ax) / max(dot(ax, ax), 0.01);
 	// inside a tree crown: clear everything close to the lens, more so for a camera pulled back behind a big mount
+	vec3 c = COLOR.rgb;
+	if (card > 0.5) {
+		vec4 tx = texture(leaf_tex, UV2);
+		vec2 dx = dFdx(UV2 * 1024.0); vec2 dy = dFdy(UV2 * 1024.0);
+		// mipmaps thin out a cut-out; give distant leaves their coverage back
+		float lod = max(0.0, 0.5 * log2(max(dot(dx, dx), dot(dy, dy))));
+		if (tx.a * (1.0 + lod * 0.28) < 0.5) discard;
+		// cards seen edge-on read as paper slivers: drop them
+		vec3 gn = normalize(cross(dFdx(VERTEX), dFdy(VERTEX))); if (!IN_SHADOW_PASS && abs(dot(gn, VIEW)) < 0.12) discard;
+		c *= tx.rgb * 1.25;
+	} else if (UV2.x < 0.0) {
+		vec3 p = op * vec3(1.0, max(UV2.y, 0.05), 1.0) * 0.42; vec3 w = on * on; w /= (w.x + w.y + w.z + 0.001);
+		vec3 g = texture(paint_tex, p.zy).rgb * w.x + texture(paint_tex, p.xz).rgb * w.y + texture(paint_tex, p.xy + 0.37).rgb * w.z;
+		c *= 1.0 + (g - 0.5) * (-UV2.x) * 2.0;
+	} else if (UV2.y < -0.5) {
+		// sand drifts on desert rocks, snow caps on northern ones, green moss in the vale
+		vec4 g = texture(ground_tex, (wv.xz + 1600.0) / 3202.0 + 0.5 / 1601.0);
+		if (g.a > 0.5) { g.rgb *= mix(1.0, 0.84, smoothstep(0.50, 0.88, max(g.r, max(g.g, g.b)))); c = g.rgb * clamp(dot(c, vec3(0.3, 0.55, 0.15)) / 0.44, 0.55, 1.3); }
+	}
 	float near = smoothstep(0.0, 1.0, (length(q) - clamp(length(ax) * 0.42, 1.6, 6.5)) / 2.2);
+	// what lies below the lens hides nothing: leave bushes and flowers whole
+	near = max(near, smoothstep(0.5, 1.1, CAMERA_POSITION_WORLD.y - wv.y));
 	if (near < fract(dot(mod(floor(FRAGCOORD.xy), 4.0), vec2(0.25, 0.5625)) + 0.03)) discard;
-	if (t < 0.86) { float off = length(q - ax * clamp(t, 0.0, 1.0)); float keep = max(smoothstep(0.9, 2.0, off), smoothstep(0.70, 0.86, t)); vec2 p = mod(floor(FRAGCOORD.xy), 4.0); if (keep < fract(dot(p, vec2(0.25, 0.5625)) + 0.03)) discard; }
-	vec3 c = (OUTPUT_IS_SRGB ? COLOR.rgb : pow(COLOR.rgb, vec3(2.2))) * tint.rgb; ALBEDO = c; EMISSION = c * glow * glow_mul; ROUGHNESS = 1.0;
+	if (t < 0.86) { float off = length(q - ax * clamp(t, 0.0, 1.0)); float keep = max(smoothstep(0.55, 1.25, off), smoothstep(0.70, 0.86, t)); vec2 p = mod(floor(FRAGCOORD.xy), 4.0); if (keep < fract(dot(p, vec2(0.25, 0.5625)) + 0.03)) discard; }
+	c = (OUTPUT_IS_SRGB ? c : pow(c, vec3(2.2))) * tint.rgb; ALBEDO = c; EMISSION = c * glow * glow_mul; ROUGHNESS = 1.0;
 }
-void light() { toon_light(NORMAL, LIGHT, VIEW, ATTENUATION, LIGHT_COLOR, ALBEDO, LIGHT_IS_DIRECTIONAL, 0.5, DIFFUSE_LIGHT, SPECULAR_LIGHT); }
+// leaves let some sun through their neighbours, or crowns turn into noise
+void light() { toon_light(NORMAL, LIGHT, VIEW, mix(ATTENUATION, 1.0, card * 0.5), LIGHT_COLOR, ALBEDO, LIGHT_IS_DIRECTIONAL, 0.5, DIFFUSE_LIGHT, SPECULAR_LIGHT); }

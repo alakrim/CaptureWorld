@@ -4,47 +4,21 @@ import sys, pathlib, numpy as np
 from concurrent.futures import ProcessPoolExecutor
 sys.path.insert(0,str(pathlib.Path(__file__).parent))
 from sculpt import *; from bodies import BODY
+from prop_kit import PMesh, write_prop, bake_ao
+import prop_trees as T, prop_rocks as R, prop_plants as P
 OUT=pathlib.Path(__file__).parents[2]/"assets/props"; OUT.mkdir(parents=True,exist_ok=True); X=hexc
 def static(name,fn):
-    M=Mesh(["root"]); fn(M,np.random.default_rng(abs(hash(name.split("_far")[0]))%9999 if False else sum(map(ord,name.split("_far")[0]))*7)); write_glb(OUT/f"{name}.glb",M); return name,len(np.concatenate(M.f))
-def blob(M,parts,c_lo,c_hi,tris,cell=.16,k=.3,flut=0,glow=0,noise=0.):
-    s=Sculpt(); s.bone("root",V(0,0,0)); [s.ell(c,V(1,1,1)*r if np.isscalar(r) else V(*r),"root",k=k) for c,r in parts]; m=s.bake(tris,cell); v=m["v"]; y=v[:,1]; t=np.clip((y-y.min())/(np.ptp(y)+1e-6)*.65+m["n"][:,1]*.4,0,1)
-    M.add(v,m["f"],m["n"],mix(np.tile(c_lo,(len(v),1)),c_hi,t[:,None]),np.c_[np.full(len(v),glow),np.full(len(v),flut)],"root"); return s
-def leaves(M,s,parts,cnt,rng,c_lo,c_hi,L,W,shape="leaf",flut=.35,ymin=-.5):
-    """cheap folded leaf cards, normals follow the canopy so the mass shades as one"""
-    P=[];N=[];C=[];U=[];F=[]
-    for i in range(cnt):
-        c,r=parts[rng.integers(len(parts))]; d=norm(rng.normal(size=3))
-        if d[1]<ymin: d[1]*=-1
-        p=s.surf(np.asarray(c,float),d,8.); t=np.clip(d[1]*.5+.5+rng.uniform(-.18,.18),0,1); col=np.clip(mix(c_lo,c_hi,t),0,1); q=norm(rng.normal(size=3)); dd=norm(d*.5+norm(q-d*np.dot(q,d))*.85); w=norm(np.cross(dd,d)); l=L*rng.uniform(.75,1.3); i0=len(P); m=p-d*L*.12
-        for x,cc in((m,.86),(m+dd*l*.5+w*W+d*W*.5,1.),(m+dd*l,1.12),(m+dd*l*.5-w*W+d*W*.5,1.)): P.append(x);N.append(d);C.append(col*cc);U.append((0,flut))
-        F+=[(i0,i0+1,i0+2),(i0,i0+2,i0+3),(i0,i0+2,i0+1),(i0,i0+3,i0+2)]
-    M.add(np.array(P),np.array(F),N,C,U,"root")
+    M=PMesh(); base=name.split("_far")[0]; fn(M,np.random.default_rng(sum(map(ord,base))*7))
+    if base in AO: bake_ao(M,*AO[base])
+    near=M.tris()
+    if name in LOD:
+        L=PMesh(); LOD[name](L,np.random.default_rng(sum(map(ord,base))*7))
+        if base in AO: bake_ao(L,*AO[base])
+        M.add_lod(L)
+    if base in HORIZON:
+        L=PMesh(); HORIZON[base](L,np.random.default_rng(sum(map(ord,base))*7)); M.add_lod(L,.25)
+    write_prop(OUT/f"{name}.glb",M); return name,near
 def trunk(M,pts,r,c0,c1,sides=7): M.tube(pts,r,"root",c0,c1,sides)
-def broad(h,cr,n,lo,hi,bark=("#7a5844","#a07a5a"),lv=420,L=.62,W=.19,spread=1.,squash=.85):
-    def mk(far):
-        def f(M,rng):
-            parts=[(V(0,h,0),cr)]
-            for i in range(n): a=i*2.4+rng.uniform(-.3,.3); q=rng.uniform(.55,.95)*cr*spread; parts.append((V(np.cos(a)*q,h+rng.uniform(-.55,.6)*cr*squash,np.sin(a)*q),cr*rng.uniform(.48,.72)))
-            b0,b1=X(bark[0]),X(bark[1]); trunk(M,[V(0,-.4,0),V(.03,.25,0),V(.1,h*.4,.05),V(0,h*.85,0)],[cr*.26,cr*.16,cr*.12,cr*.09],b0,b1,5 if far else 8)
-            if not far:
-                for c,r in parts[1:4]: trunk(M,[V(.08,h*.42,.04),mix(V(.08,h*.42,.04),c,.55)+V(0,-.1,0),np.asarray(c)],[cr*.08,cr*.06,cr*.03],b0,b1,5)
-            s=blob(M,parts,X(lo),X(hi),170 if far else 620,cr*.16 if far else cr*.1,cr*.055,.12)
-            leaves(M,s,parts,46 if far else lv,rng,X(lo)*1.05,X(hi)*1.06,L*(2.1 if far else 1),W*(2.6 if far else 1))
-        return f
-    return mk
-def conifer(h,r,tiers,lo,hi,tip=None,bark="#4a3528",tilt=0):
-    def mk(far):
-        def f(M,rng):
-            trunk(M,[V(0,-.4,0),V(0,h*.5,0),V(tilt,h*.95,0)],[r*.14,r*.1,.03],X(bark),X(bark)*1.2,5)
-            for i in range(tiers):
-                t=i/tiers; y=h*(.2+.76*t); rr=r*(1-t)**.85+.16; n=(7 if far else 13); off=V(tilt*t,0,0)
-                for k in range(n):
-                    a=2*np.pi*(k+.5*(i%2))/n+rng.uniform(-.08,.08); d=V(np.cos(a),0,np.sin(a)); c=mix(X(lo),X(hi),t*.6+.25+rng.uniform(-.08,.08)); e=c*1.1 if tip is None else mix(c,X(tip),.85)
-                    M.blade(V(0,y+rr*.32,0)+off+d*.05,norm(d+V(0,-.42,0)),V(0,1,0)+d*.4,rr*1.12*rng.uniform(.9,1.1),rr*(.42 if far else .27),"root",c*.8,e,0,.18,curl=-.1,th=.3,rings=2 if far else 3,shape="leaf")
-            M.blade(V(tilt,h*.93,0),V(0,1,0),V(0,0,1),h*.12,.12,"root",X(lo),X(hi) if tip is None else X(tip),0,.1,rings=2)
-        return f
-    return mk
 def rock(parts,c0,c1,tris,seed=0,moss=None):
     def f(M,rng):
         s=Sculpt(); s.bone("root",V(0,0,0)); [s.ell(c,V(*r),"root",k=.08,yaw=y,pitch=p) for c,r,y,p in parts]; m=s.bake(tris,max(max(r) for _,r,_,_ in parts)*.12); v,F=m["v"],m["f"]
@@ -52,32 +26,6 @@ def rock(parts,c0,c1,tris,seed=0,moss=None):
         P=v[F].reshape(-1,3); fn=norm(np.cross(P[1::3]-P[0::3],P[2::3]-P[0::3])); fn=np.where((np.einsum("ij,ij->i",fn,m["n"][F[:,0]])<0)[:,None],-fn,fn); N=np.repeat(fn,3,0); N=norm(N*.8+m["n"][F].reshape(-1,3)*.2); t=np.clip(fn[:,1]*.5+.5+rng.uniform(-.08,.08,len(fn)),0,1); c=mix(np.tile(X(c0),(len(fn),1)),X(c1),t[:,None])
         if moss: q=smooth(.62,.85,fn[:,1]); c=mix(c,X(moss),q[:,None])
         M.add(P,np.arange(len(P)).reshape(-1,3),N,np.repeat(c,3,0),(0,0),"root")
-    return f
-def tuft(n,L,W,c0,c1,sp=.5,shape="leaf",flut=.7,curl=.25,up=1.2,rad=.12,heads=None):
-    def f(M,rng):
-        for i in range(n):
-            a=i*2.4; d=norm(V(np.cos(a)*sp,up*rng.uniform(.8,1.2),np.sin(a)*sp)); l=L*rng.uniform(.7,1.15); b=V(np.cos(a),0,np.sin(a))*rad*rng.uniform(.2,1); M.blade(b,d,V(-np.cos(a),.2,-np.sin(a)),l,W,"root",X(c0),X(c1),0,flut,curl=-curl,th=.15,rings=3,shape=shape)
-            if heads and i%2==0: M.ball(b+d*l*.98+V(-np.cos(a),.2,-np.sin(a))*-l*curl*.9,V(.05,.16,.05)*L,"root",X(heads),0,6,4)
-    return f
-def grassf(M,rng):
-    """one clump: nine cheap blades, white, tinted by the ground in the shader"""
-    P=[];N=[];F=[]
-    for i in range(9):
-        a=i*2.4+rng.uniform(-.3,.3); o=V(np.cos(a),0,np.sin(a)); s=V(-o[2],0,o[0]); b=o*rng.uniform(.02,.26); h=.72*rng.uniform(.62,1.12); w=.030*rng.uniform(.8,1.2); L=o*h*rng.uniform(.25,.6); i0=len(P)
-        P+=[b-s*w,b+s*w,b+L*.3+V(0,h*.55,0)-s*w*.85,b+L*.3+V(0,h*.55,0)+s*w*.85,b+L+V(0,h,0)]; N+=[V(0,1,0)]*5; F+=[(i0,i0+2,i0+1),(i0+1,i0+2,i0+3),(i0+2,i0+4,i0+3)]
-    M.add(np.array(P),np.array(F),np.array(N),np.ones((len(P),3)),np.zeros((len(P),2)),"root")
-def mushtree(far):
-    def f(M,rng):
-        for (x,z,h,r) in((0,0,4.2,1.9),(1.1,.6,2.4,1.0),(-.9,.7,1.7,.75)):
-            trunk(M,[V(x,-.3,z),V(x+.1,h*.5,z),V(x,h,z)],[r*.2,r*.13,r*.16],X("#d9cfc0"),X("#efe6da"),6 if far else 9); M.ball(V(x,h,z),V(r,r*.5,r),"root",X("#8f5bd0"),.35,9 if far else 16,5 if far else 8,X("#e6b8ff"))
-            if not far:
-                for k in range(8): a=k*2.4;q=.35+.5*((k*.37)%1); M.ball(V(x+np.cos(a)*r*q,h+r*.5*np.sqrt(1-q*q),z+np.sin(a)*r*q),V(.17,.07,.17)*r,"root",X("#f6e8ff"),.8,6,4)
-    return f
-def palm(far):
-    def f(M,rng):
-        pts=[V(1.1*t*t,7.4*t,0) for t in np.linspace(-.05,1,7)]; M.tube(pts,np.linspace(.24,.14,7),"root",X("#97754f"),X("#c09a6c"),5 if far else 8,ridges=.12)
-        for i in range(9): a=i*2*np.pi/9; d=V(np.cos(a),.42,np.sin(a)); M.blade(pts[-1]+V(0,.05,0),norm(d),V(0,1,0),3.2*rng.uniform(.85,1.1),.62,"root",X("#4f8f42"),X("#a8c660"),0,.4,curl=-.62,th=.22,rings=4,shape="feather")
-        if not far: [M.ball(pts[-1]+V(np.cos(a)*.2,-.15,np.sin(a)*.2),.16,"root",X("#6b4a2c"),0,7,5) for a in(0,2,4)]
     return f
 def cactus(far):
     def f(M,rng):
@@ -100,18 +48,6 @@ def crystals(cols,n,h,g):
 def coral(M,rng):
     for i,(c,d) in enumerate((("#ff7a8a","#ffc2b8"),("#ffa04a","#ffe0a0"),("#b06ae0","#e8c0ff"))):
         for k in range(5): a=k*1.26+i; b=V(np.cos(i*2.1)*.5,-.1,np.sin(i*2.1)*.5); M.tube([b,b+V(np.cos(a)*.2,.4,np.sin(a)*.2),b+V(np.cos(a)*.42,.9,np.sin(a)*.42),b+V(np.cos(a)*.45,1.25,np.sin(a)*.45)],[.12,.1,.09,.07],"root",X(c),X(d),6,glow=.25)
-def flowerpatch(M,rng):
-    C=["#fff6ee","#ffd84a","#ffffff","#e59af0","#ffb0c0"]
-    for i in range(11):
-        a=i*2.4;q=.16+.75*np.sqrt(i/11); b=V(np.cos(a)*q,0,np.sin(a)*q); h=rng.uniform(.28,.5); t=b+V(rng.uniform(-.06,.06),h,0); M.tube([b,t],[.012,.01],"root",X("#5a9a3a"),X("#7fb84a"),3,flut=.5); c=X(C[rng.integers(5)])
-        for k in range(5): e=2*np.pi*k/5; M.blade(t,norm(V(np.cos(e),.35,np.sin(e))),V(0,1,0),.085,.04,"root",c*.93,c,.05,.5,curl=.1,th=.15,rings=2)
-        M.ball(t+V(0,.012,0),.026,"root",X("#ffb52a"),0,5,3)
-def berrybush(M,rng):
-    parts=[(V(0,.45,0),.55),(V(.4,.35,.1),.4),(V(-.35,.38,-.15),.42)]; s=blob(M,parts,X("#54923e"),X("#92c852"),260,.09,.1,.1); leaves(M,s,parts,130,rng,X("#58983f"),X("#9acc58"),.24,.085)
-    for i in range(16): d=norm(rng.normal(size=3)); d[1]=abs(d[1]); c,r=parts[i%3]; M.ball(s.surf(c,d,3.)+d*.02,.065,"root",X("#e8344e"),.12,6,4,X("#a01838"))
-def oreknob(M,rng):
-    rock([(V(0,.35,0),(.8,.6,.7),0,0),(V(.5,.2,.3),(.45,.4,.45),1,0)],"#5f5a62","#97929a",150)(M,rng)
-    for i in range(8): a=i*2.4; d=norm(V(np.cos(a),.9,np.sin(a))); M.crystal(V(0,.35,0)+d*V(.62,.5,.55),d,.34,.1,"root",X("#d88a3a"),X("#ffe08a"),.35,5)
 # --- structures and items
 W0,W1,ST=X("#6b4a30"),X("#a87c50"),X("#9a948c")
 def box(M,c,h,col,glow=0,yaw=0,top=None):
@@ -199,12 +135,22 @@ def glider(M,rng):
     M.tube([V(-.36,.03,.02),V(.36,.03,.02)],[.02,.02],"root",X("#4a3024"),X("#6a4432"),7); M.tube([V(0,.42,-.66),V(0,.5,0),V(0,.44,.6)],[.022]*3,"root",wd,wd*1.2,6)
 def _box(M,c,h,col,bone):
     k=Mesh(["root"]); box(k,c,V(*h),col); v,n,cc,uv,_,_,f=k.arrays(); M.add(v,f,n,cc,uv,bone)
-OAK=broad(7.4,2.9,11,"#4c7a3c","#93b454",lv=640,L=.86,W=.27); BIR=broad(6.8,1.9,8,"#648c42","#b2c662",("#d0c8b8","#ece6da"),420,.62,.2,.8,1.25); GIA=broad(14.5,5.2,12,"#3c6c40","#7ba04e",("#6a4e3e","#8f6d54"),760,1.3,.4,1.05)
 JOBS={}
-for n,mk in dict(oak=OAK,birch=BIR,giant=GIA,pine=conifer(10.5,2.6,8,"#3e6e46","#6c9a58"),snowpine=conifer(9.5,2.5,8,"#5a8c84","#88b8a8","#f8fcff"),stormpine=conifer(6.5,2.,6,"#4d7f70","#82b08c",None,"#4a3a38",1.1),mushtree=mushtree,palm=palm,cactus=cactus,deadtree=dead("#4a4038","#7a6c5c"),charred=dead("#241e1e","#4a3a36",True)).items(): JOBS[n]=mk(False); JOBS[n+"_far"]=mk(True)
-def bushf(M,rng): parts=[(V(0,.5,0),.7),(V(.55,.4,.1),.5),(V(-.5,.42,-.2),.52),(V(.1,.4,.5),.45)]; s=blob(M,parts,X("#4c7a3a"),X("#88ab50"),240,.11,.12,.1); leaves(M,s,parts,260,rng,X("#4f7f3c"),X("#94b858"),.36,.12)
-JOBS.update(bush=bushf,rock_a=rock([(V(0,.25,0),(1.1,.65,.8),0,0),(V(.6,.1,.4),(.5,.4,.5),.5,0)],"#7d7a76","#c4c0b6",130,0,"#8fb84e"),rock_b=rock([(V(0,.8,0),(1.2,1.5,1.0),.3,.2),(V(-.9,.3,.5),(.8,.8,.7),.9,0)],"#74706e","#bdb8b0",170,2),rock_c=rock([(V(0,2.2,0),(2.2,3.6,1.9),.2,.12),(V(1.8,1.,.7),(1.4,2.,1.3),.7,-.1),(V(-1.6,.7,-.9),(1.3,1.4,1.2),.2,0)],"#706c6c","#b6b1aa",240,4),
- reeds=tuft(12,1.5,.045,"#5a8a3a","#b4c860",.22,"leaf",.8,.12,1.4,.4,"#7a5030"),fern=tuft(11,.85,.13,"#2f7a3a","#8fcf5a",1.,"feather",.5,.35,.8,.05),grass=grassf,berrybush=berrybush,oreknob=oreknob,flowerpatch=flowerpatch,coral=coral,crystal=crystals(("#5a4ab8","#a8f0ff"),7,3.4,.55),
+# occlusion per prop: (strength, radius m, ground darkening height m)
+AO=dict(oak=(.55,1.6,.9),birch=(.5,1.3,.8),giant=(.55,2.6,1.6),pine=(.45,1.3,.8),snowpine=(.3,1.3,.6),stormpine=(.45,1.1,.7),palm=(.6,1.2,.8),mushtree=(.8,1.4,.8),bush=(.5,.6,.35),berrybush=(.5,.5,.3),
+        rock_a=(.8,.7,.3,(.55,.54,.52)),rock_b=(.85,1.1,.5,(.55,.54,.52)),rock_c=(.85,1.9,1.,(.55,.54,.52)),oreknob=(.7,.6,.35),fern=(.35,.4,.2),reeds=(.3,.5,.45),flowerpatch=(.2,.3,.12))
+for n,mk in (TREES:=dict(oak=T.oak,birch=T.birch,giant=T.giant,pine=T.PINE,snowpine=T.SNOWPINE,stormpine=T.STORMPINE,mushtree=T.mushtree,palm=T.palm,cactus=cactus,deadtree=dead("#4a4038","#7a6c5c"),charred=dead("#241e1e","#4a3a36",True))).items(): JOBS[n]=mk(False); JOBS[n+"_far"]=mk(True)
+# trees carry their far version and a horizon version as mesh LODs, so distant tiles stay cheap
+LOD={n:JOBS[n+"_far"] for n in ("oak","birch","giant","pine","snowpine","stormpine","mushtree","palm")}
+LOD.update(bush=T.bush_far,berrybush=T.berrybush_far)
+LOD['oreknob']=lambda M,rng: R.oreknob(M,rng,True)
+LOD['rock_c']=lambda M,rng: R.rock_c(M,rng,True)
+LOD['rock_b']=lambda M,rng: R.rock_b(M,rng,True)
+for k_ in ('flowerpatch','fern','reeds'): LOD[k_]=(lambda f: lambda M,rng: f(M,rng,True))(getattr(P,k_))
+LOD['rock_a']=lambda M,rng: R.rock_a(M,rng,True)
+HORIZON={n:TREES[n](2) for n in ("oak","birch","giant","pine","snowpine","stormpine","mushtree","palm")}
+JOBS.update(bush=T.bush,rock_a=R.rock_a,rock_b=R.rock_b,rock_c=R.rock_c,oreknob=R.oreknob,reeds=P.reeds,fern=P.fern,grass=P.grass,flowerpatch=P.flowerpatch,
+ berrybush=T.berrybush,coral=coral,crystal=crystals(("#5a4ab8","#a8f0ff"),7,3.4,.55),
  campfire=campfire,workbench=workbench,pen=pen,chest=chest,planter=planter,forge=forge,totem=totem,tent=tent,altar=altar,house=house,wall=wall,stone_rough=bondstone("#8a8478","#7fd0c0","#5a5048",.5),stone_carved=bondstone("#4a6a8a","#7af0ff","#d0c8b8",.7),stone_runed=bondstone("#4a3a78","#e08aff","#e8c050",.9),stone_firstborn=bondstone("#f0ead8","#ffd84a","#ff8a4a",1.),orb=orb,pickup=pickup,tool_axe=tool("axe"),tool_pick=tool("pick"),tool_hammer=tool("hammer"),glider=glider)
 def run(j): return static(j,JOBS[j])
 if __name__=="__main__":

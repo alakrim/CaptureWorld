@@ -145,11 +145,29 @@ func _grid(step: int, span := CHUNK) -> Mesh:
 	var A := []; A.resize(Mesh.ARRAY_MAX); A[Mesh.ARRAY_VERTEX] = v; A[Mesh.ARRAY_TEX_UV] = uv; A[Mesh.ARRAY_INDEX] = ix; var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A); return m
 func prop_mesh(n: String) -> Mesh:
 	if not _meshes.has(n):
-		var s: Node = load("res://assets/props/%s.glb" % n).instantiate(); var f := s.find_children("*", "MeshInstance3D", true, false); _meshes[n] = (f[0] as MeshInstance3D).mesh; s.free()
+		var s: Node = load("res://assets/props/%s.glb" % n).instantiate(); var f := s.find_children("*", "MeshInstance3D", true, false); _meshes[n] = _prop_lod((f[0] as MeshInstance3D).mesh); s.free()
 	return _meshes[n]
+## baked props may carry coarser stand-ins (vertex alpha 0.5 and 0.25, see tools/art/prop_kit.py): make them mesh LODs
+func _prop_lod(m: Mesh) -> Mesh:
+	var a := m.surface_get_arrays(0); var col: PackedColorArray = a[Mesh.ARRAY_COLOR]; var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX]; var full := PackedInt32Array(); var mid := PackedInt32Array(); var low := PackedInt32Array()
+	for i in range(0, ix.size(), 3):
+		var w := col[ix[i]].a
+		if w > 0.75: full.append_array(ix.slice(i, i + 3))
+		elif w > 0.4: mid.append_array(ix.slice(i, i + 3))
+		else: low.append_array(ix.slice(i, i + 3))
+	if mid.is_empty() and low.is_empty(): return m
+	var lods := {}
+	if not mid.is_empty(): lods[0.05] = mid
+	if not low.is_empty(): lods[0.2] = low
+	a[Mesh.ARRAY_INDEX] = full; var out := ArrayMesh.new(); out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], lods); return out
 func prop_mat(kind: String) -> ShaderMaterial:
 	if not _mats.has(kind):
+		if kind.begins_with("rock"):
+			var rk := _mat("rock"); rk.set_shader_parameter("boulder", 1.0); rk.set_shader_parameter("near_limit" if kind == "rockfar" else "far_limit", NEAR); if kind == "rockfar": rk.set_shader_parameter("far_limit", [340.0, 520.0, 760.0][Game.quality])
+			_mats[kind] = rk; return rk
 		var m := ShaderMaterial.new(); m.shader = load("res://shaders/prop.gdshader"); var far: float = [340.0, 520.0, 760.0][Game.quality]
+		m.set_shader_parameter("leaf_tex", load("res://assets/props/foliage.png")); m.set_shader_parameter("paint_tex", load("res://assets/props/paint.png"))
+		if _tex.has("ground"): m.set_shader_parameter("ground_tex", _tex.ground)
 		match kind:
 			"near": m.set_shader_parameter("far_limit", NEAR)
 			"small": m.set_shader_parameter("far_limit", [55.0, 80.0, 100.0][Game.quality])
@@ -241,7 +259,7 @@ func _make_props(cs: Array, far: bool) -> Dictionary:
 	for t in by:
 		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = prop_mesh(t + "_far" if far else t); mm.instance_count = by[t].size()
 		for i in by[t].size(): var q: Dictionary = by[t][i]; q["mm"] = mm; q["mi"] = i; mm.set_instance_transform(i, _xf(q))
-		var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.material_override = prop_mat("far" if far else ("small" if t in SMALL else "near")); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if far or t in ["fern", "reeds", "flowerpatch"] or (Game.quality == 0 and t in SMALL) else GeometryInstance3D.SHADOW_CASTING_SETTING_ON; node.add_child(mi)
+		var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.material_override = prop_mat(("rock" if t.begins_with("rock_") else "") + ("far" if far else ("small" if t in SMALL else "near"))); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if far or t in ["fern", "reeds", "flowerpatch"] or (Game.quality == 0 and t in SMALL) else GeometryInstance3D.SHADOW_CASTING_SETTING_ON; node.add_child(mi)
 	return {"node": node, "props": all}
 func _xf(q: Dictionary) -> Transform3D:
 	if Game.P.harvest.has(str(q.i)): return Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), q.pos - Vector3(0, 40, 0))
