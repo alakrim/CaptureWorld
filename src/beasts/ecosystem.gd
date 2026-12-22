@@ -81,7 +81,7 @@ func try_spawn(around: Vector3) -> int:
 	var bio := W.biome_at(p.x, p.z); var id := pick(bio, water); if id == "": return 0
 	var d: Dictionary = DB.beasts[id]; var n := rng.randi_range(d.ecology.group_size[0], d.ecology.group_size[1]); n = mini(n, 6); _herd += 1; var lv := level_for(id, bio, p)
 	for i in n:
-		var q := p + Vector3(rng.randf_range(-1, 1), 0, rng.randf_range(-1, 1)) * (1.5 + d.visual.size * 1.6) * (1.0 if i else 0.0); var hh := W.height_at(q.x, q.z)
+		var q: Vector3 = p + Vector3(rng.randf_range(-1, 1), 0, rng.randf_range(-1, 1)) * (1.5 + d.visual.size * 1.6) * (1.0 if i else 0.0); var hh := W.height_at(q.x, q.z)
 		if (hh < -0.8) != water: continue
 		spawn(id, maxi(1, lv - (rng.randi_range(0, 2) if i else 0)), q, _herd if n > 1 else 0)
 	return n

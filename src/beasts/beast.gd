@@ -150,7 +150,9 @@ func _decide() -> void:
 	# predators of this beast
 	var threat := W.eco.hunter_near(self, 11.0)
 	if threat and T != "apex": state = "flee"; target = threat; _st = 4.0; return
-	if state in ["approach", "alert", "hunt"] and _st > 0.0: if state == "hunt": _hunt(); return
+	if state in ["approach", "alert", "hunt"] and _st > 0.0:
+		if state == "hunt": _hunt()
+		return
 	if not act:
 		if state != "sleep" and _st <= 0.0: state = "sleep"; _st = 6.0
 		return
@@ -187,7 +189,7 @@ func _fight(t: Node3D) -> void:
 	var d := global_position.distance_to(t.global_position); var best := ""; var bs := -1.0
 	for m in known():
 		if cds.has(m): continue
-		var M: Dictionary = DB.moves[m]; var reach := float(M.range) + model.radius() + (t.model.radius() if t is Beast else 0.4); if M.kind in ["buff", "heal"]: reach = 99.0
+		var M: Dictionary = DB.moves[m]; var reach: float = float(M.range) + model.radius() + (t.model.radius() if t is Beast else 0.4); if M.kind in ["buff", "heal"]: reach = 99.0
 		if d > reach: continue
 		var s := float(M.power) * randf_range(0.6, 1.4) + (18.0 if M.kind == "status" else 0.0) + (30.0 if M.kind == "heal" and hp_ratio() < 0.5 else (-99.0 if M.kind == "heal" else 0.0)) + (16.0 if M.kind == "buff" and buffs.is_empty() else 0.0)
 		if t is Beast: s *= DB.effect(M.element, t.def.elements)

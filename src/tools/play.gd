@@ -1,0 +1,33 @@
+extends Node
+## Plays scripted moments of the real game and saves screenshots: scenes/play.tscn -- out.png scenario [arg]
+var M: Main
+func w(n: int) -> void: for i in n: await get_tree().process_frame
+func tp(x: float, z: float, yaw := 0.0) -> void: M.player.global_position = Vector3(x, Game.world.height_at(x, z), z); M.player.cam_yaw = yaw; M.player.yaw = yaw; M.player.cam.global_position = M.player.global_position; Game.world.update_focus(M.player.global_position); M.summon()
+func foe(id: String, lv: int, d: float, side := 0.0) -> Beast: var f := Vector3(-sin(M.player.cam_yaw), 0, -cos(M.player.cam_yaw)); return Game.world.eco.spawn(id, lv, M.player.global_position + f * d + f.cross(Vector3.UP) * side)
+func _ready() -> void:
+	var a := OS.get_cmdline_user_args(); Game.quality = 1; M = load("res://scenes/main.tscn").instantiate(); Game.new_profile("Aren", "ignis"); var arg: String = a[2] if a.size() > 2 else ""
+	if a[1] == "title": add_child(M); await w(8); shot(a[0]); return
+	M.set_script(load("res://src/main.gd")); add_child(M); M.start(); await w(2); Game.P.clock = 0.40
+	match a[1]:
+		"village": M.player.cam_yaw = PI * 0.0; await w(20)
+		"wild": Game.world.eco.set_process(false); for b in Game.world.eco.beasts: if b.kind == Beast.WILD: b.queue_free()
+		"menu": for id in DB.order.slice(0, 60): Game.see(id)
+	match a[1]:
+		"wild", "fight", "bond":
+			tp(95, 260, -0.7); var f := foe("flora_grazor", 14, 9.0, 1.0); f.yaw = M.player.cam_yaw + PI * 0.8; await w(3); M.player.set_lock(f)
+			if a[1] == "fight": M.order_toggle(); await w(75)
+			elif a[1] == "bond": f.data.hp *= 0.2; f.add_status("sleep", 30.0); M.throw_stone("stone_rough"); await w(50)
+			else: f.set_process(false); f.model.pose = "alert"; for k in 14: f.model.animate(0.05); await w(1)
+		"menu":
+			for i in ["sowkin", "ewerlin", "orrowen"]: var b := Rules.new_beast(i, 22); Game.P.party.append(b)
+			Game.P.party[0].level = 17; Game.P.party[0].bond = 60.0; for i in ["wood", "stone", "fiber", "sweet_berry", "ember_heart"]: if DB.items.has(i): Game.P.inv[i] = 40
+			for q in DB.quests.slice(0, 2): Game.quest_start(q.id)
+			M.menu.open(arg); if a.size() > 3: M.menu._sel = Game.P.party[0].uid if arg == "Beasts" else a[3]; M.menu.show_tab(arg)
+			await w(4)
+		"at": var s: Array = Game.world.meta.centers[arg]; Game.P.inv.merge({"warm_cloak": 1, "cool_wrap": 1, "fen_mask": 1}); tp(s[0] + float(a[4] if a.size() > 4 else 40), s[1] + 40, float(a[3]) if a.size() > 3 else 0.6); for i in 30: Game.world.eco.try_spawn(M.player.global_position); await w(30)
+		"ride": tp(40, 250, 0.4); Game.P.party[0] = Rules.new_beast(arg, 40); Game.P.party[0].bond = 80.0; Game.P.inv["saddle"] = 1; M.summon(); await w(3); M.player.toggle_ride(); M.player.stick_test = Vector2(0, -1); await w(30)
+		"talk": tp(2.6, 364.0, 0.0); await w(8); M.interact(); await w(4)
+	shot(a[0])
+func shot(p: String) -> void:
+	await RenderingServer.frame_post_draw; print("beasts ", Game.world.eco.beasts.size() if Game.world else 0, " draws ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " prims ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
+	get_viewport().get_texture().get_image().save_jpg(p, 0.9); get_tree().quit()

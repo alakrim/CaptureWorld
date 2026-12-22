@@ -34,6 +34,7 @@ var _t := 0.0
 var _hurt := 0.0
 var _regen := 0.0
 var _step := 0.0
+var stick_test := Vector2.ZERO # scripted input for tests
 var busy := false              # bonding ritual or menu
 var model: Node3D
 
@@ -55,7 +56,8 @@ func _keys() -> void:
 	if busy: move_in = Vector2.ZERO; return
 	var k := Vector2(float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)), float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W)))
 	var hud: HUD = Game.world.main.hud
-	if k != Vector2.ZERO: move_in = k.normalized(); sprint = Input.is_physical_key_pressed(KEY_SHIFT)
+	if stick_test != Vector2.ZERO: move_in = stick_test
+	elif k != Vector2.ZERO: move_in = k.normalized(); sprint = Input.is_physical_key_pressed(KEY_SHIFT)
 	elif hud and hud.stick_id == -1: move_in = Vector2.ZERO
 func set_lock(b: Beast) -> void: lock = b; if b: Game.see(b.data.id)
 func cycle_lock() -> void:
@@ -124,7 +126,7 @@ func _survive(dt: float) -> void:
 	var P: Dictionary = Game.P; P.food = maxf(0.0, P.food - dt * 0.055); _hurt = maxf(0.0, _hurt - dt * 3.0); mat.set_shader_parameter("flash", Color(1, 0.4, 0.3, _hurt * 0.6)); _regen += dt
 	if not sprint and not climbing and not swimming and not gliding: P.stamina = minf(100.0, P.stamina + dt * (14.0 if P.food > 0 else 6.0))
 	if _regen > 7.0 and P.food > 10.0: P.hp = minf(Game.max_hp(), P.hp + dt * 1.6)
-	var need := Game.world.main.hazard(); exposure = clampf(exposure + dt * (0.05 if need != "" else -0.2), 0.0, 1.0)
+	var need: String = Game.world.main.hazard(); exposure = clampf(exposure + dt * (0.05 if need != "" else -0.2), 0.0, 1.0)
 	if exposure >= 1.0: take_hit(dt * 3.2, null, true)
 	if companion and not companion.dead and not riding: companion.data.bond = minf(100.0, companion.data.bond + dt * 0.012)
 func take_hit(a: float, by: Beast, env := false) -> void:

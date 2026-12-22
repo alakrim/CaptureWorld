@@ -26,7 +26,11 @@ static func _go(a: Beast, id: String, M: Dictionary, t: Node3D) -> void:
 static func foes(a: Beast, r: float) -> Array:
 	var out := []; var E: Ecosystem = Game.world.eco
 	if a.kind == Beast.COMPANION: for b in E.near(a.global_position, r + 2.0): if b.kind != Beast.COMPANION and not b.dead and not (b.kind == Beast.PUPPET and b.owner_id != 0) and b.global_position.distance_to(a.global_position) < r + b.model.radius() and (b == a.order_target or b.state == "fight"): out.append(b)
-	if a.kind == Beast.WILD: for p in E.people(): if p.global_position.distance_to(a.global_position) < r + 0.4: out.append(p); if p is Player and p.companion and not p.companion.dead and p.companion.global_position.distance_to(a.global_position) < r + p.companion.model.radius(): out.append(p.companion)
+	if a.kind == Beast.WILD:
+		for p in E.people():
+			if p.global_position.distance_to(a.global_position) < r + 0.4: out.append(p)
+			var c: Beast = p.companion
+			if c and is_instance_valid(c) and not c.dead and c.global_position.distance_to(a.global_position) < r + c.model.radius(): out.append(c)
 	return out
 static func strike(a: Beast, id: String, t: Node3D) -> void:
 	var M: Dictionary = DB.moves[id]

@@ -58,7 +58,9 @@ func _process(dt: float) -> void:
 @rpc("any_peer", "unreliable_ordered") func me_state(pos: Vector3, yaw: float, cr: bool, dn: bool, cb: Array) -> void:
 	var id := multiplayer.get_remote_sender_id(); if Game.world == null or not Game.world.eco.persons.has(id): return
 	var r: RemotePlayer = Game.world.eco.persons[id]; r.net_p = pos; r.net_yaw = yaw; r.crouching = cr; r.downed = dn; var E: Ecosystem = Game.world.eco
-	if cb.is_empty() or not DB.beasts.has(cb[0]): if r.companion and is_instance_valid(r.companion): r.companion.queue_free(); r.companion = null; return
+	if cb.size() < 6 or not DB.beasts.has(cb[0]):
+		if r.companion and is_instance_valid(r.companion): r.companion.queue_free()
+		r.companion = null; return
 	if r.companion == null or not is_instance_valid(r.companion) or r.companion.data.id != cb[0]:
 		if r.companion and is_instance_valid(r.companion): r.companion.queue_free()
 		var b := Beast.new(); b.owner_id = id; b.nid = -id; E.add_child(b); b.setup(Rules.new_beast(cb[0], cb[4]), Beast.PUPPET, cb[1]); E.beasts.append(b); r.companion = b
@@ -77,7 +79,7 @@ func _process(dt: float) -> void:
 func send_hit(nid: int, amt: float, st: String, eff: float, crit: bool) -> void: hit.rpc_id(1, nid, amt, st, eff, crit)
 @rpc("any_peer", "reliable") func hit(nid: int, amt: float, st: String, eff: float, crit: bool) -> void:
 	if not multiplayer.is_server(): return
-	var id := multiplayer.get_remote_sender_id(); var b := Game.world.eco.by_nid(nid); var r: Variant = Game.world.eco.persons.get(id); if b == null or b.kind != Beast.WILD or r == null or r.global_position.distance_to(b.global_position) > 60.0: return
+	var id := multiplayer.get_remote_sender_id(); var b: Beast = Game.world.eco.by_nid(nid); var r: Variant = Game.world.eco.persons.get(id); if b == null or b.kind != Beast.WILD or r == null or r.global_position.distance_to(b.global_position) > 60.0: return
 	var by: Node3D = r.companion if r.companion and is_instance_valid(r.companion) else r; b.hit(clampf(amt, 0.0, b.max_hp()), by, eff, crit); if st in Beast.STATUS_COL and not b.dead: b.add_status(st, 5.0)
 	if b.dead: spoils.rpc_id(id, b.def.num, int(b.data.level), b.echo)
 @rpc("authority", "reliable") func spoils(num: int, level: int, echo: bool) -> void: Game.world.main.reward(DB.order[num - 1], level, echo)
@@ -86,9 +88,9 @@ func hurt_player(id: int, a: float, nid: int) -> void: if online and multiplayer
 func ask_bond(nid: int, c: float, who: Bonding) -> void: _pending = who; bond.rpc_id(1, nid, c)
 @rpc("any_peer", "reliable") func bond(nid: int, c: float) -> void:
 	if not multiplayer.is_server(): return
-	var id := multiplayer.get_remote_sender_id(); var b := Game.world.eco.by_nid(nid); if b == null or b.dead or b.bonding or b.echo or b.kind != Beast.WILD: bonded.rpc_id(id, false, {}); return
+	var id := multiplayer.get_remote_sender_id(); var b: Beast = Game.world.eco.by_nid(nid); if b == null or b.dead or b.bonding or b.echo or b.kind != Beast.WILD: bonded.rpc_id(id, false, {}); return
 	var ok := randf() < clampf(c, 0.0, 0.92)
-	if ok: var d := b.data.duplicate(true); b.dead = true; Game.world.eco.shift_abundance(d.id, -0.06); b.queue_free(); bonded.rpc_id(id, true, d)
+	if ok: var d: Dictionary = b.data.duplicate(true); b.dead = true; Game.world.eco.shift_abundance(d.id, -0.06); b.queue_free(); bonded.rpc_id(id, true, d)
 	else: b.wary += 1; b._provoked(Game.world.eco.persons.get(id)); b.enraged = 16.0; bonded.rpc_id(id, false, {})
 @rpc("authority", "reliable") func bonded(ok: bool, d: Dictionary) -> void: if _pending and is_instance_valid(_pending): _pending.settle(ok, d)
 func bait(item: String, p: Vector3) -> void:
