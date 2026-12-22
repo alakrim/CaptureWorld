@@ -5,7 +5,7 @@ from PIL import Image
 R = pathlib.Path(__file__).resolve().parents[2]; S, O = R / "build/web", R / "build/play"; MAX = 24_000_000
 shutil.rmtree(O, ignore_errors=True); O.mkdir(parents=True); parts = {}
 for name, kind, gz in [("index.wasm", "application/wasm", True), ("index.pck", "application/octet-stream", False)]:
-    d = (S / name).read_bytes(); d = gzip.compress(d, 9) if gz else d; files = []
+    d = (S / name).read_bytes(); d = gzip.compress(d, 9, mtime=0) if gz else d; files = []
     for i in range(0, len(d), MAX): f = f"{name.split('.')[1]}{i // MAX}.bin"; (O / f).write_bytes(d[i:i + MAX]); files.append(f)
     parts[name] = {"files": files, "bytes": len(d), "gzip": gz, "type": kind}
 for f in ["index.js", "index.audio.worklet.js", "index.audio.position.worklet.js"]: shutil.copy(S / f, O / f)
