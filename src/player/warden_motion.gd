@@ -156,26 +156,34 @@ func step(dt: float) -> void:
 var _front := 0.0; var _back := 0.0; var _spr := 0.0; var _dt := 0.016; var _skid := 0.0; var _sink := 0.0; var _ease := 0.0
 # standing feet: where each one is on the ground, and the small step that brings it back under the body
 var _plant := [Vector3.INF, Vector3.INF]; var _from := [Vector3.ZERO, Vector3.ZERO]; var _go := [1.0, 1.0]; var _last := [Vector3(-0.112, 0.095, 0.0), Vector3(0.112, 0.095, 0.0)]; var _deck := 0.0
+var _grip := [Vector3.INF, Vector3.INF]; var _miss := [Vector3.ZERO, Vector3.ZERO]
 # where the ankle is (z, y) when the boot tips over its ball (tip > 0, heel up) or its heel (tip < 0), from the spot it stands on
 static func _ankle(tip: float) -> Vector2:
 	var at := -0.11 if tip > 0.0 else 0.065; return Vector2(at - at * cos(tip) - 0.095 * sin(tip), -at * sin(tip) + 0.095 * cos(tip))
 func _legs(hip: Vector3, pitch: float, yaw: float, roll: float, knee: float, stepf: float, mv: float, run: float, duty: float, cr: float, air: float, gl: float, swim: float, ride: float, climb: float, tuck: float, dn: float) -> void:
 	var loose := maxf(maxf(maxf(air, gl), maxf(swim, ride)), maxf(tuck, dn)); var at := [Vector3.ZERO, Vector3.ZERO]; var tip := [0.0, 0.0]; var hold := [1.0, 1.0]; var rel := [0.0, 0.0]; var slope := [0.0, 0.0]
-	var turned := Basis.from_euler(Vector3(pitch, yaw, roll)); hip.y -= knee; var xf := p.skel.global_transform; var here := p.global_position
+	var turned := Basis.from_euler(Vector3(pitch, yaw, roll)); hip.y -= knee; var xf := p.skel.global_transform; var back_ := xf.affine_inverse(); var still := 1.0 - loose; var here := p.global_position
 	if loose < 1.0:
 		var W: World = Game.world; var own: bool = W != null and not W.headless and W.main.player == p and climb < 0.5
 		_deck = move_toward(_deck, 1.0 if own and absf(W.height_at(here.x, here.z) - here.y) > 0.2 else 0.0, _dt * 8.0); own = own and _deck < 1.0      # on boards and stones the feet stay level
 		var strike := lerpf(-0.34, -0.10, run) * mv; var off := lerpf(0.60, 0.92 + 0.12 * _spr, run) * mv; var fly := (_front + _back) / duty * (1.0 - duty); var need := 0.0
 		if mv > 0.95 or loose > 0.5: _plant = [Vector3.INF, Vector3.INF]
+		if loose > 0.5: _grip = [Vector3.INF, Vector3.INF]; _miss = [Vector3.ZERO, Vector3.ZERO]
+		if mv <= 0.0 and climb <= 0.0: phase = floorf(phase) + duty * 0.4; _grip = [Vector3.INF, Vector3.INF]; _miss = [Vector3.ZERO, Vector3.ZERO]      # the first step always starts with the same foot
 		for i in 2:
 			var sd := -1.0 if i == 0 else 1.0; var q := phase + 0.5 * i; q -= floorf(q); var A := Vector3(sd * lerpf(lerpf(0.112, 0.080, mv), 0.055, run), 0.0, 0.0); var spot := 0.0
 			if q < duty:
 				# on the ground: down on the heel, flat, then up over the ball
-				var k := q / duty; tip[i] = strike * (1.0 - smoothstep(0.0, 0.18, k)) + off * pow(clampf((k - lerpf(0.50, 0.36, run)) / lerpf(0.50, 0.64, run), 0.0, 1.0), 1.5); var a := _ankle(tip[i]); spot = lerpf(-_front, _back, k); A.z = spot + a.x; A.y = a.y
+				var k := q / duty; tip[i] = strike * (1.0 - smoothstep(0.0, 0.18, k)) + off * pow(clampf((k - lerpf(0.50, 0.36, run)) / lerpf(0.50, 0.64, run), 0.0, 1.0), 1.5); var a := _ankle(tip[i]); spot = lerpf(-_front, _back, k)
+				# it stays on its spot in the world while the body speeds up, turns or is held back; what is left over goes into the next step
+				var due := Vector3(A.x, 0.0, spot); if _grip[i] == Vector3.INF: _grip[i] = _plant[i] if _plant[i] != Vector3.INF and _go[i] >= 1.0 else xf * due
+				var real: Vector3 = back_ * (_grip[i] as Vector3); var miss := Vector3(real.x - due.x, 0.0, real.z - due.z); var most := 0.24 * still; if miss.length() > most: miss = miss.normalized() * most; _grip[i] = xf * (due + miss)
+				_miss[i] = miss; A.x += miss.x; spot += miss.z; A.z = spot + a.x; A.y = a.y
 			else:
 				# through the air: it swings on behind for a moment, folds up, reaches out, and comes back a little to meet the ground
 				var k := (q - duty) / (1.0 - duty); var a := _ankle(off); var b := _ankle(strike); var k2 := k * k; var k3 := k2 * k
-				A.z = (2.0 * k3 - 3.0 * k2 + 1.0) * (_back + a.x) + (k3 - 2.0 * k2 + k) * fly * 0.36 + (3.0 * k2 - 2.0 * k3) * (b.x - _front) + (k3 - k2) * fly * 0.16; spot = A.z
+				_grip[i] = Vector3.INF; var keep := 1.0 - smoothstep(0.0, 0.7, k); A.x += (_miss[i] as Vector3).x * keep
+				A.z = (_miss[i] as Vector3).z * keep + (2.0 * k3 - 3.0 * k2 + 1.0) * (_back + a.x) + (k3 - 2.0 * k2 + k) * fly * 0.36 + (3.0 * k2 - 2.0 * k3) * (b.x - _front) + (k3 - k2) * fly * 0.16; spot = A.z
 				A.y = lerpf(a.y, b.y, k * k * (3.0 - 2.0 * k)) + lerpf(0.055, 0.29 + 0.13 * _spr, run) * mv * sin(PI * pow(k, 0.8)); tip[i] = off if k < 0.5 else strike; hold[i] = maxf(1.0 - smoothstep(0.0, 0.3, k), smoothstep(0.68, 1.0, k)); rel[i] = -0.5 * (1.0 - smoothstep(0.25, 0.75, k))
 			if own: var g := xf * Vector3(A.x, 0.0, spot); A.y += clampf(W.height_at(g.x, g.z) - here.y, -0.36, 0.36) * (1.0 - _deck)
 			if mv < 0.95:
