@@ -19,15 +19,16 @@ void sky() {
 	if (moon > 0.5) { float md = smoothstep(0.99930, 0.99945, s); vec2 q = (d - sun_dir).xz * 9.0; float mare = smoothstep(0.42, 0.62, texture(noise_tex, q * 0.9 + 0.2).r); c = mix(c, mix(vec3(0.95, 0.96, 0.90), vec3(0.74, 0.79, 0.86), mare), md); }
 	if (stars > 0.01) { // three sizes of star and a pale river of them across the vault
 		float river = dot(d, normalize(vec3(0.55, 0.28, -0.78))); float rn = texture(noise_tex, d.xz * 0.55 + 0.1).r; float band = exp(-river * river * 26.0) * (0.35 + rn); float up = smoothstep(0.02, 0.25, y); float st = 0.0;
-		for (int i = 0; i < 3; i++) { float sc = 95.0 + float(i) * 88.0; vec3 q = d * sc; vec3 id = floor(q); float r = fract(sin(dot(id, vec3(12.98, 78.23, 45.16)) + float(i)) * 43758.5); float at = length(fract(q) - 0.5); st += step(0.9955 - band * 0.012 * float(i), r) * smoothstep(0.42 - float(i) * 0.04, 0.08, at) * (1.15 - float(i) * 0.28) * (0.65 + 0.35 * sin(TIME * 1.6 + r * 900.0)); }
-		c += (vec3(0.92, 0.96, 1.0) * st + mix(vec3(0.10, 0.16, 0.34), vec3(0.30, 0.22, 0.42), rn) * smoothstep(0.35, 1.1, band) * 0.55) * stars * up;
+		for (int i = 0; i < 3; i++) { float sc = 95.0 + float(i) * 88.0; vec3 q = d * sc; vec3 id = floor(q); float r = fract(sin(dot(id, vec3(12.98, 78.23, 45.16)) + float(i)) * 43758.5); float at = length(fract(q) - 0.5); st += step(0.9935 - band * 0.016 * float(i), r) * smoothstep(0.42 - float(i) * 0.04, 0.08, at) * (1.15 - float(i) * 0.28) * (0.65 + 0.35 * sin(TIME * 1.6 + r * 900.0)); }
+		c += (vec3(0.92, 0.96, 1.0) * st + mix(vec3(0.10, 0.16, 0.34), vec3(0.30, 0.22, 0.42), rn) * smoothstep(0.30, 1.05, band) * 0.95) * stars * up;
 	}
 	if (aurora > 0.01) { float a = atan(d.x, d.z); float w = texture(noise_tex, vec2(a * 0.31831 + TIME * 0.006, TIME * 0.004)).r; float b = smoothstep(0.13, 0.0, abs(y - 0.22 - w * 0.5)) ; c += mix(vec3(0.2, 1.0, 0.65), vec3(0.6, 0.35, 1.0), smoothstep(0.3, 0.7, y + w * 0.3)) * b * aurora * 0.6 * (0.6 + 0.4 * sin(a * 60.0 + w * 20.0)); }
 	// baked cumulus stand around the horizon and drift past slowly; high wisps above them; bad weather closes the ceiling
 	float a = atan(d.x, d.z) / 6.28318; float el = asin(clamp(d.y, -1.0, 1.0)); float haze = exp(-max(d.y, 0.0) * 9.0);
 	if (d.y > 0.02) { vec2 h = d.xz / (d.y + 0.30) * vec2(0.16, 0.07); float w = cl(h + TIME * 0.0009); c = mix(c, cloud_lit.rgb, smoothstep(0.56, 0.86, w) * 0.42 * smoothstep(0.05, 0.40, d.y) * (1.0 - grey)); }
 	vec4 k = texture(cloud_tex, vec2(a * 3.0 + TIME * 0.0008, 1.0 - (el + 0.035) / 0.80)); float cov = k.r * step(-0.035, el) * smoothstep(0.765, 0.70, el) * (1.0 - grey * 0.75);
-	float lt = smoothstep(0.05, 0.62, k.g) * 0.50 + smoothstep(0.45, 1.0, k.g) * 0.50; float glow = pow(s, 5.0) * 0.25; vec3 cc = mix(cloud_dark.rgb, cloud_lit.rgb * vec3(0.955, 0.965, 0.97), lt) + sun_col.rgb * glow * lt * 0.35;
+	cov *= mix(1.0, smoothstep(0.30, 0.95, k.r - el * 0.75 + 0.18), stars * (1.0 - grey));      // at night only the lower heaps stay, so that the stars show
+	float lt = smoothstep(0.05, 0.62, k.g) * 0.50 + smoothstep(0.45, 1.0, k.g) * 0.50; float glow = pow(s, 5.0) * 0.25; vec3 cc = mix(cloud_dark.rgb, cloud_lit.rgb * vec3(0.955, 0.965, 0.97), lt) + sun_col.rgb * glow * lt * 0.35 + vec3(0.30, 0.38, 0.55) * smoothstep(0.62, 1.0, k.g) * stars * (0.45 + pow(s, 3.0));
 	c = mix(c, mix(cc, horizon.rgb, haze * 0.62), cov);
 	if (grey > 0.01) { vec2 h = d.xz / (max(d.y, 0.0) + 0.16) * 0.09; float w = cl(h + TIME * 0.002); vec3 lid = mix(cloud_dark.rgb, cloud_lit.rgb, smoothstep(0.32, 0.72, w)); c = mix(c, mix(lid, horizon.rgb, haze), grey * smoothstep(-0.25, 0.35, w + grey * 0.6)); }
 	COLOR = d.y < 0.0 ? mix(horizon.rgb, c, smoothstep(-0.03, 0.0, d.y)) : c;
