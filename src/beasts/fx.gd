@@ -24,8 +24,9 @@ func ring(p: Vector3, c: Color, r: float, t := 0.55) -> void:
 	var m := MeshInstance3D.new(); var k := TorusMesh.new(); k.inner_radius = 0.86; k.outer_radius = 1.0; k.rings = 32; k.ring_segments = 6; m.mesh = k; m.material_override = _glow(c, 0.85); add_child(m); m.global_position = p + Vector3(0, 0.25, 0); m.scale = Vector3.ONE * 0.2
 	var tw := create_tween().set_parallel(); tw.tween_property(m, "scale", Vector3(r, 1.6, r), t).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC); tw.tween_property(m.material_override, "albedo_color:a", 0.0, t).set_ease(Tween.EASE_IN); tw.chain().tween_callback(m.queue_free)
 func bolt(from: Vector3, target: Node3D, to: Vector3, c: Color, sz: float, done: Callable, spd := 24.0) -> void:
-	var m := MeshInstance3D.new(); m.mesh = _orb; m.material_override = null if Game.world.headless else _glow(c.lightened(0.25)); add_child(m); m.global_position = from; m.scale = Vector3.ONE * sz; var T := maxf(0.08, from.distance_to(to) / spd); var st := {"e": to}
+	var m := MeshInstance3D.new(); m.mesh = _orb; m.material_override = null if Game.world.headless else _glow(c.lightened(0.25)); add_child(m); m.global_position = from; m.scale = Vector3.ONE * sz; var T := maxf(0.08, from.distance_to(to) / spd); var st := {"e": to}; var ti := Combat._id(target)   # the target may vanish while the shot is in the air
 	var tw := create_tween(); tw.tween_method(func(k: float):
-		if is_instance_valid(target): st.e = target.global_position + Vector3(0, 0.7, 0)
+		var aim := Combat._node(ti)
+		if aim: st.e = aim.global_position + Vector3(0, 0.7, 0)
 		m.global_position = from.lerp(st.e, k) + Vector3(0, sin(k * PI) * from.distance_to(st.e) * 0.05, 0); m.rotation.y += 0.4, 0.0, 1.0, T)
 	tw.tween_callback(func(): burst(st.e, c, 8, 1.0); m.queue_free(); done.call())

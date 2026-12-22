@@ -151,7 +151,7 @@ func _draw() -> void:
 	_ico("bait", _btn("bait"), 26, Color("#ffb0b8") if Game.count(bait_i) > 0 else Color(1, 1, 1, 0.3)); _text(btns.bait.pos + Vector2(0, 26), "x%d" % Game.count(bait_i), 14, Color.WHITE, C)
 	_ico("lock", _btn("lock", INK, pl.lock != null), 27); _ico("jump", _btn("jump"), 32); _ico("dodge", _btn("dodge"), 26); _ico("crouch", _btn("crouch", INK, pl.crouching), 24); _ico("menu", _btn("menu"), 26)
 	if c != null and is_instance_valid(c) and c.def.ride: _ico("ride", _btn("ride", INK, pl.riding), 25)
-	if hint != "" and btns.has("use"): _ico("use", _btn("use", Color(0.2, 0.32, 0.2, 0.8)), 34); _text(btns.use.pos + Vector2(46, 6), hint, 16)
+	if hint != "" and btns.has("use"): _ico("use", _btn("use", Color(0.2, 0.32, 0.2, 0.8)), 34); _text(btns.use.pos + Vector2(0, 58), hint, 16, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
 	if stick_id != -1: draw_circle(stick_o, 62, Color(1, 1, 1, 0.10)); draw_arc(stick_o, 62, 0, TAU, 40, Color(1, 1, 1, 0.4), 2.0, true); draw_circle(stick_o + (stick_p - stick_o).limit_length(62), 26, Color(1, 1, 1, 0.45 if not pl.sprint else 0.75))
 	elif DisplayServer.is_touchscreen_available(): draw_arc(Vector2(140, H - 130), 62, 0, TAU, 40, Color(1, 1, 1, 0.22), 2.0, true)
 	var y := H - 30.0

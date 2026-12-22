@@ -38,6 +38,25 @@ func _ready() -> void:
 			M.player.cam_dist = 4.4; M.player.cam_pitch = -0.13; M.player.set_lock(null); if a.size() > 3: M.hud.set_process(true)
 			for i in 3: W.eco.spawn("piffinch", 5, M.player.global_position - fb.z * 34 + fb.x * (i * 6 - 4)).alt = 9.0 + i * 2.0
 			await w(4)
+		"perf":
+			tp(95, 260, -0.7); await w(20); M.player.stick_test = Vector2(0, -1); M.player.sprint = true; var s1 := 0.0; var top := 0.0; Game.P.stamina = 999.0
+			await w(30); M.player.stick_test = Vector2.ZERO; var E: Ecosystem = Game.world.eco; while E.beasts.size() < 40: E.try_spawn(M.player.global_position, true)
+			await w(3)
+			for part in ["beasts", "ecosystem", "world", "player", "interface"]:
+				var t0 := Time.get_ticks_usec()
+				for k in 60:
+					match part:
+						"beasts": for b in E.beasts: if is_instance_valid(b): b._process(0.033)
+						"ecosystem": E._process(0.033)
+						"world": Game.world._process(0.033)
+						"player": M.player._process(0.033)
+						"interface": M.hud._process(0.033); M._process(0.033)
+				print("  %s: [0] %.2f ms per frame" % [part, (Time.get_ticks_usec() - t0) / 60000.0])
+			print("beasts ", E.beasts.size())
+		"swim":
+			tp(-560, 330, 0.9); var W3: World = Game.world; for r in range(0, 400, 6): for k in 16: var q := Vector3(-690 + cos(k * 0.39) * r, 0, 330 + sin(k * 0.39) * r); if W3.height_at(q.x, q.z) < -2.2 and M.player.stick_test == Vector2.ZERO: tp(q.x, q.z, 0.4); M.player.global_position.y = -0.9; M.player.stick_test = Vector2(0, -1)
+			await w(40)
+		"echo": var P3: Vector3 = Game.world.site_pos(arg); tp(P3.x, P3.z + 9.0, 0.0); await w(4); Game.altar = arg; M._wake(DB.mythic_of[arg], true); await w(50)
 		"talk": tp(2.6, 364.0, 0.0); await w(8); M.interact(); await w(4)
 	shot(a[0])
 func shot(p: String) -> void:

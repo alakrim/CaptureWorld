@@ -64,7 +64,7 @@ func seat(id: String) -> Vector2:
 			if ys.size() > 0: top = maxf(top, ys[int(ys.size() * 0.86)])
 		_seats[id] = Vector2(top if top > 0.0 else all * 0.7, tail)
 	return _seats[id] * size
-func radius() -> float: return size * 0.55 + 0.15
+func radius() -> float: return size * {"sauropod": 0.9, "elephant": 0.75, "bovine": 0.7, "serpent": 0.7, "worm": 0.7, "cervine": 0.65}.get(body, 0.55) + 0.15
 func attack() -> void: _atk = 1.0
 func hurt() -> void:
 	_hurt = 1.0

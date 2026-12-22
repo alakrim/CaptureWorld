@@ -19,6 +19,8 @@ Exports are set up in `export_presets.cfg` for Android (arm64), Windows, Linux a
 godot --headless --export-debug Android build/CaptureWorld.apk
 ```
 
+For a browser page, export `Web` and run `python3 tools/web/pack.py`; the result is in `build/play`.
+
 Android needs the SDK, a JDK and a debug keystore set in Godot's editor settings. Store builds need your own release key.
 
 ## Play

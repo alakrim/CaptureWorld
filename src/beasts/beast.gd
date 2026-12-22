@@ -45,6 +45,9 @@ var _cast_cb := Callable()
 var _tick := 0.0
 var _warned := false
 var _still := 0.0
+var _far := false
+var _lag := 0.0
+var _beat := randi() % 3
 var fight_t := 0.0           # long fights heat up, so none of them stalls
 
 func setup(d: Dictionary, k: int, p: Vector3) -> void:
@@ -85,6 +88,12 @@ func start_cast(id: String, cb: Callable) -> void: _cast = float(DB.moves[id].wi
 func known() -> Array: return data.moves if kind == COMPANION else Rules.learnset(data.id, data.level).slice(-5)
 
 func _process(dt: float) -> void:
+	# far away beasts live at a third of the frame rate; nobody can tell and phones stay cool
+	if _far and kind == WILD:
+		_lag += dt; _beat = (_beat + 1) % 3
+		if _beat != 0: return
+		dt = minf(_lag, 0.15)
+	_lag = 0.0
 	if data.is_empty(): return
 	_tick += dt
 	if kind == PUPPET: _puppet(dt); return
@@ -258,7 +267,7 @@ func _move(want: Vector3, dt: float) -> void:
 	p.y = lerpf(p.y, g + alt, minf(1.0, dt * 12.0)) if absf(p.y - g - alt) < 6.0 else g + alt
 	global_position = p; if kind == COMPANION: data.walked = float(data.walked) + vel.length() * dt
 	model.rotation.y = yaw
-	var cam := get_viewport().get_camera_3d(); var cd := cam.global_position.distance_squared_to(p) if cam else 0.0
+	var cam := get_viewport().get_camera_3d(); var cd := cam.global_position.distance_squared_to(p) if cam else 0.0; _far = cd > 3600.0 and state != "fight"
 	model.speed = Vector2(vel.x, vel.z).length(); _still = _still + dt if model.speed < 0.2 and state == "follow" else 0.0
 	if not dead: model.pose = "sleep" if asleep() else ("fly" if flying and alt > 1.0 else ("swim" if loco == "water" else ("graze" if state in ["graze", "eat"] else ("sit" if kind == COMPANION and _still > 5.0 else ("alert" if state in ["alert"] or _cast > 0.0 else "idle")))))
 	if is_instance_valid(target) and state in ["alert", "fight", "approach", "follow"]: var a := wrapf(atan2(-(target.global_position.x - p.x), -(target.global_position.z - p.z)) - yaw, -PI, PI); model.look_yaw = lerpf(model.look_yaw, clampf(a, -1.0, 1.0), minf(1.0, dt * 5.0))
