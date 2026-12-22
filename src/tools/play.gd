@@ -57,6 +57,17 @@ func _ready() -> void:
 			tp(-560, 330, 0.9); var W3: World = Game.world; for r in range(0, 400, 6): for k in 16: var q := Vector3(-690 + cos(k * 0.39) * r, 0, 330 + sin(k * 0.39) * r); if W3.height_at(q.x, q.z) < -2.2 and M.player.stick_test == Vector2.ZERO: tp(q.x, q.z, 0.4); M.player.global_position.y = -0.9; M.player.stick_test = Vector2(0, -1)
 			await w(40)
 		"echo": var P3: Vector3 = Game.world.site_pos(arg); tp(P3.x, P3.z + 9.0, 0.0); await w(4); Game.altar = arg; M._wake(DB.mythic_of[arg], true); await w(50)
+		"act":
+			# act <glide|chop|throw|ride id> : the Warden up close, eight moments
+			var ims2: Array = []; tp(40, 330, 0.6); Game.world.eco.set_process(false); await w(3); var pl := M.player; M.hud.visible = false; pl.set_process(false); var cp := pl.global_position
+			if arg == "glide": Game.P.inv["glider"] = 1; pl.gliding = true; pl.grounded = false; pl.global_position.y += 7.0; pl.speed_now = 8.0; cp = pl.global_position
+			elif arg in WardenMotion.LEN: pl.tool_in_hand = "stone_carved" if arg == "throw" else "tool_axe"; pl.gesture(arg)
+			for k in 8:
+				for z in 4: pl.motion.step(0.02) if arg != "glide" else pl.pose(0.03); pl._gear(); await w(1)
+				pl.cam.global_position = cp + Vector3(2.4, 1.6, -2.6).rotated(Vector3.UP, pl.yaw); pl.cam.look_at(cp + Vector3(0, 1.15, 0)); await w(1); await RenderingServer.frame_post_draw; ims2.append(get_viewport().get_texture().get_image())
+			var w3: int = ims2[0].get_width() / 2; var h3: int = ims2[0].get_height() / 2; var o3 := Image.create(w3 * 4, h3 * 2, false, Image.FORMAT_RGB8)
+			for k in 8: ims2[k].resize(w3, h3); ims2[k].convert(Image.FORMAT_RGB8); o3.blit_rect(ims2[k], Rect2i(0, 0, w3, h3), Vector2i((k % 4) * w3, (k / 4) * h3))
+			o3.save_jpg(a[0], 0.9); get_tree().quit(); return
 		"film":
 			# film <move id> [attacker] : eight moments of one attack, side by side
 			var mv: String = arg; var who: String = a[3] if a.size() > 3 else "ignis"; Game.world.eco.set_process(false)

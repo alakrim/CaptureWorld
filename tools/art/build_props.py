@@ -174,6 +174,29 @@ def boat(M,rng):
     M.ball(V(0,.15,0),V(.8,.4,1.7),"root",W1,0,12,6,W0)
 def pickup(M,rng):
     s=Sculpt(); s.bone("root",V(0,0,0)); s.ell(V(0,.16,0),V(.17,.16,.17),"root"); s.ell(V(0,.33,0),V(.08,.06,.08),"root",k=.05); m=s.bake(160,.04); M.add(m["v"],m["f"],m["n"],X("#c89a5a"),(0,0),"root"); M.tube([V(np.cos(a)*.085,.285,np.sin(a)*.085) for a in np.linspace(0,6.283,9)],[.018]*9,"root",X("#7a3a2a"),X("#7a3a2a"),4)
+def tool(kind):
+    """held tools: grip at the origin, handle up +Y, working edge towards -Z"""
+    def f(M,rng):
+        wd,wl=X("#7a5236"),X("#a87a4e"); st,sl=X("#8a94a0"),X("#dfe8ee"); L=.62 if kind!="hammer" else .42
+        M.tube([V(0,-.1,0),V(0,.12,.008),V(0,L*.6,-.004),V(0,L,0)],[.021,.019,.018,.022],"root",wd,wl,7); M.tube([V(0,-.06,0),V(0,.08,.004)],[.026,.024],"root",X("#4a3024"),X("#6a4432"),7)
+        if kind=="axe": M.blade(V(0,L-.05,-.01),V(0,.05,-1),V(1,0,0),.2,.1,"root",st,sl,0,0,th=.35,rings=3,shape="leaf"); M.blade(V(0,L-.05,-.05),V(0,.75,-.7),V(1,0,0),.14,.07,"root",st,sl,0,0,th=.3,rings=2); M.blade(V(0,L-.05,-.05),V(0,-.75,-.7),V(1,0,0),.14,.07,"root",st,sl,0,0,th=.3,rings=2); M.ball(V(0,L-.05,.015),V(.03,.045,.04),"root",st,0,8,5)
+        elif kind=="pick": [M.blade(V(0,L-.04,0),V(0,.12,-q),V(0,1,0),.27,.055,"root",st,sl,0,0,curl=-.35,th=.8,rings=4,shape="spike") for q in(1,-1)]; M.ball(V(0,L-.04,0),V(.032,.04,.045),"root",st,0,8,5)
+        else: _box(M,(0,L,0),(.045,.045,.085),st,"root")
+    return f
+def glider(M,rng):
+    """a stitched leaf wing with wooden ribs and a hand bar, hung below the origin"""
+    a,b=X("#c8623a"),X("#f2c078"); wd=X("#7a5236"); N=9
+    for q in(-1,1):
+        P=[[V(q*u*1.75,.42-.34*u*u+.10*np.sin(v*np.pi)*(1-u*.5),(-.62+.30*u*u)+v*(1.18-.62*u**1.6)) for v in np.linspace(0,1,5)] for u in np.linspace(0,1,N)]
+        for i in range(N-1):
+            for j in range(4):
+                p,r,s_,t_=P[i][j],P[i+1][j],P[i+1][j+1],P[i][j+1]; col=mix(a,b,.25+.6*(i%2)) if j<3 else b*1.05
+                n=norm(np.cross(s_-p,r-t_)); n=n if n[1]>0 else -n; vs=np.array([p,r,s_,t_]); cc=np.tile(col*(1-.12*j/3),(4,1)); f=np.array([[0,1,2],[0,2,3]]); f=f if np.dot(np.cross(vs[1]-vs[0],vs[2]-vs[0]),n)>0 else f[:,::-1]
+                M.add(vs,f,np.tile(n,(4,1)),cc,(0,0),"root"); M.add(vs-n*.012,f[:,::-1],np.tile(-n,(4,1)),cc*.72,(0,0),"root")
+        for i in(0,3,6,8): M.tube([x+V(0,-.012,0) for x in P[i]],[.014]*5,"root",wd,wd*1.2,5)
+        M.tube([x[0] for x in P],[.02]*N,"root",wd,wd*1.2,5)
+        M.tube([V(q*.55,.34,-.3),V(q*.3,.03,.02)],[.012,.012],"root",wd,wd,5); M.tube([V(q*.5,.36,.35),V(q*.3,.03,.02)],[.012,.012],"root",wd,wd,5)
+    M.tube([V(-.36,.03,.02),V(.36,.03,.02)],[.02,.02],"root",X("#4a3024"),X("#6a4432"),7); M.tube([V(0,.42,-.66),V(0,.5,0),V(0,.44,.6)],[.022]*3,"root",wd,wd*1.2,6)
 def human(name,hair,vest,shirt,pants,skin,hairstyle="short",pack=True,robe=None):
     """1 unit = 1 m, height about 1.72, facing -Z"""
     sk,hr_,vs,sh,pt=map(X,(skin,hair,vest,shirt,pants)); lt=X("#7a5236"); dk=X("#4a3024"); s=Sculpt()
@@ -211,7 +234,7 @@ for n,mk in dict(oak=OAK,birch=BIR,giant=GIA,pine=conifer(10.5,2.6,8,"#3e6e46","
 def bushf(M,rng): parts=[(V(0,.5,0),.7),(V(.55,.4,.1),.5),(V(-.5,.42,-.2),.52),(V(.1,.4,.5),.45)]; s=blob(M,parts,X("#4c7a3a"),X("#88ab50"),240,.11,.12,.1); leaves(M,s,parts,260,rng,X("#4f7f3c"),X("#94b858"),.36,.12)
 JOBS.update(bush=bushf,rock_a=rock([(V(0,.25,0),(1.1,.65,.8),0,0),(V(.6,.1,.4),(.5,.4,.5),.5,0)],"#7d7a76","#c4c0b6",130,0,"#8fb84e"),rock_b=rock([(V(0,.8,0),(1.2,1.5,1.0),.3,.2),(V(-.9,.3,.5),(.8,.8,.7),.9,0)],"#74706e","#bdb8b0",170,2),rock_c=rock([(V(0,2.2,0),(2.2,3.6,1.9),.2,.12),(V(1.8,1.,.7),(1.4,2.,1.3),.7,-.1),(V(-1.6,.7,-.9),(1.3,1.4,1.2),.2,0)],"#706c6c","#b6b1aa",240,4),
  reeds=tuft(12,1.5,.045,"#5a8a3a","#b4c860",.22,"leaf",.8,.12,1.4,.4,"#7a5030"),fern=tuft(11,.85,.13,"#2f7a3a","#8fcf5a",1.,"feather",.5,.35,.8,.05),grass=grassf,berrybush=berrybush,oreknob=oreknob,flowerpatch=flowerpatch,coral=coral,crystal=crystals(("#5a4ab8","#a8f0ff"),7,3.4,.55),
- campfire=campfire,workbench=workbench,pen=pen,chest=chest,planter=planter,forge=forge,totem=totem,tent=tent,altar=altar,house=house,wall=wall,stone_rough=bondstone("#8a8478","#7fd0c0","#5a5048",.5),stone_carved=bondstone("#4a6a8a","#7af0ff","#d0c8b8",.7),stone_runed=bondstone("#4a3a78","#e08aff","#e8c050",.9),stone_firstborn=bondstone("#f0ead8","#ffd84a","#ff8a4a",1.),orb=orb,pickup=pickup)
+ campfire=campfire,workbench=workbench,pen=pen,chest=chest,planter=planter,forge=forge,totem=totem,tent=tent,altar=altar,house=house,wall=wall,stone_rough=bondstone("#8a8478","#7fd0c0","#5a5048",.5),stone_carved=bondstone("#4a6a8a","#7af0ff","#d0c8b8",.7),stone_runed=bondstone("#4a3a78","#e08aff","#e8c050",.9),stone_firstborn=bondstone("#f0ead8","#ffd84a","#ff8a4a",1.),orb=orb,pickup=pickup,tool_axe=tool("axe"),tool_pick=tool("pick"),tool_hammer=tool("hammer"),glider=glider)
 HUM=[("warden","#4a2e20","#3f5a7a","#e8dfcc","#4a4038","#f0c8a4"),("warden_b","#2a2430","#6a3f4a","#e0e4d8","#3f4450","#c88f68","long"),("npc_elder","#d8d4cc","#5a6a4a","#e0d4b8","#5a4a3a","#e8bc98","long",False,"#6a7a52"),("npc_smith","#8a3a20","#5a4030","#c8b89a","#3a3a40","#d89a70","short",False),("npc_scout","#e0b860","#4a7a5a","#f0e8d8","#5a5048","#f4d0b0","short",True),("npc_healer","#3a2a40","#e0d0e0","#f4ecf0","#8a7a9a","#a87250","long",False,"#c8a8c8")]
 def run(j): return human(*j) if isinstance(j,tuple) else static(j,JOBS[j])
 if __name__=="__main__":

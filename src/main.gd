@@ -43,7 +43,7 @@ func start() -> void:
 	if title: title.queue_free(); title = null
 	W = World.new(); W.main = self; Game.world = W; add_child(W); var fx := FX.new(); W.add_child(fx); W.eco = Ecosystem.new(); W.add_child(W.eco)
 	player = Player.new(); W.add_child(player); var p: Array = Game.P.pos; player.global_position = Vector3(p[0], W.height_at(p[0], p[2]), p[2]); W.eco.persons[1] = player; Game.biome = W.biome_at(p[0], p[2])
-	Game.apply_ui(); hud = HUD.new(); hud.main = self; hud.pl = player; ui.add_child(hud); menu = GameMenu.new(); menu.main = self; ui.add_child(menu); dialog = Dialog.new(); ui.add_child(dialog); dialog.on_close = func(): player.busy = false; hud.visible = true
+	Game.apply_ui(); hud = HUD.new(); hud.main = self; hud.pl = player; ui.add_child(hud); menu = GameMenu.new(); menu.main = self; ui.add_child(menu); dialog = Dialog.new(); ui.add_child(dialog); dialog.on_close = func(): player.busy = false; talking_to = ""; hud.visible = true
 	_village(); for s in Game.P.built: _place_built(s)
 	summon(); camp_beasts(); W.update_focus(player.global_position); for i in 40: W.eco.try_spawn(player.global_position, true) if W.eco.beasts.size() < W.eco.MAX[Game.quality] else 0
 	if Game.P.quests.is_empty() and Game.P.done.is_empty(): banner("Verdance")
@@ -66,14 +66,22 @@ func _village() -> void:
 	for id in spots: var n := NPC.new(); n.look = id; W.add_child(n); var p: Vector3 = c + spots[id]; p.y = W.height_at(p.x, p.z); n.global_position = p; n.home_yaw = atan2(-(c.x - p.x), -(c.z - p.z)); npcs.append({"node": n, "id": id, "pos": p}); W.solids.append([p, 0.35])
 func _fire(p: Vector3, into: Node) -> void:
 	W.eco.fires.append(p); var l := OmniLight3D.new(); l.light_color = Color("#ff9a4a"); l.light_energy = 1.6; l.omni_range = 9.0; l.position = p + Vector3(0, 1.0, 0); into.add_child(l)
+var talking_to := ""           # villager in conversation
 class NPC extends Player:
 	var look := ""
 	var home_yaw := 0.0
+	var _greeted := false
 	func _ready() -> void: model = make_human(look, self); yaw = home_yaw
 	func _process(dt: float) -> void:
 		var p: Player = Game.world.main.player; if p == null: return
 		_t += dt; var d := p.global_position - global_position; if d.length() > 60.0: return
-		yaw = lerp_angle(yaw, atan2(-d.x, -d.z) if d.length() < 6.0 else home_yaw, dt * 4.0); model.rotation.y = yaw; pose(dt)
+		var seen := d.length() < 6.0; yaw = lerp_angle(yaw, atan2(-d.x, -d.z) if seen else home_yaw, dt * 4.0); model.rotation.y = yaw
+		# they keep busy until someone comes near, then greet once and give their attention
+		motion.routine = ("talk" if Game.world.main.talking_to == look else "") if seen else {"npc_smith": "hammer", "npc_healer": "tend", "npc_scout": "gaze"}.get(look, "")
+		if seen and not _greeted: _greeted = true; gesture("wave")
+		elif d.length() > 14.0: _greeted = false
+		motion.look = Vector2(clampf(wrapf(atan2(-d.x, -d.z) - yaw, -PI, PI), -1.0, 1.0), clampf((d.y + (0.5 if p.riding else 0.0)) * 0.2, -0.4, 0.4)) if d.length() < 11.0 else Vector2.ZERO
+		pose(dt)
 
 # ---- companion ----
 func summon() -> void:
@@ -138,7 +146,7 @@ func interact() -> void:
 	match _use.get("k", ""):
 		"npc": _talk(_use.v)
 		"altar": _altar()
-		"pick": var q: Dictionary = _use.v; Game.give(q.item, 1); q.node.queue_free(); pickups.erase(q); Sfx.play("craft", 1.5)
+		"pick": var q: Dictionary = _use.v; player.gesture("pick"); Game.give(q.item, 1); q.node.queue_free(); pickups.erase(q); Sfx.play("craft", 1.5)
 		"built":
 			match _use.v.data.id:
 				"campfire", "tent": player.busy = true; hud.visible = false; dialog.say("Camp", "Resting heals everyone and passes the night.", [["Rest", _rest.bind(_use.v.data)], ["Cook", func(): menu.open("Craft")], ["Leave"]])
@@ -149,7 +157,7 @@ func interact() -> void:
 func _gather(q: Dictionary) -> void:
 	if player.act > 0.25 or Game.P.stamina < 3.0: return
 	var h: Array = World.HARVEST[q.type]; var tool: String = h[3].trim_suffix("!"); if h[3].ends_with("!") and Game.count(tool) < 1: Game.toast.emit("You need a %s" % DB.item_name(tool), Color("#ffc0a0")); return
-	player.swing(); Game.P.stamina = maxf(0.0, Game.P.stamina - 3.0); var d: Vector3 = q.pos - player.global_position; player.yaw = atan2(-d.x, -d.z); Sfx.play("chop", 0.8 if q.type.begins_with("rock") else 1.1); W.shake_prop(q); FX.one.burst(q.pos + Vector3(0, 1.0, 0) - d.normalized() * 0.4, Color("#a08060") if h[0] == "wood" else Color("#b8b4aa"), 6, 0.8)
+	player.tool_in_hand = "tool_pick" if tool.contains("pick") else "tool_axe"; player.gesture("chop" if tool != "" else "pick"); Game.P.stamina = maxf(0.0, Game.P.stamina - 3.0); var d: Vector3 = q.pos - player.global_position; player.yaw = atan2(-d.x, -d.z); Sfx.play("chop", 0.8 if q.type.begins_with("rock") else 1.1); W.shake_prop(q); FX.one.burst(q.pos + Vector3(0, 1.0, 0) - d.normalized() * 0.4, Color("#a08060") if h[0] == "wood" else Color("#b8b4aa"), 6, 0.8)
 	var better: bool = tool != "" and Game.count(tool) > 0; _hits[q.i] = int(_hits.get(q.i, 0)) + (2 if better else 1); if _hits[q.i] < h[4]: return
 	_hits.erase(q.i); Game.give(h[0], int(randi_range(h[1], h[2]) * (2 if better and not h[3].ends_with("!") else 1))); Game.gain_xp(3); W.hide_prop(q.i)
 	if randf() < 0.12 and h[0] in ["wood", "stone"]: Game.give("resin" if h[0] == "wood" else "stone_chip", 1)
@@ -160,7 +168,7 @@ func _forage(p: Vector3) -> void:
 	var a := randf() * TAU; var s := p + Vector3(cos(a), 0, sin(a)) * randf_range(20, 60); s.y = W.height_at(s.x, s.z); var item: String = DB.biomes[W.biome_at(s.x, s.z)].forage.pick_random(); if s.y < (-1.2 if item in ["pearl_clam", "river_minnow"] else 0.4) or W.normal_at(s.x, s.z).y < 0.8: return
 	pickups.append({"item": item, "pos": s, "node": W.place_static("pickup", s, randf() * 6.0, 1.1)})
 func _talk(n: Dictionary) -> void:
-	player.busy = true; hud.visible = false; var who: String = NPC_NAMES[n.id]
+	player.busy = true; hud.visible = false; talking_to = n.id; var who: String = NPC_NAMES[n.id]
 	for id in Game.P.quests: var q: Dictionary = DB.quest_by_id[id]; if q.giver == n.id and Game.quest_complete(id): dialog.say(who, q.done if q.done != "" else "Good. I had a feeling about you, and I am rarely glad about those.", [["Thank you", func(): Game.quest_turn_in(id)]]); return
 	for q in DB.quests: if q.giver == n.id and Game.quest_available(q): dialog.say(who, q.intro, [["I will do it", func(): Game.quest_start(q.id)], ["Not now"]]); return
 	for id in Game.P.quests: var q: Dictionary = DB.quest_by_id[id]; if q.giver == n.id: dialog.say(who, "Still working on \"%s\"? Take your time. The beasts do." % q.name, [["On my way"]]); return
@@ -192,12 +200,12 @@ func throw_stone(id: String) -> void:
 	var b := player.lock; if b == null: return
 	if b.global_position.distance_to(player.global_position) > 20.0 + (4.0 if player.riding else 0.0): Game.toast.emit("Too far to throw", Color("#ffc0a0")); return
 	if b.global_position.y - player.global_position.y > 9.0: Game.toast.emit("It is too high up", Color("#ffc0a0")); return
-	Game.take(id); player.swing(); var d := b.global_position - player.global_position; player.yaw = atan2(-d.x, -d.z); if player.companion and is_instance_valid(player.companion): player.companion.order_target = null
+	Game.take(id); player.tool_in_hand = id; player.gesture("throw"); var d := b.global_position - player.global_position; player.yaw = atan2(-d.x, -d.z); if player.companion and is_instance_valid(player.companion): player.companion.order_target = null
 	var r := Bonding.new(); W.add_child(r); hud.bonding = r; r.throw_at(b, id, player.global_position + Vector3(0, 1.6, 0))
 func throw_bait(i: String) -> void:
 	if Game.count(i) < 1: for k in Game.P.inv: if DB.items[k].kind == "bait": i = k; hud.bait_i = k; break
 	if not Game.take(i): Game.toast.emit("No bait left", Color("#ffc0a0")); return
-	player.swing(); Sfx.play("throw", 1.3); var to := player.global_position - player.cam.global_basis.z * Vector3(1, 0, 1).normalized() * 7.0; if player.lock: to = player.global_position.lerp(player.lock.global_position, 0.7) if player.lock.global_position.distance_to(player.global_position) < 16.0 else player.global_position + (player.lock.global_position - player.global_position).normalized() * 11.0
+	player.tool_in_hand = "pickup"; player.gesture("throw"); Sfx.play("throw", 1.3); var to := player.global_position - player.cam.global_basis.z * Vector3(1, 0, 1).normalized() * 7.0; if player.lock: to = player.global_position.lerp(player.lock.global_position, 0.7) if player.lock.global_position.distance_to(player.global_position) < 16.0 else player.global_position + (player.lock.global_position - player.global_position).normalized() * 11.0
 	Net.bait(i, to); Game.toast.emit("Left %s out" % DB.item_name(i), Color("#ffd0d8"))
 func beast_fell(b: Beast, by: Beast) -> void:
 	if b.kind != Beast.WILD: return

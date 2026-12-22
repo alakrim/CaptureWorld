@@ -48,7 +48,7 @@ func throw_at(b: Beast, id: String, from: Vector3) -> void:
 	beast = b; stone = id; phase = "fly"; Game.P.stats.throws += 1; Sfx.play("throw"); if not Game.world.headless: _m = Game.world.place_static(id, from, 0.0, 1.3, self); _m.global_position = from
 	else: _m = MeshInstance3D.new(); add_child(_m)
 	chance = Rules.bond_chance(b.data.id, b.data.level, context(b, id))
-	var T := maxf(0.25, from.distance_to(b.global_position) / 19.0); var tw := create_tween(); tw.tween_method(func(k: float):
+	var T := maxf(0.25, from.distance_to(b.global_position) / 19.0); var tw := create_tween(); _m.visible = false; tw.tween_interval(0.17); tw.tween_callback(func(): _m.visible = true); tw.tween_method(func(k: float):
 		if is_instance_valid(b): _m.global_position = from.lerp(b.mid(), k) + Vector3(0, sin(k * PI) * from.distance_to(b.global_position) * 0.16, 0); _m.rotation += Vector3(0.3, 0.2, 0), 0.0, 1.0, T); tw.tween_callback(_land)
 func _land() -> void:
 	if not is_instance_valid(beast) or beast.dead or beast.bonding: _finish(false, "The moment passed"); return
