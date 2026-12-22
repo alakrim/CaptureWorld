@@ -68,6 +68,10 @@ order=[("hearthwall","verdant_vale"),("hearthwall","whisperwood"),("hearthwall",
 vd=np.hypot(X,Z-360); wan=ss(44,150,vd); px=X+30*fbm(1/120,2,140)*wan; pz=Z+30*fbm(1/120,2,150)*wan
 for a,b in order:
     A,Bb=np.array(SITES[a][:2],float),np.array(SITES[b][:2],float); d=Bb-A; t=np.clip(((px-A[0])*d[0]+(pz-A[1])*d[1])/(d@d),0,1); P=np.minimum(P,np.hypot(px-A[0]-t*d[0],pz-A[1]-t*d[1]))
+# and a track that leaves the road at the first meadow and runs straight down the open valley to the altar
+TRACK=[(84.5,272.),(91.,260.5),(104.,247.),(118.5,229.),(141.,210.),(154.,190.),(170.,170.)]
+for (ax_,az_),(bx2,bz2) in zip(TRACK[:-1],TRACK[1:]):
+    d=np.array((bx2-ax_,bz2-az_)); px2=X+2.2*fbm(1/23,2,141); pz2=Z+2.2*fbm(1/23,2,151); t=np.clip(((px2-ax_)*d[0]+(pz2-az_)*d[1])/(d@d),0,1); P=np.minimum(P,np.hypot(px2-ax_-t*d[0],pz2-az_-t*d[1]))
 # landmark mesas of the Vale: a tall face on one side, a long grassy back to climb on the other
 for k,(x,z,fx,fz,Hm,L,Wd) in enumerate([(-92,236,.62,.78,25,105,64),(66,112,-.25,.97,40,135,58),(-66,14,.15,.99,54,130,74),(158,318,-.97,.22,17,95,50),(-168,430,.96,-.28,16,95,48),(262,72,-.55,.83,33,120,60),(-236,176,.70,.71,31,125,62),(-20,560,.1,-.99,15,90,58),(330,250,-.9,.4,24,110,60),(-330,470,.9,-.3,19,100,60)]):
     n=np.hypot(fx,fz); fx/=n; fz/=n; u=(X-x)*fx+(Z-z)*fz; v=-(X-x)*fz+(Z-z)*fx; wob=fbm(1/38,3,400+k); edge=-(v/Wd)**2*16+wob*13+2.2*np.sign(np.sin(v*.33+k)); back=edge-u     # how far behind the face
@@ -185,7 +189,7 @@ def png(a,name): Image.fromarray(np.clip(np.round(a),0,255).astype("u1")).save(b
 png((nrm*.5+.5)*255,"normal.bin")
 hx=lambda s:np.array([int(s[i:i+2],16) for i in(1,3,5)],float)
 #            ground A    ground B    rock       grass density, spare
-PAL=dict(verdant_vale=("#6b8b3a","#93a94c","#d3c8b2",1.),whisperwood=("#4f7a40","#6f9348","#b3b39c",.8),mirror_lakes=("#668f45","#8aa754","#cfcabd",.95),sunscar_dunes=("#cda566","#d9b87c","#c98e5e",.04),gloomfen=("#4c6440","#77804a","#7d7c6a",.62),
+PAL=dict(verdant_vale=("#6b8b3a","#93a94c","#d8d3c6",1.),whisperwood=("#4f7a40","#6f9348","#b3b39c",.8),mirror_lakes=("#668f45","#8aa754","#cfcabd",.95),sunscar_dunes=("#cda566","#d9b87c","#c98e5e",.04),gloomfen=("#4c6440","#77804a","#7d7c6a",.62),
  stormcrest=("#728f62","#93a478","#838a9e",.6),frostveil=("#dfe8f0","#c4d5e5","#a8bccd",.05),cinderlands=("#3f3638","#6a5049","#453a40",.05),sunken_coast=("#72a04a","#e4cb90","#d9caac",.6),hollow_deep=("#5a5590","#43808a","#4d4870",.72))
 col=np.zeros((N,N,3)); rock=np.zeros((N,N,3)); g=np.zeros((N,N)); mixn=np.clip(.5+1.1*n2+.5*fine,0,1)[...,None]
 coastal=ss(.42,.66,mixn[...,0]+.35*fine)[...,None]
@@ -194,7 +198,7 @@ g*=1-.92*W[8]*coastal[...,0]; steep=ss(.80,.68,slope); g*=1-ss(.9,.78,slope)
 snow=ss(105,125,h+8*n2)*(1-W[7]); col=col*(1-snow[...,None])+hx("#c9d8e6")*snow[...,None]; g*=1-snow
 sand=ss(2.6,1.2,h+.8*fine)*(1-W[4]*.8)*(1-W[9]); sc=hx("#e6cf98")*(1-W[6][...,None])+hx("#b4c8d8")*W[6][...,None]; sc=sc*(1-W[7][...,None])+hx("#4a4043")*W[7][...,None]; col=col*(1-sand[...,None])+sc*sand[...,None]; g*=1-sand
 cold=np.clip(W[5]+W[6]+W[7]+W[9],0,1)[...,None]; ang=np.arctan2(Z-360,X)
-trod=ss(4.8,1.2,P+1.3*fine)                                             # trodden ways, blended in by the terrain shader
+trod=ss(5.0,1.4,P+1.5*fine)                                             # trodden ways, blended in by the terrain shader
 house=np.min([np.where(np.cos(ang-a)>0,np.abs(np.sin(ang-a))*vd,99) for a in [i*2*np.pi/6+.45 for i in range(6)]],0)
 trod=np.maximum(trod,np.maximum(ss(13,8.5,vd+1.6*fine),np.maximum(ss(2.9,1.0,np.abs(vd-17.5+1.2*n2)+.8*fine)*.95,ss(2.6,1.0,house+.7*fine)*ss(25,23,vd))))
 for k,(x,z,R) in SITES.items():
@@ -324,6 +328,12 @@ for d0 in np.arange(95,340,9.):
 CLEAR={TY.index(n) for n in ("oak","birch","pine","rock_a","rock_b","rock_c","bush","berrybush","oreknob")}     # nothing stands in the poster's foreground
 def fore_(x,z): u=(x-VIEW[0])*VIEW[2]+(z-VIEW[1])*VIEW[3]; v=(x-VIEW[0])*-VIEW[3]+(z-VIEW[1])*VIEW[2]; return -4<u<24 and abs(v)<5+u*.6
 recs=[r_ for r_ in recs if not(r_[0] in CLEAR and fore_(r_[1],r_[2]))]
+rs=np.random.default_rng(77)
+for (ax_,az_),(bx2,bz2) in zip(TRACK[1:-1],TRACK[2:]):              # a few stones lie at the edges of the track
+    d=np.array((bx2-ax_,bz2-az_)); n=np.array((-d[1],d[0]))/np.hypot(*d)
+    for k in range(2):
+        t=rs.random(); side=rs.choice((-1,1))*rs.uniform(2.6,3.8); x,z=ax_+d[0]*t+n[0]*side,az_+d[1]*t+n[1]*side
+        recs.append((TY.index("rock_a"),x,z,rs.uniform(.16,.3),rs.random()))
 # crystals and mushrooms light the ground around them in the Hollow Deep
 glow=np.zeros((N,N,3)); r_=8; dd=np.hypot(*np.mgrid[-r_:r_+1,-r_:r_+1]); f_=np.clip(1-dd/r_,0,1)**2
 for t,x,z,sz,_ in recs:

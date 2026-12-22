@@ -54,8 +54,9 @@ void fragment() {
 	g *= mix(vec3(1.0), vec3(1.27, 1.23, 1.02), front * ax.r * lush) * (1.0 + front * sand * 0.10);
 	// trodden earth with a ragged grassy edge
 	float m = aux.b + (s1.r - 0.5) * 0.42 * near + (s2.g - 0.5) * 0.30; float path = smoothstep(0.44, 0.56, m);
-	vec3 e = mix(g0 * 0.80 + vec3(0.07, 0.06, 0.05), vec3(0.70, 0.565, 0.385), ax.a) * (1.0 + (s1.g - 0.5) * 0.42 * near + (s2.g - 0.5) * 0.46); e = mix(e, vec3(0.74, 0.70, 0.63) * (0.55 + s1.b * 0.75), step(0.02, s1.b) * near * 0.85);
-	g = mix(g, e, path); g *= 1.0 - 0.20 * smoothstep(0.30, 0.46, m) * smoothstep(0.62, 0.50, m);
+	vec3 e = mix(g0 * 0.80 + vec3(0.07, 0.06, 0.05), vec3(0.93, 0.82, 0.60), ax.a) * (1.0 + (s1.g - 0.5) * 0.42 * near + (s2.g - 0.5) * 0.46); e = mix(e, vec3(0.74, 0.70, 0.63) * (0.55 + s1.b * 0.75), step(0.02, s1.b) * near * 0.85);
+	g = mix(g, g * vec3(1.28, 1.08, 0.74), smoothstep(0.14, 0.44, m) * (1.0 - path) * ax.a);     // grass worn thin and yellow beside the way
+	g = mix(g, e, path); g *= 1.0 - 0.10 * smoothstep(0.30, 0.46, m) * smoothstep(0.62, 0.50, m);
 	// cliffs: hewn blocks from two sides, larger ones for the distance
 	vec2 ux = vec2(wp.z, -wp.y); vec2 uz = vec2(wp.x, -wp.y);
 	vec3 fn = normalize(cross(dFdx(wp), dFdy(wp))); float ny = n.y; vec3 normal_tex_n = abs(n); n.y = mix(n.y, min(n.y, abs(fn.y)), (1.0 - smoothstep(300.0, 500.0, d)) * smoothstep(0.64, 0.52, abs(fn.y))); // a steep facet is stone, whatever its corners say
@@ -87,6 +88,7 @@ void fragment() {
 		vec3 melt = mix(vec3(1.0, 0.24, 0.02), vec3(1.0, 0.74, 0.22), smoothstep(0.30, 0.85, 1.0 - pl.g * 0.7 + heat * 0.22 + bank * 0.25)); vec3 skin = mix(vec3(0.20, 0.035, 0.02), vec3(0.62, 0.10, 0.015), smoothstep(0.55, 0.15, pl.r * 0.6 + ps.r * 0.4) + heat * 0.12);
 		EMISSION = mix(melt * 1.25, skin, crust * 0.88) * lava;
 	}
+	EMISSION += ALBEDO * vec3(0.15, 0.14, 0.115) * r * (1.0 - moonlit) * (1.0 - texture(rock_tex, uv).a);
 	// frost and quartz catch the light, one grain at a time
 	if (snow + sand > 0.02 && d < 38.0) { vec2 gc = wp.xz * 9.0; vec2 gi = floor(gc); float gh = fract(sin(dot(gi, vec2(12.9898, 78.233))) * 43758.5453); vec2 gp = fract(gc) - 0.5 - (vec2(fract(gh * 57.0), fract(gh * 131.0)) - 0.5) * 0.6; float gl = step(0.90, gh) * smoothstep(0.16, 0.02, length(gp)) * pow(0.5 + 0.5 * sin(gh * 400.0 + dot(CAMERA_POSITION_WORLD.xz, vec2(2.1, 1.7)) + TIME * 0.9), 6.0); EMISSION += vec3(0.95, 1.0, 1.0) * gl * (snow * 0.9 + sand * 0.35) * (1.0 - r) * (1.0 - smoothstep(16.0, 38.0, d)); }
 	EMISSION += vec3(0.030, 0.048, 0.080) * snow * (1.0 - r);

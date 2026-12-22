@@ -456,32 +456,35 @@ def blades_tuft(M,rng,c):
         P=np.array([c-s*.035,c+s*.035,c+o*h*.45+V(0,h,0)]); M.add(P,np.array([(0,1,2),(0,2,1)]),[V(0,1,0)]*3,[hexc("#2c5038"),hexc("#2c5038"),hexc("#7ab07a")],np.array([(0,0),(0,0),(0,.4)]),occ=.1)
 
 # ---- bushes: round domes of leaves in one green, soft light on top, dark only down at the foot
-BUSH_C=["#1e3420","#2c4a28","#3c5e30","#527638","#6c8e44"]
-BUSH_P=[(V(0,.66,0),.70),(V(.64,.44,.14),.56),(V(-.60,.42,-.2),.58),(V(.1,.36,.60),.52),(V(-.12,.34,-.58),.50),(V(-.46,.24,.46),.40),(V(.55,.24,-.45),.38)]
+BUSH_C=["#27432c","#345a30","#4c7836","#709840","#a2ba54"]
+BUSH_P=[(V(0,.64,0),.62),(V(.60,.46,.14),.50),(V(-.58,.44,-.2),.52),(V(.1,.38,.56),.47),(V(-.12,.38,-.54),.45),(V(-.56,.24,.40),.38),(V(.62,.24,-.40),.36),(V(.28,.80,.18),.38),(V(-.30,.74,.16),.36)]
 BERRY_P=[(V(0,.6,0),.57),(V(.5,.38,.14),.47),(V(-.46,.40,-.16),.48),(V(0,.32,.46),.42),(V(.05,.28,-.45),.36)]
 def bush_dome(M,rng,c,r,stops,far,cards,top,sub):
-    c=np.asarray(c,float); q=V(1,.88,1); mid=V(0,.15,0)
+    """one lobe of a bush, made like a lobe of a crown: a small leafy heart and cut-out cards that fray its edge"""
+    c=np.asarray(c,float); q=V(1,.88,1); mid=V(0,.2,0)
     def color(p,d,sh=0.):
-        h=np.clip(p[1]/top,0,1); t=.12+.52*smooth(0.,.5,h)+.36*d[1]+.10*float(np.dot(d,LIT))+sh
-        return np.clip(ramp(stops,t)*(1+.03*noise3(p,1.3)),0,1)
-    lit=lambda p,d: norm(d*.75+norm(p-mid)*.35+V(0,.3,0))    # one soft light over the whole bush, a little of each dome
-    v,f=ico(sub); P=c+v*(r*.80)*q; i=f.reshape(-1); T=P[i]; F=np.arange(len(i)).reshape(-1,3)
+        h=np.clip(p[1]/top,0,1); t=.02+.52*smooth(0.,.75,h)+.24*d[1]+.14*float(np.dot(d,LIT))+.12+sh
+        return np.clip(ramp(stops,t)*(1+.04*noise3(p,2.3)),0,1)
+    lit=lambda p,d: norm(d*.6+norm(p-mid)*.55+V(0,.35,0))
+    v,f=ico(0); P=c+v*(r*(.78 if far else .62)*(1+rng.uniform(-.18,.18,len(v))))[:,None]*q; P[:,1]=np.maximum(P[:,1],.02); i=f.reshape(-1); T=P[i]; F=np.arange(len(i)).reshape(-1,3)
     fn=np.cross(T[1::3]-T[0::3],T[2::3]-T[0::3]); bad=np.einsum("ij,ij->i",fn,(T[0::3]+T[1::3]+T[2::3])/3-c)<0; F[bad]=F[bad][:,::-1]
     uv=np.array([cell_uv("leaf",*((.5,.22),(.27,.68),(.73,.68))[j%3]) for j in range(len(i))])
-    M.add(T,F,np.array([lit(c+d*r,d) for d in v])[i],np.array([color(c+d*r*q,d,-.03) for d in v])[i],(0,.08),uv2=uv,occ=.12)
+    M.add(T,F,np.array([lit(c+d*r,d) for d in v])[i],np.array([color(P[j],v[j],-.08) for j in range(len(v))])[i],(0,.08),uv2=uv,occ=.1)
     for d in fib(cards,rng):
-        d=norm(d+rng.normal(0,.14,3))
-        if d[1]<-.45: continue
-        p=c+d*r*q*rng.uniform(.84,1.0); face=norm(d+rng.normal(0,.3,3))
+        d=norm(d+rng.normal(0,.2,3))
+        if d[1]<-.35: continue
+        p=c+d*r*q*rng.uniform(.82,1.12); p[1]=max(p[1],.12); face=norm(d+rng.normal(0,.45,3))
         up=V(0,1,0)+rng.normal(0,.6,3); up=norm(up-face*np.dot(up,face)); side=np.cross(up,face)
-        w=r*(.60 if far else .43)*rng.uniform(.8,1.2); Q=[p+side*x*w+up*y*w for x,y in ((-1,1),(1,1),(1,-1),(-1,-1))]
-        D=[norm((x-c)/(q*r)) for x in Q]; sh=rng.uniform(-.03,.05)
+        w=r*(.66 if far else .46)*rng.uniform(.8,1.2); Q=[p+side*x*w+up*y*w for x,y in ((-1,1),(1,1),(1,-1),(-1,-1))]
+        for x in Q: x[1]=max(x[1],0.)
+        D=[norm((x-c)/(q*r)) for x in Q]; sh=rng.uniform(-.06,.08)
         uvq=[cell_uv("leaf",u,v_) for u,v_ in ((0,0),(1,0),(1,1),(0,1))]
-        quad(M,Q,[lit(x,y) for x,y in zip(Q,D)],[color(x,y,sh) for x,y in zip(Q,D)],uvq,.18,both=False,occ=.1)
+        quad(M,Q,[lit(x,y) for x,y in zip(Q,D)],[color(x,y,sh) for x,y in zip(Q,D)],uvq,.18,both=False,occ=.08)
 def bush_body(M,rng,parts,stops,per,far=False):
     top=max(c[1]+r*.88 for c,r in parts)
     for k,(c,r) in enumerate(parts):
-        bush_dome(M,rng,c,r*(1.08 if far else 1),stops,far,6 if far else int(round(per*r**1.3)),top,1 if k==0 and not far else 0)
+        if far and k>6: break
+        bush_dome(M,rng,c,r*(1.1 if far else 1),stops,far,6 if far else int(round(per*r**1.3)),top,0)
 def blooms(M,rng,parts,n,cols,r):
     for i in range(n):
         c,rr=parts[i%len(parts)]; d=norm(V(np.cos(i*2.4),rng.uniform(.25,1.),np.sin(i*2.4))); p=c+d*rr*V(1,.88,1)*1.06
@@ -489,7 +492,7 @@ def blooms(M,rng,parts,n,cols,r):
             off=rng.uniform(-1,1,3)*r*2.2; off-=d*float(np.dot(off,d))
             octa(M,p+off,r*rng.uniform(.6,.9),lambda pp,dd: ramp(cols,dd[1]*.5+.5),rng,.05,squash=.8,glow=.05)
 def bush(M,rng,far=False):
-    bush_body(M,rng,BUSH_P,BUSH_C,29,far)
+    bush_body(M,rng,BUSH_P,BUSH_C,34,far)
     if not far: blooms(M,rng,BUSH_P,4,["#d8c470","#fff0b0","#fffef2"],.034)
 def bush_far(M,rng): bush(M,rng,True)
 def bush_horizon(M,rng):     # the middle distance: three little domes, 24 triangles

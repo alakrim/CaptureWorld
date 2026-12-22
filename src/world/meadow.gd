@@ -14,7 +14,7 @@ func build(W: World) -> void:
 	var Q: int = Game.quality
 	#       mesh                          how many                 width of the square
 	_layer(W, _tuft(6, true, 0.038), [1000, 4300, 8600][Q], [14.0, 21.5, 27.5][Q], 0.0)
-	_layer(W, _tuft(7, false, 0.044), [3000, 6800, 15000][Q], [38.0, 52.0, 72.0][Q], 0.0)
+	_layer(W, _tuft(6, false, 0.053), [2600, 5500, 12500][Q], [38.0, 52.0, 72.0][Q], 0.0)
 	_layer(W, _flower(), [260, 900, 2200][Q], [24.0, 34.0, 46.0][Q], 1.0)
 	_layer(W, _heather(), [800, 2000, 3600][Q], [18.0, 25.0, 34.0][Q], 2.0); _ling = get_child(get_child_count() - 1)
 

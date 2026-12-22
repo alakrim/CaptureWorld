@@ -10,10 +10,17 @@ uniform float stars = 0.0;
 uniform float moon = 0.0;
 uniform float aurora = 0.0;
 uniform vec4 sea : source_color = vec4(0.5, 0.3, 0.2, 1.0);   // the colour the far sea fades to in the haze
+uniform float ridges = 0.0;          // the green lands: blue ranges stand behind the far hills, mist lying between them
 uniform float lava_haze = 0.0;       // the burnt country: the sea's edge melts into a haze lit from below
 uniform sampler2D noise_tex : filter_linear, repeat_enable;
 uniform sampler2D cloud_tex : filter_linear, repeat_enable;
 float cl(vec2 p) { return texture(noise_tex, p).r * 0.62 + texture(noise_tex, p * 3.0 + 0.31).r * 0.26 + texture(noise_tex, p * 6.0).r * 0.12; }
+// one range round the whole horizon: broad shoulders, a few summits, the teeth of pine woods along the top
+float range_h(float a, float seed, float base, float rise) {
+	float n = texture(noise_tex, vec2(a * 3.0 + seed, seed * 0.37)).r; float n2 = texture(noise_tex, vec2(a * 9.0 + seed * 2.1, 0.61)).r;
+	float tooth = abs(fract(a * 360.0 + n2 * 7.0) - 0.5) * 0.007 * smoothstep(0.45, 0.60, n2);
+	return base + rise * (smoothstep(0.25, 0.80, n) - 0.35) + (n2 - 0.5) * rise * 0.45 + tooth;
+}
 void sky() {
 	vec3 d = EYEDIR; float y = max(d.y, 0.0);
 	vec3 mid = mix(horizon.rgb, top.rgb, 0.62) * vec3(0.98, 1.02, 1.04); vec3 c = mix(mix(horizon.rgb, mid, smoothstep(0.0, 0.26, y)), top.rgb, smoothstep(0.16, 0.85, y));
@@ -33,6 +40,14 @@ void sky() {
 	float lt = smoothstep(0.05, 0.62, k.g) * 0.50 + smoothstep(0.45, 1.0, k.g) * 0.50; float glow = pow(s, 5.0) * 0.25; vec3 cc = mix(cloud_dark.rgb, cloud_lit.rgb * vec3(0.955, 0.965, 0.97), lt) + sun_col.rgb * glow * lt * 0.35 + vec3(0.30, 0.38, 0.55) * smoothstep(0.62, 1.0, k.g) * stars * (0.45 + pow(s, 3.0));
 	c = mix(c, mix(cc, horizon.rgb, haze * 0.62), cov);
 	if (grey > 0.01) { vec2 h = d.xz / (max(d.y, 0.0) + 0.16) * 0.09; float w = cl(h + TIME * 0.002); vec3 lid = mix(cloud_dark.rgb, cloud_lit.rgb, smoothstep(0.32, 0.72, w)); c = mix(c, mix(lid, horizon.rgb, haze), grey * smoothstep(-0.25, 0.35, w + grey * 0.6)); }
+	if (ridges > 0.01 && d.y < 0.3) {
+		float a_ = atan(d.x, d.z) / 6.28318; vec3 air = horizon.rgb; vec3 deep = mix(top.rgb, horizon.rgb, 0.30) * vec3(0.62, 0.78, 0.90);
+		for (int i = 0; i < 3; i++) {     // far and pale first, each nearer one darker
+			float fi = float(i); float hh = range_h(a_, 0.13 + fi * 0.29, 0.165 - fi * 0.042, 0.095 - fi * 0.018); float foot = hh - 0.075;
+			vec3 rc = mix(air, deep, 0.42 + fi * 0.24); rc = mix(rc, air * 1.04, smoothstep(hh - 0.012, foot, d.y) * 0.85);     // mist lies at its foot
+			c = mix(c, rc, smoothstep(hh + 0.0015, hh - 0.0015, d.y) * ridges * (1.0 - grey * 0.8));
+		}
+	}
 	if (lava_haze > 0.01) { c = mix(c, sea.rgb, smoothstep(0.09, 0.0, d.y) * lava_haze); c += vec3(0.20, 0.06, 0.0) * exp(-pow((d.y - 0.045) / 0.032, 2.0)) * lava_haze; }
 	COLOR = d.y < 0.0 ? mix(mix(horizon.rgb, sea.rgb, lava_haze), c, smoothstep(-0.03, 0.0, d.y)) : c;
 }

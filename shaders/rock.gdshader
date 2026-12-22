@@ -39,11 +39,13 @@ void fragment() {
 	}
 	float tf = mix(vc.g, smoothstep(0.70, 0.98, n.y) * 0.50, boulder);
 	float g = smoothstep(0.35, 0.62, tf + ((c.r - 0.5) * 0.7 + (a.r - 0.5) * 0.5) * boulder) * step(0.01, tf);
+	float green0 = smoothstep(0.0, 0.10, grass.g - max(grass.r, grass.b));
+	g = max(g, smoothstep(0.74, 0.90, n.y + (c.r - 0.5) * 0.2) * green0 * (1.0 - boulder));     // and every flat top of a ledge is grown over
 	// turf on the cliffs is the meadow of that place: dark underneath, sunlit on top, as the blades are
 	float green = smoothstep(0.0, 0.10, grass.g - max(grass.r, grass.b));
 	vec3 turf = boulder > 0.5 ? grass * (0.92 + (c.r - 0.5) * 0.5) : soft_bright(grass) * (0.94 + (c.r - 0.5) * 0.22) * mix(mix(vec3(0.56), vec3(0.42, 0.58, 0.50), green), mix(vec3(1.06), vec3(1.10, 1.12, 1.0), green), smoothstep(0.20, 1.0, vc.r));
 	s = mix(s, vec3(0.42, 0.30, 0.19) * (0.65 + c.r * 0.65), (1.0 - smoothstep(0.12, 0.25, abs(vc.b - 0.5))) * (1.0 - boulder));   // soil and roots under the turf
-	s *= 1.0 + 0.17 * smoothstep(0.75, 1.0, vc.b) * (1.0 - boulder) * (0.6 + c.r);                                                   // the worn rims catch the light
+	s *= 1.0 + 0.07 * smoothstep(0.75, 1.0, vc.b) * (1.0 - boulder) * (0.6 + c.r);                                                   // the worn rims catch the light
 	if (boulder < 0.5) { vec2 along = vec2((wp.x + wp.z) * 0.85, wp.y * 0.22); turf *= 1.0 + (texture(noise_tex, along).r - 0.5) * 0.55 + (c.r - 0.55) * 0.35; }   // tufts hang in locks, lighter and darker
 	turf *= 1.0 + (wind_gust(wp.xz) - 0.18) * min(wind, 1.6) * 0.16;
 	ALBEDO = calm(soft_bright(mix(s, turf, g))); stony = (1.0 - g) * (1.0 - boulder);
@@ -54,6 +56,7 @@ void fragment() {
 	float run = smoothstep(0.52, 0.72, texture(noise_tex, vec2((wp.x + wp.z) * 0.047, wp.y * 0.006)).r); float wk = soaked * (1.0 - g);
 	ALBEDO *= 1.0 - wk * run * 0.28;     // rain: dark runs down the stone, and a cold sheen where it turns from the eye
 	EMISSION = vec3(0.30, 0.40, 0.58) * wk * (pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0) * 0.30 + run * smoothstep(0.55, 0.80, a.r) * 0.10);
+	EMISSION += ALBEDO * vec3(0.15, 0.14, 0.115) * stony * (1.0 - moonlit) * (1.0 - soaked);     // pale stone throws the day back into its own shade
 }
 // stone that the sun only brushes counts as shade: the shadow map would cut steps into it
 void light() { float att = mix(ATTENUATION, mix(1.0, ATTENUATION, 0.35), stony);    // the map's coarse steps barely show on stone
