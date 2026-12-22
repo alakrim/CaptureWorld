@@ -1,5 +1,12 @@
 """Trees and bushes: a tapered trunk with roots, limbs running into rounded tufts of leaf cards over a
-small dark core. Near and far versions share the tuft layout and the colour ramp so nothing pops."""
+small dark core. Near and far versions share the tuft layout and the colour ramp so nothing pops.
+
+Vertex channels of every prop mesh, for whoever moves them (wind):
+  UV.y     bend weight: 0 where it is rooted or stiff, up to 1 at free tips (leaf cards, fronds, blades).
+  UV.x     own light (glow), not for wind.      UV2  leaf-atlas coordinate or paint mode, see prop_kit.py.
+  COLOR.a  LOD marker.
+  No channel is free for a per-clump phase: take it from the model-space position instead,
+  e.g. phase = dot(floor(VERTEX * 0.8), vec3(2.1, 1.3, 3.7)), which is steady within one tuft."""
 import numpy as np
 from sculpt import V, norm, mix, smooth, hexc
 from prop_kit import *

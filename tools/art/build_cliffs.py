@@ -66,7 +66,7 @@ def wobble(p,a):
     x,y,z=p[:,0],p[:,1],p[:,2]
     return a*np.c_[np.sin(y*1.3+z*.7)+np.sin(y*.55+x*.9), .5*np.sin(x*1.1+z*1.7), np.sin(x*1.6+y*.45)+np.sin(y*1.05-x*.6)]/2
 
-def emit(M,pts,F,R,G,flat=.72,soft=None,B=None):
+def emit(M,pts,F,R,G,flat=.72,soft=None,B=None,fix=None):
     t=pts[F]; fn=np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0]); ar=np.linalg.norm(fn,axis=1,keepdims=True); fn/=ar+1e-9
     v=t.reshape(-1,3)
     if soft is None:
@@ -75,8 +75,17 @@ def emit(M,pts,F,R,G,flat=.72,soft=None,B=None):
     else:      # a corner takes the mean of the faces round it that turn less than `soft` from its own: only hard edges stay
         round_={}; [round_.setdefault(int(i),[]).append(k) for k,f in enumerate(F) for i in f]
         lim=np.cos(np.radians(soft))
-        n=np.array([(fn[g]*ar[g])[fn[g]@fn[k]>lim].sum(0) for k,f in enumerate(F) for i in f for g in (round_[int(i)],)])
+        ref=fn.copy(); long_=np.max([np.linalg.norm(t[:,i]-t[:,(i+1)%3],axis=1) for i in range(3)],0)
+        for k in np.nonzero(ar[:,0]<long_**2*.22)[0]:      # a needle of a face has no say of its own: it is lit as its broad neighbours are
+            f=set(int(i) for i in F[k]); near={g for i in f for g in round_[i] if len(f&set(int(j) for j in F[g]))==2}
+            if near: ref[k]=fn[max(near,key=lambda g: ar[g,0])]
+        n=[]
+        for k,f in enumerate(F):
+            for i in f:
+                g=round_[int(i)]; q=(fn[g]*ar[g])[fn[g]@ref[k]>lim].sum(0); n.append(q if np.linalg.norm(q)>1e-6 else ref[k])
+        n=np.array(n)
     n/=np.linalg.norm(n,axis=1,keepdims=True)+1e-9
+    if fix is not None: n=fix(v,n)
     bb=np.zeros(len(v)) if B is None else B(v,n)
     M.add(v,np.arange(len(v)).reshape(-1,3),n,np.c_[np.clip(R(v,n),0,1),np.clip(G(v,n),0,1),bb],np.zeros((len(v),2)),"root")
 
@@ -175,13 +184,30 @@ def nub(M,r,c,w):
     """a knob of stone standing out of the face, flat enough on top for a toe; some carry a tuft"""
     P=np.array([np.asarray(c)+unit(r.normal(0,1,3))*np.array([w,w*.8,w*.6])*r.uniform(.8,1.1) for _ in range(14)])-np.array([0,w*.25,w*.12]); P[:,1]=np.minimum(P[:,1],c[1]+w*.15)
     F=outward(P,ConvexHull(P).simplices)
-    emit(M,P,F,lambda v,n: .66+.22*np.clip((v[:,1]-c[1])/w+.7,0,1),lambda v,n: np.zeros(len(v)),soft=30,B=lambda v,n: (n[:,1]>.55)*.82)
+    emit(M,P,F,lambda v,n: .66+.22*np.clip((v[:,1]-c[1])/w+.7,0,1),lambda v,n: np.zeros(len(v)),soft=30)
     if r.random()<.55:
         B=[]
         for _ in range(7):
             a=np.asarray(c)+np.array([r.uniform(-.6,.6)*w,w*.15,r.uniform(.1,.55)*w]); side=np.array([.022,0,0])
             tri=[a-side,a+np.array([r.uniform(-.12,.12),r.uniform(.12,.32),r.uniform(-.02,.16)]),a+side]; B+=tri+tri[::-1]
         B=np.array(B); M.add(B,np.arange(len(B)).reshape(-1,3),np.tile(unit((0,1,.35)),(len(B),1)),np.tile((.8,1.,0.),(len(B),1)),np.zeros((len(B),2)),"root")
+
+def uncross(pts,F,flag,masses,k):
+    """where two blocks cross at a hair's breadth the eye sees dark slivers: the later block ducks well inside
+    the earlier one there, and whatever ends up wholly buried is not drawn"""
+    others=[o for j,o in enumerate(masses) if j!=k]
+    fn=np.cross(pts[F[:,1]]-pts[F[:,0]],pts[F[:,2]]-pts[F[:,0]]); vn=np.zeros_like(pts); [np.add.at(vn,F[:,i],fn) for i in range(3)]; vn/=np.linalg.norm(vn,axis=1,keepdims=True)+1e-9
+    plain=pts-wobble(pts,.15)
+    for j,o in enumerate(masses[:k]):
+        for i,q in enumerate(plain):
+            d=o.depth(q)
+            if -.34<d<.2:
+                n=min(o.P,key=lambda nd: nd[1]-nd[0]@q)[0]
+                if n@vn[i]>.82: pts[i]=pts[i]-vn[i]*(.3+max(0.,-d))
+    plain=pts-wobble(pts,.15)
+    hid=np.array([any(o.depth(q)>.25 for o in others) for q in plain])
+    keep=~hid[F].all(1)
+    return pts,F[keep],flag[keep]
 
 def layout(kind,h,r):
     """the masses of one piece; x runs along the face, +z is out of it"""
@@ -236,15 +262,21 @@ def build(h,v,far):
         for k,m in enumerate(masses):
             pts,F,rims=bevelled(m,min(.34,.16+h*.014)); pts,F=refine(pts,F,max(1.25,h*.14),3)
             c_=pts[F].mean(1); isrim=np.array([any(abs(n@c-d)<.02 for n,d in rims) for c in c_])
-            pts=pts+wobble(pts,.15); tint=r.uniform(.94,1.04)
+            pts=pts+wobble(pts,.15); pts,F,isrim=uncross(pts,F,isrim,masses,k); tint=r.uniform(.94,1.04)
             def light(p,n,m=m,tint=tint):
                 s=p+n*.8; occ=np.zeros(len(p))
                 for o in masses:
                     if o is not m: occ=np.maximum(occ,np.array([np.clip(.55+o.depth(q)*.8,0,1) for q in s]))
                 return (1-.62*occ)*(.62+.38*np.clip(p[:,1]/min(h*.55,4.),0,1))*(.90+.10*np.clip(n[:,1]+.4,0,1))*tint
             turf=lambda p,n,m=m: ((n[:,1]>.82)&(p[:,1]>m.h*.3)).astype(float)
-            rimk=isrim.repeat(3).astype(float)*(pts[F][:,:,1].reshape(-1)>.2)
-            emit(M,pts,F,light,turf,soft=34,B=lambda v,n,k_=rimk: k_)
+            rimk=(isrim&(pts[F][:,:,1].mean(1)>.6)).repeat(3).astype(float)    # by the face, or the foot turns soil-brown halfway
+            def same(v,n,k_=k):      # where this block runs just under or just over an earlier one it is lit as that one is, or slivers show
+                n=n.copy(); q=v-wobble(v,.15)
+                for o in masses[:k_]:
+                    N_=np.array([a for a,_ in o.P]); D_=np.array([d for _,d in o.P]); gap=D_-q@N_.T; near=gap.argmin(1); d=gap.min(1); no=N_[near]
+                    w=(np.clip((d+.5)/.2,0,1)*(d<.45)*((no*n).sum(1)>.55))[:,None]; n=n*(1-w)+no*w
+                return n/(np.linalg.norm(n,axis=1,keepdims=True)+1e-9)
+            emit(M,pts,F,light,turf,soft=34,B=lambda v,n,k_=rimk: k_,fix=same)
             if m.h>h*.5 and not (kind=="wall" and k==len(masses)-2): cushion(M,r,pts,F,m,[o for o in masses if o is not m])
         for i in range(int(3+h*.5)):
             x=r.uniform(-4.4,4.4); y=r.uniform(.7,max(1.2,h*.85))

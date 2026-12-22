@@ -14,11 +14,13 @@ const RADII := {"oak": .36, "birch": .25, "pine": .5, "giant": 1.9, "mushtree": 
 ## small things lying beside another, picture only: [mesh, every nth, distance, height (NAN = on the ground)]
 const LITTER := {"gloomfen": {"reeds": ["lilypads", 1, 0.0, 0.09]}, "sunken_coast": {"coral": ["shells", 1, 1.5, NAN], "palm": ["driftwood", 5, 2.6, NAN], "rock_a": ["shells", 1, 2.0, NAN]}}
 const REGIONAL := {"rock_b": {"sunscar_dunes": ["sandrock_b"], "sunken_coast": ["rock_stack", "rock_b", "rock_b"], "cinderlands": ["basalt_b"], "hollow_deep": ["vine_b"]}, "rock_c": {"sunscar_dunes": ["sandrock_c"], "cinderlands": ["basalt_c"], "hollow_deep": ["vine_c"]}, "crystal": {"frostveil": ["ice_crystal"], "cinderlands": ["ember_crystal"], "hollow_deep": ["great_crystal", "crystal", "great_crystal"]}, "oreknob": {"cinderlands": ["ember_vent", "oreknob"]},
-	"deadtree": {"gloomfen": ["willow", "deadtree", "willow"]}, "mushtree": {"gloomfen": ["lantern_fungus", "lantern_fungus", "mushtree"], "hollow_deep": ["glowcap"]}}
-const SMALL := ["bush", "reeds", "fern", "berrybush", "flowerpatch", "coral", "oreknob", "rock_a"]
+	"deadtree": {"gloomfen": ["willow", "deadtree", "willow"]}, "mushtree": {"gloomfen": ["lantern_fungus", "lantern_fungus", "mushtree"], "hollow_deep": ["glowcap"]},
+	"bush": {"sunscar_dunes": ["drybush", "drybush", "bones"], "cinderlands": ["charstump", "slabs", "charstump"], "whisperwood": ["bush", "mossroot", "toadstool"]}, "fern": {"whisperwood": ["fern", "fern", "toadstool", "fern"]}}
+const BUSHY := ["bush", "drybush", "bones", "charstump", "slabs", "toadstool", "mossroot"]   # the low shapes of the middle distance
+const SMALL := ["drybush", "bones", "charstump", "slabs", "toadstool", "mossroot", "bush", "reeds", "fern", "berrybush", "flowerpatch", "coral", "oreknob", "rock_a"]
 const HAS_FAR := ["oak", "birch", "pine", "giant", "mushtree", "palm", "cactus", "deadtree", "snowpine", "charred", "stormpine"]
-## stones and bushes that also dot the middle distance, in the two lands of open meadow
-const DRESSED := ["verdant_vale", "mirror_lakes"]
+## stones and low things that also dot the middle distance of these lands
+const DRESSED := ["verdant_vale", "mirror_lakes", "sunscar_dunes", "cinderlands", "whisperwood"]
 ## what a prop gives: [item, min, max, tool that doubles or unlocks, hits]
 const HARVEST := {"oak": ["wood", 3, 5, "axe", 4], "birch": ["wood", 2, 4, "axe", 3], "pine": ["wood", 3, 5, "axe", 4], "giant": ["wood", 6, 10, "axe", 7], "snowpine": ["wood", 3, 5, "axe", 4], "stormpine": ["wood", 3, 4, "axe", 4], "deadtree": ["wood", 2, 3, "axe", 3], "charred": ["wood", 2, 3, "axe", 3], "palm": ["wood", 2, 3, "axe", 3],
 	"mushtree": ["glow_mushroom", 1, 3, "", 2], "cactus": ["fibre", 2, 4, "", 3], "rock_a": ["stone", 2, 3, "pick", 3], "rock_b": ["stone", 3, 5, "pick", 4], "rock_c": ["stone", 5, 9, "pick", 7], "oreknob": ["ore", 2, 4, "pick!", 5], "crystal": ["crystal", 1, 3, "pick!", 5],
@@ -329,7 +331,7 @@ func _make_props(cs: Array, far: bool) -> Dictionary:
 	var node := Node3D.new(); add_child(node); var by := {}; var all := []
 	for c in cs:
 		for q in chunk_props(c):
-			if far and not q.type in HAS_FAR and not (q.type in ["bush", "rock_b"] and biome_at(q.pos.x, q.pos.z) in DRESSED): continue
+			if far and not q.type in HAS_FAR and not (q.type in ["bush", "rock_b", "rock_c"] and biome_at(q.pos.x, q.pos.z) in DRESSED): continue
 			var t: String = q.type
 			# three habits of oak, one to each stretch of country: variety without another draw call in a tile
 			if t == "oak": t = ["oak", "oak_b", "oak_c"][(int((q.pos.x + HALF) / 256.0) + 2 * int((q.pos.z + HALF) / 256.0)) % 3]
@@ -341,11 +343,11 @@ func _make_props(cs: Array, far: bool) -> Dictionary:
 	for t in by:
 		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = prop_mesh(t + "_far" if far else t); mm.instance_count = by[t].size()
 		for i in by[t].size(): var q: Dictionary = by[t][i]; q["mm"] = mm; q["mi"] = i; mm.set_instance_transform(i, _xf(q))
-		var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.material_override = prop_mat("fbush" if far and t == "bush" else (("rock" if t.begins_with("rock_") else "") + ("far" if far else ("small" if t in SMALL and not (t == "bush" and biome_at(by[t][0].pos.x, by[t][0].pos.z) in DRESSED) else "near")) + ("_still" if not t.begins_with("rock_") and _stony(t) else ""))); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if far or t in ["fern", "reeds", "flowerpatch"] or (Game.quality == 0 and t in SMALL) else GeometryInstance3D.SHADOW_CASTING_SETTING_ON; node.add_child(mi)
+		var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.material_override = prop_mat("fbush" if far and t in BUSHY else (("rock" if t.begins_with("rock_") else "") + ("far" if far else ("small" if t in SMALL and not (t in BUSHY and biome_at(by[t][0].pos.x, by[t][0].pos.z) in DRESSED) else "near")) + ("_still" if not t.begins_with("rock_") and _stony(t) else ""))); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if far or t in ["fern", "reeds", "flowerpatch"] or (Game.quality == 0 and t in SMALL) else GeometryInstance3D.SHADOW_CASTING_SETTING_ON; node.add_child(mi)
 	return {"node": node, "props": all}
 ## Stone and crystal never lean with the wind.
 func _stony(t: String) -> bool:
-	for k in ["crystal", "coral", "cactus", "oreknob", "vent", "rock", "basalt", "shells", "driftwood", "charred", "deadtree"]:
+	for k in ["crystal", "coral", "cactus", "oreknob", "vent", "rock", "basalt", "shells", "driftwood", "charred", "deadtree", "bones", "charstump", "slabs", "mossroot"]:
 		if k in t: return true
 	return false
 func _litter(q: Dictionary, by: Dictionary) -> void:

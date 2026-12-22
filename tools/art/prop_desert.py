@@ -68,10 +68,12 @@ def stack(M,rng,c,radii,h0,h1,layers,seg,lean=V(0,0,0),phase=0):
     base_w=1+.13*np.sin(ang*3+rng.uniform(0,6.3))+rng.uniform(-.07,.07,seg)
     dh=(h1-h0)/layers
     for i in range(layers):
-        k=radii(i/max(1,layers-1))*rng.uniform(.95,1.05); col=hexc(STRATA[(i+phase)%len(STRATA)])
-        w=base_w*(1+rng.uniform(-.04,.04,seg)); tilt=rng.uniform(-.03,.03,seg)
-        for j,(yy,s) in enumerate(((y,.965),(y+dh*.3,1.025),(y+dh*.93,.99))):
-            rings.append(([V(c[0]+np.cos(a)*k*s*w[q],yy+tilt[q]*dh*3,c[2]+np.sin(a)*k*s*w[q])+lean*((yy-h0)/(h1-h0)) for q,a in enumerate(ang)],col*(.84 if j==0 else 1.0 if j==1 else 1.05)))
+        g=rng.uniform(.96,1.04); k=lambda yy: radii(np.clip((yy-h0)/(h1-h0),0,1))*g;    # the girth runs on from layer to layer
+        col=hexc(STRATA[(i+phase)%len(STRATA)])
+        w=base_w*(1+rng.uniform(-.025,.025,seg)); tilt=rng.uniform(-.03,.03,seg)
+        col=mix(col,hexc("#cc8c56"),.45)      # strata are washes of one stone, not stacked planks
+        for j,(yy,s) in enumerate(((y,.985),(y+dh*.45,1.012),(y+dh*.96,.995))):
+            rings.append(([V(c[0]+np.cos(a)*k(yy)*s*w[q],yy+tilt[q]*dh*1.5,c[2]+np.sin(a)*k(yy)*s*w[q])+lean*((yy-h0)/(h1-h0)) for q,a in enumerate(ang)],col*(.93 if j==0 else 1.0 if j==1 else 1.03)))
         y+=dh
     mid=lambda r: np.mean(r,0)
     for (r0,c0),(r1,c1) in zip(rings,rings[1:]):
@@ -82,23 +84,25 @@ def stack(M,rng,c,radii,h0,h1,layers,seg,lean=V(0,0,0),phase=0):
             if abs(n[1])>=.9: n=V(0,1 if np.linalg.norm((mid(r1)-r1[q]))<np.linalg.norm(mid(r0)-r0[q]) else -1,0)
             shade=1+.18*max(0,n[1])-.2*max(0,-n[1])
             M.add(P,M._orient(P,np.array([(0,1,2),(0,2,3)]),np.tile(n,(4,1))),np.tile(n,(4,1)),np.clip([c0*shade,c0*shade,c1*shade,c1*shade],0,1),(0,0),uv2=(-.55,2.2))
-    top,col=rings[-1]; P=np.array(top+[mid(top)+V(0,dh*.25,0)]); n=np.tile(V(0,1,0),(len(P),1))
+    top,col=rings[-1]; P=np.array(top+[mid(top)+V(0,dh*.8,0)]); n=np.tile(V(0,1,0),(len(P),1))
     M.add(P,M._orient(P,np.array([(q,(q+1)%seg,seg) for q in range(seg)]),n),n,np.clip([col*1.12]*seg+[col*1.2],0,1),(0,0),uv2=(-.5,1.))
 def rubble(M,rng,n,R,size):
     for i in range(n):
         a=i*2.4+rng.uniform(-.4,.4); q=R*rng.uniform(.8,1.15); s=size*rng.uniform(.6,1.2)
         v,f=ico(0); v=v*(1+rng.uniform(-.3,.3,len(v)))[:,None]; P=V(np.cos(a)*q,s*.2,np.sin(a)*q)+v*s*V(1.2,.7,1)
         col=hexc(STRATA[i%len(STRATA)]); M.add(P,f,norm(v),[col*(.85+.25*max(0,x[1])) for x in norm(v)],(0,0),uv2=(-.6,1.))
+# wind eats the foot of a rock faster than its crown: every pillar stands on a neck under a broad rounded cap
+def hoodoo(base,neck,cap):
+    return lambda t: float(np.interp(t,[0,.2,.5,.66,.74,.86,1],[base,base*.68,neck,neck*1.12,cap,cap*1.04,cap*.62]))
 def sand_b(M,rng):
-    stack(M,rng,V(-.25,0,0),lambda t: 1.15-.5*np.sin(t*np.pi*.9)+.25*(t>.8),-.5,2.35,5,11,V(.2,0,0),0)
-    stack(M,rng,V(.95,0,.35),lambda t: .75-.2*t+.12*(t>.7),-.5,1.2,3,9,V(0,0,.05),2)
-    stack(M,rng,V(-1.2,0,-.45),lambda t: .6-.15*t,-.5,.75,2,8,V(0,0,0),4)
+    stack(M,rng,V(-.25,0,0),hoodoo(1.15,.46,1.25),-.5,2.35,9,11,V(.22,0,0),0)
+    stack(M,rng,V(1.05,0,.45),hoodoo(.6,.26,.66),-.5,1.35,7,9,V(0,0,.08),2)
+    stack(M,rng,V(-1.3,0,-.5),hoodoo(.5,.24,.52),-.5,.85,5,8,V(-.06,0,0),4)
     rubble(M,rng,7,1.55,.3)
 def sand_c(M,rng):
-    cap_=lambda t: 1.9-.95*np.sin(min(t,.82)*np.pi*1.05)+(.55 if t>.82 else 0)
-    stack(M,rng,V(-.35,0,0),cap_,-1.1,5.8,9,12,V(.35,0,.1),1)
-    stack(M,rng,V(1.75,0,.45),lambda t: 1.2-.45*np.sin(t*np.pi*.85)+(.25 if t>.8 else 0),-1.0,3.3,6,10,V(.1,0,0),3)
-    stack(M,rng,V(-2.1,0,-.5),lambda t: .95-.3*t,-1.0,1.7,3,9,V(0,0,0),5)
+    stack(M,rng,V(-.35,0,0),hoodoo(1.95,.72,2.05),-1.1,5.8,15,13,V(.45,0,.12),1)
+    stack(M,rng,V(1.85,0,.55),hoodoo(1.05,.45,1.15),-1.0,3.4,10,10,V(.14,0,0),3)
+    stack(M,rng,V(-2.2,0,-.6),hoodoo(.85,.4,.9),-1.0,1.9,7,9,V(-.08,0,0),5)
     rubble(M,rng,10,2.8,.45)
 
 def snag(c0,c1,ember=False):

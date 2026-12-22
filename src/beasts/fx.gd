@@ -193,7 +193,7 @@ func _blades(p: Vector3, d: Vector3, n: int, size: float) -> void:
 		var c: Color = [Color("#ffffff"), Color("#ffd9e6"), Color("#ffe27a")][randi() % 3] if petal else Color("#8fbf3e").lerp(Color("#e2dc7c"), randf())
 		put(PETAL if petal else LEAF, p + Vector3(randf_range(-0.15, 0.15), 0.12, randf_range(-0.15, 0.15)), d * randf_range(0.4, 1.6) + Vector3(randfn(0, 0.4), randf_range(1.0, 2.2), randfn(0, 0.4)), randf_range(0.5, 0.85), 0.075 * size, 0.055 * size, c, 0.0, -5.0, 1.6, randf_range(-8, 8), 1.0 if petal else 0.55, randf() * TAU)
 func _wet_step(p: Vector3, size: float, drops: int) -> void:
-	var c := Color("#d4ecfa"); put(FLAT + SHOCK, p + Vector3(0, 0.07, 0), Vector3.ZERO, 0.5, 0.08 * size, 0.26 * size, Color(0.26, 0.31, 0.36), 1.0)
+	var c := Color("#d4ecfa"); put(FLAT + SHOCK, p + Vector3(0, 0.07, 0), Vector3.ZERO, 0.45, 0.06 * size, 0.17 * minf(size, 1.5), Color(0.13, 0.16, 0.19), 1.0)
 	for i in count(drops): var a := randf() * TAU; put(ALONG + DROP, p + Vector3(0, 0.08, 0), Vector3(cos(a) * size * 0.9, randf_range(1.4, 2.6) * sqrt(size), sin(a) * size * 0.9), 0.38, 0.035 * size, 0.02, c, 0.15, -11.0, 0.3, 0, 1.7)
 ## A print that fades from the sand or the snow, left and right in turn.
 func _print(p: Vector3, d: Vector3, size: float, kind: String) -> void:

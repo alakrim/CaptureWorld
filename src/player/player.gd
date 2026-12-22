@@ -193,7 +193,7 @@ func _move(dt: float) -> void:
 		np.y = p.y + vy * dt
 		if np.y <= floor_y + (0.35 + speed_now * dt * 0.8 if grounded and vy <= 0.0 else 0.0):
 			if not grounded and vy < -17.5: take_hit((-vy - 17.5) * 6.0, null, true)
-			if not grounded and vy < -4.0: FX.one.dust(np, Game.world.dust_color(np), clampi(int(-vy * 0.5), 2, 7), 0.30, 1.6)
+			if not grounded and vy < -4.0: FX.one.land_puff(np, -vy)
 			np.y = floor_y; vy = 0.0; grounded = true
 		else: grounded = false
 	_air_t = 0.0 if grounded else _air_t + dt; _leap = maxf(0.0, _leap - dt)
@@ -224,7 +224,7 @@ func _steer(want: Vector3, dt: float, push: float, brake: float, swing_rate: flo
 	goal *= 1.0 - 0.30 * clampf(absf(off) / 1.6, 0.0, 1.0); v = move_toward(v, goal, (push if goal > v else brake * 0.6) * dt); vel = Vector3(sin(at), 0, cos(at)) * v
 func _skid(way: Vector3, v: float) -> void:
 	if Game.world.headless: return
-	FX.one.dust(global_position + way * 0.35, Game.world.dust_color(global_position), 3, 0.26, 1.2 + v * 0.1); Sfx.step(global_position, -17.0)
+	FX.one.skid(global_position + way * 0.35, way, clampf(v / SPRINT, 0.3, 1.0)); Sfx.step(global_position, -17.0)
 var jump_held := false
 func jump() -> void:
 	if busy or downed: return
@@ -236,7 +236,7 @@ func _take_off() -> void:
 	_leap = 0.0
 	if Game.P.stamina <= 4.0: return
 	vy = 7.9; grounded = false; _cut = false; _was_held = jump_held; Game.P.stamina -= 4.0; Sfx.play("flap", 1.0, -14)
-func dodge() -> void: if roll <= 0.0 and Game.P.stamina > 14.0 and grounded and not riding: roll = 1.0; Game.P.stamina -= 14.0; FX.one.dust(global_position, Game.world.dust_color(global_position), 5, 0.35, 1.6); Sfx.play("roll", 1.0, -10)
+func dodge() -> void: if roll <= 0.0 and Game.P.stamina > 14.0 and grounded and not riding: roll = 1.0; Game.P.stamina -= 14.0; FX.one.skid(global_position, Vector3(sin(yaw), 0, cos(yaw)), 0.7); Sfx.play("roll", 1.0, -10)
 func toggle_ride() -> void:
 	if riding: riding = false; companion.state = "follow"; companion.kind = Beast.COMPANION; companion.set_process(true); return
 	if companion == null or companion.dead: return

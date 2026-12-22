@@ -75,6 +75,18 @@ for k_ in ('flowerpatch','fern','reeds'): LOD[k_]=(lambda f: lambda M,rng: f(M,r
 LOD['rock_stack']=lambda M,rng: K.rock_stack(M,rng,True)
 LOD['rock_a']=lambda M,rng: R.rock_a(M,rng,True)
 HORIZON={n:TREES[n](2) for n in ("oak","oak_b","oak_c","birch","giant","pine","snowpine","stormpine","mushtree","palm")}
+import prop_lands as L
+for n in ("drybush","bones","charstump","slabs","toadstool","mossroot"):
+    JOBS[n]=getattr(L,n); JOBS[n+"_far"]=(lambda f: lambda M,rng: f(M,rng,True))(getattr(L,n))
+def far_stones(cols,parts):
+    def f(M,rng):
+        for c,r,sq in parts: K.octa(M,V(*c),r,lambda p,d: K.ramp(cols,.45+.5*d[1]),rng,.18,squash=sq)
+    return f
+JOBS.update(sandrock_b_far=far_stones(["#8a4c2e","#bc7444","#dca266","#eebe84"],[((-.2,.5,0),.75,1.0),((-.1,1.9,0),1.3,.55),((1.05,.6,.45),.6,1.3)]),
+    basalt_b_far=far_stones(["#1c1a22","#3c3a46","#6a6674","#9a929a"],[((-.35,.7,-.15),.7,1.5),((.4,.35,.2),.75,.9)]))
+JOBS.update(sandrock_c_far=far_stones(["#8a4c2e","#bc7444","#dca266","#eebe84"],[((-.35,1.2,0),1.1,1.5),((0,4.4,.1),2.1,.6),((1.85,1.7,.55),.95,1.7)]),
+    basalt_c_far=far_stones(["#1c1a22","#3c3a46","#6a6674","#9a929a"],[((-.7,1.8,-.3),1.3,1.7),((.7,1.0,.3),1.4,1.0)]),
+    rock_c_far=far_stones(["#5a5a60","#86868a","#b4b0a8","#d0ccc0"],[((-.6,1.0,0),1.9,.9),((1.2,.7,.4),1.4,.8)]))
 JOBS.update(bush_far=T.bush_horizon,rock_b_far=lambda M,rng: R.rock_b(M,rng,True))
 JOBS.update(vine_b=G.vine_pillar(False),vine_c=G.vine_pillar(True),great_crystal=I.GREAT,basalt_b=E.basalt_b,basalt_c=E.basalt_c,ember_vent=E.ember_vent,ember_crystal=E.EMBER_CRYSTAL,lilypads=N.lilypads,sandrock_b=D.sand_b,sandrock_c=D.sand_c,bush=T.bush,rock_a=R.rock_a,rock_b=R.rock_b,rock_c=R.rock_c,oreknob=R.oreknob,reeds=P.reeds,fern=P.fern,grass=P.grass,flowerpatch=P.flowerpatch,
  berrybush=T.berrybush,coral=K.coral,shells=K.shells,driftwood=K.driftwood,rock_stack=K.rock_stack,crystal=I.CRYSTAL,ice_crystal=I.ICE,

@@ -237,29 +237,43 @@ for x,y,z,a,sxz,sy,t in cl:                      # green on the ledges: where th
             tree=rb.random()<.25; recs.append((TY.index("oak") if tree else bush_,bx,bz,rb.uniform(.4,.55) if tree else rb.uniform(1.0,1.8),rb.random())); break
 # the middle distance of the open lands: something small every twenty paces or so, in groups with calm between
 rd=np.random.default_rng(555); G_=23.0; occd=occ.copy()
+# what stands together in each land. bush, fern and rock_b are swapped for the land's own shapes by world.gd (REGIONAL)
+#        stones, low things, lone tree, drift of small ones; the rest of the lot is calm
+DRESS=dict(verdant_vale=((.17,"rock_b"),(.17,"bush"),(.09,("oak","oak","oak","birch")),(.19,"flowerpatch")),
+    mirror_lakes=((.17,"rock_b"),(.17,"bush"),(.09,("oak","birch","birch")),(.19,"flowerpatch")),
+    sunscar_dunes=((.14,"rock_b"),(.26,"bush"),(.16,("cactus","rock_c","rock_c","deadtree")),(.14,"bush")),
+    cinderlands=((.16,"rock_b"),(.34,"bush"),(.10,("charred",)),(.05,"oreknob")),
+    whisperwood=((.08,"rock_b"),(.34,"bush"),(.05,("mushtree",)),(.14,"fern")))
 def room(x,z,rad=2):
     i,j=int((x+H)/S),int((z+H)/S)
-    if not(3<i<N-4 and 3<j<N-4) or IDS[bid[j,i]] not in("verdant_vale","mirror_lakes"): return None
-    if h[j,i]<1.3 or slope[j,i]<.9 or wetm[j,i]<2.8 or P[j,i]<5.5 or trod[j,i]>.15 or vd[j,i]<46: return None
+    if not(3<i<N-4 and 3<j<N-4) or IDS[bid[j,i]] not in DRESS: return None
+    if h[j,i]<1.3 or slope[j,i]<.9 or wetm[j,i]<2.8 or P[j,i]<5.5 or trod[j,i]>.15 or vd[j,i]<46 or lava[j,i]>.05: return None
     if any((x-s[0])**2+(z-s[1])**2<s[2]**2 for s in SITES.values()) or occd[j-rad:j+rad+1,i-rad:i+rad+1].any(): return None
     occd[j,i]=True; return i,j
 def put(t,x,z,s): recs.append((TY.index(t),x,z,s,rd.random()))
+lots=[]
 for gx in np.arange(-H+30,H-30,G_):
     for gz in np.arange(-H+30,H-30,G_):
         x,z=gx+rd.uniform(2,G_-2),gz+rd.uniform(2,G_-2); what=rd.random()
-        if room(x,z) is None: continue
-        ang=rd.uniform(0,6.3)
-        def near(d): a=ang+rd.uniform(-1.2,1.2); return x+np.cos(a)*d,z+np.sin(a)*d
-        if what<.17:                                   # grey stones half sunk in the grass
-            put("rock_b",x,z,rd.uniform(.45,.75))
-            for _ in range(rd.integers(1,3)): put("rock_b",*near(rd.uniform(1.2,2.6)),rd.uniform(.22,.38))
-        elif what<.34:                                 # low bushes
-            for k in range(rd.integers(2,5)): put("bush",*(near(rd.uniform(1.0,2.8)) if k else (x,z)),rd.uniform(.6,1.15))
-        elif what<.43:                                 # a tree on its own
-            put("oak" if rd.random()<.7 else "birch",x,z,rd.uniform(.9,1.25))
-            if rd.random()<.5: put("bush",*near(rd.uniform(2.0,3.2)),rd.uniform(.6,.9))
-        elif what<.62:                                 # a drift of flowers
-            for _ in range(rd.integers(14,26)): u,v=rd.normal(0,3.6),rd.normal(0,1.5); put("flowerpatch",x+u*np.cos(ang)-v*np.sin(ang),z+u*np.sin(ang)+v*np.cos(ang),rd.uniform(.8,1.3))
+        at=room(x,z)
+        if at is not None and IDS[bid[at[1],at[0]]] in("sunscar_dunes","cinderlands","whisperwood"):     # bare lands take a second lot in the same square
+            x2,z2=gx+rd.uniform(2,G_-2),gz+rd.uniform(2,G_-2); w2=rd.random(); a2=room(x2,z2)
+            if a2 is not None: lots.append((x2,z2,w2,a2))
+        lots.append((x,z,what,at))
+for x,z,what,at in lots:
+    if at is None: continue
+    ang=rd.uniform(0,6.3); land=IDS[bid[at[1],at[0]]]; (ps,st),(pl,low),(pt,tree),(pd,dr)=DRESS[land]
+    def near(d): a=ang+rd.uniform(-1.2,1.2); return x+np.cos(a)*d,z+np.sin(a)*d
+    if what<ps:                                    # stones half sunk in the ground
+        put(st,x,z,rd.uniform(.45,.8))
+        for _ in range(rd.integers(1,3)): put(st,*near(rd.uniform(1.2,2.6)),rd.uniform(.22,.4))
+    elif what<ps+pl:                               # the low shapes of this land
+        for k in range(rd.integers(2,5)): put(low,*(near(rd.uniform(1.4,3.4)) if k else (x,z)),rd.uniform(.6,1.3))
+    elif what<ps+pl+pt:                            # one tall thing on its own
+        put(tree[int(rd.integers(len(tree)))],x,z,rd.uniform(.9,1.3))
+        if rd.random()<.5: put(low,*near(rd.uniform(2.0,3.2)),rd.uniform(.6,.9))
+    elif what<ps+pl+pt+pd:                         # a drift of small ones
+        for _ in range(rd.integers(14,26) if dr=="flowerpatch" else rd.integers(3,7)): u,v=rd.normal(0,3.6),rd.normal(0,1.5); put(dr,x+u*np.cos(ang)-v*np.sin(ang),z+u*np.sin(ang)+v*np.cos(ang),rd.uniform(.8,1.3))
 FL=dict(verdant_vale=.60,mirror_lakes=.45,whisperwood=.16,stormcrest=.22,sunken_coast=.22)   # flowers grow in drifts
 M=420000; fx_=rng.uniform(-H+20,H-20,M); fz_=rng.uniform(-H+20,H-20,M); ii=((fx_+H)/S).astype(int); jj=((fz_+H)/S).astype(int); lot=rng.random(M)
 for x,z,i,j,b,l in zip(fx_,fz_,ii,jj,bid[jj,ii],lot):
@@ -270,6 +284,11 @@ for t,x,z,sz,_ in recs:
     if t in(TY.index("crystal"),TY.index("mushtree")):
         i,j=int((x+H)/S),int((z+H)/S); k=W[9][j,i]
         if k>.3: c=hx("#4fb4ff")*.9 if t==TY.index("crystal") else (hx("#b45cf0") if (int(x)+int(z))%2 else hx("#35c8b8"))*.75; a=glow[j-r_:j+r_+1,i-r_:i+r_+1]; np.maximum(a,f_[...,None]*c*min(sz,1.3)*k,out=a)
+# ash lies in pale wind-shaped drifts over black broken slab; the wood floor is mottled moss and needle litter
+ash_=ss(-.04,.22,fbm(1/34,3,611)+.25*fbm(1/9,2,612))*W[7]*(1-trod)*(lava<.05); col=col*(1-ash_[...,None]*.7)+hx("#8e8288")*ash_[...,None]*.7
+slab_=ss(.07,.0,np.abs(fbm(1/16,2,613)))*W[7]*(1-ash_)*(1-trod)*(lava<.05); col=col*(1-slab_[...,None]*.6)+hx("#161018")*slab_[...,None]*.6
+col=col*(1-W[1][...,None]*(1-trod[...,None])*(1-np.array([.76,.93,.95])))     # the wood lives in a blue-green shade
+mot_=fbm(1/27,3,621)*W[1]*(1-trod); col=col*(1-ss(.02,.3,mot_)[...,None]*.55)+hx("#1f4a3c")*ss(.02,.3,mot_)[...,None]*.55; col=col*(1-ss(.04,.3,-mot_)[...,None]*.45)+hx("#8a7a3a")*ss(.04,.3,-mot_)[...,None]*.45
 png(col*shade*(1-.25*W[9][...,None])+glow*.85,"ground.bin")
 recs=[r for r in recs if not(r[0]==TY.index("rock_b") and np.hypot(r[1]+79.7,r[2]-262)<8)]     # no boulder in the way of the first view
 C=64; q=np.array(recs); cx=((q[:,1]+H)//C).astype(int); cz=((q[:,2]+H)//C).astype(int); nc=int(2*H//C); o=np.lexsort((q[:,0],cz*nc+cx)); q=q[o]; key=(cz*nc+cx)[o]

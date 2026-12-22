@@ -33,8 +33,8 @@ void vertex() {
 		vec3 p = path(v, seed, kind, MODEL_MATRIX) + drift; vec3 q = path(v + 0.006, seed, kind, MODEL_MATRIX) + drift;
 		vec3 look = INV_VIEW_MATRIX[3].xyz - p; vec3 side = normalize(cross(q - p, look) + vec3(1e-5));
 		float wide = pow(max(sin(3.14159 * t), 0.0), 0.8) * (1.0 - 0.35 * v);
-		p += side * VERTEX.y * wide * (0.042 + 0.0030 * length(look));
-		tint.a *= smoothstep(0.0, 0.10, age) * smoothstep(1.0, 0.78, age) * smoothstep(1.0, 3.5, length(look));
+		p += side * VERTEX.y * wide * (0.014 + 0.0034 * length(look));
+		tint.a *= smoothstep(0.0, 0.10, age) * smoothstep(1.0, 0.78, age) * smoothstep(4.0, 7.5, length(look));
 		VERTEX = (VIEW_MATRIX * vec4(p, 1.0)).xyz;
 	}
 	NORMAL = vec3(0.0, 0.0, 1.0);

@@ -32,6 +32,7 @@ vec3 rock_paint(vec3 at, vec3 nm, vec3 base, float dist, float lit, out vec2 bum
 		vec2 id = vec2(floor(p.x / 1.45), row); vec2 f = fract(vec2(p.x / 1.45, p.y / 0.92));
 		float h = fract(sin(dot(id, vec2(12.9898, 78.233))) * 4375.85); float open = 0.35 + 0.65 * step(0.3, fract(h * 7.31));
 		float under = 1.0 - smoothstep(0.015, 0.13, f.y); float rim = smoothstep(0.74, 0.90, f.y) * (1.0 - smoothstep(0.95, 1.0, f.y)); float seam = 1.0 - smoothstep(0.008, 0.05, f.x);
+		float near_joint = mix(1.0, 0.45, smoothstep(8.0, 13.0, dist)); open *= near_joint;    // further off the joints would read as scales
 		s *= 1.0 + blk * ((h - 0.5) * 0.24 + (f.y - 0.5) * 0.09 + open * (rim * 0.17 - under * 0.30 - seam * 0.20));
 	}
 	// a thin dark crack now and then
@@ -40,7 +41,7 @@ vec3 rock_paint(vec3 at, vec3 nm, vec3 base, float dist, float lit, out vec2 bum
 	s = mix(s, s * vec3(0.50, 0.50, 0.55), clamp(crack * 1.1, 0.0, 1.0));
 	// the chunks are parted by short dark joints
 	float split = smoothstep(0.38, 0.62, texture(noise_tex, vec2(at.x + at.z, at.y) * 0.05 + 0.71).r);
-	s = mix(s, s * vec3(0.55, 0.54, 0.58), clamp((1.0 - fine.g) * 1.1, 0.0, 1.0) * hand * split * 0.8);
+	s = mix(s, s * vec3(0.55, 0.54, 0.58), clamp((1.0 - fine.g) * 1.1, 0.0, 1.0) * hand * split * 0.8 * mix(1.0, 0.45, smoothstep(8.0, 13.0, dist)));
 	s *= mix(vec3(0.72, 0.74, 0.82), vec3(1.04), smoothstep(0.15, 0.85, lit));      // hollows and feet fall cool
 	bump = (big.ba - 0.5) * 1.0 * (0.5 + 0.5 * quiet) + (mid.ba - 0.5) * 0.4 * quiet;
 	bump.y += (smoothstep(0.90, 0.98, course) * 0.35 - smoothstep(0.14, 0.02, course) * 0.55) * on;
