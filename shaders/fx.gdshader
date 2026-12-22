@@ -40,6 +40,7 @@ void fragment() {
 	vec3 t = texture(atlas, (cell + mix(vec2(0.02), vec2(0.98), UV)) * vec2(0.125, 0.25)).rgb;
 	float burn = max(0.0, age - 0.3) / 0.7 * 1.12; float a = t.r * smoothstep(burn - 0.10, burn + 0.02, t.b + 0.02) * smoothstep(0.0, 0.05, age + 0.02);
 	vec3 hot = tint.rgb + (1.0 - tint.rgb) * (0.30 + 0.45 * tint.rgb); vec3 c = mix(tint.rgb, hot, t.g * (1.0 - age * 0.6)); c = mix(c, c * c * vec3(0.92, 0.88, 0.96), smoothstep(0.35, 1.0, age) * (1.0 - tint.a) * 0.55);
+	if (special > 2.5 && special < 3.5) { vec3 k = tint.rgb; c = mix(k * vec3(0.66, 0.68, 0.80), mix(k, vec3(1.0), 0.42), t.g); a *= 0.90 * (1.0 - smoothstep(0.30, 1.0, age)); }
 	if (special > 30.5) { float rr = 1.0 - t.b; a = t.r * (0.55 + 0.75 * step(rr, age)) * step(rr, 0.995) * (0.85 + 0.15 * sin(now * 18.0)); c = tint.rgb; }
 	c = OUTPUT_IS_SRGB ? c : pow(c, vec3(2.2));
 	ALBEDO = c * a; ALPHA = a * (1.0 - tint.a);

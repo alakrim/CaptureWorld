@@ -74,6 +74,15 @@ func _ready() -> void:
 			M.player.cam_dist = 4.4; M.player.cam_pitch = -0.13; M.player.set_lock(null); if a.size() > 3: M.hud.set_process(true)
 			for i in 3: W.eco.spawn("piffinch", 5, M.player.global_position - fb.z * 34 + fb.x * (i * 6 - 4)).alt = 9.0 + i * 2.0
 			await w(18)
+		"casters":
+			# casters <x,z> <r> : what throws a shadow near a point
+			var cp := arg.split(","); var cx := float(cp[0]); var cz := float(cp[1]); tp(cx, cz, 0.9); await w(8); var c0 := Vector3(cx, Game.world.height_at(cx, cz), cz)
+			for g in M.find_children("*", "GeometryInstance3D", true, false):
+				if not g.is_visible_in_tree() or g.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF: continue
+				var bb: AABB = g.global_transform * g.get_aabb()
+				if bb.grow(float(a[3])).has_point(c0): 
+					print("all ", g.get_path(), " ", bb.position.round(), " ", bb.size.round(), " ", (g.multimesh.mesh.resource_name + " x" + str(g.multimesh.visible_instance_count) + "/" + str(g.multimesh.instance_count)) if g is MultiMeshInstance3D else "")
+					if a.size() > 4: g.visible = false; await w(2); (await grab()).save_jpg(a[4] + "_" + str(g.get_instance_id() % 100000) + ".jpg"); print("all   hidden in ", g.get_instance_id() % 100000); g.visible = true
 		"cost":
 			# cost <x,z,yaw> : how many triangles and draw calls each kind of thing takes in this view
 			var v := arg.split_floats(","); tp(v[0], v[1], v[2]); M.player.cam_pitch = -0.12; M.hud.visible = false; await w(14); await grab(); M.process_mode = Node.PROCESS_MODE_DISABLED; var kinds := {}

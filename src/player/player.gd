@@ -12,6 +12,7 @@ var cam: Camera3D
 var cam_yaw := 0.0
 var cam_pitch := -0.15
 var cam_dist := 4.5
+var _battle := 0.0
 var seat_back := 0.0
 var move_in := Vector2.ZERO    # from HUD stick or keys
 var sprint := false
@@ -150,7 +151,8 @@ func nearest_prop() -> Dictionary:
 func _camera(dt: float) -> void:
 	var r := model.position.y; var focus := global_position + Vector3(0, 1.45 + r * 0.8, 0); var dist := cam_dist + (clampf((companion.model.size - 1.2) * 0.6, 0.0, 2.2) if is_instance_valid(companion) and not riding else 0.0) + ((1.0 + seat_back * 1.05) if riding and companion else 0.0)
 	if lock and not busy: var d := lock.global_position - global_position; if d.length() > 1.0: cam_yaw = lerp_angle(cam_yaw, atan2(-d.x, -d.z), minf(1.0, dt * 1.7)); dist += clampf(lock.model.size * 1.3, 0.5, 8.5)
-	var q := Basis.from_euler(Vector3(cam_pitch - (clampf(seat_back * 0.05, 0.05, 0.22) if riding else 0.0), cam_yaw, 0)); focus += q.x * 0.62; var want := focus + q.z * dist
+	_battle = lerpf(_battle, 1.0 if lock and not busy and not riding else 0.0, minf(1.0, dt * 2.6)); dist += _battle * 0.7; focus.y += _battle * 0.40 # stand aside, so the Warden never hides the duel
+	var q := Basis.from_euler(Vector3(cam_pitch - _battle * 0.05 - (clampf(seat_back * 0.05, 0.05, 0.22) if riding else 0.0), cam_yaw, 0)); focus += q.x * (0.62 + _battle * 1.05); var want := focus + q.z * dist
 	for k in 5: var s := focus.lerp(want, (k + 1) / 5.0); var h: float = Game.world.height_at(s.x, s.z) + 0.35; if s.y < h: want = focus.lerp(want, float(k) / 5.0 + 0.08); want.y = maxf(want.y, Game.world.height_at(want.x, want.z) + 0.4); break
 	if Game.world.height_at(want.x, want.z) < 0.0: want.y = maxf(want.y, 0.55)   # stay above the water line
 	cam.global_position = cam.global_position.lerp(want, minf(1.0, dt * 14.0)) if cam.global_position.distance_to(want) < 20.0 else want; var tr := FX.one.shake * FX.one.shake; cam.global_basis = q * Basis.from_euler(Vector3(sin(_t * 47.0) + sin(_t * 31.0), sin(_t * 41.0 + 1.0) + sin(_t * 27.0), sin(_t * 37.0 + 2.0)) * tr * 0.020); cam.fov = lerpf(cam.fov, 62.0 if speed_now > 7.0 else 55.0, dt * 3.0)

@@ -34,7 +34,7 @@ void fragment() {
 	g = mix(g, e, path); g *= 1.0 - 0.20 * smoothstep(0.30, 0.46, m) * smoothstep(0.62, 0.50, m);
 	// cliffs: hewn blocks from two sides, larger ones for the distance
 	vec2 w2 = n.xz * n.xz; w2 *= w2; w2 /= w2.x + w2.y + 1e-5; vec2 ux = vec2(wp.z, -wp.y); vec2 uz = vec2(wp.x, -wp.y);
-	vec3 fn = normalize(cross(dFdx(wp), dFdy(wp))); n.y = mix(n.y, min(n.y, abs(fn.y)), 1.0 - smoothstep(300.0, 500.0, d)); // a steep facet is stone, whatever its corners say
+	vec3 fn = normalize(cross(dFdx(wp), dFdy(wp))); float ny = n.y; n.y = mix(n.y, min(n.y, abs(fn.y)), (1.0 - smoothstep(300.0, 500.0, d)) * smoothstep(0.80, 0.70, abs(fn.y))); // a steep facet is stone, whatever its corners say
 	float slope = 1.0 - smoothstep(0.60, 0.82, n.y);
 	vec3 rock = texture(rock_tex, uv).rgb; vec3 nn = n; float ledge = 0.0;
 	if (slope > 0.001) {
@@ -45,7 +45,7 @@ void fragment() {
 	}
 	float r = 1.0 - smoothstep(0.69, 0.75, n.y + ledge * 0.7 + (s2.r - 0.5) * 0.10);
 	rock = mix(rock, g0 * 0.86, smoothstep(0.52, 0.74, n.y + ledge) * 0.55);
-	g *= 1.0 - 0.30 * smoothstep(0.90, 0.76, n.y) * (1.0 - r);
+	g *= 1.0 - 0.30 * smoothstep(0.90, 0.76, ny) * (1.0 - r);
 	ALBEDO = soft_bright(mix(g, rock, r)) * mix(1.0, 0.72, wet * (1.0 - r * 0.5));
 	NORMAL = normalize((VIEW_MATRIX * vec4(mix(normalize(mix(n, vec3(0.0, 1.0, 0.0), 0.25)), nn, r), 0.0)).xyz);
 	float lava = smoothstep(0.35, 0.7, aux.g + (s2.r - 0.5) * 0.4);

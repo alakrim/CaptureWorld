@@ -32,8 +32,11 @@ S.append(np.stack([ss(1,.0,R)**1.6,ss(.45,.0,R),1-R*.8],-1))                    
 fl=lambda s,dx=0,dy=0:[(dx+a*s,dy+b*s) for a,b in curve([(.0,-.86),(.40,-.62),(.50,-.18),(.24,.22),(.34,.55),(.02,.95)],lambda u:0.004)[:61]]+[(dx+a*s,dy+b*s) for a,b in [(.02,.95),(-.05,.55),(-.12,.40),(-.24,.62),(-.30,.25),(-.50,-.10),(-.44,-.55),(-.2,-.82)]]
 f=gf(poly([fl(1)]),5)>.5; f2=gf(poly([fl(.56,.0,-.32)]),6); S.append(pack(gf(f*1.,2),ss(.25,.7,f2)))        # 1 flame
 S.append(pack(gf(poly([star(4,.97,.13)]),2),ss(.55,.0,R)))                                               # 2 star
-bl=sum([ss(.02,-.06,np.hypot(x-a,y-b)-r) for a,b,r in[(-.38,-.18,.42),(.36,-.22,.44),(0,.28,.50),(-.1,-.3,.45),(.42,.2,.32),(-.44,.24,.30)]]); bl=np.clip(bl,0,1)
-S.append(pack(gf(bl,3),ss(-.2,.75,y*.7-x*.35+.1)*ss(.0,.25,edt(bl>.5)/N*2),rough=.5))                     # 3 puff
+hz=np.full((N,N),-1.); lit=np.zeros((N,N)); bl=np.zeros((N,N))                                             # each lobe is a lit ball; the nearest one wins
+for a,b,r in[(-.46,-.16,.40),(.44,-.20,.42),(.06,.32,.50),(-.40,.26,.34),(-.06,-.30,.48)]:
+    d2=((x-a)**2+(y-b)**2)/r**2; h=np.sqrt(np.clip(1-d2,0,1))*r+(.10 if r<.4 else 0); w=(d2<1)&(h>hz); hz[w]=h[w]; bl=np.maximum(bl,ss(1.,.90,d2))
+    q=np.clip(-.40*(x-a)/r+.72*(y-b)/r+.50*np.sqrt(np.clip(1-d2,0,1)),-1,1); lit[w]=(ss(-.25,.15,q)*.45+ss(.35,.72,q)*.55)[w]
+S.append(np.stack([gf(bl,3),gf(lit,9)*np.minimum(bl*1.2,1),np.clip((1-R)*.55+NO*.55,0,1)],-1))            # 3 puff
 dr=np.hypot(x*1.0,(y+.28))-.46; tip=(np.abs(x)<(.86-y)*.40)&(y>-.05)&(y<.9); d=gf(((dr<0)|tip)*1.,5); S.append(pack(ss(.35,.65,d),np.clip(ss(.17,.05,np.hypot(x+.16,(y+.22)*.7))+.25*ss(-.2,-.6,y),0,1)))   # 4 drop
 S.append(pack(gf(poly([curve([(-.85,-.55),(-.62,.1),(-.05,.42),(.55,.2),(.86,-.35)],lambda u:.17*np.sin(np.pi*u)**.7+.005),curve([(.15,.55),(.38,.75),(.6,.66)],lambda u:.06*np.sin(np.pi*u)),curve([(-.55,.45),(-.4,.7),(-.2,.76)],lambda u:.05*np.sin(np.pi*u))]),3)))  # 5 splash
 lf=poly([curve([(-.85,-.35),(-.2,-.02),(.35,.1),(.92,.32)],lambda u:.36*np.sin(np.pi*u**.8)**.9+.004)]); vein=gf(poly([curve([(-.95,-.42),(-.2,-.02),(.35,.1),(.8,.27)],lambda u:.022)]),2); S.append(pack(gf(lf,2),np.clip(vein*.9+ss(.0,.4,y-x*.35)*.45,0,1),rough=.25))  # 6 leaf
