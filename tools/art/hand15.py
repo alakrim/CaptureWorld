@@ -98,6 +98,21 @@ def pyrrhion(b,s,J,M,rng):
     op=lambda y:float(np.interp(y,(.62,.84,1.05,1.30,1.55,1.70,1.80),(.0,.30,.82,.92,.66,.14,.0)))
     g,N=lathe(M,V(0,0,.02),prof,bark,wc,28,op,.09,inner)
     for k in(0,28): pipe(M,[g[i,k] for i in range(1,6)],[.075,.085,.085,.075,.060],lambda p:wc,(char,mix(char,ember,.45)),6,line=1.0,rings=14)
+    # from behind: three split seams with the coal light showing through, barred by charred ribs
+    R=lambda y: float(np.interp(y,[q[1] for q in prof],[q[0] for q in prof]))
+    def backp(a,y,out=.0): return V(np.sin(a)*(R(y)+out),y,np.cos(a)*(R(y)+out)+.02)
+    for a_,y0,y1 in((0.,.74,1.18),(-.72,.92,1.55),(.72,1.00,1.66),(-.30,1.68,2.02),(.38,.66,.90)):
+        pts=[backp(a_+.07*np.sin(k*2.6),y0+(y1-y0)*k/5,.008) for k in range(6)]
+        pipe(M,pts,[.014,.050,.038,.056,.034,.008],lambda p:wc,(ember,hot),5,glow=.9,line=0,rings=12)
+    for y,a0_,a1_ in((.96,-1.05,.45),(1.36,-.35,1.10),(1.80,-.75,.30)):
+        pipe(M,[backp(a0_+(a1_-a0_)*k/4,y+.05*(k-2),.045) for k in range(5)],[.020,.042,.046,.038,.016],lambda p:wc,(char,dk),5,line=1.0,rings=12)
+    # the seat: a snapped bough grown flat behind the shoulders, its broken ends for handholds
+    S0=V(0,1.36,.66)
+    pipe(M,[V(0,1.02,.40),V(0,1.20,.60),S0],[.13,.14,.17],lambda p:wc,(char,mix(char,ash,.3)),7,line=1.0,rings=8)
+    lump(M,S0+V(0,.03,.02),V(.34,.085,.27),V(0,1,0),mix(ash,char,.35),wc,rng,13,6,.10,1.0)
+    ring(M,S0+V(0,.11,.02),.17,V(0,1,0),.022,wc,ember,4,16,.7)
+    for q in(-1,1): pipe(M,[S0+V(q*.26,0,-.02),S0+V(q*.40,.14,-.06),S0+V(q*.41,.34,-.12)],[.065,.045,.008],lambda p:wc,(char,ash),6,line=1.0,rings=8)
+    M.crystal(S0+V(0,.02,.24),norm(V(0,.55,1)),.30,.075,"chest",char,hot,.3,5)
     # the white coal, and the charred ribs that hold it in
     C=V(0,1.26,-.14)
     lump(M,C,V(.25,.28,.22),V(0,1,0),white,wc,rng,13,9,.10,1.0,.95)
@@ -196,16 +211,18 @@ def mirrit(b,s,J,M,rng):
     M.crystal(H+V(0,.17,.02),V(0,1,0),.66,.17,"head",aqua,pink,.3,5)
     M.crystal(H+V(0,-.17,.02),V(0,-1,0),.50,.15,"head",aqua,pink,.3,5)
     for q in(-1,1): M.crystal(H+V(q*.19,.04,.04),norm(V(q,.45,.1)),.30,.075,"head",pink,cream,.3,4); M.crystal(H+V(q*.18,-.08,.04),norm(V(q,-.55,.1)),.22,.060,"head",deep,cream,.25,4)
-    # the other one: the same outline drawn only in light, a step aside and behind
-    O=V(.42,.74,.16); K=[O+V(0,.62,0),O+V(.30,.02,0),O+V(0,-.52,0),O+V(-.30,.02,0)]
-    for i in range(4):
-        pipe(M,[K[i],(K[i]+K[(i+1)%4])*.5,K[(i+1)%4]],[.028]*3,lambda p:wr,(pink if i%2 else aqua,pink if i%2 else aqua),5,glow=.75,line=.35,rings=7)
-        lump(M,K[i],V(.050,.050,.050),V(0,1,0),cream,wr,rng,7,5,.0,.6,.7)
-    for q in(-1,1): lump(M,O+V(q*.085,.05,-.02),V(.045,.060,.014),V(0,0,-1),pink,wr,rng,10,4,.0,.4,.85)
-    ring(M,O+V(0,-.10,-.02),.045,V(0,0,1),.010,wr,pink,4,8,.7,a0=.4,a1=2.7)
+    # the other one: the same body again in faint light, a step aside and behind
+    O=V(.42,.72,.16); ga=mix(aqua,WHITE,.55); gp=mix(pink,WHITE,.55)
+    lump(M,O,V(.23,.24,.19),V(0,1,0),ga,wr,rng,14,10,.0,.2,.45)
+    def spike(o,prof,c0,c1): lathe(M,o,prof,lambda t_,u,p: mix(mix(c0,c1,t_),WHITE,.22 if int(u*5)%2 else 0.),wr,5,0.,.004,line=.2,glow=.45)
+    spike(O+V(0,.17,0),((.11,0),(.165,.14),(.15,.42),(.008,.62)),ga,gp)
+    spike(O+V(0,-.17,0),((.008,-.47),(.13,-.30),(.14,-.10),(.10,0)),gp,ga)
+    for q in(-1,1): M.crystal(O+V(q*.18,.03,.02),norm(V(q,.45,.1)),.27,.065,"root",gp,WHITE*.95,.45,4)
+    for q in(-1,1): lump(M,O+V(q*.085,.02,-.195),V(.042,.056,.012),V(0,0,-1),mix(pink,deep,.3),wr,rng,10,4,.0,.2,.5)
+    ring(M,O+V(0,-.10,-.19),.040,V(0,0,1),.009,wr,mix(pink,deep,.3),4,8,.5,a0=.4,a1=2.7)
     # two bands of bent light join them
     for y,sg,c in((.90,1,cream),(.44,-1,aqua)):
-        pipe(M,[H+V(.10,y-.66,-.12),V(.08,y+.16*sg,-.18),O+V(-.14,y-.74+.02,-.06)],[.010,.030,.008],lambda p:wr,(c,pink),5,glow=.85,flut=.3,line=0,rings=14)
+        pipe(M,[H+V(.10,y-.66,-.12),V(.08,y+.16*sg,-.18),O+V(-.16,y-.72+.02,-.06)],[.010,.030,.008],lambda p:wr,(c,pink),5,glow=.85,flut=.3,line=0,rings=14)
     for k,(a,y,r) in enumerate(((.6,1.20,.55),(2.4,.30,.62),(4.1,.95,.66),(5.3,.42,.58))):
         w=_one(M,"orbit" if k%2==0 else "orbit2"); p=V(np.sin(a)*r,y,np.cos(a)*r*.6)
         M.crystal(p,norm(V(np.sin(k*2.),1,0)),.14,.040,"orbit" if k%2==0 else "orbit2",pink if k%2 else aqua,cream,.5,4)

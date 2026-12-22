@@ -564,6 +564,8 @@ import hand14
 HAND.update(hand14.HAND)
 import hand15
 HAND.update(hand15.HAND)
+import hand16
+HAND.update(hand16.HAND)
 
 def wants(b): return b["id"] in HAND
 def build(b):
