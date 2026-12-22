@@ -24,7 +24,19 @@ void fragment() {
 	vec4 s1 = texture(groundp_tex, wp.xz * 0.27); vec4 s2 = texture(groundp_tex, wp.zx * 0.059 + 0.37); vec3 aux = vec3(0.0); vec4 ax = texture(aux_tex, uv); aux = ax.rgb;
 	// meadow: strokes near by, warm and cool patches further out
 	float st = (s1.r - 0.5) * 0.55 * near + (s2.r - 0.5) * 0.62;
-	vec3 g = texture(ground_tex, uv).rgb; vec3 g0 = g; g *= 1.0 + st * 0.62;
+	vec3 g = texture(ground_tex, uv).rgb; vec3 g0 = g; float off = 1.0 - smoothstep(0.30, 0.55, aux.b);
+	float sand = smoothstep(0.14, 0.30, g0.r - g0.b) * smoothstep(0.26, 0.42, g0.r) * smoothstep(0.0, 0.10, g0.r - g0.g) * off; float snow = smoothstep(0.38, 0.55, min(g0.r, g0.b)) * smoothstep(-0.04, 0.04, g0.b - g0.r) * off;
+	g *= 1.0 + st * 0.62 * (1.0 - sand * 0.45) * (1.0 - snow * 0.72);
+	vec2 rip = vec2(0.0);
+	if (sand + snow > 0.02) { // the wind combs sand into ripples and snow into long soft drifts
+		vec2 wd = normalize(vec2(0.86, 0.50)); float wn = texture(noise_tex, wp.xz * 0.011).r; float wm = texture(noise_tex, wp.xz * 0.043 + 0.4).r;
+		float ph = dot(wp.xz, wd) * 7.6 + wn * 58.0 + wm * 15.0; float pb = dot(wp.xz, wd) * 0.62 + wn * 17.0; float rn = 1.0 - smoothstep(14.0, 42.0, d); float rm = 1.0 - smoothstep(110.0, 260.0, d); float calm = smoothstep(0.30, 0.62, texture(noise_tex, wp.xz * 0.021 + 0.7).r);
+		float small = sin(ph + 0.55 * sin(ph)); float big = sin(pb + 0.6 * sin(pb));
+		g *= 1.0 + sand * (small * 0.085 * rn * calm + big * 0.085 * rm) + snow * (big * 0.045 * rm + small * 0.012 * rn * calm);
+		float pale = smoothstep(0.17, 0.25, g0.b / max(g0.r, 0.01) * 0.62); g = mix(g, mix(vec3(0.80, 0.56, 0.27), vec3(0.95, 0.83, 0.60), pale), sand * mix(0.42, 0.62, pale)); g = mix(g, g * mix(vec3(1.10, 0.93, 0.76), vec3(1.02, 0.95, 0.86), pale), sand * smoothstep(0.1, -0.9, big) * 0.5 * rm);
+		g = mix(g, vec3(0.80, 0.87, 0.95), snow * 0.55); g = mix(g, g * vec3(0.80, 0.90, 1.02), snow * smoothstep(0.0, -1.0, big) * 0.6 * rm);
+		rip = wd * (cos(ph + 0.55 * sin(ph)) * (0.20 * sand + 0.04 * snow) * rn * calm + cos(pb + 0.6 * sin(pb)) * (0.16 * sand + 0.13 * snow) * rm);
+	}
 	float lush = smoothstep(0.02, 0.14, g0.g - max(g0.b, g0.r * 0.96)); g = mix(g, g * vec3(1.17, 1.08, 0.72), smoothstep(0.48, 0.80, s2.a) * 0.55 * lush); g = mix(g, g * mix(vec3(0.90, 0.94, 0.98), vec3(0.76, 0.93, 0.90), lush), smoothstep(0.50, 0.18, s2.a) * 0.55);
 	// far drifts of flowers, too small to be plants
 	float bloom = smoothstep(0.56, 0.70, texture(noise_tex, wp.xz * 0.0085 + 0.3).r) * ax.r * step(0.55, g0.g / max(g0.r + g0.b, 0.01)); g = mix(g, mix(vec3(0.95, 0.95, 0.88), mix(vec3(0.98, 0.85, 0.35), vec3(0.93, 0.70, 0.84), step(0.52, s2.a)), step(0.44, s2.a)), step(0.02, texture(groundp_tex, wp.xz * 0.40 + 0.17).b) * bloom * 0.85 * smoothstep(170.0, 90.0, d));
@@ -33,26 +45,30 @@ void fragment() {
 	vec3 e = mix(g0 * 0.80 + vec3(0.07, 0.06, 0.05), vec3(0.70, 0.565, 0.385), ax.a) * (1.0 + (s1.g - 0.5) * 0.42 * near + (s2.g - 0.5) * 0.46); e = mix(e, vec3(0.74, 0.70, 0.63) * (0.55 + s1.b * 0.75), step(0.02, s1.b) * near * 0.85);
 	g = mix(g, e, path); g *= 1.0 - 0.20 * smoothstep(0.30, 0.46, m) * smoothstep(0.62, 0.50, m);
 	// cliffs: hewn blocks from two sides, larger ones for the distance
-	vec2 w2 = n.xz * n.xz; w2 *= w2; w2 /= w2.x + w2.y + 1e-5; vec2 ux = vec2(wp.z, -wp.y); vec2 uz = vec2(wp.x, -wp.y);
-	vec3 fn = normalize(cross(dFdx(wp), dFdy(wp))); float ny = n.y; n.y = mix(n.y, min(n.y, abs(fn.y)), (1.0 - smoothstep(300.0, 500.0, d)) * smoothstep(0.80, 0.70, abs(fn.y))); // a steep facet is stone, whatever its corners say
+	vec2 ux = vec2(wp.z, -wp.y); vec2 uz = vec2(wp.x, -wp.y);
+	vec3 fn = normalize(cross(dFdx(wp), dFdy(wp))); float ny = n.y; vec3 normal_tex_n = abs(n); n.y = mix(n.y, min(n.y, abs(fn.y)), (1.0 - smoothstep(300.0, 500.0, d)) * smoothstep(0.64, 0.52, abs(fn.y))); // a steep facet is stone, whatever its corners say
 	float slope = 1.0 - smoothstep(0.60, 0.82, n.y);
+	vec3 tn = normalize(mix(normal_tex_n, abs(fn), 0.75 * (1.0 - smoothstep(120.0, 260.0, d)))); vec3 w3 = tn * tn; w3 *= w3; w3.y *= 1.6; w3 /= w3.x + w3.y + w3.z + 1e-5; vec2 w2 = w3.xz;
 	vec3 rock = texture(rock_tex, uv).rgb; vec3 nn = n; float ledge = 0.0;
 	if (slope > 0.001) {
-		vec4 a = texture(rockp_tex, ux * 0.071) * w2.x + texture(rockp_tex, uz * 0.071) * w2.y; vec2 uf = w2.x > w2.y ? ux : uz; vec4 b = texture(rockp_tex, uf * 0.0195 + 0.21); vec4 c = texture(rockp_tex, uf * 0.24 + 0.4);
+		vec4 a = texture(rockp_tex, ux * 0.071) * w3.x + texture(rockp_tex, uz * 0.071) * w3.z + texture(rockp_tex, wp.xz * 0.071) * w3.y; vec2 uf = w3.y > max(w3.x, w3.z) ? wp.xz : (w2.x > w2.y ? ux : uz); vec4 b = texture(rockp_tex, uf * 0.0195 + 0.21); vec4 c = texture(rockp_tex, uf * 0.24 + 0.4);
 		float far = smoothstep(90.0, 420.0, d); float val = mix(a.r, b.r, 0.30 + far * 0.55) + (c.r - 0.55) * 0.5 * near; float crev = mix(a.g, 1.0, far * 0.7) * mix(1.0, b.g, 0.35 + far * 0.45) * mix(1.0, c.g, 0.35 * near);
 		rock *= mix(0.50, 1.52, clamp(val, 0.0, 1.0)); rock = mix(rock * vec3(0.46, 0.46, 0.53), rock, crev); rock *= mix(vec3(0.93, 0.97, 1.06), vec3(1.07, 1.02, 0.94), smoothstep(0.1, 0.7, n.y));
-		vec2 bump = (a.ba - 0.5) * 1.7 * (1.0 - far * 0.6) + (b.ba - 0.5) * 1.1 + (c.ba - 0.5) * 0.8 * near; nn = normalize(n + (w2.x > w2.y ? vec3(0.0, 0.0, bump.x) : vec3(bump.x, 0.0, 0.0)) + vec3(0.0, -bump.y * 0.8, 0.0)); ledge = (val - 0.55) * 0.34 + (crev - 1.0) * 0.10;
+		vec2 bump = (a.ba - 0.5) * 1.7 * (1.0 - far * 0.6) + (b.ba - 0.5) * 1.1 + (c.ba - 0.5) * 0.8 * near; nn = normalize(n + (w2.x > w2.y ? vec3(0.0, 0.0, bump.x) : vec3(bump.x, 0.0, 0.0)) + vec3(0.0, -bump.y * 0.8, 0.0)); ledge = (val - 0.55) * 0.34 + (1.0 - crev) * 0.16;
 	}
 	float r = 1.0 - smoothstep(0.69, 0.75, n.y + ledge * 0.7 + (s2.r - 0.5) * 0.10);
 	rock = mix(rock, g0 * 0.86, smoothstep(0.52, 0.74, n.y + ledge) * 0.55);
 	g *= 1.0 - 0.30 * smoothstep(0.90, 0.76, ny) * (1.0 - r);
 	ALBEDO = soft_bright(mix(g, rock, r)) * mix(1.0, 0.72, wet * (1.0 - r * 0.5));
-	NORMAL = normalize((VIEW_MATRIX * vec4(mix(normalize(mix(n, vec3(0.0, 1.0, 0.0), 0.25)), nn, r), 0.0)).xyz);
+	NORMAL = normalize((VIEW_MATRIX * vec4(mix(normalize(mix(n, vec3(0.0, 1.0, 0.0), 0.25) - vec3(rip.x, 0.0, rip.y)), nn, r), 0.0)).xyz);
 	float lava = smoothstep(0.35, 0.7, aux.g + (s2.r - 0.5) * 0.4);
 	EMISSION = mix(vec3(0.0), mix(vec3(1.0, 0.16, 0.02), vec3(1.0, 0.72, 0.2), smoothstep(0.4, 0.7, texture(noise_tex, wp.xz * 0.05 + TIME * 0.008).r)), lava) * 1.3;
+	// frost and quartz catch the light, one grain at a time
+	if (snow + sand > 0.02 && d < 38.0) { vec2 gc = wp.xz * 9.0; vec2 gi = floor(gc); float gh = fract(sin(dot(gi, vec2(12.9898, 78.233))) * 43758.5453); vec2 gp = fract(gc) - 0.5 - (vec2(fract(gh * 57.0), fract(gh * 131.0)) - 0.5) * 0.6; float gl = step(0.90, gh) * smoothstep(0.16, 0.02, length(gp)) * pow(0.5 + 0.5 * sin(gh * 400.0 + dot(CAMERA_POSITION_WORLD.xz, vec2(2.1, 1.7)) + TIME * 0.9), 6.0); EMISSION += vec3(0.95, 1.0, 1.0) * gl * (snow * 0.9 + sand * 0.35) * (1.0 - r) * (1.0 - smoothstep(16.0, 38.0, d)); }
+	EMISSION += vec3(0.030, 0.048, 0.080) * snow * (1.0 - r);
 	float cr = smoothstep(0.05, 0.22, aux.g) * (1.0 - r) * (1.0 - lava); // cooling crust: embers show in the cracks
 	if (cr > 0.01) { float gap = 1.0 - mix(texture(rockp_tex, wp.xz * 0.075).g, texture(rockp_tex, wp.zx * 0.021 + 0.4).g, 0.35); gap += (s1.r - 0.5) * 0.22 * near + (texture(rockp_tex, wp.xz * 0.31).r - 0.55) * 0.30 * near; float ember = smoothstep(0.24, 0.40, gap) * cr * (0.55 + 0.45 * sin(TIME * 0.7 + s2.r * 14.0)); EMISSION += mix(vec3(1.0, 0.26, 0.03), vec3(1.0, 0.72, 0.25), smoothstep(0.40, 0.85, gap)) * ember * 1.25; ALBEDO *= 1.0 - 0.35 * cr * smoothstep(0.15, 0.45, gap); }
 	ALBEDO *= 1.0 - lava; ROUGHNESS = 1.0;
-	cloud = mix(0.50, 1.0, smoothstep(0.40, 0.56, texture(noise_tex, wp.xz * 0.00115 + TIME * vec2(0.0016, 0.0009)).r));
+	cloud = mix(0.60, 1.0, smoothstep(0.40, 0.56, texture(noise_tex, wp.xz * 0.00115 + TIME * vec2(0.0016, 0.0009)).r));
 }
 void light() { toon_light(NORMAL, LIGHT, VIEW, ATTENUATION * cloud, LIGHT_COLOR, ALBEDO, LIGHT_IS_DIRECTIONAL, 0.0, DIFFUSE_LIGHT, SPECULAR_LIGHT); }
