@@ -568,9 +568,9 @@
    "x": -24,
    "z": -256,
    "yaw": 2.15,
-   "scale": 1.0,
+   "scale": 1.5,
    "mesh": "lm_sc_masts",
-   "clear": 13,
+   "clear": 19,
    "solids": [
     [
      -8,

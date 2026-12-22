@@ -241,10 +241,12 @@ rd=np.random.default_rng(555); G_=23.0; occd=occ.copy()
 #        stones, low things, lone tree, drift of small ones; the rest of the lot is calm
 DRESS=dict(verdant_vale=((.17,"rock_b"),(.17,"bush"),(.09,("oak","oak","oak","birch")),(.19,"flowerpatch")),
     mirror_lakes=((.17,"rock_b"),(.28,"bush"),(.09,("oak","birch","birch")),(.19,"flowerpatch")),
-    sunscar_dunes=((.14,"rock_b"),(.26,"bush"),(.16,("cactus","rock_c","rock_c","deadtree")),(.14,"bush")),
+    sunscar_dunes=((.14,"rock_b"),(.26,"bush"),(.16,("cactus","rock_c","rock_c","deadtree")),(.30,"flowerpatch")),
     cinderlands=((.16,"rock_b"),(.34,"bush"),(.10,("charred",)),(.05,"oreknob")),
     whisperwood=((.08,"rock_b"),(.34,"bush"),(.05,("mushtree",)),(.14,"fern")),
-    gloomfen=((.04,"rock_b"),(.40,"bush"),(.09,("deadtree",)),(.16,"reeds")))
+    gloomfen=((.04,"rock_b"),(.40,"bush"),(.09,("deadtree",)),(.16,"reeds")),
+    stormcrest=((.06,"rock_b"),(.38,"bush"),(.08,("stormpine","rock_c")),(.14,"flowerpatch")),
+    frostveil=((.06,"rock_b"),(.34,"bush"),(.07,("snowpine",)),(.05,"crystal")))
 def room(x,z,rad=2):
     i,j=int((x+H)/S),int((z+H)/S)
     if not(3<i<N-4 and 3<j<N-4) or IDS[bid[j,i]] not in DRESS: return None
@@ -257,9 +259,13 @@ for gx in np.arange(-H+30,H-30,G_):
     for gz in np.arange(-H+30,H-30,G_):
         x,z=gx+rd.uniform(2,G_-2),gz+rd.uniform(2,G_-2); what=rd.random()
         at=room(x,z)
-        if at is not None and IDS[bid[at[1],at[0]]] in("sunscar_dunes","cinderlands","whisperwood","gloomfen","mirror_lakes"):     # bare lands take a second lot in the same square
+        if at is not None and IDS[bid[at[1],at[0]]] in("sunscar_dunes","cinderlands","whisperwood","gloomfen","mirror_lakes","stormcrest","frostveil"):     # bare lands take a second lot in the same square
             x2,z2=gx+rd.uniform(2,G_-2),gz+rd.uniform(2,G_-2); w2=rd.random(); a2=room(x2,z2)
             if a2 is not None: lots.append((x2,z2,w2,a2))
+        if at is not None and IDS[bid[at[1],at[0]]] in("stormcrest","frostveil"):     # the wide cold uplands a third and a fourth
+            for _ in range(2):
+                x3,z3=gx+rd.uniform(2,G_-2),gz+rd.uniform(2,G_-2); w3=rd.random()*.55; a3=room(x3,z3,1)
+                if a3 is not None: lots.append((x3,z3,w3,a3))
         lots.append((x,z,what,at))
 for x,z,what,at in lots:
     if at is None: continue
@@ -274,7 +280,7 @@ for x,z,what,at in lots:
         put(tree[int(rd.integers(len(tree)))],x,z,rd.uniform(.9,1.3))
         if rd.random()<.5: put(low,*near(rd.uniform(2.0,3.2)),rd.uniform(.6,.9))
     elif what<ps+pl+pt+pd:                         # a drift of small ones
-        for _ in range(rd.integers(14,26) if dr=="flowerpatch" else rd.integers(3,7)): u,v=rd.normal(0,3.6),rd.normal(0,1.5); put(dr,x+u*np.cos(ang)-v*np.sin(ang),z+u*np.sin(ang)+v*np.cos(ang),rd.uniform(.8,1.3))
+        for _ in range(rd.integers(14,26) if dr=="flowerpatch" and land!="sunscar_dunes" else rd.integers(3,7)): u,v=rd.normal(0,3.6),rd.normal(0,1.5); put(dr,x+u*np.cos(ang)-v*np.sin(ang),z+u*np.sin(ang)+v*np.cos(ang),rd.uniform(.8,1.3))
 FL=dict(verdant_vale=.60,mirror_lakes=.45,whisperwood=.16,stormcrest=.22,sunken_coast=.22)   # flowers grow in drifts
 M=420000; fx_=rng.uniform(-H+20,H-20,M); fz_=rng.uniform(-H+20,H-20,M); ii=((fx_+H)/S).astype(int); jj=((fz_+H)/S).astype(int); lot=rng.random(M)
 for x,z,i,j,b,l in zip(fx_,fz_,ii,jj,bid[jj,ii],lot):
@@ -295,6 +301,10 @@ ml_=ss(.04,.26,fbm(1/19,3,631)+.3*fbm(1/6,2,632))*W[2]*(1-trod)*.34; col=col*(1-
 silt_=ss(.1,.34,fbm(1/31,3,633))*W[2]*(1-trod)*.3; col=col*(1-silt_[...,None])+hx("#b8dcb8")*silt_[...,None]
 bog_=ss(-.02,.24,fbm(1/21,3,641)+.3*fbm(1/7,2,642))*W[4]*(1-trod)*.6; col=col*(1-bog_[...,None])+hx("#3c3450")*bog_[...,None]      # and the fen is blotched with peat and teal moss
 peat_=ss(.04,.28,-fbm(1/21,3,641)+.3*fbm(1/9,2,643))*W[4]*(1-trod)*.5; col=col*(1-peat_[...,None])+hx("#2e7460")*peat_[...,None]
+# Stormcrest: the turf is thin and cold, broken by heather and by slate scree
+sc_=W[5]*(1-trod); col=col*(1-sc_[...,None]*(1-np.array([.86,.88,1.0])))
+hth_=ss(.0,.24,fbm(1/23,3,651)+.3*fbm(1/7,2,652))*sc_*.6; col=col*(1-hth_[...,None])+hx("#7a4c84")*hth_[...,None]
+scr_=ss(.06,.3,-fbm(1/29,3,651)+.35*fbm(1/6,2,653))*sc_*.6; col=col*(1-scr_[...,None])+hx("#6c7488")*scr_[...,None]
 png(col*shade*(1-.25*W[9][...,None])+glow*.85,"ground.bin")
 recs=[r for r in recs if not(r[0]==TY.index("rock_b") and np.hypot(r[1]+79.7,r[2]-262)<8)]     # no boulder in the way of the first view
 C=64; q=np.array(recs); cx=((q[:,1]+H)//C).astype(int); cz=((q[:,2]+H)//C).astype(int); nc=int(2*H//C); o=np.lexsort((q[:,0],cz*nc+cx)); q=q[o]; key=(cz*nc+cx)[o]

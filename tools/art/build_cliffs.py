@@ -66,10 +66,25 @@ def wobble(p,a):
     x,y,z=p[:,0],p[:,1],p[:,2]
     return a*np.c_[np.sin(y*1.3+z*.7)+np.sin(y*.55+x*.9), .5*np.sin(x*1.1+z*1.7), np.sin(x*1.6+y*.45)+np.sin(y*1.05-x*.6)]/2
 
-def emit(M,pts,F,R,G,flat=.72,soft=None,B=None,fix=None):
+def plane_normals(pts,F,pid,planes,soft):
+    """corners are lit by the planes of their block, bent as the wobble bends them, never by the shape of the
+    triangle: splitting a face leaves long thin ones, which would otherwise show as needles of light"""
+    q=pts-wobble(pts,.15); e=1e-3
+    J=np.stack([(wobble(q+np.eye(3)[i]*e,.15)-wobble(q-np.eye(3)[i]*e,.15))/(2*e) for i in range(3)],2)+np.eye(3)
+    inv=np.linalg.inv(J).transpose(0,2,1); at={}
+    for k,f in enumerate(F):
+        for i in f: at.setdefault(int(i),set()).add(int(pid[k]))
+    lim=np.cos(np.radians(soft)); N=[]
+    for k,f in enumerate(F):
+        n0=planes[pid[k]]
+        for i in f: N.append(inv[i]@unit(sum(planes[g] for g in at[int(i)] if planes[g]@n0>lim)))
+    return np.array(N)
+
+def emit(M,pts,F,R,G,flat=.72,soft=None,B=None,fix=None,N=None):
     t=pts[F]; fn=np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0]); ar=np.linalg.norm(fn,axis=1,keepdims=True); fn/=ar+1e-9
     v=t.reshape(-1,3)
-    if soft is None:
+    if N is not None: n=np.array(N)
+    elif soft is None:
         vn=np.zeros_like(pts); [np.add.at(vn,F[:,i],fn*ar) for i in range(3)]; vn/=np.linalg.norm(vn,axis=1,keepdims=True)+1e-9
         n=fn.repeat(3,0)*flat+vn[F].reshape(-1,3)*(1-flat)
     else:      # a corner takes the mean of the faces round it that turn less than `soft` from its own: only hard edges stay
@@ -181,14 +196,19 @@ def scree(M,r,x,z,s):
     emit(M,P,outward(P,ConvexHull(P).simplices),lambda v,n: .66+.30*np.clip(v[:,1]/s,0,1),lambda v,n: np.zeros(len(v)),flat=.8)
 
 def nub(M,r,c,w):
-    """a knob of stone standing out of the face, flat enough on top for a toe; some carry a tuft"""
-    P=np.array([np.asarray(c)+unit(r.normal(0,1,3))*np.array([w,w*.8,w*.6])*r.uniform(.8,1.1) for _ in range(14)])-np.array([0,w*.25,w*.12]); P[:,1]=np.minimum(P[:,1],c[1]+w*.15)
-    F=outward(P,ConvexHull(P).simplices)
-    emit(M,P,F,lambda v,n: .66+.22*np.clip((v[:,1]-c[1])/w+.7,0,1),lambda v,n: np.zeros(len(v)),soft=30)
+    """a worn ledge grown out of the face: a rounded lip as thick as a forearm at least, flat enough on top for
+    a toe, its underside slanting back into the wall; some carry a tuft"""
+    c=np.asarray(c,float); d=r.uniform(.2,.27); t=max(.4,w*.85); P=[]
+    for a in np.linspace(-1.5,1.5,7):
+        x,z=np.sin(a),np.cos(a); x=np.sign(x)*abs(x)**.6; j=r.uniform(.8,1.18)      # squarish and ragged, a broken bed of rock
+        for u,out,y in ((.90,.72,.08),(1.04,.96,-.01),(1.08,1.06,-.16),(.94,.86,-.34),(.66,.40,-t)): P.append((c[0]+x*w*u*j,c[1]+y*(1+.2*(j-1)),c[2]+z*d*out*j))
+    for x,y,z in ((-1.,.10,-.6),(1.,.10,-.6),(-.55,-t-.45,-.55),(.55,-t-.45,-.55)): P.append((c[0]+x*w,c[1]+y,c[2]+z))
+    P=np.array(P); F=outward(P,ConvexHull(P).simplices)
+    emit(M,P,F,lambda v,n: .70+.22*np.clip((v[:,1]-c[1])/t+1.,0,1),lambda v,n: np.zeros(len(v)),soft=32)
     if r.random()<.55:
         B=[]
         for _ in range(7):
-            a=np.asarray(c)+np.array([r.uniform(-.6,.6)*w,w*.15,r.uniform(.1,.55)*w]); side=np.array([.022,0,0])
+            a=np.asarray(c)+np.array([r.uniform(-.6,.6)*w,.04,r.uniform(.0,.18)]); side=np.array([.022,0,0])
             tri=[a-side,a+np.array([r.uniform(-.12,.12),r.uniform(.12,.32),r.uniform(-.02,.16)]),a+side]; B+=tri+tri[::-1]
         B=np.array(B); M.add(B,np.arange(len(B)).reshape(-1,3),np.tile(unit((0,1,.35)),(len(B),1)),np.tile((.8,1.,0.),(len(B),1)),np.zeros((len(B),2)),"root")
 
@@ -261,8 +281,8 @@ def build(h,v,far):
         masses=layout(kind,h,r)
         for k,m in enumerate(masses):
             pts,F,rims=bevelled(m,min(.34,.16+h*.014)); pts,F=refine(pts,F,max(1.25,h*.14),3)
-            c_=pts[F].mean(1); isrim=np.array([any(abs(n@c-d)<.02 for n,d in rims) for c in c_])
-            pts=pts+wobble(pts,.15); pts,F,isrim=uncross(pts,F,isrim,masses,k); tint=r.uniform(.94,1.04)
+            planes=m.P+rims; pid=np.array([int(np.argmin([abs(n@c-d) for n,d in planes])) for c in pts[F].mean(1)])
+            pts=pts+wobble(pts,.15); pts,F,pid=uncross(pts,F,pid,masses,k); isrim=pid>=len(m.P); tint=r.uniform(.94,1.04)
             def light(p,n,m=m,tint=tint):
                 s=p+n*.8; occ=np.zeros(len(p))
                 for o in masses:
@@ -276,12 +296,16 @@ def build(h,v,far):
                     N_=np.array([a for a,_ in o.P]); D_=np.array([d for _,d in o.P]); gap=D_-q@N_.T; near=gap.argmin(1); d=gap.min(1); no=N_[near]
                     w=(np.clip((d+.5)/.2,0,1)*(d<.45)*((no*n).sum(1)>.55))[:,None]; n=n*(1-w)+no*w
                 return n/(np.linalg.norm(n,axis=1,keepdims=True)+1e-9)
-            emit(M,pts,F,light,turf,soft=34,B=lambda v,n,k_=rimk: k_,fix=same)
+            emit(M,pts,F,light,turf,B=lambda v,n,k_=rimk: k_,fix=same,N=plane_normals(pts,F,pid,[n for n,d in planes],34))
             if m.h>h*.5 and not (kind=="wall" and k==len(masses)-2): cushion(M,r,pts,F,m,[o for o in masses if o is not m])
         for i in range(int(3+h*.5)):
             x=r.uniform(-4.4,4.4); y=r.uniform(.7,max(1.2,h*.85))
             here=[m for m in masses if m.x0-.2<x<m.x1+.2 and m.h>y+.5]
-            if here: nub(M,r,(x,y,max(m.front(x,y) for m in here)+.04),r.uniform(.3,.55))
+            if here:
+                w=r.uniform(.34,.6); z=max(m.front(x,y) for m in here)
+                # only where the face runs on to both sides: over a cleft a ledge would hang in the air
+                if all(max([m.front(x+s_*w,y) for m in masses if m.x0-.2<x+s_*w<m.x1+.2 and m.h>y+.2] or [-9])>z-.3 for s_ in(-1,1)):
+                    q=np.array([x,y,z]); nub(M,r,q+wobble(q[None],.15)[0],w)
         for i in range(4 if v==0 else 1):          # fallen stone here and there, not along every foot
             x=r.uniform(-4.3,4.3); front=max([m.front(x,.3) for m in masses if m.x0-.3<x<m.x1+.3] or [0.])
             scree(M,r,x,front+r.uniform(-.1,.5),r.uniform(.28,.6) if i>0 else r.uniform(.6,min(.95,.45+h*.06)))

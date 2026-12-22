@@ -15,13 +15,13 @@ const RADII := {"oak": .36, "birch": .25, "pine": .5, "giant": 1.9, "mushtree": 
 const LITTER := {"gloomfen": {"reeds": ["lilypads", 1, 0.0, 0.09]}, "sunken_coast": {"coral": ["shells", 1, 1.5, NAN], "palm": ["driftwood", 5, 2.6, NAN], "rock_a": ["shells", 1, 2.0, NAN]}}
 const REGIONAL := {"rock_b": {"sunscar_dunes": ["sandrock_b"], "sunken_coast": ["rock_stack", "rock_b", "rock_b"], "cinderlands": ["basalt_b"], "hollow_deep": ["vine_b"], "mirror_lakes": ["moonstone", "rock_b", "rock_b"]}, "rock_c": {"sunscar_dunes": ["sandrock_c"], "cinderlands": ["basalt_c"], "hollow_deep": ["vine_c"]}, "crystal": {"frostveil": ["ice_crystal"], "cinderlands": ["ember_crystal"], "hollow_deep": ["great_crystal", "crystal", "great_crystal"]}, "oreknob": {"cinderlands": ["ember_vent", "oreknob"]},
 	"deadtree": {"gloomfen": ["willow", "deadtree", "willow"]}, "mushtree": {"gloomfen": ["lantern_fungus", "lantern_fungus", "mushtree"], "hollow_deep": ["glowcap"]},
-	"bush": {"sunscar_dunes": ["drybush", "drybush", "bones"], "cinderlands": ["charstump", "slabs", "charstump"], "whisperwood": ["bush", "mossroot", "toadstool"], "mirror_lakes": ["lupine", "bush", "lupine"], "gloomfen": ["bogpod", "mossstump", "bogpod"]}, "fern": {"whisperwood": ["fern", "fern", "toadstool", "fern"]},
+	"bush": {"sunscar_dunes": ["drybush", "drybush", "bones"], "cinderlands": ["charstump", "slabs", "charstump"], "whisperwood": ["bush", "mossroot", "toadstool"], "mirror_lakes": ["lupine", "bush", "lupine"], "gloomfen": ["bogpod", "mossstump", "bogpod"], "stormcrest": ["heather", "slate", "heather", "slate", "fulgurite"], "frostveil": ["rimebush", "cairn", "snowmound", "rimebush", "cairn"]}, "flowerpatch": {"sunscar_dunes": ["drytuft"]}, "fern": {"whisperwood": ["fern", "fern", "toadstool", "fern"]},
 	"oak": {"mirror_lakes": ["silverwillow"]}, "oak_b": {"mirror_lakes": ["silverwillow"]}, "oak_c": {"mirror_lakes": ["silverwillow"]}}
-const BUSHY := ["bush", "drybush", "bones", "charstump", "slabs", "toadstool", "mossroot", "lupine", "bogpod", "mossstump"]   # the low shapes of the middle distance
-const SMALL := ["lupine", "bogpod", "mossstump", "drybush", "bones", "charstump", "slabs", "toadstool", "mossroot", "bush", "reeds", "fern", "berrybush", "flowerpatch", "coral", "oreknob", "rock_a"]
+const BUSHY := ["bush", "drybush", "bones", "charstump", "slabs", "toadstool", "mossroot", "lupine", "bogpod", "mossstump", "heather", "slate", "fulgurite", "rimebush", "snowmound", "cairn"]   # the low shapes of the middle distance
+const SMALL := ["heather", "slate", "fulgurite", "rimebush", "snowmound", "cairn", "drytuft", "lupine", "bogpod", "mossstump", "drybush", "bones", "charstump", "slabs", "toadstool", "mossroot", "bush", "reeds", "fern", "berrybush", "flowerpatch", "coral", "oreknob", "rock_a"]
 const HAS_FAR := ["oak", "birch", "pine", "giant", "mushtree", "palm", "cactus", "deadtree", "snowpine", "charred", "stormpine"]
 ## stones and low things that also dot the middle distance of these lands
-const DRESSED := ["verdant_vale", "mirror_lakes", "sunscar_dunes", "cinderlands", "whisperwood", "gloomfen"]
+const DRESSED := ["verdant_vale", "mirror_lakes", "sunscar_dunes", "cinderlands", "whisperwood", "gloomfen", "stormcrest", "frostveil"]
 ## what a prop gives: [item, min, max, tool that doubles or unlocks, hits]
 const HARVEST := {"oak": ["wood", 3, 5, "axe", 4], "birch": ["wood", 2, 4, "axe", 3], "pine": ["wood", 3, 5, "axe", 4], "giant": ["wood", 6, 10, "axe", 7], "snowpine": ["wood", 3, 5, "axe", 4], "stormpine": ["wood", 3, 4, "axe", 4], "deadtree": ["wood", 2, 3, "axe", 3], "charred": ["wood", 2, 3, "axe", 3], "palm": ["wood", 2, 3, "axe", 3],
 	"mushtree": ["glow_mushroom", 1, 3, "", 2], "cactus": ["fibre", 2, 4, "", 3], "rock_a": ["stone", 2, 3, "pick", 3], "rock_b": ["stone", 3, 5, "pick", 4], "rock_c": ["stone", 5, 9, "pick", 7], "oreknob": ["ore", 2, 4, "pick!", 5], "crystal": ["crystal", 1, 3, "pick!", 5],
@@ -346,11 +346,11 @@ func _make_props(cs: Array, far: bool) -> Dictionary:
 	for t in by:
 		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = prop_mesh(t + "_far" if far else t); mm.instance_count = by[t].size()
 		for i in by[t].size(): var q: Dictionary = by[t][i]; q["mm"] = mm; q["mi"] = i; mm.set_instance_transform(i, _xf(q))
-		var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.material_override = prop_mat("fbush" if far and t in BUSHY else (("rock" if t.begins_with("rock_") else "") + ("far" if far else ("small" if t in SMALL and not (t in BUSHY and biome_at(by[t][0].pos.x, by[t][0].pos.z) in DRESSED) else "near")) + ("_still" if not t.begins_with("rock_") and _stony(t) else ""))); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if far or t in ["fern", "reeds", "flowerpatch"] or (Game.quality == 0 and t in SMALL) else GeometryInstance3D.SHADOW_CASTING_SETTING_ON; node.add_child(mi)
+		var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.material_override = prop_mat("fbush" if far and t in BUSHY else (("rock" if t.begins_with("rock_") else "") + ("far" if far else ("small" if t in SMALL and not (t in BUSHY and biome_at(by[t][0].pos.x, by[t][0].pos.z) in DRESSED) else "near")) + ("_still" if not t.begins_with("rock_") and _stony(t) else ""))); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if far or t in ["fern", "reeds", "flowerpatch", "drytuft"] or (Game.quality == 0 and t in SMALL) else GeometryInstance3D.SHADOW_CASTING_SETTING_ON; node.add_child(mi)
 	return {"node": node, "props": all}
 ## Stone and crystal never lean with the wind.
 func _stony(t: String) -> bool:
-	for k in ["crystal", "coral", "cactus", "oreknob", "vent", "rock", "basalt", "shells", "driftwood", "charred", "deadtree", "bones", "charstump", "slabs", "mossroot", "moonstone", "mossstump"]:
+	for k in ["crystal", "coral", "cactus", "oreknob", "vent", "rock", "basalt", "shells", "driftwood", "charred", "deadtree", "bones", "charstump", "slabs", "mossroot", "moonstone", "mossstump", "slate", "fulgurite", "snowmound", "cairn"]:
 		if k in t: return true
 	return false
 func _litter(q: Dictionary, by: Dictionary) -> void:

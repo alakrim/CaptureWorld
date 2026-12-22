@@ -175,3 +175,101 @@ def mossstump(M,rng,far=False):
     if far: return
     for i in range(4):
         q=i*1.6+rng.uniform(-.3,.3); d=V(np.cos(q),0,np.sin(q)); limb(M,[d*.3+V(0,.24,0),d*.7+V(0,.12,0),d*rng.uniform(1.,1.3)+V(0,-.12,0)],[.14,.08,.02],col,5,cap=False)
+
+# ---- Sunscar floor: tufts of straw and a few pebbles, scattered thin
+def drytuft(M,rng,far=False):
+    for i in range(5 if far else 9):
+        a=i*2.39996+rng.uniform(-.4,.4); q=1.25*np.sqrt((i+.3)/(5 if far else 9)); b=V(np.cos(a)*q,0,np.sin(a)*q*.8); h=rng.uniform(.32,.58)
+        for k in range(3 if far else 6):
+            u=k*2.2+rng.uniform(-.5,.5); o=V(np.cos(u),0,np.sin(u)); s=V(-o[2],0,o[0])*(.04 if far else .024)
+            P=np.array([b+o*.03-s,b+o*.03+s,b+o*h*rng.uniform(.5,.9)+V(0,h*rng.uniform(.6,1.1),0)])
+            M.add(P,np.array([(0,1,2),(0,2,1)]),[V(0,1,0)]*3,[hexc("#8a6830"),hexc("#8a6830"),hexc("#ecd488")],np.array([(0,0),(0,0),(0,.2)]),occ=.1)
+    if far: return
+    for i in range(6):
+        a=i*2.6+1.; q=rng.uniform(.3,1.5); r=rng.uniform(.05,.12)
+        octa(M,V(np.cos(a)*q,r*.15,np.sin(a)*q),r,lambda p,d: ramp(["#8a5436","#b47c50","#dcae74","#f0d098"],.5+.5*d[1]),rng,.35,squash=.55)
+
+# ---- Stormcrest: heather flattened by the wind, slates all leaning one way, and glass where lightning struck
+HEATHER=(["#30263e","#52416a","#7e6290","#b496b8"],["#3a2a42","#654a6a","#90688a","#c4a0b4"])
+def heather(M,rng,far=False):
+    leaf=["#26382c","#41583c","#68784a","#9a9c64"]
+    for i,(x,z,r) in enumerate(((0,0,.62),(.68,.24,.44),(-.55,.38,.4),(.12,-.58,.34),(-.6,-.34,.28))):
+        if far and i>2: break
+        c=V(x,r*.22,z); pal=HEATHER[i%2]
+        def col(p,d,c=c,r=r,pal=pal):
+            h=(p[1]-c[1])/(r*.6); return ramp(pal,np.clip(h*.8+.2,0,1)) if h>.1 else ramp(leaf,np.clip(.5+h,0,1))
+        lump(M,c,r*.86,col,rng,0 if far else 1,.45,.2,squash=.5)
+        if far: continue
+        for k in range(int(r*38)):     # flower spikes, all combed one way
+            a=rng.uniform(0,6.3); q=np.sqrt(rng.uniform(0,1))*r*.95; b=c+V(np.cos(a)*q,r*.5*np.sqrt(max(0,1-(q/r)**2))-.03,np.sin(a)*q)
+            t=b+V(.13+rng.uniform(-.05,.05),rng.uniform(.16,.34),rng.uniform(-.06,.06)); s=V(0,0,.035)
+            P=np.array([b-s,b+s,t]); M.add(P,np.array([(0,1,2),(0,2,1)]),[V(0,1,0)]*3,[ramp(pal,.25),ramp(pal,.25),ramp(pal,rng.uniform(.65,1.))],np.array([(0,.1),(0,.1),(0,.45)]),occ=.1)
+
+SLATE=["#1e2432","#3a465c","#64748c","#a8b8cc"]
+def slate(M,rng,far=False):
+    """thin plates of dark stone, tipped together by an age of wind, their tops broken off at a slant"""
+    for i,(x,z,h,w,t) in enumerate(((0,0,1.7,.5,.16),(.55,.22,1.15,.4,.13),(-.6,.12,.85,.36,.12),(1.0,-.18,.6,.3,.1),(-.25,-.4,.5,.3,.1))):
+        if far and i>2: break
+        lean=V(.42+rng.uniform(-.08,.08),1,rng.uniform(-.1,.1)); o=V(x,-.2,z); sx=V(1,-.4,.1)*w; sz=V(0,0,1)*t
+        top=o+lean*(h+.2); base=[o-sx-sz,o+sx-sz,o+sx+sz,o-sx+sz]; head=[top-sx*.8-sz*.7+V(0,.16,0),top+sx*.6-sz*.7-V(0,.2,0),top+sx*.6+sz*.7-V(0,.24,0),top-sx*.8+sz*.7+V(0,.12,0)]
+        P0=np.array(base+head); mid=P0.mean(0)
+        for f in ((0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7),(4,5,6,7)):
+            P=P0[list(f)]; n=norm(np.cross(P[1]-P[0],P[3]-P[0]));
+            if n@(P.mean(0)-mid)<0: n=-n
+            N=np.tile(n,(4,1)); cs=[ramp(SLATE,np.clip(.28+.45*n[1]+.3*n[0]+.16*(p[1]/h)+(.22 if f==(4,5,6,7) else 0),0,1)) for p in P]
+            M.add(P,M._orient(P,np.array([(0,1,2),(0,2,3)]),N),N,cs,(0,0))
+    if not far:
+        for i in range(8):
+            a=i*.8; lump(M,V(np.cos(a)*rng.uniform(.6,1.2),.02,np.sin(a)*rng.uniform(.4,.8)),rng.uniform(.08,.18),lambda p,d: ramp(SLATE,.35+.55*d[1]),rng,0,.35,squash=.45)
+
+def fulgurite(M,rng,far=False):
+    col=lambda p,n: ramp(["#2c3450","#56709c","#9cc4e4","#f0fcff"],np.clip(p[1]/2.1+.15*n[1],0,1))
+    def branch(a,b,r0,r1,g):
+        m=mix(a,b,.5)+rng.normal(0,.09,3); limb(M,[a,m,b],[r0,(r0+r1)/2,r1],col,3 if far else 5,glow=g,cap=False)
+    trunk=[V(0,-.2,0),V(.12,.55,.05),V(-.06,1.1,-.02),V(.1,1.65,.06),V(0,2.15,0)]
+    for i in range(4): branch(trunk[i],trunk[i+1],.2-.045*i,.155-.045*i,.12+.14*i)
+    for i,(k,d,l) in enumerate(((1,V(1,.7,.2),.75),(2,V(-1,.9,-.3),.65),(3,V(.6,.9,-.7),.45))):
+        e=trunk[k]+norm(d)*l; branch(trunk[k],e,.09,.015,.45)
+        if not far: branch(e-norm(d)*.2,e+norm(d+V(.3,1,.5))*.3,.035,.008,.6)
+    for i in range(3 if far else 7):     # the ground it split
+        a=i*.95; lump(M,V(np.cos(a)*rng.uniform(.3,.65),.0,np.sin(a)*rng.uniform(.3,.65)),rng.uniform(.14,.24),lambda p,d: ramp(SLATE,.25+.5*d[1]),rng,0,.4,squash=.5)
+
+# ---- Frostveil: rime-furred thorn with red berries, humps of drifted snow, and way-cairns with red cloth
+SNOW=["#8ca0d0","#bccdec","#e4eefc","#ffffff"]
+def rimebush(M,rng,far=False):
+    if far:
+        for p,r in ((V(0,.55,0),.6),(V(.5,.34,.2),.34)): octa(M,p,r,lambda q,d: ramp(["#6a5668","#a89cb8","#e8f0ff"],np.clip(.5+.55*d[1],0,1)),rng,.4,squash=.75)
+        octa(M,V(.1,.7,.45),.16,lambda q,d: hexc("#d8303c"),rng,.2)
+        return
+    col=lambda p,n: ramp(["#3c2c38","#6e5868","#b8b0c8","#f4f8ff"],np.clip(p[1]*.6+.45*n[1],0,1))
+    for i in range(17):
+        a=i*2.39996+rng.uniform(-.3,.3); d=norm(V(np.cos(a),rng.uniform(.5,1.8),np.sin(a))); l=rng.uniform(.6,1.15)
+        mid=d*l*.55+rng.normal(0,.07,3); end=d*l+rng.normal(0,.1,3)
+        limb(M,[V(0,-.05,0),mid,end],[.05,.032,.008],col,3,sway=.3,cap=False)
+        limb(M,[mid,mid+norm(d+rng.normal(0,.9,3))*.32],[.026,.006],col,3,sway=.4,cap=False)
+        if i%2==0:
+            for k in range(3): octa(M,end+rng.normal(0,.05,3),.052,lambda p,q: ramp(["#8a0c24","#d82434","#ff6a54"],.5+.5*q[1]),rng,.1,sway=.35)
+    for i in range(3):
+        a=i*2.2; lump(M,V(np.cos(a)*.3,.02,np.sin(a)*.3),.3,lambda p,d: ramp(SNOW,.45+.55*d[1]),rng,0,.2,squash=.4)
+
+def snowmound(M,rng,far=False):
+    for i,(x,z,r) in enumerate(((0,0,.95),(.8,.3,.55),(-.7,-.2,.45))):
+        if far and i==2: break
+        lump(M,V(x,-r*.08,z),r,lambda p,d: ramp(SNOW,np.clip(.4+.45*d[1]+.3*d[0],0,1)),rng,0 if far else 1,.14,squash=.5,normal_up=.3)
+    if far: return
+    for i in range(16):      # dead grass standing out of the drift
+        a=i*2.39996; q=rng.uniform(.55,1.25); b=V(np.cos(a)*q,.02,np.sin(a)*q*.8); h=rng.uniform(.3,.6); s=V(.018,0,0)
+        P=np.array([b-s,b+s,b+V(rng.uniform(-.1,.2),h,rng.uniform(-.1,.1))]); M.add(P,np.array([(0,1,2),(0,2,1)]),[V(0,1,0)]*3,[hexc("#7a5c34"),hexc("#7a5c34"),hexc("#e0c480")],np.array([(0,0),(0,0),(0,.25)]),occ=.1)
+
+def cairn(M,rng,far=False):
+    """stacked flat stones with snow on them and a strip of red cloth: someone has walked here"""
+    y=-.1
+    for i,(r,h) in enumerate(((.55,.36),(.44,.3),(.36,.28),(.27,.24),(.18,.22))):
+        c=V(rng.uniform(-.06,.06),y+h*.5,rng.uniform(-.06,.06))
+        lump(M,c,r,lambda p,d,c=c: ramp(SNOW,.5+.5*d[1]) if d[1]>.5 else ramp(["#2c2c3c","#50546a","#80849a"],np.clip(.55+.5*d[0]+.3*d[1],0,1)),rng,0 if far else 1,.14,squash=h/r*.62)
+        y+=h*.72
+    pole=[V(0,y-.2,0),V(.04,y+.75,0)]
+    limb(M,pole,[.035,.025],lambda p,n: hexc("#5a4030"),3,cap=False)
+    t=pole[1]
+    for k,(dy,l) in enumerate(((0,.62),(-.2,.44))):
+        ribbon(M,[t+V(0,dy,0),t+V(l*.55,dy-.04,.06),t+V(l,dy-.12,0)],[V(0,1,0)]*3,[.085,.065,.015],[hexc("#a81c2c"),hexc("#d8323c"),hexc("#f46050")],[V(0,0,1)]*3,[0,.25,.6])

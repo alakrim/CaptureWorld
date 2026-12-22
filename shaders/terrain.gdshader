@@ -34,7 +34,12 @@ void fragment() {
 		vec2 wd = normalize(vec2(0.86, 0.50)); float wn = texture(noise_tex, wp.xz * 0.011).r; float wm = texture(noise_tex, wp.xz * 0.043 + 0.4).r;
 		float ph = dot(wp.xz, wd) * 7.6 + wn * 58.0 + wm * 15.0; float pb = dot(wp.xz, wd) * 0.62 + wn * 17.0; float rn = 1.0 - smoothstep(14.0, 42.0, d); float rm = 1.0 - smoothstep(110.0, 260.0, d); float calm = smoothstep(0.30, 0.62, texture(noise_tex, wp.xz * 0.021 + 0.7).r);
 		float small = sin(ph + 0.55 * sin(ph)); float big = sin(pb + 0.6 * sin(pb));
-		g *= 1.0 + sand * (small * 0.085 * rn * calm + big * 0.085 * rm) + snow * (big * 0.045 * rm + small * 0.012 * rn * calm);
+		// ripple bands: a thin pale crest and a broader shaded trough, plain to see underfoot
+		float band = (smoothstep(0.45, 0.95, small) * 0.75 - smoothstep(0.2, -0.9, small)) * mix(0.55, 1.0, calm) * (1.0 - smoothstep(22.0, 70.0, d));
+		g = mix(g, g * mix(vec3(0.84, 0.76, 0.68), vec3(1.10, 1.08, 1.04), step(0.0, band)), sand * abs(band) * 0.85);
+		if (sand > 0.3 && d < 34.0) { vec2 pc = wp.xz * 3.1; vec2 pi = floor(pc); float ph1 = fract(sin(dot(pi, vec2(41.3, 289.1))) * 43758.5453); vec2 pp = fract(pc) - 0.5 - (vec2(fract(ph1 * 57.0), fract(ph1 * 131.0)) - 0.5) * 0.6; float pr = 0.10 + 0.17 * fract(ph1 * 19.0); float dense = smoothstep(0.42, 0.70, texture(noise_tex, wp.xz * 0.06 + 0.2).r);
+			float pk = step(1.0 - 0.45 * dense, ph1) * smoothstep(pr, pr * 0.6, length(pp * vec2(1.0, 1.4))) * (1.0 - smoothstep(18.0, 34.0, d)) * sand; g = mix(g, mix(vec3(0.46, 0.27, 0.16), vec3(0.90, 0.70, 0.46), smoothstep(0.05, -0.06, pp.y)), pk); }
+		g *= 1.0 + sand * (big * 0.085 * rm) + snow * (big * 0.045 * rm + small * 0.012 * rn * calm);
 		float pale = smoothstep(0.17, 0.25, g0.b / max(g0.r, 0.01) * 0.62); g = mix(g, mix(vec3(0.80, 0.56, 0.27), vec3(0.95, 0.83, 0.60), pale), sand * mix(0.42, 0.62, pale)); g = mix(g, g * mix(vec3(1.10, 0.93, 0.76), vec3(1.02, 0.95, 0.86), pale), sand * smoothstep(0.1, -0.9, big) * 0.5 * rm);
 		g = mix(g, vec3(0.80, 0.87, 0.95), snow * 0.55); g = mix(g, g * vec3(0.80, 0.90, 1.02), snow * smoothstep(0.0, -1.0, big) * 0.6 * rm);
 		rip = wd * (cos(ph + 0.55 * sin(ph)) * (0.20 * sand + 0.04 * snow) * rn * calm + cos(pb + 0.6 * sin(pb)) * (0.16 * sand + 0.13 * snow) * rm);

@@ -10,7 +10,7 @@ OUT=pathlib.Path(__file__).parents[2]/"assets/props"; OUT.mkdir(parents=True,exi
 # wind weight (UV.y): 0 at the foot, 1 at the leaf tips, so a plant bends instead of sliding
 TALL=("oak","oak_b","oak_c","birch","giant","pine","snowpine","stormpine","palm","willow","silverwillow","mushtree","glowcap","lantern_fungus","deadtree","charred")
 # at 1 a tip swings about a metre in a gust (shaders/prop.gdshader), so low plants get only their share
-LOW=dict(bush=.6,berrybush=.55,fern=.4,reeds=.7,flowerpatch=.2,drybush=.45,toadstool=.12,lupine=.45,bogpod=.4)
+LOW=dict(bush=.6,berrybush=.55,fern=.4,reeds=.7,flowerpatch=.2,drybush=.45,toadstool=.12,lupine=.45,bogpod=.4,heather=.15,rimebush=.3)
 def bend(M,base,H):
     if base not in TALL and base not in LOW: return
     for k,(v,uv,u2,c) in enumerate(zip(M.v,M.uv,M.uv2,M.c)):
@@ -21,14 +21,16 @@ def bend(M,base,H):
             bough=.6*np.clip((t-.33)/.57,0,1)                                  # trunks stand in the lower third
             w[:,1]=np.where(leaf,(.7+.3*t)*np.clip(t/.22,0,1),bough)
         M.uv[k]=w
+GROW=dict(rimebush=1.35,cairn=1.4,snowmound=1.2,slate=1.25)
 def static(name,fn):
     M=PMesh(); base=name.split("_far")[0]; fn(M,np.random.default_rng(sum(map(ord,base))*7))
     if base in AO: bake_ao(M,*AO[base])
+    for M_ in [M]: M_.v=[v*GROW.get(base,1.) for v in M_.v]
     near=M.tris(); H=max(v[:,1].max() for v in M.v); bend(M,base,H)
     if name in LOD:
         L=PMesh(); LOD[name](L,np.random.default_rng(sum(map(ord,base))*7))
         if base in AO: bake_ao(L,*AO[base])
-        bend(L,base,H); M.add_lod(L)
+        L.v=[v*GROW.get(base,1.) for v in L.v]; bend(L,base,H); M.add_lod(L)
     if base in HORIZON:
         L=PMesh(); HORIZON[base](L,np.random.default_rng(sum(map(ord,base))*7)); bend(L,base,H); M.add_lod(L,.25)
     write_prop(OUT/f"{name}.glb",M); return name,near
@@ -74,7 +76,7 @@ def _box(M,c,h,col,bone):
     k=Mesh(["root"]); box(k,c,V(*h),col); v,n,cc,uv,_,_,f=k.arrays(); M.add(v,f,n,cc,uv,bone)
 JOBS={}
 # occlusion per prop: (strength, radius m, ground darkening height m)
-AO=dict(oak=(.10,1.0,.9,(.70,.78,.80)),oak_b=(.10,1.0,.9,(.70,.78,.80)),oak_c=(.10,1.0,.9,(.70,.78,.80)),birch=(.08,1.0,0.,(.74,.80,.82)),giant=(.16,2.0,1.6,(.66,.72,.76)),pine=(.25,1.2,.8),snowpine=(.2,1.2,.6),stormpine=(.25,1.0,.7),palm=(.6,1.2,.8),mushtree=(.5,1.3,.8),glowcap=(.4,1.3,.8),vine_b=(.6,.9,.6),vine_c=(.6,1.5,1.),basalt_b=(.7,1.0,.6,(.6,.55,.62)),basalt_c=(.7,1.5,1.,(.6,.55,.62)),willow=(.35,1.4,.9),silverwillow=(.2,1.4,.9,(.70,.78,.84)),moonstone=(.5,1.2,.7,(.6,.62,.74)),mossstump=(.5,.8,.4),lantern_fungus=(.3,.6,.4),cactus=(.45,.9,.7),deadtree=(.35,1.,.7),charred=(.35,1.,.7),sandrock_b=(.6,1.0,.6,(.62,.52,.55)),sandrock_c=(.6,1.6,1.,(.62,.52,.55)),bush=(.25,.5,.3),berrybush=(.25,.45,.25),
+AO=dict(oak=(.10,1.0,.9,(.70,.78,.80)),oak_b=(.10,1.0,.9,(.70,.78,.80)),oak_c=(.10,1.0,.9,(.70,.78,.80)),birch=(.08,1.0,0.,(.74,.80,.82)),giant=(.16,2.0,1.6,(.66,.72,.76)),pine=(.25,1.2,.8),snowpine=(.2,1.2,.6),stormpine=(.25,1.0,.7),palm=(.6,1.2,.8),mushtree=(.5,1.3,.8),glowcap=(.4,1.3,.8),vine_b=(.6,.9,.6),vine_c=(.6,1.5,1.),basalt_b=(.7,1.0,.6,(.6,.55,.62)),basalt_c=(.7,1.5,1.,(.6,.55,.62)),willow=(.35,1.4,.9),silverwillow=(.2,1.4,.9,(.70,.78,.84)),moonstone=(.5,1.2,.7,(.6,.62,.74)),mossstump=(.5,.8,.4),slate=(.5,.9,.6,(.55,.58,.68)),cairn=(.5,.6,.4),lantern_fungus=(.3,.6,.4),cactus=(.45,.9,.7),deadtree=(.35,1.,.7),charred=(.35,1.,.7),sandrock_b=(.6,1.0,.6,(.62,.52,.55)),sandrock_c=(.6,1.6,1.,(.62,.52,.55)),bush=(.25,.5,.3),berrybush=(.25,.45,.25),
         rock_a=(.8,.7,.3,(.55,.54,.52)),rock_b=(.85,1.1,.5,(.55,.54,.52)),rock_c=(.85,1.9,1.,(.55,.54,.52)),oreknob=(.7,.6,.35),fern=(.35,.4,.2),reeds=(.3,.5,.45),flowerpatch=(.2,.3,.12),
         **{n:(.55,.9,.6) for n in ("house","house_b","house_c")},**{n:(.6,.55,.35) for n in ("wall","gatepost","forge","well","woodpile","cart","haybale","barrels","crates","workbench","chest","tent","totem","planter","flowerpot","campfire","bench","fence","signpost","lantern_post","pen","laundry")})
 for n,mk in (TREES:=dict(oak=T.oak,oak_b=T.oak_b,oak_c=T.oak_c,birch=T.birch,giant=T.giant,pine=T.PINE,snowpine=I.snowpine,stormpine=T.STORMPINE,mushtree=T.mushtree,palm=T.palm,cactus=D.cactus,deadtree=D.snag("#6e5a48","#bca890"),charred=D.snag("#201a1c","#4c3c38",True),willow=N.willow,silverwillow=N.silverwillow,lantern_fungus=N.lantern_fungus)).items(): JOBS[n]=mk(False); JOBS[n+"_far"]=mk(True)
@@ -86,11 +88,12 @@ LOD['oreknob']=lambda M,rng: R.oreknob(M,rng,True)
 LOD['rock_c']=lambda M,rng: R.rock_c(M,rng,True)
 LOD['rock_b']=lambda M,rng: R.rock_b(M,rng,True)
 for k_ in ('flowerpatch','fern','reeds'): LOD[k_]=(lambda f: lambda M,rng: f(M,rng,True))(getattr(P,k_))
+LOD['drytuft']=lambda M,rng: __import__('prop_lands').drytuft(M,rng,True)
 LOD['rock_stack']=lambda M,rng: K.rock_stack(M,rng,True)
 LOD['rock_a']=lambda M,rng: R.rock_a(M,rng,True)
 HORIZON={n:TREES[n](2) for n in ("silverwillow","oak","oak_b","oak_c","birch","giant","pine","snowpine","stormpine","mushtree","palm")}
 import prop_lands as L
-for n in ("drybush","bones","charstump","slabs","toadstool","mossroot","lupine","moonstone","bogpod","mossstump"):
+for n in ("drybush","bones","charstump","slabs","toadstool","mossroot","lupine","moonstone","bogpod","mossstump","drytuft","heather","slate","fulgurite","rimebush","snowmound","cairn"):
     JOBS[n]=getattr(L,n); JOBS[n+"_far"]=(lambda f: lambda M,rng: f(M,rng,True))(getattr(L,n))
 def far_stones(cols,parts):
     def f(M,rng):
