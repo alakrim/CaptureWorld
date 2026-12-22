@@ -182,7 +182,7 @@ func prop_mat(kind: String) -> ShaderMaterial:
 			_mats[kind] = rk; return rk
 		var m := ShaderMaterial.new(); m.shader = load("res://shaders/prop.gdshader"); var far: float = [340.0, 520.0, 760.0][Game.quality]
 		m.set_shader_parameter("leaf_tex", load("res://assets/props/foliage.png")); m.set_shader_parameter("paint_tex", load("res://assets/props/paint.png"))
-		if _tex.has("ground"): m.set_shader_parameter("ground_tex", _tex.ground)
+		if _tex.has("ground"): m.set_shader_parameter("ground_tex", _tex.ground); m.set_shader_parameter("noise_tex", _tex.noise)
 		match kind:
 			"near": m.set_shader_parameter("far_limit", NEAR)
 			"small": m.set_shader_parameter("far_limit", [55.0, 80.0, 100.0][Game.quality])

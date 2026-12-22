@@ -11,15 +11,17 @@ uniform vec4 tint : source_color = vec4(1.0);
 uniform float glow_mul = 1.0;
 uniform sampler2D leaf_tex : filter_linear_mipmap, repeat_disable;
 uniform sampler2D paint_tex : filter_linear_mipmap, repeat_enable;
+uniform sampler2D noise_tex : filter_linear, repeat_enable, hint_default_white;   // the clouds that also cross the ground
 uniform sampler2D ground_tex : filter_linear, repeat_disable, hint_default_transparent;
 // UV2 (see tools/art/prop_kit.py): x > 0 cut-out card from the leaf atlas, x < 0 painted grain,
 // x = 0 and y > 0 flower petals, coloured per patch; x = 0 and y < 0 "ground cover" (moss, tufts at a rock's foot): takes the colour of the land it stands on
-varying float glow; varying vec3 wv; varying flat vec3 origin; varying vec3 op; varying vec3 on; varying float card;
+varying float glow; varying vec3 wv; varying flat vec3 origin; varying vec3 op; varying vec3 on; varying float card; varying float cloud;
 void vertex() {
 	op = VERTEX; on = NORMAL; card = step(0.0001, UV2.x);
 	vec3 o = MODEL_MATRIX[3].xyz; origin = o; float d = distance(o.xz, player_pos.xz);
 	float k = step(near_limit, d) * smoothstep(far_limit, far_limit * 0.92, d);
 	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	cloud = mix(0.66, 1.0, smoothstep(0.40, 0.56, textureLod(noise_tex, w.xz * 0.00115 + TIME * vec2(0.0016, 0.0009), 0.0).r));
 	float t = TIME * 1.6; float amp = (UV.y * 0.16 + max(VERTEX.y - 0.6, 0.0) * 0.006 * height_sway) * wind * sway;
 	VERTEX += vec3(sin(t + w.x * 0.35 + w.z * 0.2), 0.25 * sin(t * 1.7 + w.x), cos(t * 0.8 + w.z * 0.4)) * amp;
 	VERTEX *= k; glow = UV.x; wv = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -60,4 +62,4 @@ void fragment() {
 }
 // leaves let some sun through their neighbours, or crowns turn into noise (the sun only: a lamp must keep
 // its falloff, or one campfire paints every card of a tile orange and far crowns glow lime)
-void light() { toon_light(NORMAL, LIGHT, VIEW, LIGHT_IS_DIRECTIONAL ? mix(ATTENUATION, 1.0, card * 0.5) : ATTENUATION, LIGHT_COLOR, ALBEDO, LIGHT_IS_DIRECTIONAL, 0.5, DIFFUSE_LIGHT, SPECULAR_LIGHT); }
+void light() { toon_light(NORMAL, LIGHT, VIEW, LIGHT_IS_DIRECTIONAL ? mix(ATTENUATION, 1.0, card * 0.5) * cloud : ATTENUATION, LIGHT_COLOR, ALBEDO, LIGHT_IS_DIRECTIONAL, 0.5, DIFFUSE_LIGHT, SPECULAR_LIGHT); }
