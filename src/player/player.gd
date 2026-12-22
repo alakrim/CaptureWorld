@@ -24,6 +24,7 @@ var gliding := false
 var swimming := false
 var climbing := false
 var _ripple := 0.0
+var _room := 1.0             # how much of its distance the lens has before stone gets in the way
 var _face := Vector2.ZERO      # the way out of the cliff the Warden hangs on
 var riding := false
 var downed := false
@@ -251,7 +252,10 @@ func _camera(dt: float) -> void:
 	_clear_view(focus, 0.62 + _battle * 1.05, dist, dt)
 	var q := Basis.from_euler(Vector3(cam_pitch - _battle * 0.05 - (clampf(seat_back * 0.05, 0.05, 0.22) if riding else 0.0), cam_yaw + swing, 0)); focus += q.x * (0.62 + _battle * 1.05); var want := focus + q.z * dist * pull; want.y += maxf(0.0, pull - 1.0) * dist * 0.3
 	# hewn faces stand a little in front of the slope behind them, so the lens keeps a shoulder's width from both sides
-	for k in range(1, 11): var s := focus.lerp(want, k / 10.0); if s.y < _wall(s, q.x) + 0.35: want = focus.lerp(want, maxf(0.16, (k - 1.0) / 10.0)); want.y = maxf(want.y, Game.world.height_at(want.x, want.z) + 0.4); break
+	var room := 1.0
+	for k in range(1, 13): var s := focus.lerp(want, k / 12.0); if s.y < _wall(s, q.x) + 0.35 or Game.world.in_stone(s, 0.45): room = maxf(0.16, (k - 1.0) / 12.0); break
+	_room = room if room < _room else move_toward(_room, room, dt * 0.9)          # in at once, out again without a jolt
+	if _room < 1.0: want = focus.lerp(want, _room); want.y = maxf(want.y + (1.0 - _room) * 0.45, Game.world.height_at(want.x, want.z) + 0.4)
 	if Game.world.height_at(want.x, want.z) < 0.0: want.y = maxf(want.y, 0.55)   # stay above the water line
 	cam.global_position = cam.global_position.lerp(want, minf(1.0, dt * 14.0)) if cam.global_position.distance_to(want) < 20.0 else want; var tr := FX.one.shake * FX.one.shake; cam.global_basis = q * Basis.from_euler(Vector3(sin(_t * 47.0) + sin(_t * 31.0), sin(_t * 41.0 + 1.0) + sin(_t * 27.0), sin(_t * 37.0 + 2.0)) * tr * 0.020); _keep_both(dt); cam.fov = lerpf(cam.fov, 62.0 if speed_now > 7.0 else 55.0, dt * 3.0)
 	_talk_camera(dt)

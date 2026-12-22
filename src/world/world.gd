@@ -147,6 +147,7 @@ func _stone(p: Vector3, r: float) -> Vector3:
 		var push: float = z * sxz - q[6] * maxf(0.0, p.y - foot.y) + r - v
 		if push > 0.0: p.x += out.x * push; p.z += out.y * push; stone_out = out
 	return p
+func in_stone(p: Vector3, r: float) -> bool: return _stone(p, r) != p
 var smoke: Array = []         # [where, how much] chimneys that are lit
 var solids: Array = []        # [pos, radius] from village and camp structures
 
