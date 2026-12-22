@@ -34,8 +34,8 @@ static func rows(F: FX, table: Array, el: String, p: Vector3, r: float, toward :
 ## The blow lands. `how` is the attacker's style: bites leave jaws, claws leave marks.
 static func impact(F: FX, p: Vector3, el: String, r: float, how := "", power := 0.5, toward := Vector3.ZERO) -> void:
 	if not F.seen(p): return
-	var cam := F.get_viewport().get_camera_3d(); var front := p + (cam.global_position - p).normalized() * r * 0.8; r = clampf(r, 0.45, 2.6) * lerpf(0.85, 1.25, power)
-	rows(F, HIT[el], el, front, r, toward); F.light(front, col(el, 0).lightened(0.2), 2.0 + power * 2.0)
+	var cam := F.get_viewport().get_camera_3d(); var front := p + (cam.global_position - p).normalized() * r * 0.8; r = clampf(r, 0.45, 2.6) * lerpf(0.55, 0.85, power)      # a burst marks the spot; it must not hide who was struck
+	rows(F, HIT[el], el, front, r, toward); F.light(front, col(el, 0).lightened(0.2), 0.7 + power * 0.9)
 	var ink := col(el, 1)
 	match how:
 		"bite", "peck": F.put(FX.JAWS, front, Vector3.ZERO, 0.26, r * 1.25, r * 0.62, ink, 0.15, 0, 0, 0, 1.0, 0.0)

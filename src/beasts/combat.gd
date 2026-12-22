@@ -44,7 +44,11 @@ static func _feel(a: Beast, M: Dictionary, t: Node3D, heavy: float) -> void:
 	var ours := a.kind == Beast.COMPANION or (b != null and b.kind == Beast.COMPANION) or t is Player
 	Sfx.at("hit_" + String(M.element), p, clampf(1.16 - r * 0.10 - heavy * 0.12, 0.7, 1.2), -9.0 + heavy * 5.0 - (0.0 if ours else 5.0))
 	if ours: Sfx.fight(); F.quake(p, 0.10 + heavy * 0.42)
-	var hold := 0.03 + heavy * 0.07; if M.kind in ["melee", "dash"]: a.model.motion.freeze = hold
+	# a streak from the striker to the struck: who did this to whom, in one look
+	if M.kind in ["melee", "dash"]:
+		var from := a.mid(); var go := p - to * r * 0.6 - from
+		for i in 5: F.put(FX.ALONG + FX.DOT, from + go * (0.12 * i), go / 0.16, 0.12 + 0.012 * i, 0.09 + 0.012 * i, 0.04, FXElements.col(M.element, 1), 0.5, 0, 6.0, 0, 3.2)
+	var hold := 0.07 + heavy * 0.06; if M.kind in ["melee", "dash"]: a.model.motion.freeze = hold
 	if b: b.model.motion.freeze = hold
 static func foes(a: Beast, r: float) -> Array:
 	var out := []; var E: Ecosystem = Game.world.eco

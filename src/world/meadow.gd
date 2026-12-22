@@ -5,6 +5,8 @@ var layers: Array = []         # MultiMesh of each layer, nearest first
 var _ling: MultiMeshInstance3D  # heather tufts, drawn only about the storm heights
 var _r := RandomNumberGenerator.new()
 var _bare := true
+var _keep: Array = []      # how many each layer holds when nothing thins it
+var _walled := 1.0         # share of the blades drawn: the turf inside Hearthwall is walked on
 const WAKE := 7
 var _wake := PackedVector4Array()   # where the runner has just been: x, z, half width, strength
 var _wake_t := 0.0
@@ -42,6 +44,7 @@ func _process(dt: float) -> void:
 	if Game.world == null or Game.world.eco == null or Game.world.main.player == null: return
 	_trail(dt)
 	var at: Vector3 = Game.world.main.player.global_position; var near: Array = []
+	_share(lerpf(0.5, 1.0, smoothstep(34.0, 48.0, Vector2(at.x, at.z - 360.0).length())))
 	_ling.visible = [Vector2.ZERO, Vector2(22, 0), Vector2(-22, 0), Vector2(0, 22), Vector2(0, -22)].any(func(d): return Game.world.biome_at(at.x + d.x, at.z + d.y) == "stormcrest")
 	for b in Game.world.eco.beasts:
 		if is_instance_valid(b) and b.model and b.is_inside_tree():
@@ -57,7 +60,13 @@ func _process(dt: float) -> void:
 
 ## Thins the meadow on a device that struggles.
 func thin() -> void:
-	for mm in layers: mm.visible_instance_count = maxi(200, (mm.visible_instance_count if mm.visible_instance_count > 0 else mm.instance_count) * 2 / 3)
+	for i in layers.size(): _keep[i] = maxi(200, _keep[i] * 2 / 3)
+	_share(_walled, true)
+
+func _share(f: float, force := false) -> void:
+	if not force and absf(f - _walled) < 0.02: return
+	_walled = f
+	for i in layers.size(): layers[i].visible_instance_count = int(_keep[i] * (f if i < 2 else 1.0))
 
 func _layer(W: World, mesh: Mesh, n: int, a: float, bloom: float) -> void:
 	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = mesh; mm.instance_count = n
@@ -71,7 +80,7 @@ func _layer(W: World, mesh: Mesh, n: int, a: float, bloom: float) -> void:
 		var s := Shader.new(); s.code = mat.shader.code.replace("specular_disabled;", "specular_disabled, shadows_disabled;"); mat.shader = s; for k in W._tex: mat.set_shader_parameter(k + "_tex", W._tex[k])
 	mat.set_shader_parameter("area", a); mat.set_shader_parameter("bloom", bloom)
 	var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.material_override = mat; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mi.custom_aabb = AABB(Vector3(-2000, -50, -2000), Vector3(4000, 400, 4000)); add_child(mi); layers.append(mm)
+	mi.custom_aabb = AABB(Vector3(-2000, -50, -2000), Vector3(4000, 400, 4000)); add_child(mi); layers.append(mm); _keep.append(n)
 
 func _mesh(P: PackedVector3Array, N: PackedVector3Array, U: PackedVector2Array, C: PackedColorArray) -> Mesh:
 	var a := []; a.resize(Mesh.ARRAY_MAX); a[Mesh.ARRAY_VERTEX] = P; a[Mesh.ARRAY_NORMAL] = N; a[Mesh.ARRAY_TEX_UV] = U; a[Mesh.ARRAY_COLOR] = C

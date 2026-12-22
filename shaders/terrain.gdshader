@@ -15,6 +15,7 @@ varying vec3 wp; varying float cloud; varying float stony;
 #include "res://shaders/rockpaint.gdshaderinc"
 #include "res://shaders/wind.gdshaderinc"
 float hgt(ivec2 p) { vec2 c = texelFetch(height_tex, clamp(p, ivec2(0), ivec2(1600)), 0).rg; return (c.r * 255.0 + c.g * 65280.0) / 200.0 - 30.0; }
+float rnd(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 void vertex() {
 	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	w.y = hgt(ivec2(round((w.xz + 1600.0) / 2.0))) - UV.y;
@@ -54,9 +55,47 @@ void fragment() {
 	g *= mix(vec3(1.0), vec3(1.27, 1.23, 1.02), front * ax.r * lush) * (1.0 + front * sand * 0.10);
 	// trodden earth with a ragged grassy edge
 	float m = aux.b + (s1.r - 0.5) * 0.42 * near + (s2.g - 0.5) * 0.30; float path = smoothstep(0.44, 0.56, m);
-	vec3 e = mix(g0 * 0.80 + vec3(0.07, 0.06, 0.05), vec3(0.93, 0.82, 0.60), ax.a) * (1.0 + (s1.g - 0.5) * 0.42 * near + (s2.g - 0.5) * 0.46); e = mix(e, vec3(0.74, 0.70, 0.63) * (0.55 + s1.b * 0.75), step(0.02, s1.b) * near * 0.85);
-	g = mix(g, g * vec3(1.28, 1.08, 0.74), smoothstep(0.14, 0.44, m) * (1.0 - path) * ax.a);     // grass worn thin and yellow beside the way
+	vec3 e = mix(g0 * 0.80 + vec3(0.07, 0.06, 0.05), vec3(0.93, 0.82, 0.60), ax.a) * (1.0 + (s1.g - 0.5) * 0.42 * near + (s2.g - 0.5) * 0.46); 
+	float verge = smoothstep(0.12, 0.44, m) * (1.0 - path) * ax.a;     // beside the way the turf is worn down to the sand, with broken blades lying in it
+	g = mix(g, e * vec3(0.90, 0.93, 0.82), verge * clamp(0.35 + (s2.g - 0.5) * 1.4 + (s1.r - 0.5) * 0.9, 0.0, 0.9));
 	g = mix(g, e, path); g *= 1.0 - 0.10 * smoothstep(0.30, 0.46, m) * smoothstep(0.62, 0.50, m);
+	float walk = 1.0 - smoothstep(22.0, 40.0, d);
+	if (walk > 0.0 && m > 0.12) {
+		float edge = smoothstep(0.95, 0.70, m) * smoothstep(0.24, 0.46, m);     // pebbles are kicked to the sides
+		for (int k = 0; k < 2; k++) {
+			float sc = k == 0 ? 2.3 : 5.5; vec2 pc = wp.xz * sc + float(k) * 17.3; vec2 id = floor(pc); float h1 = rnd(id); float h2 = rnd(id + 7.7); float h3 = rnd(id + 13.1);
+			if (h1 > 0.010 + edge * (k == 0 ? 0.50 : 0.55)) continue;
+			float a_ = h2 * 6.28; vec2 q = fract(pc) - 0.5 - (vec2(h2, h3) - 0.5) * 0.4; q = vec2(q.x * cos(a_) + q.y * sin(a_), q.y * cos(a_) - q.x * sin(a_));
+			float rr = 0.12 + h3 * h3 * 0.28; float dd = length(q * vec2(1.0, 1.0 + h2 * 0.9)) + (s1.r - 0.5) * 0.10;
+			g *= 1.0 - 0.22 * walk * smoothstep(rr * 1.6, rr * 0.9, length(q - vec2(0.05, 0.08))) * (1.0 - step(dd, rr));
+			g = mix(g, mix(vec3(0.50, 0.46, 0.41), vec3(0.82, 0.78, 0.68), h3) * (1.05 - (q.y + q.x * 0.4) * 1.1), walk * smoothstep(rr, rr * 0.75, dd));
+		}
+		vec2 bc = wp.xz * 3.6; vec2 bi = floor(bc); float b1 = rnd(bi + 3.3); float a2 = rnd(bi + 9.9) * 6.28; vec2 bq = fract(bc) - 0.5; vec2 bd = vec2(cos(a2), sin(a2));
+		float blade = step(0.55, b1) * smoothstep(0.075, 0.025, abs(dot(bq, vec2(-bd.y, bd.x)))) * smoothstep(0.46, 0.20, abs(dot(bq, bd)));
+		g = mix(g, mix(vec3(0.83, 0.74, 0.40), vec3(0.50, 0.56, 0.22), step(0.8, b1)), blade * verge * walk * 0.85);
+	}
+	// Hearthwall's square: cart ruts round the fire and out to the gates, worn slabs about the fire and the well
+	vec2 hw = wp.xz - vec2(0.0, 360.0); float hr = length(hw);
+	if (hr < 34.0) {
+		float wob = (s2.g - 0.5) * 0.7; float ring = abs(hr - 14.2 + wob); float ru = abs(ring - 0.72);
+		vec2 g1 = normalize(vec2(170.0, -190.0)); vec2 g2 = normalize(vec2(0.13, 1.0));
+		if (dot(hw, g1) > 12.0) ru = min(ru, abs(abs(dot(hw, vec2(-g1.y, g1.x)) + wob) - 0.72));
+		if (dot(hw, g2) > 12.0) ru = min(ru, abs(abs(dot(hw, vec2(-g2.y, g2.x)) + wob) - 0.72));
+		float rut = smoothstep(0.44, 0.16, ru) * path * smoothstep(0.16, 0.40, texture(noise_tex, wp.xz * 0.07).r + (s1.r - 0.5) * 0.2);
+		g = mix(g, g * vec3(0.56, 0.47, 0.40), rut); g *= 1.0 + 0.20 * smoothstep(0.22, 0.0, abs(ru - 0.54)) * path;     // pressed earth between two low pale ridges
+		float lay = max(smoothstep(4.4, 3.2, hr + wob * 1.5) * smoothstep(1.0, 1.2, hr), smoothstep(3.6, 2.6, length(wp.xz - vec2(9.5, 350.0)) + wob * 1.5));
+		if (lay > 0.0) {
+			vec2 sc2 = wp.xz * 1.55 + (texture(noise_tex, wp.xz * 0.23).rg - 0.5) * 0.5; vec2 ci = floor(sc2); vec2 cf = fract(sc2); float f1 = 8.0; float f2 = 8.0; vec2 who = ci;
+			for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { vec2 o = vec2(float(i), float(j)); vec2 c_ = o + vec2(rnd(ci + o), rnd(ci + o + 5.1)) * 0.8 + 0.1 - cf; float dd = dot(c_, c_); if (dd < f1) { f2 = f1; f1 = dd; who = ci + o; } else f2 = min(f2, dd); }
+			float e_ = sqrt(f2) - sqrt(f1) + (s1.r - 0.5) * 0.09; float gap = smoothstep(0.05, 0.11, e_); float stone = step(1.0 - lay * 0.92, rnd(who + 2.2)) * step(0.14, rnd(who + 4.4));
+			// warm, foot-worn faces with rounded pale rims; moss and soil fill the joints
+			vec3 slab = mix(vec3(0.62, 0.54, 0.43), vec3(0.76, 0.69, 0.55), rnd(who)) * (1.0 + (s1.g - 0.5) * 0.55 + (s2.g - 0.5) * 0.25);
+			slab *= 1.0 + 0.16 * smoothstep(0.24, 0.12, e_) - 0.10 * smoothstep(0.30, 0.0, sqrt(f1)) + 0.0;
+			vec3 joint = mix(vec3(0.34, 0.29, 0.20), vec3(0.34, 0.45, 0.16), smoothstep(0.40, 0.62, texture(noise_tex, wp.xz * 0.31).r + (s1.b - 0.1) * 0.6));
+			slab = mix(slab, joint * 1.25, smoothstep(0.55, 0.75, texture(noise_tex, wp.xz * 0.53 + 0.4).r) * smoothstep(0.34, 0.14, e_));
+			g = mix(g, mix(joint, slab, gap), stone);
+		}
+	}
 	// cliffs: hewn blocks from two sides, larger ones for the distance
 	vec2 ux = vec2(wp.z, -wp.y); vec2 uz = vec2(wp.x, -wp.y);
 	vec3 fn = normalize(cross(dFdx(wp), dFdy(wp))); float ny = n.y; vec3 normal_tex_n = abs(n); n.y = mix(n.y, min(n.y, abs(fn.y)), (1.0 - smoothstep(300.0, 500.0, d)) * smoothstep(0.64, 0.52, abs(fn.y))); // a steep facet is stone, whatever its corners say

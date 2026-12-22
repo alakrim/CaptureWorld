@@ -78,7 +78,9 @@ func hit(amount: float, by: Node3D, eff := 1.0, crit := false) -> void:
 	if dead or bonding: return
 	if status.has("sleep"): status.erase("sleep")
 	data.hp = maxf(0.0, data.hp - amount); model.hurt((global_position - by.global_position).normalized() if is_instance_valid(by) else Vector3.ZERO, clampf(amount / max_hp() * 6.0, 0.15, 1.0)); stagger_pool += amount * eff; if state == "sleep": state = "idle"
-	FX.one.number(mid() + Vector3(0, 0.5, 0), str(int(ceil(amount))) + ("!" if crit else ""), Color("#ffd24a") if eff > 1.1 else (Color("#a8b0b8") if eff < 0.9 else Color.WHITE), crit or eff > 1.1)
+	var ours := kind == COMPANION; var lens := get_viewport().get_camera_3d(); var side := Vector3.ZERO
+	if lens: side = lens.global_basis.x * (model.radius() * 0.9 + 0.35) * (1.0 if lens.unproject_position(mid()).x > (lens.unproject_position((by as Node3D).global_position).x if is_instance_valid(by) else 0.0) else -1.0)
+	FX.one.number(mid() + side + Vector3(0, 0.25, 0), str(int(ceil(amount))) + ("!" if crit else ""), Color("#ff8a7a") if ours else (Color("#ffd24a") if eff > 1.1 else (Color("#a8b0b8") if eff < 0.9 else Color.WHITE)), crit or eff > 1.1)
 	if randf() < 0.35: Sfx.voice(self, -13.0, 1.12)
 	if stagger_pool > max_hp() * 0.34: stagger_pool = 0.0; stagger = 2.2; FX.one.number(mid() + Vector3(0, 1.0, 0), "STAGGERED", Color("#ffe08a"), true)
 	if kind == WILD and by: _provoked(by)
@@ -120,6 +122,7 @@ func _process(dt: float) -> void:
 	fight_t = fight_t + dt if state == "fight" else maxf(0.0, fight_t - dt * 3.0)
 	if _cast > 0.0:
 		_cast -= dt
+		if kind == WILD: model.motion.tell = clampf(1.0 - _cast / maxf(0.05, float(DB.moves[cast_move].windup)), 0.0, 1.0) if _cast > 0.0 else 0.0
 		if _cast < 0.07 and not _swung: _swung = true; model.strike()
 		if _cast <= 0.0 and can_act() and _cast_cb.is_valid(): _cast_cb.call()
 	var want := Vector3.ZERO

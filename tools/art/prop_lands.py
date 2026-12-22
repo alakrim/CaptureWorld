@@ -359,3 +359,10 @@ def sporepod(M,rng,far=False):
     for i in range(3 if far else 7):
         a=i*.9; d=V(np.cos(a),0,np.sin(a)); s=V(-d[2],0,d[0]); l=rng.uniform(.4,.7)
         ribbon(M,[d*.05+V(0,.02,0),d*l*.6+V(0,.22,0),d*l+V(0,.06,0)],[s]*3,[.05,.09,.01],[hexc("#201c4c"),hexc("#343c84"),hexc("#4c9cb4")],[V(0,1,0)]*3,[0,.15,.3],glow=.1)
+
+def grasstuft(M,rng,far=False):
+    """a tuft of long grass that the scythe cannot reach: at the foot of walls and fences"""
+    for i in range(5 if far else 26):
+        a=i*2.39996+rng.uniform(-.3,.3); o=V(np.cos(a),0,np.sin(a)); w=V(-o[2],0,o[0])*(.05 if far else .02); b=o*rng.uniform(.02,.28)+V(0,-.03,0); h=rng.uniform(.3,.72)
+        m=b+o*h*.18+V(0,h*.72,0); t=b+o*h*rng.uniform(.4,.8)+V(0,h*rng.uniform(.85,1.05),0); c0,c1,c2=hexc("#3e6428"),hexc("#6e9a36"),hexc("#b4c858")
+        P=np.array([b-w,b+w,m+w*.7,m-w*.7,t]); F=np.array([(0,1,2),(0,2,3),(3,2,4)]); M.add(P,np.vstack([F,F[:,::-1]]),[V(0,1,0)]*5,[c0,c0,c1,c1,c2],np.array([(0,0),(0,0),(0,.2),(0,.2),(0,.45)]),occ=.1)

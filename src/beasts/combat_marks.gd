@@ -75,6 +75,7 @@ func _process(dt: float) -> void:
 		if b != lock: _band(b.global_position, r - 0.13, r, Color(red, 0.85))
 		if b._cast > 0.0 and b.cast_move != "":
 			var k := 1.0 - clampf(b._cast / maxf(0.05, float(DB.moves[b.cast_move].windup)), 0.0, 1.0)
+			_timing(b, k)
 			_band(b.global_position, 0.0, r * k, Color(red, 0.22 + 0.2 * k))
 			_band(b.global_position, r * k - 0.08, r * k, Color(1.0, 0.75, 0.6, 0.9))
 	if c and not c.dead and (lock or not foes.is_empty()):
@@ -97,6 +98,16 @@ func _process(dt: float) -> void:
 					_quad(tip, tip - f * 0.14, from + f * (at - 0.14) + side * s * 0.3, from + f * at + side * s * 0.3, col)
 				at += 0.9
 	_mesh.surface_end()
+
+# A ring closes on whoever the blow is meant for and turns white as it meets the inner one: move now.
+func _timing(b: Beast, k: float) -> void:
+	var t: Node3D = b.target
+	if not is_instance_valid(t) or DB.moves[b.cast_move].kind == "area": return
+	var inner := _radius(t) * 0.8 if t is Beast else 0.6
+	var col := Color(1.0, 0.95, 0.85, 1.0) if k > 0.7 else Color(1.0, 0.42, 0.25, 0.9)
+	_band(t.global_position, inner - 0.05, inner + 0.03, Color(col, 0.55))
+	var r := inner * lerpf(2.8, 1.0, k)
+	_band(t.global_position, r - (0.18 if k > 0.7 else 0.11), r, col)
 
 # The grass lies down under whoever is marked, so rings and small beasts can be seen.
 func _mow(lock: Beast, c: Beast, foes: Array, dt: float) -> void:

@@ -43,8 +43,8 @@ void sky() {
 	if (ridges > 0.01 && d.y < 0.3) {
 		float a_ = atan(d.x, d.z) / 6.28318; vec3 air = horizon.rgb; vec3 deep = mix(top.rgb, horizon.rgb, 0.30) * vec3(0.62, 0.78, 0.90);
 		for (int i = 0; i < 3; i++) {     // far and pale first, each nearer one darker
-			float fi = float(i); float hh = range_h(a_, 0.13 + fi * 0.29, 0.165 - fi * 0.042, 0.095 - fi * 0.018); float foot = hh - 0.075;
-			vec3 rc = mix(air, deep, 0.42 + fi * 0.24); rc = mix(rc, air * 1.04, smoothstep(hh - 0.012, foot, d.y) * 0.85);     // mist lies at its foot
+			float fi = float(i); float hh = range_h(a_, 0.13 + fi * 0.29, 0.165 - fi * 0.042, 0.095 - fi * 0.018); float foot = hh - (i == 2 ? 0.055 : 0.075);
+			vec3 rc = mix(air, deep, 0.42 + fi * 0.24); rc = mix(rc, air * 1.04, smoothstep(hh - 0.012, foot, d.y) * (i == 2 ? 1.0 : 0.85));     // mist lies at its foot
 			c = mix(c, rc, smoothstep(hh + 0.0015, hh - 0.0015, d.y) * ridges * (1.0 - grey * 0.8));
 		}
 	}

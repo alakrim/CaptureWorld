@@ -350,6 +350,8 @@ func _stream() -> void:
 		if big: continue
 		var d := maxf(absf((c % NC + 0.5) * CHUNK - HALF - focus.x), absf((c / NC + 0.5) * CHUNK - HALF - focus.z))
 		var l := 0 if d < 110 * K else (1 if d < 230 * K else (2 if d < 480 * K else 3))
+		# from inside Hearthwall's walls the land behind the houses is half hidden: the next coarser grid serves
+		if l == 0 and Vector2(focus.x, focus.z - 360.0).length() < 40.0 and Vector2(maxf(0.0, absf((c % NC + 0.5) * CHUNK - HALF) - CHUNK * 0.5), maxf(0.0, absf((c / NC + 0.5) * CHUNK - HALF - 360.0) - CHUNK * 0.5)).length() > 20.0: l = 1
 		if l != _lod[c]: _lod[c] = l; _chunks[c].mesh = _grids[l]
 	var want := {}; var r := int(ceil((NEAR + 10) / CHUNK)); var cx := int((focus.x + HALF) / CHUNK); var cz := int((focus.z + HALF) / CHUNK)
 	for j in range(cz - r, cz + r + 1): for i in range(cx - r, cx + r + 1): if i >= 0 and j >= 0 and i < NC and j < NC and Vector2(maxf(0.0, absf((i + 0.5) * CHUNK - HALF - focus.x) - CHUNK * 0.5), maxf(0.0, absf((j + 0.5) * CHUNK - HALF - focus.z) - CHUNK * 0.5)).length() < NEAR + 10.0: want[j * NC + i] = true

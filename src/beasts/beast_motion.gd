@@ -78,6 +78,7 @@ var _duty := 0.5
 var _amp := 0.0
 var _lift := 0.0
 var freeze := 0.0              # a blow holds both sides still for an instant
+var tell := 0.0               # 0..1 through a wild wind-up: the last of it shows red, the moment to get out
 var _back := Vector3.ZERO      # how far the back moves, so riders move with it
 var _lin := Vector3.ZERO       # how the body travels, in its own frame and unscaled
 var _om := 0.0                 # how fast it turns
@@ -99,7 +100,7 @@ func release(kind := "") -> void:
 	if kind != "" or _style == "": _style = style(kind if kind != "" else "melee")
 	_rel = 0.0; _wind = maxf(_wind, 0.35); emote = ""
 func hurt(away: Vector3, force: float) -> void:
-	_flash = 1.0; emote = ""; var local := away.rotated(Vector3.UP, -m.rotation.y) if away != Vector3.ZERO else Vector3(0, 0, 1)
+	_flash = 1.5; emote = ""; var local := away.rotated(Vector3.UP, -m.rotation.y) if away != Vector3.ZERO else Vector3(0, 0, 1)
 	_recoil_v += (5.0 + 4.0 * force) * (0.6 if m.size > 2.5 else 1.0); _recoil_side = clampf(local.x, -1.0, 1.0); _sq_v += 2.2; _side = 1.0 if local.x >= 0.0 else -1.0
 func land(force: float) -> void: _sq_v += clampf(force, 0.0, 3.0)
 func habit(n: String) -> void: emote = n; emote_t = 0.0
@@ -200,7 +201,7 @@ func step(dt: float) -> void:
 		if hop: if int(phase + 0.18) != int(was + 0.18): m.on_step.call(run)
 		elif int(phase * 2.0) != int(was * 2.0): m.on_step.call(run)
 
-	var pitch := A[0] + rc * 0.22 + _lag.x * 0.35; var y := A[1] * L; var z := A[2] * maxf(L, 0.35) - rc * 0.30; var roll := A[3] + rc * _recoil_side * 0.25; var yaw := A[4]; var chest := A[5]; var chest_y := 0.0; var sq := A[13] + _sq * 0.12
+	var pitch := A[0] + rc * 0.22 + _lag.x * 0.35; var y := A[1] * L; var z := A[2] * maxf(L, 0.35) - rc * 0.55; var roll := A[3] + rc * _recoil_side * 0.25; var yaw := A[4]; var chest := A[5]; var chest_y := 0.0; var sq := A[13] + _sq * 0.12
 	var br := sin(t * (1.3 if sl > 0.5 else 2.3)); y += br * 0.010; sq += br * 0.008 * (1.0 + sl)
 	var air := 0.0; var hopk := 0.0
 	if hop:
@@ -258,7 +259,8 @@ func step(dt: float) -> void:
 	_rot(m.b_jaw, -clampf(A[8], -0.05, 1.0) * 0.62 - nib * 0.22 - al * 0.06 - rc * 0.35 - dn * 0.25 - run * mv * (0.16 + 0.08 * sin(c)))
 	blink -= dt; if blink < -0.13: blink = randf_range(1.4, 5.0) if randf() > 0.2 else 0.12
 	if m.b_eyes >= 0: m.skel.set_bone_pose_scale(m.b_eyes, Vector3(1, clampf((1.0 + al * 0.10 - 0.35 * clampf(_wind, 0.0, 1.0) - (1.0 if blink < 0.0 else 0.0) - clampf(rc * 2.2, 0.0, 0.85) - (0.85 * e if emote == "yawn" or emote == "shake" else 0.0)) * (1.0 - sl) * (1.0 - dn), 0.07, 1.12), 1))
-	m.mat.set_shader_parameter("flash", Color(1.0, 0.96, 0.88, _flash * _flash * 0.62))
+	var white := minf(_flash, 1.0); var red := smoothstep(0.55, 0.75, tell) * (0.30 + 0.22 * sin(t * 30.0))
+	m.mat.set_shader_parameter("flash", Color(1.0, 0.96, 0.88, white * white * 0.75) if white * white * 0.75 >= red else Color(1.0, 0.22, 0.12, red))
 
 	# ---- legs
 	if not m.legs.is_empty(): _legs(c, y, z, mv, fl if hover or not splay else 0.0, sl, dn, al, fore, scratch, hop, hopk, bird, splay, run, trot, si)

@@ -90,7 +90,17 @@ func _village() -> void:
 	for k in 18:   # flowers along the foot of the wall
 		var a := k * TAU / 18.0 + 0.11; if gates.any(func(g): return absf(wrapf(a - g, -PI, PI)) < 0.16): continue
 		put.call("flowerpatch" if k % 3 else "bush", c + Vector3(cos(a), 0, sin(a)) * (38.2 if k % 2 else 37.6), k * 1.7)
-	for n in many: W.place_many(n, many[n], not n in ["flowerpatch", "flowerpot", "fence", "bench", "signpost"])
+	var tr := RandomNumberGenerator.new(); tr.seed = 9      # long grass where nobody walks: along the wall, behind the houses, about the well and the posts
+	var tuft := func(p: Vector3): put.call("grasstuft", p, tr.randf() * TAU, 0.0, tr.randf_range(0.6, 1.25))
+	for i in 150:
+		var a := i * TAU / 150.0 + tr.randf_range(-0.02, 0.02); if gates.any(func(g): return absf(wrapf(a - g, -PI, PI)) < 0.14): continue
+		tuft.call(c + Vector3(cos(a), 0, sin(a)) * (39.2 if i % 3 else 40.9))
+	for i in 6:
+		var a := VillageLife.house_angle(i); var out := Vector3(cos(a), 0, sin(a)); var side := Vector3(sin(a), 0, -cos(a)); var h := c + out * 26.0
+		for k in 12: tuft.call(h + side * tr.randf_range(-3.6, 3.6) + out * (3.0 + tr.randf_range(0.0, 0.7)) if k < 6 else h + side * (3.3 + tr.randf_range(0.0, 0.5)) * (1 if k % 2 else -1) + out * tr.randf_range(-2.2, 2.6))
+		for e in [-1, 1]: for k in [-0.9, 0.3]: tuft.call(h + side * (e * 2.75 + k) + out * -3.9)
+	for k in 9: var a := k * 0.7; tuft.call(c + Vector3(9.5, 0, -10.0) + Vector3(cos(a), 0, sin(a)) * tr.randf_range(1.7, 2.1))
+	for n in many: W.place_many(n, many[n], not n in ["flowerpatch", "flowerpot", "fence", "bench", "signpost", "grasstuft"])
 	for q in [["campfire", 0, 0], ["forge", -9, 5]]: var f := c + Vector3(q[1], 0, q[2]); f.y = W.height_at(f.x, f.z); many[q[0]] = [Transform3D(Basis(), f)]
 	W.place_halos(many)
 	for q in [["campfire", 0, 0, 1.0], ["workbench", 7, -4, 0.8], ["forge", -9, 5, 1.1], ["totem", 0, -12, 0.5], ["tent", 13, 7, 1.4], ["chest", -6, -6, 0.6], ["planter", -13, -9, 0.0]]: var p := c + Vector3(q[1], 0, q[2]); p.y = W.height_at(p.x, p.z); W.place_static(q[0], p, atan2(q[1], q[2])); if q[3] > 0: W.solids.append([p, q[3]]); if q[0] in ["campfire", "workbench", "forge"]: built.append({"node": null, "data": {"id": q[0], "x": p.x, "z": p.z, "fixed": true}}); if q[0] == "campfire": _fire(p, W)

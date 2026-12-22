@@ -93,7 +93,7 @@ LOD['rock_stack']=lambda M,rng: K.rock_stack(M,rng,True)
 LOD['rock_a']=lambda M,rng: R.rock_a(M,rng,True)
 HORIZON={n:TREES[n](2) for n in ("silverwillow","oak","oak_b","oak_c","birch","giant","pine","snowpine","stormpine","mushtree","palm")}
 import prop_lands as L
-for n in ("drybush","bones","charstump","slabs","toadstool","mossroot","lupine","moonstone","bogpod","mossstump","drytuft","heather","slate","fulgurite","rimebush","snowmound","cairn","scree","marram","hibiscus","fancoral","glowfrond","geode","sporepod"):
+for n in ("drybush","bones","charstump","slabs","toadstool","mossroot","lupine","moonstone","bogpod","mossstump","drytuft","heather","slate","fulgurite","rimebush","snowmound","cairn","scree","grasstuft","marram","hibiscus","fancoral","glowfrond","geode","sporepod"):
     JOBS[n]=getattr(L,n); JOBS[n+"_far"]=(lambda f: lambda M,rng: f(M,rng,True))(getattr(L,n))
 def far_stones(cols,parts):
     def f(M,rng):

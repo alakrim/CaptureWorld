@@ -35,7 +35,7 @@ func _cast(b: Beast, fill: Color, rim: Color) -> void:
 	var at := pl.cam.unproject_position(b.global_position + Vector3(0, b.model.crown() + 0.25, 0))
 	at.y -= 18.0
 	if plate.visible and b == pl.lock: at = Vector2(plate.position.x + plate.size.x * 0.5, plate.position.y - 17.0)
-	var w := UI.width(m.name, 16, UI.display()) + 44.0
+	var px := 19 if b.kind == Beast.WILD else 16; var w := UI.width(m.name, px, UI.display()) + 44.0
 	at = at.clamp(Vector2(w * 0.5 + 8.0, 76), size - Vector2(w * 0.5 + 8.0, 250))
 	var r := Rect2(at - Vector2(w * 0.5, 13), Vector2(w, 26))
 	for other in _taken:      # never one tag across another, or across the foe's name
@@ -43,7 +43,7 @@ func _cast(b: Beast, fill: Color, rim: Color) -> void:
 	_taken.append(r)
 	UI.plate(self, r, Color(fill, 0.93), Color(rim, 0.9), 9.0)
 	UI.icon(self, "el:" + m.element, Vector2(r.position.x + 15, at.y), 15.0, rim, false)
-	UI.text(self, Vector2(at.x + 9, at.y + 5), m.name, 16, UI.CREAM, 1, UI.display())
+	UI.text(self, Vector2(at.x + 9, at.y + 5), m.name, px, UI.CREAM, 1, UI.display())
 	var k := 1.0 - clampf(b._cast / maxf(0.05, float(m.windup)), 0.0, 1.0)
 	draw_rect(Rect2(r.position.x + 9, r.end.y + 2, (w - 18) * k, 3), rim)
 

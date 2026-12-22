@@ -84,6 +84,7 @@ func _process(dt: float) -> void:
 func tap() -> void:
 	if phase != "pulse": return
 	var e := absf(ring - MARK); var q := 1.10 if e < 0.05 else (1.0 if e < 0.13 else 0.86); hits.append(q); Sfx.play("good" if q > 1.05 else ("pulse" if q > 0.9 else "miss"), 1.0 + pulses * 0.122, -6.0 if q > 1.05 else -8.0); pulses += 1
+	beast.model.hurt(Vector3.ZERO, 0.6 if q <= 0.9 else 0.15)      # it strains against the tether
 	var F := FX.one; var r := beast.model.radius(); var c := Color("#ffe08a") if q > 1.05 else (Color("#8ff6ff") if q > 0.9 else Color("#ff8a70")); F.put(FX.FLAT + FX.SHOCK, beast.global_position + Vector3(0, 0.2, 0), Vector3.ZERO, 0.55, r * 0.8, r * (3.2 if q > 1.05 else 2.4), c, 0.4); F.burst(_m.global_position, c, 16 if q > 1.05 else 8, 1.3, 0.4)
 	if q > 1.05: F.light(beast.mid(), c, 3.0); F.quake(beast.global_position, 0.12)
 	if pulses < 3: phase = "wait"; _t = 0.28

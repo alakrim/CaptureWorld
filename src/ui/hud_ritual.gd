@@ -1,7 +1,7 @@
 class_name HudRitual extends Control
 ## The bonding moment: a closing ring of light, the band where it should be caught, and three gems.
 
-const R := 160.0             # the ring at full size
+const R := 128.0             # the ring at full size
 var rit: Bonding
 var hud: Control
 var _seen := 0
@@ -41,12 +41,20 @@ func _draw() -> void:
 	if rit == null or not is_instance_valid(rit) or not is_instance_valid(rit.beast): return
 	var W := size.x
 	var H := size.y
-	var c := Vector2(W * 0.5, H * 0.47).round()
+	# the ring closes round the beast itself, as far as the screen lets it
+	var c := Vector2(W * 0.5, H * 0.47)
+	var cam: Camera3D = get_viewport().get_camera_3d()
+	if cam and not cam.is_position_behind(rit.beast.mid()):
+		c = get_global_transform().affine_inverse() * cam.unproject_position(rit.beast.mid())
+		c = c.clamp(Vector2(R + 40.0, R + 64.0), Vector2(W - R - 40.0, H - R - 84.0))
+	# each try draws it tighter, and the last one trembles
+	if rit.phase == "pulse" and rit.pulses == 2: c += Vector2(sin(_t * 47.0), cos(_t * 39.0)) * 3.0 * (1.0 - rit.ring)
+	c = c.round()
 	var teal := Color("#8ff6ff")
 	var gold := Color("#ffd877")
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0.0, 0.05, 0.07, 0.34))
+	draw_rect(Rect2(Vector2.ZERO, size), Color(0.0, 0.05, 0.07, 0.10 + 0.07 * rit.pulses))
 	draw_texture_rect(UI.VIGNETTE, Rect2(Vector2.ZERO, size), false, Color(0, 0.03, 0.05, 0.9))
-	UI.glow(self, c, R * 1.5, R * 1.5, Color(0, 0.06, 0.1, 0.55))
+	UI.glow(self, c, R * 1.5, R * 1.5, Color(0, 0.06, 0.1, 0.22))
 	var mark := R * Bonding.MARK
 	var good := R * 0.13
 	var perfect := R * 0.05
@@ -55,8 +63,8 @@ func _draw() -> void:
 	var hot := e < 0.05
 	var near := e < 0.13
 	# the band: good, and inside it the gold of a perfect catch
-	draw_arc(c, mark, 0, TAU, 96, Color(teal, 0.34 if near else 0.17), good * 2.0, true)
-	draw_arc(c, mark, 0, TAU, 96, Color(gold, 0.95 if hot else 0.55), perfect * 2.0, true)
+	draw_arc(c, mark, 0, TAU, 96, Color(teal, 0.26 if near else 0.09), good * 2.0, true)
+	draw_arc(c, mark, 0, TAU, 96, Color(gold, 0.95 if hot else 0.40), perfect * 2.0, true)
 	for d in [mark - good, mark + good]:
 		draw_arc(c, d, 0, TAU, 96, Color(UI.CREAM, 0.55), 1.0, true)
 	if hot: UI.glow(self, c, mark * 2.4, mark * 2.4, Color(gold, 0.6))
@@ -111,4 +119,4 @@ func _draw() -> void:
 		UI.glow(self, Vector2(c.x, gy + 34), 110, 30, Color(0, 0.04, 0.06, 0.7 * a))
 		UI.text(self, Vector2(c.x, gy + 44 + rise), word, 32, Color(col.lightened(0.2), a), 1, UI.display())
 	else:
-		UI.text(self, Vector2(c.x, gy + 42), "Tap as the ring crosses the gold band", 17, UI.CREAM, 1)
+		UI.text(self, Vector2(c.x, gy + 42), "Tap as the ring crosses the gold band", 21, UI.CREAM, 1)

@@ -122,7 +122,7 @@ OAKS=(  # three habits: crown centre, half widths (across, up, down), lobe size,
     dict(c=(0,6.4,0),rx=4.45,up=3.9,down=3.7,r=1.55,lean=.18),
     dict(c=(.4,6.2,0),rx=4.9,up=3.5,down=3.4,r=1.55,lean=-.22),
     dict(c=(-.1,6.9,0),rx=3.9,up=4.6,down=4.1,r=1.5,lean=.08))
-OAK_C=["#2a4a34","#38603a","#4e7a3c","#739844","#a6bc56"]
+OAK_C=["#335236","#42683c","#567f3e","#7e9c44","#bcbc54"]
 def lobes_of(rng,c,rx,up,down,r,n):
     """lobes spread over an uneven egg, and a great dark one at its heart"""
     c=V(*c); out=[(c+V(0,-.2,0),min(rx,up)*(.62 if n>12 else .74),True)]

@@ -38,6 +38,7 @@ void vertex() {
 	if (bloom > 1.5) k = step(r * 0.8 + 0.15, ling) * step(0.3, dens + 0.25) * step(textureLod(aux_tex, uv, 0.0).b, 0.3) * edge * mix(0.75, 1.25, r2);
 	else k *= 1.0 - 0.55 * ling;     // the grass is short among the heather
 	float cd = distance(vec3(o.x, gy + 0.3, o.y), CAMERA_POSITION_WORLD);
+	if (bloom < 0.5) k *= mix(0.62, 1.0, smoothstep(36.0, 41.0, distance(o, vec2(0.0, 360.0))));     // short turf within Hearthwall's walls
 	k *= smoothstep(0.7, 2.6, cd); // no blade may stand before the lens
 	// nor hide the Warden above the shins, nor fill the picture where the ground rises towards the lens
 	vec2 eye = CAMERA_POSITION_WORLD.xz; vec2 line = player_pos.xz - eye; float s_ = clamp(dot(o - eye, line) / max(dot(line, line), 0.01), 0.0, 1.0); float lane = smoothstep(1.5, 0.6, distance(o, eye + line * s_)) * step(s_, 0.97);

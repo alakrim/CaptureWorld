@@ -4,7 +4,7 @@ Usage: build_beasts.py [--force] [--check] [id ...]"""
 import sys, json, pathlib, hashlib, zlib, numpy as np
 from concurrent.futures import ProcessPoolExecutor
 sys.path.insert(0,str(pathlib.Path(__file__).parent))
-from sculpt import *; from bodies import BODY; import bodies2; import paint, coat, dress, drift, grove, kin, hero, hand, wings as wing
+from sculpt import *; from bodies import BODY; import bodies2; import paint, coat, dress, drift, grove, kin, hero, hand, manes, wings as wing
 ROOT=pathlib.Path(__file__).parents[2]; OUT=ROOT/"assets/beasts"
 HORN0,HORN1=hexc("#3b2620"),hexc("#8a6a4c"); BONEC=hexc("#efe4cc"); DARK=hexc("#2a2024")
 
@@ -55,7 +55,8 @@ def build(b,trim=0):
     nr=max(A["neck_r"]); big=max(nr*1.55,.2)*grow
     line=[nk[0]-V(0,.02,-.03),nk[1]+V(0,.02,0)]
     for k in("flame","leaf","fur","cloud"):
-        if "mane_"+k in F and vis["body"]!="jelly": dress.mane(s,M,A,k,main,belly,acc,G,st,grow,big,rng,"crest_feather" not in F)
+        if "mane_"+k in F and vis["body"]!="jelly" and b["id"] not in manes.GENERATED: dress.mane(s,M,A,k,main,belly,acc,G,st,grow,big,rng,"crest_feather" not in F)
+    if b["id"] in manes.GENERATED: manes.GENERATED[b["id"]](M,s,A,b,rng)
     if "mane_crystal" in F:
         for i in range(15): a=np.linspace(-2.4,2.4,15)[i]; ax=norm(line[1]-line[0]); sd=norm(np.cross(ax,V(0,1,.01))); tp=np.cross(sd,ax); tp=tp if tp[1]+tp[2]>0 else -tp; d=tp*np.cos(a)+sd*np.sin(a); o=mix(line[0],line[1],.35+.3*(i%2)); M.crystal(sf(o,d),norm(d-ax*.55),big*(1.15-.25*abs(a)/2.4)*rng.uniform(.8,1.1),big*.16,"neck",acc*.8,mix(acc,V(1,1,1),.5),.25+G*.5)
     # back
@@ -65,7 +66,7 @@ def build(b,trim=0):
         def f(i,u,q,ax,uu):
             sd=np.cross(ax,uu)
             for w in((-.6,0,.6) if i%2 else(-.3,.35)): d=norm(uu+sd*w); p=sf(q,d); M.crystal(p,norm(d+ax*rng.uniform(-.1,.5)),(.2+.2*np.sin(u*3.1))*grow*rng.uniform(.7,1.15)*(1-.3*abs(w)),.05*grow,nearbone(p),acc*.75,mix(acc,V(1,1,1),.45),.2+G*.6)
-        along(bk,6,f,upv)
+        along(bk,6,lambda i,u,q,ax,uu: f(i,u,q,ax,uu) if b["id"]!="forgrun" or u>.5 else None,upv)
     def cover(cnt,rows,L,W,shape,c0,c1,arc,g=0,fl=.2,curl=.1):
         def f(i,u,q,ax,uu):
             sd=np.cross(ax,uu)
@@ -172,7 +173,7 @@ def build(b,trim=0):
     # wings
     wk="feather" if "wings_feather" in F else "membrane" if "wings_membrane" in F else "insect" if "wings_insect" in F else A.get("auto_wings")
     if wk: wing.build(M,s,A,b,wk,main,belly,acc,G,grow,cb,sf)
-    limit=4500 if vis["size"]<.7 else 6500
+    limit=4500 if vis["size"]<.7 else 8900 if b["id"] in manes.GENERATED else 6500
     used=sum(len(q) for q in M.f); face_room=900+(280 if len(A.get("eyes_at",[0,0]))>2 else 0)
     body_tris=int(np.clip(limit-used-face_room,1500,3900))-trim; body_tris=300 if body=="golem" else 1800 if body=="treant" else body_tris
     m=s.bake(max(body_tris,650),.023)
@@ -218,7 +219,7 @@ def shape_morph(b,M,s):
     for i in range(len(M.v)): w=lambda S:(M.w[i]*np.isin(M.j[i],S)).sum(1,keepdims=True); M.v[i]=f(M.v[i],w(TH),w(TN),w(TT))
     for n,(p,par) in list(s.bones.items()): o=lambda c:np.full((1,1),float(c)); s.bones[n]=(f(p[None].copy(),o(n in HEAD),o(n=="neck"),o(n.startswith("tail")))[0],par)
 def write_glb_checked(i,M,bones): write_glb(OUT/f"{i}.glb",M,bones,i)
-SRC=hashlib.md5(b"".join((pathlib.Path(__file__).parent/f).read_bytes() for f in("sculpt.py","bodies.py","bodies2.py","build_beasts.py","paint.py","coat.py","dress.py","faces.py","locks.py","blaze.py","drift.py","grove.py","kin.py","wings.py","hero.py","hand.py","hand2.py","hand3.py","hand4.py","hand5.py","hand6.py","hand7.py","hand8.py","hand9.py","hand10.py","hand11.py","hand12.py","hand13.py","hand14.py","hand15.py","hand16.py","hand17.py","hand18.py","hand_rigs.json"))).hexdigest()
+SRC=hashlib.md5(b"".join((pathlib.Path(__file__).parent/f).read_bytes() for f in("sculpt.py","bodies.py","bodies2.py","build_beasts.py","paint.py","coat.py","dress.py","faces.py","locks.py","blaze.py","drift.py","grove.py","kin.py","wings.py","hero.py","hand.py","hand2.py","hand3.py","hand4.py","hand5.py","hand6.py","hand7.py","hand8.py","hand9.py","hand10.py","hand11.py","hand12.py","hand13.py","hand14.py","hand15.py","hand16.py","hand17.py","hand18.py","manes.py","hand_rigs.json"))).hexdigest()
 def job(b):
     try: return b["id"],build(b),None
     except Exception as e:

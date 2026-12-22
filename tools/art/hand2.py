@@ -1,7 +1,7 @@
 """Second batch of hand-rebuilt beasts, grouped by evolution line so each family keeps its marks."""
 import numpy as np
 from sculpt import V, norm, mix, smooth, hexc
-import faces
+import faces, manes
 from hero import leaf, tuft, ear, shape, bake, _one
 from hand import INK, WHITE, cmap, paint_on, part, face, brow, chain, pipe, lump, sheet, finish, cols_of, tube
 
@@ -106,14 +106,7 @@ def jerrakan(b,s,J,M,rng):
         pts=[H+V(q*.13,.14,.02),H+V(q*.27,.27,.13),H+V(q*.37,.20,.31),H+V(q*.36,.00,.33),H+V(q*.33,-.08,.18),H+V(q*.35,-.02,.06)]
         pipe(M,pts,[.080,.068,.055,.042,.028,.010],lambda p:wh,(deep,mix(cream,gold,.3),cream),7,line=.9,rings=18)
         ear(M,wh,H+V(q*.20,-.01,.06),norm(V(q*1,.10,.45)),norm(V(q*.15,.2,-1)),.26,.085,coat,mix(coral,cream,.4),deep)
-    # the sun-gold mane: rows of broad leaf-shaped locks all round the neck
-    amber=mix(gold,hexc("#d9641c"),.45); pale=mix(gold,WHITE,.5)
-    for row,(y,z,L,w_,c0,c1,n_) in enumerate(((1.31,-.57,.25,wn,gold,pale,13),(1.21,-.47,.33,wn,amber,gold,15),(1.08,-.36,.40,wc,amber,mix(gold,cream,.25),15))):
-        axis=norm(V(0,.62,-.78)); a1=V(1,0,0); a2=np.cross(a1,axis); a2=a2 if a2[1]>0 else -a2
-        for k in range(n_):
-            th=2*np.pi*(k+.5*(row%2))/n_; d=a1*np.sin(th)+a2*np.cos(th); p=s.surf(V(0,y,z),d); nn=norm(s.grad(p[None])[0])
-            flow=norm(d*.75-axis*.85+V(0,-.25,0))
-            leaf(M,p-nn*.02,flow,norm(nn+axis*.5),L*(1.0-.22*max(0,np.cos(th)))*rng.uniform(.93,1.07),.085,w_,c0,c1,mix(c0,deep,.25),flut=.25,droop=-.02,line=.9)
+    manes.jerrakan(M,s,b,rng)
     base=J["tail1"]+V(0,.02,.0)
     for d,L in(((0,.8,.6),.30),((.45,.5,.7),.25),((-.45,.5,.7),.25),((0,.2,1),.28),((.6,0,.7),.19),((-.6,0,.7),.19),((0,-.35,.9),.20),((.25,.9,.25),.22),((-.25,.9,.25),.22)):
         d=norm(V(*d)); tuft(M,base,d,V(0,1,0) if abs(d[1])<.7 else V(0,0,-1),L*1.3,.11,_one(M,"tail2"),(coat,cream,mix(cream,WHITE,.6)),flick=.1,arch=.15,flut=.3,line=.6)
