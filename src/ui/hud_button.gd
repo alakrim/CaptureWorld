@@ -55,11 +55,11 @@ func _draw() -> void:
 	UI.glow(self, c + Vector2(0, 3), r * 1.42, r * 1.42, Color(0, 0.04, 0.02, 0.45))
 	if _glow > 0.0: UI.glow(self, c, r * 1.8, r * 1.8, Color(tint.lightened(0.55) if st.has("el") else UI.CREAM, 0.75 * _glow))
 	var fill := Color(tint.darkened(0.42), 0.9) if st.has("el") else Color(tint, 0.62)
-	draw_circle(c, r - 1.0, fill)
+	UI.disc(self, c, r - 1.0, fill)
 	if st.has("el"): UI.glow(self, c + Vector2(0, -r * 0.2), r * 0.8, r * 0.7, Color(tint.lightened(0.25), 0.55))
 	var rim: Color = tint.lightened(0.3) if st.has("el") else Color(UI.CREAM, 0.6)
 	if on: rim = UI.BRASS.lightened(0.25)
-	draw_arc(c, r - 1.0, 0, TAU, 48, rim, 2.4 if on else 1.0, true)
+	UI.ring(self, c, r - 1.0, rim, on)
 	if on:
 		for a in 4:
 			UI.diamond(self, c + Vector2.from_angle(a * PI / 2) * (r - 0.5), 3.2, UI.BRASS.lightened(0.3))
@@ -83,8 +83,8 @@ func _draw() -> void:
 		if left >= 0.95: UI.text(self, c + Vector2(0, 6), str(ceili(left)), 18, UI.CREAM, 1, UI.bold())
 	if st.has("el"):                # which element the move carries
 		var b := c + Vector2(r * 0.72, -r * 0.72)
-		draw_circle(b, 9.0, Color(UI.DEEP, 0.92))
-		draw_arc(b, 9.0, 0, TAU, 24, tint, 1.3, true)
+		UI.disc(self, b, 9.0, Color(UI.DEEP, 0.92))
+		UI.ring(self, b, 9.0, tint, true)
 		UI.icon(self, "el:" + st.el, b, 13.0, tint.lightened(0.45), false)
 	var next: float = st.get("next", -1.0)
 	if next >= 0.0 and cd <= 0.02:      # this is the one to press
@@ -94,8 +94,8 @@ func _draw() -> void:
 	if mark != 0:                       # strong or weak against the locked foe
 		var m := c + Vector2(-r * 0.72, -r * 0.72)
 		var mc := UI.GOOD if mark > 0 else Color("#ff9a80")
-		draw_circle(m, 9.0, Color(UI.DEEP, 0.94))
-		draw_arc(m, 9.0, 0, TAU, 24, mc, 1.3, true)
+		UI.disc(self, m, 9.0, Color(UI.DEEP, 0.94))
+		UI.ring(self, m, 9.0, mc, true)
 		var dy := -1.0 if mark > 0 else 1.0
 		draw_polyline(PackedVector2Array([m + Vector2(-4.5, -2 * dy), m + Vector2(0, 3 * dy), m + Vector2(4.5, -2 * dy)]), mc, 2.4, true)
 	if _flash > 0.0:

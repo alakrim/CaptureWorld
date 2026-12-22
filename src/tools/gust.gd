@@ -6,6 +6,7 @@ var dir := ""
 func _ready() -> void:
 	var a := OS.get_cmdline_user_args(); dir = a[0]
 	Game.quality = int(OS.get_environment("QUALITY")) if OS.has_environment("QUALITY") else 1; Game.new_profile("Aren", "ignis")
+	if OS.has_environment("PHONE"): Game.render_scale = [0.62, 0.8, 1.0][Game.quality]      # as a touch screen renders
 	M = load("res://scenes/main.tscn").instantiate(); add_child(M); M.start()
 	Game.world.eco.set_process(false); await w(5)
 	for name in a[1].split(","):

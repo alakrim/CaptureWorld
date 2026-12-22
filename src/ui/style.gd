@@ -119,7 +119,40 @@ static func item_icon(ci: CanvasItem, id: String, p: Vector2, s: float, a := 1.0
 
 # ---- shapes ----
 static func glow(ci: CanvasItem, p: Vector2, rx: float, ry: float, c: Color) -> void:
-	ci.draw_texture_rect(GLOW, Rect2(p - Vector2(rx, ry), Vector2(rx, ry) * 2.0), false, c)
+	var sheet := _round_sheet()
+	if sheet == null: ci.draw_texture_rect(GLOW, Rect2(p - Vector2(rx, ry), Vector2(rx, ry) * 2.0), false, c)
+	else: ci.draw_texture_rect_region(sheet, Rect2(p - Vector2(rx, ry), Vector2(rx, ry) * 2.0), Rect2(1, 1, 126, 126), c)
+
+## Filled circles and fine rings as pictures from one sheet with the glow: the renderer draws a run of
+## them in one call, where each draw_circle or draw_arc is a call of its own.
+static func disc(ci: CanvasItem, p: Vector2, r: float, c: Color) -> void:
+	var sheet := _round_sheet()
+	if sheet == null: ci.draw_circle(p, r, c)
+	else: ci.draw_texture_rect_region(sheet, Rect2(p - Vector2(r, r) * 64.0 / 61.0, Vector2(r, r) * 128.0 / 61.0), Rect2(128, 0, 128, 128), c)
+## `bold` picks the heavier of the two weights.
+static func ring(ci: CanvasItem, p: Vector2, r: float, c: Color, bold := false) -> void:
+	var sheet := _round_sheet()
+	if sheet == null: ci.draw_arc(p, r, 0, TAU, 48, c, 2.4 if bold else 1.0, true)
+	else: ci.draw_texture_rect_region(sheet, Rect2(p - Vector2(r, r) * 64.0 / 60.0, Vector2(r, r) * 128.0 / 60.0), Rect2(384 if bold else 256, 0, 128, 128), c)
+
+static var _rounds: ImageTexture
+static func _round_sheet() -> ImageTexture:
+	if _rounds != null: return _rounds
+	var glow_im: Image = GLOW.get_image()
+	if glow_im == null or glow_im.is_empty(): return null
+	if glow_im.is_compressed(): glow_im.decompress()
+	glow_im.convert(Image.FORMAT_RGBA8); glow_im.resize(128, 128, Image.INTERPOLATE_BILINEAR)
+	var im := Image.create(512, 128, false, Image.FORMAT_RGBA8); im.fill(Color(1, 1, 1, 0))
+	im.blit_rect(glow_im, Rect2i(0, 0, 128, 128), Vector2i.ZERO)
+	for y in 128:
+		for x in 128:
+			var d := Vector2(x + 0.5 - 64.0, y + 0.5 - 64.0).length()
+			im.set_pixel(128 + x, y, Color(1, 1, 1, clampf((61.0 - d) / 1.6 + 0.5, 0.0, 1.0)))
+			im.set_pixel(256 + x, y, Color(1, 1, 1, clampf((1.9 - absf(d - 60.0)) / 1.4 + 0.3, 0.0, 1.0)))
+			im.set_pixel(384 + x, y, Color(1, 1, 1, clampf((3.6 - absf(d - 60.0)) / 1.4 + 0.3, 0.0, 1.0)))
+	im.generate_mipmaps()
+	_rounds = ImageTexture.create_from_image(im)
+	return _rounds
 
 static func _cut_points(r: Rect2, cut: float) -> PackedVector2Array:
 	var a := r.position

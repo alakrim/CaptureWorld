@@ -3,7 +3,7 @@ class_name CombatMarks extends Node3D
 ## rings under whatever is attacking (filling as a blow winds up), a pale one under your companion, and
 ## a run of chevrons from companion to foe at the moment it is ordered.
 
-const SEG := 40
+const SEG := 32
 var pl: Player
 var _mesh := ImmediateMesh.new()
 var _clock := 0.0
@@ -131,10 +131,15 @@ func _quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, col: Color) -> void:
 func _band(at: Vector3, r0: float, r1: float, col: Color) -> void:
 	if r1 <= 0.02: return
 	r0 = maxf(r0, 0.0)
-	for i in SEG:
-		var a := Vector3(cos(i * TAU / SEG), 0, sin(i * TAU / SEG))
-		var b := Vector3(cos((i + 1) * TAU / SEG), 0, sin((i + 1) * TAU / SEG))
-		_quad(at + a * r0, at + a * r1, at + b * r1, at + b * r0, col)
+	# the ground is asked once per point of the two rims, not once per corner of every triangle
+	var was_in := Vector3.ZERO; var was_out := Vector3.ZERO
+	_mesh.surface_set_color(col)
+	for i in SEG + 1:
+		var way := Vector3(cos(i * TAU / SEG), 0, sin(i * TAU / SEG))
+		var into := _ground(at + way * r0); var out := _ground(at + way * r1)
+		if i > 0:
+			for v in [was_in, was_out, out, was_in, out, into]: _mesh.surface_add_vertex(v)
+		was_in = into; was_out = out
 
 func _notch(at: Vector3, r: float, angle: float, col: Color) -> void:
 	var f := Vector3(cos(angle), 0, sin(angle))

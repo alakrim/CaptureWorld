@@ -111,7 +111,7 @@ func _ready() -> void:
 		await hint("run")
 		await walk_to(spot, 1.6, true, 900, func(): return M.hud.hint == "Pick berries")
 		if await hint("berry"):
-			for i in 4: await tap_btn("use"); await w(30)
+			await tap_btn("use"); await w(30)      # one tap empties the bush
 		await snap("gathered")
 		print("beasts [0] bush %.1f m, prompt '%s'" % [Vector2(spot.x - M.player.global_position.x, spot.z - M.player.global_position.z).length(), M.hud.hint])
 	# the mild beast by the road
