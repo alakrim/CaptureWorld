@@ -21,13 +21,16 @@ def pale_bark(p,n):
     return mix(hexc("#8a8c94"),hexc("#e4e0d8"),np.clip(p[1]/4.5+.25*n[0]+.2,0,1))*(1+.12*np.sin(np.arctan2(n[2],n[0])*4+p[1]*3.))
 def willow(far,leaves=WILLOW,bark=bark,roots=True,beard=("#54704a","#aebd8c")):
     def f(M,rng):
+        least=far is not True and far==2      # the horizon: a stem and three hanging crowns
         g=np.random.default_rng(4); M.paint=(-.55,.3)
         trunk=[V(0,1.0,0),V(.1,2.2,0),V(.42,3.6,.1),V(.5,5.0,0),V(.3,6.0,-.1)]
-        limb(M,trunk if far else spline(trunk,3),[.4,.3,.24,.17,.08] if far else np.interp(np.linspace(0,1,13),np.linspace(0,1,5),[.44,.3,.24,.18,.08]),bark,5 if far else 9,ridge=.1,rng=rng,cap=False)
-        if roots: stilts(M,g,far,4 if far else 7,1.1,.2,1.75)
+        limb(M,trunk if far else spline(trunk,3),[.4,.3,.24,.17,.08] if far else np.interp(np.linspace(0,1,13),np.linspace(0,1,5),[.44,.3,.24,.18,.08]),bark,3 if least else 5 if far else 9,ridge=.1,rng=rng,cap=False)
+        if least: pass
+        elif roots: stilts(M,g,far,4 if far else 7,1.1,.2,1.75)
         else: limb(M,[V(0,-.4,0),V(0,.5,0),V(0,1.15,0)],[.8,.5,.43],bark,5 if far else 9,ridge=.14,rng=rng,cap=False)
         heads=[(V(.3,6.6,-.1),1.5),(V(-2.1,5.6,.5),1.2),(V(2.6,5.4,-.3),1.25),(V(.6,5.0,2.3),1.05),(V(-.1,5.5,-2.3),1.05)]
-        for c,r in heads[1:]:
+        if least: heads=[(V(.3,6.4,-.1),2.1),(V(-1.8,5.3,.5),1.5),(V(2.2,5.2,-.2),1.55)]
+        for c,r in [] if least else heads[1:]:
             a=V(.4,g.uniform(3.4,4.6),0); m=mix(a,c,.5)+V(0,1.0,0)
             limb(M,[a,m,c] if far else spline([a,m,c],2),[.14,.08,.03] if far else np.linspace(.17,.03,5),bark,3 if far else 6,cap=False)
         M.paint=(0,0)
@@ -37,8 +40,8 @@ def willow(far,leaves=WILLOW,bark=bark,roots=True,beard=("#54704a","#aebd8c")):
             color=lambda p,d,s,c=c,r=r: ramp(leaves,.5+.45*(p[1]-c[1])/r+s)
             core=lambda p,d: ramp(leaves,.25+.35*max(0,d[1]))
             leafy(M,c,r*.66,core,rng,"small",-1 if far else 0,squash=.55,tint=tint)
-            clump(M,c,r,3 if far else 17,rng,color,(c,r),1.75 if far else 1.15,"small",.3,squash=.55,tint=tint)
-            for i in range(2 if far else 13):
+            clump(M,c,r,2 if least else 3 if far else 17,rng,color,(c,r),2.1 if least else 1.75 if far else 1.15,"small",.3,squash=.55,tint=tint)
+            for i in range(1 if least else 2 if far else 13):
                 a=i*2.39996+k; q=r*np.sqrt((i+.5)/(2 if far else 13))*1.05
                 strand(M,rng,c+V(np.cos(a)*q,-r*.12,np.sin(a)*q),rng.uniform(1.1,2.7),.5 if far else .16,moss0,moss1,2 if far else 4,.6)
         if far: return

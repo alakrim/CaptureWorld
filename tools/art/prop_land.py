@@ -629,9 +629,9 @@ def hd_organ(M,rng,far):
         a=np.arange(6)*1.047+.3
         ring_=lambda y,k: np.array([V(x+np.cos(q)*r*k,y,z+np.sin(q)*r*k) for q in a])
         cf=lambda p,nn,h=h,c0=c0,c1=c1: mix(X(c0),X(c1),np.clip(p[1]/h,0,1))*(1.1 if nn[0]*.7-nn[2]>0 else .82)
-        prism_ring(M,[ring_(-1,1.15),ring_(h*.55,1.0),ring_(h,.92)],cf,cap=False,glow=.45)
+        prism_ring(M,[ring_(-1,1.15),ring_(h*.55,1.0),ring_(h,.92)],cf,cap=False,glow=.75)
         top=ring_(h,.92); tip=V(x,h+r*1.8,z)
-        for k in range(6): flat(M,[top[k],top[(k+1)%6],tip],[X(c1),X(c1),X("#ffffff")],(top[k]+top[(k+1)%6])/2-V(x,h,z),.8)
+        for k in range(6): flat(M,[top[k],top[(k+1)%6],tip],[X(c1),X(c1),X("#ffffff")],(top[k]+top[(k+1)%6])/2-V(x,h,z),1.)
         if not far:
             ring(M,(x,1.5,z),r*1.12,.1,GOLD,(0,1,0),9); ring(M,(x,h*.72,z),r*1.05,.07,GOLD,(0,1,0),9)
             box(M,(x,2.3+.2*(i%2),z-r*.98),(.16,.34,.05),"#e8f8ff",glow=1.,grain=(0,0))

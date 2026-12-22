@@ -245,7 +245,7 @@ DRESS=dict(verdant_vale=((.17,"rock_b"),(.17,"bush"),(.09,("oak","oak","oak","bi
     cinderlands=((.16,"rock_b"),(.34,"bush"),(.10,("charred",)),(.05,"oreknob")),
     whisperwood=((.08,"rock_b"),(.34,"bush"),(.05,("mushtree",)),(.14,"fern")),
     gloomfen=((.04,"rock_b"),(.40,"bush"),(.09,("deadtree",)),(.16,"reeds")),
-    stormcrest=((.06,"rock_b"),(.38,"bush"),(.08,("stormpine","rock_c")),(.14,"flowerpatch")),
+    stormcrest=((.06,"rock_b"),(.38,"bush"),(.08,("stormpine","rock_c")),(.14,"bush")),
     frostveil=((.06,"rock_b"),(.34,"bush"),(.07,("snowpine",)),(.05,"crystal")),
     sunken_coast=((.07,"rock_b"),(.40,"bush"),(.05,("palm",)),(.12,"flowerpatch")),
     hollow_deep=((.05,"rock_b"),(.38,"bush"),(.04,("mushtree",)),(.12,"fern")))
@@ -283,10 +283,27 @@ for x,z,what,at in lots:
         if rd.random()<.5: put(low,*near(rd.uniform(2.0,3.2)),rd.uniform(.6,.9))
     elif what<ps+pl+pt+pd:                         # a drift of small ones
         for _ in range(rd.integers(14,26) if dr=="flowerpatch" and land not in("sunscar_dunes","stormcrest") else rd.integers(3,7)): u,v=rd.normal(0,3.6),rd.normal(0,1.5); put(dr,x+u*np.cos(ang)-v*np.sin(ang),z+u*np.sin(ang)+v*np.cos(ang),rd.uniform(.8,1.3))
-FL=dict(verdant_vale=.60,mirror_lakes=.45,whisperwood=.16,stormcrest=.42,sunken_coast=.22)   # flowers grow in drifts
+FL=dict(verdant_vale=.60,mirror_lakes=.45,whisperwood=.16)   # flowers grow in drifts
 M=420000; fx_=rng.uniform(-H+20,H-20,M); fz_=rng.uniform(-H+20,H-20,M); ii=((fx_+H)/S).astype(int); jj=((fz_+H)/S).astype(int); lot=rng.random(M)
 for x,z,i,j,b,l in zip(fx_,fz_,ii,jj,bid[jj,ii],lot):
-    if drift[j,i]>.08 and l<FL.get(IDS[b],0)*(.5+2*drift[j,i]) and h[j,i]>1.3 and slope[j,i]>(.78 if IDS[b]=="stormcrest" else .9) and wetm[j,i]>1.7 and trod[j,i]<.2 and np.hypot(x,z-360)>16: recs.append((TY.index("flowerpatch"),x,z,rng.uniform(.8,1.35),rng.random()))
+    if drift[j,i]>.08 and l<FL.get(IDS[b],0)*(.5+2*drift[j,i]) and h[j,i]>1.3 and slope[j,i]>.9 and wetm[j,i]>1.7 and trod[j,i]<.2 and np.hypot(x,z-360)>16: recs.append((TY.index("flowerpatch"),x,z,rng.uniform(.8,1.35),rng.random()))
+rf=np.random.default_rng(909); FAN={TY.index("rock_a"):.9,TY.index("rock_b"):1.3,TY.index("rock_c"):2.6}
+for t,x,z,sz,_ in list(recs):                    # on the storm heights broken slate fans out below the rocks (flowerpatch is scree there)
+    if t not in FAN or IDS[bid[int((z+H)/S),int((x+H)/S)]]!="stormcrest" or rf.random()>.6: continue
+    n=nrm[int((z+H)/S),int((x+H)/S)]; a=np.arctan2(n[2],n[0]) if np.hypot(n[0],n[2])>.08 else rf.uniform(0,6.3)
+    for k,d in enumerate((.5,1.6,2.5)[:int(rf.integers(1,4))]):
+        b=a+rf.uniform(-.35,.35)*k; px,pz=x+np.cos(b)*(FAN[t]*sz+d),z+np.sin(b)*(FAN[t]*sz+d); i,j=int((px+H)/S),int((pz+H)/S)
+        if h[j,i]>1.3 and slope[j,i]>.76 and wetm[j,i]>2 and trod[j,i]<.2: recs.append((TY.index("flowerpatch"),px,pz,max(.5,1.0-.18*k),rf.random()))
+mr=np.random.default_rng(311); TF=TY.index("flowerpatch"); cz_=coastal[...,0]
+for gx in np.arange(-H+30,H-30,9.0):             # marram stands in thick clumps along the dune edge, where the sand meets the grass
+    for gz in np.arange(-H+30,H-30,9.0):
+        x,z=gx+mr.uniform(1,8),gz+mr.uniform(1,8); i,j=int((x+H)/S),int((z+H)/S)
+        if IDS[bid[j,i]]!="sunken_coast": continue
+        nb=cz_[j-4:j+5:2,i-4:i+5:2]; edge=nb.max()>.6 and nb.min()<.4                # else a lone tuft now and then out on the open sand
+        if mr.random()>(.45 if edge else .08): continue
+        for k in range(int(mr.integers(3,7)) if edge else int(mr.integers(1,4))):
+            px,pz=x+mr.normal(0,1.1),z+mr.normal(0,1.1); i,j=int((px+H)/S),int((pz+H)/S)
+            if h[j,i]>.7 and slope[j,i]>.85 and wetm[j,i]>1.2 and trod[j,i]<.15 and P[j,i]>4 and not any((px-s[0])**2+(pz-s[1])**2<s[2]**2 for s in SITES.values()): recs.append((TF,px,pz,mr.uniform(1.0,1.6),mr.random()))
 # crystals and mushrooms light the ground around them in the Hollow Deep
 glow=np.zeros((N,N,3)); r_=8; dd=np.hypot(*np.mgrid[-r_:r_+1,-r_:r_+1]); f_=np.clip(1-dd/r_,0,1)**2
 for t,x,z,sz,_ in recs:

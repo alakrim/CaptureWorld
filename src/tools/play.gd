@@ -81,6 +81,38 @@ func _ready() -> void:
 			tp(s[0] + float(a[4] if a.size() > 4 else 40), s[1] + 40, float(a[3]) if a.size() > 3 else 0.6)
 			for i in 9: Game.world.eco.try_spawn(M.player.global_position, true)
 			await w(16)
+		"budget":
+			# budget [x,z,yaw ...] : triangles and draws at fixed places, the world alone and then with beasts; same seed every time
+			var places: Array = a.slice(2) if a.size() > 2 else ["-10.3,452.4,0", "1000,140,0.8", "40,1090,-2.96", "480,-270,2.94"]
+			var eco = Game.world.eco; M.hud.visible = false; Game.P.inv.merge({"warm_cloak": 1, "cool_wrap": 1, "fen_mask": 1}); Game.P.weather = "clear"
+			for p in places:
+				var v: Array = Array(str(p).replace("\\", "").split(",")).map(func(x): return float(x))
+				eco.set_process(false); for b in eco.beasts: if is_instance_valid(b): b.queue_free()
+				eco.beasts.clear(); seed(12345); eco.rng.seed = 12345; tp(v[0], v[1], v[2]); M.player.cam_pitch = -0.12; M.player.cam_dist = 3.6
+				for i in 7: eco.try_spawn(M.player.global_position, true)
+				await w(14); var seen: Array = eco.beasts.filter(func(b): return is_instance_valid(b)); if M.player.companion: seen.append(M.player.companion)
+				var line := "budget %s: " % p
+				for alone in [true, false]:
+					for b in seen: if is_instance_valid(b): b.visible = not alone
+					await grab(); line += "%s prims %d draws %d" % ["world only" if alone else " | with beasts(%d)" % seen.size(), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)]
+				print(line)
+				if OS.has_environment("PARTS"):
+					var groups := {}
+					for mi in Game.world.find_children("*", "GeometryInstance3D", true, false):
+						if not mi.is_visible_in_tree(): continue
+						var mesh: Mesh = mi.multimesh.mesh if mi is MultiMeshInstance3D else (mi.mesh if mi is MeshInstance3D else null)
+						if mesh == null: continue
+						var key: String = (mesh.resource_name if mesh.resource_name != "" else mesh.get_class()) + " " + (str(mi.material_override.shader.resource_path.get_file()) if mi.material_override is ShaderMaterial else "")
+						if not groups.has(key): groups[key] = []
+						groups[key].append(mi)
+					var tri := {}; await grab(); var all := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
+					for key in groups:
+						for mi in groups[key]: mi.visible = false
+						await grab(); tri[key] = all - RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
+						for mi in groups[key]: mi.visible = true
+					var ks: Array = tri.keys(); ks.sort_custom(func(x, y): return tri[x] > tri[y])
+					for k in ks.slice(0, 16): print("budget part ", k, " ", tri[k])
+			get_tree().quit(); return
 		"spot":
 			# spot <x,z,yaw[,clock[,pitch[,dist]]]> : a clean view from anywhere at any hour
 			var v: Array = Array(arg.split(",")).map(func(x): return float(x)); tp(v[0], v[1], v[2]); M.hud.visible = false; Game.P.inv.merge({"warm_cloak": 1, "cool_wrap": 1, "fen_mask": 1}); Game.P.weather = "clear"

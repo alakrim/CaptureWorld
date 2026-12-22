@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode specular_disabled;
+#include "res://shaders/heather.gdshaderinc"
 #include "res://shaders/toon.gdshaderinc"
 uniform sampler2D height_tex : filter_nearest, repeat_disable;
 uniform sampler2D ground_tex : source_color, filter_linear_mipmap, repeat_disable;
@@ -70,14 +71,10 @@ void fragment() {
 	float r = 1.0 - smoothstep(0.69, 0.75, n.y + ledge * 0.7 + (s2.r - 0.5) * 0.10);
 	rock = mix(rock, g0 * 0.86, smoothstep(0.52, 0.74, n.y + ledge) * 0.55);
 	g *= 1.0 - 0.30 * smoothstep(0.90, 0.76, ny) * (1.0 - r);
-	// the storm heights (where rock_tex says the stone is wet) are strewn: flakes of slate, and low cushions of heather
-	float high = texture(rock_tex, uv).a * (1.0 - r) * (1.0 - path) * (1.0 - smoothstep(30.0, 75.0, d));
-	if (high > 0.02) { vec2 pc = wp.xz * 1.6; vec2 pi = floor(pc); float h1 = fract(sin(dot(pi, vec2(41.3, 289.1))) * 43758.5453); vec2 pp = fract(pc) - 0.5 - (vec2(fract(h1 * 57.0), fract(h1 * 131.0)) - 0.5) * 0.5;
-		float patch_ = smoothstep(0.40, 0.66, texture(noise_tex, wp.xz * 0.045 + 0.6).r); float ragged = (s1.r - 0.5) * 0.22;
-		float chip = step(1.0 - 0.42 * patch_, h1) * smoothstep(0.30, 0.24, abs(pp.x + pp.y * 0.6) * 0.8 + abs(pp.y - pp.x * 0.3) * 1.7 + ragged); g = mix(g, mix(vec3(0.20, 0.23, 0.31), vec3(0.60, 0.66, 0.76), smoothstep(0.05, -0.09, pp.y - pp.x * 0.3)), chip * high);
-		float tuft = smoothstep(0.50, 0.72, texture(noise_tex, wp.xz * 0.075 + 0.15).r + ragged * 0.6) * high; g = mix(g, vec3(0.36, 0.30, 0.42), tuft * 0.28);     // a mauve haze,
-		vec2 hc = wp.xz * 6.5; vec2 hi = floor(hc); float h2 = fract(sin(dot(hi, vec2(17.7, 113.5))) * 43758.5453); vec2 hp = fract(hc) - 0.5 - (vec2(fract(h2 * 63.0), fract(h2 * 149.0)) - 0.5) * 0.6;
-		float sprig = step(0.45, h2) * smoothstep(0.34, 0.16, length(hp * vec2(1.3, 0.8))) * tuft * (1.0 - smoothstep(14.0, 34.0, d)); g = mix(g, mix(vec3(0.30, 0.22, 0.38), vec3(0.74, 0.52, 0.72), step(0.72, h2)), sprig * 0.85); }     // and the sprigs in it
+	// the storm heights (where rock_tex says the stone is wet) carry drifts of heather, mauve with a broken edge
+	float high = texture(rock_tex, uv).a * (1.0 - r) * (1.0 - path);
+	if (high > 0.02) { float hm = heather_at(wp.xz, noise_tex) * high; float fleck = texture(noise_tex, wp.xz * 0.9).r;
+		g = mix(g, mix(vec3(0.27, 0.22, 0.31), vec3(0.50, 0.37, 0.50), smoothstep(0.35, 0.68, fleck)), hm * 0.72); }
 	stony = r;
 	ALBEDO = soft_bright(calm(mix(g, rock, r))) * mix(1.0, 0.72, wet * (1.0 - r * 0.5));
 	NORMAL = normalize((VIEW_MATRIX * vec4(mix(normalize(mix(n, vec3(0.0, 1.0, 0.0), 0.25) - vec3(rip.x, 0.0, rip.y)), nn, r), 0.0)).xyz);

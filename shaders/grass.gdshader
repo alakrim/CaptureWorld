@@ -4,16 +4,18 @@ render_mode cull_disabled, specular_disabled;
 // One blade is a bent centre line; its width always turns to the lens, so a meadow never thins out to wires.
 // NORMAL: direction of growth. UV: signed half width, height along the blade. COLOR: tone, petal, which petal colour.
 #include "res://shaders/wind.gdshaderinc"
+#include "res://shaders/heather.gdshaderinc"
 global uniform vec3 player_pos;
 uniform sampler2D height_tex : filter_nearest, repeat_disable;
 uniform sampler2D ground_tex : source_color, filter_linear, repeat_disable;
 uniform sampler2D aux_tex : filter_linear, repeat_disable;
+uniform sampler2D rock_tex : source_color, filter_linear, repeat_disable;
 uniform sampler2D noise_tex : filter_linear, repeat_enable;
 uniform float area = 50.0;
 uniform vec4 mown[4];          // fights flatten the grass: centre and radius, so marks and small beasts show
 uniform vec4 wake[7];          // where a runner has just been: x, z, half width, how fresh
 uniform vec4 shade[6];         // who stands in the grass: place and half width, for the dark pool underneath
-uniform float bloom = 0.0;     // 1: a flower that only stands in the drifts painted on the far ground
+uniform float bloom = 0.0;     // 1: a flower that only stands in the drifts painted on the far ground; 2: a heather tuft
 varying vec3 col; varying float cloud; varying vec3 glow;
 float hgt(ivec2 p) { vec2 c = texelFetch(height_tex, clamp(p, ivec2(0), ivec2(1600)), 0).rg; return (c.r * 255.0 + c.g * 65280.0) / 200.0 - 30.0; }
 float ground(vec2 xz) {
@@ -32,6 +34,9 @@ void vertex() {
 	float r2 = fract(r * 57.31); float stand = smoothstep(0.50, 0.66, tall + (r2 - 0.5) * 0.20); float hk = mix(mix(0.42, 0.60, r2), mix(1.0, 1.36, r2), stand);
 	float k = step(r * 0.85 + 0.08, dens) * edge * hk * mix(0.62, 1.0, smoothstep(0.1, 0.7, dens)); float wk = bloom > 0.5 ? 1.0 : mix(0.86, 1.04, stand) / hk;
 	if (bloom > 0.5) k = step(r * 0.85 + 0.08, dens) * edge * step(0.60 - r * 0.10, textureLod(noise_tex, o * 0.0085 + 0.3, 0.0).r) * mix(0.8, 1.2, r) * mix(0.72, 1.0, stand);
+	float ling = textureLod(rock_tex, uv, 0.0).a * heather_at(o, noise_tex);
+	if (bloom > 1.5) k = step(r * 0.8 + 0.15, ling) * step(0.3, dens + 0.25) * step(textureLod(aux_tex, uv, 0.0).b, 0.3) * edge * mix(0.75, 1.25, r2);
+	else k *= 1.0 - 0.55 * ling;     // the grass is short among the heather
 	float cd = distance(vec3(o.x, gy + 0.3, o.y), CAMERA_POSITION_WORLD);
 	k *= smoothstep(0.7, 2.6, cd); // no blade may stand before the lens
 	vec3 v = mat3(MODEL_MATRIX) * VERTEX * k; vec3 grow = normalize(mat3(MODEL_MATRIX) * NORMAL);
@@ -61,7 +66,8 @@ void vertex() {
 	tip = mix(tip, tip * vec3(1.09, 1.07, 1.02), step(0.86, COLOR.r));
 	foot = mix(mix(foot, mid, 0.62), foot, stand);   // sun reaches the bottom of short turf
 	col = h < 0.5 ? mix(foot, mid, h * 2.0) : mix(mid, tip, h * 2.0 - 1.0); col *= mix(vec3(1.10, 1.07, 0.98), vec3(1.0), stand);
-	if (COLOR.g > 0.25) {
+	if (bloom > 1.5) col = h < 0.6 ? mix(g * 0.55, vec3(0.20, 0.24, 0.17), h) : mix(vec3(0.44, 0.27, 0.47), vec3(0.80, 0.55, 0.74), COLOR.r) * mix(0.9, 1.12, patchy);
+	else if (COLOR.g > 0.25) {
 		float which = textureLod(noise_tex, o * 0.031 + 0.8, 0.0).r + (r - 0.5) * 0.16;
 		vec3 petal = which < 0.44 ? vec3(0.93, 0.93, 0.88) : (which < 0.54 ? vec3(0.96, 0.80, 0.26) : (which < 0.62 ? vec3(0.90, 0.62, 0.80) : vec3(0.62, 0.60, 0.92)));
 		col = COLOR.g > 0.75 ? mix(petal * 0.82, petal, COLOR.b) : vec3(0.93, 0.66, 0.16);

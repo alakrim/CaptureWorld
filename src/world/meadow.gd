@@ -2,6 +2,7 @@ class_name Meadow extends Node3D
 ## Grass around the Warden in three layers: dense broad blades close by, light tufts further out, and drifts of small flowers.
 
 var layers: Array = []         # MultiMesh of each layer, nearest first
+var _ling: MultiMeshInstance3D  # heather tufts, drawn only about the storm heights
 var _r := RandomNumberGenerator.new()
 var _bare := true
 const WAKE := 7
@@ -12,9 +13,10 @@ func build(W: World) -> void:
 	_r.seed = 4
 	var Q: int = Game.quality
 	#       mesh                          how many                 width of the square
-	_layer(W, _tuft(7, true, 0.034), [1000, 4300, 8600][Q], [14.0, 21.5, 27.5][Q], 0.0)
-	_layer(W, _tuft(8, false, 0.040), [3000, 6800, 15000][Q], [38.0, 52.0, 72.0][Q], 0.0)
+	_layer(W, _tuft(6, true, 0.038), [1000, 4300, 8600][Q], [14.0, 21.5, 27.5][Q], 0.0)
+	_layer(W, _tuft(7, false, 0.044), [3000, 6800, 15000][Q], [38.0, 52.0, 72.0][Q], 0.0)
 	_layer(W, _flower(), [260, 900, 2200][Q], [24.0, 34.0, 46.0][Q], 1.0)
+	_layer(W, _heather(), [800, 2000, 3600][Q], [18.0, 25.0, 34.0][Q], 2.0); _ling = get_child(get_child_count() - 1)
 
 ## Presses the grass down in up to four circles (centre and radius).
 func mow(spots: PackedVector4Array) -> void:
@@ -40,6 +42,7 @@ func _process(dt: float) -> void:
 	if Game.world == null or Game.world.eco == null or Game.world.main.player == null: return
 	_trail(dt)
 	var at: Vector3 = Game.world.main.player.global_position; var near: Array = []
+	_ling.visible = [Vector2.ZERO, Vector2(22, 0), Vector2(-22, 0), Vector2(0, 22), Vector2(0, -22)].any(func(d): return Game.world.biome_at(at.x + d.x, at.z + d.y) == "stormcrest")
 	for b in Game.world.eco.beasts:
 		if is_instance_valid(b) and b.model and b.is_inside_tree():
 			var d: float = b.global_position.distance_squared_to(at)
@@ -100,4 +103,14 @@ func _flower() -> Mesh:
 			var a := k * TAU / 5.0 + e; var d := t * Vector3(cos(a), 0, sin(a)); var s := t * Vector3(-sin(a), 0, cos(a)); var up := t * Vector3.UP
 			for q in [[top, 0.0], [top + d * r + s * r * 0.50 + up * r * 0.25, 1.0], [top + d * r - s * r * 0.50 + up * r * 0.25, 1.0]]: P.append(q[0]); N.append(Vector3.UP); U.append(Vector2(0, 0.8)); C.append(Color(0.5, 1.0, q[1]))
 		for q in [Vector3(-0.024, 0.012, -0.016), Vector3(0.026, 0.012, -0.010), Vector3(0.0, 0.012, 0.028)]: P.append(top + t * (q * (r / 0.072)) + t * Vector3.UP * 0.006); N.append(Vector3.UP); U.append(Vector2(0, 0.8)); C.append(Color(0.5, 0.5, 0))
+	return _mesh(P, N, U, C)
+
+## A low cushion of heather: short stiff sprigs, each with a head of bells.
+func _heather() -> Mesh:
+	var P := PackedVector3Array(); var N := PackedVector3Array(); var U := PackedVector2Array(); var C := PackedColorArray()
+	for i in 7:
+		var a := i * 2.4; var out := Vector3(cos(a), 0, sin(a)); var q := sqrt((i + 0.5) / 7.0); var b := out * 0.20 * q; var h := (0.27 - 0.10 * q) * _r.randf_range(0.85, 1.2)
+		var tip := b + out * 0.07 * q + Vector3(0, h, 0); var mid := b.lerp(tip, 0.55); var c := Color(_r.randf(), 0, 0)
+		for v in [[b, -0.016, 0.0], [b, 0.016, 0.0], [tip, 0.0, 0.55], [mid, 0.0, 0.62], [mid.lerp(tip, 0.5), -0.038, 0.8], [tip + Vector3(0, 0.07, 0), 0.0, 1.0], [mid, 0.0, 0.62], [tip + Vector3(0, 0.07, 0), 0.0, 1.0], [mid.lerp(tip, 0.5), 0.038, 0.8]]:
+			P.append(v[0]); N.append(Vector3.UP); U.append(Vector2(v[1], v[2])); C.append(c)
 	return _mesh(P, N, U, C)

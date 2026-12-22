@@ -205,7 +205,7 @@ def heather(M,rng,far=False):
             t=b+V(.13+rng.uniform(-.05,.05),rng.uniform(.16,.34),rng.uniform(-.06,.06)); s=V(0,0,.035)
             P=np.array([b-s,b+s,t]); M.add(P,np.array([(0,1,2),(0,2,1)]),[V(0,1,0)]*3,[ramp(pal,.25),ramp(pal,.25),ramp(pal,rng.uniform(.65,1.))],np.array([(0,.1),(0,.1),(0,.45)]),occ=.1)
 
-SLATE=["#343c4e","#56627a","#8492a8","#c8d4e4"]
+SLATE=["#3a3c48","#5a5e6c","#868c98","#c4c8d0"]
 def slate(M,rng,far=False):
     """thin plates of dark stone, tipped together by an age of wind, their tops broken off at a slant"""
     for i,(x,z,h,w,t) in enumerate(((0,0,1.7,.5,.16),(.55,.22,1.15,.4,.13),(-.6,.12,.85,.36,.12),(1.0,-.18,.6,.3,.1),(-.25,-.4,.5,.3,.1))):
@@ -289,13 +289,13 @@ def scree(M,rng,far=False):
 def marram(M,rng,far=False):
     for i,(x,z,s) in enumerate(((0,0,1.),(.62,.3,.75),(-.5,.42,.62),(.1,-.6,.55))):
         if far and i>2: break
-        n=7 if far else 17
+        n=7 if far else 24
         for k in range(n):
-            a=k*2.39996+rng.uniform(-.3,.3); o=V(np.cos(a),0,np.sin(a)); w=V(-o[2],0,o[0])*(.08 if far else .045); b=V(x,-.03,z)+o*rng.uniform(.02,.14)*s; h=rng.uniform(.65,1.15)*s
+            a=k*2.39996+rng.uniform(-.3,.3); o=V(np.cos(a),0,np.sin(a)); w=V(-o[2],0,o[0])*(.09 if far else .042); b=V(x,-.03,z)+o*rng.uniform(.02,.14)*s; h=rng.uniform(.65,1.15)*s
             m=b+o*h*.22+V(.1,h*.75,0); t=b+o*h*.5+V(.34*h,h*rng.uniform(.6,.95),0)      # all leaning off the sea wind
-            P=np.array([b-w,b+w,m+w*.7,m-w*.7,t]); c0,c1,c2=hexc("#7c8a50"),hexc("#c8c478"),hexc("#f4e8b4")
+            P=np.array([b-w,b+w,m+w*.7,m-w*.7,t]); c0,c1,c2=hexc("#46682c"),hexc("#8ea43c"),hexc("#dcc468")
             F=np.array([(0,1,2),(0,2,3),(3,2,4)]); M.add(P,np.vstack([F,F[:,::-1]]),[V(0,1,0)]*5,[c0,c0,c1,c1,c2],np.array([(0,0),(0,0),(0,.3),(0,.3),(0,.6)]),occ=.1)
-            if not far and k%6==0: octa(M,t,.045,lambda p,d: hexc("#f8e8a8"),rng,.2,squash=1.8,sway=.6)
+            if not far and k%12==0: octa(M,t,.025,lambda p,d: hexc("#d8ac58"),rng,.2,squash=1.8,sway=.6)
 
 def hibiscus(M,rng,far=False):
     leaf=["#1e5c44","#2e8450","#58ac5c","#a4d474"]

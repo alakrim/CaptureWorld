@@ -50,12 +50,19 @@ func _place(l: Dictionary) -> void:
 	at.position = Vector3(l.x, base_y(world, l), l.z); at.rotation.y = l.yaw; at.scale = Vector3.ONE * l.scale
 	_instance(_mesh(l.mesh), world.prop_mat("land"), 0.0, NEAR_RANGE, at)
 	var far := _instance(_mesh(l.mesh + "_far"), world.prop_mat("landfar"), NEAR_RANGE, 0.0, at); far.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if l.has("beacon"): _beacon(at.position, l.beacon)
 	for p in l.get("parts", []):
 		var hub := Node3D.new(); at.add_child(hub); hub.position = Vector3(p.at[0], p.at[1], p.at[2]); hub.scale = Vector3.ONE * float(p.get("scale", 1.0))
 		var m := _instance(_mesh(p.mesh), world.prop_mat("land"), 0.0, 520.0, hub); m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var ax: Array = p.get("axis", [0, 1, 0])
 		_parts.append({"node": m, "anim": p.anim, "axis": Vector3(ax[0], ax[1], ax[2]).normalized(), "speed": float(p.get("speed", 1.0)), "amp": float(p.get("amp", 0.3)), "seed": randf() * 10.0})
 
+## A far light above a set piece that hills or a dark wall would hide: it is only there from a distance.
+func _beacon(at: Vector3, b: Array) -> void:
+	var quad := QuadMesh.new(); quad.size = Vector2(1, 1); quad.center_offset = Vector3(0, 0.5, 0); var sm := ShaderMaterial.new(); sm.shader = load("res://shaders/beacon.gdshader")
+	sm.set_shader_parameter("tint", Color(b[2])); sm.set_shader_parameter("size", Vector2(b[1], b[0]))
+	var mi := MeshInstance3D.new(); mi.mesh = quad; mi.material_override = sm; mi.position = at; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mi.visibility_range_begin = 45.0; mi.visibility_range_end = 700.0
+	mi.custom_aabb = AABB(Vector3(-b[1], 0, -b[1]), Vector3(b[1] * 2.0, b[0], b[1] * 2.0)); add_child(mi)
 ## A waterfall: three ragged ribbons down the face of a scarp (found by walking the baked ground from the lip
 ## outwards) into the basin the bake carved for it, with foam, mist, mossy stones and the stream that leaves it.
 func _fall(f: Dictionary) -> void:
