@@ -47,7 +47,7 @@ const PARTS = /*PARTS*/{};
     let i = 0, rd = null;
     let s = new ReadableStream({ async pull(c) {
       for (;;) {
-        if (!rd) { if (i >= p.files.length) return c.close(); const r = await real(p.files[i++]); if (!r.ok) throw new Error('Could not load ' + r.url); rd = r.body.getReader(); }
+        if (!rd) { if (i >= p.files.length) return c.close(); const r = await real(p.files[i++]); if (!r.ok) { bar.style.width = 0; say.textContent = `The game files did not load (code ${r.status}). This page only hands them to its owner and invited testers, so sign in, or use the Android build.`; throw new Error('Could not load ' + r.url); } rd = r.body.getReader(); }
         const { done, value } = await rd.read(); if (done) { rd = null; continue; }
         got += value.length; const k = Math.min(1, got / total); bar.style.width = (k * 100).toFixed(1) + '%'; say.textContent = k < 1 ? `Loading ${(got / 1e6).toFixed(0)} of ${(total / 1e6).toFixed(0)} MB` : 'Waking the island';
         return c.enqueue(value);
@@ -64,7 +64,7 @@ const PARTS = /*PARTS*/{};
 <script>
 {
   const say = document.getElementById('say');
-  const fail = e => { say.textContent = 'The game could not start here. ' + (e && e.message ? e.message : e || ''); };
+  const fail = e => { if (!say.textContent.startsWith('The game files')) say.textContent = 'The game could not start here. ' + (e && e.message ? e.message : e || ''); };
   const missing = Engine.getMissingFeatures({ threads: false });
   if (missing.length) fail('Missing in this browser: ' + missing.join(', '));
   else new Engine(/*CONFIG*/{}).startGame({}).then(() => { document.getElementById('load').hidden = true; document.getElementById('canvas').focus(); }, fail);
