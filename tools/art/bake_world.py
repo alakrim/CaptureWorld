@@ -67,9 +67,9 @@ for k,(x,z,fx,fz,Hm,L,Wd) in enumerate([(-92,236,.62,.78,25,105,64),(66,112,-.25
     for q,(a,b,R) in SITES.items(): keep=keep*ss(R*1.25,R*1.8,np.hypot(X-a,Z-b))
     h=h+np.maximum(m*lat,foot*(back<4))*Hm*keep
 low=gaussian_filter(h,7); pk=ss(9,2.5,P)*(h>.8); h=h*(1-pk)+np.maximum(low,1.3)*pk
-pool=ss(.04,.24,fbm(1/26,3,460))*ss(.55,.9,W[4])*ss(7,16,P)*ss(6.5,3.5,h)*(h>-.5)          # still pools between the hummocks of the fen
-for k,(x,z,R) in SITES.items(): pool*=ss(R*1.1,R*1.7,np.hypot(X-x,Z-z))
-h=h*(1-pool)-1.15*pool
+fn=fbm(1/26,3,460); fen=ss(.45,.9,W[4])*ss(5,18,P)*ss(7.5,3.5,h)*(h>-.5); bowl=ss(-.22,.12,fn)*fen; pool=ss(.03,.30,fn)*fen          # still pools between the hummocks of the fen
+for k,(x,z,R) in SITES.items(): dry=ss(R*1.1,R*1.9,np.hypot(X-x,Z-z)); pool*=dry; bowl*=dry
+h=h*(1-bowl)+np.minimum(h,.62+.10*h)*bowl; h=gaussian_filter(h,1.6)*bowl+h*(1-bowl); h=h*(1-pool)-1.10*pool
 h=np.clip(h,-24,250); 
 # ---- cliff faces: pieces of hewn rock stand in front of every scarp, looking downhill
 hs1=gaussian_filter(h,.8); qz,qx=np.gradient(hs1,S); qm=np.hypot(qx,qz); cand=np.argwhere((qm>1.05)&(h>-4)&(P>7)); cand=cand[np.argsort(-qm[cand[:,0],cand[:,1]])]; taken=np.zeros((N,N),bool); cl=[]; big=np.zeros((N,N),bool); rc=np.random.default_rng(5)
