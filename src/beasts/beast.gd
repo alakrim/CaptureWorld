@@ -105,9 +105,8 @@ func _process(dt: float) -> void:
 	if status.has("root"): want = Vector3.ZERO
 	_move(want, dt)
 func _dot(a: float, s: String) -> void:
-	if kind == WILD and hold_floor(): a = minf(a, data.hp - 1.0)
+	if bonding: return
 	data.hp = maxf(0.0, data.hp - a); FX.one.number(mid(), str(int(ceil(a))), Color(STATUS_COL[s])); if data.hp <= 0.0: _fall(target)
-func hold_floor() -> bool: return false
 func _puppet(dt: float) -> void:
 	var d := net_pos - global_position
 	if d.length() > 12.0: global_position = net_pos
@@ -234,7 +233,7 @@ func _steer() -> Vector3:
 			else: to = to.cross(Vector3.UP) * (1.0 if nid % 2 else -1.0); sp = rs * 0.16
 		"follow":
 			if target == null: return Vector3.ZERO
-			var tp: Vector3 = target.global_position + target.global_basis.x * (1.5 + model.radius()) + target.global_basis.z * 1.2; to = tp - p; var l2 := Vector2(to.x, to.z).length(); if loco == "flying": alt_goal = rest_alt() if target.speed_now < 1.0 and l2 < 3.0 else 2.2
+			var fb: Basis = target.model.global_basis.orthonormalized(); var tp: Vector3 = target.global_position + fb.x * (1.3 + model.radius()) - fb.z * (0.5 + model.radius() * 0.8); to = tp - p; var l2 := Vector2(to.x, to.z).length(); if loco == "flying": alt_goal = rest_alt() if target.speed_now < 1.0 and l2 < 3.0 else 2.2
 			if l2 > 45.0: global_position = tp; return Vector3.ZERO
 			if l2 < 1.4: return Vector3.ZERO
 			sp = clampf(l2 * 1.6, 1.0, maxf(rs, 11.0))

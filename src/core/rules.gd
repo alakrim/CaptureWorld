@@ -3,6 +3,7 @@ class_name Rules
 
 const RARITY_COLOR := {"common": Color("#c9d3cf"), "uncommon": Color("#7fd08a"), "rare": Color("#6fb4f2"), "epic": Color("#c98af0"), "mythic": Color("#ffc65a")}
 const RARITY_WEIGHT := {"common": 100.0, "uncommon": 38.0, "rare": 11.0, "epic": 2.6, "mythic": 0.0}
+const BOND_CEILING := {"common": 0.94, "uncommon": 0.84, "rare": 0.64, "epic": 0.42, "mythic": 0.28}
 const MAX_LEVEL := 70
 
 static func new_beast(id: String, level: int, rng: RandomNumberGenerator = null) -> Dictionary:
@@ -41,7 +42,7 @@ static func damage(att: Dictionary, def: Dictionary, move_id: String, rnd: float
 	var e := DB.effect(m.element, DB.beasts[def.id].elements)
 	var own := 1.2 if m.element in ad.elements else 1.0
 	var crit := rnd > 0.94
-	var d := float(m.power) * 0.40 * pow(a * atk_mul / maxf(1.0, stat(def, "def") * def_mul), 0.75) * (0.45 + float(att.level) / 42.0) * e * own * (1.5 if crit else 1.0) * (0.92 + 0.16 * rnd)
+	var d := float(m.power) * 0.24 * pow(a * atk_mul / maxf(1.0, stat(def, "def") * def_mul), 0.75) * (0.45 + float(att.level) / 42.0) * e * own * (1.5 if crit else 1.0) * (0.92 + 0.16 * rnd)
 	return {"amount": maxf(1.0, d), "effect": e, "crit": crit}
 
 ## ---- bonding ----------------------------------------------------------------
@@ -49,7 +50,7 @@ static func damage(att: Dictionary, def: Dictionary, move_id: String, rnd: float
 ##      warden (level), wary (failed tries on this one), familiarity (0..30), rhythm (0.7..1.3)
 static func bond_chance(id: String, level: int, ctx: Dictionary) -> float:
 	var d: Dictionary = DB.beasts[id]
-	var c := 0.36 * exp(-float(d.capture.difficulty) / 22.0) * float(DB.items[ctx.get("stone", "stone_rough")].power)
+	var c := 0.31 * exp(-float(d.capture.difficulty) / 22.0) * float(DB.items[ctx.get("stone", "stone_rough")].power)
 	c *= 1.0 + 1.6 * (1.0 - clampf(ctx.get("hp", 1.0), 0.0, 1.0))
 	var st: String = ctx.get("status", "")
 	c *= {"sleep": 1.6, "stun": 1.35, "root": 1.35, "": 1.0}.get(st, 1.15)
@@ -58,9 +59,11 @@ static func bond_chance(id: String, level: int, ctx: Dictionary) -> float:
 	if ctx.get("unseen", false): c *= 1.25
 	if ctx.get("staggered", false): c *= 1.3
 	c *= clampf(1.0 - float(level - int(ctx.get("warden", 1))) * 0.03, 0.35, 1.1)
-	c *= 1.0 + minf(0.6, float(ctx.get("familiarity", 0)) * 0.02)
+	c *= 1.0 + minf(0.9, float(ctx.get("familiarity", 0)) * 0.025)
 	c *= pow(0.85, float(ctx.get("wary", 0))) * float(ctx.get("rhythm", 1.0))
-	return clampf(c, 0.0, 0.92)
+	# every rarity has a ceiling that preparation can approach but never pass
+	var cap: float = BOND_CEILING[d.rarity]
+	return clampf(cap * (1.0 - exp(-c / cap)), 0.0, 0.92)
 
 static func chance_word(c: float) -> String:
 	for q in [[0.02, "Hopeless"], [0.06, "Faint"], [0.14, "Slim"], [0.28, "Uncertain"], [0.5, "Promising"], [0.75, "Strong"]]:

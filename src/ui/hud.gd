@@ -153,7 +153,7 @@ func _draw() -> void:
 	elif DisplayServer.is_touchscreen_available(): draw_arc(Vector2(140, H - 130), 62, 0, TAU, 40, Color(1, 1, 1, 0.22), 2.0, true)
 	var y := H - 30.0
 	for i in range(toasts.size() - 1, -1, -1): var t: Array = toasts[i]; _text(Vector2(cx, y), t[0], 16, Color(t[1], minf(1.0, t[2])), C); y -= 22
-	if banner_t > 0.0: _text(Vector2(cx, H * 0.27), banner, 34, Color(1, 0.96, 0.86, minf(1.0, banner_t)), C)
+	if banner_t > 0.0 and pl.lock == null and (bonding == null or not is_instance_valid(bonding)): _text(Vector2(cx, H * 0.27), banner, 34, Color(1, 0.96, 0.86, minf(1.0, banner_t)), C)
 	if P.hp < Game.max_hp() * 0.3: draw_rect(Rect2(Vector2.ZERO, size), Color(0.8, 0.1, 0.05, 0.10 + 0.06 * sin(_flash_t * 5.0)))
 	_ritual(C)
 func _plate(C: int) -> void:
@@ -169,7 +169,7 @@ func _plate(C: int) -> void:
 	var tip: String = t.def.capture.condition if known else "Its habits are still unknown to you."; var ok: bool = ctx.condition and t.def.capture.condition_id != "none"; _text(o + Vector2(27, 69), (("Ready: " if ok else "") + tip).left(74), 11, Color("#a8f8c8") if ok and known else Color(1, 1, 1, 0.75))
 	if t.bait_t > 0: _text(o + Vector2(27, 84), "Eating" + (" its favourite" if t.bait == "preferred" else ""), 11, Color("#ffc0d8"))
 func _ritual(C: int) -> void:
-	if bonding == null or not is_instance_valid(bonding) or not bonding.phase in ["pulse", "wait"]: return
+	if bonding == null or not is_instance_valid(bonding) or not is_instance_valid(bonding.beast) or not bonding.phase in ["pulse", "wait"]: return
 	var c := Vector2(size.x * 0.5, size.y * 0.45); draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0.04, 0.08, 0.28)); draw_arc(c, 150 * Bonding.MARK, 0, TAU, 48, Color("#ffe08a"), 5.0, true); draw_circle(c, 150 * Bonding.MARK - 6, Color(0.5, 0.95, 1.0, 0.18)); if bonding.phase == "pulse": draw_arc(c, 150 * maxf(0.02, bonding.ring), 0, TAU, 64, Color("#8ff6ff"), 4.0, true)
 	for i in 3: draw_circle(c + Vector2((i - 1) * 26, 190), 7, Color(1, 1, 1, 0.25) if i >= bonding.hits.size() else (Color("#8ff6ff") if bonding.hits[i] > 0.9 else Color("#ff9a7a")))
 	_text(c + Vector2(0, 226), "Tap when the ring meets the mark", 17, Color.WHITE, C); _text(c + Vector2(0, -172), "Holding %s" % bonding.beast.def.name, 22, Color.WHITE, C)

@@ -1,0 +1,134 @@
+extends Node
+## Headless checks. godot --headless --path . --fixed-fps 20 res://tests/test.tscn -- <rules|fights|eco|story|bond|host|join>
+var M: Main
+var fails := 0
+var checks := 0
+func ok(c: bool, what: String) -> void: checks += 1; if not c: fails += 1; print("  FAIL ", what)
+func frames(n: int) -> void: for i in n: await get_tree().process_frame
+func boot(starter := "ignis") -> void: Game.new_profile("Tester", starter); M = load("res://scenes/main.tscn").instantiate(); add_child(M); M.start(); await frames(2)
+func goto(x: float, z: float) -> void: M.player.global_position = Vector3(x, Game.world.height_at(x, z), z); await frames(1)
+func calm() -> void: Game.world.eco.set_process(false); for b in Game.world.eco.beasts: if is_instance_valid(b) and b.kind == Beast.WILD: b.queue_free()
+func _ready() -> void:
+	var a := OS.get_cmdline_user_args(); await call(a[0]); print(a[0], ": ", checks, " checks, ", fails, " failed"); get_tree().quit(1 if fails else 0)
+
+func rules() -> void:
+	ok(DB.order.size() == 150, "150 beasts"); var names := {}; for id in DB.order: names[DB.beasts[id].name] = true
+	ok(names.size() == 150, "names are unique")
+	for id in DB.order:
+		var d: Dictionary = DB.beasts[id]; ok(ResourceLoader.exists("res://assets/beasts/%s.glb" % id), id + " model"); ok(ResourceLoader.exists("res://assets/icons/%s.png" % id), id + " icon"); ok(Rules.learnset(id, 1).size() > 0, id + " knows a move at level 1"); ok(Rules.learnset(id, int(d.habitat.level_range[0])).any(func(m): return DB.moves[m].power > 0), id + " can attack when found")
+		for q in d.drops: ok(DB.items.has(q.item), id + " drop " + q.item)
+		var base := {"hp": 1.0, "stone": "stone_rough", "warden": d.habitat.level_range[0]}; var worst := Rules.bond_chance(id, d.habitat.level_range[0], base); var best := Rules.bond_chance(id, d.habitat.level_range[0], {"hp": 0.08, "status": "sleep", "bait": "preferred", "condition": true, "unseen": false, "staggered": true, "stone": "stone_runed", "warden": d.habitat.level_range[0], "rhythm": 1.2}); ok(best > worst * 3.0, id + " preparation matters")
+		if d.evolution: ok(DB.beasts.has(d.evolution.to), id + " evolves into something real"); if d.evolution.item: ok(DB.items.has(d.evolution.item), id + " evolution item")
+	print("  bonding odds at equal level (careless throw / well prepared with a fitting stone / everything right with a runed stone)")
+	for r in ["common", "uncommon", "rare", "epic", "mythic"]:
+		var s := [0.0, 0.0, 0.0]; var n := 0
+		for id in DB.order:
+			if DB.beasts[id].rarity != r: continue
+			var l := int(DB.beasts[id].habitat.level_range[0]); n += 1; var st: String = {"common": "stone_rough", "uncommon": "stone_rough", "rare": "stone_carved", "epic": "stone_runed", "mythic": "stone_firstborn"}[r]
+			s[0] += Rules.bond_chance(id, l, {"stone": "stone_rough", "warden": l}); s[1] += Rules.bond_chance(id, l, {"hp": 0.15, "status": "root", "bait": "liked", "condition": true, "stone": st, "warden": l}); s[2] += Rules.bond_chance(id, l, {"hp": 0.08, "status": "sleep", "bait": "preferred", "condition": true, "staggered": true, "stone": "stone_runed" if r != "mythic" else "stone_firstborn", "warden": l, "rhythm": 1.2, "familiarity": 10})
+		print("   %-9s %5.1f%%  %5.1f%%  %5.1f%%" % [r, 100 * s[0] / n, 100 * s[1] / n, 100 * s[2] / n])
+	for i in DB.items: var it: Dictionary = DB.items[i]; for k in it.recipe: ok(DB.items.has(k), i + " recipe " + k)
+
+func fights() -> void:
+	await boot(); calm(); goto(40, 250); var R := {}
+	for gap in [-3, 0, 4]:
+		var won := 0; var n := 0; var t := 0.0; var left := 0.0
+		for foe_id in ["bramlet", "vaultail", "flora_grazor", "jerrakan", "tumbarok", "mudpin", "gustle"]:
+			var mine := Rules.new_beast("ignis", 14); mine.bond = 40.0; Game.P.party = [mine]; Game.P.active = 0; Game.P["gentle"] = false; Game.P.hp = 9999.0; M.player.downed = false; M.summon(); await frames(1)
+			var f: Beast = Game.world.eco.spawn(foe_id, 14 + gap, M.player.global_position + Vector3(5, 0, -5)); M.player.set_lock(f); M.order_toggle(); if M.player.companion.order_target == null: M.player.companion.order_target = f
+			var k := 0
+			while k < 20 * 90 and is_instance_valid(f) and not f.dead and mine.hp > 0:
+				k += 1; await frames(1)
+				if k % 30 == 0: M.order_move(randi() % mine.moves.size())
+			n += 1; t += k / 20.0; if mine.hp > 0 and (not is_instance_valid(f) or f.dead): won += 1; left += mine.hp / Rules.stat(mine, "hp")
+			print("      %s: %.0f s, me %d%%, foe %d%%" % [foe_id, k / 20.0, 100 * mine.hp / Rules.stat(mine, "hp"), 100 * f.hp_ratio() if is_instance_valid(f) else 0])
+			if is_instance_valid(f): f.queue_free()
+			await frames(1)
+		R[gap] = won; print("   foe %+d levels: won %d of %d, average %.0f s, %.0f%% health left when winning" % [gap, won, n, t / n, 100.0 * left / maxi(1, won)]); ok(t / n < 80.0, "fights end")
+	ok(R[-3] >= R[4], "weaker foes are easier"); ok(R[-3] >= 4, "winning against weaker foes is likely")
+
+func eco() -> void:
+	await boot(); var E: Ecosystem = Game.world.eco; Game.P.hp = 1e9; Game.P.party.clear(); M.summon(); var seen := {}; var hunts := 0; var fly := 0
+	for b in DB.biomes:
+		var c: Array = Game.world.meta.centers[b]; await goto(c[0], c[1]); M.player.downed = false; Game.P.clock = 0.42; var peak := 0; var st := {}
+		await frames(16); peak = 0
+		for i in 20 * 25:
+			await frames(1); Game.P.hp = 1e9
+			if i % 10 == 0:
+				peak = maxi(peak, E.beasts.size())
+				for q in E.beasts:
+					if not is_instance_valid(q): continue
+					st[q.state] = int(st.get(q.state, 0)) + 1; seen[q.data.id] = true; if q.state == "hunt": hunts += 1
+					if q.alt > 5.0: fly += 1
+					var g: float = Game.world.height_at(q.global_position.x, q.global_position.z); ok(is_finite(q.global_position.y) and q.global_position.y > g - 3.0, "%s above ground in %s" % [q.data.id, b])
+					if q.loco == "water" and g > 1.0: ok(false, "%s stranded on land in %s" % [q.data.id, b])
+		ok(peak > 3, b + " is inhabited"); ok(peak <= 100, b + " is not flooded (%d)" % peak); print("   %-14s peak %2d  %s" % [b, peak, st])
+	print("   species met %d, hunting samples %d, flying samples %d" % [seen.size(), hunts, fly]); ok(seen.size() > 30, "variety"); ok(fly > 50, "beasts fly")
+
+func story() -> void:
+	await boot(); calm(); var P: Dictionary = Game.P; var guard := 0
+	while P.done.size() < DB.quests.size() and guard < 60:
+		guard += 1
+		for q in DB.quests:
+			if not Game.quest_available(q): continue
+			Game.quest_start(q.id)
+			for s in q.steps:
+				var id: String = s.target
+				if s.type in ["capture", "defeat", "seen", "feed", "assign", "evolve", "bond"] and not DB.beasts.has(id):
+					for k in DB.order: if Game.matches(s.target, k): id = k; break
+					ok(DB.beasts.has(id), q.id + " target exists: " + s.target)
+				if s.type == "offer": Game.P.inv[s.target] = int(s.count); var site: String = q.steps.filter(func(z): return z.type == "reach")[0].target; for z in 40: Game.offer_at_altar(site)
+				elif s.type == "bond": Game.journal.emit("bond", id, 0, {"bond": float(s.count)})
+				else: Game.journal.emit(s.type, id, float(s.count), {})
+				if s.type in ["gather", "craft"] and s.target != "any": ok(DB.items.has(s.target), q.id + " item " + s.target)
+				if s.type == "build": ok(DB.structures.has(s.target) or s.target == "any", q.id + " structure")
+				if s.type in ["reach", "echo"]: ok(Game.world.meta.sites.has(s.target), q.id + " site")
+			ok(Game.quest_complete(q.id), q.id + " can be completed"); if Game.quest_complete(q.id): Game.quest_turn_in(q.id)
+		if not DB.quests.any(Game.quest_available): Game.gain_xp(60000)
+	ok(P.done.size() == DB.quests.size(), "all quests finish (%d of %d)" % [P.done.size(), DB.quests.size()]); print("   story ends at warden level ", P.level)
+	# building, camp, saving
+	for k in DB.items: P.inv[k] = 200
+	await goto(60, 230); var before: int = P.built.size(); for s in DB.structures: M.build(s); await goto(M.player.global_position.x + 9, M.player.global_position.z)
+	ok(P.built.size() >= before + 6, "structures go up (%d)" % P.built.size()); var b := Rules.new_beast("sowkin", 9); P.box.append(b); var job: String = DB.beasts.sowkin.work.keys()[0]; ok(Game.assign(b, job), "assign work"); M.camp_beasts(); Game._camp(1000.0); ok(Game.collect_store() > 0, "camp yields goods"); var nb: int = P.built.size(); M.build("campfire"); nb = P.built.size(); M.pack_up(); await frames(2); print("   built ", nb, " after packing ", P.built.size())
+	for st in ["campfire", "workbench", "forge"]: ok(DB.items.values().any(func(i): return i.station == st), st + " has recipes")
+	var made := 0; for i in DB.items: if not DB.items[i].recipe.is_empty(): ok(Game.craft(i), "craft " + i); made += 1
+	print("   crafted ", made, " recipes"); var ev := 0
+	for id in DB.order:
+		var e: Variant = DB.beasts[id].evolution; if not e: continue
+		var x := Rules.new_beast(id, int(e.level)); x.bond = 100.0; x.wins = 99; x.walked = 99999.0; x["fed_fav"] = 99; x["witnessed"] = 99; P.party = [x]; if e.item: P.inv[e.item] = 1
+		var w := Game.world_state(); var cid: String = e.condition_id if e.condition_id else ""; if cid.begins_with("weather_"): w.weather = cid.trim_prefix("weather_")
+		if cid.begins_with("in_biome_"): w.biome = cid.trim_prefix("in_biome_")
+		w.night = cid == "at_night"; w.dusk = cid == "at_dawn_dusk"; w.altar = "x"; ok(Rules.evolution_checks(x, w, P.inv).all(func(c): return c[1]), id + " can evolve"); ev += 1
+	print("   evolutions reachable ", ev); P.party = [Rules.new_beast("ignis", 12)]; P.active = 0; Game.save(); var copy := JSON.stringify(P); ok(Game.load_save(), "save loads"); ok(JSON.parse_string(copy).inv == Game.P.inv and Game.P.done.size() == DB.quests.size() and Game.P.built.size() == JSON.parse_string(copy).built.size(), "save round trip")
+	for t in GameMenu.TABS: M.menu.open(t); await frames(2)
+	M.menu._sel = P.party[0].uid; M.menu.open("Beasts"); await frames(2); M.menu._sel = "ignis"; M.menu.show_tab("Bestiary"); await frames(2); ok(true, "menus open")
+
+func bond() -> void:
+	await boot(); calm(); await goto(40, 250); var won := 0; var broke := 0; var pred := 0.0; Game.P.level = 12
+	for i in 60:
+		Game.P.inv["stone_rough"] = 5; Game.P.fam.clear(); var f: Beast = Game.world.eco.spawn("nubbin", 5, M.player.global_position + Vector3(0, 0, -7)); f.data.hp *= 0.15; f.add_status("sleep", 60.0); M.player.set_lock(f); var c := Rules.bond_chance("nubbin", 5, Bonding.context(f, "stone_rough")); pred += c; M.throw_stone("stone_rough"); var r: Bonding = M.hud.bonding; var k := 0
+		while is_instance_valid(r) and k < 400:
+			k += 1; await frames(1)
+			if is_instance_valid(r) and r.phase == "pulse" and absf(r.ring - Bonding.MARK) < 0.12: r.tap()
+		ok(k < 400, "ritual ends")
+		if k >= 400: print("    stuck in ", r.phase, " at ", r.ring, " valid beast ", is_instance_valid(f))
+		if is_instance_valid(f) and not f.dead: broke += 1; f.queue_free()
+		else: won += 1
+	print("   nubbin, prepared, good rhythm: predicted %.0f%%, bonded %d of 60" % [100 * pred / 60, won]); ok(absf(won / 60.0 - pred / 60.0) < 0.22, "outcomes follow the odds"); ok(Game.P.party.size() + Game.P.box.size() == won + 1, "every bond is kept")
+	# bait, stealth and echo
+	Game.world.eco.set_process(true); var g: Beast = Game.world.eco.spawn("flora_grazor", 8, M.player.global_position + Vector3(9, 0, -9)); Game.world.eco.drop_bait(DB.beasts.flora_grazor.capture.preferred_bait, g.global_position + Vector3(4, 0, 0)); for i in 200: await frames(1); if g.bait == "preferred": break
+	ok(g.bait == "preferred", "favourite bait draws a beast"); M._wake("orrowen", true); await frames(40); var e: Array = Game.world.eco.beasts.filter(func(b): return is_instance_valid(b) and b.echo); ok(e.size() == 1 and e[0].max_hp() > 200, "altar echo appears"); ok(not M._use.has("x"), "ok")
+
+func host() -> void:
+	await boot(); M.player.global_position = Vector3(40, Game.world.height_at(40, 250), 250); ok(Net.host(), "hosting"); Game.P.hp = 1e9; var t0 := Time.get_ticks_msec(); var met := false; var dead := false; var id0 := 0
+	var f: Beast = Game.world.eco.spawn("nubbin", 3, Vector3(46, 0, 244)); f.set_meta("t", 1); f.data.hp = 6.0; f.bait_t = 999.0; f.state = "eat"; id0 = f.nid
+	while Time.get_ticks_msec() - t0 < 32000: await get_tree().create_timer(0.05).timeout; met = met or Game.world.eco.persons.size() == 2; dead = dead or not is_instance_valid(f) or f.dead
+	ok(met, "guest arrived on the host"); ok(dead, "guest's hit reached the host's beast"); ok(Game.world.eco.persons.size() == 1, "guest left cleanly")
+func join() -> void:
+	await get_tree().create_timer(4.0).timeout; await boot("ewerlin"); M.player.global_position = Vector3(42, Game.world.height_at(42, 250), 250); ok(Net.join("127.0.0.1"), "join"); await get_tree().create_timer(5.0).timeout
+	ok(Net.online and not Net.is_authority(), "connected as guest"); var E: Ecosystem = Game.world.eco; ok(E.persons.size() == 2, "sees the host"); var p := E.beasts.filter(func(b): return is_instance_valid(b) and b.kind == Beast.PUPPET and b.owner_id == 0); ok(p.size() > 0, "sees the host's wild beasts (%d)" % p.size()); ok(E.beasts.any(func(b): return is_instance_valid(b) and b.kind == Beast.PUPPET and b.owner_id != 0), "sees the host's companion"); ok(not E.beasts.any(func(b): return is_instance_valid(b) and b.kind == Beast.WILD), "does not simulate its own")
+	var n := p.filter(func(b): return b.data.id == "nubbin" and b.data.level == 3); ok(n.size() > 0, "finds the marked nubbin")
+	if n.size(): for i in 6: Net.send_hit(n[0].nid, 50.0, "burn", 1.0, false)
+	var x0: int = Game.P.stats.wins; await get_tree().create_timer(3.0).timeout; ok(Game.P.stats.wins > x0, "guest is rewarded for the win"); var q := E.beasts.filter(func(b): return is_instance_valid(b) and b.kind == Beast.PUPPET and b.owner_id == 0 and not b.dead)
+	if q.size(): Net.ask_bond(q[0].nid, 0.92, null); await get_tree().create_timer(1.0).timeout
+	Net.leave(); await get_tree().create_timer(0.5).timeout; ok(Net.is_authority(), "plays on alone after leaving")

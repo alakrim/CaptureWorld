@@ -37,7 +37,7 @@ static func strike(a: Beast, id: String, t: Node3D) -> void:
 	if (a.status.has("blind") or a.status.has("daze")) and randf() < 0.4: FX.one.number(t.global_position + Vector3(0, 1.6, 0), "miss", Color("#a0a8b0")); return
 	if not t is Beast: t.call("take_hit", float(M.power) * 0.36 * (float(Rules.stat(a.data, "atk")) + 14.0) / (34.0 + float(Game.P.level) * 1.4) * 0.9, a); return
 	var b: Beast = t; if b.dead or b.bonding: return
-	var r := Rules.damage(a.data, b.data, id, randf(), (1.3 if a.buffs.has("power") else 1.0) * (1.12 if a.enraged > 0.0 and a.kind == Beast.WILD else 1.0), (1.4 if b.buffs.has("guard") else 1.0)); var amt: float = r.amount if M.power > 0 else 0.0
+	var r := Rules.damage(a.data, b.data, id, randf(), (1.3 if a.buffs.has("power") else 1.0) * (1.45 if a.kind == Beast.WILD else 1.0), (1.4 if b.buffs.has("guard") else 1.0)); var amt: float = r.amount if M.power > 0 else 0.0
 	if b.status.has("soak") and M.element == "volt": amt *= 1.25
 	if a.echo: amt *= 1.25
 	# a bonded companion learns to stop short of a kill when told to be gentle

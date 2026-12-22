@@ -57,11 +57,16 @@ func _land() -> void:
 	beast.bonding = true; beast.vel = Vector3.ZERO; phase = "wait"; _t = 0.45; var c := Color("#8ff6ff"); FX.one.ring(beast.global_position, c, beast.model.radius() + 2.0, 0.8); Sfx.play("pulse", 0.7); _spd = 0.75 + float(beast.def.capture.difficulty) / 95.0
 	if not Game.world.headless: _beam = MeshInstance3D.new(); _beam.mesh = CylinderMesh.new(); _beam.mesh.top_radius = 0.03; _beam.mesh.bottom_radius = 0.03; _beam.mesh.height = 1.0; _beam.material_override = FX.one._glow(c, 0.8); add_child(_beam)
 func _process(dt: float) -> void:
+	if phase in ["pulse", "wait"] and not is_instance_valid(beast): _finish(false, "The moment passed"); return
 	if phase in ["pulse", "wait"] and is_instance_valid(beast):
 		_m.global_position = beast.mid() + Vector3(0, beast.model.height() * 0.7, 0); _m.rotation.y += dt * 4.0; beast.model.set_dissolve(0.0); beast.model.speed = 0.0; beast.model.pose = "alert"; beast.model.animate(dt)
 		if _beam: var a: Vector3 = Game.world.main.player.global_position + Vector3(0, 1.2, 0); var d := _m.global_position - a; _beam.global_position = a + d * 0.5; _beam.scale = Vector3(1, d.length(), 1); _beam.quaternion = Quaternion(Vector3.UP, d.normalized()); 
-	if phase == "wait": _t -= dt; if _t <= 0.0: phase = "pulse"; ring = 1.0
-	elif phase == "pulse": ring -= dt * _spd * (1.0 + 0.18 * pulses); if ring <= 0.0: tap()
+	if phase == "wait":
+		_t -= dt
+		if _t <= 0.0: phase = "pulse"; ring = 1.0
+	elif phase == "pulse":
+		ring -= dt * _spd * (1.0 + 0.18 * pulses)
+		if ring <= 0.0: tap()
 func tap() -> void:
 	if phase != "pulse": return
 	var e := absf(ring - MARK); var q := 1.10 if e < 0.05 else (1.0 if e < 0.13 else 0.86); hits.append(q); Sfx.play("pulse", 1.5 if q > 1.05 else (1.0 if q > 0.9 else 0.6)); FX.one.number(_m.global_position, "perfect" if q > 1.05 else ("good" if q > 0.9 else "slipping"), Color("#aef7ff") if q > 0.9 else Color("#ffb090")); pulses += 1

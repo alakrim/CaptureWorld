@@ -16,4 +16,4 @@ func _init() -> void:
 	for p in OS.get_cmdline_user_args(): load(p)
 	quit()
 G
-timeout 60 godot --headless -s /tmp/cw_syntax.gd -- $(find src -name '*.gd' | sed 's/^/res:\/\//') 2>&1 | grep -A1 "Parse Error" | grep -v "^--" | paste - - | grep -vE "Could not (resolve|parse)" | sed "s#.*Error: ##; s# *at: GDScript::reload##" | sort -u | head -20
+timeout 60 godot --headless -s /tmp/cw_syntax.gd -- $(find src tests -name '*.gd' | sed 's/^/res:\/\//') 2>&1 | grep -A1 "Parse Error" | grep -v "^--" | paste - - | grep -vE "Could not (resolve|parse)" | sed "s#.*Error: ##; s# *at: GDScript::reload##" | sort -u | head -20
