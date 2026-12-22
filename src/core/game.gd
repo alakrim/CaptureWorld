@@ -96,7 +96,9 @@ func active_now(a: String) -> bool:
 		"dawn_dusk": return is_dusk() or absf(P.clock - 0.27) < 0.09 or absf(P.clock - 0.76) < 0.09
 	return true
 ## Weather is a pure function of place and time, so every peer agrees without syncing it.
+var sky_test := ""         # tools only: holds one weather
 func weather_in(b: String) -> String:
+	if sky_test != "": return sky_test
 	var w: Dictionary = DB.biomes[b].weather; var tot := 0.0
 	for v in w.values(): tot += v
 	var r := float(hash("%s/%d/%d" % [b, int(P.day), int(P.clock * 6.0)]) % 10000) / 10000.0 * tot

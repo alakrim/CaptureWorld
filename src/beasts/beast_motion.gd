@@ -287,7 +287,8 @@ func _wing(q: Array, body: String, sz: float, speed: float, hover: bool, fl: flo
 	var air := (1.0 if hover else fl) * (1.0 - dn); var glide := 0.18 if speed > 6.0 and fmod(t, 7.0) > 3.2 and not hover and _vy < 0.6 else 1.0; _beat = lerpf(_beat, glide, 0.08)
 	_wph += 0.0; var w2 := t * fr; var f2 := sin(w2); var open := clampf(air + clampf(spread, 0.0, 1.0) * 0.8, 0.0, 1.15)
 	if body in INSECT: _rot(q[0], 0.0, -sd * 0.9 * (1.0 - open), sd * (f2 * 0.6 * open + 0.15)); _rot(q[1], 0.0, 0.0, sd * sin(w2 - 0.7) * 0.2 * open); return
-	# the outer wing trails the stroke and folds on the way up
+	# the outer wing trails the stroke and folds on the way up; a folded wing tucks in short against the flank
+	if body not in INSECT: var tuck := clampf(open * 1.5, 0.0, 1.0); m.skel.set_bone_pose_scale(q[0], Vector3.ONE * lerpf(0.74, 1.0, tuck)); m.skel.set_bone_pose_scale(q[1], Vector3.ONE * lerpf(0.62, 1.0, tuck))
 	_rot(q[0], cos(w2) * 0.16 * air * _beat, -sd * 1.22 * (1.0 - open), sd * (f2 * 0.66 * _beat * air + 0.12 * air - 0.55 * (1.0 - open) + spread * 0.55 + _lag.z * 0.4)); _rot(q[1], 0.0, -sd * (0.35 * (1.0 - open) + maxf(0.0, cos(w2)) * 0.30 * air * _beat), sd * (sin(w2 - 1.0) * 0.50 * _beat * air - dn * 0.4))
 var _beat := 1.0
 var _wph := 0.0

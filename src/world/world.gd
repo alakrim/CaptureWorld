@@ -109,7 +109,7 @@ func _ready() -> void:
 	for n in ["rockp", "groundp", "clouds"]:
 		var im2 := Image.new(); im2.load_png_from_buffer(FileAccess.get_file_as_bytes("res://assets/paint/%s.bin" % n)); im2.generate_mipmaps(); _tex[n] = ImageTexture.create_from_image(im2)
 	var nz := FastNoiseLite.new(); nz.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH; nz.frequency = 0.012; nz.fractal_octaves = 4; var ni := nz.get_seamless_image(256, 256); ni.generate_mipmaps(); _tex.noise = ImageTexture.create_from_image(ni)
-	_terrain_mat = _mat("terrain"); _grass_mat = _mat("grass"); _water_mat = _mat("water")
+	_terrain_mat = _mat("terrain"); _grass_mat = _mat("grass"); _water_mat = _mat("water"); _water_mat.set_shader_parameter("cloud_tex", _tex.clouds if _tex.has("clouds") else _tex.cloud)
 	for s in [2, 4, 8, 16]: _grids.append(_grid(s))
 	for s in [8, 16]: _super_mesh.append(_grid(s, 256.0))
 	_lod.resize(NC * NC); _lod.fill(255)
@@ -303,6 +303,7 @@ func _process(dt: float) -> void:
 	var amb: Color = (_mix.amb as Color).lerp(Color("#4a62b8"), 1.0 - day); var fill: float = lerpf(0.30, 0.45, day) * (1.0 - _mix.dark * 0.25) + o * 0.10 + _flash * 0.5; var gw := gold * day * (1.0 - o); var sf: Color = amb.lerp(Color("#b2c2e4"), 0.62).lerp(Color("#b79ac8"), gw * 0.70) * fill; var gf: Color = amb.lerp(Color("#d0b478"), 0.5).lerp(Color("#e0905c"), gw * 0.60) * fill * (0.62 + gw * 0.16)
 	RenderingServer.global_shader_parameter_set("sky_fill", Vector3(sf.r, sf.g, sf.b)); RenderingServer.global_shader_parameter_set("ground_fill", Vector3(gf.r, gf.g, gf.b))
 	env.ambient_light_color = amb; env.ambient_light_energy = 0.04; env.fog_light_color = hor.lerp(top, 0.42 * day * (1.0 - o) * (1.0 - gold * 0.6)) * (1.0 - 0.06 * day) * (1.0 - 0.24 * o); env.fog_light_energy = 1.0; env.fog_density = lerpf(0.86, 1.0, o); env.fog_depth_begin = _mix.fogd * 0.03; env.fog_depth_end = _mix.fogd; env.fog_depth_curve = 0.92; env.fog_sky_affect = 0.0
-	_wet = move_toward(_wet, 1.0 if weather in ["rain", "storm"] else 0.0, dt * 0.1); _terrain_mat.set_shader_parameter("wet", _wet); _water_mat.set_shader_parameter("sky_col", hor); _water_mat.set_shader_parameter("murk", lerpf(_water_mat.get_shader_parameter("murk") if _water_mat.get_shader_parameter("murk") != null else 0.0, 1.0 if Game.biome == "gloomfen" else 0.0, k))
+	_wet = move_toward(_wet, 1.0 if weather in ["rain", "storm"] else 0.0, dt * 0.1); _terrain_mat.set_shader_parameter("wet", _wet); _water_mat.set_shader_parameter("sky_col", hor); _water_mat.set_shader_parameter("sky_top", top); for q in ["cloud_lit", "cloud_dark", "sun_dir", "sun_col", "grey"]: _water_mat.set_shader_parameter(q, sky_mat.get_shader_parameter(q))
+	_water_mat.set_shader_parameter("murk", lerpf(_water_mat.get_shader_parameter("murk") if _water_mat.get_shader_parameter("murk") != null else 0.0, 1.0 if Game.biome == "gloomfen" else 0.0, k))
 	RenderingServer.global_shader_parameter_set("wind", {"storm": 2.4, "sandstorm": 2.4, "rain": 1.4, "fog": 0.5}.get(weather, 1.0))
 	for q in _fx: _fx[q].emitting = q == weather or (q == "rain" and weather == "storm")

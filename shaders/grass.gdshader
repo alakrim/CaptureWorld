@@ -22,6 +22,7 @@ void vertex() {
 	float dens = textureLod(aux_tex, uv, 0.0).r; float r = fract(sin(dot(floor(o * 3.0), vec2(12.9898, 78.233))) * 43758.5453);
 	float edge = smoothstep(area * 0.5, area * 0.36, distance(o, ctr));
 	float k = step(r * 0.85 + 0.08, dens) * edge * mix(0.72, 1.28, textureLod(noise_tex, o * 0.021, 0.0).r);
+	k *= smoothstep(0.7, 2.6, distance(vec3(o.x, ground(o) + 0.3, o.y), CAMERA_POSITION_WORLD)); // no blade may stand before the lens
 	vec3 v = mat3(MODEL_MATRIX) * VERTEX * k * vec3(0.82, 0.76, 0.82);
 	float t = TIME * 1.9; float gust = textureLod(noise_tex, o * 0.012 + vec2(TIME * 0.035, TIME * 0.02), 0.0).r;
 	float h = clamp(VERTEX.y / 0.72, 0.0, 1.0);

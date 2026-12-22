@@ -276,7 +276,7 @@ func _move(want: Vector3, dt: float) -> void:
 		if state != "fight": _face(vel, minf(1.0, dt * 6.0))
 		if not flying and model.size < 3.0 and kind == COMPANION: p = W.collide(p, model.radius() * 0.5)
 	var g := W.height_at(p.x, p.z); if loco == "water" and g < 0.0: g = clampf(-0.35 - model.size * 0.35, g + 0.1, -0.15) if kind != COMPANION else maxf(g, -0.3)
-	elif g < -0.35 and not flying: g = -0.35 - model.size * 0.15
+	elif g < -0.35 and not flying: g = maxf(g, -0.30 - model.height() * 0.34)
 	if flying: alt = move_toward(alt, alt_goal, dt * (3.5 if alt < alt_goal else 5.0)); g = maxf(g, 0.0)
 	p.y = lerpf(p.y, g + alt, minf(1.0, dt * 12.0)) if absf(p.y - g - alt) < 6.0 else g + alt
 	global_position = p; if kind == COMPANION: data.walked = float(data.walked) + vel.length() * dt
