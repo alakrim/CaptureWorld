@@ -1,7 +1,7 @@
 class_name Ecosystem extends Node3D
 ## Keeps the land alive around every Warden: who lives here now, herds, hunts, baits, population pressure.
 
-const MAX := [16, 24, 32]
+const MAX := [18, 28, 40]
 const SPAWN_MIN := 48.0
 const SPAWN_MAX := 105.0
 const DESPAWN := 155.0
@@ -73,8 +73,9 @@ func spawn(id: String, level: int, p: Vector3, herd := 0, echo := false) -> Beas
 	var b := Beast.new(); b.echo = echo; b.nid = _next; _next += 1; b.herd = herd; add_child(b); p.y = Game.world.height_at(p.x, p.z); b.setup(Rules.new_beast(id, level, rng), Beast.WILD, p); if echo: b.data.hp = b.max_hp()
 	b.fell.connect(_on_fell); beasts.append(b); if b.loco == "flying" and rng.randf() < 0.6: b.alt = rng.randf_range(8, 18); b.alt_goal = b.alt; b.state = "wander"; b.goal = p + Vector3(rng.randf_range(-40, 40), 0, rng.randf_range(-40, 40)); b._st = 8.0
 	return b
-func try_spawn(around: Vector3) -> int:
-	var a := rng.randf() * TAU; var r := rng.randf_range(SPAWN_MIN, SPAWN_MAX); var p := around + Vector3(cos(a) * r, 0, sin(a) * r); var W: World = Game.world
+func try_spawn(around: Vector3, first := false) -> int:
+	var W: World = Game.world; var a := rng.randf() * TAU; var dir := Vector3(cos(a), 0, sin(a)); var cam := W.get_viewport().get_camera_3d(); var unseen := cam != null and dir.dot(-cam.global_basis.z) < 0.2
+	var r := rng.randf_range(26.0 if unseen or first else SPAWN_MIN, SPAWN_MAX if not first else 80.0); var p := around + dir * r
 	if absf(p.x) > 1580 or absf(p.z) > 1580: return 0
 	var h := W.height_at(p.x, p.z); var water := h < -1.0
 	if not water and (h < 0.3 or W.normal_at(p.x, p.z).y < 0.8) or W.site_near(p, 30.0) == "hearthwall": return 0

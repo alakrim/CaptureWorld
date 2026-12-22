@@ -30,7 +30,7 @@ def broad(h,cr,n,lo,hi,bark=("#7a5844","#a07a5a"),lv=420,L=.62,W=.19,spread=1.,s
             if not far:
                 for c,r in parts[1:4]: trunk(M,[V(.08,h*.42,.04),mix(V(.08,h*.42,.04),c,.55)+V(0,-.1,0),np.asarray(c)],[cr*.08,cr*.06,cr*.03],b0,b1,5)
             s=blob(M,parts,X(lo),X(hi),170 if far else 620,cr*.16 if far else cr*.1,cr*.055,.12)
-            if not far: leaves(M,s,parts,lv,rng,X(lo)*1.05,X(hi)*1.06,L,W)
+            leaves(M,s,parts,46 if far else lv,rng,X(lo)*1.05,X(hi)*1.06,L*(2.1 if far else 1),W*(2.6 if far else 1))
         return f
     return mk
 def conifer(h,r,tiers,lo,hi,tip=None,bark="#4a3528",tilt=0):

@@ -24,10 +24,20 @@ func _ready() -> void:
 			for q in DB.quests.slice(0, 2): Game.quest_start(q.id)
 			M.menu.open(arg); if a.size() > 3: M.menu._sel = Game.P.party[0].uid if arg == "Beasts" else a[3]; M.menu.show_tab(arg)
 			await w(4)
-		"at": var s: Array = Game.world.meta.centers[arg]; Game.P.inv.merge({"warm_cloak": 1, "cool_wrap": 1, "fen_mask": 1}); tp(s[0] + float(a[4] if a.size() > 4 else 40), s[1] + 40, float(a[3]) if a.size() > 3 else 0.6); for i in 30: Game.world.eco.try_spawn(M.player.global_position); await w(30)
-		"ride": tp(40, 250, 0.4); Game.P.party[0] = Rules.new_beast(arg, 40); Game.P.party[0].bond = 80.0; Game.P.inv["saddle"] = 1; M.summon(); await w(3); M.player.toggle_ride(); M.player.stick_test = Vector2(0, -1); await w(30)
+		"at":
+			var s: Array = Game.world.meta.centers[arg]; Game.P.inv.merge({"warm_cloak": 1, "cool_wrap": 1, "fen_mask": 1}); tp(s[0] + float(a[4] if a.size() > 4 else 40), s[1] + 40, float(a[3]) if a.size() > 3 else 0.6)
+			for i in 9: Game.world.eco.try_spawn(M.player.global_position, true)
+			await w(16)
+		"ride": tp(40, 250, 0.4); Game.P.party[0] = Rules.new_beast(arg, 40); Game.P.party[0].bond = 80.0; Game.P.inv["saddle"] = 1; M.summon(); await w(3); M.player.toggle_ride(); M.player.stick_test = Vector2(0, -1); await w(16)
+		"poster":
+			var W: World = Game.world; W.eco.set_process(false); for b in W.eco.beasts: if b.kind == Beast.WILD: b.queue_free()
+			var P2: Array = Array(arg.split(",")).map(func(x): return float(x)); tp(P2[0], P2[1], P2[2]); M.hud.visible = a.size() > 3; var c := M.player.companion; var fb := Basis(Vector3.UP, P2[2]); await w(2); M.player.model.rotation.y = P2[2]
+			c.set_process(false); c.global_position = M.player.global_position - fb.x * 1.7 + fb.z * 0.2; c.global_position.y = W.height_at(c.global_position.x, c.global_position.z); c.model.rotation.y = P2[2] - 0.9; c.model.pose = "sit"; var f := foe("flora_grazor", 14, 5.6, 3.2); f.set_process(false); f.model.pose = "graze"; f.model.rotation.y = P2[2] + 1.25; for k in 60: c.model.animate(0.05); f.model.animate(0.05)
+			M.player.cam_dist = 4.4; M.player.cam_pitch = -0.13; M.player.set_lock(null); if a.size() > 3: M.hud.set_process(true)
+			for i in 3: W.eco.spawn("piffinch", 5, M.player.global_position - fb.z * 34 + fb.x * (i * 6 - 4)).alt = 9.0 + i * 2.0
+			await w(4)
 		"talk": tp(2.6, 364.0, 0.0); await w(8); M.interact(); await w(4)
 	shot(a[0])
 func shot(p: String) -> void:
 	await RenderingServer.frame_post_draw; print("beasts ", Game.world.eco.beasts.size() if Game.world else 0, " draws ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " prims ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
-	get_viewport().get_texture().get_image().save_jpg(p, 0.9); get_tree().quit()
+	get_viewport().get_texture().get_image().save_jpg(p, 0.92); get_tree().quit()

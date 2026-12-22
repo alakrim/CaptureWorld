@@ -44,7 +44,7 @@ var _cast := 0.0
 var _cast_cb := Callable()
 var _tick := 0.0
 var _warned := false
-var _ident := 0.0
+var _still := 0.0
 
 func setup(d: Dictionary, k: int, p: Vector3) -> void:
 	data = d; def = DB.beasts[d.id]; kind = k; loco = def.ecology.locomotion; model = BeastModel.new(); add_child(model); model.setup(d.id); home = p; goal = p; global_position = p; net_pos = p; if loco in ["flying", "hover"]: alt = rest_alt(); alt_goal = alt
@@ -233,7 +233,7 @@ func _steer() -> Vector3:
 			else: to = to.cross(Vector3.UP) * (1.0 if nid % 2 else -1.0); sp = rs * 0.16
 		"follow":
 			if target == null: return Vector3.ZERO
-			var fb: Basis = target.model.global_basis.orthonormalized(); var tp: Vector3 = target.global_position + fb.x * (1.3 + model.radius()) - fb.z * (0.5 + model.radius() * 0.8); to = tp - p; var l2 := Vector2(to.x, to.z).length(); if loco == "flying": alt_goal = rest_alt() if target.speed_now < 1.0 and l2 < 3.0 else 2.2
+			var fb: Basis = target.model.global_basis.orthonormalized(); var tp: Vector3 = target.global_position + fb.x * (1.9 + model.radius()) - fb.z * (0.6 + model.radius() * 0.8); to = tp - p; var l2 := Vector2(to.x, to.z).length(); if loco == "flying": alt_goal = rest_alt() if target.speed_now < 1.0 and l2 < 3.0 else 2.2
 			if l2 > 45.0: global_position = tp; return Vector3.ZERO
 			if l2 < 1.4: return Vector3.ZERO
 			sp = clampf(l2 * 1.6, 1.0, maxf(rs, 11.0))
@@ -256,10 +256,11 @@ func _move(want: Vector3, dt: float) -> void:
 	global_position = p; if kind == COMPANION: data.walked = float(data.walked) + vel.length() * dt
 	model.rotation.y = yaw
 	var cam := get_viewport().get_camera_3d(); var cd := cam.global_position.distance_squared_to(p) if cam else 0.0
-	model.speed = Vector2(vel.x, vel.z).length()
-	if not dead: model.pose = "sleep" if asleep() else ("fly" if flying and alt > 1.0 else ("swim" if loco == "water" else ("graze" if state in ["graze", "eat"] else ("alert" if state in ["alert"] or _cast > 0.0 else "idle"))))
+	model.speed = Vector2(vel.x, vel.z).length(); _still = _still + dt if model.speed < 0.2 and state == "follow" else 0.0
+	if not dead: model.pose = "sleep" if asleep() else ("fly" if flying and alt > 1.0 else ("swim" if loco == "water" else ("graze" if state in ["graze", "eat"] else ("sit" if kind == COMPANION and _still > 5.0 else ("alert" if state in ["alert"] or _cast > 0.0 else "idle")))))
 	if is_instance_valid(target) and state in ["alert", "fight", "approach", "follow"]: var a := wrapf(atan2(-(target.global_position.x - p.x), -(target.global_position.z - p.z)) - yaw, -PI, PI); model.look_yaw = lerpf(model.look_yaw, clampf(a, -1.0, 1.0), minf(1.0, dt * 5.0))
 	else: model.look_yaw = lerpf(model.look_yaw, 0.0, minf(1.0, dt * 3.0))
+	if model.outline: model.mat.next_pass = model.outline if cd < 2500.0 else null
 	if cd < 4900.0 or (cd < 22500.0 and Engine.get_process_frames() % 3 == nid % 3): model.animate(dt if cd < 4900.0 else dt * 3.0)
 ## alert, fast beasts slip thrown stones unless they are pinned, busy or asleep
 func speed_dodge() -> bool:

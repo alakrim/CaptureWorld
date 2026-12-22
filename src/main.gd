@@ -45,7 +45,7 @@ func start() -> void:
 	player = Player.new(); W.add_child(player); var p: Array = Game.P.pos; player.global_position = Vector3(p[0], W.height_at(p[0], p[2]), p[2]); W.eco.persons[1] = player; Game.biome = W.biome_at(p[0], p[2])
 	hud = HUD.new(); hud.main = self; hud.pl = player; ui.add_child(hud); menu = GameMenu.new(); menu.main = self; ui.add_child(menu); dialog = Dialog.new(); ui.add_child(dialog); dialog.on_close = func(): player.busy = false; hud.visible = true
 	_village(); for s in Game.P.built: _place_built(s)
-	summon(); camp_beasts(); W.update_focus(player.global_position); for i in 40: W.eco.try_spawn(player.global_position) if W.eco.beasts.size() < W.eco.MAX[Game.quality] else 0
+	summon(); camp_beasts(); W.update_focus(player.global_position); for i in 40: W.eco.try_spawn(player.global_position, true) if W.eco.beasts.size() < W.eco.MAX[Game.quality] else 0
 	if Game.P.quests.is_empty() and Game.P.done.is_empty(): banner("Verdance"); Game.toast.emit("Speak with Elder Maren by the fire", Color("#ffe3a0"))
 func rekey_self() -> void:
 	for k in W.eco.persons.keys():

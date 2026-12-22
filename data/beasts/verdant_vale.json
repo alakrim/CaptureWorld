@@ -1081,9 +1081,9 @@
    "size": 0.8,
    "bulk": 1.2,
    "colors": {
-    "main": "#8cc457",
-    "belly": "#e4efc0",
-    "accent": "#4f9a2e"
+    "main": "#93b062",
+    "belly": "#dfe4bc",
+    "accent": "#5a8a3c"
    },
    "features": [
     "antlers",
@@ -1214,9 +1214,9 @@
    "size": 2.1,
    "bulk": 1.35,
    "colors": {
-    "main": "#7db84c",
-    "belly": "#dde9b4",
-    "accent": "#3f8f2a"
+    "main": "#86a656",
+    "belly": "#d3d6a6",
+    "accent": "#4f8236"
    },
    "features": [
     "antlers",

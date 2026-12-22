@@ -1,0 +1,3 @@
+#!/bin/bash
+# several play.sh screenshots, three at a time: tools/shots.sh dir "name scenario args" ...
+D=$1; shift; for q in "$@"; do set -- $q; while [ "$(jobs -rp | wc -l)" -ge 3 ]; do wait -n; done; ( "$(dirname "$0")/play.sh" $D/$1.jpg "${@:2}" 2>&1 | grep -vE "vsync|cleanup" | sed "s/^/$1: /" ) & done; wait
