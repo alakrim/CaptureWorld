@@ -230,6 +230,9 @@ func step(dt: float) -> void:
 		y -= minf(sag, L * 0.2) * mv
 
 	# ---- resting poses
+	# a snail has nothing to lift: it creeps by drawing itself long and short, and what it carries lags behind
+	var inch := 0.0; var rock := 0.0; var keel := 0.0
+	if body == "snail": inch = sin(c) * mv; rock = sin(c - 1.4) * 0.11 * mv; keel = sin(c * 0.5) * 0.09 * mv
 	var grounded := not hover and not water
 	if si > 0.0: y = lerpf(y, G.sit_y, si); pitch = lerpf(pitch, G.sit, si) + A[0] * si
 	if sl > 0.0 and grounded: y = lerpf(y, -maxf(0.0, float(G.belly) - (0.16 if m.id == "floestoke" else 0.03)), sl); pitch *= 1.0 - sl
@@ -240,16 +243,16 @@ func step(dt: float) -> void:
 	if _fall > 0.0:
 		var f := clampf(_fall / 0.42, 0.0, 1.0); dn = f * f; if _fall > 0.42: dn -= absf(sin((_fall - 0.42) * 11.0)) * exp(-(_fall - 0.42) * 7.0) * 0.16
 		var over := 2.9 if splay and not hover else (0.55 if hover or up else 1.42); y = lerpf(y, -(float(G.root) - float(G.half) * (0.80 if over < 2.0 else 1.1)) if not up else -float(G.root) * 0.55, dn); roll = lerpf(roll, _side * over, dn); pitch = lerpf(pitch, 1.25 if up and not hover else 0.0, dn)
-	m.skel.set_bone_pose_position(m.b_root, m.rest_root + Vector3(sin(_flash * 38.0) * 0.03 * _flash, y - sq * float(G.root) * 0.5, -z)); _rot(m.b_root, pitch, yaw, roll); m.skel.set_bone_pose_scale(m.b_root, Vector3(1.0 + sq * 0.5, 1.0 - sq, 1.0 + sq * 0.5))
+	m.skel.set_bone_pose_position(m.b_root, m.rest_root + Vector3(sin(_flash * 38.0) * 0.03 * _flash, y - sq * float(G.root) * 0.5, -z)); _rot(m.b_root, pitch, yaw, roll); m.skel.set_bone_pose_scale(m.b_root, Vector3(1.0 + sq * 0.5, 1.0 - sq - inch * 0.05, 1.0 + sq * 0.5 + inch * 0.10))
 	_back = Vector3(0, y - sq * float(G.root), -z)
 	var curl := sl * (0.42 if body in CURLERS else 0.0)
-	_rot(m.b_chest, chest + br * 0.010, chest_y + curl, 0.0)
+	_rot(m.b_chest, chest + br * 0.010 + rock, chest_y + curl, keel)
 
 	# ---- neck and head keep the eyes level while the body works
 	var nd: float = GRAZE_DROP.get(body, -0.35 if up else -0.95); var nib := maxf(0.0, sin(t * 5.5)) * gz; var calm := (1.0 - mv) * (1.0 - gz) * (1.0 - sl) * (1.0 - al)
 	var steady := -(pitch * 0.55 + chest * 0.7) * (0.0 if up else 1.0) * (1.0 - sl) * (1.0 - dn) * (1.0 if _style == "" else 0.25)
 	var ny := m.look_yaw * 0.45 + clampf(yr * 0.14, -0.55, 0.55) + hyaw * 0.5 + sin(t * 0.45) * 0.10 * calm + curl * 1.5; var bob := sin(c * 2.0 + 0.5) * (0.14 if bird else 0.045) * mv * (1.0 - run * 0.5)
-	_rot(m.b_neck, nd * gz + nib * 0.10 - (-0.16 if m.id == "floestoke" else (0.0 if up else 0.42)) * sl + al * 0.14 + br * 0.018 + A[6] + steady * 0.6 + bob - rc * 0.55 - dn * 0.3 - si * G.sit * 0.35, ny, 0.0)
+	_rot(m.b_neck, nd * gz + nib * 0.10 - (-0.16 if m.id == "floestoke" else (0.0 if up else 0.42)) * sl + al * 0.14 + br * 0.018 + A[6] + steady * 0.6 + bob - rc * 0.55 - dn * 0.3 - si * G.sit * 0.35 - rock - absf(inch) * 0.06 - cos(c) * 0.13 * mv * float(body == "snail"), ny, -keel)
 	_rot(m.b_head, _tip.x * 0.16 - nd * 0.35 * gz - 0.18 * sl + A[7] + steady * 0.4 + (0.08 * sl if m.id == "floestoke" else 0.0) - bob * 0.8 + sin(t * 0.7) * 0.03 + rc * 0.25 - si * G.sit * 0.25, _tip.y * 0.18 + m.look_yaw * 0.45 + hyaw * 0.6 + sin(t * 0.45 - 0.5) * 0.12 * calm + curl * 0.8, hroll + _lag.z * 0.4 + _recoil_side * rc * 0.3)
 	_rot(m.b_jaw, -clampf(A[8], -0.05, 1.0) * 0.62 - nib * 0.22 - al * 0.06 - rc * 0.35 - dn * 0.25 - run * mv * (0.16 + 0.08 * sin(c)))
 	blink -= dt; if blink < -0.13: blink = randf_range(1.4, 5.0) if randf() > 0.2 else 0.12
@@ -343,7 +346,7 @@ func _legs(c: float, y: float, z: float, mv: float, fl: float, sl: float, dn: fl
 			if dn > 0.0: hipq = hipq.slerp(Quaternion.from_euler(Vector3(0, 0, sd * 0.9 + sin(t * 9.0 + i * 2.0) * 0.12 * exp(-_fall))), dn); kneeq = kneeq.slerp(Quaternion.from_euler(Vector3(0, 0, -sd * 1.5)), dn)
 		else:
 			if fore > 0.0 and not back and four: hipq = hipq.slerp(_x(0.95 - 0.25 * (i % 2)), fore); kneeq = kneeq.slerp(_x(-1.25), fore)
-			if loose > 0.0: var fu := (-0.95 if bird or not four else 0.2) if fl > dn else (0.35 if i % 2 else -0.1); var fo := (0.7 if bird else -0.7) if fl > dn else -0.35; hipq = hipq.slerp(_x(fu), loose); kneeq = kneeq.slerp(_x(fo), loose)
+			if loose > 0.0: var fu := (-0.6 if bird else (-0.95 if not four else 0.2)) if fl > dn else (0.35 if i % 2 else -0.1); var fo := (-0.15 if bird else -0.7) if fl > dn else -0.35; hipq = hipq.slerp(_x(fu), loose); kneeq = kneeq.slerp(_x(fo), loose)
 		m.skel.set_bone_pose_rotation(q.u, hipq); if q.l >= 0: m.skel.set_bone_pose_rotation(q.l, kneeq)
 func _wing(q: Array, body: String, sz: float, speed: float, hover: bool, fl: float, mv: float, s: float, c: float, dn: float, spread: float, _air_k: float) -> void:
 	var sd: float = q[2]

@@ -39,7 +39,7 @@ def trunkcoil(b,s,J,M,rng):
         u,l=_one(M,f"leg{i}u"),_one(M,f"leg{i}l"); q=-1 if i%2==0 else 1; a=J[f"leg{i}u"]; K=J[f"leg{i}l"]; f=V(K[0]+q*.14,0,K[2]-.03)
         pipe(M,[a,K+V(0,.05,0),f+V(0,.03,0)],[.085,.070,.030],lambda p,u=u,l=l,a=a,K=K,q=q:u if q*(p[0]-a[0])<q*(K[0]-a[0])*.7 else l,(deep,dk),4,line=1.0,rings=6)
     # the chosen trunk, upright on its hindquarters, and the last of its length wound tight round it
-    w=_one(M,"root"); base=V(-.02,.46,.86); top=V(.0,1.64,.89)
+    w=_one(M,"root"); base=V(-.02,.46,.86); top=V(.0,1.16,.89)
     pipe(M,[base,(base+top)*.5,top],[.165,.150,.140],lambda p:w,(bark,mix(bark,wood,.25)),10,line=1.0,rings=9)
     lump(M,top,V(.140,.030,.140),V(0,1,0),wood,w,rng,12,4,.04,1.0); ring(M,top+V(0,.030,0),.075,V(0,1,0),.012,w,bark,3,12,line=0)
     for a,h,L in((.6,.0,.20),(2.4,-.02,.13),(4.3,.02,.26)):
@@ -47,11 +47,11 @@ def trunkcoil(b,s,J,M,rng):
     br=top+V(.10,-.14,0); pipe(M,[br,br+V(.22,.12,.02),br+V(.30,.30,0)],[.050,.034,.016],lambda p:w,(bark,bark),5,line=1.0,rings=7)
     for d in((1,.5,0),(.4,1,-.3),(.8,.9,.4)): leaf(M,br+V(.30,.30,0),norm(V(*d)),V(0,0,-1),.28,.10,w,moss,mix(moss,sap,.35),dk,flut=.3)
     C=V(-.01,0,.88)
-    pts=[V(-.11,.36,1.80),V(.16,.46,1.45)]+[C+V(np.cos(a)*r,y,np.sin(a)*r) for a,y,r in zip(np.linspace(.2,.2+4.6*np.pi,26),np.linspace(.62,1.34,26),np.linspace(.25,.215,26))]
+    pts=[V(-.11,.36,1.80),V(.16,.46,1.45)]+[C+V(np.cos(a)*r,y,np.sin(a)*r) for a,y,r in zip(np.linspace(.2,.2+3.8*np.pi,26),np.linspace(.58,1.06,26),np.linspace(.25,.215,26))]
     pipe(M,pts,[.150,.130,.112,.098,.082,.055],lambda p:w,(mix(rust,deep,.3),rust),7,line=1.0,rings=46)
     sp=locks.Spine(pts)
     for i,u in enumerate(np.linspace(.12,.90,9)): ring(M,sp.at(u),np.interp(u,np.linspace(0,1,6),(.150,.130,.112,.098,.082,.055))*1.02,sp.tan(u),.017,w,tan if i%2 else moss,3,10,line=.4)
-    for a,y in((-1.9,.98),(-.8,1.30),(3.4,.82),(-2.5,1.50)):
+    for a,y in((-1.9,.86),(-.8,1.02),(3.4,.72),(-2.5,1.08)):
         p=C+V(np.cos(a)*.155,y,np.sin(a)*.155)
         pipe(M,[p+V(0,.10,0),p,p+V(.01,-.11,0)],[.008,.030,.010],lambda x:w,(sap,sap),5,glow=.7,line=0,rings=6); lump(M,p+V(.012,-.16,0),V(.034,.046,.034),V(0,1,0),sap,w,rng,8,6,.0,1.0,.6)
     # a wrestler's head: broad brow, two great hooked jaws, one stub horn, feelers laid back
@@ -153,9 +153,6 @@ def thawbok(b,s,J,M,rng):
     for q in(-1,1): s.ell(H+V(q*.20,.18,-.02),V(.135,.135,.13),"head","body",.04)
     for i,q in enumerate((-1,1)):
         u,l=f"leg{i}u",f"leg{i}l"; K=V(q*.52,.56,-.16); s.cone(V(q*.17,.70,.08),K,.145,.085,u,"leg",.04); an=V(q*.34,.22,.20); s.cone(K,an,.085,.052,l,"leg",.02); s.cone(an,V(q*.38,.16,-.06),.055,.065,l,"leg",.02)
-        a,ab=f"arm{i}",f"arm{i}b"; el=V(q*.45,.86,-.08); s.cone(J[a],el,.058,.045,a,"arm",.008); hd=V(q*.44,.66,-.26); s.cone(el,hd,.042,.036,ab,"arm",.008)
-        for d in(-.06,.0,.06): 
-            tip=hd+V(q*d,-.09,-.06); s.cone(hd,tip,.026,.018,ab,"arm",.01); s.ell(tip,V(.030,.030,.030),ab,"arm",.008)
     def colour(v,n,m):
         x,y,z=v[:,0],v[:,1],v[:,2]; c=cmap(m,brown)
         c=paint_on(c,smooth(1.0,.82,np.sqrt((x/.22)**2+((y-.80)/.30)**2))*smooth(-.04,-.14,z),white); c=paint_on(c,smooth(1.14,1.08,y)*smooth(-.20,-.30,z),white)
@@ -164,6 +161,12 @@ def thawbok(b,s,J,M,rng):
     m=bake(M,s,2200,.016,colour); skin=faces.Skin(s,m["v"],m["f"])
     shut(M,skin,s,H,[(x,-.34+.20*x*x) for x in np.linspace(-.85,.85,13)],dk,.017)
     for i,q in enumerate((-1,1)):
+        a,ab=_one(M,f"arm{i}"),_one(M,f"arm{i}b"); sh=J[f"arm{i}"]; el=V(q*.45,.86,-.08); hd=V(q*.44,.66,-.26)
+        pipe(M,[sh*V(.6,1,1),sh,el],[.040,.062,.048],lambda p,a=a:a,(brown,brown),9,line=1.0,rings=8); lump(M,el,V(.048,.048,.048),V(0,1,0),brown,ab,rng,9,7,.0,.8)
+        pipe(M,[el,(el+hd)*.5,hd],[.044,.039,.036],lambda p,ab=ab:ab,(brown,brown),8,line=1.0,rings=7)
+        for d in(-.06,.0,.06):
+            tip=hd+V(q*d,-.09,-.06); pipe(M,[hd,tip],[.028,.018],lambda p,ab=ab:ab,(brown,brown),6,line=1.0,rings=3); lump(M,tip,V(.030,.030,.030),V(0,1,0),mix(brown,white,.35),ab,rng,7,5,.0,.8)
+    for i,q in enumerate((-1,1)):
         l=_one(M,f"leg{i}l"); c=V(q*.40,.19,-.14)
         # the maul: a block of its own ice grown round each foot, bands and broken points
         lathe(M,V(c[0],0,c[2]),((.165,.005),(.215,.06),(.205,.24),(.14,.33),(.04,.35)),lambda t,u,p:mix(deep,ice,min(1,t*1.4)) if int(u*7)%2 else mix(ice,white,t*.7),l,7,0.,.004,line=1.0,glow=.15)
@@ -171,11 +174,25 @@ def thawbok(b,s,J,M,rng):
         for a,L in((-.9,.22),(.9,.22),(0,.28)):
             d=norm(V(np.sin(a)*1.0+q*.15,.16,-np.cos(a))); M.crystal(c+d*.17,d,L,.060,f"leg{i}l",ice,white,.3,4)
         M.crystal(c+V(q*.10,.12,.06),norm(V(q*1.2,1,.5)),.22,.060,f"leg{i}l",ice,white,.3,4)
-    # a lookout's frill of frost down the back, and frost cuffs
-    for k,(y,z,L) in enumerate(((1.30,.08,.38),(1.12,.17,.44),(.92,.24,.34),(.74,.27,.22))):
-        for q in(-1,0,1):
-            if k==3 and q: continue
-            M.crystal(V(q*.09,y-abs(q)*.05,z-abs(q)*.03),norm(V(q*.6,.75,1)),L*(1 if q==0 else .72),.062,"chest" if k<2 else "root",ice,white,.3,4)
+    # a floe of old ice carried on the back, cracked in three, and its drips frozen into a cape
+    C=V(0,1.00,.34); up=norm(V(0,.42,1.)); ax=V(1,0,0); ay=np.cross(up,ax); ay=ay if ay[1]>0 else -ay
+    def at(x,y,d=0.): return C+ax*x+ay*y+up*d
+    def slab(P,w,d):
+        n=len(P); c=np.mean(P,0); F=[at(x,y,d) for x,y in P]; B=[at(c[0]+(x-c[0])*1.06,c[1]+(y-c[1])*1.06,d-.085) for x,y in P]; mid=at(c[0],c[1],d+.018)
+        def flat(pts,cs,away):
+            m=norm(np.cross(pts[1]-pts[0],pts[2]-pts[0])); m=m if np.dot(m,away)>0 else -m
+            T=np.array([(0,1,2),(0,2,3)][:len(pts)-2]); M.add(pts,M_orient(np.array(pts),T,m),[m]*len(pts),cs,(.12,0),w=np.tile(w,(len(pts),1)),line=1.0)
+        def M_orient(P_,T,m):
+            fn=np.cross(P_[T[:,1]]-P_[T[:,0]],P_[T[:,2]]-P_[T[:,0]]); bad=fn@m<0; T=T.copy(); T[bad]=T[bad][:,::-1]; return T
+        for k in range(n):
+            l=(k+1)%n; hi=mix(ice,white,.35+.4*(k%2))
+            flat([F[k],F[l],mid],[hi,hi,white],up); flat([B[k],B[l],at(c[0],c[1],d-.085)],[deep,deep,deep],-up); flat([B[k],B[l],F[l],F[k]],[deep,deep,ice,ice],(F[k]+F[l])*.5-at(c[0],c[1],d))
+    for P,w,d in ((((-.40,-.02),(-.36,.24),(-.16,.36),(-.03,.14),(-.08,-.10),(-.28,-.16)),wc,.0),
+                  (((-.12,.36),(.14,.42),(.38,.22),(.19,.10),(.02,.14)),wc,.035),
+                  (((.02,.08),(.21,.05),(.42,.16),(.38,-.12),(.14,-.20),(-.02,-.10)),wc,.01)): slab(P,w,d)
+    for x,y,L in ((-.37,-.06,.22),(-.27,-.17,.36),(-.15,-.14,.24),(-.05,-.11,.42),(.05,-.14,.26),(.15,-.21,.38),(.27,-.17,.22),(.37,-.12,.30),(-.40,.12,.18),(.42,.10,.18)):
+        o=at(x,y,-.03); M.crystal(o,norm(V(x*.25,-1,.28)),L,.040,"chest",ice,white,.3,5)
+    for x,y,L in ((-.22,.33,.20),(.16,.40,.26),(.32,.27,.15)): M.crystal(at(x,y,-.02),norm(V(x*.7,1,.35)),L,.055,"chest",ice,white,.3,4)
     for q in(-1,1):
         ring(M,V(q*.445,.70,-.23),.048,V(q*.2,1,.9),.018,_one(M,"arm0b" if q<0 else "arm1b"),ice,4,10,.3)
         p,n=on(s,H+V(q*.02,-.02,0),norm(V(q*.22,.0,-1))); lump(M,p+n*.004,V(.018,.014,.008),n,dk,wh,rng,6,3,.0,0.)
@@ -192,7 +209,7 @@ def _arm(M,pts,rads,i,knee,cols,sides,rings,suck=None,bands=None,glow=0.):
     u,l=_one(M,f"leg{i}u"),_one(M,f"leg{i}l")
     sp=locks.Spine(pts); k=knee
     def wf(p):
-        d=np.hypot(p[0],p[2]); return u if d<k else l
+        t=np.clip((np.hypot(p[0],p[2])-k+.10)/.20,0,1); return u*(1-t)+l*t      # a soft elbow: a hard split tears when it bends
     pipe(M,pts,rads,wf,cols,sides,line=1.0,rings=rings,glow=glow)
     if suck is not None:
         for t in np.linspace(.42,.90,4):
@@ -216,7 +233,8 @@ def flowlet(b,s,J,M,rng):
     for i in range(8):
         a=(i+.5)*np.pi/4; d=V(np.sin(a),0,-np.cos(a)) if True else None; K=J[f"leg{i}l"]; d=norm(V(K[0],0,K[2]))
         lift=.16 if i in(0,6) else 0.      # one front arm is always held up off the heat
-        pts=[V(0,.50,0)+d*.12,d*.33+V(0,.60,0),d*.55+V(0,.50+lift*.4,0),d*.66+V(0,.20+lift,0),d*.72+V(0,.025+lift*1.3,0),d*.82+V(0,.040+lift*1.8,0)]
+        low=.15 if i in(0,7) else 0.      # the front pair stays under the chin
+        pts=[V(0,.50-low*.6,0)+d*.12,d*.33+V(0,.60-low,0),d*.55+V(0,.50+lift*.4-low,0),d*.66+V(0,.20+lift,0),d*.72+V(0,.025+lift*1.3,0),d*.82+V(0,.040+lift*1.8,0)]
         _arm(M,pts,[.085,.066,.050,.038,.030,.014],i,.46,(teal,deep),6,16,suck=(cream,True))
         lump(M,pts[4],V(.050,.040,.050),V(0,1,0),coral,_one(M,f"leg{i}l"),rng,8,5,.0,1.0,.3)
     for a0,r,z in((.0,.10,-.52),(1.0,.09,.55)): pass

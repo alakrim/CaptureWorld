@@ -34,7 +34,7 @@ def legs_jointed(M,J,rng,feet,r,col,knee,arch=1.0,band=None,tuft=None,puff=False
 # ------------------------------------------------------------------ ewerlin: a snail that carries a glass cupful of rain and pours it for you
 def ewerlin(b,s,J,M,rng):
     coral,cream,aqua=cols_of(b); deep=mix(aqua,hexc("#10607a"),.55); glass=mix(aqua,WHITE,.55); dk=lids(coral)
-    wr=_one(M,"root"); wh=_one(M,"head")
+    wr=_one(M,"chest"); wg=_one(M,"root"); wh=_one(M,"head")
     H=V(0,.56,-.42)
     s.ell(V(0,.13,.02),V(.27,.13,.46),"root","body",.08); s.cone(V(0,.14,.34),V(0,.05,.66),.11,.02,"root","body",.05)
     s.cone(V(0,.15,-.22),H,.17,.17,"neck","body",.09); s.ell(H,V(.27,.24,.23),"head","body",.07)
@@ -54,7 +54,7 @@ def ewerlin(b,s,J,M,rng):
     pipe(M,[lip+V(.08,-.04,0),lip,lip+V(-.14,-.03,-.02),lip+V(-.22,-.20,-.04),lip+V(-.25,-.52,-.06)],[.030,.075,.050,.034,.016],lambda p:wr,(glass,aqua),7,glow=.35,line=.6,rings=16)
     for k,(dx,y,r) in enumerate(((-.26,.30,.040),(-.24,.17,.032),(-.30,.08,.022),(-.20,.06,.018))):
         lump(M,C+V(dx-.40,y,-.10),V(r,r*1.35,r),V(0,1,0),glass,wr,rng,7,5,.0,.6,.45)
-    ring(M,C+V(-.66,.012,-.10),.12,V(0,1,0),.014,wr,aqua,3,16,.5,line=0)
+    ring(M,C+V(-.66,.012,-.10),.12,V(0,1,0),.014,wg,aqua,3,16,.5,line=0)
     # a lily of a shell-spiral painted on the side of the cup
     for q in(-1,1):
         a=np.linspace(0,3.2*np.pi,30); pipe(M,[C+V(q*(.43-.02*t/10),.62+.018*t*np.sin(t),.018*t*np.cos(t)) for t in a],[.013]*30,lambda p:wr,(WHITE*.95,glass),3,glow=.3,line=0,rings=34)
@@ -68,7 +68,7 @@ def ewerlin(b,s,J,M,rng):
 # ------------------------------------------------------------------ sonnel: its shell is a horn that hums everything to sleep
 def sonnel(b,s,J,M,rng):
     gold,cream,violet=cols_of(b); lav=mix(violet,WHITE,.45); deep=mix(violet,hexc("#0e0630"),.55); dk=mix(violet,hexc("#160828"),.5)
-    wr=_one(M,"root"); wh=_one(M,"head")
+    wr=_one(M,"chest"); wg=_one(M,"root"); wh=_one(M,"head")
     H=V(0,.46,-.46)
     s.ell(V(0,.12,.02),V(.26,.12,.48),"root","body",.08); s.cone(V(0,.13,.36),V(0,.04,.70),.10,.02,"root","body",.05)
     s.cone(V(0,.14,-.26),H,.16,.16,"neck","body",.09); s.ell(H,V(.27,.22,.23),"head","body",.07)

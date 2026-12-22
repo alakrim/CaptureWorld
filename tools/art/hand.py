@@ -47,8 +47,12 @@ def pipe(M,pts,rads,wf,cols,sides=6,glow=0.,flut=0.,line=.8,rings=None):
     """a smooth tube along a spline with its own skin weights per ring"""
     sp=locks.Spine([V(*p) for p in pts]); n=rings or len(pts)*3; U=np.linspace(0,1,n); R=np.interp(U,np.linspace(0,1,len(rads)),rads)
     P=[];N=[];C=[];W=[];ref=V(1,0,0)
+    # a tube that turns through the reference axis would twist into a pinched star there: then carry the frame along instead
+    flips=len({bool(abs(sp.tan(u)[0])<.9) for u in U})>1; last=None
     for i,u in enumerate(U):
-        t=sp.tan(u); a=norm(np.cross(t,ref if abs(t[0])<.9 else V(0,0,1))); b=np.cross(t,a); o=sp.at(u)
+        t=sp.tan(u); a=norm(np.cross(t,ref if abs(t[0])<.9 else V(0,0,1)))
+        if flips and last is not None: a=norm(last-t*np.dot(last,t))
+        last=a; b=np.cross(t,a); o=sp.at(u)
         for k in range(sides):
             q=2*np.pi*k/sides; dr=a*np.cos(q)+b*np.sin(q); P.append(o+dr*R[i]); N.append(dr); C.append(grad(cols,u)); W.append(wf(o))
     F=[]
