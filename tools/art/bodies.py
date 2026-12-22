@@ -2,6 +2,11 @@
 import numpy as np
 from sculpt import Sculpt, V, norm
 
+def toes(s,at,foot,bone,n=3):
+    for k in range(n):
+        q=(k/(n-1)-.5)*2
+        s.ell(at+V(q*foot*.66,-foot*.2,-foot*(1.0-.22*q*q)),V(foot*.42,foot*.42,foot*.55),bone,"paw",.018)
+
 def legs4(s,fx,bx,fz,bz,top_f,top_b,r,bulk,style,foot):
     """style: digit (canine), hoof, plant (bear)"""
     for i,(x,z,t,back) in enumerate(((-fx,fz,top_f,0),(fx,fz,top_f,0),(-bx,bz,top_b,1),(bx,bz,top_b,1))):
@@ -10,10 +15,18 @@ def legs4(s,fx,bx,fz,bz,top_f,top_b,r,bulk,style,foot):
         elif style=="hoof": knee=V(x,.42,z-(.05 if back else 0)); ank=V(x,.17,z+(.07 if back else .0)); toe=V(x,foot*.7,z-(.0 if back else .02))
         else: knee=V(x*1.04,.36,z-(.06 if back else 0)); ank=V(x*1.04,.12,z+.02); toe=V(x*1.04,foot*.7,z-.08)
         u,l=f"leg{i}u",f"leg{i}l"; s.bone(u,hip,"root" if back else "chest"); s.bone(l,knee,u)
-        s.ell(hip+V(-sx*.02,-.02,0),V(r*1.5,r*(2.7 if back else 2.3),r*(2.5 if back else 1.9)),u,"body",.1)
-        s.cone(hip,knee,r*1.45,r*1.0,u,"body",.08); s.cone(knee,ank,r*.98,r*.72,l,"sock",.05); s.cone(ank,toe,r*.74,r*.82,l,"sock",.04)
-        s.ell(toe+V(0,0,-foot*.35),V(foot*.95,foot*.68,foot*1.35) if style!="hoof" else V(foot*.95,foot*.8,foot*1.05),l,"paw",.035)
-        s.anchor.setdefault("feet",[]).append((toe+V(0,-foot*.1,-foot*1.3),l,foot,style))
+        if back: s.ell(hip+V(-sx*.02,-.08,-.01),V(r*1.55,r*2.9,r*2.45),u,"body",.09,pitch=-.35)
+        else: s.ell(hip+V(-sx*.02,-.03,.0),V(r*1.45,r*2.3,r*1.85),u,"body",.09,pitch=.3)
+        if style=="hoof":
+            s.cone(hip,knee,r*1.55,r*.9,u,"body",.07); s.cone(knee,ank,r*.92,r*.62,l,"sock",.035); s.cone(ank,toe+V(0,foot*.25,0),r*.62,r*.72,l,"sock",.025)
+            s.cone(toe+V(0,foot*.3,-foot*.15),toe+V(0,-foot*.35,-foot*.4),foot*.7,foot*.98,l,"paw",.015)
+        elif style=="digit":
+            s.cone(hip,knee,r*1.55,r*.9,u,"body",.07); s.cone(knee,ank,r*.98,r*.62,l,"sock",.04); s.cone(ank,toe,r*.64,r*.8,l,"sock",.03)
+            s.ell(toe+V(0,-foot*.05,-foot*.3),V(foot*.98,foot*.66,foot*1.1),l,"paw",.03); toes(s,toe,foot,l)
+        else:
+            s.cone(hip,knee,r*1.55,r*1.08,u,"body",.08); s.cone(knee,ank,r*1.05,r*.76,l,"sock",.05); s.cone(ank,toe,r*.76,r*.86,l,"sock",.04)
+            s.ell(toe+V(0,0,-foot*.35),V(foot*1.0,foot*.64,foot*1.3),l,"paw",.035); toes(s,toe+V(0,0,-foot*.2),foot,l)
+        s.anchor.setdefault("feet",[]).append((toe+V(0,-foot*.15,-foot*1.45),l,foot,style))
 
 def tailchain(s,pts,rads,parent="root",part="body",pre="tail"):
     for i in range(len(pts)-1): s.bone(f"{pre}{i+1}",pts[i],parent if i==0 else f"{pre}{i}")
@@ -31,12 +44,14 @@ def head(s,c,r,parent,muzzle=(.3,.12,.09),drop=.1,eye=.24,eyedir=(.8,.28,-.75),c
     s.anchor.update(head=c,head_r=r,wide=wide,flat=flat,muzzle_tip=tip+V(0,m1*.25,-m1*.9),nose=nose and ml>0,nose_r=m1,eye_r=r*eye,eyedir=[V(q*eyedir[0],eyedir[1],eyedir[2]) for q in(-1,1)],mouth=tip)
 
 def quad(L=1.05,cr=.27,hr=.23,wid=.82,nl=.36,na=.95,head_r=.19,muz=(.24,.12,.08),drop=.15,leg=.075,foot=.085,style="digit",tail=((.0,.05,.2),(.02,.0,.24),(.06,-.02,.24)),tr=(.06,.07,.05,.03),fx=.17,bx=.16,
-         neck_r=(.19,.14),cheek=0,eye=.25,eyedir=(.8,.28,-.75),wide=1.,belly_sag=0,hump=0,h=1.,flat=1.,jaw=True):
-    def f(b):
+         neck_r=(.19,.14),cheek=0,eye=.25,eyedir=(.8,.28,-.75),wide=1.,belly_sag=0,hump=0,h=1.,flat=1.,jaw=True,waist=.78,keel=0.):
+    def f(b,tail=tail,tr=tr):
         s=Sculpt(); w=wid*(.55+.45*b); c=cr*(.6+.4*b); hh=hr*(.6+.4*b); yb=h-c*.95; zf,zb=-L*.3,L*.3; yh=h-hh*1.1
         s.bone("root",V(0,yh,zb*.6)); s.bone("chest",V(0,yb,0),"root")
         s.ell(V(0,yb,zf),V(c*w,c*1.02,c*1.2),"chest","body",.12); s.ell(V(0,yh,zb),V(hh*w*1.02,hh,hh*1.25),"root","body",.12)
-        s.cone(V(0,yb-.01-belly_sag*.5,zf),V(0,(yb+yh)/2-belly_sag,0),c*.86,c*.78+belly_sag*.6,"chest","body",.12); s.cone(V(0,(yb+yh)/2-belly_sag,0),V(0,yh,zb),c*.78+belly_sag*.6,hh*.86,"root","body",.12)
+        mid=(yb+yh)/2-belly_sag+c*max(0,.78-waist)*.8; mr=c*waist+belly_sag*.6
+        s.cone(V(0,yb-.01-belly_sag*.5,zf),V(0,mid,0),c*.86,mr,"chest","body",.12); s.cone(V(0,mid,0),V(0,yh,zb),mr,hh*.82,"root","body",.12)
+        if keel: s.ell(V(0,yb-c*.3,zf-c*.25),V(c*w*.8,c*.8,c*.8)*keel,"chest","body",.12)
         if hump: s.ell(V(0,yb+c*.55,zf+.04),V(c*.55,c*.6*hump,c*.95),"chest","body",.14)
         d=V(0,np.sin(na),-np.cos(na)); n0=V(0,yb+c*.35,zf-c*.45); n1=n0+d*nl
         s.bone("neck",n0,"chest"); s.tube([n0,(n0+n1)/2,n1],[neck_r[0]*(.7+.3*b),(neck_r[0]+neck_r[1])/2*(.7+.3*b),neck_r[1]],["neck","neck"],"body",.11)
@@ -147,9 +162,9 @@ def biped(b):
     s.anchor.update(neck=[V(0,.8,-.02),V(0,.98,-.06)],neck_r=(.16,.12),back=[V(0,.88,.02),V(0,.7,.06),V(0,.5,.08)],body_r=.2,chest=V(0,.72,-.18),side=V(.2,.75,0),wing_root=V(0,.8,.12),span=1.,chest_bone="chest",upright=True); return s
 
 BODY=dict(
- canine=quad(L=1.0,cr=.255,hr=.2,wid=.78,nl=.32,na=1.0,head_r=.175,muz=(.23,.105,.062),drop=.16,leg=.066,foot=.075,tail=((0,.03,.2),(0,.1,.24),(0,.18,.2)),tr=(.055,.075,.07,.03),fx=.15,bx=.15,neck_r=(.185,.135)),
+ canine=quad(L=1.0,cr=.272,hr=.205,wid=.8,nl=.3,na=1.0,head_r=.208,muz=(.165,.115,.064),drop=.14,leg=.075,foot=.094,waist=.66,keel=1.0,tail=((0,.03,.2),(0,.1,.24),(0,.18,.2)),tr=(.055,.075,.07,.03),fx=.15,bx=.15,neck_r=(.175,.13),eyedir=(.68,.26,-.8),eye=.27),
  feline=quad(L=1.08,cr=.225,hr=.2,wid=.8,nl=.27,na=.85,head_r=.185,muz=(.09,.105,.075),drop=.25,leg=.066,foot=.082,tail=((0,-.05,.25),(0,.03,.28),(0,.16,.24)),tr=(.045,.042,.04,.036),fx=.15,bx=.15,neck_r=(.16,.13),cheek=.42,eye=.27,eyedir=(.66,.2,-.85),h=.95),
- bovine=quad(L=1.35,cr=.36,hr=.29,wid=.82,nl=.27,na=.35,head_r=.19,muz=(.25,.14,.115),drop=.55,leg=.088,foot=.095,style="hoof",tail=((0,-.03,.12),(0,-.2,.13),(0,-.24,.05)),tr=(.045,.03,.026,.025),fx=.21,bx=.2,neck_r=(.24,.18),belly_sag=.05,hump=.8,eye=.2,eyedir=(.95,.2,-.35),h=1.05),
+ bovine=quad(L=1.18,cr=.345,hr=.265,wid=.82,nl=.3,na=.62,head_r=.228,muz=(.19,.135,.105),drop=.42,leg=.1,foot=.102,waist=.72,keel=.9,style="hoof",tail=((0,-.03,.12),(0,-.2,.13),(0,-.24,.05)),tr=(.045,.03,.026,.025),fx=.21,bx=.2,neck_r=(.24,.18),belly_sag=.05,hump=.8,eye=.2,eyedir=(.95,.2,-.35),h=1.05),
  cervine=quad(L=1.02,cr=.21,hr=.2,wid=.78,nl=.48,na=1.05,head_r=.135,muz=(.2,.085,.055),drop=.28,leg=.05,foot=.058,style="hoof",tail=((0,.04,.08),(0,-.03,.08),(0,-.05,.05)),tr=(.05,.055,.04,.02),fx=.13,bx=.13,neck_r=(.13,.088),eye=.27,eyedir=(.95,.2,-.35)),
  ursine=quad(L=1.12,cr=.33,hr=.32,wid=.95,nl=.2,na=.5,head_r=.22,muz=(.17,.125,.085),drop=.2,leg=.115,foot=.12,style="plant",tail=((0,-.02,.07),(0,-.02,.05),(0,-.02,.04)),tr=(.07,.07,.05,.03),fx=.22,bx=.22,neck_r=(.26,.21),hump=.55,eye=.17,eyedir=(.65,.25,-.85)),
  rodent=quad(L=.95,cr=.27,hr=.31,wid=.95,nl=.12,na=.6,head_r=.25,muz=(.12,.12,.06),drop=.2,leg=.07,foot=.085,style="plant",tail=((0,-.05,.18),(0,.04,.22),(0,.14,.18)),tr=(.045,.04,.034,.025),fx=.17,bx=.2,neck_r=(.24,.22),eye=.28,eyedir=(.85,.2,-.65),h=.82,cheek=.4),

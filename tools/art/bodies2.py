@@ -87,8 +87,8 @@ def worm(b):
     head(s,pts[0]+V(0,.02,-.1),r*1.0,"neck",(0,0,0),eye=.2,eyedir=(.75,.6,-.5),jaw=False,nose=False); tailchain(s,pts[4:],[r*.72,r*.55,r*.2]); return std(s,neck=[pts[2],pts[1]],neck_r=(r,r),back=[pts[1]+V(0,.05,.1),pts[2]+V(0,.05,.1),pts[3],pts[4],pts[5]],body_r=r,chest=V(0,.7,-.3),side=V(r,.6,0),maw=True)
 def snail(b):
     s=Sculpt(); s.bone("root",V(0,.15,.2)); s.bone("chest",V(0,.25,-.2),"root"); w=.75+.25*b; s.tube([V(0,.1,.75),V(0,.13,.35),V(0,.15,-.1),V(0,.34,-.36),V(0,.6,-.44)],[.04,.15*w,.19*w,.15*w,.12],["root","root","chest","neck"],"body",.08); s.bone("neck",V(0,.34,-.36),"chest"); s.bones=dict(root=s.bones["root"],chest=s.bones["chest"],neck=s.bones["neck"])
-    head(s,V(0,.7,-.5),.16,"neck",(.02,.11,.1),.3,0,jaw=False,nose=False); s.anchor["eye_r"]=.07; s.anchor["eyes_at"]=[]
-    for q in(-1,1): e=V(q*.17,1.02,-.6); s.cone(V(q*.07,.8,-.5),e,.04,.03,"head","body",.03); s.ell(e,V(.07,.07,.07),"head","body",.02); s.anchor["eyes_at"].append((e,V(q*.35,.15,-1)))
+    head(s,V(0,.7,-.5),.16,"neck",(.02,.11,.1),.3,0,jaw=False,nose=False); s.anchor["eye_r"]=.072; s.anchor["eyes_at"]=[]
+    for q in(-1,1): e=V(q*.18,1.04,-.6); s.cone(V(q*.07,.8,-.5),e,.04,.03,"head","body",.03); s.ell(e,V(.1,.1,.1),"head","body",.02); s.anchor["eyes_at"].append((e,V(q*.35,.15,-1)))
     s.anchor.update(tail=[V(0,.1,.6),V(0,.08,.72),V(0,.07,.86)],tail_r=[.09,.06,.03],tail_bone="root"); return std(s,neck=[V(0,.4,-.36),V(0,.62,-.46)],neck_r=(.15,.13),back=[V(0,.3,-.1),V(0,.25,.1),V(0,.2,.4)],body_r=.2,chest=V(0,.4,-.5),side=V(.16,.25,-.1),spiral=True)
 def blob(b):
     s=Sculpt(); s.bone("root",V(0,.1,0)); s.bone("chest",V(0,.35,0),"root"); s.bone("neck",V(0,.55,0),"chest"); w=.8+.2*b; s.ell(V(0,.4,0),V(.44*w,.42,.42*w),"chest","body",.15); s.ell(V(0,.14,0),V(.54*w,.15,.52*w),"root","body",.15); head(s,V(0,.6,-.02),.33,"neck",(0,0,0),eye=.25,eyedir=(.5,.0,-1),jaw=False,nose=False)

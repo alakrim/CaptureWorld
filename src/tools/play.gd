@@ -30,6 +30,12 @@ func _ready() -> void:
 			tp(s[0] + float(a[4] if a.size() > 4 else 40), s[1] + 40, float(a[3]) if a.size() > 3 else 0.6)
 			for i in 9: Game.world.eco.try_spawn(M.player.global_position, true)
 			await w(16)
+		"spot":
+			# spot <x,z,yaw[,clock[,pitch[,dist]]]> : a clean view from anywhere at any hour
+			var v: Array = Array(arg.split(",")).map(func(x): return float(x)); tp(v[0], v[1], v[2]); M.hud.visible = false; Game.P.inv.merge({"warm_cloak": 1, "cool_wrap": 1, "fen_mask": 1}); Game.P.weather = "clear"
+			if v.size() > 3: Game.P.clock = v[3]
+			for i in 7: Game.world.eco.try_spawn(M.player.global_position, true)
+			M.player.cam_pitch = v[4] if v.size() > 4 else -0.12; M.player.cam_dist = v[5] if v.size() > 5 else 5.0; await w(14)
 		"ride": tp(40, 250, 0.4); Game.P.party[0] = Rules.new_beast(arg, 40); Game.P.party[0].bond = 80.0; Game.P.inv["saddle"] = 1; M.summon(); await w(3); M.player.toggle_ride(); M.player.stick_test = Vector2(0, -1); await w(16)
 		"poster":
 			var W: World = Game.world; W.eco.set_process(false); for b in W.eco.beasts: if b.kind == Beast.WILD: b.queue_free()

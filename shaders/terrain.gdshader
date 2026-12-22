@@ -37,7 +37,7 @@ void fragment() {
 	if (slope > 0.001) {
 		vec4 a = texture(rockp_tex, ux * 0.071) * w2.x + texture(rockp_tex, uz * 0.071) * w2.y; vec2 uf = w2.x > w2.y ? ux : uz; vec4 b = texture(rockp_tex, uf * 0.0195 + 0.21); vec4 c = texture(rockp_tex, uf * 0.24 + 0.4);
 		float far = smoothstep(90.0, 420.0, d); float val = mix(a.r, b.r, 0.30 + far * 0.55) + (c.r - 0.55) * 0.5 * near; float crev = mix(a.g, 1.0, far * 0.7) * mix(1.0, b.g, 0.35 + far * 0.45) * mix(1.0, c.g, 0.35 * near);
-		rock *= mix(0.50, 1.52, clamp(val, 0.0, 1.0)); rock = mix(rock * vec3(0.40, 0.44, 0.58), rock, crev); rock *= mix(vec3(0.93, 0.97, 1.06), vec3(1.07, 1.02, 0.94), smoothstep(0.1, 0.7, n.y));
+		rock *= mix(0.50, 1.52, clamp(val, 0.0, 1.0)); rock = mix(rock * vec3(0.46, 0.46, 0.53), rock, crev); rock *= mix(vec3(0.93, 0.97, 1.06), vec3(1.07, 1.02, 0.94), smoothstep(0.1, 0.7, n.y));
 		vec2 bump = (a.ba - 0.5) * 1.7 * (1.0 - far * 0.6) + (b.ba - 0.5) * 1.1 + (c.ba - 0.5) * 0.8 * near; nn = normalize(n + (w2.x > w2.y ? vec3(0.0, 0.0, bump.x) : vec3(bump.x, 0.0, 0.0)) + vec3(0.0, -bump.y * 0.8, 0.0)); ledge = (val - 0.55) * 0.34 + (crev - 1.0) * 0.10;
 	}
 	float r = 1.0 - smoothstep(0.69, 0.75, n.y + ledge * 0.7 + (s2.r - 0.5) * 0.10);

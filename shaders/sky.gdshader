@@ -7,6 +7,7 @@ uniform vec3 sun_dir = vec3(0.4, 0.7, 0.3);
 uniform vec4 sun_col : source_color = vec4(1.0, 0.95, 0.8, 1.0);
 uniform float grey = 0.0;            // how closed the sky is
 uniform float stars = 0.0;
+uniform float moon = 0.0;
 uniform float aurora = 0.0;
 uniform sampler2D noise_tex : filter_linear, repeat_enable;
 uniform sampler2D cloud_tex : filter_linear, repeat_enable;
@@ -14,7 +15,8 @@ float cl(vec2 p) { return texture(noise_tex, p).r * 0.62 + texture(noise_tex, p 
 void sky() {
 	vec3 d = EYEDIR; float y = max(d.y, 0.0);
 	vec3 mid = mix(horizon.rgb, top.rgb, 0.62) * vec3(0.98, 1.02, 1.04); vec3 c = mix(mix(horizon.rgb, mid, smoothstep(0.0, 0.26, y)), top.rgb, smoothstep(0.16, 0.85, y));
-	float s = max(dot(d, sun_dir), 0.0); c += sun_col.rgb * (smoothstep(0.9988, 0.9993, s) * 1.2 + pow(s, 48.0) * 0.22 + pow(s, 6.0) * 0.07);
+	float s = max(dot(d, sun_dir), 0.0); c += sun_col.rgb * (smoothstep(0.9988, 0.9993, s) * 1.2 * (1.0 - moon) + pow(s, 48.0) * 0.22 + pow(s, 6.0) * 0.07);
+	if (moon > 0.5) { float md = smoothstep(0.99930, 0.99945, s); vec2 q = (d - sun_dir).xz * 9.0; float mare = smoothstep(0.42, 0.62, texture(noise_tex, q * 0.9 + 0.2).r); c = mix(c, mix(vec3(0.95, 0.96, 0.90), vec3(0.74, 0.79, 0.86), mare), md); }
 	if (stars > 0.01) { vec3 q = floor(d * 170.0); float r = fract(sin(dot(q, vec3(12.98, 78.23, 45.16))) * 43758.5); c += vec3(0.9, 0.95, 1.0) * step(0.9972, r) * stars * smoothstep(0.02, 0.25, y) * (0.6 + 0.4 * sin(TIME * 2.0 + r * 900.0)); }
 	if (aurora > 0.01) { float a = atan(d.x, d.z); float w = texture(noise_tex, vec2(a * 0.31831 + TIME * 0.006, TIME * 0.004)).r; float b = smoothstep(0.13, 0.0, abs(y - 0.22 - w * 0.5)) ; c += mix(vec3(0.2, 1.0, 0.65), vec3(0.6, 0.35, 1.0), smoothstep(0.3, 0.7, y + w * 0.3)) * b * aurora * 0.6 * (0.6 + 0.4 * sin(a * 60.0 + w * 20.0)); }
 	// baked cumulus stand around the horizon and drift past slowly; high wisps above them; bad weather closes the ceiling

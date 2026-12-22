@@ -25,7 +25,7 @@ void fragment() {
 	vec2 w2 = n.xz * n.xz; w2 /= w2.x + w2.y + 1e-5; bool side = w2.x > w2.y; vec2 uf = side ? vec2(wp.z, -wp.y) : vec2(wp.x, -wp.y); if (n.y > 0.75) uf = wp.xz;
 	float near = 1.0 - smoothstep(25.0, 110.0, d); vec4 a = texture(rockp_tex, uf * 0.060 + 0.13); vec4 c = texture(rockp_tex, uf * 0.21 + 0.4);
 	float val = 0.55 + (a.r - 0.55) * 0.75 + (c.r - 0.55) * 0.8 * near; float crev = mix(1.0, a.g, 0.45) * mix(1.0, c.g, 0.40 * near);
-	vec3 s = stone * mix(0.58, 1.44, clamp(val, 0.0, 1.0)); s = mix(s * vec3(0.46, 0.50, 0.62), s, crev * smoothstep(0.25, 0.85, vc.r)); s *= mix(0.62, 1.12, vc.r) * mix(vec3(0.95, 0.98, 1.05), vec3(1.10, 1.05, 0.95), smoothstep(0.0, 0.8, n.y));
+	vec3 s = stone * mix(0.58, 1.44, clamp(val, 0.0, 1.0)); s = mix(s * vec3(0.50, 0.50, 0.56), s, crev * smoothstep(0.25, 0.85, vc.r)); s *= mix(0.62, 1.12, vc.r) * mix(vec3(0.95, 0.98, 1.05), vec3(1.10, 1.05, 0.95), smoothstep(0.0, 0.8, n.y));
 	float tf = mix(vc.g, smoothstep(0.70, 0.98, n.y) * 0.50, boulder);
 	float g = smoothstep(0.35, 0.62, tf + (c.r - 0.5) * 0.7 + (a.r - 0.5) * 0.5) * step(0.01, tf);
 	ALBEDO = soft_bright(mix(s, grass * (0.92 + (c.r - 0.5) * 0.5), g));
