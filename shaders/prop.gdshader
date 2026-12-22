@@ -11,6 +11,7 @@ uniform float sway = 1.0;
 uniform float height_sway = 1.0;   // 0 for buildings: only what is marked in UV.y moves
 uniform vec4 tint : source_color = vec4(1.0);
 uniform float glow_mul = 1.0;
+global uniform float glow_far;   // how much of its own light a thing keeps far away: all of it by night or in the dark country, little by day
 uniform sampler2D leaf_tex : filter_linear_mipmap, repeat_disable;
 uniform sampler2D paint_tex : filter_linear_mipmap, repeat_enable;
 uniform sampler2D noise_tex : filter_linear, repeat_enable, hint_default_white;   // the clouds that also cross the ground
@@ -69,7 +70,7 @@ void fragment() {
 			if (1.0 - thin * 0.82 < fract(52.98 * fract(dot(floor(FRAGCOORD.xy), vec2(0.06711056, 0.00583715))))) discard;
 		}
 	}
-	c = calm(c); c = (OUTPUT_IS_SRGB ? c : pow(c, vec3(2.2))) * tint.rgb; ALBEDO = c; EMISSION = c * glow * glow_mul; ROUGHNESS = 1.0;
+	c = calm(c); c = (OUTPUT_IS_SRGB ? c : pow(c, vec3(2.2))) * tint.rgb; ALBEDO = c; EMISSION = c * glow * glow_mul * mix(1.0, glow_far, smoothstep(50.0, 190.0, length(wv - CAMERA_POSITION_WORLD))); ROUGHNESS = 1.0;
 }
 // leaves let some sun through their neighbours, or crowns turn into noise (the sun only: a lamp must keep
 // its falloff, or one campfire paints every card of a tile orange and far crowns glow lime)

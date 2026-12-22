@@ -59,6 +59,10 @@ moonlit={
 "type": "float",
 "value": 0.0
 }
+glow_far={
+"type": "float",
+"value": 0.0
+}
 ground_fill={
 "type": "vec3",
 "value": Vector3(0.26, 0.28, 0.2)
