@@ -25,7 +25,7 @@ void fragment() {
 	// meadow: strokes near by, warm and cool patches further out
 	float st = (s1.r - 0.5) * 0.55 * near + (s2.r - 0.5) * 0.62;
 	vec3 g = texture(ground_tex, uv).rgb; vec3 g0 = g; g *= 1.0 + st * 0.62;
-	g = mix(g, g * vec3(1.17, 1.08, 0.72), smoothstep(0.48, 0.80, s2.a) * 0.55); g = mix(g, g * vec3(0.76, 0.93, 0.90), smoothstep(0.50, 0.18, s2.a) * 0.55);
+	float lush = smoothstep(0.02, 0.14, g0.g - max(g0.b, g0.r * 0.96)); g = mix(g, g * vec3(1.17, 1.08, 0.72), smoothstep(0.48, 0.80, s2.a) * 0.55 * lush); g = mix(g, g * mix(vec3(0.90, 0.94, 0.98), vec3(0.76, 0.93, 0.90), lush), smoothstep(0.50, 0.18, s2.a) * 0.55);
 	// far drifts of flowers, too small to be plants
 	float bloom = smoothstep(0.56, 0.70, texture(noise_tex, wp.xz * 0.0085 + 0.3).r) * ax.r * step(0.55, g0.g / max(g0.r + g0.b, 0.01)); g = mix(g, mix(vec3(0.95, 0.95, 0.88), mix(vec3(0.98, 0.85, 0.35), vec3(0.93, 0.70, 0.84), step(0.52, s2.a)), step(0.44, s2.a)), step(0.02, texture(groundp_tex, wp.xz * 0.40 + 0.17).b) * bloom * 0.85 * smoothstep(170.0, 90.0, d));
 	// trodden earth with a ragged grassy edge

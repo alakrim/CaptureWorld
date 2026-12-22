@@ -16,7 +16,7 @@ func tap_ring() -> void:
 	if M.hud.bonding: M.hud.bonding.tap()
 	await w(4)
 func _ready() -> void:
-	var a := OS.get_cmdline_user_args(); Game.quality = int(OS.get_environment("QUALITY")) if OS.has_environment("QUALITY") else 1; M = load("res://scenes/main.tscn").instantiate(); Game.new_profile("Aren", "ignis"); var arg: String = a[2] if a.size() > 2 else ""
+	var a := OS.get_cmdline_user_args(); Game.quality = int(OS.get_environment("QUALITY")) if OS.has_environment("QUALITY") else 1; M = load("res://scenes/main.tscn").instantiate(); Game.new_profile("Aren", "ignis"); var arg: String = a[2].replace("\\", "") if a.size() > 2 else ""
 	if a[1] == "title": add_child(M); await w(8); shot(a[0]); return
 	if OS.has_environment("UI"): Game.P.settings["ui"] = float(OS.get_environment("UI"))
 	M.set_script(load("res://src/main.gd")); add_child(M); M.start(); await w(2); Game.P.clock = 0.40

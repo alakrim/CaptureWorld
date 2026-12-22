@@ -129,7 +129,7 @@ func _arrive(c: Beast, evolved: bool) -> void:
 	if not is_instance_valid(c): return
 	var secs := 1.8 if evolved else 0.45; var tw := c.create_tween(); tw.tween_method(c.model.set_dissolve, 1.0, 0.0, secs)
 	if evolved: FXElements.ascend(FX.one, c.global_position, col.lightened(0.15), c.model.radius() * 1.2, c.model.height(), 2.1); FX.one.quake(c.global_position, 0.3); Sfx.play("evolve")
-	else: FX.one.put(FX.FLAT + FX.RUNE, c.global_position + Vector3(0, 0.12, 0), Vector3.ZERO, 0.8, c.model.radius() * 0.6, c.model.radius() * 1.8, col.lightened(0.25), 0.4, 0, 0, 2.0); FX.one.burst(c.mid(), col, 16, 1.2, 1.0)
+	else: FX.one.put(FX.FLAT + FX.RUNE, c.global_position + Vector3(0, 0.12, 0), Vector3.ZERO, 0.55, c.model.radius() * 0.5, c.model.radius() * 1.45, col.lightened(0.25), 0.3, 0, 0, 2.0); FX.one.burst(c.mid(), col, 16, 1.2, 1.0)
 func _on_leveled(what: String) -> void:
 	var who: Node3D = player.companion if what == "beast" and player.companion and is_instance_valid(player.companion) else player; if who == null or not FX.one.on: return
 	var c := Color("#ffe08a") if what != "beast" else Color(FXElements.COL[player.companion.def.elements[0]][1]); var r: float = (who as Beast).model.radius() if who is Beast else 0.6; FXElements.ascend(FX.one, who.global_position, c, r, 1.6, 1.1)
