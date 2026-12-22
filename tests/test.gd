@@ -145,6 +145,7 @@ func join() -> void:
 	await get_tree().create_timer(4.0).timeout; await boot("ewerlin"); M.player.global_position = Vector3(42, Game.world.height_at(42, 250), 250); ok(Net.join("127.0.0.1"), "join"); await get_tree().create_timer(5.0).timeout
 	ok(Net.online and not Net.is_authority(), "connected as guest"); var E: Ecosystem = Game.world.eco; ok(E.persons.size() == 2, "sees the host"); var p := E.beasts.filter(func(b): return is_instance_valid(b) and b.kind == Beast.PUPPET and b.owner_id == 0); ok(p.size() > 0, "sees the host's wild beasts (%d)" % p.size()); ok(E.beasts.any(func(b): return is_instance_valid(b) and b.kind == Beast.PUPPET and b.owner_id != 0), "sees the host's companion"); ok(not E.beasts.any(func(b): return is_instance_valid(b) and b.kind == Beast.WILD), "does not simulate its own")
 	var n := p.filter(func(b): return b.data.id == "nubbin" and b.data.level == 3); ok(n.size() > 0, "finds the marked nubbin")
+	n.sort_custom(func(u, v): return u.net_pos.distance_squared_to(Vector3(46, 0, 244)) < v.net_pos.distance_squared_to(Vector3(46, 0, 244)))   # others of its kind may live nearby
 	if n.size(): for i in 6: Net.send_hit(n[0].nid, 50.0, "burn", 1.0, false)
 	var x0: int = Game.P.stats.wins; await get_tree().create_timer(3.0).timeout; ok(Game.P.stats.wins > x0, "guest is rewarded for the win"); var q := E.beasts.filter(func(b): return is_instance_valid(b) and b.kind == Beast.PUPPET and b.owner_id == 0 and not b.dead)
 	if q.size(): Net.ask_bond(q[0].nid, 0.92, null); await get_tree().create_timer(1.0).timeout

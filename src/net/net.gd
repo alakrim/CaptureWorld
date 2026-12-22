@@ -2,6 +2,7 @@ extends Node
 ## Co-op for up to 6 Wardens over LAN or direct IP. The host runs the wild; every player keeps their own save.
 
 const PORT := 27415
+var port := int(OS.get_environment("NET_PORT")) if OS.has_environment("NET_PORT") else PORT   # test runs side by side take their own
 signal status_changed(text: String)
 var online := false
 var names := {}
@@ -15,10 +16,10 @@ func _ready() -> void:
 func is_authority() -> bool: return not online or multiplayer.is_server()
 func me() -> int: return multiplayer.get_unique_id() if online else 1
 func host() -> bool:
-	var p := ENetMultiplayerPeer.new(); if p.create_server(PORT, 5) != OK: status_changed.emit("Port %d is busy" % PORT); return false
+	var p := ENetMultiplayerPeer.new(); if p.create_server(port, 5) != OK: status_changed.emit("Port %d is busy" % port); return false
 	multiplayer.multiplayer_peer = p; online = true; status_changed.emit("Hosting on %s" % ", ".join(addresses())); return true
 func join(ip: String) -> bool:
-	var p := ENetMultiplayerPeer.new(); if p.create_client(ip, PORT) != OK: status_changed.emit("Bad address"); return false
+	var p := ENetMultiplayerPeer.new(); if p.create_client(ip, port) != OK: status_changed.emit("Bad address"); return false
 	multiplayer.multiplayer_peer = p; status_changed.emit("Connecting..."); return true
 func leave() -> void:
 	if multiplayer.multiplayer_peer: multiplayer.multiplayer_peer.close()
