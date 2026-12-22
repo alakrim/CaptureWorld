@@ -6,6 +6,7 @@ const WRAP := 2000.0          # every wave in the field repeats within this, so 
 const WEATHER := {"storm": 2.4, "sandstorm": 2.4, "rain": 1.4, "snow": 1.3, "ashfall": 1.2, "fog": 0.55}
 static var dir := Vector2(0.88, 0.48)
 static var off := Vector2.ZERO
+static var clouds := Vector2.ZERO      # in tiles of the cloud noise (870 m), which repeats
 static var strength := 1.0
 
 ## Direction of the day: it swings round slowly and arrives where it began at midnight.
@@ -18,6 +19,9 @@ static func advance(dt: float, clock: float, weather: String, focus: Vector3) ->
 	var at := Vector2(focus.x, focus.z); var turn := dir - was
 	off.x = fposmod(off.x + at.dot(turn) + dt * 7.0 * sqrt(strength), WRAP)
 	off.y = fposmod(off.y + at.dot(Vector2(-turn.y, turn.x)), WRAP)
+	clouds += dir * dt * 6.0 * sqrt(strength) * 0.00115
+	clouds = Vector2(fposmod(clouds.x, 1.0), fposmod(clouds.y, 1.0))
+	RenderingServer.global_shader_parameter_set("cloud_off", clouds)
 	RenderingServer.global_shader_parameter_set("wind", strength)
 	RenderingServer.global_shader_parameter_set("wind_dir", dir)
 	RenderingServer.global_shader_parameter_set("wind_off", off)

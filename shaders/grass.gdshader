@@ -11,6 +11,7 @@ uniform sampler2D aux_tex : filter_linear, repeat_disable;
 uniform sampler2D noise_tex : filter_linear, repeat_enable;
 uniform float area = 50.0;
 uniform vec4 mown[4];          // fights flatten the grass: centre and radius, so marks and small beasts show
+uniform vec4 wake[7];          // where a runner has just been: x, z, half width, how fresh
 uniform vec4 shade[6];         // who stands in the grass: place and half width, for the dark pool underneath
 uniform float bloom = 0.0;     // 1: a flower that only stands in the drifts painted on the far ground
 varying vec3 col; varying float cloud; varying vec3 glow;
@@ -38,6 +39,11 @@ void vertex() {
 	float h = UV.y; float hh = clamp(VERTEX.y / 0.72, 0.0, 1.0); vec2 bend = (wind_dir * (0.08 * wind + gust * 0.62) + 0.05 * vec2(sin(t + o.x), cos(t * 1.2 + o.y)) * wind + wind_dir * sin(t * 2.6 - dot(o, wind_dir) * 1.4) * 0.07 * gust) * k;
 	v.xz += bend * hh * hh; v.y -= dot(bend, bend) * hh * hh * 0.45;
 	vec2 away = o - player_pos.xz; float pd = length(away); v.xz += normalize(away + 1e-4) * smoothstep(1.3, 0.2, pd) * 0.45 * hh; v.y *= mix(1.0, 0.5, smoothstep(1.2, 0.2, pd));
+	float parted = 0.0; vec2 apart = vec2(0.0);
+	for (int i = 0; i < 7; i++) {
+		if (wake[i].w > 0.0) { vec2 off = o - wake[i].xy; float f = wake[i].w * smoothstep(wake[i].z, wake[i].z * 0.25, length(off)); if (f > parted) { parted = f; apart = off; } }
+	}
+	if (parted > 0.0) { v.xz += normalize(apart + 1e-4) * parted * 0.28 * hh * k; v.y *= 1.0 - 0.45 * parted; }
 	for (int i = 0; i < 4; i++) {
 		if (mown[i].w > 0.0) { float low = smoothstep(mown[i].w, mown[i].w * 0.7, distance(o, mown[i].xz)); v.y *= mix(1.0, 0.24, low); v.xz *= mix(1.0, 0.6, low); }
 	}
@@ -50,7 +56,8 @@ void vertex() {
 	float patchy = textureLod(noise_tex, o * 0.047 + 0.37, 0.0).r; float green = smoothstep(0.0, 0.10, g.g - max(g.r, g.b));
 	vec3 tone = mix(vec3(0.86, 0.97, 0.92), vec3(1.10, 1.03, 0.88), smoothstep(0.3, 0.7, patchy)) * mix(0.90, 1.10, COLOR.r);
 	vec3 foot = g * tone * mix(vec3(0.78), vec3(0.70, 0.80, 0.76), green); vec3 mid = g * tone * mix(vec3(0.96), vec3(0.90, 0.96, 0.90), green);
-	vec3 tip = g * tone * mix(vec3(1.10), vec3(1.08, 1.08, 1.02), green) * mix(0.96, 1.20, smoothstep(0.15, 0.85, gust));
+	vec3 tip = g * tone * mix(vec3(1.10), vec3(1.08, 1.08, 1.02), green) * 1.0;
+	tip *= mix(vec3(0.95), vec3(1.36, 1.31, 1.05), wind_front(gust));
 	tip = mix(tip, tip * vec3(1.09, 1.07, 1.02), step(0.86, COLOR.r));
 	foot = mix(mix(foot, mid, 0.62), foot, stand);   // sun reaches the bottom of short turf
 	col = h < 0.5 ? mix(foot, mid, h * 2.0) : mix(mid, tip, h * 2.0 - 1.0); col *= mix(vec3(1.10, 1.07, 0.98), vec3(1.0), stand);
@@ -59,13 +66,14 @@ void vertex() {
 		vec3 petal = which < 0.44 ? vec3(0.93, 0.93, 0.88) : (which < 0.54 ? vec3(0.96, 0.80, 0.26) : (which < 0.62 ? vec3(0.90, 0.62, 0.80) : vec3(0.62, 0.60, 0.92)));
 		col = COLOR.g > 0.75 ? mix(petal * 0.82, petal, COLOR.b) : vec3(0.93, 0.66, 0.16);
 	}
+	col *= mix(vec3(1.0), vec3(1.13, 1.12, 1.02), parted * h);
 	float dim = mix(0.62, 1.0, smoothstep(0.10, 0.85, pd));
 	for (int i = 0; i < 6; i++) { if (shade[i].w > 0.0) dim = min(dim, mix(0.50, 1.0, smoothstep(0.25, 1.0, distance(o, shade[i].xz) / shade[i].w))); }
 	col *= mix(vec3(dim * 0.94, dim, mix(dim, 1.0, 0.12)), vec3(1.0), smoothstep(0.35, 1.0, h) * 0.45);
 	// under the violet sky some blades and every flower hold their own light
 	float deep = smoothstep(0.03, 0.12, g.b - g.r) * smoothstep(0.55, 0.35, g.b); float pulse = 0.72 + 0.28 * sin(TIME * 0.8 + o.x * 0.21 + o.y * 0.17);
 	vec3 lamp = mix(vec3(0.10, 0.62, 0.70), vec3(0.46, 0.28, 0.86), smoothstep(0.42, 0.58, patchy)); glow = lamp * deep * pulse * (COLOR.g > 0.25 ? 0.75 : h * h * h * mix(0.22, 1.35, step(0.72, COLOR.r)));
-	cloud = mix(0.60, 1.0, smoothstep(0.40, 0.56, textureLod(noise_tex, o * 0.00115 + TIME * vec2(0.0016, 0.0009), 0.0).r));
+	cloud = mix(0.60, 1.0, smoothstep(0.40, 0.56, textureLod(noise_tex, o * 0.00115 - cloud_off, 0.0).r));
 }
 void fragment() { ALBEDO = calm(col); EMISSION = glow; ROUGHNESS = 1.0; NORMAL = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz); }
 void light() { toon_light(NORMAL, LIGHT, VIEW, ATTENUATION * cloud, LIGHT_COLOR, ALBEDO, LIGHT_IS_DIRECTIONAL, 0.0, DIFFUSE_LIGHT, SPECULAR_LIGHT); }

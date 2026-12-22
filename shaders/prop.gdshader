@@ -18,26 +18,35 @@ uniform sampler2D noise_tex : filter_linear, repeat_enable, hint_default_white; 
 uniform sampler2D ground_tex : filter_linear, repeat_disable, hint_default_transparent;
 // UV2 (see tools/art/prop_kit.py): x > 0 cut-out card from the leaf atlas, x < 0 painted grain,
 // x = 0 and y > 0 flower petals, coloured per patch; x = 0 and y < 0 "ground cover" (moss, tufts at a rock's foot): takes the colour of the land it stands on
-varying float glow; varying vec3 wv; varying flat vec3 origin; varying vec3 op; varying vec3 on; varying float card; varying float cloud;
+varying float glow; varying vec3 wv; varying flat vec3 origin; varying vec3 op; varying vec3 on; varying float card; varying float cloud; varying float front;
 void vertex() {
-	op = VERTEX; on = NORMAL; card = step(0.0001, UV2.x);
+	op = VERTEX; on = NORMAL; card = step(0.0001, UV2.x); front = 0.0;
 	vec3 o = MODEL_MATRIX[3].xyz; origin = o; float d = distance(o.xz, player_pos.xz);
 	float k = step(near_limit, d) * smoothstep(far_limit, far_limit * 0.92, d);
 	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	cloud = mix(0.66, 1.0, smoothstep(0.40, 0.56, textureLod(noise_tex, w.xz * 0.00115 + TIME * vec2(0.0016, 0.0009), 0.0).r));
+	cloud = mix(0.66, 1.0, smoothstep(0.40, 0.56, textureLod(noise_tex, w.xz * 0.00115 - cloud_off, 0.0).r));
 	// the trunk leans with the gust where it stands; boughs follow a little later, each clump in its own time;
 	// the tips of the leaves flutter. Far off the whole crown only nods.
 	float tall = max(w.y - o.y, 0.0); float dist = length(o - CAMERA_POSITION_WORLD);
-	float still = mix(1.0, 0.45, smoothstep(40.0, 200.0, dist)) * sway;
+	// a small crown far off needs a wider swing to be seen at all
+	float still = (1.0 + 0.55 * smoothstep(18.0, 40.0, dist) - 0.8 * smoothstep(70.0, 220.0, dist)) * sway;
 	float g0 = wind_gust(o.xz); vec3 along = vec3(wind_dir.x, 0.0, wind_dir.y); vec3 across = vec3(-wind_dir.y, 0.0, wind_dir.x);
-	float lean = min(tall * tall * 0.01, 1.4) * height_sway;
-	vec3 push = along * lean * (0.05 + 0.30 * g0 + 0.035 * g0 * sin(TIME * 1.9 + o.x)) * wind;
+	// the whole tree rocks in a slow three seconds, harder and further over while a gust is on it
+	float lean = min(tall * tall * 0.016, 1.3) * height_sway; float own = o.x * 0.37 + o.z * 0.23;
+	float rock = sin(TIME * 2.1 + own);
+	vec3 push = (along * (0.10 + 0.36 * g0 + rock * (0.17 + 0.22 * g0)) + across * sin(TIME * 1.37 + own * 2.0) * 0.06) * lean * wind;
+	front = wind_front(g0) * card;
 	if (UV.y > 0.0) {
-		float ph = dot(op, vec3(1.7, 1.1, 2.3)) + o.x * 0.7;
+		float ph = dot(op, vec3(0.9, 0.7, 1.1)) + own;
 		float g1 = wind_gust(w.xz - wind_dir * 3.5);
-		float t = TIME * (1.7 + wind * 0.5);
-		push += (along * (g1 * 0.85 + 0.22 * sin(t + ph)) + across * 0.28 * sin(t * 0.73 + ph * 1.3) + vec3(0.0, 0.22 * sin(t * 1.31 + ph * 0.7) - g1 * 0.18, 0.0)) * UV.y * wind * mix(0.55, 1.0, g1);
-		if (!IN_SHADOW_PASS && dist < 45.0) push += vec3(sin(TIME * 11.0 + dot(op, vec3(9.0, 5.0, 7.0))), sin(TIME * 13.0 + dot(op, vec3(6.0, 11.0, 4.0))), 0.0) * UV.y * 0.055 * wind * (0.25 + g1);
+		float t = TIME * (2.1 + wind * 0.4);
+		// bend by the weight the mesh carries (0 where it is held, 1 at the outermost leaf); cloth carries its own measure
+		float bend = UV.y * mix(0.85, 0.45, step(0.5, height_sway));
+		push += (along * (g1 * 0.9 + 0.3 * sin(t + ph)) + across * 0.3 * sin(t * 0.73 + ph * 1.3) + vec3(0.0, 0.25 * sin(t * 1.31 + ph * 0.7) - g1 * 0.2, 0.0)) * bend * wind * mix(0.55, 1.0, g1);
+		// every clump of leaves nods for itself
+		float clump = smoothstep(0.0, 0.14, UV.y) * card * step(0.5, height_sway);
+		push += (vec3(0.0, sin(TIME * 3.3 + ph * 2.1), 0.0) + across * sin(TIME * 2.6 + ph * 1.7) * 0.7) * clump * (0.035 + 0.055 * g1) * wind;
+		if (!IN_SHADOW_PASS && dist < 55.0) push += vec3(sin(TIME * 11.0 + dot(op, vec3(9.0, 5.0, 7.0))), sin(TIME * 13.0 + dot(op, vec3(6.0, 11.0, 4.0))), 0.0) * min(UV.y * 4.0, 1.0) * 0.022 * wind * (0.2 + g1);
 	}
 	push *= still;
 	// into the model's own space (turned and evenly scaled)
@@ -58,7 +67,7 @@ void fragment() {
 		// crown at rest has clean edges)
 		vec3 gn = normalize(cross(dFdx(VERTEX), dFdy(VERTEX))); float flat_on = IN_SHADOW_PASS ? 1.0 : smoothstep(0.08, 0.30, abs(dot(gn, VIEW)));
 		if (tx.a * (1.0 + lod * 0.28) < mix(1.3, 0.5, flat_on)) discard;
-		c *= tx.rgb * 1.25;
+		c *= tx.rgb * 1.25 * mix(vec3(1.0), vec3(1.24, 1.21, 1.02), front);
 	} else if (UV2.x < 0.0) {
 		vec3 p = op * vec3(1.0, max(UV2.y, 0.05), 1.0) * 0.42; vec3 w = on * on; w /= (w.x + w.y + w.z + 0.001);
 		vec3 g = texture(paint_tex, p.zy).rgb * w.x + texture(paint_tex, p.xz).rgb * w.y + texture(paint_tex, p.xy + 0.37).rgb * w.z;

@@ -73,6 +73,7 @@ func _process(dt: float) -> void:
 	if not _later.is_empty():
 		for q in _later.duplicate(): if clock >= q[0]: _later.erase(q); if q[1].is_valid(): q[1].call()
 	for s in _shots.duplicate(): _fly(s, dt)
+	if on: _sprint_trail(dt)
 	if clock > 3000.0 and _shots.is_empty() and _later.is_empty(): _rewind()
 # Large clock values lose precision in the shader, so it starts over now and then.
 func _rewind() -> void:
@@ -131,7 +132,7 @@ func dust(p: Vector3, c: Color, n := 3, sz := 0.3, out := 1.0) -> void:
 	for i in count(n): var a := randf() * TAU; put(PUFF, p + Vector3(cos(a), 0.15, sin(a)) * sz * 0.5, Vector3(cos(a) * out, randf_range(0.3, 0.9), sin(a) * out), randf_range(0.45, 0.8), sz * 0.5, sz * randf_range(1.0, 1.6), c, 0.0, -0.4, 3.0, randf_range(-1, 1), 1.0, randf() * TAU)
 # ---- feet and ground ----
 # What a foot throws up depends on what it lands on; wet ground gives drops and rings, never dust.
-const SOILS := {"path": Color("#c4a06c"), "sand": Color("#e6c27c"), "snow": Color("#e8f1ff"), "ash": Color("#776460"), "stone": Color("#aeaa9e"), "grass": Color("#c9d27a")}
+const SOILS := {"path": Color("#dcc08c"), "sand": Color("#e6c27c"), "snow": Color("#e8f1ff"), "ash": Color("#7a4e44"), "stone": Color("#aeaa9e"), "grass": Color("#c9d27a")}
 ## water, wet, path, sand, snow, ash, stone or grass
 func ground_kind(p: Vector3) -> String:
 	var W: World = Game.world
@@ -144,17 +145,71 @@ func ground_kind(p: Vector3) -> String:
 	if b == "hollow_deep" or W.normal_at(p.x, p.z).y < 0.76: return "stone"
 	return "path" if W.trodden(p.x, p.z) > 0.4 else "grass"
 
-## A heel strikes. `dir` is the way the walker goes, `run` 0 (a stroll) to 1, `size` 1 for the Warden.
-func step_puff(p: Vector3, dir: Vector3, run: float, size := 1.0) -> void:
+## A heel strikes. `dir` is the way the walker goes, `run` 0 (a stroll) to 1, `size` 1 for the Warden,
+## `pace` the ground speed in metres a second: a sprint leaves a fuller trail.
+func step_puff(p: Vector3, dir: Vector3, run: float, size := 1.0, pace := 0.0) -> void:
 	if not seen(p, 40.0): return
 	var kind := ground_kind(p); var d := Vector3(dir.x, 0, dir.z).normalized()
 	if kind == "water": splash(p, 0.3 * size); return
 	if kind in ["sand", "snow"]: _print(p, d, size, kind)
 	if run < 0.35: return
 	if kind == "wet": _wet_step(p, size, 3); return
-	var k := clampf((run - 0.35) / 0.65, 0.0, 1.0); var at := p - d * 0.16 * size
-	if kind == "grass": _blades(at, -d, count(2.0 + k), size); return
-	_puffs(at, -d * (0.25 + k * 0.4), SOILS[kind], count(1.0 + k * 1.4), (0.12 + 0.06 * k) * size, 0.45)
+	var k := clampf((run - 0.35) / 0.65, 0.0, 1.0); var at := p - d * 0.16 * size; var spr := clampf((pace - 5.5) / 3.0, 0.0, 1.0)
+	if kind == "grass": _blades(at, -d, count(2.0 + k + 3.0 * spr), size * (1.0 + 0.25 * spr), 1.0 + 0.35 * spr); return
+	_puffs(at, d * (pace * 0.2 - 0.2), SOILS[kind], 1, (0.14 + 0.08 * k + 0.05 * spr) * size, 0.55)
+
+## The trail of a sprint: one lingering puff to every stride of ground covered, for the Warden or a mount,
+## so three or four hang behind at once, drifting off down the wind.
+var _stride := 0.0
+func _sprint_trail(dt: float) -> void:
+	var W: World = Game.world
+	if W.main == null or W.main.player == null: return
+	var pl: Player = W.main.player
+	if pl.speed_now < 6.5 or not pl.grounded or pl.swimming: _stride = 0.0; return
+	_stride += pl.speed_now * dt
+	var gap := 1.6 if pl.riding else 1.2
+	if _stride < gap: return
+	_stride = fmod(_stride, gap)
+	var d := Vector3(pl.vel.x, 0, pl.vel.z).normalized(); var big := 1.9 if pl.riding else 1.0
+	var p: Vector3 = pl.global_position - d * 0.4 * big + Vector3(-d.z, 0, d.x) * randf_range(-0.22, 0.22) * big
+	var kind := ground_kind(p)
+	_touch(p, d, kind)
+	if kind == "water": splash(p, 0.3 * big)
+	elif kind == "wet": _wet_step(p, big, 3)
+	elif kind == "grass": _blades(p + Vector3(0, 0.25, 0), d * 5.0, count(5.0), 1.35 * big, 1.3)
+	else: _puffs(p + Vector3(0, 0.08, 0), d * pl.speed_now * 0.8 + Vector3(0, 0.5, 0), SOILS[kind], 1, (0.22 if kind == "ash" else 0.3) * big, 0.68)
+
+## The small signature of each land, stirred up by someone running through it.
+var _near_tree := false
+var _strides := 0
+func _touch(p: Vector3, d: Vector3, kind: String) -> void:
+	if kind in ["water", "wet"]: return
+	var W: World = Game.world; var b := W.biome_at(p.x, p.z); _strides += 1
+	if _strides % 3 == 1: _near_tree = W.props_around(p, 7.0).any(func(q): return q.type in ["oak", "birch", "willow", "giant", "pine", "stormpine", "snowpine", "mushtree"])
+	var c := Color.WHITE
+	match b:
+		"verdant_vale", "mirror_lakes", "stormcrest": c = Color("#9cc24e").lerp(Color("#e8c65a"), randf())
+		"whisperwood": c = Color("#8fae4a").lerp(Color("#d8913f"), randf())
+		"frostveil":
+			for i in count(3.0): put(FLAKE, p + any_dir() * 0.4 + Vector3(0, 0.3, 0), _whirl(d) , randf_range(1.0, 1.8), 0.07, 0.04, Color.WHITE, 0.2, -0.8, 1.6, randf_range(-3, 3), 1.0, randf() * TAU)
+			return
+		"cinderlands":
+			for i in count(2.0): put(GLOW, p + any_dir() * 0.3 + Vector3(0, 0.2, 0), _whirl(d), randf_range(0.8, 1.6), 0.09, 0.02, Color("#ff8a3a"), 0.9, 0.3, 1.2)
+			return
+		"hollow_deep":
+			for i in count(2.0): put(GLOW, p + any_dir() * 0.4 + Vector3(0, 0.3, 0), _whirl(d) * 0.5, randf_range(1.4, 2.4), 0.11, 0.03, Color("#8a9dff") if randf() < 0.6 else Color("#ff8af0"), 0.95, 0.2, 1.0)
+			return
+		_: return
+	# leaves lie under trees: a runner lifts them into a little whirl
+	if _near_tree:
+		for i in count(3.0): put(LEAF, p + Vector3(randf_range(-0.5, 0.5), 0.15, randf_range(-0.5, 0.5)), _whirl(d), randf_range(1.1, 1.9), 0.13, 0.10, c, 0.0, -1.4, 1.3, randf_range(-9, 9), 1.0, randf() * TAU, randf() * 0.1)
+	# and stands of seed heads in the meadow let their seeds go
+	elif kind == "grass" and b != "stormcrest" and posmod(hash(Vector2i(floori(p.x / 7.0), floori(p.z / 7.0))), 3) == 0:
+		for i in count(2.0): put(STAR, p + Vector3(randf_range(-0.6, 0.6), randf_range(0.4, 0.8), randf_range(-0.6, 0.6)), Vector3(randfn(0, 0.3), randf_range(0.7, 1.5), randfn(0, 0.3)) + Wind.at(p) * 0.45, randf_range(2.4, 3.6), 0.085, 0.07, Color("#fffdf0"), 0.25, -0.22, 0.6, randf_range(-1.5, 1.5), 1.0, randf() * TAU)
+## Up and round in the runner's wake, then off with the wind.
+func _whirl(d: Vector3) -> Vector3:
+	var side := Vector3(-d.z, 0, d.x) * (1.0 if randf() < 0.5 else -1.0)
+	return d * randf_range(1.0, 3.0) + side * randf_range(0.6, 2.0) + Vector3(0, randf_range(1.6, 3.2), 0)
 
 ## Feet come down after a fall or a jump; `speed` is how fast, in metres a second.
 func land_puff(p: Vector3, speed: float) -> void:
@@ -182,16 +237,16 @@ func skid(p: Vector3, dir: Vector3, strength: float) -> void:
 		_puffs(p + fan * randf_range(0.05, 0.45), fan * randf_range(1.0, 3.0) * (0.5 + s), SOILS[kind], 1, 0.10 + 0.10 * s * randf(), 0.55)
 	if kind in ["path", "stone", "ash"]: for i in count(3.0 + 3.0 * s): put(CHUNK, p + Vector3(0, 0.06, 0), d * randf_range(1.0, 3.0) + Vector3(randfn(0, 0.5), randf_range(1.2, 2.6), randfn(0, 0.5)), 0.5, 0.035, 0.03, (SOILS[kind] as Color) * 0.7, 0.0, -12.0, 0.5, randf_range(-10, 10), 1.0, randf() * TAU)
 
-func _puffs(p: Vector3, v: Vector3, c: Color, n: int, sz: float, life: float) -> void:
+func _puffs(p: Vector3, v: Vector3, c: Color, n: int, sz: float, life: float, delay := 0.0) -> void:
 	var lit := c * clampf(Game.world.sun.light_energy * 1.25 + 0.12, 0.35, 1.05) if Game.world.sun else c
 	for i in n:
-		put(PUFF, p + Vector3(randf_range(-0.07, 0.07), sz * 0.45, randf_range(-0.07, 0.07)), v * randf_range(0.6, 1.2) + Vector3(0, randf_range(0.2, 0.6), 0) + Wind.at(p) * 0.12, life * randf_range(0.8, 1.3), sz * 0.7, sz * randf_range(1.5, 2.0), lit, 0.0, -0.25, 3.0, randf_range(-0.3, 0.3), 0.7, randf_range(-0.2, 0.2), randf() * 0.04)
+		put(PUFF, p + Vector3(randf_range(-0.07, 0.07), sz * 0.45, randf_range(-0.07, 0.07)), v * randf_range(0.6, 1.2) + Vector3(0, randf_range(0.2, 0.6), 0) + Wind.at(p) * 0.45, life * randf_range(0.9, 1.15), sz * 0.7, sz * randf_range(1.5, 2.0), lit, 0.0, -0.25, 3.0, randf_range(-0.3, 0.3), 0.7, randf_range(-0.2, 0.2), delay + randf() * 0.04)
 ## Meadow gives no dust: a few blades jump, now and then a petal.
-func _blades(p: Vector3, d: Vector3, n: int, size: float) -> void:
+func _blades(p: Vector3, d: Vector3, n: int, size: float, hang := 1.0) -> void:
 	for i in n:
 		var petal := randf() < 0.2
 		var c: Color = [Color("#ffffff"), Color("#ffd9e6"), Color("#ffe27a")][randi() % 3] if petal else Color("#8fbf3e").lerp(Color("#e2dc7c"), randf())
-		put(PETAL if petal else LEAF, p + Vector3(randf_range(-0.15, 0.15), 0.12, randf_range(-0.15, 0.15)), d * randf_range(0.4, 1.6) + Vector3(randfn(0, 0.4), randf_range(1.0, 2.2), randfn(0, 0.4)), randf_range(0.5, 0.85), 0.075 * size, 0.055 * size, c, 0.0, -5.0, 1.6, randf_range(-8, 8), 1.0 if petal else 0.55, randf() * TAU)
+		put(PETAL if petal else LEAF, p + Vector3(randf_range(-0.15, 0.15), 0.12, randf_range(-0.15, 0.15)), d * randf_range(0.4, 1.6) + Vector3(randfn(0, 0.4), randf_range(1.0, 2.2), randfn(0, 0.4)), randf_range(0.5, 0.85) * hang, 0.085 * size, 0.055 * size, c, 0.0, -5.0, 1.6, randf_range(-8, 8), 1.0 if petal else 0.55, randf() * TAU)
 func _wet_step(p: Vector3, size: float, drops: int) -> void:
 	var c := Color("#d4ecfa"); put(FLAT + SHOCK, p + Vector3(0, 0.07, 0), Vector3.ZERO, 0.45, 0.06 * size, 0.17 * minf(size, 1.5), Color(0.13, 0.16, 0.19), 1.0)
 	for i in count(drops): var a := randf() * TAU; put(ALONG + DROP, p + Vector3(0, 0.08, 0), Vector3(cos(a) * size * 0.9, randf_range(1.4, 2.6) * sqrt(size), sin(a) * size * 0.9), 0.38, 0.035 * size, 0.02, c, 0.15, -11.0, 0.3, 0, 1.7)

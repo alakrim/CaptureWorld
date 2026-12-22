@@ -18,6 +18,11 @@ var _due := {}
 var _mm: MultiMesh
 var _mi: MultiMeshInstance3D
 var _fly: Array = []           # position, heading, target height, speed
+const DRAGON := 4              # dragonflies share the butterflies' draw: the same wings, long and narrow
+var _darts: Array = []         # position, where it hovers next, seconds until it moves on
+var _reeds: Array = []
+var _reed_t := 0.0
+var _burst_t := 0.0
 var _t := 0.0
 var _mist: MultiMesh           # banks of mist in the low ground
 var _mist_mat: ShaderMaterial
@@ -37,8 +42,10 @@ func _lay_mist(at: Vector3) -> void:
 	_mist.visible_instance_count = n
 func _ready() -> void:
 	_build_mist()
-	var n: int = [6, 10, 16][Game.quality]; var pm := PlaneMesh.new(); pm.size = Vector2(0.26, 0.26); pm.subdivide_width = 1; _mm = MultiMesh.new(); _mm.transform_format = MultiMesh.TRANSFORM_3D; _mm.use_colors = true; _mm.use_custom_data = true; _mm.mesh = pm; _mm.instance_count = n
+	var n: int = [6, 10, 16][Game.quality]; var pm := PlaneMesh.new(); pm.size = Vector2(0.26, 0.26); pm.subdivide_width = 1; _mm = MultiMesh.new(); _mm.transform_format = MultiMesh.TRANSFORM_3D; _mm.use_colors = true; _mm.use_custom_data = true; _mm.mesh = pm; _mm.instance_count = n + DRAGON
 	var m := ShaderMaterial.new(); m.shader = load("res://shaders/flutter.gdshader"); m.set_shader_parameter("atlas", load("res://assets/fx/atlas.png")); _mi = MultiMeshInstance3D.new(); _mi.multimesh = _mm; _mi.material_override = m; _mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; _mi.custom_aabb = AABB(Vector3(-4000, -400, -4000), Vector3(8000, 900, 8000)); add_child(_mi)
+	for i in DRAGON:
+		_darts.append({"p": Vector3(0, -900, 0), "to": Vector3(0, -900, 0), "t": 0.0}); _mm.set_instance_transform(n + i, Transform3D(Basis.from_scale(Vector3.ONE * 0.001), Vector3(0, -900, 0))); _mm.set_instance_color(n + i, Color("#5cf0e0") if i % 2 == 0 else Color("#90c4ff")); _mm.set_instance_custom_data(n + i, Color(1.0, randf(), 0, 0))
 	for i in n: _fly.append({"p": Vector3(0, -900, 0), "a": randf() * TAU, "h": 1.0, "s": randf_range(1.0, 1.9), "w": randf()}); _mm.set_instance_color(i, Color.WHITE); _mm.set_instance_custom_data(i, Color(randf(), randf(), 0, 0))
 func _process(dt: float) -> void:
 	var F := FX.one; var W: World = Game.world; if not F.on or W.main == null or W.main.player == null: return
@@ -59,15 +66,45 @@ func _process(dt: float) -> void:
 					var air := Wind.at(p); v = Vector3(0, v.y, 0) + air * {FX.PETAL: 0.55, FX.LEAF: 0.6, FX.FLAKE: 0.3, FX.DOT: 0.16, FX.PUFF: 0.08}[q[0]]
 				var sz: float = q[6] * randf_range(0.7, 1.3); F.put(q[0], p, v + Vector3(randf_range(-0.2, 0.2), randf_range(-0.08, 0.08), randf_range(-0.2, 0.2)), q[5] * randf_range(0.8, 1.2), sz * (0.3 if q[0] == FX.PUFF else 1.0), sz, q[7], q[8], 0.0, 0.0, q[9] * randf_range(-1, 1), 1.0, randf() * TAU)
 	# butterflies wander from flower to flower and scatter when someone runs through them
-	var wings: Array = WINGS.get(Game.biome, []) if calm and not night else []; _mi.visible = not wings.is_empty()
+	var wings: Array = WINGS.get(Game.biome, []) if calm and not night else []; _mi.visible = calm and not night
 	if _mi.visible:
-		for i in _fly.size():
+		# someone running through the flowers puts up the butterflies that sat in them
+		_burst_t -= dt
+		if wings.is_empty(): for i in _fly.size(): _fly[i].p = Vector3(0, -900, 0); _mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * 0.001), _fly[i].p))
+		if not wings.is_empty() and _burst_t <= 0.0 and pl.speed_now > 6.0 and pl.grounded:
+			_burst_t = randf_range(1.6, 3.0); var way := Vector3(pl.vel.x, 0, pl.vel.z).normalized()
+			for j in mini(3, _fly.size()):
+				var i := randi() % _fly.size(); var p: Vector3 = at + way * randf_range(1.5, 3.5) + Vector3(-way.z, 0, way.x) * randf_range(-1.4, 1.4); p.y = maxf(0.2, W.height_at(p.x, p.z)) + 0.35
+				_fly[i].p = p; _fly[i].h = randf_range(1.8, 2.8); _fly[i].a = atan2(p.x - at.x, p.z - at.z) + randf_range(-0.6, 0.6); _mm.set_instance_color(i, Color(wings[randi() % wings.size()]))
+		_dragonflies(dt, at, W)
+		for i in (0 if wings.is_empty() else _fly.size()):
 			var f: Dictionary = _fly[i]; var p: Vector3 = f.p; var d := Vector2(p.x - at.x, p.z - at.z).length()
 			if d > 26.0 or p.y < -100.0: var a := randf() * TAU; var r := randf_range(6.0, 20.0); p = at + Vector3(cos(a) * r, 0, sin(a) * r); p.y = maxf(0.2, W.height_at(p.x, p.z)) + 1.0; _mm.set_instance_color(i, Color(wings[i % wings.size()]))
 			f.a += (sin(_t * 1.7 + i * 2.1) + sin(_t * 3.1 + i)) * dt * 1.6; if randf() < dt * 0.25: f.h = randf_range(0.35, 1.9)
 			var s: float = f.s; if d < 2.4 and pl.vel.length() > 2.0: s *= 2.6; f.h = 2.4; f.a = atan2(p.x - at.x, p.z - at.z)
 			p += Vector3(sin(f.a), 0, cos(f.a)) * s * dt; var gy := maxf(0.1, W.height_at(p.x, p.z)); p.y += (gy + f.h + sin(_t * 5.0 + i) * 0.14 - p.y) * minf(1.0, dt * 1.6); f.p = p
 			_mm.set_instance_transform(i, Transform3D(Basis.from_euler(Vector3(-0.35, f.a + PI, 0)) * (0.75 + f.w * 0.5), p))
+
+# Dragonflies stand in the air over the reeds, then flick to another spot.
+func _dragonflies(dt: float, at: Vector3, W: World) -> void:
+	_reed_t -= dt
+	if _reed_t <= 0.0:
+		_reed_t = 1.0; _reeds = W.props_around(at, 22.0).filter(func(q): return q.type == "reeds").map(func(q): return q.pos)
+		_reeds.sort_custom(func(a, b): return a.distance_squared_to(at) < b.distance_squared_to(at))
+	var base := _fly.size()
+	for i in DRAGON:
+		var f: Dictionary = _darts[i]; var p: Vector3 = f.p
+		if _reeds.is_empty():
+			if p.y > -800.0: f.p = Vector3(0, -900, 0); _mm.set_instance_transform(base + i, Transform3D(Basis.from_scale(Vector3.ONE * 0.001), f.p))
+			continue
+		f.t -= dt
+		if f.t <= 0.0:
+			f.t = randf_range(0.6, 1.8); var reed: Vector3 = _reeds[(i + randi() % 2) % mini(_reeds.size(), 4)]
+			f.to = reed + Vector3(randf_range(-1.3, 1.3), 0, randf_range(-1.3, 1.3)); f.to.y = maxf(W.pool_level(reed.x, reed.z), reed.y) + randf_range(1.0, 1.9)
+		if p.y < -800.0 or p.distance_to(f.to) > 30.0: p = f.to
+		var go: Vector3 = f.to - p; p += go * minf(1.0, dt * 5.0); f.p = p
+		var yaw := atan2(go.x, go.z) if go.length() > 0.3 else float(i) * 1.7
+		_mm.set_instance_transform(base + i, Transform3D(Basis.from_euler(Vector3(0, yaw + PI, 0)) * Basis.from_scale(Vector3(2.7, 1.2, 1.0)), p + Vector3(0, sin(_t * 9.0 + i) * 0.03, 0)))
 
 # Chimneys and camp fires: a thin rope of smoke that leans with the wind, denser when supper is on.
 var _sm := 0.0

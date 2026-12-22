@@ -4,6 +4,9 @@ class_name Meadow extends Node3D
 var layers: Array = []         # MultiMesh of each layer, nearest first
 var _r := RandomNumberGenerator.new()
 var _bare := true
+const WAKE := 7
+var _wake := PackedVector4Array()   # where the runner has just been: x, z, half width, strength
+var _wake_t := 0.0
 
 func build(W: World) -> void:
 	_r.seed = 4
@@ -20,8 +23,22 @@ func mow(spots: PackedVector4Array) -> void:
 		if mm is MultiMeshInstance3D: mm.material_override.set_shader_parameter("mown", spots)
 
 ## A dark pool in the grass under the nearest beasts, so that they stand in the meadow and not on it.
-func _process(_dt: float) -> void:
+## The grass the runner parted stays parted for a moment and closes behind.
+func _trail(dt: float) -> void:
+	if _wake.is_empty(): _wake.resize(WAKE)
+	var pl: Player = Game.world.main.player; var live := false
+	for i in WAKE: _wake[i].w = move_toward(_wake[i].w, 0.0, dt * 1.15); live = live or _wake[i].w > 0.0
+	_wake_t -= dt
+	if _wake_t <= 0.0 and pl.speed_now > 3.5 and pl.grounded:
+		_wake_t = 0.11
+		for i in range(WAKE - 1, 0, -1): _wake[i] = _wake[i - 1]
+		var p := pl.global_position - pl.vel.normalized() * 0.6; _wake[0] = Vector4(p.x, p.z, 1.5 if pl.riding else 0.85, clampf((pl.speed_now - 3.0) / 4.0, 0.3, 1.0)); live = true
+	elif not live: return
+	for mm in get_children(): mm.material_override.set_shader_parameter("wake", _wake)
+
+func _process(dt: float) -> void:
 	if Game.world == null or Game.world.eco == null or Game.world.main.player == null: return
+	_trail(dt)
 	var at: Vector3 = Game.world.main.player.global_position; var near: Array = []
 	for b in Game.world.eco.beasts:
 		if is_instance_valid(b) and b.model and b.is_inside_tree():

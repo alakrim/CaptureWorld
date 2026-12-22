@@ -340,7 +340,7 @@ func pose(dt: float) -> void: act = maxf(0.0, act - dt * 2.0); motion.step(dt); 
 func _stepped(run: float) -> void:
 	var W: World = Game.world; if W == null or W.headless: return
 	Sfx.step(global_position, -23.0 + run * 5.0)
-	FX.one.step_puff(global_position, Vector3(-sin(yaw), 0, -cos(yaw)), run)
+	FX.one.step_puff(global_position, Vector3(-sin(yaw), 0, -cos(yaw)), run, 1.0, speed_now)
 func gesture(n: String) -> void: act = 1.0; motion.play(n)
 # Tools appear in the hand only while they are used; the glider opens over the head.
 func _gear() -> void:

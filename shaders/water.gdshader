@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode specular_disabled, shadows_disabled, cull_disabled;
+#include "res://shaders/wind.gdshaderinc"
 uniform sampler2D height_tex : filter_nearest, repeat_disable;
 uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
 uniform vec4 shallow : source_color = vec4(0.42, 0.85, 0.85, 1.0);
@@ -27,6 +28,10 @@ void fragment() {
 	float n = texture(noise_tex, wp.xz * 0.03 + TIME * 0.012).r; float n2 = texture(noise_tex, wp.xz * 0.055 - TIME * 0.016).r;
 	vec3 v = normalize(wp - CAMERA_POSITION_WORLD); float dist = distance(wp, CAMERA_POSITION_WORLD); float calm = smoothstep(4.0, 60.0, dist);
 	vec3 wn = normalize(vec3((n - 0.5) * mix(0.42, 0.10, calm), 1.0, (n2 - 0.5) * mix(0.42, 0.10, calm))); vec3 r = reflect(v, wn); r.y = abs(r.y);
+	// a gust strokes the water: a darker, finely broken patch that travels, sparking where the sun catches it
+	float paw = wind_front(wind_gust(wp.xz + (vec2(n, n2) - 0.5) * 9.0)) * (1.0 - murk * 0.7) * (1.0 - smoothstep(150.0, 420.0, dist));
+	float fine = texture(noise_tex, wp.xz * 0.21 - wind_dir * TIME * 0.11).r; float fine2 = texture(noise_tex, wp.zx * 0.19 + wind_dir * TIME * 0.09 + 0.4).r;
+	wn = normalize(wn + vec3(fine - 0.5, 0.0, fine2 - 0.5) * paw * mix(0.75, 0.15, calm));
 	float fres = 0.04 + 0.96 * pow(1.0 - clamp(-dot(v, wn), 0.0, 1.0), 4.0);
 	// the same sky as above, mirrored: gradient, standing clouds and the path of the sun
 	vec3 ref = mix(sky_col.rgb, sky_top.rgb, smoothstep(0.0, 0.55, r.y)); float az = atan(r.x, r.z) / 6.28318; float el = asin(clamp(r.y, 0.0, 1.0)); vec4 k = texture(cloud_tex, vec2(az * 3.0 + TIME * 0.0008, 1.0 - (el + 0.035) / 0.80));
@@ -35,6 +40,8 @@ void fragment() {
 	vec3 c = mix(shallow.rgb, deep.rgb, smoothstep(0.0, tint_depth, depth + (n - 0.5) * tint_depth * 0.3)); c = mix(c, vec3(0.22, 0.26, 0.12), murk * 0.75);
 	float caust = smoothstep(0.045, 0.0, abs(n - n2)) * 0.5; c += caust * (1.0 - murk) * mix(0.28, 0.12, smoothstep(0.0, 5.0, depth));
 	float foam = smoothstep(shore, 0.0, depth + ((n2 - 0.5) * 0.6 + sin(TIME * 1.1 + n * 9.0) * 0.08) * shore / 0.42); c = mix(c, vec3(1.0), foam * 0.85 * (1.0 - murk * 0.6));
-	float m = clamp(fres * 0.92, 0.0, 0.9) * (1.0 - foam * 0.8) * (1.0 - murk * 0.4); ALBEDO = c * (1.0 - m); EMISSION = ref * m + sun_col.rgb * glint * (1.0 - foam); ALPHA = clamp(mix(0.55, 0.94, smoothstep(0.0, 3.5, depth)) + foam * 0.4 + m * 0.5 + glint, 0.0, 1.0) * mix(1.0, smoothstep(-0.02, 0.16, depth + (n - 0.5) * 0.3), soft); ROUGHNESS = 1.0;
+	c *= mix(vec3(1.0), vec3(0.72, 0.82, 0.92), paw);
+	glint += paw * (1.0 - grey) * smoothstep(0.72, 0.80, fine) * smoothstep(0.69, 0.77, fine2) * 0.6 * (1.0 - smoothstep(30.0, 90.0, dist));
+	float m = clamp(fres * 0.92, 0.0, 0.9) * (1.0 - paw * 0.35) * (1.0 - foam * 0.8) * (1.0 - murk * 0.4); ALBEDO = c * (1.0 - m); EMISSION = ref * m + sun_col.rgb * glint * (1.0 - foam); ALPHA = clamp(mix(0.55, 0.94, smoothstep(0.0, 3.5, depth)) + foam * 0.4 + m * 0.5 + glint, 0.0, 1.0) * mix(1.0, smoothstep(-0.02, 0.16, depth + (n - 0.5) * 0.3), soft); ROUGHNESS = 1.0;
 }
 void light() { if (LIGHT_IS_DIRECTIONAL) { DIFFUSE_LIGHT += 0.31831 * LIGHT_COLOR * 0.78; } else { DIFFUSE_LIGHT += 0.31831 * LIGHT_COLOR * ATTENUATION * 0.6; } }
