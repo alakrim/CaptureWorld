@@ -19,7 +19,7 @@ The goal is the picture in `docs/art/style_reference.jpg`. Compare with `tools/p
 3. **The other nine lands** beside the Vale: middle distance and a landmark in every view, above all in Cinderlands and Sunscar Dunes.
 4. **First steps** were checked in staged scenes, not in ten real minutes of play by a stranger.
 5. **Real devices**: frame rate and the on-screen keyboard have not been tried on a phone; no iOS build yet.
-6. The browser and Android builds are from before the first-run hints, the new stone and the last ten beasts.
+6. Windows and Linux builds are old; rebuild them before anyone plays on a computer or handheld.
 
 ## Things to know
 - After beasts were rebuilt and imported, run `tools/shapes.sh`; a test fails otherwise.
