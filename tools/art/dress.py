@@ -199,8 +199,6 @@ def face(b,s,M,A,m,main,belly,acc,G):
     if shut: md="calm"
     er=A["eye_r"]; er*=1.56 if er<.055 else 1.40 if er<.075 else 1.10
     if young: er*=1.08
-    hound=body=="canine" and "mane_flame" in F
-    if hound: er*=.9; md="proud"
     iris=acc if np.ptp(acc)>.18 else hexc("#4a90c0")
     E=A.get("eyes_at") or [(H,d) for d in A["eyedir"]]; eyes=[]
     lidc=mix(DARK,deep(main,.9)*.45,.45)
@@ -238,7 +236,7 @@ def face(b,s,M,A,m,main,belly,acc,G):
     # claws
     for p,bn,ft,sty in A.get("feet",[]):
         if sty!="hoof":
-            for q in(-1,0,1): M.blade(p+V(q*ft*.5,.0,ft*.42),V(q*.12,-.3,-1),V(0,1,0),ft*(.66 if hound else .5),ft*(.17 if hound else .13),bn,DARK*1.15,DARK*2.0,curl=-.32,th=.95,rings=2,shape="spike")
+            for q in(-1,0,1): M.blade(p+V(q*ft*.5,.0,ft*.42),V(q*.12,-.3,-1),V(0,1,0),ft*.5,ft*.13,bn,DARK*1.15,DARK*2.0,curl=-.32,th=.95,rings=2,shape="spike")
 
 def spiral_shell(M,c,R,col,bone,glow=0.,turns=2.3,tilt=0.,mouth=False,nu=26,nv=13):
     """a rounded shell with a raised spiral on both sides, glassy top-to-bottom colour and two glints.

@@ -4,7 +4,7 @@ Usage: build_beasts.py [--force] [--check] [id ...]"""
 import sys, json, pathlib, hashlib, zlib, numpy as np
 from concurrent.futures import ProcessPoolExecutor
 sys.path.insert(0,str(pathlib.Path(__file__).parent))
-from sculpt import *; from bodies import BODY; import bodies2; import paint, coat, dress, blaze, drift, grove, kin, hero, wings as wing
+from sculpt import *; from bodies import BODY; import bodies2; import paint, coat, dress, drift, grove, kin, hero, wings as wing
 ROOT=pathlib.Path(__file__).parents[2]; OUT=ROOT/"assets/beasts"
 HORN0,HORN1=hexc("#3b2620"),hexc("#8a6a4c"); BONEC=hexc("#efe4cc"); DARK=hexc("#2a2024")
 
@@ -14,7 +14,6 @@ def build(b,trim=0):
     vis=b["visual"]; F=set(vis["features"]); el=b["elements"][0]; G=vis["glow"]
     main,belly,acc=(hexc(vis["colors"][k]) for k in("main","belly","accent")); rng=np.random.default_rng(zlib.crc32(b["id"].encode())); st=b.get("stage",1)
     kw=dict(tail=((0,.0,.24),(0,-.06,.27),(0,.04,.26)),tr=(.085,.062,.046,.03)) if vis["body"]=="bovine" and "tail_leaf" in F else {}
-    if vis["body"]=="canine" and "mane_flame" in F: kw["soft"]=True   # the fire hounds have their own finished shape (blaze.py)
     s=BODY[vis["body"]](vis["bulk"],**kw); A=s.anchor; H=A["head"]; hr=A["head_r"]; hb=s.bones["head"][0]
     eyes_c=H+V(0,hr*.25,-hr*.6) if "eyes_at" not in A else np.mean([e[0] for e in A["eyes_at"]],0); s.bone("eyes",eyes_c,"head")
     M=Mesh(s.bones); sf=s.surf
@@ -53,10 +52,8 @@ def build(b,trim=0):
     midm=mix(main,acc,.35)
     nr=max(A["neck_r"]); big=max(nr*1.55,.2)*grow
     line=[nk[0]-V(0,.02,-.03),nk[1]+V(0,.02,0)]
-    hound="mane_flame" in F and vis["body"]=="canine"
-    if hound: blaze.mane(s,M,A,main,belly,acc,G,st,grow,rng)
     for k in("flame","leaf","fur","cloud"):
-        if "mane_"+k in F and not hound and vis["body"]!="jelly": dress.mane(s,M,A,k,main,belly,acc,G,st,grow,big,rng,"crest_feather" not in F)
+        if "mane_"+k in F and vis["body"]!="jelly": dress.mane(s,M,A,k,main,belly,acc,G,st,grow,big,rng,"crest_feather" not in F)
     if "mane_crystal" in F:
         for i in range(15): a=np.linspace(-2.4,2.4,15)[i]; ax=norm(line[1]-line[0]); sd=norm(np.cross(ax,V(0,1,.01))); tp=np.cross(sd,ax); tp=tp if tp[1]+tp[2]>0 else -tp; d=tp*np.cos(a)+sd*np.sin(a); o=mix(line[0],line[1],.35+.3*(i%2)); M.crystal(sf(o,d),norm(d-ax*.55),big*(1.15-.25*abs(a)/2.4)*rng.uniform(.8,1.1),big*.16,"neck",acc*.8,mix(acc,V(1,1,1),.5),.25+G*.5)
     # back
@@ -116,9 +113,8 @@ def build(b,trim=0):
     # tail
     T=A["tail"]; TB=A.get("tail_bone"); tb=TB or f"tail{len(T)-1}"; tip=np.asarray(T[-1]); td=norm(np.subtract(T[-1],T[-2])); tu=norm(V(0,1,0)-td*td[1]) if abs(td[1])<.95 else V(0,0,-1); ts=np.cross(td,tu)
     def tb_at(u): return TB or f"tail{min(len(T)-1,1+int(u*(len(T)-1)))}"
-    if hound: blaze.tail(s,M,A,main,belly,acc,G,grow,rng)
     for k in("flame","fluffy","leaf"):
-        if "tail_"+k in F and not (hound and k=="flame"): dress.tail(s,M,A,k,main,belly,acc,G,grow,tb,rng)
+        if "tail_"+k in F: dress.tail(s,M,A,k,main,belly,acc,G,grow,tb,rng)
     if "tail_feather" in F or (A.get("tail_flat") and not {"tail_flame","tail_leaf","tail_fin","tail_whip"}&F):
         n_=7 if "tail_feather" in F else 5; LL=(.55 if "tail_feather" in F else .32)*grow
         for i,a in enumerate(np.linspace(-.55,.55,n_)): M.blade(tip-td*.12,norm(td+ts*a),tu+ts*a*.2,LL*(1-.25*abs(a)),.06,tb,main*.85,acc if i%2 or "tail_feather" in F else main,G*.4,.35,curl=.1,th=.12,shape="feather")
@@ -135,8 +131,7 @@ def build(b,trim=0):
     def hs(x,y,zc): return sf(H,V(x,y,zc))
     for q in(-1,1):
         X=V(q,1,1); dcol=(HORN0,HORN1) if el not in("lumen","frost","mind") else (mix(acc,HORN0,.4),mix(acc,V(1,1,1),.6)); hs_=hr/.18*grow
-        if "horns_curved" in F and not hound: p=hs(q*.5,.9,-.05); M.tube([p+V(q*a,y,zz)*hs_ for a,y,zz in((-.01,-.03,0),(.035,.07,.0),(.06,.15,.05),(.06,.21,.13),(.035,.25,.21))],np.array([.043,.04,.033,.022,.01])*hs_,"head",*dcol,8,ridges=.25)
-        if hound and q>0: blaze.horns(M,s,A,hs,hr/.18*grow,HORN0,acc,grow)
+        if "horns_curved" in F: p=hs(q*.5,.9,-.05); M.tube([p+V(q*a,y,zz)*hs_ for a,y,zz in((-.01,-.03,0),(.035,.07,.0),(.06,.15,.05),(.06,.21,.13),(.035,.25,.21))],np.array([.043,.04,.033,.022,.01])*hs_,"head",*dcol,8,ridges=.25)
         if "horns_straight" in F: p=hs(q*.5,.9,-.1); M.tube([p+V(q*a,y,zz)*hs_ for a,y,zz in((-.01,-.03,0),(.03,.1,.03),(.06,.21,.06),(.085,.32,.08))],np.array([.036,.03,.02,.007])*hs_,"head",*dcol,7,ridges=.2)
         if "horns_ram" in F: p=hs(q*.75,.7,.05); M.tube([p+V(q*(.02+.05*t),.1*np.sin(t*1.5+.3)-.02,.02-.0+.13*(1-np.cos(t*1.5)))*hs_*1.15 for t in np.linspace(0,3.3,9)],np.linspace(.06,.014,9)*hs_,"head",*dcol,8,ridges=.3)
         if "antlers" in F:
@@ -183,7 +178,6 @@ def build(b,trim=0):
     c,uv=coat.paint(b,s,A,m,main,belly,acc,G,rng); M.add(m["v"],m["f"],m["n"],c,uv,w=m["w"])
     if body=="treant": grove.treant(M,s,A,b,m,main,belly,acc,G,rng)
     elif body!="golem": dress.face(b,s,M,A,m,main,belly,acc,G)
-    if hound: blaze.markings(s,M,A,m,main,belly,acc,G,grow)
     total=sum(len(q) for q in M.f)
     if total>limit and trim==0: return build(b,total-limit+90)
     stage_morph(b,M,s); shape_morph(b,M,s); paint.light(M); M.hewn={"golem":1,"treant":2}.get(body,0); write_glb_checked(b["id"],M,s.bones); return total
