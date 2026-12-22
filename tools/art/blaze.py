@@ -1,6 +1,6 @@
 """One broad flame-shaped lock with soft shared normals, used by dress.py for flame, fur and cloud manes."""
 import numpy as np
-from sculpt import V, norm
+from sculpt import V, norm, smooth
 import locks
 
 def clump(M,p,d,flow,L,W,bone,c0,c1,c2,g,fl,out=None,flick=.2,side=0.,th=.42,line=.8,soft=.55,path=None):

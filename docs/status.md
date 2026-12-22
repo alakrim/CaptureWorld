@@ -17,9 +17,9 @@ The goal is the picture in `docs/art/style_reference.jpg`. Compare with `tools/p
 - A new Warden is led by one hint at a time (`src/core/guide.gd`, `src/ui/hint_view.gd`), kept in the save and switchable; markers lead the way until the first task is done. Controller sticks and in-game buttons work, menus do not yet.
 
 ## Still open
-1. **Stone close up**: some ledges show black faces, striped shadow borders in places.
-2. **Beasts, next in line**: trunkcoil; the hoppers tiklet, tarrigan and thawbok; the three octopuses; the scorpions lurrik and basqira. About 50 bodies are still generated. Long plain legs on hushling and vashqar, flat head leaves on sowkin.
-3. **The other lands**: all but Sunken Coast and Hollow Deep have shapes and ground of their own. Stormcrest is still bare underfoot. The Broken Sky Road and the Still Cascade are hidden from the usual paths.
+1. **Lands**: all ten have shapes and ground of their own. The heather painted on the ground in Stormcrest looks like dots up close; the organ in Hollow Deep gets lost before dark cliffs; the Broken Sky Road and the Still Cascade are hidden from the altars.
+2. **Beasts**: about 40 bodies are still generated. The riders of trunkcoil sit a little high, flowlet's front arm crosses its mouth.
+3. **Measuring**: triangle counts swing with where the beasts stand; a repeatable reading of the world alone is missing.
 4. **First steps** were checked in staged scenes, not in ten real minutes of play by a stranger.
 5. **Real devices**: frame rate and the on-screen keyboard have not been tried on a phone; no iOS build yet.
 6. Windows and Linux builds are old; rebuild them before anyone plays on a computer or handheld.

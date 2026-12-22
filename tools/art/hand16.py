@@ -14,13 +14,21 @@ def leg4(M,s,J,i,foot,r,L=.07,part="leg",n=(-.55,0,.55)):
     """shoulder or thigh, shank, and a paw with toes on the ground"""
     u,l=f"leg{i}u",f"leg{i}l"; f=V(*foot); an=f+V(0,r*.75,0)
     s.cone(J[u],J[l],r*1.5,r*.95,u,part,.05); s.cone(J[l],an,r*.95,r*.75,l,part,.02); toes(s,an,l,L,r*.62,.55,n)
-def legs_jointed(M,J,rng,feet,r,col,knee,arch=1.0):
-    """arthropod legs with a fat thigh, a knee ball and a padded tip"""
+def legs_jointed(M,J,rng,feet,r,col,knee,arch=1.0,band=None,tuft=None,puff=False):
+    """arthropod legs: fat thigh, knee ball, then a second joint halfway down with its tuft, a banded foot-piece"""
+    band=knee if band is None else band; tuft=knee if tuft is None else tuft
     for i,f in enumerate(feet):
         u,l=_one(M,f"leg{i}u"),_one(M,f"leg{i}l"); q=-1 if i%2==0 else 1; a=J[f"leg{i}u"]; K=J[f"leg{i}l"]
-        pipe(M,[a-V(q*.05,0,0),(a+K)*.5+V(0,r*arch,0),K],[r*.9,r*1.25,r*.7],lambda p,u=u:u,(col,col),5,line=1.0,rings=7)
-        pipe(M,[K,(K+f)*.5+V(q*r*1.3,0,0),f+V(0,r*.6,0)],[r*.75,r*.9,r*.5],lambda p,l=l:l,(col,col),5,line=1.0,rings=7)
-        lump(M,K,V(1,1,1)*r*.95,V(0,1,0),knee,l,rng,6,4,.05,.9)
+        A=K+(f-K)*.52+V(q*r*2.4,r*.6,0); toe=f+V(0,r*.6,0)
+        pipe(M,[a-V(q*.05,0,0),(a+K)*.5+V(0,r*arch,0),K],[r*.9,r*1.25,r*.7],lambda p,u=u:u,(col,col),5,line=1.0,rings=6)
+        pipe(M,[K,(K+A)*.5+V(q*r*.7,0,0),A],[r*.70,r*1.00,r*.55],lambda p,l=l:l,(col,col),5,line=1.0,rings=5)
+        pipe(M,[A,(A+toe)*.5,toe],[r*.45,r*.70,r*.40],lambda p,l=l:l,(col,band),5,line=1.0,rings=4)
+        lump(M,K,V(1,1,1)*r*1.0,V(0,1,0),knee,l,rng,6,4,.05,.9)
+        lump(M,A,V(1,1,1)*r*.82,V(0,1,0),band,l,rng,6,4,.05,.9)
+        lump(M,A+(toe-A)*.5,V(r*.92,r*.34,r*.92),norm(toe-A),band,l,rng,6,3,.0,.8)
+        if puff: lump(M,(K+A)*.5+V(q*r*.7,0,0),V(r*1.55,r*1.15,r*1.55),norm(A-K),tuft,l,rng,7,4,.28,.9)
+        else:
+            for dy,dz in((.9,0),(.2,.8),(.2,-.8)): M.crystal(A,norm(V(q,dy,dz)),r*3.0,r*.42,f"leg{i}l",col,tuft,.0,3)
         lump(M,f+V(0,r*.55,0),V(r*.85,r*.62,r*1.2),V(0,1,0),knee,l,rng,7,4,.05,.9)
 
 # ------------------------------------------------------------------ ewerlin: a snail that carries a glass cupful of rain and pours it for you
@@ -192,13 +200,27 @@ def sowkin(b,s,J,M,rng):
         c=paint_on(c,smooth(.09,.04,y),wood); return c
     m=bake(M,s,1700,.016,colour); skin=faces.Skin(s,m["v"],m["f"])
     lump(M,V(0,.735,-.42),V(.045,.032,.030),V(0,0,-1),dk,_one(M,"jaw"),rng,8,5,.0,1.0)
-    # two great seed leaves sprouting where ears would be
-    pipe(M,[H+V(0,.19,0),H+V(0,.33,.0),H+V(0,.42,-.02)],[.045,.030,.026],lambda p:wh,(green,lime),6,rings=8)
+    # the husk it hatched from, still worn as a hood: thick, ribbed, split at the front, its tip curled like a shaving
+    husk=mix(lime,hexc("#e8b038"),.45); inner=mix(cream,husk,.35); rib=mix(husk,wood,.6)
+    C=H+V(0,.015,.015); PH=np.linspace(-np.pi,np.pi,29); g=[]; col=[]
+    for i,v in enumerate(np.linspace(0,1,8)):
+        row=[];cr=[]
+        for k,ph in enumerate(PH):
+            back=.5+.5*np.cos(ph); th=.04+v*(.68+1.50*back**.8+.16*(k%4==0))
+            ridge=1+.07*(k%4==0)*np.sin(np.pi*min(1,v*1.1))
+            d=V(np.sin(th)*np.sin(ph)*.345,np.cos(th)*.285,np.sin(th)*np.cos(ph)*.31)
+            p=C+d*ridge
+            p[2]+=.10*(1-v)**2; p[1]+=.07*(1-v)**2
+            row.append(p); cr.append(rib if k%4==0 else mix(husk,lime,.5*(1-v)) if v<.99 else inner)
+        g.append(row); col.append(cr)
+    g=np.array(g)
+    sheet(M,g,np.array(col),np.tile(wh,(8,len(PH),1)),.050,line=1.0,under=None)
+    pipe(M,[p for p in g[-1]],[.026]*len(PH),lambda p:wh,(inner,inner),5,line=.9,rings=40)
+    T=g[0,0]
+    pipe(M,[T+V(0,-.03,0),T+V(0,.12,.03),T+V(0,.21,.14),T+V(0,.19,.27),T+V(0,.09,.29),T+V(0,.07,.20),T+V(0,.12,.18)],[.100,.082,.064,.048,.034,.022,.008],lambda p:wh,(husk,rib),8,line=1.0,rings=24)
     for q in(-1,1):
-        o=H+V(0,.40,-.02)
-        leaf(M,o,norm(V(q*1.0,.55,.05)),V(0,0,-1),.55,.19,wh,green,lime,mix(green,dk,.35),flut=.12,droop=.34)
-        lump(M,H+V(q*.23,.12,.03),V(.075,.085,.050),V(0,1,0),rust,wh,rng,9,6,.0,1.0)
-    lump(M,H+V(0,.46,-.02),V(.045,.060,.045),V(0,1,0),lime,wh,rng,7,5,.0,.9,.2)
+        o=H+V(q*.30,-.11,-.04)
+        pipe(M,[o,o+V(q*.11,-.02,-.02),o+V(q*.16,.07,-.03),o+V(q*.11,.12,-.035),o+V(q*.08,.075,-.035)],[.062,.050,.035,.022,.006],lambda p:wh,(husk,inner),7,line=1.0,rings=16)
     # the mallet: a fat ribbed seed pod held high on a springy tail, ready to thump
     wf=chain(M,[J["root"],J["tail1"],J["tail2"],J["tail3"]],["root","tail1","tail2","tail3"])
     B=V(0,1.20,.62)
@@ -322,13 +344,13 @@ def hushling(b,s,J,M,rng):
         x,y,z=v[:,0],v[:,1],v[:,2]; c=cmap(m,ink); c=paint_on(c,smooth(.54,.44,y)*smooth(-.25,-.35,z),pale); c=paint_on(c,smooth(.70,.78,y),soft); return c
     m=bake(M,s,900,.016,colour); skin=faces.Skin(s,m["v"],m["f"])
     feet=[V((-1 if i%2==0 else 1)*(.72,.80,.80,.70)[i//2],0,(-.70,-.28,.20,.66)[i//2]) for i in range(8)]
-    legs_jointed(M,J,rng,feet,.048,soft,coral,.6)
+    legs_jointed(M,J,rng,feet,.048,soft,coral,.6,band=pale,tuft=mix(soft,pale,.45),puff=True)
     # the wound ball: its whole back is the silk it has not used yet
     C=V(0,.80,.24); R=.33
     lump(M,C,V(R,R*.95,R),V(0,1,0),mix(pale,coral,.12),wr,rng,16,11,.02,1.0)
     for k,ax in enumerate((V(1,.2,0),V(.3,1,.2),V(0,.3,1),V(1,-.7,.4),V(-.5,.8,.9),V(.8,.9,-.5),V(-.9,.2,.8))):
         for off in(-.07,.07):
-            a=norm(ax); ring(M,C+a*off,np.sqrt(R*R-off*off)*1.005,a,.015,wr,silk if k%3 else coral,3,18,line=.35)
+            a=norm(ax); ring(M,C+a*off,np.sqrt(R*R-off*off)*1.005,a,.015,wr,silk if k%3 else coral,3,14,line=.35)
     # the thread: up over its head, down to the thing it has tied
     end=V(.06,.92,-.72)
     pipe(M,[C+V(0,R*.9,-.05),V(0,1.38,.10),V(-.04,1.44,-.34),V(.02,1.22,-.66),end+V(0,.07,0)],[.014,.012,.011,.011,.010],lambda p:wr,(coral,coral),4,flut=.25,line=.4,rings=30)
@@ -354,7 +376,7 @@ def vashqar(b,s,J,M,rng):
         c=paint_on(c,smooth(.10,.05,np.abs(x))*smooth(.80,.90,y)*smooth(.0,.1,z),red); return c
     m=bake(M,s,1200,.018,colour); skin=faces.Skin(s,m["v"],m["f"])
     feet=[V((-1 if i%2==0 else 1)*(1.02,1.14,1.14,1.00)[i//2],0,(-.92,-.38,.22,.80)[i//2]) for i in range(8)]
-    legs_jointed(M,J,rng,feet,.062,soft,plum,.8)
+    legs_jointed(M,J,rng,feet,.062,soft,plum,.8,band=mix(bone_,plum,.25),tuft=red)
     # two hooked spars rise from the abdomen and hold the web between them
     C=V(0,1.56,.34); R=.66
     for q in(-1,1):
