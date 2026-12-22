@@ -11,7 +11,7 @@ var _rest := {}
 var cam: Camera3D
 var cam_yaw := 0.0
 var cam_pitch := -0.15
-var cam_dist := 4.5
+var cam_dist := 3.6
 var _battle := 0.0
 var seat_back := 0.0
 var move_in := Vector2.ZERO    # from HUD stick or keys
@@ -24,6 +24,14 @@ var gliding := false
 var swimming := false
 var climbing := false
 var _ripple := 0.0
+var grade := 0.0               # how steeply the ground rises ahead: 1 is a slope of 45 degrees
+var pivot := 0.0               # braking hard to go the other way
+var looked := 9.0              # seconds since the player last turned the view by hand
+var _focus := Vector3.INF      # the point the lens circles, a soft copy of where the Warden is
+var _leap := 0.0               # a jump asked for a moment too early still counts
+var _air_t := 0.0              # and so does one a moment too late
+var _cut := false
+var _was_held := false
 var _room := 1.0             # how much of its distance the lens has before stone gets in the way
 var _face := Vector2.ZERO      # the way out of the cliff the Warden hangs on
 var riding := false
@@ -40,6 +48,7 @@ var motion: WardenMotion
 var _regen := 0.0
 var _step := 0.0
 var stick_test := Vector2.ZERO # scripted input for tests
+var drive := Vector2.INF        # the same, but also able to say "let go"
 var busy := false              # bonding ritual or menu
 var model: Node3D
 
@@ -61,7 +70,8 @@ func _keys() -> void:
 	if busy: move_in = Vector2.ZERO; return
 	var k := Vector2(float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)), float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W)))
 	var hud: HUD = Game.world.main.hud
-	if stick_test != Vector2.ZERO: move_in = stick_test
+	if drive != Vector2.INF: move_in = drive
+	elif stick_test != Vector2.ZERO: move_in = stick_test
 	elif k != Vector2.ZERO: move_in = k.normalized(); sprint = Input.is_physical_key_pressed(KEY_SHIFT)
 	elif hud and hud.stick_id == -1:
 		var j := Vector2(Input.get_joy_axis(0, JOY_AXIS_LEFT_X), Input.get_joy_axis(0, JOY_AXIS_LEFT_Y))
@@ -133,17 +143,26 @@ func cycle_lock() -> void:
 func _move(dt: float) -> void:
 	var W: World = Game.world; var P: Dictionary = Game.P; var p := global_position; var g := W.height_at(p.x, p.z); var n := W.normal_at(p.x, p.z)
 	var dir := Vector3(move_in.x, 0, move_in.y).rotated(Vector3.UP, cam_yaw); var mag := minf(1.0, move_in.length()); roll = maxf(0.0, roll - dt * 2.2)
-	var top := 3.1 if crouching else 5.0; var spd := top * mag
-	if sprint and mag > 0.5 and P.stamina > 1.0 and not crouching: spd = 8.0; P.stamina = maxf(0.0, P.stamina - dt * 7.0)
+	# half a push walks, more runs: in between there is no gait, so the legs are never caught half way
+	var spd := (WALK * minf(1.0, mag / 0.5) if mag < 0.5 else lerpf(WALK, RUN, smoothstep(0.5, 0.68, mag))); if crouching: spd = minf(spd, SNEAK)
+	if sprint and mag > 0.5 and P.stamina > 1.0 and not crouching: spd = SPRINT; P.stamina = maxf(0.0, P.stamina - dt * 7.0)
 	if P.food <= 0.0: spd *= 0.75
 	var mount := riding and is_instance_valid(companion); var rk := ""
 	if mount: rk = companion.def.ride if companion.def.ride else ""; spd = mag * companion.run_speed() * (1.55 if sprint else 1.1)
 	elif riding: riding = false
 	swimming = g < -1.1 and p.y < 0.1 and not mount
 	if swimming: spd = mag * 2.6; P.stamina = maxf(0.0, P.stamina - dt * (4.0 if mag > 0 else 1.5)); if P.stamina <= 0.0: take_hit(dt * 9.0, null, true)
-	if roll > 0.0 and not mount: spd = 10.5; if dir == Vector3.ZERO: dir = Vector3(-sin(yaw), 0, -cos(yaw))
+	if roll > 0.0 and not mount: spd = lerpf(5.0, 12.5, roll); if dir == Vector3.ZERO: dir = Vector3(-sin(yaw), 0, -cos(yaw))
 	if gliding: spd = maxf(spd, 6.0) * 1.35; if mag < 0.1: dir = Vector3(-sin(yaw), 0, -cos(yaw))
-	var want := dir.normalized() * spd if dir.length() > 0.01 else Vector3.ZERO; vel = vel.lerp(want, minf(1.0, dt * (10.0 if grounded else 3.0)))
+	var uphill := -(n.x * dir.x + n.z * dir.z) / maxf(0.2, n.y) / maxf(0.01, dir.length()) if grounded and not mount and not swimming else 0.0; grade = lerpf(grade, clampf(uphill, -1.0, 1.0), minf(1.0, dt * 6.0))
+	if roll <= 0.0: spd *= clampf(1.0 - grade * 0.38, 0.62, 1.08)
+	var want := dir.normalized() * spd if dir.length() > 0.01 else Vector3.ZERO
+	if roll > 0.0 and not mount: vel = want
+	elif mount: _steer(want, dt, 15.0, 20.0, lerpf(6.5, 2.9, clampf(vel.length() / 16.0, 0.0, 1.0)))
+	elif swimming: _steer(want, dt, 7.0, 5.0, 5.0)
+	elif gliding: _steer(want, dt, 7.0, 4.0, 2.4)
+	elif not grounded: vel = vel.lerp(want, 1.0 - exp(-dt * (2.6 if mag > 0.05 else 0.7)))
+	else: _steer(want, dt, 30.0 if vel.length() < RUN else 11.0, 34.0, 15.0 if vel.length() < WALK + 0.4 else lerpf(11.0, 6.5, clampf((vel.length() - RUN) / 3.0, 0.0, 1.0)))
 	# steep ground: climb with stamina, otherwise slide
 	var hung := climbing and _face != Vector2.ZERO; climbing = false
 	if grounded and not mount and n.y < 0.62 and not swimming:
@@ -164,32 +183,59 @@ func _move(dt: float) -> void:
 	if mount and rk == "flying": var up := (1.0 if jump_held else 0.0) - (1.0 if crouching else 0.0); vy = lerpf(vy, up * 6.0 - (0.0 if mag > 0.2 or up != 0 else 2.0), dt * 3.0); np.y = maxf(floor_y, p.y + vy * dt); grounded = np.y <= floor_y + 0.1
 	elif cling: vy = 0.0; gliding = false; grounded = true; np.y = maxf(p.y + dt * 2.1, floor_y)
 	else:
-		vy -= dt * 20.0
+		# up quickly, down more quickly, and a short press makes a short hop
+		vy -= dt * (21.0 if vy > 0.0 else 27.0) * (2.1 if _cut and vy > 1.5 else 1.0)
+		if _was_held and not jump_held: _cut = true
+		_was_held = jump_held
 		if face != Vector2.ZERO and vy < -5.0: vy = -5.0            # out of breath: down the stone on heels and hands
 		gliding = jump_held and vy < 0.0 and not grounded and Game.count("glider") > 0 and P.stamina > 0.0 and not mount and p.y - floor_y > 1.0
 		if gliding: vy = maxf(vy, -1.7); P.stamina -= dt * 3.0
 		np.y = p.y + vy * dt
-		if np.y <= floor_y + (0.35 if grounded and vy <= 0.0 else 0.0):
-			if not grounded and vy < -15.0: take_hit((-vy - 15.0) * 6.0, null, true)
+		if np.y <= floor_y + (0.35 + speed_now * dt * 0.8 if grounded and vy <= 0.0 else 0.0):
+			if not grounded and vy < -17.5: take_hit((-vy - 17.5) * 6.0, null, true)
 			if not grounded and vy < -4.0: FX.one.dust(np, Game.world.dust_color(np), clampi(int(-vy * 0.5), 2, 7), 0.30, 1.6)
 			np.y = floor_y; vy = 0.0; grounded = true
 		else: grounded = false
+	_air_t = 0.0 if grounded else _air_t + dt; _leap = maxf(0.0, _leap - dt)
+	if _leap > 0.0 and grounded and not cling: _take_off(); np.y += 0.37
 	if swimming or (mount and np.y < -0.05 and gh < -0.4):
 		_ripple -= dt * (1.0 + minf(speed_now, 6.0) * 0.35)
 		if _ripple <= 0.0: _ripple = 0.9; FX.one.ripple(np, 0.75 if not mount else companion.model.radius() * 1.3)
 	speed_now = Vector2(vel.x, vel.z).length(); global_position = np; P.stats.walked = float(P.stats.walked) + speed_now * dt; _step += speed_now * dt
 	if _step > 25.0: Game.journal.emit("travel", "any", _step, {}); _step = 0.0
-	if vel.length() > 0.3 and (lock == null or sprint or roll > 0): yaw = lerp_angle(yaw, atan2(-vel.x, -vel.z), minf(1.0, dt * 10.0))
+	if vel.length() > 0.3 and not cling and pivot <= 0.0: yaw = lerp_angle(yaw, atan2(-want.x, -want.z) if want != Vector3.ZERO and vel.length() < 2.5 else atan2(-vel.x, -vel.z), 1.0 - exp(-dt * (15.0 if not mount else 9.0)))
 	elif cling: yaw = lerp_angle(yaw, atan2(face.x, face.y), minf(1.0, dt * 10.0))
-	elif lock and act > 0.0: var d := lock.global_position - np; yaw = lerp_angle(yaw, atan2(-d.x, -d.z), minf(1.0, dt * 10.0))
+	elif lock and not swimming: var d := lock.global_position - np; yaw = lerp_angle(yaw, atan2(-d.x, -d.z), minf(1.0, dt * 10.0))
 	model.rotation.y = yaw
 	if mount: companion.global_position = np; companion.yaw = yaw; companion.model.rotation.y = yaw; companion.model.speed = speed_now; companion.alt = 0.0; companion.model.pose = "fly" if rk == "flying" and not grounded else ("swim" if rk == "water" and gh < 0 else "idle"); var st: Vector3 = companion.model.seat(); var bs := companion.model.motion.back_shift(); model.position.y = st.x - 0.72 + bs.y * 0.9; motion.ride_width = clampf(float(companion.model.geo.half) * companion.model.size * 1.1, 0.3, 1.0); model.position = Vector3(0, model.position.y, 0) + Basis(Vector3.UP, yaw) * Vector3(0, 0, st.z); seat_back = st.y - st.z
 	else: model.position = Vector3.ZERO
+const SNEAK := 2.0; const WALK := 1.9; const RUN := 5.4; const SPRINT := 8.6
+## Heading and pace are steered apart: the body swings round to the new way while it keeps its pace, brakes hard and
+## turns on the spot when asked to go back, and gathers or loses speed by a steady push instead of trailing behind.
+func _steer(want: Vector3, dt: float, push: float, brake: float, swing_rate: float) -> void:
+	var v := vel.length(); var goal := want.length(); pivot = maxf(0.0, pivot - dt)
+	if goal < 0.01: vel = vel.normalized() * move_toward(v, 0.0, brake * dt) if v > 0.01 else Vector3.ZERO; return
+	var to := atan2(want.x, want.z); var at := atan2(vel.x, vel.z) if v > 0.4 else to; var off := wrapf(to - at, -PI, PI)
+	if absf(off) > 2.0 and v > 2.2:
+		if pivot <= 0.0 and grounded and v > 4.0 and not riding: _skid(vel.normalized(), v)
+		pivot = 0.10; vel = vel.normalized() * move_toward(v, 0.0, brake * 1.5 * dt); return
+	if v < 1.2 or absf(off) > 2.0: at = to
+	else: at += clampf(off, -swing_rate * dt, swing_rate * dt)
+	goal *= 1.0 - 0.30 * clampf(absf(off) / 1.6, 0.0, 1.0); v = move_toward(v, goal, (push if goal > v else brake * 0.6) * dt); vel = Vector3(sin(at), 0, cos(at)) * v
+func _skid(way: Vector3, v: float) -> void:
+	if Game.world.headless: return
+	FX.one.dust(global_position + way * 0.35, Game.world.dust_color(global_position), 3, 0.26, 1.2 + v * 0.1); Sfx.step(global_position, -17.0)
 var jump_held := false
 func jump() -> void:
 	if busy or downed: return
 	if swimming: vy = 6.0; grounded = false; global_position.y += 0.2
-	elif grounded and (Game.P.stamina > 4.0) and not (riding and companion.def.ride == "flying"): vy = 7.6; grounded = false; global_position.y += 0.37; Game.P.stamina -= 4.0; Sfx.play("flap", 1.0, -14)
+	elif riding and companion.def.ride == "flying": return
+	elif grounded or _air_t < 0.12 and vy <= 0.0: _take_off(); global_position.y += 0.37
+	else: _leap = 0.13
+func _take_off() -> void:
+	_leap = 0.0
+	if Game.P.stamina <= 4.0: return
+	vy = 7.9; grounded = false; _cut = false; _was_held = jump_held; Game.P.stamina -= 4.0; Sfx.play("flap", 1.0, -14)
 func dodge() -> void: if roll <= 0.0 and Game.P.stamina > 14.0 and grounded and not riding: roll = 1.0; Game.P.stamina -= 14.0; FX.one.dust(global_position, Game.world.dust_color(global_position), 5, 0.35, 1.6); Sfx.play("roll", 1.0, -10)
 func toggle_ride() -> void:
 	if riding: riding = false; companion.state = "follow"; companion.kind = Beast.COMPANION; companion.set_process(true); return
@@ -248,19 +294,32 @@ func _clear_view(focus: Vector3, shift: float, dist: float, dt: float) -> void:
 	swing = lerpf(swing, _aside.x, minf(1.0, dt * 4.0))
 	pull = lerpf(pull, _aside.y, minf(1.0, dt * (6.0 if _aside.y < pull else 2.5)))
 
+## The lens turns with the thumb at once; only the point it circles follows softly: quick along the ground, slow over
+## bumps and steps. Left alone it drifts round behind whoever is running, never when they run towards it.
+func _follow(dt: float) -> Vector3:
+	var at := global_position + (vel * 0.05 if not riding else Vector3.ZERO)
+	if _focus == Vector3.INF or _focus.distance_to(at) > 7.0: _focus = at
+	var k := 1.0 - exp(-dt * 15.0); _focus.x = lerpf(_focus.x, at.x, k); _focus.z = lerpf(_focus.z, at.z, k)
+	_focus.y = lerpf(_focus.y, at.y, 1.0 - exp(-dt * (7.5 if grounded else (5.0 if vy > 0.0 else 13.0))))
+	looked += dt
+	if lock == null and not busy and speed_now > 1.0 and looked > 1.1 and move_in != Vector2.ZERO:
+		var off := wrapf(atan2(-vel.x, -vel.z) - cam_yaw, -PI, PI); var ease_in := clampf((looked - 1.1) * 1.5, 0.0, 1.0)
+		cam_yaw += sin(off) * ease_in * dt * 0.60 * clampf(speed_now / RUN, 0.0, 1.4)
+		cam_pitch = lerpf(cam_pitch, -0.14 + clampf(-grade, -0.6, 0.6) * -0.22, ease_in * (1.0 - exp(-dt * 0.55)))
+	return _focus
 func _camera(dt: float) -> void:
-	var r := model.position.y; var focus := global_position + Vector3(0, 1.45 + r * 0.8, 0); var dist := cam_dist + (clampf((companion.model.size - 1.2) * 0.6, 0.0, 2.2) if is_instance_valid(companion) and not riding else 0.0) + ((1.0 + seat_back * 1.05 + clampf(r - 1.5, 0.0, 6.0) * 1.15 + clampf(companion.model.radius() - 1.2, 0.0, 4.0) * 0.5) if riding and companion else 0.0)     # tall, broad mounts need room, or their back fills the view
+	var r := model.position.y; var focus := _follow(dt) + Vector3(0, 1.42 + r * 0.8, 0); var dist := cam_dist + (clampf((companion.model.size - 1.2) * 0.5, 0.0, 1.6) if is_instance_valid(companion) and not riding else 0.0) + ((1.0 + seat_back * 1.05 + clampf(r - 1.5, 0.0, 6.0) * 1.15 + clampf(companion.model.radius() - 1.2, 0.0, 4.0) * 0.5) if riding and companion else 0.0)     # tall, broad mounts need room, or their back fills the view
 	if lock and not busy: var d := lock.global_position - global_position; if d.length() > 1.0: cam_yaw = lerp_angle(cam_yaw, atan2(-d.x, -d.z), minf(1.0, dt * 1.7)); dist += clampf(lock.model.size * 1.3 - 1.0, 0.4, 8.0)
 	_battle = lerpf(_battle, 1.0 if lock and not busy and not riding else 0.0, minf(1.0, dt * 2.6)); dist += _battle * 0.7; focus.y += _battle * 0.40 # stand aside, so the Warden never hides the duel
-	_clear_view(focus, 0.62 + _battle * 1.05, dist, dt)
-	var q := Basis.from_euler(Vector3(cam_pitch - _battle * 0.05 - (clampf(seat_back * 0.05, 0.05, 0.22) if riding else 0.0), cam_yaw + swing, 0)); focus += q.x * (0.62 + _battle * 1.05); var want := focus + q.z * dist * pull; want.y += maxf(0.0, pull - 1.0) * dist * 0.3
+	_clear_view(focus, 0.52 + _battle * 1.05, dist, dt)
+	var q := Basis.from_euler(Vector3(cam_pitch - _battle * 0.05 - (clampf(seat_back * 0.05, 0.05, 0.22) if riding else 0.0), cam_yaw + swing, 0)); focus += q.x * (0.52 + _battle * 1.05); var want := focus + q.z * dist * pull; want.y += maxf(0.0, pull - 1.0) * dist * 0.3
 	# hewn faces stand a little in front of the slope behind them, so the lens keeps a shoulder's width from both sides
 	var room := 1.0
 	for k in range(1, 13): var s := focus.lerp(want, k / 12.0); if s.y < _wall(s, q.x) + 0.35 or Game.world.in_stone(s, 0.45): room = maxf(0.16, (k - 1.0) / 12.0); break
-	_room = room if room < _room else move_toward(_room, room, dt * 0.9)          # in at once, out again without a jolt
+	_room = lerpf(_room, room, 1.0 - exp(-dt * 22.0)) if room < _room else move_toward(_room, room, dt * 0.9)          # in at once, out again without a jolt
 	if _room < 1.0: want = focus.lerp(want, _room); want.y = maxf(want.y + (1.0 - _room) * 0.45, Game.world.height_at(want.x, want.z) + 0.4)
 	if Game.world.height_at(want.x, want.z) < 0.0: want.y = maxf(want.y, 0.55)   # stay above the water line
-	cam.global_position = cam.global_position.lerp(want, minf(1.0, dt * 14.0)) if cam.global_position.distance_to(want) < 20.0 else want; var tr := FX.one.shake * FX.one.shake; cam.global_basis = q * Basis.from_euler(Vector3(sin(_t * 47.0) + sin(_t * 31.0), sin(_t * 41.0 + 1.0) + sin(_t * 27.0), sin(_t * 37.0 + 2.0)) * tr * 0.020); _keep_both(dt); cam.fov = lerpf(cam.fov, 62.0 if speed_now > 7.0 else 55.0, dt * 3.0)
+	cam.global_position = want; var tr := FX.one.shake * FX.one.shake; cam.global_basis = q * Basis.from_euler(Vector3(sin(_t * 47.0) + sin(_t * 31.0), sin(_t * 41.0 + 1.0) + sin(_t * 27.0), sin(_t * 37.0 + 2.0)) * tr * 0.020); _keep_both(dt); cam.fov = lerpf(cam.fov, lerpf(55.0, 63.0, clampf((speed_now - RUN) / 3.0, 0.0, 1.0)), 1.0 - exp(-dt * 3.5))
 	_talk_camera(dt)
 # With a foe held, the view turns (and dips) from wherever the lens really is, so neither leaves the middle.
 func _keep_both(dt: float) -> void:

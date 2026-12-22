@@ -86,7 +86,7 @@ func _ready() -> void:
 			var v: Array = Array(arg.split(",")).map(func(x): return float(x)); tp(v[0], v[1], v[2]); M.hud.visible = false; Game.P.inv.merge({"warm_cloak": 1, "cool_wrap": 1, "fen_mask": 1}); Game.P.weather = "clear"
 			if v.size() > 3: Game.P.clock = v[3]
 			for i in 7: Game.world.eco.try_spawn(M.player.global_position, true)
-			M.player.cam_pitch = v[4] if v.size() > 4 else -0.12; M.player.cam_dist = v[5] if v.size() > 5 else 4.5; await w(int(OS.get_environment("WAIT")) if OS.has_environment("WAIT") else 14)
+			M.player.cam_pitch = v[4] if v.size() > 4 else -0.12; M.player.cam_dist = v[5] if v.size() > 5 else 3.6; await w(int(OS.get_environment("WAIT")) if OS.has_environment("WAIT") else 14)
 		"arrive":
 			tp(95, 260, -0.7); await w(20); if arg == "evolve": M._evolved = str(Game.active_beast().uid)
 			M.summon(); M.hud.visible = false; await w(int(a[3]) if a.size() > 3 else 6)
@@ -99,6 +99,34 @@ func _ready() -> void:
 			var cv := FileAccess.get_file_as_bytes("res://assets/world/cliffs.bin").to_float32_array(); var c2 := arg.split(","); var bi := 0; var bd := 1e9
 			for i in range(0, cv.size(), 7): var dd := Vector2(cv[i] - float(c2[0]), cv[i + 2] - float(c2[1])).length(); if dd < bd: bd = dd; bi = i
 			var co := Vector2(sin(cv[bi + 3]), cos(cv[bi + 3])); tp(cv[bi] + co.x * (cv[bi + 4] * 1.2 + 2.5), cv[bi + 2] + co.y * (cv[bi + 4] * 1.2 + 2.5), cv[bi + 3]); M.hud.visible = false; await w(4); M.player.stick_test = Vector2(0, -1); await w(int(a[3]))
+		"drive":
+			# drive <x,z,yaw> <program> [every] [side] : plays stick moves and films them. f b l r = where to, g = let go, capital = sprint,
+			# w = half stick, j = jump, d = dodge; the number is how many frames (30 a second). Prints speed, turning and foot slide.
+			var dv := Array(arg.split(",")).map(func(x): return float(x)); tp(dv[0], dv[1], dv[2]); M.hud.visible = false; Game.P.stamina = 100.0; for id in DB.order: Game.P.seen[id] = true
+			var every := int(a[4]) if a.size() > 4 else 4; var side := a.size() > 5; await w(20); var pl := M.player; var n := 0; var shots := 0; var foot := [Vector3.INF, Vector3.INF, Vector3.INF, Vector3.INF]; var sink := 0.0; var gap := 0.0; var slid := 0.0; var held := 0; var path := 0.0; var was := pl.global_position; var line := ""
+			var sc: Camera3D = null
+			if side: sc = Camera3D.new(); add_child(sc); sc.fov = 30; sc.top_level = true; sc.make_current()
+			var wake := pl.companion; if side and wake: wake.visible = false
+			for part in a[3].split(" ", false):
+				var k: String = part[0]; var cnt := int(part.substr(1)); var way: Vector2 = {"f": Vector2(0, -1), "b": Vector2(0, 1), "l": Vector2(-1, 0), "r": Vector2(1, 0), "w": Vector2(0, -0.45), "g": Vector2.ZERO}.get(k.to_lower(), Vector2.ZERO)
+				if k == "j": pl.jump(); way = Vector2(0, -1)
+				if k == "d": pl.dodge(); way = Vector2(0, -1)
+				pl.sprint = k != k.to_lower()
+				for i in cnt:
+					pl.stick_test = Vector2.ZERO; pl.move_in = Vector2.ZERO; pl.drive = way; Game.P.stamina = 100.0; await w(1); n += 1; path += pl.global_position.distance_to(was); was = pl.global_position
+					if side: sc.global_position = pl.global_position + Vector3(cos(dv[2]), 0, -sin(dv[2])) * 8.0 + Vector3(0, 1.0, 0); sc.look_at(pl.global_position + Vector3(0, 0.9, 0))
+					for f in 2:
+						# heel and toe apart: a planted boot rolls over from one to the other without sliding
+						var shin: Transform3D = pl.skel.global_transform * pl.skel.get_bone_global_pose(pl._b["foot%d" % f]); var best := INF; var hgt := INF
+						for e in 2:
+							var fp: Vector3 = shin * Vector3(0, -0.095, 0.065 if e == 0 else -0.11); var above: float = fp.y - Game.world.height_at(fp.x, fp.z); hgt = minf(hgt, above); var at: Vector3 = foot[f * 2 + e]
+							if above < 0.03 and at != Vector3.INF: best = minf(best, Vector2(fp.x - at.x, fp.z - at.z).length())
+							foot[f * 2 + e] = fp if above < 0.03 else Vector3.INF
+						if best < INF: slid += best; held += 1
+						sink = minf(sink, hgt); gap = maxf(gap, pl.motion._sink)
+					line += "%s%d v%.1f y%.0f | " % [k, i, pl.speed_now, rad_to_deg(pl.yaw)] if n % 3 == 0 else ""
+					if every > 0 and n % every == 0: var im := await grab(); im.save_jpg(a[0].replace(".jpg", "_%03d.jpg" % shots), 0.9); shots += 1
+			print("all path %.1f m, feet slid %.2f m in %d held frames = %.1f cm a frame; boots at most %.0f cm in the ground, hips gave way %.0f cm" % [path, slid, held, 100.0 * slid / maxi(1, held), -100.0 * sink, 100.0 * gap]); print("all ", line)
 		"poster":
 			for id in DB.order: Game.P.seen[id] = true      # no messages in a poster
 			var W: World = Game.world; W.eco.set_process(false); for b in W.eco.beasts: if b.kind == Beast.WILD: b.queue_free()

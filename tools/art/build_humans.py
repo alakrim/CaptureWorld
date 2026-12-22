@@ -11,7 +11,8 @@ import faces, paint
 BONES=dict(root=((0,.92,0),None),chest=((0,1.12,0),"root"),neck=((0,1.42,.01),"chest"),head=((0,1.5,0),"neck"),
     leg0u=((-.1,.88,0),"root"),leg0l=((-.11,.48,-.01),"leg0u"),leg1u=((.1,.88,0),"root"),leg1l=((.11,.48,-.01),"leg1u"),
     arm0=((-.178,1.37,0),"chest"),arm0b=((-.212,1.11,.012),"arm0"),arm1=((.178,1.37,0),"chest"),arm1b=((.212,1.11,.012),"arm1"),
-    eyes=((0,1.585,-.095),"head"),hand1=((.228,.83,-.02),"arm1b"))
+    eyes=((0,1.585,-.095),"head"),hand1=((.228,.83,-.02),"arm1b"),
+    foot0=((-.112,.095,.012),"leg0l"),foot1=((.112,.095,.012),"leg1l"))   # the ankles: a boot can stand flat and roll over its toes
 HC=V(0,1.602,-.004)
 
 def mul(c,k): return np.clip(np.asarray(c)*k,0,1)
@@ -272,7 +273,7 @@ def legs(M,o):
         b=rig(); ankle=V(q*.112,.095,.012)
         slim=.88 if o.get("adventurer") else 1.
         b.cone(V(q*.112,.34,.002),V(q*.112,.22,.006),.064*w*slim,.052*w*slim,f"leg{i}l","shaft",.02); b.cone(V(q*.112,.22,.006),ankle,.052*w*slim,.046*w*slim,f"leg{i}l","shaft",.02)
-        b.ell(V(q*.113,.064,-.006),V(.056*slim,.052,.072),f"leg{i}l","foot",.03); b.cone(V(q*.113,.06,-.03),V(q*.118,.048,-.11),.055*slim,.044*slim,f"leg{i}l","foot",.035); b.ell(V(q*.114,.026,-.04),V(.062*slim,.026,.122),f"leg{i}l","sole",.012)
+        b.ell(V(q*.113,.064,-.006),V(.056*slim,.052,.072),f"foot{i}","foot",.03); b.cone(V(q*.113,.06,-.03),V(q*.118,.048,-.11),.055*slim,.044*slim,f"foot{i}","foot",.035); b.ell(V(q*.114,.026,-.04),V(.062*slim,.026,.122),f"foot{i}","sole",.012)
         piece(M,b,220,.0095,lambda v,n,P: np.where((v[:,1]<.032)[:,None],mul(boot,.45),np.where((P=="foot")[:,None]&(v[:,2:3]<-.085),mul(boot,.82),boot))*(1+.1*n[:,1:2]))
         g=[2*np.pi*k/11 for k in range(11)]
         if o.get("adventurer"):   # a deep folded top, a little lower in front

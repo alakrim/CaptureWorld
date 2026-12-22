@@ -345,8 +345,8 @@ func _unhandled_input(e: InputEvent) -> void:
 		elif e.index == look_id: _look(e.relative)
 	elif e is InputEventMouseMotion and (e.button_mask & (MOUSE_BUTTON_MASK_RIGHT | MOUSE_BUTTON_MASK_MIDDLE) or look_id == -2): _look(e.relative)
 	elif e is InputEventMouseButton:
-		if e.button_index == MOUSE_BUTTON_WHEEL_UP: pl.cam_dist = maxf(2.5, pl.cam_dist - 0.4)
-		elif e.button_index == MOUSE_BUTTON_WHEEL_DOWN: pl.cam_dist = minf(9.0, pl.cam_dist + 0.4)
+		if e.button_index == MOUSE_BUTTON_WHEEL_UP: pl.cam_dist = maxf(2.2, pl.cam_dist - 0.4)
+		elif e.button_index == MOUSE_BUTTON_WHEEL_DOWN: pl.cam_dist = minf(7.5, pl.cam_dist + 0.4)
 		elif e.button_index == MOUSE_BUTTON_LEFT and e.device != InputEvent.DEVICE_ID_EMULATION:
 			if e.pressed: 
 				if not _press_at(e.position, -2): look_id = -2
@@ -394,7 +394,7 @@ func _stick(p: Vector2) -> void:
 	pl.move_in = (d / R).limit_length(1.0); pl.sprint = d.length() > R * 1.35
 func _look(r: Vector2) -> void:
 	var s: float = 0.0042 * float(Game.P.settings.sens); if hints: hints.looked += r.length() * s
-	pl.cam_yaw -= r.x * s; pl.cam_pitch = clampf(pl.cam_pitch - r.y * s, -1.2, 0.55)
+	pl.looked = 0.0; pl.cam_yaw -= r.x * s; pl.cam_pitch = clampf(pl.cam_pitch - r.y * s, -1.2, 0.55)
 func act(k: String) -> void:
 	if pl.busy and k != "menu" or pl.downed: return
 	match k:

@@ -33,7 +33,7 @@ func _beast(id: String, act: String, c: int, p: Vector3, sz: float) -> void:
 	for k in c * 4: m.animate(step / 4.0)
 func _human(act: String, c: int, p: Vector3) -> void:
 	seed(4); var q := Player.new(); q.set_process(false); q.set_script(load("res://src/tools/dummy.gd")); add_child(q); q.position = p; q.model.rotation.y = -PI * 0.5 - 0.35
-	q.speed_now = {"walk": 3.0, "run": 8.0, "swim": 2.5, "glide": 8.0}.get(act, 0.0); q.grounded = not act in ["jump", "glide"]; q.gliding = act == "glide"; q.swimming = act == "swim"; q.sprint = act == "run"
+	q.speed_now = {"walk": 1.9, "run": 5.4, "swim": 2.5, "glide": 8.0}.get(act, 0.0); q.grounded = not act in ["jump", "glide"]; q.gliding = act == "glide"; q.swimming = act == "swim"; q.sprint = act == "run"
 	q.motion.t = 1.0; q.motion._next = 99.0; for k in (40 if not act in ["roll", "jump"] else 1): q.pose(0.033)
 	if act in WardenMotion.LEN: q.gesture(act)
 	if act == "land": q.motion.land(8.0)
