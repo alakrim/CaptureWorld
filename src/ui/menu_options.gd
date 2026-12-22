@@ -38,13 +38,13 @@ static func options(m: GameMenu) -> void:
 static func settings(col: Node, again: Callable, journey := false) -> void:
 	var S: Dictionary = Game.P.settings
 	Kit.heading(col, "Feel")
-	for q in [["ride", "Camera speed", "sens", 0.3, 2.5], ["talk", "Volume", "vol", 0.0, 1.0]]:
+	for q in [["ride", "Camera speed", "sens", 0.3, 2.5], ["talk", "Volume", "vol", 0.0, 1.0], ["el:gale", "Music", "music", 0.0, 1.0]]:
 		var r := _row(col, q[0], q[1])
 		var sl := HSlider.new()
 		sl.min_value = q[3]
 		sl.max_value = q[4]
 		sl.step = 0.05
-		sl.value = S[q[2]]
+		sl.value = S.get(q[2], 0.7)
 		sl.custom_minimum_size = Vector2(320, 44)
 		sl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		sl.add_theme_icon_override("grabber", UI.icon_texture_sized("diamond", 30))

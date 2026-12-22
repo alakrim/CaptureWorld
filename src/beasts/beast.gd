@@ -74,7 +74,8 @@ func hit(amount: float, by: Node3D, eff := 1.0, crit := false) -> void:
 	if dead or bonding: return
 	if status.has("sleep"): status.erase("sleep")
 	data.hp = maxf(0.0, data.hp - amount); model.hurt((global_position - by.global_position).normalized() if is_instance_valid(by) else Vector3.ZERO, clampf(amount / max_hp() * 6.0, 0.15, 1.0)); stagger_pool += amount * eff; if state == "sleep": state = "idle"
-	FX.one.number(mid() + Vector3(0, 0.5, 0), str(int(ceil(amount))) + ("!" if crit else ""), Color("#ffd24a") if eff > 1.1 else (Color("#a8b0b8") if eff < 0.9 else Color.WHITE), crit or eff > 1.1); Sfx.play("hit", clampf(1.3 / sqrt(model.size), 0.6, 1.6))
+	FX.one.number(mid() + Vector3(0, 0.5, 0), str(int(ceil(amount))) + ("!" if crit else ""), Color("#ffd24a") if eff > 1.1 else (Color("#a8b0b8") if eff < 0.9 else Color.WHITE), crit or eff > 1.1)
+	if randf() < 0.35: Sfx.voice(self, -13.0, 1.12)
 	if stagger_pool > max_hp() * 0.34: stagger_pool = 0.0; stagger = 2.2; FX.one.number(mid() + Vector3(0, 1.0, 0), "STAGGERED", Color("#ffe08a"), true)
 	if kind == WILD and by: _provoked(by)
 	if data.hp <= 0.0: _fall(by)
@@ -106,6 +107,8 @@ func _process(dt: float) -> void:
 	stagger = maxf(0.0, stagger - dt); stagger_pool = maxf(0.0, stagger_pool - dt * max_hp() * 0.02); enraged = maxf(0.0, enraged - dt); bait_t = maxf(0.0, bait_t - dt)
 	if _tick > 1.0 and not dead:
 		_tick = 0.0; hunger = minf(1.0, hunger + 0.004)
+		_call_t -= 1.0
+		if _call_t <= 0.0: _call_t = randf_range(14.0, 50.0); if state not in ["sleep", "down"]: Sfx.voice(self, -17.0)
 		for s in ["burn", "poison", "bleed"]: if status.has(s): _dot(max_hp() * {"burn": 0.018, "poison": 0.022, "bleed": 0.015}[s] * (0.4 if echo else 1.0), s)
 		if kind == WILD and state in ["graze", "sleep", "idle"] and data.hp > 0: data.hp = minf(max_hp(), data.hp + max_hp() * 0.006)
 	if not status.is_empty() and not dead:
@@ -125,9 +128,14 @@ func _process(dt: float) -> void:
 # Feet meet the ground: dust when running, rings in shallow water, a tremor under giants.
 func _stepped(run: float) -> void:
 	var F := FX.one; if not F.seen(global_position, 45.0): return
+	if model.size > 0.55: Sfx.step(global_position, (-27.0 if kind == COMPANION else -25.0) + minf(model.size, 3.2) * 4.2, clampf(1.25 / sqrt(model.size), 0.55, 1.4))
 	if global_position.y < 0.06 and Game.world.height_at(global_position.x, global_position.z) < -0.05: F.splash(global_position, clampf(model.radius(), 0.25, 1.6)); return
 	if model.size > 2.2: F.quake(global_position, clampf(model.size * 0.045, 0.08, 0.32)); F.dust(global_position + facing() * model.radius() * 0.6, ground_tint(), 3, model.radius() * 0.5, 1.4)
 	elif run > 0.4: F.dust(global_position - facing() * model.radius() * 0.5, ground_tint(), 1, 0.16 + model.radius() * 0.3, 0.8)
+var _call_t := randf_range(4.0, 30.0)
+func _shout() -> void:
+	if model.size > 1.9: Sfx.at("roar", global_position, clampf(1.5 / sqrt(model.size), 0.5, 1.2), -7.0, 80.0)
+	else: Sfx.voice(self, -8.0, 0.9)
 func ground_tint() -> Color: return Game.world.dust_color(global_position)
 func _dot(a: float, s: String) -> void:
 	if bonding: return
@@ -167,7 +175,7 @@ func _decide() -> void:
 			if T in ["aggressive", "apex"] and pd < (17.0 if T == "aggressive" else 24.0) * seen and act: _engage(pl); return
 			if T == "territorial" and act and pd < 13.0 * seen:
 				if pd < 6.5: _engage(pl); return
-				if not _warned: _warned = true; Sfx.play("roar", clampf(1.4 / sqrt(model.size), 0.5, 1.6)); FX.one.number(mid() + Vector3(0, 0.8, 0), "!", Color("#ff8a5a"), true)
+				if not _warned: _warned = true; _shout(); FX.one.number(mid() + Vector3(0, 0.8, 0), "!", Color("#ff8a5a"), true)
 				state = "alert"; target = pl; _st = 1.5; return
 			if T == "curious" and act and pd < 15.0 and pd > 4.0 and randf() < 0.3: state = "approach"; target = pl; _st = 3.0; return
 		if pd > 20.0: _warned = false

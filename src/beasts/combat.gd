@@ -6,6 +6,8 @@ static func use(a: Beast, id: String, t: Node3D) -> void:
 	var M: Dictionary = DB.moves[id]; if is_instance_valid(t) and t != a: a._face(t.global_position - a.global_position, 1.0)
 	var ti := _id(t); a.start_cast(id, func(): _go(a, id, M, _node(ti)))
 	if FX.one.on:
+		if M.kind in ["buff", "heal", "status", "area", "projectile"]: Sfx.at("cast_" + String(Sfx.CAST.get(M.element, "gale")), a.global_position, clampf(1.2 / sqrt(maxf(a.model.size, 0.3)), 0.6, 1.4), -13.0)
+		if randf() < 0.55: Sfx.voice(a, -12.0, 0.95)
 		FXElements.charge(FX.one, a, M.element, M.kind, float(M.windup))
 		if M.kind == "area" and a.kind != Beast.COMPANION: FXElements.danger(FX.one, a.global_position, float(M.range) + a.model.radius() * 0.5, float(M.windup) + 0.1)
 	if a.kind == Beast.COMPANION: Net.show_move(id)
@@ -19,15 +21,15 @@ static func _go(a: Beast, id: String, M: Dictionary, t: Node3D) -> void:
 	var el: String = M.element; var F := FX.one; var strong := clampf(float(M.power) / 110.0, 0.2, 1.0)
 	match M.kind:
 		"buff":
-			var b: String = {"power": "power", "guard": "guard", "haste": "haste"}.get(M.status, "power"); a.buffs[b] = 9.0; FXElements.boon(F, a, el, b); Sfx.play("heal", 0.8)
+			var b: String = {"power": "power", "guard": "guard", "haste": "haste"}.get(M.status, "power"); a.buffs[b] = 9.0; FXElements.boon(F, a, el, b); Sfx.at("heal", a.global_position, 0.8, -10.0)
 		"heal":
-			var h := a.max_hp() * float(M.power) * 0.006; a.data.hp = minf(a.max_hp(), a.data.hp + h); F.number(a.mid(), "+%d" % h, Color("#8af0a0")); FXElements.boon(F, a, el, "heal"); Sfx.play("heal")
+			var h := a.max_hp() * float(M.power) * 0.006; a.data.hp = minf(a.max_hp(), a.data.hp + h); F.number(a.mid(), "+%d" % h, Color("#8af0a0")); FXElements.boon(F, a, el, "heal"); Sfx.at("heal", a.global_position, 1.0, -9.0)
 		"area":
-			var r := float(M.range) + a.model.radius() * 0.5; FXElements.area(F, a.global_position, el, r); F.quake(a.global_position, 0.30 + strong * 0.45); Sfx.play("thunder" if el in ["volt", "stone"] else "hit", 1.4)
+			var r := float(M.range) + a.model.radius() * 0.5; FXElements.area(F, a.global_position, el, r); F.quake(a.global_position, 0.30 + strong * 0.45); Sfx.at("hit_" + el, a.global_position, 0.74, -3.0, 90.0)
 			for q in foes(a, r): strike(a, id, q)
 		"projectile", "status":
 			if not is_instance_valid(t): return
-			Sfx.play("throw", 1.2); var from := a.mid() + a.facing() * a.model.radius() + Vector3(0, a.model.height() * 0.12, 0); F.bolt(from, t, t.global_position + Vector3(0, 0.8, 0), el, clampf(0.75 + float(M.power) / 75.0 + a.model.size * 0.08, 0.8, 2.6), _late.bind(_id(a), _id(t), id))
+			Sfx.at("throw", a.global_position, 1.1, -14.0); var from := a.mid() + a.facing() * a.model.radius() + Vector3(0, a.model.height() * 0.12, 0); F.bolt(from, t, t.global_position + Vector3(0, 0.8, 0), el, clampf(0.75 + float(M.power) / 75.0 + a.model.size * 0.08, 0.8, 2.6), _late.bind(_id(a), _id(t), id))
 		"dash":
 			if not is_instance_valid(t): return
 			var to := t.global_position - a.global_position; var stop: float = a.model.radius() + (t.model.radius() if t is Beast else 0.4); var end := a.global_position + to.normalized() * maxf(0.0, to.length() - stop); FXElements.dash(F, a.global_position, end, el, clampf(a.model.radius(), 0.4, 2.2)); a.vel = Vector3.ZERO
@@ -40,7 +42,8 @@ static func _feel(a: Beast, M: Dictionary, t: Node3D, heavy: float) -> void:
 	var b := t as Beast; var p := b.mid() if b else t.global_position + Vector3(0, 1.1, 0); var to := (p - a.mid()); to.y *= 0.3; to = to.normalized(); var r := clampf(b.model.radius() if b else 0.5, 0.4, 2.8)
 	FXElements.impact(F, p - to * r * 0.6, M.element, r, a.model.motion.style("melee") if M.kind == "melee" else "", heavy, to)
 	var ours := a.kind == Beast.COMPANION or (b != null and b.kind == Beast.COMPANION) or t is Player
-	if ours: F.quake(p, 0.10 + heavy * 0.42)
+	Sfx.at("hit_" + String(M.element), p, clampf(1.16 - r * 0.10 - heavy * 0.12, 0.7, 1.2), -9.0 + heavy * 5.0 - (0.0 if ours else 5.0))
+	if ours: Sfx.fight(); F.quake(p, 0.10 + heavy * 0.42)
 	var hold := 0.03 + heavy * 0.07; if M.kind in ["melee", "dash"]: a.model.motion.freeze = hold
 	if b: b.model.motion.freeze = hold
 static func foes(a: Beast, r: float) -> Array:

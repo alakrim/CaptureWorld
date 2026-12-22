@@ -168,7 +168,7 @@ func feed(b: Dictionary, i: String) -> bool:
 	var d: Dictionary = DB.beasts[b.id]; var fav: bool = i in d.likes; b.fed += 1
 	if fav: b["fed_fav"] = int(b.get("fed_fav", 0)) + 1
 	add_bond(b, 4.0 if fav else (-2.0 if i in d.dislikes else 1.2)); b.hp = minf(b.hp + Rules.stat(b, "hp") * 0.08, Rules.stat(b, "hp")) if b.hp > 0 else b.hp
-	toast.emit("%s %s" % [bname(b), "loves it" if fav else ("spits it out" if i in d.dislikes else "eats it politely")], Color("#ffc0d8")); journal.emit("feed", b.id, 1, {}); party_changed.emit(); return true
+	toast.emit("%s %s" % [bname(b), "loves it" if fav else ("spits it out" if i in d.dislikes else "eats it politely")], Color("#ffc0d8")); Sfx.play("eat", 1.1, -9); journal.emit("feed", b.id, 1, {}); party_changed.emit(); return true
 func use_on(b: Dictionary, i: String) -> bool:
 	var it: Dictionary = DB.items[i]; var mx := float(Rules.stat(b, "hp"))
 	if it.kind == "heal" and b.hp > 0 and b.hp < mx and take(i): b.hp = minf(mx, b.hp + it.power)
@@ -181,7 +181,7 @@ func use_self(i: String) -> bool:
 	if not take(i): return false
 	if it.kind == "heal": P.hp = minf(max_hp(), P.hp + it.power)
 	else: P.food = minf(100.0, P.food + (it.power if it.kind == "food" else 8.0)); P.hp = minf(max_hp(), P.hp + it.power * 0.4)
-	Sfx.play("heal"); return true
+	Sfx.play("heal" if it.kind == "heal" else "eat", 1.0, -8); return true
 func evolve(b: Dictionary) -> bool:
 	var ev: Variant = DB.beasts[b.id].evolution
 	if not ev: return false
@@ -228,7 +228,7 @@ func quest_available(q: Dictionary) -> bool: return not P.quests.has(q.id) and n
 func quest_start(id: String) -> void:
 	var q: Dictionary = DB.quest_by_id[id]; var pr := []
 	for s in q.steps: pr.append(_already(s))
-	P.quests[id] = {"prog": pr}; toast.emit("New task: " + q.name, Color("#ffe08a")); Sfx.play("quest"); quest_changed.emit()
+	P.quests[id] = {"prog": pr}; toast.emit("New task: " + q.name, Color("#ffe08a")); Sfx.play("toast", 0.9, -5); quest_changed.emit()
 func _already(s: Dictionary) -> float:
 	match s.type:
 		"build": return minf(s.count, P.built.filter(func(b): return b.id == s.target).size())
@@ -277,5 +277,5 @@ func offer_at_altar(site: String) -> bool:
 		for i in q.steps.size():
 			var s: Dictionary = q.steps[i]
 			if here and s.type == "offer" and P.quests[id].prog[i] < s.count and count(s.target) > 0:
-				var n := mini(count(s.target), int(s.count - P.quests[id].prog[i])); take(s.target, n); P.quests[id].prog[i] += n; toast.emit("Offered %d %s" % [n, DB.item_name(s.target)], Color("#a0fff0")); Sfx.play("quest"); quest_changed.emit(); return true
+				var n := mini(count(s.target), int(s.count - P.quests[id].prog[i])); take(s.target, n); P.quests[id].prog[i] += n; toast.emit("Offered %d %s" % [n, DB.item_name(s.target)], Color("#a0fff0")); Sfx.play("toast"); quest_changed.emit(); return true
 	return false

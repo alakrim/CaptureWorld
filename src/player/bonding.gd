@@ -83,7 +83,7 @@ func _process(dt: float) -> void:
 		if ring <= 0.0: tap()
 func tap() -> void:
 	if phase != "pulse": return
-	var e := absf(ring - MARK); var q := 1.10 if e < 0.05 else (1.0 if e < 0.13 else 0.86); hits.append(q); Sfx.play("pulse", 1.5 if q > 1.05 else (1.0 if q > 0.9 else 0.6)); pulses += 1
+	var e := absf(ring - MARK); var q := 1.10 if e < 0.05 else (1.0 if e < 0.13 else 0.86); hits.append(q); Sfx.play("good" if q > 1.05 else ("pulse" if q > 0.9 else "miss"), 1.0 + pulses * 0.122, -6.0 if q > 1.05 else -8.0); pulses += 1
 	var F := FX.one; var r := beast.model.radius(); var c := Color("#ffe08a") if q > 1.05 else (Color("#8ff6ff") if q > 0.9 else Color("#ff8a70")); F.put(FX.FLAT + FX.SHOCK, beast.global_position + Vector3(0, 0.2, 0), Vector3.ZERO, 0.55, r * 0.8, r * (3.2 if q > 1.05 else 2.4), c, 0.4); F.burst(_m.global_position, c, 16 if q > 1.05 else 8, 1.3, 0.4)
 	if q > 1.05: F.light(beast.mid(), c, 3.0); F.quake(beast.global_position, 0.12)
 	if pulses < 3: phase = "wait"; _t = 0.28
@@ -96,7 +96,7 @@ func _resolve() -> void:
 func settle(ok: bool, data: Dictionary) -> void:
 	if not is_instance_valid(beast): _finish(false, "Lost"); return
 	if ok:
-		var b := beast; Sfx.play("evolve"); FXElements.ascend(FX.one, b.global_position, _tint.lightened(0.2), b.model.radius(), b.model.height(), 1.3); _homecoming(b); var d := data.duplicate(true); d.bond = 12.0 + (8.0 if b.bait == "preferred" else 0.0); d.hp = maxf(1.0, minf(d.hp, Rules.stat(d, "hp"))); if b.kind != Beast.PUPPET: Game.world.eco.shift_abundance(d.id, -0.06)
+		var b := beast; Sfx.play("bonded", 1.0, -4); FXElements.ascend(FX.one, b.global_position, _tint.lightened(0.2), b.model.radius(), b.model.height(), 1.3); _homecoming(b); var d := data.duplicate(true); d.bond = 12.0 + (8.0 if b.bait == "preferred" else 0.0); d.hp = maxf(1.0, minf(d.hp, Rules.stat(d, "hp"))); if b.kind != Beast.PUPPET: Game.world.eco.shift_abundance(d.id, -0.06)
 		Game.P.fam[d.id] = int(Game.P.fam.get(d.id, 0)) + 2; var tw := b.create_tween(); tw.tween_method(b.model.set_dissolve, 0.0, 1.0, 0.8); tw.tween_callback(b.queue_free); b.dead = true; Game.capture(d); _finish(true, "%s accepted the bond" % b.def.name)
 	else:
 		beast.bonding = false; beast.wary += 1; Game.P.fam[beast.data.id] = int(Game.P.fam.get(beast.data.id, 0)) + 1; Sfx.play("fail"); FX.one.put(FX.BURST, _m.global_position, Vector3.ZERO, 0.3, 0.4, 1.5, Color("#ffb090"), 0.3); FX.one.quake(beast.global_position, 0.3)

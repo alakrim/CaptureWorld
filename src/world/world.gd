@@ -71,6 +71,11 @@ func height_at(x: float, z: float) -> float:
 const MOODS := {"cinderlands": ["#e07c4c", "#3a2028", 0.94, 0.42, 0.0, 760.0, "#ffb48a"], "gloomfen": ["#d6dcae", "#5f7c74", 0.85, 0.40, 0.0, 420.0, "#eef0c0"], "hollow_deep": ["#6a66c4", "#1c1c48", 0.95, 0.0, 0.9, 520.0, "#b8c0ff"]}
 const DUST := {"verdant_vale": "#cfd6a4", "whisperwood": "#b9b98e", "mirror_lakes": "#d8dcc0", "sunscar_dunes": "#f0d8a0", "cinderlands": "#8a7470", "frostveil": "#f4faff", "hollow_deep": "#8f86a8", "stormcrest": "#c0c4c8"}
 func dust_color(p: Vector3) -> Color: return Color(DUST.get(biome_at(p.x, p.z), "#d6ccac"))
+var _aux: Image
+## How worn the ground is: 0 meadow, 1 middle of a path.
+func trodden(x: float, z: float) -> float:
+	if _aux == null: return 0.0
+	var n := _aux.get_width(); return _aux.get_pixel(clampi(int((x + HALF) / (HALF * 2.0) * n), 0, n - 1), clampi(int((z + HALF) / (HALF * 2.0) * n), 0, n - 1)).b
 func normal_at(x: float, z: float) -> Vector3: return Vector3(height_at(x - 1, z) - height_at(x + 1, z), 2.0, height_at(x, z - 1) - height_at(x, z + 1)).normalized()
 func biome_at(x: float, z: float) -> String:
 	var i := clampi(int((x + HALF) / 8.0), 0, 400); var j := clampi(int((z + HALF) / 8.0), 0, 400); return meta.biomes[biome_raw[j * 401 + i]]
@@ -110,7 +115,8 @@ func _ready() -> void:
 	if headless: return
 	var ht := Image.create_from_data(1601, 1601, false, Image.FORMAT_RG8, h_raw); _tex.height = ImageTexture.create_from_image(ht)
 	for n in ["ground", "normal", "aux", "rock"]:
-		var im := Image.new(); im.load_png_from_buffer(FileAccess.get_file_as_bytes("res://assets/world/%s.bin" % n)); im.generate_mipmaps(); _tex[n] = ImageTexture.create_from_image(im)
+		var im := Image.new(); im.load_png_from_buffer(FileAccess.get_file_as_bytes("res://assets/world/%s.bin" % n)); if n == "aux": _aux = im.duplicate()
+		im.generate_mipmaps(); _tex[n] = ImageTexture.create_from_image(im)
 	for n in ["rockp", "groundp", "clouds"]:
 		var im2 := Image.new(); im2.load_png_from_buffer(FileAccess.get_file_as_bytes("res://assets/paint/%s.bin" % n)); im2.generate_mipmaps(); _tex[n] = ImageTexture.create_from_image(im2)
 	var nz := FastNoiseLite.new(); nz.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH; nz.frequency = 0.012; nz.fractal_octaves = 4; var ni := nz.get_seamless_image(256, 256); ni.generate_mipmaps(); _tex.noise = ImageTexture.create_from_image(ni)

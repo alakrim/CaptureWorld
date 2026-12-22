@@ -51,7 +51,7 @@ void fragment() {
 	float lava = smoothstep(0.35, 0.7, aux.g + (s2.r - 0.5) * 0.4);
 	EMISSION = mix(vec3(0.0), mix(vec3(1.0, 0.16, 0.02), vec3(1.0, 0.72, 0.2), smoothstep(0.4, 0.7, texture(noise_tex, wp.xz * 0.05 + TIME * 0.008).r)), lava) * 1.3;
 	float cr = smoothstep(0.05, 0.22, aux.g) * (1.0 - r) * (1.0 - lava); // cooling crust: embers show in the cracks
-	if (cr > 0.01) { float gap = 1.0 - mix(texture(rockp_tex, wp.xz * 0.075).g, texture(rockp_tex, wp.zx * 0.021 + 0.4).g, 0.35); float ember = smoothstep(0.16, 0.52, gap) * cr * (0.55 + 0.45 * sin(TIME * 0.7 + s2.r * 14.0)); EMISSION += vec3(1.0, 0.34, 0.05) * ember * 1.25; ALBEDO *= 1.0 - 0.35 * cr * smoothstep(0.15, 0.45, gap); }
+	if (cr > 0.01) { float gap = 1.0 - mix(texture(rockp_tex, wp.xz * 0.075).g, texture(rockp_tex, wp.zx * 0.021 + 0.4).g, 0.35); gap += (s1.r - 0.5) * 0.22 * near + (texture(rockp_tex, wp.xz * 0.31).r - 0.55) * 0.30 * near; float ember = smoothstep(0.24, 0.40, gap) * cr * (0.55 + 0.45 * sin(TIME * 0.7 + s2.r * 14.0)); EMISSION += mix(vec3(1.0, 0.26, 0.03), vec3(1.0, 0.72, 0.25), smoothstep(0.40, 0.85, gap)) * ember * 1.25; ALBEDO *= 1.0 - 0.35 * cr * smoothstep(0.15, 0.45, gap); }
 	ALBEDO *= 1.0 - lava; ROUGHNESS = 1.0;
 	cloud = mix(0.50, 1.0, smoothstep(0.40, 0.56, texture(noise_tex, wp.xz * 0.00115 + TIME * vec2(0.0016, 0.0009)).r));
 }

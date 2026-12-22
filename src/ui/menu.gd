@@ -112,7 +112,7 @@ func toggle() -> void:
 	visible = not visible
 	main.player.busy = visible
 	main.hud.visible = not visible
-	Sfx.play("click")
+	Sfx.play("open" if visible else "close", 1.0, -9)
 	if visible:
 		show_tab(tab)
 		modulate.a = 0.0

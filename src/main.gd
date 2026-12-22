@@ -172,7 +172,7 @@ func _process(dt: float) -> void:
 	if player == null: return
 	_t += dt; if _t < 0.2: return
 	_t = 0.0; var p := player.global_position; var b := W.biome_at(p.x, p.z); Game.biome = b; Game.altar = W.site_near(p, 6.0); if Game.altar == "hearthwall": Game.altar = ""
-	if b != _biome_seen: _biome_seen = b; banner(DB.biomes[b].name); if not Game.P.biomes.has(b): Game.P.biomes[b] = true; Game.journal.emit("discover", b, 1, {}); Game.gain_xp(60)
+	if b != _biome_seen: _biome_seen = b; banner(DB.biomes[b].name); Sfx.play("place_name", 1.0, -9); if not Game.P.biomes.has(b): Game.P.biomes[b] = true; Game.journal.emit("discover", b, 1, {}); Game.gain_xp(60)
 	if Game.altar != "" and not Game.altar in Game.P.get("altars", []): Game.P["altars"] = Game.P.get("altars", []) + [Game.altar]; Game.toast.emit("The altar notices you", Color("#a0fff0"))
 	if Game.altar != "": Game.journal.emit("reach", Game.altar, 1, {})
 	_find_use(p); _forage(p)
@@ -188,7 +188,7 @@ func interact() -> void:
 	match _use.get("k", ""):
 		"npc": _talk(_use.v)
 		"altar": _altar()
-		"pick": var q: Dictionary = _use.v; player.gesture("pick"); Game.give(q.item, 1); q.node.queue_free(); pickups.erase(q); Sfx.play("craft", 1.5)
+		"pick": var q: Dictionary = _use.v; player.gesture("pick"); Game.give(q.item, 1); q.node.queue_free(); pickups.erase(q); Sfx.play("pick", 1.0, -8)
 		"built":
 			match _use.v.data.id:
 				"campfire", "tent": player.busy = true; hud.visible = false; dialog.say("Camp", "Resting heals everyone and passes the night.", [["Rest", _rest.bind(_use.v.data)], ["Cook", func(): menu.open("Craft")], ["Leave"]])
@@ -199,13 +199,13 @@ func interact() -> void:
 func _gather(q: Dictionary) -> void:
 	if player.act > 0.25 or Game.P.stamina < 3.0: return
 	var h: Array = World.HARVEST[q.type]; var tool: String = h[3].trim_suffix("!"); if h[3].ends_with("!") and Game.count(tool) < 1: Game.toast.emit("You need a %s" % DB.item_name(tool), Color("#ffc0a0")); return
-	player.tool_in_hand = "tool_pick" if tool.contains("pick") else "tool_axe"; player.gesture("chop" if tool != "" else "pick"); Game.P.stamina = maxf(0.0, Game.P.stamina - 3.0); var d: Vector3 = q.pos - player.global_position; player.yaw = atan2(-d.x, -d.z); Sfx.play("chop", 0.8 if q.type.begins_with("rock") else 1.1); FX.one.after(0.27 if tool != "" else 0.12, _chip.bind(q, h[0], q.pos - d.normalized() * minf(0.45 * q.scale, 1.0) + Vector3(0, 0.95, 0), -d.normalized()))
+	player.tool_in_hand = "tool_pick" if tool.contains("pick") else "tool_axe"; player.gesture("chop" if tool != "" else "pick"); Game.P.stamina = maxf(0.0, Game.P.stamina - 3.0); var d: Vector3 = q.pos - player.global_position; player.yaw = atan2(-d.x, -d.z); Sfx.play("throw", 1.3, -20); FX.one.after(0.27 if tool != "" else 0.12, _chip.bind(q, h[0], q.pos - d.normalized() * minf(0.45 * q.scale, 1.0) + Vector3(0, 0.95, 0), -d.normalized()))
 	var better: bool = tool != "" and Game.count(tool) > 0; _hits[q.i] = int(_hits.get(q.i, 0)) + (2 if better else 1); if _hits[q.i] < h[4]: return
 	_hits.erase(q.i); Game.give(h[0], int(randi_range(h[1], h[2]) * (2 if better and not h[3].ends_with("!") else 1))); Game.gain_xp(3); W.hide_prop(q.i)
 	if randf() < 0.12 and h[0] in ["wood", "stone"]: Game.give("resin" if h[0] == "wood" else "stone_chip", 1)
 	var e: Array = EVO_NODE.get(Game.biome, ["", ""]); if q.type == e[0] and randf() < 0.05: Game.give(e[1], 1)
 # The blow lands a moment after the swing starts.
-func _chip(q: Dictionary, gives: String, at: Vector3, away: Vector3) -> void: W.shake_prop(q); FX.one.chips(at, "wood" if gives == "wood" else ("stone" if gives in ["stone", "ore", "crystal"] else "leaf"), away)
+func _chip(q: Dictionary, gives: String, at: Vector3, away: Vector3) -> void: Sfx.play("chop" if gives == "wood" else ("mine" if gives in ["stone", "ore", "crystal"] else "pick"), randf_range(0.9, 1.1), -7); W.shake_prop(q); FX.one.chips(at, "wood" if gives == "wood" else ("stone" if gives in ["stone", "ore", "crystal"] else "leaf"), away)
 func _forage(p: Vector3) -> void:
 	for q in pickups.duplicate(): if q.pos.distance_to(p) > 90.0: q.node.queue_free(); pickups.erase(q)
 	if pickups.size() >= 9 or randf() > 0.25: return
@@ -301,7 +301,7 @@ func build(id: String) -> void:
 	if W.site_near(p, 24.0) != "" or p.y < 0.4 or W.normal_at(p.x, p.z).y < 0.86: Game.toast.emit("The ground here will not do", Color("#ffc0a0")); return
 	if built.any(func(s): return Vector2(s.data.x - p.x, s.data.z - p.z).length() < (4.5 if "pen" in [id, s.data.id] else 1.8)): Game.toast.emit("Too close to something else", Color("#ffc0a0")); return
 	if Game.P.built.size() >= 60 or not Game.pay(DB.structures[id].cost): return
-	var s := {"id": id, "x": p.x, "z": p.z, "r": player.yaw}; Game.P.built.append(s); _place_built(s); Sfx.play("craft"); if id == "tent": Game.P.home = [p.x, p.z]
+	var s := {"id": id, "x": p.x, "z": p.z, "r": player.yaw}; Game.P.built.append(s); _place_built(s); Sfx.play("place", 1.0, -5); if id == "tent": Game.P.home = [p.x, p.z]
 	Game.journal.emit("build", id, 1, {}); Game.gain_xp(20); camp_beasts(); Game.save()
 func _place_built(s: Dictionary) -> void:
 	var p := Vector3(s.x, W.height_at(s.x, s.z), s.z); var n := W.place_static(s.id, p, s.r); var sol := [p, {"campfire": 0.7, "workbench": 0.9, "tent": 1.3, "chest": 0.6, "forge": 1.0, "totem": 0.4, "wall": 1.6, "planter": 0.9}.get(s.id, 0.0)]; if sol[1] > 0: W.solids.append(sol)

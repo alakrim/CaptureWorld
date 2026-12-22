@@ -119,15 +119,15 @@ var jump_held := false
 func jump() -> void:
 	if busy or downed: return
 	if swimming: vy = 6.0; grounded = false; global_position.y += 0.2
-	elif grounded and (Game.P.stamina > 4.0) and not (riding and companion.def.ride == "flying"): vy = 7.6; grounded = false; global_position.y += 0.37; Game.P.stamina -= 4.0; Sfx.play("throw", 1.6, -16)
-func dodge() -> void: if roll <= 0.0 and Game.P.stamina > 14.0 and grounded and not riding: roll = 1.0; Game.P.stamina -= 14.0; FX.one.dust(global_position, Game.world.dust_color(global_position), 5, 0.35, 1.6); Sfx.play("throw", 1.2, -10)
+	elif grounded and (Game.P.stamina > 4.0) and not (riding and companion.def.ride == "flying"): vy = 7.6; grounded = false; global_position.y += 0.37; Game.P.stamina -= 4.0; Sfx.play("flap", 1.0, -14)
+func dodge() -> void: if roll <= 0.0 and Game.P.stamina > 14.0 and grounded and not riding: roll = 1.0; Game.P.stamina -= 14.0; FX.one.dust(global_position, Game.world.dust_color(global_position), 5, 0.35, 1.6); Sfx.play("roll", 1.0, -10)
 func toggle_ride() -> void:
 	if riding: riding = false; companion.state = "follow"; companion.kind = Beast.COMPANION; companion.set_process(true); return
 	if companion == null or companion.dead: return
 	if companion.def.ride == null: Game.toast.emit("%s cannot carry you" % Game.bname(companion.data), Color("#ffc0a0")); return
 	if Game.count("saddle") < 1: Game.toast.emit("You need a Beast Saddle to ride", Color("#ffc0a0")); return
 	if companion.data.bond < 30.0: Game.toast.emit("%s does not trust you enough yet (bond 30)" % Game.bname(companion.data), Color("#ffc0a0")); return
-	riding = true; companion.set_process(false); companion.order_target = null; Sfx.play("craft")
+	riding = true; companion.set_process(false); companion.order_target = null; Sfx.voice(companion, -9.0); Sfx.play("roll", 0.9, -16)
 
 func _survive(dt: float) -> void:
 	var P: Dictionary = Game.P; P.food = maxf(0.0, P.food - dt * 0.055); _hurt = maxf(0.0, _hurt - dt * 3.0); mat.set_shader_parameter("flash", Color(1, 0.4, 0.3, _hurt * 0.6)); _regen += dt
@@ -139,7 +139,7 @@ func _survive(dt: float) -> void:
 func take_hit(a: float, by: Beast, env := false) -> void:
 	if downed or (roll > 0.35 and not env): return
 	Game.P.hp -= a; _regen = 0.0
-	if not env: _hurt = 1.0; FX.one.quake(global_position, 0.35); motion.hurt(sign(model.global_basis.x.dot(by.global_position - global_position)) if by else 0.0); Sfx.play("hit", 0.9); FX.one.number(global_position + Vector3(0, 1.8, 0), str(int(ceil(a))), Color("#ff8a7a")); if by and companion and not companion.dead and companion.order_target == null and not companion.hold_fire: companion.order_target = by; if lock == null: set_lock(by)
+	if not env: _hurt = 1.0; FX.one.quake(global_position, 0.35); motion.hurt(sign(model.global_basis.x.dot(by.global_position - global_position)) if by else 0.0); Sfx.play("hit_brawn", 1.1, -9); FX.one.number(global_position + Vector3(0, 1.8, 0), str(int(ceil(a))), Color("#ff8a7a")); if by and companion and not companion.dead and companion.order_target == null and not companion.hold_fire: companion.order_target = by; if lock == null: set_lock(by)
 	if Game.P.hp <= 0.0: Game.P.hp = 0.0; downed = true; riding = false; Game.world.main.warden_down()
 func nearest_prop() -> Dictionary:
 	var best := {}; var bd := 9.0
@@ -160,6 +160,7 @@ func pose(dt: float) -> void: act = maxf(0.0, act - dt * 2.0); motion.step(dt); 
 ## Plays a gesture: throw, chop, pick, wave, point. `act` stays above zero while hands are busy.
 func _stepped(run: float) -> void:
 	var W: World = Game.world; if W == null or W.headless: return
+	Sfx.step(global_position, -23.0 + run * 5.0)
 	if W.height_at(global_position.x, global_position.z) < -0.05: FX.one.splash(global_position, 0.35)
 	elif run > 0.3: FX.one.dust(global_position + Vector3(sin(yaw), 0, cos(yaw)) * 0.2, W.dust_color(global_position), 1, 0.17, 0.6)
 func gesture(n: String) -> void: act = 1.0; motion.play(n)

@@ -47,6 +47,16 @@ func _ready() -> void:
 				# the context action, a full team of moves, low health and a hurt, ailing target
 				tp(2.6, 364.0, 0.0); Game.P.party[0] = Rules.new_beast("ignis", 40); Game.P.party[0].bond = 70.0; M.summon(); Game.P.hp = 24.0; var g := foe("flora_grazor", 4, 6.0, 4.0); g.set_process(false); g.data.hp *= 0.4; g.add_status("burn", 30.0); g.add_status("sleep", 30.0); Game.P.fam["flora_grazor"] = 3; M.player.set_lock(g); await w(30)
 			elif arg == "toast": Game.give("wood", 4); Game.give("sweet_berry", 2); Game.quest_start("m01"); await w(20)
+		"sound":
+			# sound <seconds> : no picture; walks, picks a fight and writes what the speakers would play to a[0] (needs real time: run without --fixed-fps)
+			var rec := AudioEffectRecord.new(); AudioServer.add_bus_effect(0, rec); rec.set_recording_active(true); var t0 := Time.get_ticks_msec(); var log_t := 0; var end := float(arg) * 1000.0; var fought := false; tp(95, 260, -0.7)
+			while Time.get_ticks_msec() - t0 < end:
+				await w(1); var el := Time.get_ticks_msec() - t0
+				if el < 8000: M.player.stick_test = Vector2(0, -1)
+				else: M.player.stick_test = Vector2.ZERO
+				if el > 9000 and not fought: fought = true; var q := foe("flora_grazor", 14, 7.0, 1.0); M.player.set_lock(q); M.order_toggle()
+				if el - log_t > 2000: log_t = el; print("beasts [%d] music=%s air=%s heat=%.1f voices=%d" % [el / 1000, Sfx._track, Sfx._air, Sfx._heat, Sfx._pool.filter(func(p): return p.playing).size()])
+			rec.set_recording_active(false); rec.get_recording().save_to_wav(a[0]); get_tree().quit(); return
 		"wild": Game.world.eco.set_process(false); for b in Game.world.eco.beasts: if b.kind == Beast.WILD: b.queue_free()
 		"menu": for id in DB.order.slice(0, 60): Game.see(id)
 	match a[1]:

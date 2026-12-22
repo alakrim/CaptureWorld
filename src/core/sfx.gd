@@ -1,50 +1,90 @@
 extends Node
-## Tiny procedural sound set: every effect is synthesised once at start, so the game ships no audio files.
+## Everything one hears. The files are baked by tools/audio; this chooses, places and mixes them.
+## play() for things that happen to the player, at() for things that happen somewhere, voice() for beasts.
 
-const RATE := 22050
+const TRACK := {"verdant_vale": "vale", "mirror_lakes": "vale", "sunken_coast": "vale", "whisperwood": "wood", "sunscar_dunes": "dunes", "gloomfen": "deep", "hollow_deep": "deep", "stormcrest": "heights", "frostveil": "heights", "cinderlands": "ember"}
+const AIR := {"verdant_vale": "birds", "whisperwood": "birds", "mirror_lakes": "birds", "sunken_coast": "sea", "sunscar_dunes": "wind", "gloomfen": "marsh", "hollow_deep": "cave", "stormcrest": "wind", "frostveil": "snow", "cinderlands": "ember"}
+const GROUND := {"verdant_vale": "grass", "whisperwood": "grass", "mirror_lakes": "grass", "sunken_coast": "sand", "sunscar_dunes": "sand", "gloomfen": "grass", "hollow_deep": "stone", "stormcrest": "grass", "frostveil": "snow", "cinderlands": "dirt"}
+const VOICE := {"canine": "hound", "feline": "hound", "ursine": "big", "cervine": "deer", "bovine": "big", "elephant": "big", "sauropod": "whale", "avian": "bird", "raptor": "raptor", "bat": "bird", "moth": "insect", "beetle": "insect", "mantis": "insect", "dragonfly": "insect", "spider": "insect", "scorpion": "insect", "centipede": "insect", "crab": "insect", "strider": "insect",
+	"frog": "frog", "worm": "worm", "snail": "worm", "blob": "worm", "serpent": "worm", "octopus": "worm", "jelly": "wisp", "wisp": "wisp", "eyeling": "wisp", "cluster": "wisp", "ray": "whale", "fish": "whale", "seal": "whale", "seahorse": "whale", "golem": "stone", "treant": "stone", "turtle": "stone", "ape": "big", "lizard": "raptor", "biped": "raptor"}
+const CAST := {"ember": "ember", "tide": "tide", "stone": "stone", "gale": "gale", "volt": "volt", "mind": "mind", "flora": "gale", "frost": "gale", "venom": "tide", "shade": "mind", "lumen": "mind", "brawn": "stone"}
 var _s := {}
 var _pool: Array[AudioStreamPlayer] = []
-var _amb: AudioStreamPlayer
-var _amb_kind := ""
-var _bird_t := 3.0
-var _queue: Array = ["hit", "throw", "craft", "heal", "level", "evolve", "quest", "click", "thunder", "fail", "pulse", "roar", "chirp", "chop", "step", "wind", "rain", "night"]
+var _mus: Array[AudioStreamPlayer] = []
+var _amb: Array[AudioStreamPlayer] = []
+var _mi := 0
+var _ai := 0
+var _track := ""
+var _air := ""
+var _mood_t := 0.0          # seconds this piece has played, then seconds of rest
+var _rest := 0.0
+var _heat := 0.0            # how long ago the last blow fell on our side
+var _tick := 0.0
+var _last := {}             # name -> time, so that a swarm does not become a wall of noise
+var _on := false
 
 func _ready() -> void:
-	if DisplayServer.get_name() == "headless": _queue.clear(); return
-	for i in 10: var p := AudioStreamPlayer.new(); add_child(p); _pool.append(p)
-	_amb = AudioStreamPlayer.new(); _amb.volume_db = -20; add_child(_amb)
+	if DisplayServer.get_name() == "headless": return
+	_on = true
+	var lim := AudioEffectHardLimiter.new(); lim.pre_gain_db = 6.5; lim.ceiling_db = -0.8; AudioServer.add_bus_effect(0, lim)   # loud enough for a phone, never harsh
+	for i in 14: _pool.append(_new(-7.0))
+	for i in 2: _mus.append(_new(-80.0)); _amb.append(_new(-80.0))
+func _new(db: float) -> AudioStreamPlayer:
+	var p := AudioStreamPlayer.new(); p.volume_db = db; add_child(p); return p
+func _get_stream(n: String) -> AudioStream:
+	if not _s.has(n):
+		var f := "res://assets/audio/%s.ogg" % n; var st: AudioStream = load(f) if ResourceLoader.exists(f) else null
+		if st and n.left(2) in ["m_", "a_"]: (st as AudioStreamOggVorbis).loop = true
+		_s[n] = st
+	return _s[n]
+func _vol(k: String, d: float) -> float: return linear_to_db(clampf(float(Game.P.get("settings", {}).get(k, d)), 0.0001, 1.0))
+func fight() -> void: _heat = 7.0
+
 func _process(dt: float) -> void:
-	if not _queue.is_empty(): var n: String = _queue.pop_front(); _s[n] = _make(n); return   # one per frame, no start-up stall
-	if _amb == null or Game.world == null: return
-	var w: String = Game.weather_in(Game.biome); var k := "rain" if w in ["rain", "storm"] else ("night" if Game.is_night() else "wind")
-	if k != _amb_kind: _amb_kind = k; _amb.stream = _s[k]; _amb.play()
-	_bird_t -= dt
-	if _bird_t < 0: _bird_t = randf_range(3.0, 11.0); if k == "wind" and Game.biome in ["verdant_vale", "whisperwood", "mirror_lakes", "sunken_coast"]: play("chirp", randf_range(0.8, 1.5), -17)
+	if not _on: return
+	_heat = maxf(0.0, _heat - dt); _tick -= dt
+	if _tick <= 0.0: _tick = 0.4; _choose()
+	_mood_t += dt; _rest = maxf(0.0, _rest - dt)
+	var mv := _vol("vol", 0.8) + _vol("music", 0.7); var av := _vol("vol", 0.8)
+	for i in 2:
+		var want := (-9.0 if _track == "battle" else -11.0) + mv if i == _mi and _track != "" and _rest <= 0.0 else -70.0; var m := _mus[i]
+		m.volume_db = move_toward(m.volume_db, want, dt * (26.0 if want > m.volume_db else (22.0 if _track == "battle" or _heat > 0.0 else 9.0)))
+		if m.playing and m.volume_db < -66.0 and want < -60.0: m.stop()
+		var a := _amb[i]; var wa := -15.0 + av if i == _ai and _air != "" else -70.0; a.volume_db = move_toward(a.volume_db, wa, dt * (24.0 if wa > a.volume_db else 14.0))
+		if a.playing and a.volume_db < -66.0 and wa < -60.0: a.stop()
+## The piece follows the place, the hour and the danger. A quiet piece is heard two or three times, then the land speaks alone for a while.
+func _choose() -> void:
+	var home: Node = Game.world.get_parent() if Game.world else null; var at_title: bool = home != null and is_instance_valid(home.get("title")); var want := ""
+	if at_title or Game.world == null: want = "title"
+	elif _heat > 0.0: want = "battle"
+	elif Game.is_night(): want = "night" if TRACK.get(Game.biome, "vale") not in ["deep", "ember"] else TRACK[Game.biome]
+	else: want = TRACK.get(Game.biome, "vale")
+	if want != _track:
+		var st := _get_stream("m_" + want)
+		if st: _track = want; _mi = 1 - _mi; _mus[_mi].stream = st; _mus[_mi].volume_db = -40.0; _mus[_mi].play(); _mood_t = 0.0; _rest = 0.0
+	elif want not in ["title", "battle"] and _rest <= 0.0 and _mus[_mi].stream and _mood_t > _mus[_mi].stream.get_length() * 2.0 - 5.0: _rest = randf_range(45.0, 90.0); _mood_t = -_rest
+	elif _rest <= 0.0 and not _mus[_mi].playing and _mus[_mi].stream: _mus[_mi].volume_db = -40.0; _mus[_mi].play(); _mood_t = 0.0
+	if Game.world == null: return
+	var w: String = Game.weather_in(Game.biome); var air := "rain" if w in ["rain", "storm"] else ("snow" if w == "snow" else ("wind" if w in ["sandstorm", "ashfall"] else String(AIR.get(Game.biome, "wind"))))
+	if air == "birds" and Game.is_night(): air = "night"
+	if air != _air: var sa := _get_stream("a_" + air); if sa: _air = air; _ai = 1 - _ai; _amb[_ai].stream = sa; _amb[_ai].volume_db = -40.0; _amb[_ai].play(randf() * 8.0)
+
 func play(n: String, pitch := 1.0, db := -7.0) -> void:
-	if not _s.has(n): return
+	if not _on: return
+	if n == "craft": n = "hammer"
+	elif n == "hit": n = "hit_brawn"
+	var st := _get_stream(n); if st == null: return
+	var now := Time.get_ticks_msec(); if now - int(_last.get(n, -999)) < 45: return
+	_last[n] = now
 	for p in _pool:
-		if not p.playing: p.stream = _s[n]; p.pitch_scale = pitch * randf_range(0.95, 1.05); p.volume_db = db + linear_to_db(clampf(float(Game.P.get("settings", {}).get("vol", 0.8)), 0.001, 1.0)); p.play(); return
-func _make(n: String) -> AudioStreamWAV:
-	var d: float = {"thunder": 1.8, "wind": 4.0, "rain": 3.0, "night": 4.0, "evolve": 1.6, "level": 0.8, "quest": 0.9, "roar": 0.6, "chirp": 0.45, "heal": 0.6, "craft": 0.35, "pulse": 0.18}.get(n, 0.22); var N := int(d * RATE); var b := PackedByteArray(); b.resize(N * 2); var lp := 0.0; var ph := 0.0; var loop := n in ["wind", "rain", "night"]; var rng := RandomNumberGenerator.new(); rng.seed = hash(n)
-	for i in N:
-		var t := float(i) / RATE; var u := t / d; var ns := rng.randf_range(-1, 1); var v := 0.0; var env := pow(1.0 - u, 2.0)
-		match n:
-			"hit": lp += (ns - lp) * 0.35; v = (lp * 0.9 + sin(TAU * (150 - 90 * u) * t) * 0.8) * env
-			"throw": lp += (ns - lp) * (0.1 + 0.35 * u); v = lp * sin(PI * u) * 1.1
-			"chop": lp += (ns - lp) * 0.5; v = (lp * 0.7 + sin(TAU * 210 * t) * 0.5) * pow(1 - u, 5)
-			"step": lp += (ns - lp) * 0.12; v = lp * pow(1 - u, 6) * 1.5
-			"click": v = sin(TAU * 900 * t) * pow(1 - u, 8) * 0.5
-			"pulse": v = sin(TAU * 520 * t) * env * 0.6
-			"fail": v = sin(TAU * (240 - 120 * u) * t) * env * 0.6
-			"thunder": lp += (ns - lp) * 0.025; v = lp * 4.5 * env * (0.6 + 0.4 * sin(t * 23))
-			"roar": ph += TAU * (95 + 60 * sin(PI * u) + 14 * sin(t * 90)) / RATE; lp += (ns - lp) * 0.2; v = (fmod(ph / TAU, 1.0) * 1.2 - 0.6 + lp * 0.6) * sin(PI * u)
-			"chirp": ph += TAU * (2300 + 700 * sin(t * 60) + 500 * u) / RATE; v = sin(ph) * absf(sin(PI * u * 3)) * 0.35
-			"wind": lp += (ns - lp) * 0.03; v = lp * 2.2 * (0.65 + 0.35 * sin(TAU * u))
-			"rain": lp += (ns - lp) * 0.45; v = lp * 0.55
-			"night": v = sin(TAU * 4200 * t) * (0.12 if fmod(t, 0.5) < 0.18 and fmod(t, 0.04) < 0.02 else 0.0)
-			_:
-				var seq: Array = {"level": [523, 659, 784, 1046], "evolve": [392, 523, 659, 784, 988, 1175], "quest": [440, 554, 659], "heal": [660, 880], "craft": [330, 440]}[n]; var k := mini(int(u * seq.size()), seq.size() - 1); var lt := fmod(u * seq.size(), 1.0); v = (sin(TAU * seq[k] * t) + 0.35 * sin(TAU * seq[k] * 2 * t)) * (1 - lt * 0.7) * 0.4 * (1 - u * 0.4) * minf(1.0, lt * 20)
-		b.encode_s16(i * 2, int(clampf(v, -1, 1) * 26000))
-	var s := AudioStreamWAV.new(); s.format = AudioStreamWAV.FORMAT_16_BITS; s.mix_rate = RATE; s.data = b
-	if loop: s.loop_mode = AudioStreamWAV.LOOP_FORWARD; s.loop_end = N
-	return s
+		if not p.playing: p.stream = st; p.pitch_scale = maxf(0.05, pitch * randf_range(0.96, 1.04)); p.volume_db = db + _vol("vol", 0.8); p.play(); return
+## Something sounds at a place: quieter with distance, silent beyond `far`.
+func at(n: String, p: Vector3, pitch := 1.0, db := -7.0, far := 60.0) -> void:
+	if not _on: return
+	var c := get_viewport().get_camera_3d(); if c == null: return
+	var d := c.global_position.distance_to(p); if d < far: play(n, pitch, db - 20.0 * log(1.0 + maxf(0.0, d - 5.0) / 11.0) / log(10.0))
+func voice(b: Beast, db := -11.0, pitch := 1.0) -> void:
+	if _on: at("v_" + String(VOICE.get(b.model.body, "small")), b.global_position, pitch * clampf(1.15 / pow(maxf(b.model.size, 0.2), 0.38), 0.55, 1.7), db, 45.0)
+func step(p: Vector3, db := -21.0, pitch := 1.0) -> void:
+	if not _on or Game.world == null: return
+	var W: World = Game.world; var g: String = "water" if W.height_at(p.x, p.z) < 0.05 else ("dirt" if W.trodden(p.x, p.z) > 0.45 else String(GROUND.get(W.biome_at(p.x, p.z), "grass"))); at("step_%s%d" % [g, randi() % 2], p, pitch, db, 26.0)
