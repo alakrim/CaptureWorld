@@ -19,9 +19,9 @@ The goal is the picture in `docs/art/style_reference.jpg`. Compare with `tools/p
 - A new Warden is led by one hint at a time (`src/core/guide.gd`, `src/ui/hint_view.gd`), kept in the save and switchable; markers lead the way until the first task is done. Controller sticks and in-game buttons work, menus do not yet.
 
 ## Still open
-1. **Lands**: all ten have shapes and ground of their own. The heather painted on the ground in Stormcrest looks like dots up close; the organ in Hollow Deep gets lost before dark cliffs; the Broken Sky Road and the Still Cascade are hidden from the altars.
-2. **Beasts**: about 40 bodies are still generated. The riders of trunkcoil sit a little high, flowlet's front arm crosses its mouth.
-3. **Measuring**: triangle counts swing with where the beasts stand; a repeatable reading of the world alone is missing.
+1. **Verdant Vale against the reference**: tree crowns are flat parasols, grey cliffs crowd the distance where a misty valley should open, stone too blue, bushes too smooth. In work.
+2. **Beasts**: ignis' mane and flora_grazor's cloak of leaves against the reference, then twelve of the roughly 40 bodies that are still generated.
+3. **Budget**: `tools/play.sh out.jpg budget` reads the world alone (repeatable) and with beasts; near-oak stands at 417k of 420k.
 4. **First steps** were checked in staged scenes, not in ten real minutes of play by a stranger.
 5. **Real devices**: frame rate and the on-screen keyboard have not been tried on a phone; no iOS build yet.
 6. Windows and Linux builds are old; rebuild them before anyone plays on a computer or handheld.
