@@ -289,5 +289,11 @@ func _ready() -> void:
 		"talk": tp(2.6, 364.0, 0.0); await w(8); M.interact(); await w(int(arg) if arg != "" else 4)
 	shot(a[0])
 func shot(p: String) -> void:
+	# PAD=down,right walks the menu frame by controller before the picture
+	if OS.has_environment("PAD"):
+		for d in OS.get_environment("PAD").split(",", false):
+			var e := InputEventJoypadButton.new(); e.button_index = {"left": JOY_BUTTON_DPAD_LEFT, "right": JOY_BUTTON_DPAD_RIGHT, "up": JOY_BUTTON_DPAD_UP, "down": JOY_BUTTON_DPAD_DOWN}[d]; e.pressed = true; get_viewport().push_input(e)
+			var up: InputEventJoypadButton = e.duplicate(); up.pressed = false; get_viewport().push_input(up); await w(2)
+		await w(10)
 	var im := await grab(); print("beasts ", Game.world.eco.beasts.size() if Game.world else 0, " draws ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " prims ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
 	im.save_jpg(p, 0.92); get_tree().quit()

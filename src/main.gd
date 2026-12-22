@@ -16,11 +16,12 @@ var _use := {}
 var _t := 0.0
 var _hits := {}
 var ui: CanvasLayer
+var nav: FocusNav
 var title: Control
 var _biome_seen := ""
 
 func _ready() -> void:
-	get_tree().auto_accept_quit = true; ui = CanvasLayer.new(); add_child(ui)
+	get_tree().auto_accept_quit = true; ui = CanvasLayer.new(); add_child(ui); nav = FocusNav.new(); nav.main = self; add_child(nav)
 	if Game.load_save(): Game.quality = int(Game.P.settings.get("quality", Game.quality))
 	if "--autoplay" in OS.get_cmdline_user_args(): Game.new_profile("Tester", "ignis"); start(); return
 	_title()

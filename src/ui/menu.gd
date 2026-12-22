@@ -124,6 +124,13 @@ func toggle() -> void:
 		_renaming = ""
 		if tab == "Trade": tab = "Beasts"
 
+## One step out: a half-typed name, a doubt, a page within a page, then the journal itself.
+func back() -> void:
+	if _renaming != "": _renaming = ""; again()
+	elif _confirm != "": _confirm = ""; again()
+	elif tab == "Bestiary" and DB.beasts.has(_sel): _sel = ""; again()
+	else: toggle()
+
 func open(t: String) -> void:
 	_sel = ""
 	_item = ""

@@ -227,6 +227,75 @@ func guide() -> void:
 	Game.journal.emit("capture", "bramlet", 1, {}); ok(Guide.done("bond"), "bonding teaches bond")
 	M.menu.open("Map"); await frames(2); ok(Guide.done("map"), "opening the map teaches map"); M.menu.toggle()
 	M.player.roll = 0.3; await frames(1); ok(Guide.done("dodge"), "rolling teaches dodge")
+	await pads()
+
+## Every page by controller: the frame can be walked to each thing that can be pressed.
+func pad(b: int) -> void:
+	for down in [true, false]:
+		var e := InputEventJoypadButton.new(); e.button_index = b; e.pressed = down; get_viewport().push_input(e)
+	await frames(1)
+func key(k: int) -> void:
+	var e := InputEventKey.new(); e.physical_keycode = k; e.pressed = true; get_viewport().push_input(e); await frames(1)
+func walk(what: String) -> void:
+	var nav := M.nav
+	await frames(4)
+	var all := nav.candidates()
+	ok(all.is_empty() or (nav.cur != null and nav.cur in all), what + ": the frame is on something")
+	if all.is_empty(): return
+	var seen := {nav.cur: true}; var todo := [nav.cur]
+	while not todo.is_empty():
+		var c: Control = todo.pop_back()
+		for b in [JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_DOWN]:
+			nav.put(c); var was: float = c.value if c is Slider else 0.0
+			await pad(b)
+			if c is Slider: c.value = was
+			if nav.cur != null and not seen.has(nav.cur): seen[nav.cur] = true; todo.append(nav.cur)
+	var lost := all.filter(func(c): return not seen.has(c))
+	ok(lost.is_empty(), "%s: %d of %d not reached by pad, first %s" % [what, lost.size(), all.size(), "" if lost.is_empty() else str(lost[0].get_global_rect())])
+
+func pads() -> void:
+	var nav := M.nav; var P: Dictionary = Game.P; var m := M.menu
+	P.party.append(Rules.new_beast("nubbin", 6)); P.box.append(Rules.new_beast("sowkin", 4)); P.seen["nubbin"] = true; P.caught["nubbin"] = true
+	for i in ["sweet_berry", "stone_rough", "wood", "stone", "fiber"]:
+		if DB.items.has(i): P.inv[i] = 9
+	var touch := InputEventScreenTouch.new(); touch.pressed = true; get_viewport().push_input(touch); await frames(2)
+	ok(not nav.on, "a finger never sees the frame")
+	m.toggle(); await frames(3); ok(not nav.on, "nor on the journal")
+	await pad(JOY_BUTTON_DPAD_DOWN); ok(nav.on and nav.cur != null, "the first press shows the frame")
+	var tabs := [m.tab]
+	for i in GameMenu.TABS.size():
+		await walk("journal " + m.tab)
+		await pad(JOY_BUTTON_RIGHT_SHOULDER); tabs.append(m.tab)
+	ok(GameMenu.TABS.all(func(t): return t in tabs) and m.tab == tabs[0], "the shoulder buttons go round every tab")
+	m.show_tab("Beasts")
+	for i in MenuBeasts.PARTS.size(): m._part = i; m.again(); await walk("beast " + MenuBeasts.PARTS[i])
+	m._sel = P.box[0].uid; m._part = 0; m.again(); await walk("camp beast")
+	m._renaming = m._sel; m.again(); await walk("renaming"); await pad(JOY_BUTTON_B); ok(m.visible and m._renaming == "", "back leaves the name alone, not the journal")
+	m.open("Bestiary"); m._sel = "nubbin"; m.again(); await walk("bestiary entry"); await pad(JOY_BUTTON_B); ok(m.visible and m._sel == "", "back returns to the list")
+	m.open("Trade"); await walk("trade")
+	await pad(JOY_BUTTON_B); ok(not m.visible and not M.player.busy, "back closes the journal")
+	m.open("Options"); await frames(4); var sl: Array = nav.candidates().filter(func(c): return c is Slider); nav.put(sl[1]); var was: float = sl[1].value; await pad(JOY_BUTTON_DPAD_LEFT); ok(sl[1].value < was, "left turns a slider down"); sl[1].value = was
+	await key(KEY_ESCAPE); ok(not m.visible, "escape closes it too")
+	M.player.busy = true; M.hud.visible = false
+	var chose := []; M.dialog.say("Camp", "Resting heals everyone and passes the night.", [["Rest", func(): chose.append("rest")], ["Cook", func(): chose.append("cook")], ["Leave"]])
+	await walk("talk")
+	await pad(JOY_BUTTON_B); ok(not M.dialog.visible and chose.is_empty(), "back takes the way out")
+	M.dialog.say("Camp", "Resting.", [["Rest", func(): chose.append("rest")], ["Leave"]]); await frames(4); await key(KEY_ENTER); await key(KEY_ENTER)
+	ok(chose == ["rest"] and not M.dialog.visible, "enter finishes the words, then takes the first choice")
+	# the title, up to the choice of the first beast
+	Game.save(); M.queue_free(); await frames(3); Game.world = null
+	M = load("res://scenes/main.tscn").instantiate(); add_child(M); await frames(3); nav = M.nav
+	var t: Title = M.title
+	for i in 200:
+		if t.ready_world: break
+		await frames(1)
+	await pad(JOY_BUTTON_DPAD_DOWN); await walk("title")
+	for to in ["options", "join", "warden"]:
+		t.go(to, false); await walk("title " + to); await pad(JOY_BUTTON_B); ok(t.page == "home", "back from " + to); await frames(15)
+	t.go("starter", false); await walk("first beast")
+	var other: String = DB.starters.filter(func(i): return i != t.pick)[0]; await frames(2); nav.put(t._tags[other]); await pad(JOY_BUTTON_A); ok(t.pick == other, "a beast is chosen by pad")
+	await frames(3); ok(nav.cur == t._tags[other], "and the frame stays on it")
+	await pad(JOY_BUTTON_B); ok(t.page == "warden", "back to the Warden"); await frames(15)
 
 ## The one wind: gusts stay within bounds, the field turns smoothly and a storm blows harder.
 func wind() -> void:

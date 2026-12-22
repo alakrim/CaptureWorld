@@ -309,7 +309,7 @@ func _warden() -> void:
 		b.size_flags_horizontal = SIZE_EXPAND_FILL
 	Kit.label(v, "Drag to turn around.", 14, UI.FADED)
 	if has_journey: Kit.label(v, "A new journey replaces the one you have.", 15, UI.BAD, null, true)
-	Kit.button(v, "Meet your companion", func(): go("starter"), true, true, "next")
+	Kit.button(v, "Meet your companion", func(): go("starter"), true, true, "next").set_meta("first_focus", true)
 
 func _starter() -> void:
 	var view := _view()
@@ -329,6 +329,7 @@ func _starter() -> void:
 				pick = id
 				_ui_show.call_deferred())
 		t.mouse_filter = MOUSE_FILTER_STOP
+		t.selected = pick == id
 		_tags[id] = t
 	var d: Dictionary = DB.beasts[pick]
 	var h := 156.0
