@@ -118,6 +118,34 @@ func collide(p: Vector3, r: float) -> Vector3:
 	for s in solids:
 		var d2 := Vector2(p.x - s[0].x, p.z - s[0].z); var l2 := d2.length()
 		if l2 < s[1] + r and l2 > 0.001: d2 = d2 / l2 * (s[1] + r); p.x = s[0].x + d2.x; p.z = s[0].z + d2.y
+	return _stone(p, r)
+var _faces := {}              # 16 m cell -> cliff pieces standing there: [foot, right, out, breadth, profile row, height of the brow, lean]
+var stone_out := Vector2.ZERO   # the way out of the face last touched, for climbers
+var _front := PackedFloat32Array()
+func _index_cliffs() -> void:
+	_front = FileAccess.get_file_as_bytes("res://assets/world/cliff_front.bin").to_float32_array()
+	var f := FileAccess.get_file_as_bytes("res://assets/world/cliffs.bin").to_float32_array()
+	for i in range(0, f.size(), 7):
+		var a := f[i + 3]; var sxz := f[i + 4]; var q := [Vector3(f[i], f[i + 1], f[i + 2]), Vector2(cos(a), -sin(a)), Vector2(sin(a), cos(a)), sxz, int(f[i + 6]) * 17, [4.0, 8.0, 13.0][int(f[i + 6]) / 2] * f[i + 5] * 0.84, 0.19 * sxz / f[i + 5]]
+		var R := 5.2 * sxz
+		for cz in range(floori((f[i + 2] - R) / 16.0), floori((f[i + 2] + R) / 16.0) + 1):
+			for cx in range(floori((f[i] - R) / 16.0), floori((f[i] + R) / 16.0) + 1):
+				var c := Vector2i(cx, cz)
+				if not _faces.has(c): _faces[c] = []
+				_faces[c].append(q)
+## cliff faces are walls: whoever walks up to one stops where the stone is seen to stand, further in the higher they hang
+func _stone(p: Vector3, r: float) -> Vector3:
+	stone_out = Vector2.ZERO
+	for q in _faces.get(Vector2i(floori(p.x / 16.0), floori(p.z / 16.0)), []):
+		var foot: Vector3 = q[0]
+		if p.y > foot.y + q[5] - 0.5 or p.y < foot.y - 2.5: continue
+		var d := Vector2(p.x - foot.x, p.z - foot.z); var sxz: float = q[3]; var right: Vector2 = q[1]; var out: Vector2 = q[2]
+		var u: float = (d.dot(right) / sxz + 4.8) / 0.6; var v: float = d.dot(out)
+		if u < 0.0 or u > 16.0 or v < -1.5 * sxz: continue
+		var i := mini(int(u), 15); var z: float = lerpf(_front[q[4] + i], _front[q[4] + i + 1], u - i)
+		if z < -3.0: continue
+		var push: float = z * sxz - q[6] * maxf(0.0, p.y - foot.y) + r - v
+		if push > 0.0: p.x += out.x * push; p.z += out.y * push; stone_out = out
 	return p
 var smoke: Array = []         # [where, how much] chimneys that are lit
 var solids: Array = []        # [pos, radius] from village and camp structures
@@ -125,7 +153,7 @@ var solids: Array = []        # [pos, radius] from village and camp structures
 # ---- building the view ----
 func _ready() -> void:
 	headless = DisplayServer.get_name() == "headless"
-	solids.append_array(Landmarks.solids(self))
+	solids.append_array(Landmarks.solids(self)); _index_cliffs()
 	if headless: return
 	var ht := Image.create_from_data(1601, 1601, false, Image.FORMAT_RG8, h_raw); _tex.height = ImageTexture.create_from_image(ht)
 	for n in ["ground", "normal", "aux", "rock"]:

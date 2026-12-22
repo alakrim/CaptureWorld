@@ -23,6 +23,8 @@ var grounded := true
 var gliding := false
 var swimming := false
 var climbing := false
+var _ripple := 0.0
+var _face := Vector2.ZERO      # the way out of the cliff the Warden hangs on
 var riding := false
 var downed := false
 var yaw := 0.0
@@ -139,7 +141,7 @@ func _move(dt: float) -> void:
 	if gliding: spd = maxf(spd, 6.0) * 1.35; if mag < 0.1: dir = Vector3(-sin(yaw), 0, -cos(yaw))
 	var want := dir.normalized() * spd if dir.length() > 0.01 else Vector3.ZERO; vel = vel.lerp(want, minf(1.0, dt * (10.0 if grounded else 3.0)))
 	# steep ground: climb with stamina, otherwise slide
-	climbing = false
+	var hung := climbing and _face != Vector2.ZERO; climbing = false
 	if grounded and not mount and n.y < 0.62 and not swimming:
 		var into := vel.dot(Vector3(n.x, 0, n.z).normalized())
 		if into < -0.3 and P.stamina > 0.5: climbing = true; vel *= 0.36; P.stamina -= dt * 10.0
@@ -147,10 +149,20 @@ func _move(dt: float) -> void:
 	var np := p + vel * dt; np.x = clampf(np.x, -1590, 1590); np.z = clampf(np.z, -1590, 1590)
 	var gh := W.height_at(np.x, np.z); if mount and rk != "flying" and gh < -0.6 and rk != "water": np.x = p.x; np.z = p.z; gh = g
 	np = W.collide(np, 0.35 if not mount else companion.model.radius() * 0.6); gh = W.height_at(np.x, np.z)
-	var floor_y := maxf(gh, -0.95) if not mount else maxf(gh, 0.0 if rk == "flying" else -0.4)
+	# a cliff face: press on and the Warden goes up it, hand over hand, and swings over the brow
+	var face := W.stone_out; var press := -Vector2(want.x, want.z).dot(face) if face != Vector2.ZERO else 0.0; var cling := false
+	if not mount and not swimming and not gliding and roll <= 0.0 and act <= 0.0:
+		if press > 0.6 and P.stamina > 0.5:
+			cling = true; climbing = true; _face = face; P.stamina = maxf(0.0, P.stamina - dt * 7.0); vel = vel.lerp(Vector3.ZERO, minf(1.0, dt * 8.0))
+		elif face == Vector2.ZERO and hung and grounded: vy = 4.4; grounded = false; vel = Vector3(-_face.x, 0, -_face.y) * 4.2; np.y += 0.36; _face = Vector2.ZERO; Sfx.play("flap", 1.0, -16)
+	if face == Vector2.ZERO and not climbing: _face = Vector2.ZERO
+	var floor_y := maxf(gh, -0.80 if swimming else -0.95) if not mount else maxf(gh, 0.0 if rk == "flying" else -0.4)
 	if mount and rk == "flying": var up := (1.0 if jump_held else 0.0) - (1.0 if crouching else 0.0); vy = lerpf(vy, up * 6.0 - (0.0 if mag > 0.2 or up != 0 else 2.0), dt * 3.0); np.y = maxf(floor_y, p.y + vy * dt); grounded = np.y <= floor_y + 0.1
+	elif cling: vy = 0.0; gliding = false; grounded = true; np.y = maxf(p.y + dt * 2.1, floor_y)
 	else:
-		vy -= dt * 20.0; gliding = jump_held and vy < 0.0 and not grounded and Game.count("glider") > 0 and P.stamina > 0.0 and not mount and p.y - floor_y > 1.0
+		vy -= dt * 20.0
+		if face != Vector2.ZERO and vy < -5.0: vy = -5.0            # out of breath: down the stone on heels and hands
+		gliding = jump_held and vy < 0.0 and not grounded and Game.count("glider") > 0 and P.stamina > 0.0 and not mount and p.y - floor_y > 1.0
 		if gliding: vy = maxf(vy, -1.7); P.stamina -= dt * 3.0
 		np.y = p.y + vy * dt
 		if np.y <= floor_y + (0.35 if grounded and vy <= 0.0 else 0.0):
@@ -158,9 +170,13 @@ func _move(dt: float) -> void:
 			if not grounded and vy < -4.0: FX.one.dust(np, Game.world.dust_color(np), clampi(int(-vy * 0.5), 2, 7), 0.30, 1.6)
 			np.y = floor_y; vy = 0.0; grounded = true
 		else: grounded = false
+	if swimming or (mount and np.y < -0.05 and gh < -0.4):
+		_ripple -= dt * (1.0 + minf(speed_now, 6.0) * 0.35)
+		if _ripple <= 0.0: _ripple = 0.9; FX.one.ripple(np, 0.75 if not mount else companion.model.radius() * 1.3)
 	speed_now = Vector2(vel.x, vel.z).length(); global_position = np; P.stats.walked = float(P.stats.walked) + speed_now * dt; _step += speed_now * dt
 	if _step > 25.0: Game.journal.emit("travel", "any", _step, {}); _step = 0.0
 	if vel.length() > 0.3 and (lock == null or sprint or roll > 0): yaw = lerp_angle(yaw, atan2(-vel.x, -vel.z), minf(1.0, dt * 10.0))
+	elif cling: yaw = lerp_angle(yaw, atan2(face.x, face.y), minf(1.0, dt * 10.0))
 	elif lock and act > 0.0: var d := lock.global_position - np; yaw = lerp_angle(yaw, atan2(-d.x, -d.z), minf(1.0, dt * 10.0))
 	model.rotation.y = yaw
 	if mount: companion.global_position = np; companion.yaw = yaw; companion.model.rotation.y = yaw; companion.model.speed = speed_now; companion.alt = 0.0; companion.model.pose = "fly" if rk == "flying" and not grounded else ("swim" if rk == "water" and gh < 0 else "idle"); var st: Vector3 = companion.model.seat(); var bs := companion.model.motion.back_shift(); model.position.y = st.x - 0.72 + bs.y * 0.9; motion.ride_width = clampf(float(companion.model.geo.half) * companion.model.size * 1.1, 0.3, 1.0); model.position = Vector3(0, model.position.y, 0) + Basis(Vector3.UP, yaw) * Vector3(0, 0, st.z); seat_back = st.y - st.z

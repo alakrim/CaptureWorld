@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Cliff faces: a few big worn rock masses that stand in front of the island's scarps, in three silhouettes
-(buttress, broken wall, terraced slope), with a grass lip over the edge and scree at the foot. The far version
+(buttress, broken wall, terraced slope), with a cushion of turf over the brow and here and there scree at the foot. The far version
 is only a handful of big planes: one side catches the light, one falls in shade, one grassy line along the top.
  assets/props/cliff_<height>_<variant>.glb and ..._far.glb; placed by bake_world.py, painted by shaders/rock.gdshader.
 Vertex colour: R soft light and occlusion, G how much grass lies on top. The face looks along +Z, the foot is y=0."""
@@ -19,7 +19,7 @@ class Mass:
         j=lambda a: r.uniform(-a,a)
         plane((0,-1,0),(cx,-1.2,0)); plane((0,0,-1),(cx,0,z0))
         plane((j(.16),lean+j(.04),1),(cx,0,z1))                                   # the broad sloping face
-        s_=.10+.16*(h>10); plane((-1,s_+j(.08),j(.22)),(x0,0,z0*.3)); plane((1,s_+j(.08),j(.22)),(x1,0,z0*.3))   # tall ones taper: masses, not posts
+        s_=.10+.03*(h>10); plane((-1,s_+j(.08),j(.22)),(x0,0,z0*.3)); plane((1,s_+j(.08),j(.22)),(x1,0,z0*.3))   # tall ones taper: masses, not posts
         plane((j(tilt),1,j(.08)+.05),(cx,h,(z0+z1)/2))                            # the top, never level
         zt=z1-lean*h
         if worn:   # the weather takes the edges: the brow, the two front corners, one long oblique break
@@ -72,29 +72,68 @@ def emit(M,pts,F,R,G,flat=.72):
     v=t.reshape(-1,3); n=fn.repeat(3,0)*flat+vn[F].reshape(-1,3)*(1-flat); n/=np.linalg.norm(n,axis=1,keepdims=True)+1e-9
     M.add(v,np.arange(len(v)).reshape(-1,3),n,np.c_[np.clip(R(v,n),0,1),np.clip(G(v,n),0,1),np.zeros(len(v))],np.zeros((len(v),2)),"root")
 
-def lip(M,r,m,others):
-    """turf that hangs over the brow, ragged and uneven; only where the brow is in the open"""
-    V=m.hull()[0]; br=V[V[:,1]>V[:,1].max()-min(2.2,m.h*.3)]; x0,x1=br[:,0].min()+.35,br[:,0].max()-.35   # the brow is narrower than the foot
-    w=x1-x0; n=max(3,int(w/.8)); rows=[]
-    for i in range(n+1):
-        x=x0+w*i/n+r.uniform(-.12,.12); z=m.front(x,m.h*.8); y=m.top(x,z)
-        for _ in range(4): z=m.front(x,y-.25); y=m.top(x,z)
-        hang=r.uniform(.15,.45) if i%2 else r.uniform(.4,1.2)*(1 if m.h>6 else .5)
-        rows.append([(x,m.top(x,z-.8)+.05,z-.8),(x,y+.10,z+.16),(x+r.uniform(-.15,.15),y-hang,m.front(x,y-hang)+.10)])
-    P=np.array(rows).reshape(-1,3); F=[]
-    for i in range(n):
-        for k in (0,1): a=i*3+k; F+=[(a,a+1,a+4),(a,a+4,a+3)]
-    F=np.array(F); hid=np.array([any(o.depth(p)>.3 for o in others) for p in P]); ok=[not hid[F[k*4:k*4+4]].any() for k in range(n)]; ok=[ok[k] and ((k>0 and ok[k-1]) or (k<n-1 and ok[k+1])) for k in range(n)]   # no lone scraps of turf
-    teeth=[]; P=list(P)
-    for k in range(n):
-        if not ok[k]: continue
-        a,b=P[k*3+2],P[k*3+5]
-        for u in (.3,.75):
-            q=a+(b-a)*u; y=q[1]-r.uniform(.2,.55)*(1 if m.h>6 else .5); teeth.append((len(P),len(P)+1,len(P)+2)); P+=[a+(b-a)*(u-.28),a+(b-a)*(u+.22),np.array([q[0],y,m.front(q[0],y)+.10])]
-    P=np.array(P); F=np.array([f for k in range(n) if ok[k] for f in F[k*4:k*4+4]]+teeth,int).reshape(-1,3)
-    if not len(F): return
-    fn=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]); bad=fn@np.array([0,1,1])<0; F[bad]=F[bad][:,::-1]
-    emit(M,P,F,lambda v,nn: .62+.36*np.clip((v[:,1]-P[:,1].max()+1.3)/1.3,0,1),lambda v,nn: np.ones(len(v)),flat=.35)
+def cushion(M,r,pts,F,m,others):
+    """turf lies thick and rounded on the brow and hangs over it in blades and strands. It is built from the
+    rock's own top edge, so nothing floats; a mass with no flat top gets none"""
+    t=pts[F]; fn=np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0]); area=np.linalg.norm(fn,axis=1)/2; fn/=2*area[:,None]+1e-9
+    top=(fn[:,1]>.82)&(t[:,:,1].mean(1)>m.h*.6)
+    if area[top].sum()<1.: return
+    edges={}
+    for f in F[top]:
+        for k in range(3): a,b,c=f[k],f[(k+1)%3],f[(k+2)%3]; edges.setdefault((min(a,b),max(a,b)),[]).append(c)
+    nxt={}; norm={}
+    for (a,b),cs in edges.items():
+        if len(cs)!=1: continue
+        d=pts[b]-pts[a]; o=unit((-d[2],0,d[0])+np.array([1e-9,0,0]))
+        if o@(pts[cs[0]]-pts[a])>0: o=-o
+        if o[2]<.3: continue
+        mid=(pts[a]+pts[b])/2
+        if any(q.depth(mid)>.3 for q in others): continue
+        a,b=(a,b) if pts[a][0]<pts[b][0] else (b,a); nxt[a]=b; norm[a]=o
+    ends=set(nxt.values())
+    for start in [a for a in nxt if a not in ends]:
+        V=[pts[start]]; O=[norm[start]]; a=start
+        while a in nxt:
+            b=nxt.pop(a); n=max(1,int(np.linalg.norm(pts[b]-pts[a])/.6))
+            for k in range(1,n+1): V.append(pts[a]+(pts[b]-pts[a])*k/n); O.append(norm[a])
+            a=b
+        V=np.array(V); L=np.linalg.norm(np.diff(V,axis=0),axis=1).sum()
+        if L<1.2: continue
+        O=np.array(O); O=unit_rows(O+np.r_[O[:1],O[:-1]]+np.r_[O[1:],O[-1:]])
+        n=len(V); T=np.array([r.uniform(.30,.48) for _ in range(n)])*(1 if m.h>6 else .75); T[0]*=.3; T[-1]*=.3
+        w=np.ones(n); w[0]=w[-1]=.35; up=np.array([0.,1,0])
+        sec=[(-.60,-.06,.95),(-.28,.80,1.0),(.14,.90,1.0),(.38,.20,.85),(.30,-.55,.40),(-.06,-.70,.25)]
+        P=np.array([[V[i]+O[i]*u*w[i]*(1.15 if i%2 else .95)+up*v*T[i] for u,v,_ in sec] for i in range(n)]); K=len(sec)
+        Fq=[]
+        for i in range(n-1):
+            for k in range(K-1): a=i*K+k; Fq+=[(a,a+1,a+K+1),(a,a+K+1,a+K)]
+        P=P.reshape(-1,3); Fq=np.array(Fq); light=np.array([q[2] for q in sec]*n)
+        g=np.cross(P[Fq[:,1]]-P[Fq[:,0]],P[Fq[:,2]]-P[Fq[:,0]]); c=np.repeat(V,2*(K-1),axis=0)[:len(Fq)]
+        if (g*(P[Fq].mean(1)-c-np.array([0,.02,0]))).sum()<0: Fq=Fq[:,::-1]
+        idx={tuple(np.round(q,4)):l for q,l in zip(P,light)}
+        emit(M,P,Fq,lambda v,nn: np.array([idx[tuple(np.round(q,4))] for q in v]),lambda v,nn: np.ones(len(v)),flat=.1)
+        blades=[]; tone=[]
+        def blade(a,tip,half,side,l0,l1):
+            tri=[a-side*half,tip,a+side*half]; blades.extend(tri); tone.extend([l0,l1,l0]); blades.extend(tri[::-1]); tone.extend([l0,l1,l0])
+        s_=0.
+        while s_<L:
+            acc=0.
+            for i in range(n-1):
+                l=np.linalg.norm(V[i+1]-V[i])
+                if acc+l>=s_ or i==n-2: break
+                acc+=l
+            u=np.clip((s_-acc)/(l+1e-9),0,1); q=V[i]+(V[i+1]-V[i])*u; o=unit(O[i]+(O[i+1]-O[i])*u); side=unit(np.cross(up,o)); th=T[i]+(T[i+1]-T[i])*u
+            vine=r.random()<.12 and m.h>5
+            for k in range(2 if vine else 3):
+                a=q+o*.34+up*th*.15+side*r.uniform(-.16,.16)
+                ln=r.uniform(.8,1.5) if vine else r.uniform(.25,.62)
+                blade(a,a+o*r.uniform(.02,.14)-up*ln+side*r.uniform(-.15,.15),.07 if not vine else .055,side,.75,.55 if vine else .7)
+            a=q-o*r.uniform(0,.3)+up*th*.7
+            for k in range(2): blade(a+side*r.uniform(-.15,.15),a+o*r.uniform(-.1,.2)+up*r.uniform(.2,.42)+side*r.uniform(-.2,.2),.06,side,.8,1.0)
+            s_+=r.uniform(.26,.42)
+        B=np.array(blades); idx2={k:l for k,l in enumerate(tone)}
+        M.add(B,np.arange(len(B)).reshape(-1,3),np.tile(unit((0,1,.5)),(len(B),1)),np.c_[np.array(tone),np.ones(len(B)),np.zeros(len(B))],np.zeros((len(B),2)),"root")
+def unit_rows(v): return v/(np.linalg.norm(v,axis=1,keepdims=True)+1e-9)
 def scree(M,r,x,z,s):
     P=np.array([np.array([x,s*.22,z])+unit(r.normal(0,1,3))*s*np.array([1.,.66,.85])*r.uniform(.72,1.05) for _ in range(11)])
     emit(M,P,outward(P,ConvexHull(P).simplices),lambda v,n: .66+.30*np.clip(v[:,1]/s,0,1),lambda v,n: np.zeros(len(v)),flat=.8)
@@ -119,6 +158,9 @@ def layout(kind,h,r):
         add(-4.6,-.9+j(.6),-1.6,1.25,h*r.uniform(.50,.62),lean=.42,tilt=.2)
         add(-1.4+j(.5),3.9,-1.8,.95,h*r.uniform(.32,.44),lean=.40,tilt=.18)
         add(1.8+j(.4),5.0,-1.8,.55,h*r.uniform(.60,.72),lean=.36,tilt=.25)
+    for k in range(2):     # blocks that jut from the face: their tops are the ledges
+        x=r.uniform(-3.6,1.8); w=r.uniform(1.5,2.6); hh=h*(r.uniform(.55,.72) if k else r.uniform(.2,.34)); z=min(m.front(x+w/2,hh*.7) for m in out if m.x0-.3<x+w/2<m.x1+.3)
+        add(x,x+w,z-1.6,z+r.uniform(.25,.5),hh,lean=r.uniform(.08,.18),tilt=.1)
     return out
 
 def far_shell(M,r,h,kind):
@@ -154,11 +196,22 @@ def build(h,v,far):
                     if o is not m: occ=np.maximum(occ,np.array([np.clip(.55+o.depth(q)*.8,0,1) for q in s]))
                 return (1-.62*occ)*(.62+.38*np.clip(p[:,1]/min(h*.55,4.),0,1))*(.90+.10*np.clip(n[:,1]+.4,0,1))*tint
             turf=lambda p,n,m=m: ((n[:,1]>.82)&(p[:,1]>m.h*.3)).astype(float)
-            emit(M,pts,F,light,turf)
-            if m.h>h*.85 and not (kind=="wall" and k==len(masses)-2): lip(M,r,m,[o for o in masses if o is not m])
-        for i in range(9):
+            emit(M,pts,F,light,turf,flat=.9)
+            if m.h>h*.5 and not (kind=="wall" and k==len(masses)-2): cushion(M,r,pts,F,m,[o for o in masses if o is not m])
+        for i in range(4 if v==0 else 1):          # fallen stone here and there, not along every foot
             x=r.uniform(-4.3,4.3); front=max([m.front(x,.3) for m in masses if m.x0-.3<x<m.x1+.3] or [0.])
-            scree(M,r,x,front+r.uniform(-.1,.5),r.uniform(.28,.65) if i>1 else r.uniform(.6,min(.95,.45+h*.06)))
+            scree(M,r,x,front+r.uniform(-.1,.5),r.uniform(.28,.6) if i>0 else r.uniform(.6,min(.95,.45+h*.06)))
     write_glb(OUT/f"cliff_{h}_{v}{'_far' if far else ''}.glb",M); return sum(len(f) for f in M.f) if isinstance(M.f,list) else len(M.f)
+XS=np.linspace(-4.8,4.8,17)
+def footprint(h,v):
+    """how far out the stone reaches at walking height, across the face: world.gd stops people there"""
+    r=np.random.default_rng(h*10+v+3); out=np.full(len(XS),-9.)
+    for m in layout(KIND[(h,v)],h,r):
+        for i,x in enumerate(XS):
+            y=np.array([.5,1.0,1.5])
+            zs=[m.front(x,q) for q in y]; inside=[z for z,q in zip(zs,y) if m.depth(np.array([x,q,z-.05]))>-.02]
+            if inside: out[i]=max(out[i],max(inside))
+    return out
 if __name__=="__main__":
+    np.array([footprint(h,v) for h in(4,8,13) for v in(0,1)],"<f4").tofile(OUT.parent/"world/cliff_front.bin")
     print({f"{h}_{v}{'_far' if far else ''}":build(h,v,far) for h in(4,8,13) for v in(0,1) for far in(False,True)})

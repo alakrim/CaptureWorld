@@ -94,6 +94,11 @@ func _ready() -> void:
 			# ride <id> [turn] : in the saddle, seen from behind or turned by some radians
 			tp(40, 250, 0.4); Game.P.party[0] = Rules.new_beast(arg, 40); Game.P.party[0].bond = 80.0; Game.P.inv["saddle"] = 1; M.summon(); await w(3); M.player.toggle_ride(); M.player.stick_test = Vector2(0, -1); await w(16)
 			if a.size() > 3: M.hud.visible = false; M.player.stick_test = Vector2.ZERO; M.player.cam_yaw += float(a[3]); await w(6)
+		"climb":
+			# climb <x,z> <frames> : up the nearest cliff, caught after so many frames
+			var cv := FileAccess.get_file_as_bytes("res://assets/world/cliffs.bin").to_float32_array(); var c2 := arg.split(","); var bi := 0; var bd := 1e9
+			for i in range(0, cv.size(), 7): var dd := Vector2(cv[i] - float(c2[0]), cv[i + 2] - float(c2[1])).length(); if dd < bd: bd = dd; bi = i
+			var co := Vector2(sin(cv[bi + 3]), cos(cv[bi + 3])); tp(cv[bi] + co.x * (cv[bi + 4] * 1.2 + 2.5), cv[bi + 2] + co.y * (cv[bi + 4] * 1.2 + 2.5), cv[bi + 3]); M.hud.visible = false; await w(4); M.player.stick_test = Vector2(0, -1); await w(int(a[3]))
 		"poster":
 			var W: World = Game.world; W.eco.set_process(false); for b in W.eco.beasts: if b.kind == Beast.WILD: b.queue_free()
 			var P2: Array = Array(arg.split(",")).map(func(x): return float(x)); tp(P2[0], P2[1], P2[2]); M.hud.visible = a.size() > 3; var c := M.player.companion; var fb := Basis(Vector3.UP, P2[2]); await w(2); M.player.model.rotation.y = P2[2]

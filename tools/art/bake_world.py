@@ -135,28 +135,38 @@ for j,i in cand:
     if m_>.3: e=np.array([-bx_[j,i]/m_,-bz_[j,i]/m_])*.8+np.array([dx,dz])*.2; dx,dz=e/np.hypot(*e)
     found.append([x,z,dx,dz,lo,hi,sb,st,long,i,j])
 F_=np.array(found,float); cl=[]
-for x,z,dx,dz,lo,hi,sb,st,long,i,j in found:
+for n_,(x,z,dx,dz,lo,hi,sb,st,long,i,j) in enumerate(found):
     near_=(np.hypot(F_[:,0]-x,F_[:,1]-z)<20)&(np.abs(F_[:,4]-lo)<9)&(F_[:,2]*dx+F_[:,3]*dz>.5)&(np.abs(F_[:,5]-hi)<12)
     if not long:   # one brow and one bearing with the neighbours
         hi=max(lo+2.8,.35*hi+.65*np.percentile(F_[near_,5],70)); e=F_[near_,2:4].sum(0); dx,dz=e/np.hypot(*e)
-    T=hi-lo+.35; t=0 if T<6 else 1 if T<10.8 else 2; base=(4,8,13)[t]
+    T=hi-lo+.35; wide=1.
+    if T>6 and not long:        # no row of like teeth: neighbours differ two- and threefold in height, and in breadth
+        T=max(4.,T*(.45,1.0,.65,1.0,.85,.55)[(n_*5+i)%6]); wide=(1.3,1.0,1.15,.95,1.0,1.2)[(n_*5+i)%6]
+    t=0 if T<6 else 1 if T<10.8 else 2; base=(4,8,13)[t]
     tiers=max(1,int(np.ceil(T/31)))                     # one tall mass rather than storeys; only the highest are stepped
     for q in range(tiers):
-        Tq=T/tiers+(1. if q<tiers-1 else 0); sxz=np.clip(max((1.0,1.35,1.55)[t],Tq*.8/8),1.,2.3)*(1.25 if long else 1.)
+        Tq=T/tiers+(1. if q<tiers-1 else 0); sxz=np.clip(max((1.0,1.35,1.55)[t],Tq*.8/8),1.,2.3)*(1.25 if long else wide)
         off=sb-.5-q*max(6.5,(sb+st)/tiers*.8)-max(0,sxz-1.45)*.6
         dip=5. if q else 0.                      # an upper storey reaches well down behind the lower one: no underside shows
         cl.append((x+dx*off,lo-.15+q*T/tiers-dip,z+dz*off,np.arctan2(dx,dz),sxz,(Tq+dip)/base,t*2+(i*7+j*13+q)%2))
 for n_,(x,y,z,a,sxz,sy,t) in enumerate(cl):     # no piece hangs: where the ground falls away before it, it reaches down
     q=min(hl_(x+np.sin(a)*d,z+np.cos(a)*d) for d in(2.*sxz,2.*sxz+3.))
     if y-q>1.: ny=max(q-.5,y-14.); cl[n_]=(x,ny,z,a,sxz,sy+(y-ny)/(4,8,13)[t//2],t)
+def clear_(x,y,z,a,sxz,sy,t):                   # nothing stands within seven metres of a road
+    for u in(-4.2,-2.1,0,2.1,4.2):
+        for d in(0.,1.6):
+            qx_,qz_=x+np.cos(a)*u*sxz+np.sin(a)*d*sxz,z-np.sin(a)*u*sxz+np.cos(a)*d*sxz
+            if P[int((qz_+H)/S+.5),int((qx_+H)/S+.5)]<7: return False
+    return True
+cl=[c for c in cl if clear_(*c)]
 up=h.copy()                                     # the ground follows the stone: what one sees is what one climbs
 for x,y,z,a,sxz,sy,t in cl:
     R=int(6*sxz/S)+2; i0,j0=int((x+H)/S),int((z+H)/S); jj,ii=np.mgrid[max(0,j0-R):min(N,j0+R+1),max(0,i0-R):min(N,i0+R+1)]; dx_,dz_=ii*S-H-x,jj*S-H-z; lz=dx_*np.sin(a)+dz_*np.cos(a); lx=dx_*np.cos(a)-dz_*np.sin(a)
-    tall=(4,8,13)[int(t)//2]; face=np.clip((.9*sxz-lz)/(.19*tall*sxz+.7),0,1)*tall*sy*.84   # as steeply as the face leans
+    tall=(4,8,13)[int(t)//2]; face=np.clip((.7*sxz-lz)/(.19*tall*sxz+.7),0,1)*tall*sy*.84   # as steeply as the face leans
     m=(np.abs(lx)<4.3*sxz)&(lz<.55*sxz)&(lz>-2.4*sxz); q=y+face[m]; up[jj[m],ii[m]]=np.maximum(up[jj[m],ii[m]],np.minimum(q,up[jj[m],ii[m]]+9))
 for x,y,z,a,sxz,sy,t in cl:                      # and none of it shows through: the old slope is cut back behind each face
     R=int(6*sxz/S)+2; i0,j0=int((x+H)/S),int((z+H)/S); jj,ii=np.mgrid[max(0,j0-R):min(N,j0+R+1),max(0,i0-R):min(N,i0+R+1)]; dx_,dz_=ii*S-H-x,jj*S-H-z; lz=dx_*np.sin(a)+dz_*np.cos(a); lx=dx_*np.cos(a)-dz_*np.sin(a)
-    tall=(4,8,13)[int(t)//2]; face=np.clip((.9*sxz-lz)/(.19*tall*sxz+.7),0,1)*tall*sy*.84
+    tall=(4,8,13)[int(t)//2]; face=np.clip((.7*sxz-lz)/(.19*tall*sxz+.7),0,1)*tall*sy*.84
     m=(np.abs(lx)<3.9*sxz)&(lz>-.9*sxz)&(lz<1.3*sxz+1.5); up[jj[m],ii[m]]=np.minimum(up[jj[m],ii[m]],np.maximum(y+face[m],up[jj[m],ii[m]]-6))
 h=np.round((up+30)*200)/200-30
 np.array(cl,"<f4").tofile(OUT/"cliffs.bin"); print("cliffs",len(cl),np.bincount([int(c[6]) for c in cl]))
@@ -214,9 +224,16 @@ for x,z,i,j,b in zip(gx_,gz_,ii,jj,b_):
     recs.append((TY.index(t),x,z,rng.uniform(.78,1.3)*(1.15 if clump[j,i]>.2 else 1),rng.random()))
 bush_=TY.index("bush"); rb=np.random.default_rng(31)          # bushes at the foot of the faces, in the green lands
 for x,y,z,a,sxz,sy,t in cl:
-    if rb.random()>.2: continue
+    if rb.random()>.1: continue
     d=rb.uniform(1.8,3.0)*sxz; u=rb.uniform(-3,3)*sxz; bx,bz=x+np.sin(a)*d+np.cos(a)*u,z+np.cos(a)*d-np.sin(a)*u; i,j=int((bx+H)/S),int((bz+H)/S)
     if IDS[bid[j,i]] in("verdant_vale","whisperwood","mirror_lakes","stormcrest") and h[j,i]>1.3 and slope[j,i]>.8 and P[j,i]>3 and wetm[j,i]>2: recs.append((bush_,bx,bz,rb.uniform(.9,1.6),rb.random()))
+for x,y,z,a,sxz,sy,t in cl:                      # green on the ledges: where the old slope still rises above a brow
+    if rb.random()>.3: continue
+    top=y+(4,8,13)[t//2]*sy; u=rb.uniform(-2.5,2.5)*sxz
+    for d in(1.2,2.0,2.8):
+        bx,bz=x-np.sin(a)*d*sxz+np.cos(a)*u,z-np.cos(a)*d*sxz-np.sin(a)*u; i,j=int((bx+H)/S+.5),int((bz+H)/S+.5)
+        if h[j,i]>top+.3 and IDS[bid[j,i]] in("verdant_vale","whisperwood","mirror_lakes","stormcrest") and P[j,i]>6 and wetm[j,i]>2:
+            tree=rb.random()<.25; recs.append((TY.index("oak") if tree else bush_,bx,bz,rb.uniform(.4,.55) if tree else rb.uniform(1.0,1.8),rb.random())); break
 FL=dict(verdant_vale=.60,mirror_lakes=.45,whisperwood=.16,stormcrest=.22,sunken_coast=.22)   # flowers grow in drifts
 M=420000; fx_=rng.uniform(-H+20,H-20,M); fz_=rng.uniform(-H+20,H-20,M); ii=((fx_+H)/S).astype(int); jj=((fz_+H)/S).astype(int); lot=rng.random(M)
 for x,z,i,j,b,l in zip(fx_,fz_,ii,jj,bid[jj,ii],lot):

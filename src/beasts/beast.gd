@@ -281,6 +281,8 @@ func _steer() -> Vector3:
 			var go := Vector3(to.x, 0, to.z) * 1.6 + (Vector3(target.vel.x, 0, target.vel.z) if target is Player else Vector3.ZERO); return go.limit_length(maxf(rs, 13.0))
 	to.y = 0.0; return to.normalized() * sp if to.length() > 0.05 else Vector3.ZERO
 var _veiled := 0.0
+var _ripple := randf()
+func hp_shallow(g: float) -> bool: return g > -model.height() * 0.6      # a swimmer whose back breaks the surface
 func unveil() -> void: _veiled = 0.0; model.mat.set_shader_parameter("veil", 0.0)
 ## How much to thin out: a flyer about to fill the lens, or a companion cut by the edge of the picture.
 func _veil(cam: Camera3D) -> float:
@@ -325,6 +327,9 @@ func _move(want: Vector3, dt: float) -> void:
 	var g := W.height_at(p.x, p.z); if loco == "water" and g < 0.0: g = clampf(-0.35 - model.size * 0.35, g + 0.1, -0.15) if kind != COMPANION else maxf(g, -0.3)
 	var afloat: bool = not flying and loco != "water" and g < -model.draught()
 	if afloat: g = -model.draught() + sin(Time.get_ticks_msec() * 0.0022 + nid) * 0.04 * minf(model.size, 2.0)
+	if (afloat or (loco == "water" and hp_shallow(g))) and not _far:
+		_ripple -= dt * (1.0 + minf(vel.length(), 6.0) * 0.35)
+		if _ripple <= 0.0: _ripple = 0.9; FX.one.ripple(p, clampf(model.radius(), 0.3, 2.5))
 	if flying: alt = move_toward(alt, alt_goal, dt * (3.5 if alt < alt_goal else 5.0)); g = maxf(g, 0.0)
 	p.y = lerpf(p.y, g + alt, minf(1.0, dt * 12.0)) if absf(p.y - g - alt) < 6.0 else g + alt
 	global_position = p; if kind == COMPANION: data.walked = float(data.walked) + vel.length() * dt

@@ -10,7 +10,8 @@ uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
 uniform sampler2D rockp_tex : filter_linear_mipmap, repeat_enable;   // painted blocks: value, crevice, normal
 uniform sampler2D groundp_tex : filter_linear_mipmap, repeat_enable; // painted strokes: grass, earth, pebbles, patches
 uniform float wet = 0.0;
-varying vec3 wp; varying float cloud;
+varying vec3 wp; varying float cloud; varying float stony;
+#include "res://shaders/rockpaint.gdshaderinc"
 float hgt(ivec2 p) { vec2 c = texelFetch(height_tex, clamp(p, ivec2(0), ivec2(1600)), 0).rg; return (c.r * 255.0 + c.g * 65280.0) / 200.0 - 30.0; }
 void vertex() {
 	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -51,15 +52,16 @@ void fragment() {
 	float slope = 1.0 - smoothstep(0.60, 0.82, n.y);
 	vec3 tn = normalize(mix(normal_tex_n, abs(fn), 0.75 * (1.0 - smoothstep(120.0, 260.0, d)))); vec3 w3 = tn * tn; w3 *= w3; w3.y *= 1.6; w3 /= w3.x + w3.y + w3.z + 1e-5; vec2 w2 = w3.xz;
 	vec3 rock = texture(rock_tex, uv).rgb; vec3 nn = n; float ledge = 0.0;
-	if (slope > 0.001) {
-		vec4 a = texture(rockp_tex, ux * 0.071) * w3.x + texture(rockp_tex, uz * 0.071) * w3.z + texture(rockp_tex, wp.xz * 0.071) * w3.y; vec2 uf = w3.y > max(w3.x, w3.z) ? wp.xz : (w2.x > w2.y ? ux : uz); vec4 b = texture(rockp_tex, uf * 0.0195 + 0.21); vec4 c = texture(rockp_tex, uf * 0.24 + 0.4);
-		float far = smoothstep(90.0, 420.0, d); float val = mix(a.r, b.r, 0.30 + far * 0.55) + (c.r - 0.55) * 0.5 * near; float crev = mix(a.g, 1.0, far * 0.7) * mix(1.0, b.g, 0.35 + far * 0.45) * mix(1.0, c.g, 0.35 * near);
-		rock *= mix(mix(0.62, 1.36, clamp(val, 0.0, 1.0)), mix(0.80, 0.98, clamp(val, 0.0, 1.0)), far * 0.85); rock = mix(rock * vec3(0.54, 0.51, 0.55), rock, crev); rock *= mix(vec3(0.93, 0.97, 1.06), vec3(1.07, 1.02, 0.94), smoothstep(0.1, 0.7, n.y));
-		vec2 bump = (a.ba - 0.5) * 1.7 * (1.0 - far * 0.6) + (b.ba - 0.5) * 1.1 + (c.ba - 0.5) * 0.8 * near; nn = normalize(n + (w2.x > w2.y ? vec3(0.0, 0.0, bump.x) : vec3(bump.x, 0.0, 0.0)) + vec3(0.0, -bump.y * 0.8, 0.0)); ledge = (val - 0.55) * 0.34 + (1.0 - crev) * 0.16;
+	if (slope > 0.001) { // the same stone as the cliff pieces, turned in the same broad facets
+		vec3 face = fn * (dot(fn, n) < 0.0 ? -1.0 : 1.0); face = normalize(mix(normalize(vec3(n.x, n.y, n.z)), face, 0.75 * (1.0 - smoothstep(140.0, 320.0, d))));
+		vec2 bump; vec3 plain = rock; rock = rock_paint(wp, face, plain, d, 0.88, bump);
+		nn = normalize(face + (w2.x > w2.y ? vec3(0.0, 0.0, bump.x) : vec3(bump.x, 0.0, 0.0)) + vec3(0.0, -bump.y * 0.7, 0.0));
+		ledge = (dot(rock, vec3(0.3, 0.55, 0.15)) / max(dot(plain, vec3(0.3, 0.55, 0.15)), 0.05) - 0.9) * 0.14;
 	}
 	float r = 1.0 - smoothstep(0.69, 0.75, n.y + ledge * 0.7 + (s2.r - 0.5) * 0.10);
 	rock = mix(rock, g0 * 0.86, smoothstep(0.52, 0.74, n.y + ledge) * 0.55);
 	g *= 1.0 - 0.30 * smoothstep(0.90, 0.76, ny) * (1.0 - r);
+	stony = r;
 	ALBEDO = soft_bright(calm(mix(g, rock, r))) * mix(1.0, 0.72, wet * (1.0 - r * 0.5));
 	NORMAL = normalize((VIEW_MATRIX * vec4(mix(normalize(mix(n, vec3(0.0, 1.0, 0.0), 0.25) - vec3(rip.x, 0.0, rip.y)), nn, r), 0.0)).xyz);
 	float lava = smoothstep(0.35, 0.7, aux.g + (s2.r - 0.5) * 0.4);
@@ -79,4 +81,5 @@ void fragment() {
 	ALBEDO *= 1.0 - lava; ROUGHNESS = 1.0;
 	cloud = mix(0.60, 1.0, smoothstep(0.40, 0.56, texture(noise_tex, wp.xz * 0.00115 + TIME * vec2(0.0016, 0.0009)).r));
 }
-void light() { toon_light(NORMAL, LIGHT, VIEW, ATTENUATION * cloud, LIGHT_COLOR, ALBEDO, LIGHT_IS_DIRECTIONAL, 0.0, DIFFUSE_LIGHT, SPECULAR_LIGHT); }
+// stone that the sun only brushes counts as shade: the shadow map would cut steps into it
+void light() { toon_light(NORMAL, LIGHT, VIEW, min(ATTENUATION, LIGHT_IS_DIRECTIONAL ? smoothstep(0.0, 0.12, dot(NORMAL, LIGHT)) : 1.0) * cloud, LIGHT_COLOR, ALBEDO, LIGHT_IS_DIRECTIONAL, 0.0, DIFFUSE_LIGHT, SPECULAR_LIGHT); if (LIGHT_IS_DIRECTIONAL) DIFFUSE_LIGHT *= mix(vec3(1.0), rock_sun_tint(NORMAL, LIGHT, ATTENUATION), stony); }

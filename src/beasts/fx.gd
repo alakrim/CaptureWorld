@@ -119,6 +119,11 @@ func ring(p: Vector3, c: Color, r: float, t := 0.55) -> void:
 func dust(p: Vector3, c: Color, n := 3, sz := 0.3, out := 1.0) -> void:
 	if not seen(p, 55.0): return
 	for i in count(n): var a := randf() * TAU; put(PUFF, p + Vector3(cos(a), 0.15, sin(a)) * sz * 0.5, Vector3(cos(a) * out, randf_range(0.3, 0.9), sin(a) * out), randf_range(0.45, 0.8), sz * 0.5, sz * randf_range(1.0, 1.6), c, 0.0, -0.4, 3.0, randf_range(-1, 1), 1.0, randf() * TAU)
+## Rings that spread from whoever swims there.
+func ripple(p: Vector3, sz: float) -> void:
+	if not seen(p, 60.0): return
+	var c := Color(0.10, 0.125, 0.135) * clampf(Game.world.env.ambient_light_color.v * 1.2, 0.35, 1.0); p.y = Game.world.pool_level(p.x, p.z) + 0.03
+	put(FLAT + SHOCK, p, Vector3.ZERO, 1.3, sz * 0.5, sz * 1.9, c, 1.0, 0, 0, 0.2, 1.0, randf() * TAU); put(FLAT + SHOCK, p, Vector3.ZERO, 1.6, sz * 0.3, sz * 1.3, c * 0.8, 1.0, 0, 0, -0.2, 1.0, randf() * TAU, 0.2)
 func splash(p: Vector3, sz := 0.6) -> void:
 	if not seen(p, 70.0): return
 	var c := Color("#d8f2ff"); p.y = Game.world.pool_level(p.x, p.z) + 0.02; put(FLAT + SHOCK, p, Vector3.ZERO, 0.9, sz * 0.4, sz * 2.2, c, 0.3, 0, 0, 0.3); put(FLAT + SHOCK, p, Vector3.ZERO, 1.2, sz * 0.2, sz * 1.5, c, 0.3, 0, 0, -0.3, 1.0, 1.0, 0.12)

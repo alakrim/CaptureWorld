@@ -156,6 +156,22 @@ func names() -> void:
 	ok(Game.bname(b) == DB.beasts.ignis.name, "and to its kind's name again")
 	Game.P = was
 
+# Walks up to a dozen cliffs, holds on and expects to stand on top.
+func climb() -> void:
+	await boot(); calm(); var W: World = Game.world; var f := FileAccess.get_file_as_bytes("res://assets/world/cliffs.bin").to_float32_array(); var tried := 0; var up := 0; var stuck := []
+	for i in range(0, f.size(), 7 * 283):
+		var foot := Vector3(f[i], f[i + 1], f[i + 2]); var out := Vector2(sin(f[i + 3]), cos(f[i + 3])); var h: float = [4.0, 8.0, 13.0][int(f[i + 6]) / 2] * f[i + 5] * 0.84
+		var at := foot + Vector3(out.x, 0, out.y) * (f[i + 4] * 1.2 + 3.0)
+		if h > 18.0 or absf(W.height_at(at.x, at.z) - foot.y) > 2.0 or foot.y < 0.5: continue
+		tried += 1; await goto(at.x, at.z); M.player.cam_yaw = atan2(out.x, out.y); M.player.vel = Vector3.ZERO; M.player.stick_test = Vector2(0, -1); Game.P.stamina = 100.0; var top := 0.0; var held := 0
+		for k in 400:
+			await frames(1); top = maxf(top, M.player.global_position.y - foot.y); held += int(M.player.climbing); Game.P.hp = 100.0
+			if top > h - 0.6 and M.player.grounded and not M.player.climbing: break
+		if top > h - 1.2 and M.player.global_position.y - foot.y > h * 0.5: up += 1
+		else: stuck.append([Vector3i(foot), "wants %.1f got %.1f held %d now %.1f" % [h, top, held, M.player.global_position.y - foot.y]])
+	M.player.stick_test = Vector2.ZERO; print("  climbed %d of %d cliffs" % [up, tried]); for q in stuck: print("   stuck ", q)
+	ok(tried > 5 and up >= tried * 0.8, "cliffs can be climbed (%d of %d)" % [up, tried])
+
 func story() -> void:
 	await boot(); calm(); var P: Dictionary = Game.P; var guard := 0
 	while P.done.size() < DB.quests.size() and guard < 60:
