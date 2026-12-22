@@ -3,8 +3,8 @@ render_mode cull_disabled, specular_disabled;
 #include "res://shaders/toon.gdshaderinc"
 // One blade is a bent centre line; its width always turns to the lens, so a meadow never thins out to wires.
 // NORMAL: direction of growth. UV: signed half width, height along the blade. COLOR: tone, petal, which petal colour.
+#include "res://shaders/wind.gdshaderinc"
 global uniform vec3 player_pos;
-global uniform float wind;
 uniform sampler2D height_tex : filter_nearest, repeat_disable;
 uniform sampler2D ground_tex : source_color, filter_linear, repeat_disable;
 uniform sampler2D aux_tex : filter_linear, repeat_disable;
@@ -34,9 +34,9 @@ void vertex() {
 	float cd = distance(vec3(o.x, gy + 0.3, o.y), CAMERA_POSITION_WORLD);
 	k *= smoothstep(0.7, 2.6, cd); // no blade may stand before the lens
 	vec3 v = mat3(MODEL_MATRIX) * VERTEX * k; vec3 grow = normalize(mat3(MODEL_MATRIX) * NORMAL);
-	float gust = textureLod(noise_tex, o * 0.012 + vec2(TIME * 0.035, TIME * 0.02), 0.0).r; float t = TIME * 1.9;
-	float h = UV.y; float hh = clamp(VERTEX.y / 0.72, 0.0, 1.0); vec2 bend = (vec2(0.32, 0.18) * (gust - 0.35) * 1.5 + 0.05 * vec2(sin(t + o.x), cos(t * 1.2 + o.y))) * wind * k;
-	v.xz += bend * hh * hh;
+	float gust = wind_gust(o) * min(wind, 1.6); float t = TIME * (1.6 + wind * 0.4);
+	float h = UV.y; float hh = clamp(VERTEX.y / 0.72, 0.0, 1.0); vec2 bend = (wind_dir * (0.08 * wind + gust * 0.62) + 0.05 * vec2(sin(t + o.x), cos(t * 1.2 + o.y)) * wind + wind_dir * sin(t * 2.6 - dot(o, wind_dir) * 1.4) * 0.07 * gust) * k;
+	v.xz += bend * hh * hh; v.y -= dot(bend, bend) * hh * hh * 0.45;
 	vec2 away = o - player_pos.xz; float pd = length(away); v.xz += normalize(away + 1e-4) * smoothstep(1.3, 0.2, pd) * 0.45 * hh; v.y *= mix(1.0, 0.5, smoothstep(1.2, 0.2, pd));
 	for (int i = 0; i < 4; i++) {
 		if (mown[i].w > 0.0) { float low = smoothstep(mown[i].w, mown[i].w * 0.7, distance(o, mown[i].xz)); v.y *= mix(1.0, 0.24, low); v.xz *= mix(1.0, 0.6, low); }
@@ -50,7 +50,7 @@ void vertex() {
 	float patchy = textureLod(noise_tex, o * 0.047 + 0.37, 0.0).r; float green = smoothstep(0.0, 0.10, g.g - max(g.r, g.b));
 	vec3 tone = mix(vec3(0.86, 0.97, 0.92), vec3(1.10, 1.03, 0.88), smoothstep(0.3, 0.7, patchy)) * mix(0.90, 1.10, COLOR.r);
 	vec3 foot = g * tone * mix(vec3(0.78), vec3(0.70, 0.80, 0.76), green); vec3 mid = g * tone * mix(vec3(0.96), vec3(0.90, 0.96, 0.90), green);
-	vec3 tip = g * tone * mix(vec3(1.10), vec3(1.08, 1.08, 1.02), green) * mix(0.95, 1.09, smoothstep(0.35, 0.7, gust));
+	vec3 tip = g * tone * mix(vec3(1.10), vec3(1.08, 1.08, 1.02), green) * mix(0.96, 1.20, smoothstep(0.15, 0.85, gust));
 	tip = mix(tip, tip * vec3(1.09, 1.07, 1.02), step(0.86, COLOR.r));
 	foot = mix(mix(foot, mid, 0.62), foot, stand);   // sun reaches the bottom of short turf
 	col = h < 0.5 ? mix(foot, mid, h * 2.0) : mix(mid, tip, h * 2.0 - 1.0); col *= mix(vec3(1.10, 1.07, 0.98), vec3(1.0), stand);

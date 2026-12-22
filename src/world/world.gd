@@ -178,7 +178,7 @@ func _ready() -> void:
 	_merge_far()
 	pool_mat = _water_mat.duplicate(); for k in [["tint_depth", 1.7], ["shore", 0.09], ["wave", 0.15], ["soft", 1.0], ["shallow", Color(0.34, 0.82, 0.82)], ["deep", Color(0.05, 0.34, 0.60)]]: pool_mat.set_shader_parameter(k[0], k[1])
 	_water = MeshInstance3D.new(); var pm := PlaneMesh.new(); pm.size = Vector2(2600, 2600); pm.subdivide_width = 60; pm.subdivide_depth = 60; _water.mesh = pm; _water.material_override = _water_mat; _water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(_water)
-	_build_cliffs(); meadow = Meadow.new(); add_child(meadow); meadow.build(self); _build_sky(); _build_weather(); _build_altars(); var marks := Landmarks.new(); add_child(marks); marks.build(self); add_child(Ambience.new())
+	_build_cliffs(); meadow = Meadow.new(); add_child(meadow); meadow.build(self); _build_sky(); _build_weather(); _build_altars(); var marks := Landmarks.new(); add_child(marks); marks.build(self); add_child(Ambience.new()); add_child(WindLines.new())
 
 func _merge_far() -> void:
 	_slod.resize(169); _slod.fill(255)
@@ -227,12 +227,13 @@ func prop_mat(kind: String) -> ShaderMaterial:
 		var m := ShaderMaterial.new(); m.shader = load("res://shaders/prop.gdshader"); var far: float = [340.0, 520.0, 760.0][Game.quality]
 		m.set_shader_parameter("leaf_tex", load("res://assets/props/foliage.png")); m.set_shader_parameter("paint_tex", load("res://assets/props/paint.png"))
 		if _tex.has("ground"): m.set_shader_parameter("ground_tex", _tex.ground); m.set_shader_parameter("noise_tex", _tex.noise)
-		match kind:
+		if kind.ends_with("_still"): m.set_shader_parameter("height_sway", 0.0)
+		match kind.trim_suffix("_still"):
 			"near": m.set_shader_parameter("far_limit", NEAR)
 			"small": m.set_shader_parameter("far_limit", [55.0, 80.0, 100.0][Game.quality])
 			"far": m.set_shader_parameter("near_limit", NEAR); m.set_shader_parameter("far_limit", far)
 			"fbush": m.set_shader_parameter("near_limit", NEAR); m.set_shader_parameter("far_limit", [200.0, 280.0, 360.0][Game.quality])
-			"solid": m.set_shader_parameter("far_limit", 900.0); m.set_shader_parameter("sway", 0.0)
+			"solid": m.set_shader_parameter("far_limit", 900.0); m.set_shader_parameter("height_sway", 0.0)   # walls stand, cloth and vines move
 			"land", "landfar": m.set_shader_parameter("far_limit", 1e5); m.set_shader_parameter("height_sway", 0.0)
 		_mats[kind] = m
 	return _mats[kind]
@@ -340,8 +341,13 @@ func _make_props(cs: Array, far: bool) -> Dictionary:
 	for t in by:
 		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = prop_mesh(t + "_far" if far else t); mm.instance_count = by[t].size()
 		for i in by[t].size(): var q: Dictionary = by[t][i]; q["mm"] = mm; q["mi"] = i; mm.set_instance_transform(i, _xf(q))
-		var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.material_override = prop_mat("fbush" if far and t == "bush" else (("rock" if t.begins_with("rock_") else "") + ("far" if far else ("small" if t in SMALL and not (t == "bush" and biome_at(by[t][0].pos.x, by[t][0].pos.z) in DRESSED) else "near")))); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if far or t in ["fern", "reeds", "flowerpatch"] or (Game.quality == 0 and t in SMALL) else GeometryInstance3D.SHADOW_CASTING_SETTING_ON; node.add_child(mi)
+		var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.material_override = prop_mat("fbush" if far and t == "bush" else (("rock" if t.begins_with("rock_") else "") + ("far" if far else ("small" if t in SMALL and not (t == "bush" and biome_at(by[t][0].pos.x, by[t][0].pos.z) in DRESSED) else "near")) + ("_still" if not t.begins_with("rock_") and _stony(t) else ""))); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if far or t in ["fern", "reeds", "flowerpatch"] or (Game.quality == 0 and t in SMALL) else GeometryInstance3D.SHADOW_CASTING_SETTING_ON; node.add_child(mi)
 	return {"node": node, "props": all}
+## Stone and crystal never lean with the wind.
+func _stony(t: String) -> bool:
+	for k in ["crystal", "coral", "cactus", "oreknob", "vent", "rock", "basalt", "shells", "driftwood", "charred", "deadtree"]:
+		if k in t: return true
+	return false
 func _litter(q: Dictionary, by: Dictionary) -> void:
 	var here: Dictionary = LITTER.get(biome_at(q.pos.x, q.pos.z), {})
 	if not here.has(q.type): return
@@ -388,5 +394,9 @@ func _process(dt: float) -> void:
 	env.ambient_light_color = amb; env.ambient_light_energy = 0.04; env.fog_light_color = hor.lerp(top, 0.44 * day * (1.0 - o) * (1.0 - gold * 0.6)) * (1.0 - 0.31 * day * (1.0 - o * 0.6)) * (1.0 - 0.24 * o); env.fog_light_energy = 1.0; env.fog_density = lerpf(0.86, 1.0, o); env.fog_depth_begin = _mix.fogd * 0.03; env.fog_depth_end = _mix.fogd; env.fog_depth_curve = 0.92; env.fog_sky_affect = 0.0
 	_wet = move_toward(_wet, 1.0 if weather in ["rain", "storm"] else 0.0, dt * 0.1); _terrain_mat.set_shader_parameter("wet", _wet); for w in [_water_mat, pool_mat]: w.set_shader_parameter("sky_col", hor); w.set_shader_parameter("sky_top", top); for q in ["cloud_lit", "cloud_dark", "sun_dir", "sun_col", "grey"]: w.set_shader_parameter(q, sky_mat.get_shader_parameter(q))
 	_water_mat.set_shader_parameter("murk", lerpf(_water_mat.get_shader_parameter("murk") if _water_mat.get_shader_parameter("murk") != null else 0.0, 1.0 if Game.biome == "gloomfen" else 0.0, k))
-	RenderingServer.global_shader_parameter_set("wind", {"storm": 2.4, "sandstorm": 2.4, "rain": 1.4, "fog": 0.5}.get(weather, 1.0))
+	Wind.advance(dt, c, weather, focus)
+	# what falls from the sky slants with the gust that is passing
+	var air := Wind.at(focus)
+	for q in ["rain", "snow", "ashfall", "motes"]: _fx[q].gravity = air * (1.6 if q == "rain" else 0.22)
+	_fx.sandstorm.direction = Vector3(Wind.dir.x, 0.05, Wind.dir.y)
 	for q in _fx: _fx[q].emitting = q == weather or (q == "rain" and weather == "storm")

@@ -6,9 +6,9 @@ static var AIR := {
 	"verdant_vale": [[FX.DOT, 5.0, 0.3, 3.0, Vector3(0.35, 0.10, 0.15), 5.0, 0.035, Color("#fff3b8"), 0.5, 0.0, "day"], [FX.PETAL, 0.9, 1.5, 5.0, Vector3(1.1, -0.45, 0.4), 6.0, 0.07, Color("#ffd9e6"), 0.0, 2.0, "day"], [FX.GLOW, 11.0, 0.3, 2.4, Vector3(0.12, 0.10, 0.1), 4.2, 0.13, Color("#e8f77a"), 0.95, 0.0, "night"]],
 	"whisperwood": [[FX.LEAF, 2.2, 3.0, 8.0, Vector3(0.6, -0.75, 0.3), 7.5, 0.11, Color("#8fae4a"), 0.0, 1.6, ""], [FX.DOT, 6.0, 0.3, 4.0, Vector3(0.1, 0.12, 0.08), 6.0, 0.04, Color("#d8ffb0"), 0.7, 0.0, ""], [FX.GLOW, 13.0, 0.3, 3.2, Vector3(0.1, 0.14, 0.1), 3.4, 0.11, Color("#9dffb0"), 0.95, 0.0, "night"]],
 	"mirror_lakes": [[FX.DOT, 4.0, 0.3, 2.5, Vector3(0.3, 0.08, 0.1), 5.0, 0.035, Color("#f4ffd8"), 0.5, 0.0, "day"], [FX.STAR, 2.0, 0.1, 0.6, Vector3(0.0, 0.05, 0.0), 1.0, 0.09, Color("#ffffff"), 0.8, 1.0, "day"], [FX.GLOW, 10.0, 0.2, 1.8, Vector3(0.1, 0.1, 0.1), 3.0, 0.10, Color("#b8f0ff"), 0.95, 0.0, "night"]],
-	"sunscar_dunes": [[FX.WIND, 1.2, 0.1, 1.0, Vector3(6.0, 0.1, 1.6), 1.6, 0.6, Color("#f0d8a0"), 0.2, 0.0, ""], [FX.DOT, 9.0, 0.05, 1.2, Vector3(3.2, 0.15, 0.8), 2.2, 0.03, Color("#e8c888"), 0.1, 0.0, ""]],
+	"sunscar_dunes": [[FX.DOT, 9.0, 0.05, 1.2, Vector3(3.2, 0.15, 0.8), 2.2, 0.03, Color("#e8c888"), 0.1, 0.0, ""]],
 	"gloomfen": [[FX.PUFF, 1.6, 0.1, 0.5, Vector3(0.3, 0.04, 0.1), 7.0, 1.7, Color("#a9b790"), 0.0, 0.12, ""], [FX.BUBBLE, 1.6, 0.0, 0.2, Vector3(0.0, 0.35, 0.0), 1.8, 0.09, Color("#b8d870"), 0.2, 0.0, ""], [FX.GLOW, 3.5, 0.5, 2.4, Vector3(0.2, 0.05, 0.2), 4.0, 0.20, Color("#9dffc8"), 0.95, 0.0, "night"]],
-	"stormcrest": [[FX.WIND, 2.4, 0.6, 5.0, Vector3(8.0, 0.4, 3.0), 1.3, 0.8, Color("#e6f0ff"), 0.4, 0.0, ""], [FX.LEAF, 0.9, 0.5, 3.0, Vector3(5.0, 0.4, 1.8), 2.4, 0.08, Color("#8f9f5a"), 0.0, 5.0, ""]],
+	"stormcrest": [[FX.LEAF, 0.9, 0.5, 3.0, Vector3(5.0, 0.4, 1.8), 2.4, 0.08, Color("#8f9f5a"), 0.0, 5.0, ""]],
 	"frostveil": [[FX.FLAKE, 7.0, 1.5, 6.0, Vector3(0.6, -0.6, 0.2), 6.0, 0.05, Color("#ffffff"), 0.3, 0.8, ""], [FX.STAR, 5.0, 0.05, 2.0, Vector3(0.1, 0.0, 0.0), 0.9, 0.07, Color("#dff6ff"), 0.9, 1.0, ""]],
 	"cinderlands": [[FX.GLOW, 8.0, 0.1, 2.5, Vector3(0.5, 0.9, 0.2), 3.0, 0.07, Color("#ff8a3a"), 0.9, 0.0, ""], [FX.DOT, 8.0, 1.0, 6.0, Vector3(0.5, -0.4, 0.2), 5.0, 0.04, Color("#5a4c4c"), 0.0, 0.0, ""]],
 	"sunken_coast": [[FX.STAR, 3.0, 0.1, 0.8, Vector3(0.0, 0.04, 0.0), 1.0, 0.09, Color("#ffffff"), 0.8, 1.0, "day"], [FX.DOT, 4.0, 0.3, 2.5, Vector3(1.2, 0.05, 0.4), 3.6, 0.03, Color("#ffffff"), 0.4, 0.0, ""], [FX.GLOW, 4.0, 0.1, 1.2, Vector3(0.1, 0.1, 0.1), 3.0, 0.10, Color("#7ae8ff"), 0.95, 0.0, "night"]],
@@ -53,7 +53,11 @@ func _process(dt: float) -> void:
 			var k: int = q[0] * 100 + int(q[2] * 10); _due[k] = _due.get(k, 0.0) + dt * float(q[1]) * rich
 			while _due[k] >= 1.0:
 				_due[k] -= 1.0; var a := randf() * TAU; var r := sqrt(randf()) * 13.0 + 1.0; var p := at + Vector3(cos(a) * r, 0, sin(a) * r) - pl.cam.global_basis.z * 5.0; p.y = maxf(W.height_at(p.x, p.z), 0.0) + randf_range(q[2], q[3])
-				var v: Vector3 = q[4]; var sz: float = q[6] * randf_range(0.7, 1.3); F.put((FX.ALONG if q[0] == FX.WIND else 0) + q[0], p, v + Vector3(randf_range(-0.2, 0.2), randf_range(-0.08, 0.08), randf_range(-0.2, 0.2)), q[5] * randf_range(0.8, 1.2), sz * (0.3 if q[0] == FX.PUFF else 1.0), sz, q[7], q[8], 0.0, 0.0, q[9] * randf_range(-1, 1), 1.8 if q[0] == FX.WIND else 1.0, randf() * TAU)
+				# whatever floats rides the one wind: a gust carries it on, a lull lets it hang
+				var v: Vector3 = q[4]
+				if q[0] in [FX.PETAL, FX.LEAF, FX.FLAKE, FX.DOT, FX.PUFF]:
+					var air := Wind.at(p); v = Vector3(0, v.y, 0) + air * {FX.PETAL: 0.55, FX.LEAF: 0.6, FX.FLAKE: 0.3, FX.DOT: 0.16, FX.PUFF: 0.08}[q[0]]
+				var sz: float = q[6] * randf_range(0.7, 1.3); F.put(q[0], p, v + Vector3(randf_range(-0.2, 0.2), randf_range(-0.08, 0.08), randf_range(-0.2, 0.2)), q[5] * randf_range(0.8, 1.2), sz * (0.3 if q[0] == FX.PUFF else 1.0), sz, q[7], q[8], 0.0, 0.0, q[9] * randf_range(-1, 1), 1.0, randf() * TAU)
 	# butterflies wander from flower to flower and scatter when someone runs through them
 	var wings: Array = WINGS.get(Game.biome, []) if calm and not night else []; _mi.visible = not wings.is_empty()
 	if _mi.visible:
@@ -70,8 +74,8 @@ var _sm := 0.0
 func _smoke(dt: float) -> void:
 	_sm += dt; if _sm < 0.34: return
 	_sm = 0.0; var F := FX.one; var W: World = Game.world; var c: float = Game.P.clock; var meal := 1.0 if (c > 0.27 and c < 0.36) or (c > 0.70 and c < 0.90) else 0.45; var lit: Color = W.env.fog_light_color.lerp(Color("#f2f0ec"), 0.75 if not Game.is_night() else 0.18)
-	for q in W.smoke: if randf() < meal and F.seen(q[0], 110.0): F.put(FX.PUFF, q[0] + Vector3(randf_range(-0.05, 0.05), 0, randf_range(-0.05, 0.05)), Vector3(0.42 + randf() * 0.2, randf_range(0.75, 1.05), 0.18), randf_range(5.0, 7.0), 0.16, randf_range(0.75, 1.15), lit, 0.0, 0.03, 0.10, randf_range(-0.25, 0.25), 1.0, randf() * TAU)
+	for q in W.smoke: if randf() < meal and F.seen(q[0], 110.0): F.put(FX.PUFF, q[0] + Vector3(randf_range(-0.05, 0.05), 0, randf_range(-0.05, 0.05)), Wind.at(q[0]) * 0.34 + Vector3(randf() * 0.15, randf_range(0.75, 1.05), 0.0), randf_range(5.0, 7.0), 0.16, randf_range(0.75, 1.15), lit, 0.0, 0.03, 0.10, randf_range(-0.25, 0.25), 1.0, randf() * TAU)
 	for p in W.eco.fires:
 		if not F.seen(p, 60.0): continue
-		if randf() < 0.55: F.put(FX.PUFF, p + Vector3(0, 1.75, 0), Vector3(0.25 + randf() * 0.2, randf_range(0.8, 1.1), 0.12), randf_range(3.0, 4.2), 0.10, randf_range(0.40, 0.60), lit, 0.0, 0.03, 0.12, randf_range(-0.3, 0.3), 1.0, randf() * TAU)
+		if randf() < 0.55: F.put(FX.PUFF, p + Vector3(0, 1.75, 0), Wind.at(p) * 0.25 + Vector3(randf() * 0.15, randf_range(0.8, 1.1), 0.0), randf_range(3.0, 4.2), 0.10, randf_range(0.40, 0.60), lit, 0.0, 0.03, 0.12, randf_range(-0.3, 0.3), 1.0, randf() * TAU)
 		if randf() < 0.8: F.put(FX.GLOW, p + Vector3(randf_range(-0.25, 0.25), 0.7, randf_range(-0.25, 0.25)), Vector3(randf_range(-0.25, 0.35), randf_range(1.0, 2.0), randf_range(-0.25, 0.25)), randf_range(0.9, 1.7), 0.06, 0.01, Color("#ffb050"), 0.95, 0.1, 0.4)

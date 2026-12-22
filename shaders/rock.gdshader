@@ -4,6 +4,7 @@ render_mode specular_disabled;
 // grass or snow resting on whatever is flat. COLOR.r is baked light and occlusion, COLOR.g where turf may lie.
 #include "res://shaders/toon.gdshaderinc"
 global uniform vec3 player_pos;
+#include "res://shaders/wind.gdshaderinc"
 uniform sampler2D ground_tex : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D rock_tex : source_color, filter_linear, repeat_disable;
 uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
@@ -44,6 +45,7 @@ void fragment() {
 	s = mix(s, vec3(0.42, 0.30, 0.19) * (0.65 + c.r * 0.65), (1.0 - smoothstep(0.12, 0.25, abs(vc.b - 0.5))) * (1.0 - boulder));   // soil and roots under the turf
 	s *= 1.0 + 0.17 * smoothstep(0.75, 1.0, vc.b) * (1.0 - boulder) * (0.6 + c.r);                                                   // the worn rims catch the light
 	if (boulder < 0.5) { vec2 along = vec2((wp.x + wp.z) * 0.85, wp.y * 0.22); turf *= 1.0 + (texture(noise_tex, along).r - 0.5) * 0.55 + (c.r - 0.55) * 0.35; }   // tufts hang in locks, lighter and darker
+	turf *= 1.0 + (wind_gust(wp.xz) - 0.18) * min(wind, 1.6) * 0.16;
 	ALBEDO = calm(soft_bright(mix(s, turf, g))); stony = (1.0 - g) * (1.0 - boulder);
 	if (moss > 0.0) { float mk = smoothstep(0.40, 0.85, n.y * 0.62 + (texture(noise_tex, wp.xz * 0.31 + wp.y * 0.17).r - 0.5) * 1.9 + (c.r - 0.55) * 0.6) * moss; ALBEDO = mix(ALBEDO * vec3(0.74, 0.76, 0.78), vec3(0.19, 0.29, 0.10) * (0.7 + c.r * 0.6), mk * 0.85); }
 	vec3 nn = normalize(n + (1.0 - g) * ((side ? vec3(0.0, 0.0, b.x) : vec3(b.x, 0.0, 0.0)) + vec3(0.0, -b.y * 0.7, 0.0)));

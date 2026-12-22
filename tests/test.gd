@@ -32,6 +32,7 @@ func rules() -> void:
 	trade()
 	names()
 	village_day()
+	wind()
 	shapes()
 	ok(DB.order.size() == 150, "150 beasts"); var names := {}; for id in DB.order: names[DB.beasts[id].name] = true
 	ok(names.size() == 150, "names are unique")
@@ -204,6 +205,18 @@ func guide() -> void:
 	Game.journal.emit("capture", "bramlet", 1, {}); ok(Guide.done("bond"), "bonding teaches bond")
 	M.menu.open("Map"); await frames(2); ok(Guide.done("map"), "opening the map teaches map"); M.menu.toggle()
 	M.player.roll = 0.3; await frames(1); ok(Guide.done("dodge"), "rolling teaches dodge")
+
+## The one wind: gusts stay within bounds, the field turns smoothly and a storm blows harder.
+func wind() -> void:
+	var at := Vector3(900, 0, -700); Wind.strength = 1.0; Wind.off = Vector2.ZERO; Wind.advance(0.0, 0.0, "clear", at)
+	var lo := 1.0; var hi := 0.0; var jump := 0.0; var was := Wind.gust(at.x, at.z)
+	for i in 3000:
+		Wind.advance(0.05, i / 3000.0, "clear", at); var g := Wind.gust(at.x, at.z); lo = minf(lo, g); hi = maxf(hi, g); jump = maxf(jump, absf(g - was)); was = g
+	ok(lo >= 0.0 and hi <= 1.0 and hi - lo > 0.5, "gusts come and go: %.2f to %.2f" % [lo, hi])
+	ok(jump < 0.08, "no jolt as the wind turns: %.3f" % jump)
+	for i in 200: Wind.advance(0.1, 0.4, "storm", at)
+	ok(Wind.strength > 2.3 and Wind.at(at).length() > 1.0, "a storm blows harder")
+	Wind.strength = 1.0
 
 func story() -> void:
 	await boot(); calm(); var P: Dictionary = Game.P; var guard := 0

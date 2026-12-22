@@ -1,8 +1,8 @@
 shader_type spatial;
 render_mode specular_disabled;
 #include "res://shaders/toon.gdshaderinc"
+#include "res://shaders/wind.gdshaderinc"
 global uniform vec3 player_pos;
-global uniform float wind;
 global uniform vec3 foe_pos;     // the beast held in a fight, and how wide it is
 global uniform float foe_size;
 uniform float near_limit = 0.0;
@@ -25,8 +25,23 @@ void vertex() {
 	float k = step(near_limit, d) * smoothstep(far_limit, far_limit * 0.92, d);
 	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	cloud = mix(0.66, 1.0, smoothstep(0.40, 0.56, textureLod(noise_tex, w.xz * 0.00115 + TIME * vec2(0.0016, 0.0009), 0.0).r));
-	float t = TIME * 1.6; float amp = (UV.y * 0.16 + max(VERTEX.y - 0.6, 0.0) * 0.006 * height_sway) * wind * sway;
-	VERTEX += vec3(sin(t + w.x * 0.35 + w.z * 0.2), 0.25 * sin(t * 1.7 + w.x), cos(t * 0.8 + w.z * 0.4)) * amp;
+	// the trunk leans with the gust where it stands; boughs follow a little later, each clump in its own time;
+	// the tips of the leaves flutter. Far off the whole crown only nods.
+	float tall = max(w.y - o.y, 0.0); float dist = length(o - CAMERA_POSITION_WORLD);
+	float still = mix(1.0, 0.45, smoothstep(40.0, 200.0, dist)) * sway;
+	float g0 = wind_gust(o.xz); vec3 along = vec3(wind_dir.x, 0.0, wind_dir.y); vec3 across = vec3(-wind_dir.y, 0.0, wind_dir.x);
+	float lean = min(tall * tall * 0.01, 1.4) * height_sway;
+	vec3 push = along * lean * (0.05 + 0.30 * g0 + 0.035 * g0 * sin(TIME * 1.9 + o.x)) * wind;
+	if (UV.y > 0.0) {
+		float ph = dot(op, vec3(1.7, 1.1, 2.3)) + o.x * 0.7;
+		float g1 = wind_gust(w.xz - wind_dir * 3.5);
+		float t = TIME * (1.7 + wind * 0.5);
+		push += (along * (g1 * 0.85 + 0.22 * sin(t + ph)) + across * 0.28 * sin(t * 0.73 + ph * 1.3) + vec3(0.0, 0.22 * sin(t * 1.31 + ph * 0.7) - g1 * 0.18, 0.0)) * UV.y * wind * mix(0.55, 1.0, g1);
+		if (!IN_SHADOW_PASS && dist < 45.0) push += vec3(sin(TIME * 11.0 + dot(op, vec3(9.0, 5.0, 7.0))), sin(TIME * 13.0 + dot(op, vec3(6.0, 11.0, 4.0))), 0.0) * UV.y * 0.055 * wind * (0.25 + g1);
+	}
+	push *= still;
+	// into the model's own space (turned and evenly scaled)
+	VERTEX += vec3(dot(MODEL_MATRIX[0].xyz, push), dot(MODEL_MATRIX[1].xyz, push), dot(MODEL_MATRIX[2].xyz, push)) / max(dot(MODEL_MATRIX[0].xyz, MODEL_MATRIX[0].xyz), 0.0001);
 	VERTEX *= k; glow = UV.x; wv = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 void fragment() {
