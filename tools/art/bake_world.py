@@ -240,14 +240,15 @@ rd=np.random.default_rng(555); G_=23.0; occd=occ.copy()
 # what stands together in each land. bush, fern and rock_b are swapped for the land's own shapes by world.gd (REGIONAL)
 #        stones, low things, lone tree, drift of small ones; the rest of the lot is calm
 DRESS=dict(verdant_vale=((.17,"rock_b"),(.17,"bush"),(.09,("oak","oak","oak","birch")),(.19,"flowerpatch")),
-    mirror_lakes=((.17,"rock_b"),(.17,"bush"),(.09,("oak","birch","birch")),(.19,"flowerpatch")),
+    mirror_lakes=((.17,"rock_b"),(.28,"bush"),(.09,("oak","birch","birch")),(.19,"flowerpatch")),
     sunscar_dunes=((.14,"rock_b"),(.26,"bush"),(.16,("cactus","rock_c","rock_c","deadtree")),(.14,"bush")),
     cinderlands=((.16,"rock_b"),(.34,"bush"),(.10,("charred",)),(.05,"oreknob")),
-    whisperwood=((.08,"rock_b"),(.34,"bush"),(.05,("mushtree",)),(.14,"fern")))
+    whisperwood=((.08,"rock_b"),(.34,"bush"),(.05,("mushtree",)),(.14,"fern")),
+    gloomfen=((.04,"rock_b"),(.40,"bush"),(.09,("deadtree",)),(.16,"reeds")))
 def room(x,z,rad=2):
     i,j=int((x+H)/S),int((z+H)/S)
     if not(3<i<N-4 and 3<j<N-4) or IDS[bid[j,i]] not in DRESS: return None
-    if h[j,i]<1.3 or slope[j,i]<.9 or wetm[j,i]<2.8 or P[j,i]<5.5 or trod[j,i]>.15 or vd[j,i]<46 or lava[j,i]>.05: return None
+    if h[j,i]<1.3 or slope[j,i]<.9 or wetm[j,i]<(1. if IDS[bid[j,i]]=="gloomfen" else 2.8) or P[j,i]<5.5 or trod[j,i]>.15 or vd[j,i]<46 or lava[j,i]>.05: return None
     if any((x-s[0])**2+(z-s[1])**2<s[2]**2 for s in SITES.values()) or occd[j-rad:j+rad+1,i-rad:i+rad+1].any(): return None
     occd[j,i]=True; return i,j
 def put(t,x,z,s): recs.append((TY.index(t),x,z,s,rd.random()))
@@ -256,7 +257,7 @@ for gx in np.arange(-H+30,H-30,G_):
     for gz in np.arange(-H+30,H-30,G_):
         x,z=gx+rd.uniform(2,G_-2),gz+rd.uniform(2,G_-2); what=rd.random()
         at=room(x,z)
-        if at is not None and IDS[bid[at[1],at[0]]] in("sunscar_dunes","cinderlands","whisperwood"):     # bare lands take a second lot in the same square
+        if at is not None and IDS[bid[at[1],at[0]]] in("sunscar_dunes","cinderlands","whisperwood","gloomfen","mirror_lakes"):     # bare lands take a second lot in the same square
             x2,z2=gx+rd.uniform(2,G_-2),gz+rd.uniform(2,G_-2); w2=rd.random(); a2=room(x2,z2)
             if a2 is not None: lots.append((x2,z2,w2,a2))
         lots.append((x,z,what,at))
@@ -289,6 +290,11 @@ ash_=ss(-.04,.22,fbm(1/34,3,611)+.25*fbm(1/9,2,612))*W[7]*(1-trod)*(lava<.05); c
 slab_=ss(.07,.0,np.abs(fbm(1/16,2,613)))*W[7]*(1-ash_)*(1-trod)*(lava<.05); col=col*(1-slab_[...,None]*.6)+hx("#161018")*slab_[...,None]*.6
 col=col*(1-W[1][...,None]*(1-trod[...,None])*(1-np.array([.76,.93,.95])))     # the wood lives in a blue-green shade
 mot_=fbm(1/27,3,621)*W[1]*(1-trod); col=col*(1-ss(.02,.3,mot_)[...,None]*.55)+hx("#1f4a3c")*ss(.02,.3,mot_)[...,None]*.55; col=col*(1-ss(.04,.3,-mot_)[...,None]*.45)+hx("#8a7a3a")*ss(.04,.3,-mot_)[...,None]*.45
+col=col*(1-W[2][...,None]*(1-trod[...,None])*(1-np.array([.88,.98,.98])))     # by the lakes the green turns cool and silvery,
+ml_=ss(.04,.26,fbm(1/19,3,631)+.3*fbm(1/6,2,632))*W[2]*(1-trod)*.34; col=col*(1-ml_[...,None])+hx("#7c90d0")*ml_[...,None]      # with blue drifts of small flowers,
+silt_=ss(.1,.34,fbm(1/31,3,633))*W[2]*(1-trod)*.3; col=col*(1-silt_[...,None])+hx("#b8dcb8")*silt_[...,None]
+bog_=ss(-.02,.24,fbm(1/21,3,641)+.3*fbm(1/7,2,642))*W[4]*(1-trod)*.6; col=col*(1-bog_[...,None])+hx("#3c3450")*bog_[...,None]      # and the fen is blotched with peat and teal moss
+peat_=ss(.04,.28,-fbm(1/21,3,641)+.3*fbm(1/9,2,643))*W[4]*(1-trod)*.5; col=col*(1-peat_[...,None])+hx("#2e7460")*peat_[...,None]
 png(col*shade*(1-.25*W[9][...,None])+glow*.85,"ground.bin")
 recs=[r for r in recs if not(r[0]==TY.index("rock_b") and np.hypot(r[1]+79.7,r[2]-262)<8)]     # no boulder in the way of the first view
 C=64; q=np.array(recs); cx=((q[:,1]+H)//C).astype(int); cz=((q[:,2]+H)//C).astype(int); nc=int(2*H//C); o=np.lexsort((q[:,0],cz*nc+cx)); q=q[o]; key=(cz*nc+cx)[o]

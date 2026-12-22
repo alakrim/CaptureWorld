@@ -9,6 +9,8 @@ uniform float grey = 0.0;            // how closed the sky is
 uniform float stars = 0.0;
 uniform float moon = 0.0;
 uniform float aurora = 0.0;
+uniform vec4 sea : source_color = vec4(0.5, 0.3, 0.2, 1.0);   // the colour the far sea fades to in the haze
+uniform float lava_haze = 0.0;       // the burnt country: the sea's edge melts into a haze lit from below
 uniform sampler2D noise_tex : filter_linear, repeat_enable;
 uniform sampler2D cloud_tex : filter_linear, repeat_enable;
 float cl(vec2 p) { return texture(noise_tex, p).r * 0.62 + texture(noise_tex, p * 3.0 + 0.31).r * 0.26 + texture(noise_tex, p * 6.0).r * 0.12; }
@@ -31,5 +33,6 @@ void sky() {
 	float lt = smoothstep(0.05, 0.62, k.g) * 0.50 + smoothstep(0.45, 1.0, k.g) * 0.50; float glow = pow(s, 5.0) * 0.25; vec3 cc = mix(cloud_dark.rgb, cloud_lit.rgb * vec3(0.955, 0.965, 0.97), lt) + sun_col.rgb * glow * lt * 0.35 + vec3(0.30, 0.38, 0.55) * smoothstep(0.62, 1.0, k.g) * stars * (0.45 + pow(s, 3.0));
 	c = mix(c, mix(cc, horizon.rgb, haze * 0.62), cov);
 	if (grey > 0.01) { vec2 h = d.xz / (max(d.y, 0.0) + 0.16) * 0.09; float w = cl(h + TIME * 0.002); vec3 lid = mix(cloud_dark.rgb, cloud_lit.rgb, smoothstep(0.32, 0.72, w)); c = mix(c, mix(lid, horizon.rgb, haze), grey * smoothstep(-0.25, 0.35, w + grey * 0.6)); }
-	COLOR = d.y < 0.0 ? mix(horizon.rgb, c, smoothstep(-0.03, 0.0, d.y)) : c;
+	if (lava_haze > 0.01) { c = mix(c, sea.rgb, smoothstep(0.09, 0.0, d.y) * lava_haze); c += vec3(0.20, 0.06, 0.0) * exp(-pow((d.y - 0.045) / 0.032, 2.0)) * lava_haze; }
+	COLOR = d.y < 0.0 ? mix(mix(horizon.rgb, sea.rgb, lava_haze), c, smoothstep(-0.03, 0.0, d.y)) : c;
 }

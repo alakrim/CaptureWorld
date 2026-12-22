@@ -13,14 +13,15 @@ const RADII := {"oak": .36, "birch": .25, "pine": .5, "giant": 1.9, "mushtree": 
 ## a region may dress a kind of thing its own way: same collision and harvest, another mesh (chosen by index)
 ## small things lying beside another, picture only: [mesh, every nth, distance, height (NAN = on the ground)]
 const LITTER := {"gloomfen": {"reeds": ["lilypads", 1, 0.0, 0.09]}, "sunken_coast": {"coral": ["shells", 1, 1.5, NAN], "palm": ["driftwood", 5, 2.6, NAN], "rock_a": ["shells", 1, 2.0, NAN]}}
-const REGIONAL := {"rock_b": {"sunscar_dunes": ["sandrock_b"], "sunken_coast": ["rock_stack", "rock_b", "rock_b"], "cinderlands": ["basalt_b"], "hollow_deep": ["vine_b"]}, "rock_c": {"sunscar_dunes": ["sandrock_c"], "cinderlands": ["basalt_c"], "hollow_deep": ["vine_c"]}, "crystal": {"frostveil": ["ice_crystal"], "cinderlands": ["ember_crystal"], "hollow_deep": ["great_crystal", "crystal", "great_crystal"]}, "oreknob": {"cinderlands": ["ember_vent", "oreknob"]},
+const REGIONAL := {"rock_b": {"sunscar_dunes": ["sandrock_b"], "sunken_coast": ["rock_stack", "rock_b", "rock_b"], "cinderlands": ["basalt_b"], "hollow_deep": ["vine_b"], "mirror_lakes": ["moonstone", "rock_b", "rock_b"]}, "rock_c": {"sunscar_dunes": ["sandrock_c"], "cinderlands": ["basalt_c"], "hollow_deep": ["vine_c"]}, "crystal": {"frostveil": ["ice_crystal"], "cinderlands": ["ember_crystal"], "hollow_deep": ["great_crystal", "crystal", "great_crystal"]}, "oreknob": {"cinderlands": ["ember_vent", "oreknob"]},
 	"deadtree": {"gloomfen": ["willow", "deadtree", "willow"]}, "mushtree": {"gloomfen": ["lantern_fungus", "lantern_fungus", "mushtree"], "hollow_deep": ["glowcap"]},
-	"bush": {"sunscar_dunes": ["drybush", "drybush", "bones"], "cinderlands": ["charstump", "slabs", "charstump"], "whisperwood": ["bush", "mossroot", "toadstool"]}, "fern": {"whisperwood": ["fern", "fern", "toadstool", "fern"]}}
-const BUSHY := ["bush", "drybush", "bones", "charstump", "slabs", "toadstool", "mossroot"]   # the low shapes of the middle distance
-const SMALL := ["drybush", "bones", "charstump", "slabs", "toadstool", "mossroot", "bush", "reeds", "fern", "berrybush", "flowerpatch", "coral", "oreknob", "rock_a"]
+	"bush": {"sunscar_dunes": ["drybush", "drybush", "bones"], "cinderlands": ["charstump", "slabs", "charstump"], "whisperwood": ["bush", "mossroot", "toadstool"], "mirror_lakes": ["lupine", "bush", "lupine"], "gloomfen": ["bogpod", "mossstump", "bogpod"]}, "fern": {"whisperwood": ["fern", "fern", "toadstool", "fern"]},
+	"oak": {"mirror_lakes": ["silverwillow"]}, "oak_b": {"mirror_lakes": ["silverwillow"]}, "oak_c": {"mirror_lakes": ["silverwillow"]}}
+const BUSHY := ["bush", "drybush", "bones", "charstump", "slabs", "toadstool", "mossroot", "lupine", "bogpod", "mossstump"]   # the low shapes of the middle distance
+const SMALL := ["lupine", "bogpod", "mossstump", "drybush", "bones", "charstump", "slabs", "toadstool", "mossroot", "bush", "reeds", "fern", "berrybush", "flowerpatch", "coral", "oreknob", "rock_a"]
 const HAS_FAR := ["oak", "birch", "pine", "giant", "mushtree", "palm", "cactus", "deadtree", "snowpine", "charred", "stormpine"]
 ## stones and low things that also dot the middle distance of these lands
-const DRESSED := ["verdant_vale", "mirror_lakes", "sunscar_dunes", "cinderlands", "whisperwood"]
+const DRESSED := ["verdant_vale", "mirror_lakes", "sunscar_dunes", "cinderlands", "whisperwood", "gloomfen"]
 ## what a prop gives: [item, min, max, tool that doubles or unlocks, hits]
 const HARVEST := {"oak": ["wood", 3, 5, "axe", 4], "birch": ["wood", 2, 4, "axe", 3], "pine": ["wood", 3, 5, "axe", 4], "giant": ["wood", 6, 10, "axe", 7], "snowpine": ["wood", 3, 5, "axe", 4], "stormpine": ["wood", 3, 4, "axe", 4], "deadtree": ["wood", 2, 3, "axe", 3], "charred": ["wood", 2, 3, "axe", 3], "palm": ["wood", 2, 3, "axe", 3],
 	"mushtree": ["glow_mushroom", 1, 3, "", 2], "cactus": ["fibre", 2, 4, "", 3], "rock_a": ["stone", 2, 3, "pick", 3], "rock_b": ["stone", 3, 5, "pick", 4], "rock_c": ["stone", 5, 9, "pick", 7], "oreknob": ["ore", 2, 4, "pick!", 5], "crystal": ["crystal", 1, 3, "pick!", 5],
@@ -347,7 +348,7 @@ func _make_props(cs: Array, far: bool) -> Dictionary:
 	return {"node": node, "props": all}
 ## Stone and crystal never lean with the wind.
 func _stony(t: String) -> bool:
-	for k in ["crystal", "coral", "cactus", "oreknob", "vent", "rock", "basalt", "shells", "driftwood", "charred", "deadtree", "bones", "charstump", "slabs", "mossroot"]:
+	for k in ["crystal", "coral", "cactus", "oreknob", "vent", "rock", "basalt", "shells", "driftwood", "charred", "deadtree", "bones", "charstump", "slabs", "mossroot", "moonstone", "mossstump"]:
 		if k in t: return true
 	return false
 func _litter(q: Dictionary, by: Dictionary) -> void:
@@ -394,6 +395,7 @@ func _process(dt: float) -> void:
 	var amb: Color = (_mix.amb as Color).lerp(Color("#4a62b8"), 1.0 - day); var fill: float = lerpf(0.25, 0.45, day) * (1.0 - _mix.dark * 0.25) + o * 0.10 + _flash * 0.5; var gw := gold * day * (1.0 - o); var sf: Color = amb.lerp(Color("#b2c2e4"), 0.62).lerp(Color("#b79ac8"), gw * 0.70) * fill; var gf: Color = amb.lerp(Color("#d0b478"), 0.5).lerp(Color("#e0905c"), gw * 0.60) * fill * (0.62 + gw * 0.16)
 	RenderingServer.global_shader_parameter_set("moonlit", (1.0 - day) * (1.0 - _mix.dark * 0.5)); RenderingServer.global_shader_parameter_set("glow_far", clampf(maxf(1.0 - day, _mix.dark * 1.4), 0.12, 1.0)); RenderingServer.global_shader_parameter_set("sky_fill", Vector3(sf.r, sf.g, sf.b)); RenderingServer.global_shader_parameter_set("ground_fill", Vector3(gf.r, gf.g, gf.b))
 	env.ambient_light_color = amb; env.ambient_light_energy = 0.04; env.fog_light_color = hor.lerp(top, 0.44 * day * (1.0 - o) * (1.0 - gold * 0.6)) * (1.0 - 0.31 * day * (1.0 - o * 0.6)) * (1.0 - 0.24 * o); env.fog_light_energy = 1.0; env.fog_density = lerpf(0.86, 1.0, o); env.fog_depth_begin = _mix.fogd * 0.03; env.fog_depth_end = _mix.fogd; env.fog_depth_curve = 0.92; env.fog_sky_affect = 0.0
+	sky_mat.set_shader_parameter("sea", env.fog_light_color.darkened(0.06)); sky_mat.set_shader_parameter("lava_haze", move_toward(float(sky_mat.get_shader_parameter("lava_haze") if sky_mat.get_shader_parameter("lava_haze") != null else 0.0), 1.0 if Game.biome == "cinderlands" else 0.0, k))
 	_wet = move_toward(_wet, 1.0 if weather in ["rain", "storm"] else 0.0, dt * 0.1); _terrain_mat.set_shader_parameter("wet", _wet); for w in [_water_mat, pool_mat]: w.set_shader_parameter("sky_col", hor); w.set_shader_parameter("sky_top", top); for q in ["cloud_lit", "cloud_dark", "sun_dir", "sun_col", "grey"]: w.set_shader_parameter(q, sky_mat.get_shader_parameter(q))
 	_water_mat.set_shader_parameter("murk", lerpf(_water_mat.get_shader_parameter("murk") if _water_mat.get_shader_parameter("murk") != null else 0.0, 1.0 if Game.biome == "gloomfen" else 0.0, k))
 	Wind.advance(dt, c, weather, focus)

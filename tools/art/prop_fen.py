@@ -16,31 +16,39 @@ def stilts(M,rng,far,n,base_y,r,reach):
         pts=[V(0,base_y+rng.uniform(.2,.8),0),d*l*.45+V(0,base_y+rng.uniform(.0,.3),0),d*l*.8+V(0,base_y*.55,0),d*l+V(0,-.3,0)]
         limb(M,pts if far else spline(pts,2),[r,r*.62,r*.45,r*.3] if far else np.linspace(r,r*.3,7),bark,3 if far else 6,ridge=0 if far else .1,rng=rng,cap=False)
 
-def willow(far):
+SILVER=["#3e6470","#5e8c8c","#86b4a4","#b4d4bc","#e0ecd4"]
+def pale_bark(p,n):
+    return mix(hexc("#8a8c94"),hexc("#e4e0d8"),np.clip(p[1]/4.5+.25*n[0]+.2,0,1))*(1+.12*np.sin(np.arctan2(n[2],n[0])*4+p[1]*3.))
+def willow(far,leaves=WILLOW,bark=bark,roots=True,beard=("#54704a","#aebd8c")):
     def f(M,rng):
         g=np.random.default_rng(4); M.paint=(-.55,.3)
         trunk=[V(0,1.0,0),V(.1,2.2,0),V(.42,3.6,.1),V(.5,5.0,0),V(.3,6.0,-.1)]
         limb(M,trunk if far else spline(trunk,3),[.4,.3,.24,.17,.08] if far else np.interp(np.linspace(0,1,13),np.linspace(0,1,5),[.44,.3,.24,.18,.08]),bark,5 if far else 9,ridge=.1,rng=rng,cap=False)
-        stilts(M,g,far,4 if far else 7,1.1,.2,1.75)
+        if roots: stilts(M,g,far,4 if far else 7,1.1,.2,1.75)
+        else: limb(M,[V(0,-.4,0),V(0,.5,0),V(0,1.15,0)],[.8,.5,.43],bark,5 if far else 9,ridge=.14,rng=rng,cap=False)
         heads=[(V(.3,6.6,-.1),1.5),(V(-2.1,5.6,.5),1.2),(V(2.6,5.4,-.3),1.25),(V(.6,5.0,2.3),1.05),(V(-.1,5.5,-2.3),1.05)]
         for c,r in heads[1:]:
             a=V(.4,g.uniform(3.4,4.6),0); m=mix(a,c,.5)+V(0,1.0,0)
             limb(M,[a,m,c] if far else spline([a,m,c],2),[.14,.08,.03] if far else np.linspace(.17,.03,5),bark,3 if far else 6,cap=False)
         M.paint=(0,0)
-        moss0,moss1=hexc("#54704a"),hexc("#aebd8c")
+        moss0,moss1=hexc(beard[0]),hexc(beard[1])
         for k,(c,r) in enumerate(heads):
             tint=hue(rng)
-            color=lambda p,d,s,c=c,r=r: ramp(WILLOW,.5+.45*(p[1]-c[1])/r+s)
-            core=lambda p,d: ramp(WILLOW,.25+.35*max(0,d[1]))
+            color=lambda p,d,s,c=c,r=r: ramp(leaves,.5+.45*(p[1]-c[1])/r+s)
+            core=lambda p,d: ramp(leaves,.25+.35*max(0,d[1]))
             leafy(M,c,r*.66,core,rng,"small",-1 if far else 0,squash=.55,tint=tint)
             clump(M,c,r,3 if far else 17,rng,color,(c,r),1.75 if far else 1.15,"small",.3,squash=.55,tint=tint)
             for i in range(2 if far else 13):
                 a=i*2.39996+k; q=r*np.sqrt((i+.5)/(2 if far else 13))*1.05
                 strand(M,rng,c+V(np.cos(a)*q,-r*.12,np.sin(a)*q),rng.uniform(1.1,2.7),.5 if far else .16,moss0,moss1,2 if far else 4,.6)
         if far: return
+        if not roots: return
         for i in range(8):   # beards on the trunk and roots
             a=i*.8; strand(M,rng,V(np.cos(a)*.32+.2,rng.uniform(1.3,3.6),np.sin(a)*.32),rng.uniform(.4,.9),.09,moss0,moss1,3,.3)
     return f
+
+def silverwillow(far):
+    return willow(far,SILVER,pale_bark,False,("#6c9a96","#d8ead0"))
 
 def lantern(M,rng,p,r,far=False):
     """a hanging bladder of pale light"""

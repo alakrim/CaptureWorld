@@ -109,3 +109,69 @@ def mossroot(M,rng,far=False):
             for t in (.3,.45,.62,.75):      # hanging beards of moss under the great arch
                 k=t*4; j=int(k); p=mix(pts[j],pts[j+1],k-j)-V(0,r*.8,0); l=rng.uniform(.3,.6)
                 ribbon(M,[p,p+V(.05,-l*.6,0),p+V(-.02,-l,0.04)],[s]*3,[.07,.05,.008],[hexc("#4c7a30"),hexc("#6e9a40"),hexc("#a8c868")],[s*0+V(0,.3,1)]*3,[0,.4,1.])
+
+# ---- Mirror Lakes: spires of blue flowers along the water, and pale stones that hold a little moonlight
+SPIRE=(["#3a3a9c","#5a62d0","#8a9af0","#d8e0ff"],["#5a2c8c","#8450c0","#b88ae8","#f0dcff"],["#8a94c0","#c4cce8","#eef2ff","#ffffff"])
+def lupine(M,rng,far=False):
+    leaf=lambda p,n: ramp(["#2c5448","#4a7c64","#7cac88","#b4d4ac"],np.clip(.3+p[1]*.7+.25*n[1],0,1))
+    for i in range(3 if far else 9):
+        a=i*2.39996+rng.uniform(-.3,.3); q=(.14 if i==0 else .2+.055*i)*(1.6 if far else 1); o=V(np.cos(a)*q,0,np.sin(a)*q)
+        h=rng.uniform(.7,1.25) if i else 1.4; lean=norm(o+V(0,.001,0))*rng.uniform(.04,.16); top=o+lean+V(0,h,0); base=o+lean*.45+V(0,h*.42,0)
+        pal=SPIRE[0 if i%5 in(0,1,3) else (1 if i%5==2 else 2)]; w=(.18 if far else .105)*rng.uniform(.85,1.15)
+        if far: limb(M,[base,mix(base,top,.35),top],[w*.5,w,.015],lambda p,n: ramp(pal,np.clip((p[1]-base[1])/(top[1]-base[1]+.01)+.2*n[1],0,1)),3,glow=.06,cap=False); continue
+        limb(M,[o+V(0,-.05,0),base,top-V(0,.1,0)],[.016,.012,.006],leaf,3,cap=False)
+        ts=np.linspace(0,1,7); rad=w*np.array([.35,1.,.62,.85,.45,.52,.06])     # a spike of blooms, pinched into whorls
+        limb(M,[mix(base,top,t) for t in ts],rad,lambda p,n: ramp(pal,np.clip((p[1]-base[1])/(top[1]-base[1])*.8+.25*n[1]+.12,0,1)),5,glow=.07,cap=False)
+    for i in range(4 if far else 11):
+        a=i*2.39996+1.; d=V(np.cos(a),0,np.sin(a)); s=V(-d[2],0,d[0]); l=rng.uniform(.4,.62)
+        ribbon(M,[d*.08+V(0,.06,0),d*l*.6+V(0,.34+.12*(i%3),0),d*l*1.15+V(0,.16+.1*(i%3),0)],[s]*3,[.04,.1*(1.5 if far else 1),.008],[hexc("#2e5c4a"),hexc("#5c947a"),hexc("#a8d0b0")],[V(0,1,0)]*3,[0,.2,.4])
+
+MOON=["#7c86a8","#aab4cc","#d8dee8","#f8f8fc"]
+def moonstone(M,rng,far=False):
+    """three pale fingers of stone, leaning apart, cut with faintly lit rings"""
+    for i,(x,z,h,r,tx,tz) in enumerate(((0,0,2.5,.5,.1,.04),(.85,.3,1.6,.38,.3,.12),(-.7,.35,1.15,.34,-.34,.16))):
+        o=V(x,-.3,z); ax=norm(V(tx,1,tz)); ts=[0,.45,.8,1.]; pts=[o+ax*(h+.3)*t for t in ts]; rad=[r*1.1,r*.92,r*.66,r*.16]
+        col=lambda p,n: ramp(MOON,np.clip(.3+.35*n[1]+.28*n[0]+.2*p[1]/2.5,0,1))*(1+.05*np.sin(p[1]*9+p[0]*4))
+        limb(M,pts,rad,col,4 if far else 6,rng=rng,cap=True)
+        if far: continue
+        for t,k in ((.56,1),(.64,0)):      # two thin rings of light
+            if i and k==0: continue
+            c=o+ax*(h+.3)*t; rr=np.interp(t,ts,rad)*1.07
+            P=np.array([c+V(np.cos(q),0,np.sin(q))*rr+V(0,dy,0) for dy in(0,.045) for q in np.arange(6)*np.pi/3]); N=np.tile(norm(V(0,.2,1)),(12,1))
+            F=np.array([f for j in range(6) for f in((j,(j+1)%6,6+(j+1)%6),(j,6+(j+1)%6,6+j))]); N=norm((P-c)*V(1,0,1))
+            M.add(P,M._orient(P,F,N),N,[hexc("#9cf0f4")]*12,(.75,0))
+    if not far:
+        for i in range(7):
+            a=i*.9+.3; lump(M,V(np.cos(a)*rng.uniform(.7,1.2),.02,np.sin(a)*rng.uniform(.5,.9)),rng.uniform(.09,.18),lambda p,d: ramp(MOON,.35+.5*d[1]),rng,0,.3,squash=.6)
+
+# ---- Gloomfen: curled stalks with lamps of seed, and drowned stumps crusted with violet shelves
+def bogpod(M,rng,far=False):
+    stalk=lambda p,n: ramp(["#1e2c24","#34503a","#5c7c44","#98a85c"],np.clip(p[1]*.6+.2*n[0],0,1))
+    for i in range(3 if far else 5):
+        a=i*2.39996+rng.uniform(-.3,.3); d=V(np.cos(a),0,np.sin(a)); h=2.0 if i==0 else rng.uniform(.8,1.5); r=rng.uniform(.3,.55)
+        pts=[d*.08+V(0,-.05,0),d*.14+V(0,h*.62,0),d*r*.6+V(0,h,0),d*r+V(0,h*.9,0)]
+        limb(M,pts if far else spline(pts,2),[.055,.04,.025,.014] if far else np.linspace(.06,.012,7),stalk,3 if far else 4,cap=False)
+        tip=d*r+V(0,h*.9,0); rr=.13 if i else .18
+        hot=["#d86414","#ffa424","#ffd860"] if i%3 else ["#6c28c0","#a858f0","#d8a8ff"]
+        octa(M,tip-V(0,rr*1.15,0),rr*(1.35 if far else 1),lambda p,q: ramp(hot,.5+.5*q[1]),rng,.08,squash=1.35,glow=.45)
+        if not far: octa(M,tip-V(0,.015,0),rr*.6,lambda p,q: hexc("#506c3c"),rng,.2,squash=.6)
+    for i in range(4 if far else 9):
+        a=i*2.39996+.8; d=V(np.cos(a),0,np.sin(a)); s=V(-d[2],0,d[0]); l=rng.uniform(.45,.75)
+        ribbon(M,[d*.06+V(0,.02,0),d*l*.55+V(0,.4,0),d*l+V(0,.2,0)],[s]*3,[.07,.12*(1.4 if far else 1),.01],[hexc("#26402e"),hexc("#4c7040"),hexc("#8ca054")],[V(0,1,0)]*3,[0,.2,.4])
+
+def mossstump(M,rng,far=False):
+    def col(p,n):
+        q=ramp(["#1c1814","#342c24","#544838"],np.clip(.3+.3*n[0]+.3*p[1],0,1)); m=smooth(-.1,.5,n[1]+.7*np.sin(p[0]*6+p[1]*2)*np.sin(p[2]*5+p[1]*3)+(p[1]-.6)*.5)
+        return mix(q,hexc("#7c9c3c"),m)
+    n=5 if far else 9
+    limb(M,[V(0,-.2,0),V(.03,.35,0),V(.08,.85,.02),V(.1,1.05,.02)],[.52,.36,.31,.27],col,n,ridge=.16,rng=rng,cap=False)
+    a=np.arange(n)*2*np.pi/n; ring=np.array([V(.1+np.cos(q)*.27,1.05+rng.uniform(-.08,.22),.02+np.sin(q)*.27) for q in a]); P=np.vstack([ring,[V(.1,.9,.02)]]); N=np.tile(V(0,1,0),(n+1,1))
+    M.add(P,M._orient(P,np.array([(n,j,(j+1)%n) for j in range(n)]),N),N,[hexc("#4c3c28")]*n+[hexc("#14100c")],(0,0))
+    for i in range(3 if far else 8):      # shelf fungus, lit from within
+        q=i*2.2+.4; d=V(np.cos(q),0,np.sin(q)); s=V(-d[2],0,d[0]); y=.2+.1*((i*3)%7); r=rng.uniform(.24,.4); c=d*(.38-y*.08)+V(.05,y,0)
+        P=np.array([c,c+s*r,c+d*r*.8+s*r*.7,c+d*r*1.15,c+d*r*.8-s*r*.7,c-s*r]); P[1:]+=V(0,.02,0); N=np.tile(norm(V(0,1,0)+d*.4),(6,1))
+        cs=[hexc("#4c2878"),hexc("#8450c0"),hexc("#c89cf0"),hexc("#e8ccff"),hexc("#c89cf0"),hexc("#8450c0")]
+        F=np.array([(0,1,2),(0,2,3),(0,3,4),(0,4,5)]); M.add(P,M._orient(P,F,N),N,cs,(.45,0)); M.add(P-V(0,.03,0),M._orient(P,F,-N),-N,[c_*.6 for c_ in cs],(.3,0))
+    if far: return
+    for i in range(4):
+        q=i*1.6+rng.uniform(-.3,.3); d=V(np.cos(q),0,np.sin(q)); limb(M,[d*.3+V(0,.24,0),d*.7+V(0,.12,0),d*rng.uniform(1.,1.3)+V(0,-.12,0)],[.14,.08,.02],col,5,cap=False)

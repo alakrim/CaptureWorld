@@ -231,9 +231,9 @@
    "x": -536,
    "z": 248,
    "yaw": -2.99,
-   "scale": 1.0,
+   "scale": 1.45,
    "mesh": "lm_ml_belltower",
-   "clear": 8,
+   "clear": 12,
    "solids": [
     [
      0,
@@ -489,9 +489,9 @@
    "x": -896,
    "z": 168,
    "yaw": 2.53,
-   "scale": 1.0,
+   "scale": 1.45,
    "mesh": "lm_gf_lighthouse",
-   "clear": 9,
+   "clear": 13,
    "solids": [
     [
      0,

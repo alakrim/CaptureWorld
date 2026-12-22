@@ -455,12 +455,12 @@ def bush_body(M,rng,parts,stops,per,far=False):
 def blooms(M,rng,parts,n,cols,r):
     for i in range(n):
         c,rr=parts[i%len(parts)]; d=norm(V(np.cos(i*2.4),rng.uniform(.25,1.),np.sin(i*2.4))); p=c+d*rr*V(1,.88,1)*1.06
-        for k in range(3):     # a spray of little blossoms, never one flat chip
+        for k in range(2):     # a spray of little blossoms, never one flat chip
             off=rng.uniform(-1,1,3)*r*2.2; off-=d*float(np.dot(off,d))
             octa(M,p+off,r*rng.uniform(.6,.9),lambda pp,dd: ramp(cols,dd[1]*.5+.5),rng,.05,squash=.8,glow=.05)
 def bush(M,rng,far=False):
-    bush_body(M,rng,BUSH_P,BUSH_C,40,far)
-    if not far: blooms(M,rng,BUSH_P,6,["#d8c470","#fff0b0","#fffef2"],.034)
+    bush_body(M,rng,BUSH_P,BUSH_C,29,far)
+    if not far: blooms(M,rng,BUSH_P,4,["#d8c470","#fff0b0","#fffef2"],.034)
 def bush_far(M,rng): bush(M,rng,True)
 def bush_horizon(M,rng):     # the middle distance: three little domes, 24 triangles
     for c,r in ((V(0,.62,0),.82),(V(.72,.4,.1),.56),(V(-.66,.42,-.12),.6)):
