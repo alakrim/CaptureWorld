@@ -119,7 +119,9 @@ def lockon(M,s,root,end,width,cols,lift=.028,flick=.02,end_pos=None,bend=0.,bone
 
 def hairdo(M,s,o):
     h=o["hair"]; style=o["style"]; rng=np.random.default_rng(o.get("seed",5))
-    def cols(k=1.): k*=rng.uniform(.9,1.1); return (mul(h,.74*k),mul(h,1.0*k),mul(h,1.34*k))
+    def cols(k=1.):
+        if style=="tousled": k*=rng.uniform(.96,1.04); return (mul(h,.80*k),mul(h,.98*k),mul(h,1.22*k))
+        k*=rng.uniform(.9,1.1); return (mul(h,.74*k),mul(h,1.0*k),mul(h,1.34*k))
     # the close cap under the locks
     U=12; W=22; P=[];N=[];C=[];keep=[]
     for i in range(U+1):
@@ -129,6 +131,7 @@ def hairdo(M,s,o):
             front=smooth(-.2,-.75,d[2]); line=mix(-.56,.56,front)+(.16 if abs(d[0])>.86 and d[2]<.2 else 0)
             if style=="bald": line=max(line,.74)
             if style=="crop": line+=.22
+            if style=="tousled": line=mix(-.52,.56,front)+(.14 if abs(d[0])>.80 and d[2]<.28 else 0)
             keep.append(d[1]>line and (style!="tonsure" or d[1]<.66)); p=s.surf(HC,d,.4); P.append(p+d*.009); N.append(d); C.append(mul(h,.82+.22*max(0,d[1])))
     F=[]
     for i in range(U):
@@ -145,6 +148,7 @@ def hairdo(M,s,o):
             if abs(a)<.7: a_=np.pi+a*2.6; end=(np.sin(a_)*.85,-.45,-np.cos(a_)*.8); lockon(M,s,(np.sin(a_)*.7,.55,-np.cos(a_)*.6),end,.03,cols(),lift=.016,flick=.014)
             else: a_=np.pi+(a-.2*np.sign(a))*.9; lockon(M,s,(np.sin(a_)*.7,.55,-np.cos(a_)*.6),(np.sin(a_)*.9,-.35,-np.cos(a_)*.85),.03,cols(),lift=.016,flick=.014)
         return
+    if style=="tousled": return tousled(M,s,o,cols,rng)
     whorl=(0,.93,.36)
     # back and sides, two layers of thick locks
     long=style=="long"
@@ -176,6 +180,24 @@ def hairdo(M,s,o):
         pad(M,V(0,1.655,.108),V(.055,.05,.048),mul(h,1.05),"head",2.3,10,8,mul(h,.82))
         for a in(-1.2,0,1.2): lockon(M,s,(np.sin(a)*.6,.5,.7),(np.sin(a)*.1,.55,1),.03,cols(),lift=.03)
 
+def tousled(M,s,o,cols,rng):
+    """short wind-blown hair: thick tufts that lift off the head and end in points, ears and nape free"""
+    def tuft(a,e0,e1,w,flick,k=1.,lift=.03,bend=0.):
+        """from elevation e0 to e1 (sine) at the angle a (0 = front, pi = back)"""
+        c0,c1=np.sqrt(max(0,1-e0*e0)),np.sqrt(max(0,1-e1*e1)); lockon(M,s,(np.sin(a)*c0,e0,-np.cos(a)*c0),(np.sin(a+bend*.6)*c1,e1,-np.cos(a+bend*.6)*c1),w,cols(k),lift=lift,flick=flick,bend=bend)
+    for k,x in enumerate(np.linspace(-1,1,5)):            # nape: close to the skull, three soft points
+        tuft(np.pi+x*1.15,.05,-.62+.16*abs(x)+.05*(k%2),.050,.004,.78,.010,.10*(-1)**k)
+    for k,x in enumerate(np.linspace(-1,1,6)):            # broad masses round the back of the head, ends kicked outwards
+        a=np.pi+x*1.85; tuft(a,.62,-.26+.14*(k%2)+.12*abs(x),.064,.034+.020*(k%2),.90,.024,.20*(-1)**k)
+    for k,x in enumerate(np.linspace(-1,1,6)):            # upper masses, between the lower ones
+        a=np.pi+x*2.1+.25; tuft(a,.93,.08+.16*(k%2),.068,.044+.022*((k+1)%2),1.0,.034,.24*(-1)**(k+1))
+    for k,a in enumerate((-2.7,-1.4,-.2,1.2,2.4)):        # crown, two cowlicks
+        tuft(a+.2,.985,.56,.062,.036+.030*(k in(1,4)),1.08,.036,.26)
+    sweep=o.get("sweep",.22)
+    for x,y,wd in((-.80,.22,.028),(-.54,.34,.032),(-.26,.42,.034),(.04,.40,.034),(.34,.48,.032),(.62,.36,.030),(.86,.20,.026)):   # fringe
+        lockon(M,s,(x*.35-sweep*.5,.93,-.22),(x+sweep*.35,y,-.82),wd,cols(1.06),lift=.034,flick=.022,bend=-.10,off=.012)
+    for q in(-1,1): lockon(M,s,(q*.66,.62,-.36),(q*.95,-.06,-.36),.021,cols(.95),lift=.016,flick=.014)
+
 def beard(M,s,o):
     h=o["hair"]; big=o["beard"]
     for x,y,L in((-.072,1.545,.7),(-.048,1.522,1.0),(-.018,1.512,1.15),(.018,1.512,1.15),(.048,1.522,1.0),(.072,1.545,.7)):
@@ -199,14 +221,22 @@ def arms(M,o):
     sk=o["skin"]; sh=o["shirt"]; under=o.get("under"); w=o.get("bulk",1.); glove=o.get("glove")
     for i,q in enumerate((-1,1)):
         sho,elb,wri=V(q*.178,1.365,0),V(q*.212,1.11,.012),V(q*.224,.868,-.006)
-        s=rig(); s.ell(sho+V(q*.004,-.014,0),V(.058*w,.064,.06*w),f"arm{i}","sleeve",.03); s.cone(sho+V(0,-.02,0),elb+V(0,.02,0),.052*w,.043*w,f"arm{i}","sleeve",.03)
+        short=o.get("short"); s=rig(); s.ell(sho+V(q*.004,-.014,0),V((.052 if short else .058)*w,.064,.058*w),f"arm{i}","sleeve",.03)
+        if short: s.cone(sho+V(0,-.02,0),mix(sho,elb,.42),.049*w,.047*w,f"arm{i}","sleeve",.03)
+        else: s.cone(sho+V(0,-.02,0),elb+V(0,.02,0),.052*w,.043*w,f"arm{i}","sleeve",.03)
         s.ell(sho+V(-q*.032,-.004,0),V(.042,.04,.044),"chest","sleeve",.04)
         solid(M,s,180,.011,sh)
         f=rig(); f.cone(elb,mix(elb,wri,.4),.0345*w,.040*w,f"arm{i}b","a",.02); f.cone(mix(elb,wri,.4),wri,.040*w,.024*w,f"arm{i}b","b",.02); f.cone(elb+V(0,.05,0),elb,.040*w,.036*w,f"arm{i}","c",.015)
+        if short:
+            u=rig(); u.cone(sho,elb,.041*w,.036*w,f"arm{i}","u",.02); u.cone(elb,wri,.036*w,.03*w,f"arm{i}b","u",.02)
+            tube(M,u,[mix(sho,elb,t) for t in(.30,.50,.62,.76,.90,1.02,1.10)],np.array([.034,.040,.0375,.041,.0365,.038,.036])*w,mul(under,.96),sides=9)
         tube(M,f,[mix(elb,wri,t)+(V(0,.035,0) if t<0 else 0) for t in(-.02,.0,.2,.42,.68,.88,1.04)],np.array([.026,.036,.040,.039,.031,.024,.022])*w,under if under is not None else sk,sides=8)
         g=[2*np.pi*k/10 for k in range(10)]
         # rolled cuff above the elbow
-        wrap(M,s,sho,elb,[.70,.76,.84,.90],g,lambda k,a:(.008,.022,.021,.007)[k],lambda k,a:mul(sh,(.86,1.06,1.0,.8)[k]),f,closed=True)
+        if short:   # the sleeve opens wide and ends in a leather hem
+            wrap(M,s,sho,elb,[.18,.34,.46,.56],g,lambda k,a:(.004,.007,.013,.021)[k]+.004*np.cos(3*a+k),lambda k,a:mul(sh,(1.0,1.03,.98,.9)[k]),s,closed=True)
+            wrap(M,s,sho,elb,[.53,.555,.60,.61],g,lambda k,a:(.018,.027,.028,.004)[k]+.004*np.cos(3*a+3),lambda k,a:mul(o.get("vtrim",mul(sh,.7)),(.9,1.1,1.0,.5)[k]),s,closed=True)
+        else: wrap(M,s,sho,elb,[.70,.76,.84,.90],g,lambda k,a:(.008,.022,.021,.007)[k],lambda k,a:mul(sh,(.86,1.06,1.0,.8)[k]),f,closed=True)
         if o.get("bracer") is not None:
             br=o["bracer"]
             wrap(M,f,elb,wri,[.32,.36,.60,.86,.92],g,lambda k,a:(.001,.008,.008,.007,.001)[k],lambda k,a:mul(br,(.8,1.05,1.0,.95,.75)[k]),f,closed=True)
@@ -220,19 +250,35 @@ def legs(M,o):
     s.ell(V(0,.935,.004),V(.132*w,.105,.098*w),"root","p",.04); s.cone(V(0,.95,0),V(0,.99,0),.112*w,.106*w,"root","p",.04)
     for i,q in enumerate((-1,1)):
         hip,knee,low=V(q*.082*w,.89,.004),V(q*.107,.49,-.012),V(q*.112,.315,.002)
-        s.cone(hip,knee,.084*w,.057*w,f"leg{i}u","p",.035); s.cone(knee,low,.058*w,.066*w,f"leg{i}l","p",.03); s.ell(low+V(0,.02,0),V(.07*w,.042,.07*w),f"leg{i}l","p",.02)
+        s.cone(hip,knee,.084*w,.054*w,f"leg{i}u","p",.035); s.cone(knee,low,.055*w,.066*w,f"leg{i}l","p",.03); s.ell(low+V(0,.02,0),V(.07*w,.042,.07*w),f"leg{i}l","p",.02)
+        if o.get("adventurer"):
+            s.ell(mix(hip,knee,.34)+V(q*.012,0,-.004),V(.083*w,.15,.088*w),f"leg{i}u","p",.04); s.ell(knee+V(0,.012,-.018),V(.054*w,.05,.050*w),f"leg{i}l","p",.03)
+            s.ell(low+V(0,.058,.004),V(.081*w,.030,.083*w),f"leg{i}l","p",.012); s.ell(low+V(0,.102,.006),V(.074*w,.026,.076*w),f"leg{i}l","p",.016)
         s.ell(V(q*.07,.915,.05),V(.066*w,.072,.058*w),"root","p",.04)
-    piece(M,s,420,.012,lambda v,n,P: np.tile(pc,(len(v),1))*(1-.14*smooth(.02,.0,np.abs(v[:,0])-.006)*(v[:,1]<.86))[:,None])
+    def cloth(v,n,P):
+        k=1-.14*smooth(.02,.0,np.abs(v[:,0])-.006)*(v[:,1]<.86)
+        if o.get("adventurer"):   # painted folds: behind the knee, under the seat, where the cloth bunches
+            y,z=v[:,1],v[:,2]; back=smooth(-.02,.05,z)
+            k=k*(1-.30*back*np.maximum(0,np.sin(y*120+np.abs(v[:,0])*22))*smooth(.075,.0,np.abs(y-.50)))*(1-.26*back*smooth(.022,.0,np.abs(y-.845+np.abs(v[:,0])*.30)))*(1-.34*smooth(.010,.0,np.abs(y-.392))-.30*smooth(.009,.0,np.abs(y-.436)))*(1+.10*smooth(.0,.05,np.abs(v[:,0])-.10))
+        return np.tile(pc,(len(v),1))*k[:,None]
+    piece(M,s,620 if o.get("adventurer") else 420,.0115,cloth)
     for i,q in enumerate((-1,1)):
-        if o.get("cargo",True):
+        if o.get("adventurer") and q>0:   # a pouch strapped to the thigh
+            t0,t1=V(q*.088,.79,.004),V(q*.094,.66,-.002); lt=o["belt"]; g=[2*np.pi*k/12 for k in range(12)]
+            for y in(.745,.665): wrap(M,s,V(q*.093,y+.013,.002),V(q*.094,y-.013,.0),[0,.2,.8,1],g,lambda k,a:(.002,.009,.009,.002)[k],lambda k,a:mul(lt,(.7,1.0,.95,.7)[k]),s,closed=True,reach=.3)
+            pad(M,V(q*.196*w,.70,.022),V(.026,.062,.044),mul(lt,1.16),f"leg{i}u",4,12,8,mul(lt,.86)); pad(M,V(q*.203*w,.742,.022),V(.028,.026,.049),mul(lt,1.36),f"leg{i}u",4,12,6); pad(M,V(q*.231*w,.722,.022),V(.006,.012,.009),X("#d8b058"),f"leg{i}u",3,8,4)
+        elif o.get("cargo",True) and not o.get("adventurer"):
             y=.66; x=q*.172*w; pad(M,V(x,y,-.004),V(.019,.066,.048),mul(pc,1.12),f"leg{i}u",4,12,6); pad(M,V(x+q*.008,y+.055,-.004),V(.02,.019,.054),mul(pc,1.3),f"leg{i}u",4,12,4); pad(M,V(x+q*.028,y+.048,-.004),V(.005,.008,.008),X("#c8a050"),f"leg{i}u",3,8,4)
         b=rig(); ankle=V(q*.112,.095,.012)
-        b.cone(V(q*.112,.34,.002),V(q*.112,.22,.006),.064*w,.052*w,f"leg{i}l","shaft",.02); b.cone(V(q*.112,.22,.006),ankle,.052*w,.049*w,f"leg{i}l","shaft",.02)
-        b.ell(V(q*.113,.064,-.006),V(.056,.052,.072),f"leg{i}l","foot",.03); b.cone(V(q*.113,.06,-.03),V(q*.118,.048,-.11),.055,.046,f"leg{i}l","foot",.035); b.ell(V(q*.114,.026,-.04),V(.062,.026,.122),f"leg{i}l","sole",.012)
+        slim=.88 if o.get("adventurer") else 1.
+        b.cone(V(q*.112,.34,.002),V(q*.112,.22,.006),.064*w*slim,.052*w*slim,f"leg{i}l","shaft",.02); b.cone(V(q*.112,.22,.006),ankle,.052*w*slim,.046*w*slim,f"leg{i}l","shaft",.02)
+        b.ell(V(q*.113,.064,-.006),V(.056*slim,.052,.072),f"leg{i}l","foot",.03); b.cone(V(q*.113,.06,-.03),V(q*.118,.048,-.11),.055*slim,.044*slim,f"leg{i}l","foot",.035); b.ell(V(q*.114,.026,-.04),V(.062*slim,.026,.122),f"leg{i}l","sole",.012)
         piece(M,b,220,.0095,lambda v,n,P: np.where((v[:,1]<.032)[:,None],mul(boot,.45),np.where((P=="foot")[:,None]&(v[:,2:3]<-.085),mul(boot,.82),boot))*(1+.1*n[:,1:2]))
         g=[2*np.pi*k/11 for k in range(11)]
-        wrap(M,b,V(q*.112,.36,.002),V(q*.112,.26,.004),[0,.12,.55,.62],g,lambda k,a:(.006,.017,.013,.002)[k],lambda k,a:mul(boot,(1.45,1.3,1.18,.8)[k]),closed=True)
-        for y in(.215,.125):
+        if o.get("adventurer"):   # a deep folded top, a little lower in front
+            wrap(M,b,V(q*.112,.375,.002),V(q*.112,.235,.004),[0,.07,.45,.72,.76],g,lambda k,a:(.012,.030,.029,.026,.004)[k]+.003*np.cos(2*a),lambda k,a:mul(boot,(1.1,1.62,1.45,1.30,.6)[k]),closed=True)
+        else: wrap(M,b,V(q*.112,.36,.002),V(q*.112,.26,.004),[0,.12,.55,.62],g,lambda k,a:(.006,.017,.013,.002)[k],lambda k,a:mul(boot,(1.45,1.3,1.18,.8)[k]),closed=True)
+        for y in((.165,.115) if o.get("adventurer") else (.215,.125)):
             wrap(M,b,V(q*.112,y+.015,.006),V(q*.112,y-.015,.008),[0,1],g,.006,mul(boot,.6),closed=True)
             pad(M,b.surf(V(q*.112,y,.007),V(q,0,-.45))+V(q*.007,0,-.003),V(.007,.015,.012),X("#c8a050"),f"leg{i}l",3,8,4)
 
@@ -284,33 +330,36 @@ def belt(M,s,o,legs_s):
     core=rig(); rb=o.get("robe") is not None; core.ell(V(0,.975,.004),V((.158 if rb else .116)*w,.1,(.118 if rb else .09)*w),"root","p",.04); rb or core.cone(V(0,.95,.004),V(0,1.04,.004),.115*w,.108*w,"root","p",.04)
     wrap(M,core,V(0,.955,.006),V(0,1.02,.006),[0,.1,.9,1],g,lambda k,a:(.006,.019,.019,.006)[k],lambda k,a:mul(lt,(.7,1.0,1.06,.75)[k]),closed=True)
     pad(M,V(0,.988,-.116*w),V(.030,.028,.01),X("#e0b858"),"root",4,12,6); pad(M,V(0,.988,-.124*w),V(.016,.014,.006),mul(lt,.55),"root",4,8,4)
-    for ang,sc in((.95,1.0),(-1.0,.85),(-2.05,.95),(2.2,.8)):
+    if o.get("adventurer"):
+        sl=lambda i,a:(.006,.020,.020,.006)[i]; tilt=[V(0,.90,.006),V(0,.945,.006)]
+        P=[]; core2=core
+        for g_ in np.linspace(0,2*np.pi,15): d=V(np.sin(g_),0,-np.cos(g_)); y=.945-.035*np.sin(g_); P.append(core.surf(V(0,y,.006),d)+d*.020)
+        tube(M,s,P,[.014]*len(P),mul(lt,.72),bone="root",sides=4)
+    for ang,sc in(((1.0,1.18),(-1.0,1.0),(-2.35,1.10),(2.05,1.22),(2.95,.92)) if o.get("adventurer") else ((.95,1.0),(-1.0,.85),(-2.05,.95),(2.2,.8))):
         d=V(np.sin(ang),0,-np.cos(ang)); p=core.surf(V(0,.935,.006),d)+d*.042
         pad(M,p,V(.036,.047,.024)*sc,mul(lt,1.14),"root",4,12,6,mul(lt,.82),yaw=-ang+np.pi)
         pad(M,p+d*.006+V(0,.030*sc,0),V(.04,.022,.027)*sc,mul(lt,1.32),"root",4,12,4,yaw=-ang+np.pi)
         pad(M,p+d*.033*sc+V(0,.018*sc,0),V(.008,.009,.006),X("#c8a050"),"root",2.5,8,4,yaw=-ang+np.pi)
 
 def backpack(M,s,o):
-    lt=o["pack"]; dk=mul(lt,.62); hi=mul(lt,1.22); brass=X("#d8b058")
-    pad(M,V(0,1.175,.195),V(.150,.175,.090),lt,"chest",3.6,20,12,mul(lt,.82))
-    pad(M,V(0,1.305,.198),V(.160,.062,.098),hi,"chest",3.6,18,8,lt)                      # top flap
-    pad(M,V(0,1.262,.288),V(.142,.030,.012),lt,"chest",4,14,6)
-    pad(M,V(0,1.09,.292),V(.096,.078,.030),mul(lt,.95),"chest",3.6,14,8,mul(lt,.78))       # front pocket
-    pad(M,V(0,1.150,.308),V(.102,.030,.024),hi,"chest",3.6,14,6)
+    lt=o["pack"]; dk=mul(lt,.56); hi=mul(lt,1.24); brass=X("#e0b858")
+    pad(M,V(0,1.165,.185),V(.128,.180,.084),lt,"chest",3.4,20,12,mul(lt,.76))
+    pad(M,V(0,1.300,.190),V(.138,.060,.094),hi,"chest",3.4,18,8,mul(lt,1.04))                 # top flap
+    pad(M,V(0,1.235,.272),V(.118,.046,.014),mul(lt,1.10),"chest",4,14,6,mul(lt,.98)); tube(M,s,[V(x,1.192+.004*abs(x)/.1,.283) for x in(-.112,-.05,0,.05,.112)],[.0065]*5,dk,bone="chest",sides=4)
+    pad(M,V(0,1.075,.272),V(.088,.076,.030),mul(lt,.98),"chest",3.6,14,8,mul(lt,.74))         # front pocket
+    pad(M,V(0,1.130,.286),V(.094,.034,.026),hi,"chest",3.6,14,6,mul(lt,1.08)); pad(M,V(0,1.112,.314),V(.012,.018,.006),brass,"chest",3,8,4)
     for q in(-1,1):
-        pad(M,V(q*.070,1.255,.303),V(.016,.062,.008),dk,"chest",4,8,6); pad(M,V(q*.070,1.215,.314),V(.020,.017,.007),brass,"chest",4,8,4)
-        pad(M,V(q*.160,1.085,.195),V(.038,.074,.058),mul(lt,.9),"chest",3.4,12,8,mul(lt,.74))
-        pad(M,V(q*.166,1.148,.195),V(.044,.024,.064),lt,"chest",3.4,12,4)
+        tube(M,s,[V(q*.060,1.352,.215),V(q*.062,1.330,.278),V(q*.062,1.25,.292),V(q*.062,1.165,.290)],[.012]*4,dk,bone="chest",sides=4); pad(M,V(q*.062,1.205,.301),V(.017,.019,.006),brass,"chest",4,8,4); pad(M,V(q*.062,1.205,.305),V(.008,.010,.005),dk,"chest",4,8,4)
+        pad(M,V(q*.140,1.095,.185),V(.034,.082,.058),mul(lt,.92),"chest",3.4,12,8,mul(lt,.70)); pad(M,V(q*.146,1.162,.185),V(.039,.028,.063),mul(lt,1.12),"chest",3.4,12,5,mul(lt,.98)); pad(M,V(q*.180,1.140,.185),V(.006,.014,.010),brass,"chest",3,8,4)
         # shoulder straps over to the chest
-        path=[V(q*.10,1.33,.135),V(q*.112,1.425,.07),V(q*.115,1.445,.0),V(q*.118,1.40,-.082),V(q*.122,1.30,-.118),V(q*.128,1.19,-.105),V(q*.15,1.09,-.04),V(q*.13,1.05,.10)]
+        path=[V(q*.10,1.33,.125),V(q*.112,1.425,.07),V(q*.115,1.445,.0),V(q*.118,1.40,-.082),V(q*.122,1.30,-.118),V(q*.128,1.19,-.105),V(q*.15,1.09,-.04),V(q*.13,1.05,.10)]
         tube(M,s,path,[.019]*len(path),dk,bone="chest",sides=4); pad(M,V(q*.123,1.29,-.137),V(.022,.018,.007),brass,"chest",4,8,4)
-    pad(M,V(0,1.145,.335),V(.012,.016,.006),brass,"chest",3,8,4)
     if o.get("roll",True):
-        rc=o.get("bedroll",X("#d9c9a6")); xs=(-.18,-.165,-.10,0,.10,.165,.18); rr=(.040,.063,.067,.064,.067,.063,.040)
-        tube(M,s,[V(x,1.415,.19) for x in xs],rr,rc,bone="chest",sides=9)
+        rc=o.get("bedroll",X("#dcc9a0")); xs=(-.17,-.158,-.095,0,.095,.158,.17); rr=(.040,.063,.067,.064,.067,.063,.040)
+        tube(M,s,[V(x,1.378,.19) for x in xs],rr,rc,bone="chest",sides=9)
         for q in(-1,1):
-            tube(M,s,[V(q*.182,1.415+np.cos(a)*.05*(1-a/19),.19+np.sin(a)*.05*(1-a/19)) for a in np.linspace(0,11,15)],[.0055]*15,mul(rc,.66),bone="chest",sides=3)
-            tube(M,s,[V(q*.10,1.415+np.cos(a)*.072,.19+np.sin(a)*.072) for a in np.linspace(0,6.29,11)],[.012]*11,dk,bone="chest",sides=4)
+            tube(M,s,[V(q*.172,1.378+np.cos(a)*.05*(1-a/19),.19+np.sin(a)*.05*(1-a/19)) for a in np.linspace(0,11,15)],[.0055]*15,mul(rc,.66),bone="chest",sides=3)
+            tube(M,s,[V(q*.09,1.378+np.cos(a)*.072,.19+np.sin(a)*.072) for a in np.linspace(0,6.29,11)],[.012]*11,dk,bone="chest",sides=4)
 
 def satchel(M,s,o):
     lt=o["pack"]; path=[V(.14,1.41,.0),V(.085,1.33,-.118),V(-.03,1.18,-.106),V(-.13,1.02,-.108),V(-.18,.94,-.03)]
@@ -451,8 +500,8 @@ def human(name,o):
 
 BASE=dict(boot="#76492e",belt="#6b4128",pants="#4a3f38",male=True)
 HUM=dict(
- warden=dict(hair="#4e3020",skin="#f6cba6",iris="#5a7fae",style="tousled",shirt="#e9e0cb",under="#857a70",vest="#3d5878",vtrim="#8a5a36",glove="#4a3226",bracer="#8a5a36",pack="#9a6c40",pants="#4c4038",collar="#e9e0cb"),
- warden_b=dict(hair="#2c2534",skin="#cd9069",iris="#4f9a6a",style="long",male=False,shirt="#e6e8da",under="#6c7080",vest="#76404c",vtrim="#c89a58",glove="#40302c",bracer="#7a4e34",pack="#8a7048",pants="#3f4652",scarf=True,collar="#c8a058",bulk=.92),
+ warden=dict(adventurer=True,short=True,hair="#3a231a",skin="#f6cba6",iris="#5a7fae",style="tousled",shirt="#e9e0cb",under="#6f6258",vest="#2f5074",vtrim="#8a5a36",glove="#4a3226",bracer="#8a5a36",pack="#8a5632",pants="#46392f",collar="#e9e0cb"),
+ warden_b=dict(adventurer=True,short=True,hair="#2c2534",skin="#cd9069",iris="#4f9a6a",style="long",male=False,shirt="#e6e8da",under="#6c7080",vest="#76404c",vtrim="#c89a58",glove="#40302c",bracer="#7a4e34",pack="#8a7048",pants="#3f4652",scarf=True,collar="#c8a058",bulk=.92),
  npc_elder=dict(outfit="elder",hair="#e8e2da",skin="#eabc98",iris="#6a7a6a",style="bun",old=True,male=False,shirt="#4f4a74",robe="#5e5a86",trim="#e4c070",cargo=False,collar="#d8c8a0",scarf=True,bulk=1.04,belt="#8a5a36",face=1.04),
  npc_smith=dict(outfit="smith",hair="#a8401c",skin="#d99c72",iris="#6a4a2a",style="crop",beard=.85,bdrop=.024,shirt="#8f9aa8",pants="#3c3a40",apron="#7a4a2e",bracer="#54382a",glove="#3c2a22",bulk=1.3,face=1.14,sweep=.05),
  npc_scout=dict(outfit="scout",hair="#e8a83c",skin="#f6d2b2",iris="#3f8a68",style="tail",male=False,shirt="#f0e9d8",under="#6a7a5a",vest="#8a5a3a",vtrim="#e0c078",bracer="#86603e",glove="#54402c",pants="#4a5648",scarf=True,collar="#c8663c",bulk=.88,trim="#c8663c",boot="#5c3a28"),

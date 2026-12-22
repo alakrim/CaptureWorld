@@ -9,6 +9,10 @@ func _ready() -> void:
 	var cam := Camera3D.new(); cam.projection = Camera3D.PROJECTION_ORTHOGONAL; cam.size = rows * 2.1; add_child(cam)
 	cam.position = Vector3((cols - 1) * 1.15, -(rows - 1) * 1.05 + 1.6, 20); cam.look_at(Vector3((cols - 1) * 1.15, -(rows - 1) * 1.05 + 0.55, 0))
 	for i in ids.size():
+		if ids[i].begins_with("warden") or ids[i].begins_with("npc_"):      # people: name@degrees, 0 = seen from behind
+			var who := ids[i].split("@"); var h: Node3D = load("res://assets/props/%s.glb" % who[0]).instantiate(); add_child(h); h.position = Vector3((i % cols) * 2.3, -(i / cols) * 2.1 - 0.25, 0); h.rotation_degrees.y = float(who[1]) if who.size() > 1 else 0.0; h.scale = Vector3.ONE * 1.04
+			for mi in h.find_children("*", "MeshInstance3D", true, false): mi.material_override = Player.human_mat()
+			continue
 		var n: Node3D = load("res://assets/beasts/%s.glb" % ids[i]).instantiate(); add_child(n)
 		n.position = Vector3((i % cols) * 2.3, -(i / cols) * 2.1, 0); n.rotation_degrees.y = 180 + float(OS.get_environment("YAW") if OS.has_environment("YAW") else "48"); n.scale = Vector3.ONE * 0.95
 		var m := ShaderMaterial.new(); m.shader = load("res://shaders/beast.gdshader"); BeastModel.dress_skin(m, DB.beasts[ids[i]].visual.body, float(DB.beasts[ids[i]].visual.size)); var o := ShaderMaterial.new(); o.shader = load("res://shaders/outline.gdshader"); o.set_shader_parameter("width", 0.35); m.next_pass = o
