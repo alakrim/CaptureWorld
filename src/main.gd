@@ -70,6 +70,7 @@ func _village() -> void:
 		var a := i * TAU / 6.0 + 0.45; var out := Vector3(cos(a), 0, sin(a)); var side := Vector3(sin(a), 0, -cos(a)); var h := c + out * 26.0; var yaw := PI / 2 - a
 		var at := func(lx: float, lz: float) -> Vector3: return h + side * lx + out * lz
 		var kind: String = ["house", "house_b", "house_c"][i % 3]; put.call(kind, h, yaw, 3.1)
+		var top: Vector3 = {"house": Vector3(1.7, 5.95, 0.9), "house_b": Vector3(-1.55, 5.8, 0.75), "house_c": Vector3(1.75, 5.85, 0.7)}[kind]; W.smoke.append([Transform3D(Basis(Vector3.UP, yaw), Vector3(h.x, W.height_at(h.x, h.z), h.z)) * top, 1.0])
 		if kind == "house_c": for z in [-0.8, 0.8]: var lean: Vector3 = at.call(3.15, z); lean.y = W.height_at(lean.x, lean.z); W.solids.append([lean, 0.75])   # the woodstore
 		put.call("flowerpot", at.call(1.15 if i % 2 else -1.15, -2.5), yaw)
 		for e in [-1, 1]:
@@ -95,7 +96,14 @@ func _village() -> void:
 	var spots := {"npc_elder": Vector3(2.6, 0, 1.6), "npc_smith": Vector3(-7.2, 0, 3.6), "npc_scout": Vector3(6, 0, 9), "npc_healer": Vector3(10.4, 0, 5.2)}
 	for id in spots: var n := NPC.new(); n.look = id; W.add_child(n); var p: Vector3 = c + spots[id]; p.y = W.height_at(p.x, p.z); n.global_position = p; n.home_yaw = atan2(-(c.x - p.x), -(c.z - p.z)); npcs.append({"node": n, "id": id, "pos": p}); W.solids.append([p, 0.35])
 func _fire(p: Vector3, into: Node) -> void:
-	W.eco.fires.append(p); var l := OmniLight3D.new(); l.light_color = Color("#ff9a4a"); l.light_energy = 1.6; l.omni_range = 9.0; l.position = p + Vector3(0, 1.0, 0); into.add_child(l)
+	W.eco.fires.append(p); var l := OmniLight3D.new(); l.light_color = Color("#ff9a4a"); l.light_energy = 0.5; l.omni_range = 9.0; l.position = p + Vector3(0, 1.0, 0); into.add_child(l); _hearths.append(l)
+## Firelight breathes, and gives way to the sun by day.
+var _hearths: Array = []
+func _tend_fires() -> void:
+	var c: float = Game.P.clock; var dusk := 1.0 - smoothstep(-0.10, 0.22, sin((c - 0.25) * TAU)); var t := Time.get_ticks_msec() * 0.001
+	for l in _hearths.duplicate():
+		if not is_instance_valid(l): _hearths.erase(l); continue
+		l.light_energy = lerpf(0.42, 1.7, dusk) * (1.0 + 0.07 * sin(t * 9.0) + 0.05 * sin(t * 23.0 + 1.0))
 var talking_to := ""           # villager in conversation
 class NPC extends Player:
 	var look := ""
@@ -171,6 +179,7 @@ class CampBeast extends BeastModel:
 # ---- interaction ----
 func _process(dt: float) -> void:
 	if player == null: return
+	if FX.one.on: _tend_fires()
 	if _crafted and not menu.visible: _crafted = false; _work()
 	_t += dt; if _t < 0.2: return
 	_t = 0.0; var p := player.global_position; var b := W.biome_at(p.x, p.z); Game.biome = b; Game.altar = W.site_near(p, 6.0); if Game.altar == "hearthwall": Game.altar = ""

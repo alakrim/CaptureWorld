@@ -86,7 +86,7 @@ func _ready() -> void:
 			var v: Array = Array(arg.split(",")).map(func(x): return float(x)); tp(v[0], v[1], v[2]); M.hud.visible = false; Game.P.inv.merge({"warm_cloak": 1, "cool_wrap": 1, "fen_mask": 1}); Game.P.weather = "clear"
 			if v.size() > 3: Game.P.clock = v[3]
 			for i in 7: Game.world.eco.try_spawn(M.player.global_position, true)
-			M.player.cam_pitch = v[4] if v.size() > 4 else -0.12; M.player.cam_dist = v[5] if v.size() > 5 else 4.5; await w(14)
+			M.player.cam_pitch = v[4] if v.size() > 4 else -0.12; M.player.cam_dist = v[5] if v.size() > 5 else 4.5; await w(int(OS.get_environment("WAIT")) if OS.has_environment("WAIT") else 14)
 		"arrive":
 			tp(95, 260, -0.7); await w(20); if arg == "evolve": M._evolved = str(Game.active_beast().uid)
 			M.summon(); M.hud.visible = false; await w(int(a[3]) if a.size() > 3 else 6)

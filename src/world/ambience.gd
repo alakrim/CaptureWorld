@@ -45,6 +45,7 @@ func _process(dt: float) -> void:
 	if _mist:
 		_mist_t -= dt; if _mist_t <= 0.0: _mist_t = 1.5; _lay_mist(W.main.player.global_position)
 		var fc: Color = W.env.fog_light_color.lerp(Color.WHITE, 0.42 if not Game.is_night() else 0.06); _mist_mat.set_shader_parameter("tint", Vector3(fc.r, fc.g, fc.b)); var c: float = Game.P.clock; var dawn := clampf(1.0 - absf(c - 0.29) / 0.12, 0.0, 1.0); _mist_mat.set_shader_parameter("strength", {"fog": 0.85, "rain": 0.55, "sandstorm": 0.0}.get(W.weather, 0.40 + dawn * 0.35) as float)
+	_smoke(dt)
 	_t += dt; var pl: Player = W.main.player; var at := pl.global_position; var night: bool = Game.is_night(); var calm := W.weather in ["clear", "fog", "aurora"]; var rich: float = [0.35, 0.7, 1.0][Game.quality]
 	if at.y > -0.8:
 		for q in AIR.get(Game.biome, []):
@@ -63,3 +64,14 @@ func _process(dt: float) -> void:
 			var s: float = f.s; if d < 2.4 and pl.vel.length() > 2.0: s *= 2.6; f.h = 2.4; f.a = atan2(p.x - at.x, p.z - at.z)
 			p += Vector3(sin(f.a), 0, cos(f.a)) * s * dt; var gy := maxf(0.1, W.height_at(p.x, p.z)); p.y += (gy + f.h + sin(_t * 5.0 + i) * 0.14 - p.y) * minf(1.0, dt * 1.6); f.p = p
 			_mm.set_instance_transform(i, Transform3D(Basis.from_euler(Vector3(-0.35, f.a + PI, 0)) * (0.75 + f.w * 0.5), p))
+
+# Chimneys and camp fires: a thin rope of smoke that leans with the wind, denser when supper is on.
+var _sm := 0.0
+func _smoke(dt: float) -> void:
+	_sm += dt; if _sm < 0.34: return
+	_sm = 0.0; var F := FX.one; var W: World = Game.world; var c: float = Game.P.clock; var meal := 1.0 if (c > 0.27 and c < 0.36) or (c > 0.70 and c < 0.90) else 0.45; var lit: Color = W.env.fog_light_color.lerp(Color("#f2f0ec"), 0.75 if not Game.is_night() else 0.18)
+	for q in W.smoke: if randf() < meal and F.seen(q[0], 110.0): F.put(FX.PUFF, q[0] + Vector3(randf_range(-0.05, 0.05), 0, randf_range(-0.05, 0.05)), Vector3(0.42 + randf() * 0.2, randf_range(0.75, 1.05), 0.18), randf_range(5.0, 7.0), 0.16, randf_range(0.75, 1.15), lit, 0.0, 0.03, 0.10, randf_range(-0.25, 0.25), 1.0, randf() * TAU)
+	for p in W.eco.fires:
+		if not F.seen(p, 60.0): continue
+		if randf() < 0.55: F.put(FX.PUFF, p + Vector3(0, 1.75, 0), Vector3(0.25 + randf() * 0.2, randf_range(0.8, 1.1), 0.12), randf_range(3.0, 4.2), 0.10, randf_range(0.40, 0.60), lit, 0.0, 0.03, 0.12, randf_range(-0.3, 0.3), 1.0, randf() * TAU)
+		if randf() < 0.8: F.put(FX.GLOW, p + Vector3(randf_range(-0.25, 0.25), 0.7, randf_range(-0.25, 0.25)), Vector3(randf_range(-0.25, 0.35), randf_range(1.0, 2.0), randf_range(-0.25, 0.25)), randf_range(0.9, 1.7), 0.06, 0.01, Color("#ffb050"), 0.95, 0.1, 0.4)

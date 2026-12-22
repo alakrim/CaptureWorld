@@ -108,6 +108,7 @@ func collide(p: Vector3, r: float) -> Vector3:
 		var d2 := Vector2(p.x - s[0].x, p.z - s[0].z); var l2 := d2.length()
 		if l2 < s[1] + r and l2 > 0.001: d2 = d2 / l2 * (s[1] + r); p.x = s[0].x + d2.x; p.z = s[0].z + d2.y
 	return p
+var smoke: Array = []         # [where, how much] chimneys that are lit
 var solids: Array = []        # [pos, radius] from village and camp structures
 
 # ---- building the view ----
