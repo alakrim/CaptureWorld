@@ -9,6 +9,15 @@ from hand2 import toes
 from hand15 import ring
 from hand16 import lids
 
+def shade_(c,v,n,m,back,warm,dust,top,low):
+    """one hide, three tones: the back goes darker, the chest warmer, the lower arms dusty"""
+    x,y,z=v[:,0],v[:,1],v[:,2]; arm=smooth(.3,.7,m["pw"].get("arm",np.zeros(len(v))))
+    jag=np.sin(x*23+z*31)*.05+np.sin(y*37+z*19)*.04
+    c=paint_on(c,smooth(-.15,.75,n[:,1]*.6+n[:,2]*.6+jag*2)*(1-arm)*.85,back)
+    c=paint_on(c,smooth(.1,-.75,n[:,2]+jag*3)*smooth(low,top*.75,y)*(1-arm)*.6,warm)
+    c=paint_on(c,arm*smooth(top*.62,top*.25,y+jag)*.8,dust)
+    return paint_on(c,arm*smooth(top*.7,top,y+jag)*.5,back)
+
 def arms(s,J,el_r,wr_r,hand,hr_,up_r):
     """shoulder mass, upper arm to the elbow joint, forearm to a hand near the ground"""
     for i,q in enumerate((-1,1)):
@@ -88,6 +97,7 @@ def delvin(b,s,J,M,rng):
     arms(s,J,.075,.062,(.50,.16,-.14),.1,.095); legs(s,J,.072,2)
     def colour(v,n,m):
         x,y,z=v[:,0],v[:,1],v[:,2]; c=cmap(m,brick)
+        c=shade_(c,v,n,m,mix(brick,hexc("#4a1c2c"),.6),hexc("#e8904a"),hexc("#c4a48c"),.68,.25)
         c=paint_on(c,smooth(.21,.15,np.abs(x))*smooth(-.10,-.24,z)*smooth(.80,.70,y),cream)
         c=paint_on(c,smooth(.04,.02,np.abs(x))*smooth(-.34,-.42,z)*smooth(.82,.90,y),cream)
         c=paint_on(c,smooth(.30,.20,y),mix(brick,dk,.45)); return c
@@ -117,6 +127,7 @@ def delvarok(b,s,J,M,rng):
     arms(s,J,.115,.10,(.78,.34,-.14),.1,.17); legs(s,J,.095,2)
     def colour(v,n,m):
         x,y,z=v[:,0],v[:,1],v[:,2]; c=cmap(m,wine)
+        c=shade_(c,v,n,m,mix(wine,hexc("#24101c"),.65),hexc("#c25436"),hexc("#b8968a"),.85,.4)
         c=paint_on(c,smooth(.27,.19,np.abs(x))*smooth(-.16,-.28,z)*smooth(.98,.88,y)*smooth(.5,.6,y),cream)
         c=paint_on(c,smooth(1.0,.90,y)*smooth(-.50,-.58,z),cream); c=paint_on(c,smooth(.30,.20,y)*smooth(.55,.45,np.abs(x)),dk); return c
     m=bake(M,s,1700,.018,colour); skin=faces.Skin(s,m["v"],m["f"])
@@ -159,6 +170,7 @@ def gravemaul(b,s,J,M,rng):
     arms(s,J,.17,.17,(.86,.36,-.16),.1,.23); legs(s,J,.13,2)
     def colour(v,n,m):
         x,y,z=v[:,0],v[:,1],v[:,2]; c=cmap(m,skin_)
+        c=shade_(c,v,n,m,mix(wine,hexc("#140610"),.7),hexc("#a84632"),hexc("#a88c8a"),1.0,.5)
         c=paint_on(c,smooth(.34,.22,np.abs(x))*smooth(-.20,-.32,z)*smooth(1.08,.95,y)*smooth(.55,.7,y),cream)
         c=paint_on(c,smooth(.92,.82,y)*smooth(-.70,-.80,z),cream); c=paint_on(c,smooth(.55,.30,y),dk); return c
     m=bake(M,s,1700,.022,colour); skin=faces.Skin(s,m["v"],m["f"])

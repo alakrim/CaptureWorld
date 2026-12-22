@@ -343,8 +343,7 @@ func _camera(dt: float) -> void:
 	var shift := (0.52 + _battle * 1.05) * solo; _hill *= 1.0 - duel * minf(1.0, dt * 6.0); _clear_view(focus, shift, dist, dt)
 	var q := Basis.from_euler(Vector3(maxf(cam_pitch + _hill, -1.25) - _battle * 0.05 * solo - (clampf(seat_back * 0.05, 0.05, 0.22) if riding else 0.0), cam_yaw + swing, 0)); focus += q.x * shift; var want := focus + q.z * dist * pull; want.y += maxf(0.0, pull - 1.0) * dist * 0.3
 	# hewn faces stand a little in front of the slope behind them, so the lens keeps a shoulder's width from both sides
-	var room := 1.0
-	for k in range(1, 13): var s := focus.lerp(want, k / 12.0); if s.y < _wall(s, q.x) + 0.35 or Game.world.in_stone(s, 0.45): room = maxf(0.16, (k - 1.0) / 12.0); break
+	var room := _free(focus, want, q.x)
 	_room = lerpf(_room, room, 1.0 - exp(-dt * 22.0)) if room < _room else move_toward(_room, room, dt * 0.9)          # in at once, out again without a jolt
 	if _room < 1.0: want = focus.lerp(want, _room); want.y = maxf(want.y + (1.0 - _room) * 0.45, Game.world.height_at(want.x, want.z) + 0.4)
 	if Game.world.height_at(want.x, want.z) < 0.0: want.y = maxf(want.y, 0.55)   # stay above the water line
@@ -352,6 +351,18 @@ func _camera(dt: float) -> void:
 	_talk_camera(dt)
 # ---- the duel: seen from fifty degrees beside the line from the Warden to the foe, so that the beasts do not stand one behind the other
 const DUEL_FOV := 40.0; const DUEL_TURN := 0.87; const DUEL_AIM := 0.70
+## where the lens may stand: turn from the line, pitch, how much that is disliked. With a cliff at the back it goes to a freer side, or up.
+const DUEL_PLACES := [[0.87, -0.29, 0.0], [0.60, -0.30, 0.5], [1.20, -0.30, 0.6], [1.60, -0.30, 1.2], [0.25, -0.36, 1.4], [-0.60, -0.32, 2.0], [-1.10, -0.30, 2.2], [-1.60, -0.30, 2.6], [2.20, -0.36, 2.8], [0.87, -0.70, 2.4], [0.30, -0.85, 3.0]]
+var _place := 0; var _trial := 0; var _dislike := PackedFloat32Array()
+## tries one place a frame; after a round the lens goes to the one that sees most: room to stand, and no stone before the three it films
+func _pick_place(line: float, back: float) -> void:
+	var c: Array = DUEL_PLACES[_trial]; var q := Basis.from_euler(Vector3(c[1], line + c[0], 0)); var room := _free(_duel_at, _duel_at + q.z * back, q.x); var from := _duel_at + q.z * back * room; var cost: float = (1.0 - room) * 9.0 + c[2] + (0.0 if _trial == _place else 0.9)
+	for t in [lock.mid(), companion.mid(), global_position + Vector3(0, 1.2, 0)]:
+		for k in range(2, 9): if Game.world.in_stone(from.lerp(t, k / 9.0), 0.15): cost += 3.0; break
+	if _dislike.size() < DUEL_PLACES.size(): _dislike.append(cost)
+	else: _dislike[_trial] = cost
+	_trial = (_trial + 1) % DUEL_PLACES.size()
+	if _trial == 0: for i in _dislike.size(): if _dislike[i] < _dislike[_place] - 0.01: _place = i
 func _dueling() -> bool:
 	if lock == null or busy or riding or swimming or gliding or climbing or not is_instance_valid(lock) or lock.dead: return false
 	if not is_instance_valid(companion) or companion.dead or not companion.visible: return false
@@ -365,10 +376,12 @@ func _duel_lens(dt: float) -> float:
 		var span := Vector2(a.x - b.x, a.z - b.z).length() + ra + rb; var view := get_viewport().get_visible_rect().size; var ht := tan(deg_to_rad(DUEL_FOV * 0.5)) * view.x / maxf(1.0, view.y)
 		# far enough back for both beasts, and for the Warden to stand whole at the left, not at the rim where the picture stretches
 		var back := maxf(3.0 + (0.8 * span + 0.8 * lock.model.height()) * lerpf(1.0, 0.786 / ht, 0.5), far * DUEL_AIM * (cos(DUEL_TURN) + sin(DUEL_TURN) / (0.60 * ht))); back = clampf(back, 5.0, 16.0)
-		if _duel_at == Vector3.INF or _duel_at.distance_to(aim) > 12.0: _duel_at = aim; _duel_far = back
+		if _duel_at == Vector3.INF or _duel_at.distance_to(aim) > 12.0: _duel_at = aim; _duel_far = back; _place = 0; _trial = 0; _dislike.clear()
 		_duel_at = _duel_at.lerp(aim, 1.0 - exp(-dt * 4.0)); _duel_far = lerpf(_duel_far, back, 1.0 - exp(-dt * 2.0))
-		if far > 0.8 and looked > 1.2: cam_yaw = lerp_angle(cam_yaw, atan2(-line.x, -line.z) + DUEL_TURN, 1.0 - exp(-dt * 1.9)); cam_pitch = lerpf(cam_pitch, -0.29, 1.0 - exp(-dt * 1.9))
-	elif _duel <= 0.0: _duel_at = Vector3.INF
+		if far > 0.8:
+			var to := atan2(-line.x, -line.z); _pick_place(to, _duel_far)
+			if looked > 1.2: cam_yaw = lerp_angle(cam_yaw, to + DUEL_PLACES[_place][0], 1.0 - exp(-dt * 1.9)); cam_pitch = lerpf(cam_pitch, DUEL_PLACES[_place][1], 1.0 - exp(-dt * 1.9))
+	elif _duel <= 0.0: _duel_at = Vector3.INF; _place = 0; _trial = 0; _dislike.clear()
 	return _duel * _duel * (3.0 - 2.0 * _duel)
 # With a foe held, the view turns (and dips) from wherever the lens really is, so neither leaves the middle.
 func _keep_both(dt: float) -> void:
@@ -382,6 +395,10 @@ func _keep_both(dt: float) -> void:
 	RenderingServer.global_shader_parameter_set("foe_pos", lock.mid() if held else Vector3(0, -900, 0))
 	RenderingServer.global_shader_parameter_set("foe_size", lock.model.radius() if held else 0.0)
 
+## how much of the way from the focus to the lens is free of hills and stone
+func _free(from: Vector3, to: Vector3, side: Vector3) -> float:
+	for k in range(1, 13): var s := from.lerp(to, k / 12.0); if s.y < _wall(s, side) + 0.35 or Game.world.in_stone(s, 0.45): return maxf(0.16, (k - 1.0) / 12.0)
+	return 1.0
 func _wall(p: Vector3, side: Vector3) -> float: var s := side * 0.9; return maxf(Game.world.height_at(p.x, p.z), maxf(Game.world.height_at(p.x + s.x, p.z + s.z), Game.world.height_at(p.x - s.x, p.z - s.z)) - 0.9)
 func pose(dt: float) -> void: act = maxf(0.0, act - dt * 2.0); motion.step(dt); _gear()
 ## Plays a gesture: throw, chop, pick, wave, point. `act` stays above zero while hands are busy.

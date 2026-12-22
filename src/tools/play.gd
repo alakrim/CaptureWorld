@@ -66,6 +66,10 @@ func _ready() -> void:
 			elif a[1] == "bond": f.data.hp *= 0.2; f.add_status("sleep", 30.0); M.throw_stone("stone_rough"); await w(50); if arg == "tap": await tap_ring()
 			if a[1] == "bond" and arg in ["win", "lose"]: M.hud.visible = false; var bd: Bonding = M.find_children("*", "Bonding", true, false)[0] if not M.find_children("*", "Bonding", true, false).is_empty() else Game.world.find_children("*", "Bonding", true, false)[0]; bd.phase = "end"; bd.settle(arg == "win", bd.beast.data); await w(int(a[3]) if a.size() > 3 else 16)
 			else: f.set_process(false); f.model.pose = "alert"; for k in 14: f.model.animate(0.05); await w(1)
+		"duel":
+			# duel <foe> <x,z,yaw> [frames] : a fight with any foe at any place, after so many frames
+			var dp := Array(a[3].split(",")).map(func(x): return float(x)); tp(dp[0], dp[1], dp[2]); Game.P.party[0] = Rules.new_beast("ignis", 14); for id in DB.order: Game.P.seen[id] = true
+			M.summon(); await w(20); var df := foe(arg, 14, 8.0, 1.0); df.yaw = M.player.cam_yaw + PI * 0.8; await w(3); M.player.set_lock(df); M.order_toggle(); await w(int(a[4]) if a.size() > 4 else 90)
 		"menu":
 			for i in ["sowkin", "ewerlin", "orrowen"]: var b := Rules.new_beast(i, 22); Game.P.party.append(b)
 			Game.P.party[0].level = 17; Game.P.party[0].bond = 60.0; for i in ["wood", "stone", "fiber", "sweet_berry", "ember_heart"]: if DB.items.has(i): Game.P.inv[i] = 40
