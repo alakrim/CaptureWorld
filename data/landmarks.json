@@ -817,9 +817,9 @@
    "x": 88,
    "z": 1352,
    "yaw": -0.15,
-   "scale": 1.0,
+   "scale": 1.8,
    "mesh": "lm_sk_beacon",
-   "clear": 9,
+   "clear": 15,
    "solids": [
     [
      0,
@@ -864,9 +864,9 @@
    "x": 456,
    "z": -152,
    "yaw": 1.26,
-   "scale": 1.0,
+   "scale": 1.6,
    "mesh": "lm_hd_organ",
-   "clear": 13,
+   "clear": 19,
    "solids": [
     [
      -7.0,
@@ -961,9 +961,9 @@
    "x": 400,
    "z": -336,
    "yaw": -1.45,
-   "scale": 1.0,
+   "scale": 1.35,
    "mesh": "lm_hd_stair",
-   "clear": 11,
+   "clear": 14,
    "solids": [
     [
      0,

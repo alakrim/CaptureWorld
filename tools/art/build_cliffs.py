@@ -93,6 +93,7 @@ def emit(M,pts,F,R,G,flat=.72,soft=None,B=None,fix=None,N=None):
         ref=fn.copy(); long_=np.max([np.linalg.norm(t[:,i]-t[:,(i+1)%3],axis=1) for i in range(3)],0)
         for k in np.nonzero(ar[:,0]<long_**2*.22)[0]:      # a needle of a face has no say of its own: it is lit as its broad neighbours are
             f=set(int(i) for i in F[k]); near={g for i in f for g in round_[i] if len(f&set(int(j) for j in F[g]))==2}
+            near={g for g in near if ar[k,0]<1e-5 or fn[g]@fn[k]>.8}      # never from round a corner: a ledge's flat top was lit as its underside, black
             if near: ref[k]=fn[max(near,key=lambda g: ar[g,0])]
         n=[]
         for k,f in enumerate(F):

@@ -14,11 +14,11 @@ uniform float far_limit = 4000.0;
 uniform float moss = 0.0;      // wet rocks by the falls
 uniform float boulder = 0.0;   // 1: vertex colour is only light, turf creeps over the top by itself
 #include "res://shaders/rockpaint.gdshaderinc"
-varying vec3 wp; varying vec3 wn; varying vec3 stone; varying vec3 grass; varying vec4 vc; varying float cloud; varying float stony; varying vec3 gn;
+varying vec3 wp; varying vec3 wn; varying vec3 stone; varying vec3 grass; varying vec4 vc; varying float cloud; varying float stony; varying vec3 gn; varying float soaked;
 void vertex() {
 	vec3 o = MODEL_MATRIX[3].xyz; float d = distance(o.xz, player_pos.xz); VERTEX *= step(near_limit, d) * smoothstep(far_limit, far_limit * 0.92, d);
 	gn = normalize(mat3(MODELVIEW_MATRIX) * NORMAL); wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; wn = normalize(mat3(MODEL_MATRIX) * NORMAL); vc = COLOR;
-	vec2 uv = (wp.xz + 1600.0) / 3202.0 + 0.5 / 1601.0; grass = textureLod(ground_tex, uv, 0.0).rgb; stone = textureLod(rock_tex, uv, 0.0).rgb;
+	vec2 uv = (wp.xz + 1600.0) / 3202.0 + 0.5 / 1601.0; grass = textureLod(ground_tex, uv, 0.0).rgb; stone = textureLod(rock_tex, uv, 0.0).rgb; soaked = textureLod(rock_tex, uv, 0.0).a;
 	cloud = mix(0.62, 1.0, smoothstep(0.40, 0.56, textureLod(noise_tex, wp.xz * 0.00115 + TIME * vec2(0.0016, 0.0009), 0.0).r));
 }
 void fragment() {
@@ -51,6 +51,9 @@ void fragment() {
 	vec3 nn = normalize(n + (1.0 - g) * ((side ? vec3(0.0, 0.0, b.x) : vec3(b.x, 0.0, 0.0)) + vec3(0.0, -b.y * 0.7, 0.0)));
 	nn = normalize(mix(nn, vec3(0.0, 1.0, 0.0), 0.55 * g * (1.0 - boulder)));
 	NORMAL = normalize((VIEW_MATRIX * vec4(nn, 0.0)).xyz); ROUGHNESS = 1.0;
+	float run = smoothstep(0.52, 0.72, texture(noise_tex, vec2((wp.x + wp.z) * 0.047, wp.y * 0.006)).r); float wk = soaked * (1.0 - g);
+	ALBEDO *= 1.0 - wk * run * 0.28;     // rain: dark runs down the stone, and a cold sheen where it turns from the eye
+	EMISSION = vec3(0.30, 0.40, 0.58) * wk * (pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0) * 0.30 + run * smoothstep(0.55, 0.80, a.r) * 0.10);
 }
 // stone that the sun only brushes counts as shade: the shadow map would cut steps into it
 void light() { float att = mix(ATTENUATION, mix(1.0, ATTENUATION, 0.35), stony);    // the map's coarse steps barely show on stone

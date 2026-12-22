@@ -190,22 +190,22 @@ def drytuft(M,rng,far=False):
         octa(M,V(np.cos(a)*q,r*.15,np.sin(a)*q),r,lambda p,d: ramp(["#8a5436","#b47c50","#dcae74","#f0d098"],.5+.5*d[1]),rng,.35,squash=.55)
 
 # ---- Stormcrest: heather flattened by the wind, slates all leaning one way, and glass where lightning struck
-HEATHER=(["#30263e","#52416a","#7e6290","#b496b8"],["#3a2a42","#654a6a","#90688a","#c4a0b4"])
+HEATHER=(["#3a2c4c","#665086","#9674b0","#d0b0d8"],["#48304e","#7c567e","#aa769e","#dcb4c8"])
 def heather(M,rng,far=False):
     leaf=["#26382c","#41583c","#68784a","#9a9c64"]
     for i,(x,z,r) in enumerate(((0,0,.62),(.68,.24,.44),(-.55,.38,.4),(.12,-.58,.34),(-.6,-.34,.28))):
         if far and i>2: break
-        c=V(x,r*.22,z); pal=HEATHER[i%2]
+        c=V(x,-r*.04,z); pal=HEATHER[i%2]
         def col(p,d,c=c,r=r,pal=pal):
             h=(p[1]-c[1])/(r*.6); return ramp(pal,np.clip(h*.8+.2,0,1)) if h>.1 else ramp(leaf,np.clip(.5+h,0,1))
-        lump(M,c,r*.86,col,rng,0 if far else 1,.45,.2,squash=.5)
+        lump(M,c,r*.86,col,rng,0 if far else 1,.45,.2,squash=.68)
         if far: continue
         for k in range(int(r*38)):     # flower spikes, all combed one way
             a=rng.uniform(0,6.3); q=np.sqrt(rng.uniform(0,1))*r*.95; b=c+V(np.cos(a)*q,r*.5*np.sqrt(max(0,1-(q/r)**2))-.03,np.sin(a)*q)
             t=b+V(.13+rng.uniform(-.05,.05),rng.uniform(.16,.34),rng.uniform(-.06,.06)); s=V(0,0,.035)
             P=np.array([b-s,b+s,t]); M.add(P,np.array([(0,1,2),(0,2,1)]),[V(0,1,0)]*3,[ramp(pal,.25),ramp(pal,.25),ramp(pal,rng.uniform(.65,1.))],np.array([(0,.1),(0,.1),(0,.45)]),occ=.1)
 
-SLATE=["#1e2432","#3a465c","#64748c","#a8b8cc"]
+SLATE=["#343c4e","#56627a","#8492a8","#c8d4e4"]
 def slate(M,rng,far=False):
     """thin plates of dark stone, tipped together by an age of wind, their tops broken off at a slant"""
     for i,(x,z,h,w,t) in enumerate(((0,0,1.7,.5,.16),(.55,.22,1.15,.4,.13),(-.6,.12,.85,.36,.12),(1.0,-.18,.6,.3,.1),(-.25,-.4,.5,.3,.1))):
@@ -273,3 +273,89 @@ def cairn(M,rng,far=False):
     t=pole[1]
     for k,(dy,l) in enumerate(((0,.62),(-.2,.44))):
         ribbon(M,[t+V(0,dy,0),t+V(l*.55,dy-.04,.06),t+V(l,dy-.12,0)],[V(0,1,0)]*3,[.085,.065,.015],[hexc("#a81c2c"),hexc("#d8323c"),hexc("#f46050")],[V(0,0,1)]*3,[0,.25,.6])
+
+def scree(M,rng,far=False):
+    """a spill of broken slate with a little bleached grass among it"""
+    for i in range(5 if far else 13):
+        a=i*2.39996; q=1.3*np.sqrt((i+.3)/(5 if far else 13)); c=V(np.cos(a)*q,0,np.sin(a)*q*.8); r=rng.uniform(.1,.27)*(1.4 if far else 1)
+        octa(M,c+V(0,r*.18,0),r,lambda p,d: ramp(SLATE,np.clip(.35+.5*d[1]+.25*d[0],0,1)),rng,.45,squash=.5)
+    if far: return
+    for i in range(14):
+        a=rng.uniform(0,6.3); q=rng.uniform(.2,1.4); b=V(np.cos(a)*q,0,np.sin(a)*q*.8); h=rng.uniform(.18,.34); s=V(0,0,.02)
+        for k in(-1,0,1):
+            P=np.array([b-s,b+s,b+V(h*rng.uniform(.5,1.1),h*rng.uniform(.6,1.),k*.1)]); M.add(P,np.array([(0,1,2),(0,2,1)]),[V(0,1,0)]*3,[hexc("#4c5c4c"),hexc("#4c5c4c"),hexc("#c0c8a0")],np.array([(0,0),(0,0),(0,.3)]),occ=.1)
+
+# ---- Sunken Coast: pale marram tussocks, red-flowered shrubs, and coral thrown up on the sand
+def marram(M,rng,far=False):
+    for i,(x,z,s) in enumerate(((0,0,1.),(.62,.3,.75),(-.5,.42,.62),(.1,-.6,.55))):
+        if far and i>2: break
+        n=7 if far else 17
+        for k in range(n):
+            a=k*2.39996+rng.uniform(-.3,.3); o=V(np.cos(a),0,np.sin(a)); w=V(-o[2],0,o[0])*(.08 if far else .045); b=V(x,-.03,z)+o*rng.uniform(.02,.14)*s; h=rng.uniform(.65,1.15)*s
+            m=b+o*h*.22+V(.1,h*.75,0); t=b+o*h*.5+V(.34*h,h*rng.uniform(.6,.95),0)      # all leaning off the sea wind
+            P=np.array([b-w,b+w,m+w*.7,m-w*.7,t]); c0,c1,c2=hexc("#7c8a50"),hexc("#c8c478"),hexc("#f4e8b4")
+            F=np.array([(0,1,2),(0,2,3),(3,2,4)]); M.add(P,np.vstack([F,F[:,::-1]]),[V(0,1,0)]*5,[c0,c0,c1,c1,c2],np.array([(0,0),(0,0),(0,.3),(0,.3),(0,.6)]),occ=.1)
+            if not far and k%6==0: octa(M,t,.045,lambda p,d: hexc("#f8e8a8"),rng,.2,squash=1.8,sway=.6)
+
+def hibiscus(M,rng,far=False):
+    leaf=["#1e5c44","#2e8450","#58ac5c","#a4d474"]
+    for i,(x,y,z,r) in enumerate(((0,.5,0,.62),(.55,.3,.2,.44),(-.5,.34,-.14,.46))):
+        if far and i>1: break
+        lump(M,V(x,y,z),r,lambda p,d: ramp(leaf,np.clip(.3+.5*d[1]+.2*d[0],0,1)),rng,0 if far else 1,.34,.25,squash=.85)
+    for i in range(3 if far else 11):
+        a=i*2.39996; q=rng.uniform(.15,.8); p=V(np.cos(a)*q,.95-.45*q+rng.uniform(-.04,.1),np.sin(a)*q*.75); d=norm(p-V(0,.2,0)); u=norm(np.cross(d,V(.2,1,.1))); v=np.cross(d,u); r=.17 if far else .13
+        P=np.array([p]+[p+(u*np.cos(k*np.pi/5)+v*np.sin(k*np.pi/5))*r*(1. if k%2==0 else .55)+d*(.05 if k%2==0 else .02) for k in range(10)]); N=[d]*11
+        pal=("#b81850","#ff4a70","#ffa0a8") if i%4 else ("#e06420","#ffa030","#ffd878")
+        M.add(P,M._orient(P,np.array([(0,1+k,1+(k+1)%10) for k in range(10)]),np.array(N)),N,[hexc(pal[0])]+[hexc(pal[1] if k%2 else pal[2]) for k in range(10)],(.06,.35),occ=.05)
+        if not far: octa(M,p+d*.09,.035,lambda q_,dd: hexc("#ffe060"),rng,.1,squash=1.6,glow=.2)
+
+CORAL=(["#c84860","#f07878","#ffb4a0","#ffe4d4"],["#d87830","#f8a850","#ffd890","#fff0cc"],["#a89c90","#ded4c4","#f8f2e4","#ffffff"])
+def fancoral(M,rng,far=False):
+    for i,(x,z,h) in enumerate(((0,0,1.15),(.7,.25,.7),(-.55,.35,.55))):
+        if far and i>1: break
+        pal=CORAL[i]; col=lambda p,n,h=h,pal=pal: ramp(pal,np.clip(p[1]/h+.15*n[1],0,1))
+        def grow(a,d,l,r,depth):
+            b=a+d*l; limb(M,[a,mix(a,b,.5)+rng.normal(0,.03,3),b],[r,r*.85,r*.7],col,3 if far else 4,cap=depth==0 and not far)
+            if depth>0:
+                for s in(-1,1): grow(b,norm(d+V(s*rng.uniform(.4,.8),.15,rng.uniform(-.2,.2))),l*.78,r*.68,depth-1)
+        grow(V(x,-.1,z),V(0,1,0),h*.42,.1*h,1 if far else 3)
+    for i in range(2 if far else 6):
+        a=i*1.3+.6; lump(M,V(np.cos(a)*rng.uniform(.6,1.1),.0,np.sin(a)*rng.uniform(.5,.9)),rng.uniform(.1,.19),lambda p,d: ramp(CORAL[2],.3+.6*d[1]),rng,0,.3,squash=.55)
+
+# ---- Hollow Deep: curling fronds of light, split geodes, and clusters of breathing spore lamps
+def glowfrond(M,rng,far=False):
+    for i in range(4 if far else 8):
+        a=i*2.39996+rng.uniform(-.3,.3); o=V(np.cos(a),0,np.sin(a)); s=V(-o[2],0,o[0]); h=rng.uniform(.8,1.6) if i else 1.9; l=rng.uniform(.35,.75)
+        pts=[o*.05+V(0,-.05,0),o*l*.3+V(0,h*.7,0),o*l*.75+V(0,h,0),o*l*1.1+V(0,h*.82,0),o*l*.92+V(0,h*.66,0)]      # curled like a young fern
+        pal=("#173c58","#1c8c94","#4ce8d0","#d8fff4") if i%3 else ("#3a1c60","#8c34a8","#f064d8","#ffd8fc")
+        path=pts if far else spline(pts,2); n=len(path); w=np.linspace(.11,.03,n)*(1.7 if far else 1)
+        ribbon(M,path,[s]*n,w,[ramp(pal,t) for t in np.linspace(.1,1,n)],[V(0,1,0)]*n,[.1*t for t in range(n)] if False else list(np.linspace(0,.5,n)),glow=.55)
+        if not far: octa(M,pts[-1],.07,lambda p,d: ramp(pal,.9+.1*d[1]),rng,.1,glow=.9)
+
+def geode(M,rng,far=False):
+    """a stone broken open: dark outside, violet teeth within"""
+    out=["#1c1830","#342c50","#54486c","#786a90"]
+    for x,z,r,tilt in ((0,0,.75,.0),(.95,.3,.4,.4)):
+        v,f=ico(0 if far else 1); v=v*(1+rng.uniform(-.2,.2,len(v)))[:,None]; keep=np.array([v[t][:,[1,2]].dot([.55,.83]).mean()<.3 for t in f]); P=np.array([x,r*.45,z])+v*r
+        col=np.array([ramp(out,np.clip(.4+.5*d[1],0,1)) for d in norm(v)]); M.add(P,f[keep],norm(v),col,(0,0))
+        mouth=V(x,r*.52,z+r*.16); face=norm(V(0,.55,.83)); u=V(1,0,0); w=np.cross(face,u)
+        ring=np.array([mouth+(u*np.cos(k*.897)+w*np.sin(k*.897))*r*.82 for k in range(7)]); P2=np.vstack([ring,[mouth-face*r*.35]]); N=np.tile(face,(8,1))
+        M.add(P2,M._orient(P2,np.array([(7,k,(k+1)%7) for k in range(7)]),N),N,[hexc("#8a50d0")]*7+[hexc("#30105c")],(.3,0))
+        for i in range(3 if far else 10):
+            a=rng.uniform(0,6.3); q=np.sqrt(rng.uniform(0,1))*r*.6; base=mouth+(u*np.cos(a)+w*np.sin(a))*q-face*r*.22; d=norm(face+rng.normal(0,.35,3))
+            M.crystal(base,d,rng.uniform(.3,.6)*r,rng.uniform(.08,.14)*r,"root",hexc("#7c3cd8"),hexc("#f0b0ff"),.7,4)
+
+def sporepod(M,rng,far=False):
+    for i,(x,z,h,r) in enumerate(((0,0,.95,.27),(.42,.2,.6,.2),(-.36,.28,.45,.17),(.12,-.42,.7,.22),(-.4,-.25,.3,.13))):
+        if far and i>3: break
+        top=V(x*1.2,h,z*1.2)
+        if not far: limb(M,[V(x*.4,-.05,z*.4),V(x*.8,h*.6,z*.8),top],[.04,.03,.025],lambda p,n: ramp(["#241c48","#4c3c7c","#7c68a8"],p[1]),4,cap=False)
+        pal=["#8c1c6c","#e848a0","#ffa0d0","#ffe4f4"] if i%2 else ["#14608c","#28b4c8","#8cf0e4","#e8fffc"]
+        v,f=ico(0 if far else 1); P=top+v*r*V(1,1.2,1)
+        M.add(P,f,norm(v),np.array([ramp(pal,np.clip(.45+.5*d[1],0,1)) for d in norm(v)]),(.6,0))
+        if not far:
+            for k in range(6):
+                a=k*1.05+i; o=V(np.cos(a),.35,np.sin(a)); octa(M,top+norm(o)*r*1.08,r*.16,lambda p,d: hexc("#fff4ff"),rng,.1,glow=.9)
+    for i in range(3 if far else 7):
+        a=i*.9; d=V(np.cos(a),0,np.sin(a)); s=V(-d[2],0,d[0]); l=rng.uniform(.4,.7)
+        ribbon(M,[d*.05+V(0,.02,0),d*l*.6+V(0,.22,0),d*l+V(0,.06,0)],[s]*3,[.05,.09,.01],[hexc("#201c4c"),hexc("#343c84"),hexc("#4c9cb4")],[V(0,1,0)]*3,[0,.15,.3],glow=.1)

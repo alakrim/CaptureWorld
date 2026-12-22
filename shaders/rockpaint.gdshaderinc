@@ -1,8 +1,9 @@
 // One stone for the whole island: the cliff pieces (rock.gdshader) and the steep ground between them
 // (terrain.gdshader) are painted by these, so that no seam shows between the two. Wants rockp_tex and noise_tex.
 vec3 rock_paint(vec3 at, vec3 nm, vec3 base, float dist, float lit, out vec2 bump) {
-	vec2 w = nm.xz * nm.xz; w = w * w; w /= w.x + w.y + 1e-5;
-	vec2 ux = vec2(at.z, -at.y * 1.15); vec2 uz = vec2(at.x, -at.y * 1.15);     // blocks a little taller than the tile's own
+	vec2 w = nm.xz * nm.xz; w = w * w + 1e-4; w /= w.x + w.y;     // never nothing: a level face was painted black
+	float top = step(0.80, abs(nm.y));     // the flat of a ledge is painted from above: seen from the side it smears into stripes
+	vec2 ux = mix(vec2(at.z, -at.y * 1.15), at.xz, top); vec2 uz = mix(vec2(at.x, -at.y * 1.15), at.xz, top);     // blocks a little taller than the tile's own
 	float quiet = 1.0 - 0.6 * smoothstep(90.0, 400.0, dist); float near = 1.0 - smoothstep(25.0, 110.0, dist);
 	// big quiet planes, a few softer strokes inside them, hardly any grain
 	vec4 big = texture(rockp_tex, ux * 0.030 + 0.21) * w.x + texture(rockp_tex, uz * 0.030 + 0.21) * w.y;
@@ -17,13 +18,14 @@ vec3 rock_paint(vec3 at, vec3 nm, vec3 base, float dist, float lit, out vec2 bum
 	base = mix(base, vec3(dot(base, vec3(0.3, 0.55, 0.15))) * vec3(0.97, 1.0, 1.02), 0.65 * (1.0 - smoothstep(0.14, 0.28, chroma)));
 	vec3 s = base * (0.93 + val);
 	// the blocks are parted by ledges: a lit lip above, a shadowed underside below, never running straight
-	float course = fract((at.y + (texture(noise_tex, vec2(at.x + at.z, at.y) * 0.009 + 0.61).r - 0.5) * 16.0) / 5.3);
-	float on = smoothstep(0.42, 0.58, texture(noise_tex, vec2(at.x - at.z, at.y * 3.0) * 0.012 + 0.13).r) * quiet;
+	// (bent along the face only: bent by height as well, the line folds over and over into stripes)
+	float course = fract((at.y + (texture(noise_tex, vec2((at.x + at.z) * 0.009, 0.61)).r - 0.5) * 16.0) / 5.3);
+	float on = smoothstep(0.42, 0.58, texture(noise_tex, vec2(at.x - at.z, at.y * 3.0) * 0.012 + 0.13).r) * quiet * (1.0 - top);
 	s *= 1.0 + (smoothstep(0.90, 0.98, course) * 0.16 - smoothstep(0.14, 0.02, course) * 0.30) * on;
 	float wash = mix(texture(noise_tex, vec2(at.x + at.z, at.y * 2.0) * 0.0065).r, 0.5, 0.5 * hand);
 	s *= mix(vec3(0.92, 0.95, 1.02), vec3(1.07, 1.02, 0.93), smoothstep(0.30, 0.70, wash));
 	// near by, the stone breaks into blocks a step wide: each its own tone, a light worn rim above, a joint below
-	float blk = 1.0 - smoothstep(11.0, 46.0, dist);
+	float blk = (1.0 - smoothstep(11.0, 46.0, dist)) * (1.0 - top);
 	if (blk > 0.0) {
 		vec2 p = vec2(w.x > w.y ? at.z : at.x, at.y);
 		p += (vec2(texture(noise_tex, p * 0.12).r, texture(noise_tex, p * 0.14 + 0.37).r) - 0.5) * vec2(1.1, 0.8) + (vec2(texture(noise_tex, p * 0.027 + 0.7).r) - 0.5) * vec2(0.5, 1.7);

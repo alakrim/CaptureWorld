@@ -178,7 +178,7 @@ png((nrm*.5+.5)*255,"normal.bin")
 hx=lambda s:np.array([int(s[i:i+2],16) for i in(1,3,5)],float)
 #            ground A    ground B    rock       grass density, spare
 PAL=dict(verdant_vale=("#6b8b3a","#93a94c","#d3c8b2",1.),whisperwood=("#4f7a40","#6f9348","#b3b39c",.8),mirror_lakes=("#668f45","#8aa754","#cfcabd",.95),sunscar_dunes=("#cda566","#d9b87c","#c98e5e",.04),gloomfen=("#4c6440","#77804a","#7d7c6a",.62),
- stormcrest=("#728f62","#93a478","#b9b5b2",.6),frostveil=("#dfe8f0","#c4d5e5","#a8bccd",.05),cinderlands=("#3f3638","#6a5049","#453a40",.05),sunken_coast=("#72a04a","#e4cb90","#d9caac",.6),hollow_deep=("#5a5590","#43808a","#4d4870",.72))
+ stormcrest=("#728f62","#93a478","#838a9e",.6),frostveil=("#dfe8f0","#c4d5e5","#a8bccd",.05),cinderlands=("#3f3638","#6a5049","#453a40",.05),sunken_coast=("#72a04a","#e4cb90","#d9caac",.6),hollow_deep=("#5a5590","#43808a","#4d4870",.72))
 col=np.zeros((N,N,3)); rock=np.zeros((N,N,3)); g=np.zeros((N,N)); mixn=np.clip(.5+1.1*n2+.5*fine,0,1)[...,None]
 coastal=ss(.42,.66,mixn[...,0]+.35*fine)[...,None]
 for k,b in enumerate(IDS): a,c,q,d=PAL[b]; w=W[k][...,None]; mx=coastal if b=="sunken_coast" else mixn; col+=w*(hx(a)*(1-mx)+hx(c)*mx); rock+=w*hx(q); g+=W[k]*d
@@ -197,7 +197,7 @@ trod*=h>.8; trod=np.maximum(trod,ss(1.55,1.15,wetm+.45*fine)*.82); g*=1-ss(1.75,
 lava=ss(.035,.0,np.abs(fbm(1/110,2,200))-.012)*ss(.45,.7,W[7])*ss(.86,.93,slope)*(cv>150)*ss(12,20,P); lava=np.maximum(lava,ss(44,36,cv)*ss(110,100,h)); h_l=lava[...,None]; col=col*(1-h_l)+hx("#ff7a1e")*h_l; g*=1-lava
 under=ss(0,-7,h)[...,None]; col=col*(1-under)+hx("#4d8f93")*under; g*=h>.5
 ao=np.clip((h-gaussian_filter(h,5))/7,-1,1)[...,None]; col*=1+.16*ao; shade=1+.05*fine[...,None]
-colm=col*(1-painted)+((hx("#b8935f")*(1-cold)+col*.8*cold)*(1-np.clip(W[9]+W[7],0,1)[...,None])+hx("#8d84c0")*W[9][...,None]+hx("#80685f")*W[7][...,None])*painted; cracks=.26*np.clip(gaussian_filter(lava,7)*5+ss(.02,.30,fbm(1/70,2,205))*.9,0,1)*ss(.5,.8,W[7])*ss(.80,.92,slope)*(1-trod*.6); png(np.stack([g*255,np.maximum(lava,cracks)*255,trod*255,(1-cold[...,0])*255],-1),"aux.bin"); png(rock[::4,::4],"rock.bin"); bid[::4,::4].astype("u1").tofile(OUT/"biome.bin")
+colm=col*(1-painted)+((hx("#b8935f")*(1-cold)+col*.8*cold)*(1-np.clip(W[9]+W[7],0,1)[...,None])+hx("#8d84c0")*W[9][...,None]+hx("#80685f")*W[7][...,None])*painted; cracks=.26*np.clip(gaussian_filter(lava,7)*5+ss(.02,.30,fbm(1/70,2,205))*.9,0,1)*ss(.5,.8,W[7])*ss(.80,.92,slope)*(1-trod*.6); g=g*(1-.5*W[5]); g=np.maximum(g,W[5]*.32*ss(.66,.76,slope)*(1-ss(.34,.62,trod))*(h>.5)); png(np.stack([g*255,np.maximum(lava,cracks)*255,trod*255,(1-cold[...,0])*255],-1),"aux.bin"); png(np.dstack([rock,W[5]*255])[::4,::4],"rock.bin"); bid[::4,::4].astype("u1").tofile(OUT/"biome.bin")
 # ---- scatter:  type table must match src/world/props.gd
 TY=["oak","birch","pine","giant","mushtree","palm","cactus","deadtree","snowpine","charred","crystal","coral","stormpine","bush","rock_a","rock_b","rock_c","reeds","fern","berrybush","oreknob","flowerpatch"]
 MIXT=dict(verdant_vale=dict(oak=5,birch=2,bush=7,rock_a=2.2,rock_b=1.6,rock_c=.7,berrybush=1.4),whisperwood=dict(giant=4,oak=6,mushtree=3,fern=12,bush=4,rock_a=1.5,rock_b=1,berrybush=1),mirror_lakes=dict(birch=6,oak=1.5,bush=4,reeds=9,rock_a=2,rock_b=1,berrybush=1),
@@ -246,11 +246,13 @@ DRESS=dict(verdant_vale=((.17,"rock_b"),(.17,"bush"),(.09,("oak","oak","oak","bi
     whisperwood=((.08,"rock_b"),(.34,"bush"),(.05,("mushtree",)),(.14,"fern")),
     gloomfen=((.04,"rock_b"),(.40,"bush"),(.09,("deadtree",)),(.16,"reeds")),
     stormcrest=((.06,"rock_b"),(.38,"bush"),(.08,("stormpine","rock_c")),(.14,"flowerpatch")),
-    frostveil=((.06,"rock_b"),(.34,"bush"),(.07,("snowpine",)),(.05,"crystal")))
+    frostveil=((.06,"rock_b"),(.34,"bush"),(.07,("snowpine",)),(.05,"crystal")),
+    sunken_coast=((.07,"rock_b"),(.40,"bush"),(.05,("palm",)),(.12,"flowerpatch")),
+    hollow_deep=((.05,"rock_b"),(.38,"bush"),(.04,("mushtree",)),(.12,"fern")))
 def room(x,z,rad=2):
     i,j=int((x+H)/S),int((z+H)/S)
     if not(3<i<N-4 and 3<j<N-4) or IDS[bid[j,i]] not in DRESS: return None
-    if h[j,i]<1.3 or slope[j,i]<.9 or wetm[j,i]<(1. if IDS[bid[j,i]]=="gloomfen" else 2.8) or P[j,i]<5.5 or trod[j,i]>.15 or vd[j,i]<46 or lava[j,i]>.05: return None
+    if h[j,i]<(.55 if IDS[bid[j,i]]=="sunken_coast" else 1.3) or slope[j,i]<(.76 if IDS[bid[j,i]]=="stormcrest" else .9) or wetm[j,i]<(1. if IDS[bid[j,i]] in("gloomfen","sunken_coast") else 2.8) or P[j,i]<5.5 or trod[j,i]>.15 or vd[j,i]<46 or lava[j,i]>.05: return None
     if any((x-s[0])**2+(z-s[1])**2<s[2]**2 for s in SITES.values()) or occd[j-rad:j+rad+1,i-rad:i+rad+1].any(): return None
     occd[j,i]=True; return i,j
 def put(t,x,z,s): recs.append((TY.index(t),x,z,s,rd.random()))
@@ -259,11 +261,11 @@ for gx in np.arange(-H+30,H-30,G_):
     for gz in np.arange(-H+30,H-30,G_):
         x,z=gx+rd.uniform(2,G_-2),gz+rd.uniform(2,G_-2); what=rd.random()
         at=room(x,z)
-        if at is not None and IDS[bid[at[1],at[0]]] in("sunscar_dunes","cinderlands","whisperwood","gloomfen","mirror_lakes","stormcrest","frostveil"):     # bare lands take a second lot in the same square
+        if at is not None and IDS[bid[at[1],at[0]]] in("sunscar_dunes","cinderlands","whisperwood","gloomfen","mirror_lakes","stormcrest","frostveil","sunken_coast","hollow_deep"):     # bare lands take a second lot in the same square
             x2,z2=gx+rd.uniform(2,G_-2),gz+rd.uniform(2,G_-2); w2=rd.random(); a2=room(x2,z2)
             if a2 is not None: lots.append((x2,z2,w2,a2))
-        if at is not None and IDS[bid[at[1],at[0]]] in("stormcrest","frostveil"):     # the wide cold uplands a third and a fourth
-            for _ in range(2):
+        if at is not None and IDS[bid[at[1],at[0]]] in("stormcrest","frostveil","sunken_coast","hollow_deep"):     # the wide uplands, the shore and the deep a third and a fourth
+            for _ in range(4 if IDS[bid[at[1],at[0]]]=="stormcrest" else 2):
                 x3,z3=gx+rd.uniform(2,G_-2),gz+rd.uniform(2,G_-2); w3=rd.random()*.55; a3=room(x3,z3,1)
                 if a3 is not None: lots.append((x3,z3,w3,a3))
         lots.append((x,z,what,at))
@@ -280,11 +282,11 @@ for x,z,what,at in lots:
         put(tree[int(rd.integers(len(tree)))],x,z,rd.uniform(.9,1.3))
         if rd.random()<.5: put(low,*near(rd.uniform(2.0,3.2)),rd.uniform(.6,.9))
     elif what<ps+pl+pt+pd:                         # a drift of small ones
-        for _ in range(rd.integers(14,26) if dr=="flowerpatch" and land!="sunscar_dunes" else rd.integers(3,7)): u,v=rd.normal(0,3.6),rd.normal(0,1.5); put(dr,x+u*np.cos(ang)-v*np.sin(ang),z+u*np.sin(ang)+v*np.cos(ang),rd.uniform(.8,1.3))
-FL=dict(verdant_vale=.60,mirror_lakes=.45,whisperwood=.16,stormcrest=.22,sunken_coast=.22)   # flowers grow in drifts
+        for _ in range(rd.integers(14,26) if dr=="flowerpatch" and land not in("sunscar_dunes","stormcrest") else rd.integers(3,7)): u,v=rd.normal(0,3.6),rd.normal(0,1.5); put(dr,x+u*np.cos(ang)-v*np.sin(ang),z+u*np.sin(ang)+v*np.cos(ang),rd.uniform(.8,1.3))
+FL=dict(verdant_vale=.60,mirror_lakes=.45,whisperwood=.16,stormcrest=.42,sunken_coast=.22)   # flowers grow in drifts
 M=420000; fx_=rng.uniform(-H+20,H-20,M); fz_=rng.uniform(-H+20,H-20,M); ii=((fx_+H)/S).astype(int); jj=((fz_+H)/S).astype(int); lot=rng.random(M)
 for x,z,i,j,b,l in zip(fx_,fz_,ii,jj,bid[jj,ii],lot):
-    if drift[j,i]>.08 and l<FL.get(IDS[b],0)*(.5+2*drift[j,i]) and h[j,i]>1.3 and slope[j,i]>.9 and wetm[j,i]>1.7 and trod[j,i]<.2 and np.hypot(x,z-360)>16: recs.append((TY.index("flowerpatch"),x,z,rng.uniform(.8,1.35),rng.random()))
+    if drift[j,i]>.08 and l<FL.get(IDS[b],0)*(.5+2*drift[j,i]) and h[j,i]>1.3 and slope[j,i]>(.78 if IDS[b]=="stormcrest" else .9) and wetm[j,i]>1.7 and trod[j,i]<.2 and np.hypot(x,z-360)>16: recs.append((TY.index("flowerpatch"),x,z,rng.uniform(.8,1.35),rng.random()))
 # crystals and mushrooms light the ground around them in the Hollow Deep
 glow=np.zeros((N,N,3)); r_=8; dd=np.hypot(*np.mgrid[-r_:r_+1,-r_:r_+1]); f_=np.clip(1-dd/r_,0,1)**2
 for t,x,z,sz,_ in recs:
