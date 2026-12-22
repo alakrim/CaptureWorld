@@ -28,7 +28,7 @@ def flame(M,P,W,out,w,cols,glow=0.,flut=.4,line=.45):
         c,d=locks.bezier(P,t); d=norm(d); u=norm(out-d*np.dot(out,d)); x=np.cross(d,u)
         for a_,b_ in ring:
             V_.append(c+x*a_*W*pw+u*b_*W*.44*pw); N.append(norm(u*(.35+.75*b_)+x*a_*.45+V(0,.55,0)))
-            col=grad((root,mid,tip_),min(1,max(0,t*.95+.20*b_-.05))); C.append(col); gl.append(glow*(.6+.4*t)); fl.append(flut*t*t); a.append(line*smooth(.35,.75,t))
+            col=grad((root,mid,tip_),min(1,max(0,t*1.35+.34*abs(a_)-.30))); C.append(col)   # red at the root and along the ridge, yellow at the edges and point; gl.append(glow*(.6+.4*t)); fl.append(flut*t*t); a.append(line*smooth(.35,.75,t))
     tp,d=locks.bezier(P,1.); V_.append(tp); N.append(norm(out+V(0,.55,0))); C.append(tip_); gl.append(glow); fl.append(flut); a.append(line*.7)
     n=len(ts); F=[]
     for i in range(n-1):
@@ -239,27 +239,30 @@ def hound(b):
         p=s.surf(V(0,y,z),V(1,0,0),.5); return max(abs(p[0]),.055)
     A0=V(0,1.08,-.52)
     def grow(z,y): return V(0,A0[1]+(y-A0[1])*(1+(mz-1)*.8),A0[2]+(z-A0[2])*mz)
-    pal={0:(mane[2],mix(mane[2],mane[3],.45),mane[3]),1:(mix(mane[1],mane[2],.2),mane[2],mix(mane[2],mane[3],.7)),
-         2:(mix(mane[0],mane[1],.6),mane[1],mane[2]),3:(mix(mane[0],shade,.2),mix(mane[0],mane[1],.6),mane[2])}
-    def place(side,row,root,end,wd,off,bend):
-        a=grow(*root); b=grow(*end); b=a+(b-a)*1.24; d=b-a; L=np.linalg.norm(d); q=norm(V(0,-d[2],d[1])); q=q if q[1]>0 else -q      # across the lock, upward, in the side plane
+    lick=(hexc("#cc2204"),hexc("#ff7408"),hexc("#fff05a")) if not dark else (mane[0],mane[1],mane[3])   # every lock: red-orange, orange, bright yellow
+    pal={0:(mix(lick[0],lick[1],.45),mix(lick[1],lick[2],.3),mix(lick[2],V(1,1,.8),.3)),1:(mix(lick[0],lick[1],.2),lick[1],lick[2]),2:lick,3:(mix(lick[0],shade,.2),lick[1],lick[2])}
+    def place(side,row,root,end,wd,off,bend,long=1.0):
+        a=grow(*root); b=grow(*end); b=a+(b-a)*1.24*long; d=b-a; L=np.linalg.norm(d); q=norm(V(0,-d[2],d[1])); q=q if q[1]>0 else -q      # across the lock, upward, in the side plane
         P=[a,a+d*.36-q*L*bend*1.15,a+d*.70+q*L*bend*.30,b+q*L*bend*1.05]
         xo=(off*.4,off+.030,off+.038,off+.034)
         P=[V(side*(side_x(p[1],p[2])+o) if side else 0,p[1],p[2]) for p,o in zip(P,xo)]
-        flame(M,P,wd*.90*(1+.5*(mz-1)),V(side if side else 1,0,0),ws(P[0]),pal[row],glow=G*(.92-.12*row),flut=.4,line=.5 if row>1 or not side else .28)
+        flame(M,P,wd*(1+.5*(mz-1))*(.86+.14*long),V(side if side else 1,0,0),ws(P[0]),pal[row],glow=G*(.92-.12*row),flut=.4,line=.5 if row>1 or not side else .28)
     MANE=(
      (0,((-.56,1.22),(-.27,1.23),.074),((-.56,1.10),(-.25,1.00),.080),((-.55,.99),(-.33,.82),.064)),
      (1,((-.44,1.21),(-.05,1.17),.094),((-.44,1.07),(-.05,.93),.104),((-.44,.93),(-.16,.71),.080)),
      (2,((-.31,1.12),(-.02,1.06),.088),((-.30,.99),(-.02,.83),.096),((-.31,.86),(-.11,.64),.074)),
     )
-    offs=(.042,.046,.050)
+    offs=(.042,.046,.050); LONG=((1.30,.76,1.05),(1.38,1.0,.74),(.98,1.16,.70))      # three clearly different lengths, never two alike side by side
     for side in(-1,1):
         for row,*locks_ in MANE[::-1]:
-            for i,(root,end,wd) in enumerate(locks_): place(side,row,root,end,wd,offs[row]+.004*(i==1),(.21,.25,.20)[i])
+            for i,(root,end,wd) in enumerate(locks_): place(side,row,root,end,wd,offs[row]+.004*(i==1),(.21,.25,.20)[i],LONG[row][i])
         if st>1: place(side,3,(-.19,1.02),(.08,.93),.078,.004,.22)
+        # throat locks falling past the chest ruff, and long ones off the nape
+        for row,root,end,wd,off,long in((1,(-.56,.95),(-.47,.70),.074,.050,1.25),(2,(-.47,.89),(-.33,.64),.078,.062,.92),(0,(-.60,.99),(-.55,.82),.056,.036,.90),(1,(-.45,1.20),(-.12,1.24),.064,.050,1.35),(0,(-.47,1.12),(-.22,1.10),.046,.078,.80)):
+            place(side,row,root,end,wd,off,.20,long)
     # the crest along the middle, lying back from the brow to the withers
     for row,root,end,wd in((1,(-.52,1.27),(-.22,1.31),.066),(2,(-.38,1.23),(-.02,1.21),.082),(3,(-.22,1.13),(.04,1.09),.078)):
-        place(0,row,root,end,wd,0,.21)
+        place(0,row,root,end,wd,0,.21,(.95,1.32,.82)[row-1])
     # brow locks sweeping back between the horns
     for x,L in((0,.17),(-.045,.14),(.045,.14),(-.085,.11),(.085,.11)):
         d=norm(V(x*4,.9,-.45)); p=s.surf(H,d)-d*.01

@@ -4,13 +4,15 @@ Usage: build_beasts.py [--force] [--check] [id ...]"""
 import sys, json, pathlib, hashlib, zlib, numpy as np
 from concurrent.futures import ProcessPoolExecutor
 sys.path.insert(0,str(pathlib.Path(__file__).parent))
-from sculpt import *; from bodies import BODY; import bodies2; import paint, coat, dress, drift, grove, kin, hero, wings as wing
+from sculpt import *; from bodies import BODY; import bodies2; import paint, coat, dress, drift, grove, kin, hero, hand, wings as wing
 ROOT=pathlib.Path(__file__).parents[2]; OUT=ROOT/"assets/beasts"
 HORN0,HORN1=hexc("#3b2620"),hexc("#8a6a4c"); BONEC=hexc("#efe4cc"); DARK=hexc("#2a2024")
 
 def build(b,trim=0):
     if hero.wants(b):   # the fire hounds and the leaf grazer are built by hand
         s,M=hero.build(b); write_glb_checked(b["id"],M,s.bones); return sum(len(q) for q in M.f)
+    if hand.wants(b):   # rebuilt one by one
+        s,M=hand.build(b); write_glb_checked(b["id"],M,s.bones); return sum(len(q) for q in M.f)
     vis=b["visual"]; F=set(vis["features"]); el=b["elements"][0]; G=vis["glow"]
     main,belly,acc=(hexc(vis["colors"][k]) for k in("main","belly","accent")); rng=np.random.default_rng(zlib.crc32(b["id"].encode())); st=b.get("stage",1)
     kw=dict(tail=((0,.0,.24),(0,-.06,.27),(0,.04,.26)),tr=(.085,.062,.046,.03)) if vis["body"]=="bovine" and "tail_leaf" in F else {}
@@ -216,7 +218,7 @@ def shape_morph(b,M,s):
     for i in range(len(M.v)): w=lambda S:(M.w[i]*np.isin(M.j[i],S)).sum(1,keepdims=True); M.v[i]=f(M.v[i],w(TH),w(TN),w(TT))
     for n,(p,par) in list(s.bones.items()): o=lambda c:np.full((1,1),float(c)); s.bones[n]=(f(p[None].copy(),o(n in HEAD),o(n=="neck"),o(n.startswith("tail")))[0],par)
 def write_glb_checked(i,M,bones): write_glb(OUT/f"{i}.glb",M,bones,i)
-SRC=hashlib.md5(b"".join((pathlib.Path(__file__).parent/f).read_bytes() for f in("sculpt.py","bodies.py","bodies2.py","build_beasts.py","paint.py","coat.py","dress.py","faces.py","locks.py","blaze.py","drift.py","grove.py","kin.py","wings.py","hero.py"))).hexdigest()
+SRC=hashlib.md5(b"".join((pathlib.Path(__file__).parent/f).read_bytes() for f in("sculpt.py","bodies.py","bodies2.py","build_beasts.py","paint.py","coat.py","dress.py","faces.py","locks.py","blaze.py","drift.py","grove.py","kin.py","wings.py","hero.py","hand.py","hand_rigs.json"))).hexdigest()
 def job(b):
     try: return b["id"],build(b),None
     except Exception as e:
