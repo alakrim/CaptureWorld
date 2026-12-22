@@ -243,14 +243,15 @@ def beard(M,s,o):
         lock(M,(p+V(-q*.012,.004,-.004),p+V(q*.016,.008,-.012),p+V(q*.036,-.006,-.006),p+V(q*.052,-.028,.004)),.011,V(0,0,-1),"head",(h,h,mul(h,1.1)),0,0,"flame",rings=5,th=.5)
 
 # ------------------------------------------------------------------ body
-def hand(M,q,i,skin,glove):
-    s=rig(); b=f"arm{i}b"; w=V(q*.224,.862,-.008)
+def hand(M,q,i,skin,glove,size=1.):
+    k0=len(M.v); s=rig(); b=f"arm{i}b"; w=V(q*.224,.862,-.008)
     s.ell(w+V(0,-.026,-.004),V(.021,.040,.033),b,"glove",.014)
     for k,z in enumerate((-.027,-.009,.009,.025)):
         a=w+V(0,-.052,z); m=a+V(-q*.004,-.030+.004*abs(k-1),-.001); e=m+V(-q*.016,-.018,0)
         s.cone(a,m,.0105,.0095,b,"glove" if glove is not None else "skin",.006); s.cone(m,e,.0095,.0082,b,"skin",.004)
     t=w+V(-q*.006,-.014,-.030); s.cone(t,t+V(-q*.010,-.030,-.014),.0135,.011,b,"glove",.01); s.cone(t+V(-q*.010,-.030,-.014),t+V(-q*.016,-.052,-.012),.0105,.0088,b,"skin",.004)
     piece(M,s,170,.0048,lambda v,n,P: np.where((P=="glove")[:,None],glove if glove is not None else skin,skin))
+    for j in range(k0,len(M.v)): M.v[j]=w+(M.v[j]-w)*size
 
 def arms(M,o):
     sk=o["skin"]; sh=o["shirt"]; under=o.get("under"); w=o.get("bulk",1.); glove=o.get("glove")
@@ -269,15 +270,15 @@ def arms(M,o):
         g=[2*np.pi*k/10 for k in range(10)]
         # rolled cuff above the elbow
         if short:   # the sleeve opens wide and ends in a leather hem
-            wrap(M,s,sho,elb,[.18,.34,.46,.56],g,lambda k,a:(.004,.007,.013,.021)[k]+.004*np.cos(3*a+k),lambda k,a:mul(sh,(1.0,1.03,.98,.9)[k]),s,closed=True)
-            wrap(M,s,sho,elb,[.53,.555,.60,.61],g,lambda k,a:(.018,.027,.028,.004)[k]+.004*np.cos(3*a+3),lambda k,a:mul(o.get("vtrim",mul(sh,.7)),(.9,1.1,1.0,.5)[k]),s,closed=True)
+            wrap(M,s,sho,elb,[.16,.34,.50,.64],g,lambda k,a:(.004,.011,.020,.031)[k]+.004*np.cos(3*a+k),lambda k,a:mul(sh,(1.0,1.03,.98,.9)[k]),s,closed=True)
+            wrap(M,s,sho,elb,[.605,.63,.695,.705],g,lambda k,a:(.026,.037,.039,.010)[k]+.004*np.cos(3*a+3),lambda k,a:mul(o.get("vtrim",mul(sh,.7)),(.9,1.1,1.0,.5)[k]),s,closed=True)
         else: wrap(M,s,sho,elb,[.70,.76,.84,.90],g,lambda k,a:(.008,.022,.021,.007)[k],lambda k,a:mul(sh,(.86,1.06,1.0,.8)[k]),f,closed=True)
         if o.get("bracer") is not None:
             br=o["bracer"]
-            wrap(M,f,elb,wri,[.32,.36,.60,.86,.92],g,lambda k,a:(.001,.008,.008,.007,.001)[k],lambda k,a:mul(br,(.8,1.05,1.0,.95,.75)[k]),f,closed=True)
-            for t in(.48,.74): wrap(M,f,elb,wri,[t-.035,t+.035],g,.0115,mul(br,.6),f,closed=True)
-            pad(M,f.surf(mix(elb,wri,t),V(q,0,-.25))+V(q*.01,0,-.002),V(.006,.012,.009),X("#c8a050"),f"arm{i}b",3,8,4)
-        hand(M,q,i,sk,glove)
+            wrap(M,f,elb,wri,[.24,.28,.58,.90,.95],g,lambda k,a:((.004,.021,.015,.012,.002) if short else (.001,.008,.008,.007,.001))[k],lambda k,a:mul(br,(.8,1.05,1.0,.95,.75)[k]),f,closed=True)
+            for t in(.42,.76): wrap(M,f,elb,wri,[t-.03,t+.03],g,.0215 if short else .0115,mul(br,.6),f,closed=True)
+            pad(M,f.surf(mix(elb,wri,t),V(q,0,-.25))+V(q*(.02 if short else .01),0,-.002),V(.006,.012,.009),X("#c8a050"),f"arm{i}b",3,8,4)
+        hand(M,q,i,sk,glove,1.24 if short else 1.)
 
 def legs(M,o):
     pc=o["pants"]; w=o.get("bulk",1.)**.6*(.8 if o.get("robe") is not None else 1); boot=o["boot"]
@@ -305,13 +306,13 @@ def legs(M,o):
         elif o.get("cargo",True) and not o.get("adventurer"):
             y=.66; x=q*.172*w; pad(M,V(x,y,-.004),V(.019,.066,.048),mul(pc,1.12),f"leg{i}u",4,12,6); pad(M,V(x+q*.008,y+.055,-.004),V(.02,.019,.054),mul(pc,1.3),f"leg{i}u",4,12,4); pad(M,V(x+q*.028,y+.048,-.004),V(.005,.008,.008),X("#c8a050"),f"leg{i}u",3,8,4)
         b=rig(); ankle=V(q*.112,.095,.012)
-        slim=.88 if o.get("adventurer") else 1.
+        slim=1.02 if o.get("adventurer") else 1.; toe=-.022 if o.get("adventurer") else 0.
         b.cone(V(q*.112,.34,.002),V(q*.112,.22,.006),.064*w*slim,.052*w*slim,f"leg{i}l","shaft",.02); b.cone(V(q*.112,.22,.006),ankle,.052*w*slim,.046*w*slim,f"leg{i}l","shaft",.02)
-        b.ell(V(q*.113,.064,-.006),V(.056*slim,.052,.072),f"foot{i}","foot",.03); b.cone(V(q*.113,.06,-.03),V(q*.118,.048,-.11),.055*slim,.044*slim,f"foot{i}","foot",.035); b.ell(V(q*.114,.026,-.04),V(.062*slim,.026,.122),f"foot{i}","sole",.012)
+        b.ell(V(q*.113,.064,-.006),V(.056*slim,.052,.072),f"foot{i}","foot",.03); b.cone(V(q*.113,.06,-.03),V(q*.120,.048,-.11+toe),.055*slim,.045*slim,f"foot{i}","foot",.035); b.ell(V(q*.115,.026,-.04+toe*.5),V(.064*slim,.026,.122-toe*.6),f"foot{i}","sole",.012)
         piece(M,b,220,.0095,lambda v,n,P: np.where((v[:,1]<.032)[:,None],mul(boot,.45),np.where((P=="foot")[:,None]&(v[:,2:3]<-.085),mul(boot,.82),boot))*(1+.1*n[:,1:2]))
         g=[2*np.pi*k/11 for k in range(11)]
         if o.get("adventurer"):   # a deep folded top, a little lower in front
-            wrap(M,b,V(q*.112,.375,.002),V(q*.112,.235,.004),[0,.07,.45,.72,.76],g,lambda k,a:(.012,.030,.029,.026,.004)[k]+.003*np.cos(2*a),lambda k,a:mul(boot,(1.1,1.62,1.45,1.30,.6)[k]),closed=True)
+            wrap(M,b,V(q*.112,.375,.002),V(q*.112,.215,.004),[0,.06,.45,.80,.84],g,lambda k,a:(.012,.028,.031,.033,.006)[k]+.004*np.cos(2*a),lambda k,a:mul(boot,(1.1,1.62,1.45,1.30,.6)[k]),closed=True)
         else: wrap(M,b,V(q*.112,.36,.002),V(q*.112,.26,.004),[0,.12,.55,.62],g,lambda k,a:(.006,.017,.013,.002)[k],lambda k,a:mul(boot,(1.45,1.3,1.18,.8)[k]),closed=True)
         for y in((.165,.115) if o.get("adventurer") else (.215,.125)):
             wrap(M,b,V(q*.112,y+.015,.006),V(q*.112,y-.015,.008),[0,1],g,.006,mul(boot,.6),closed=True)
@@ -379,6 +380,7 @@ def belt(M,s,o,legs_s):
         pad(M,p+d*.033*sc+V(0,.018*sc,0),V(.008,.009,.006),X("#c8a050"),"root",2.5,8,4,yaw=-ang+np.pi)
 
 def backpack(M,s,o):
+    k0=len(M.v)
     lt=o["pack"]; dk=mul(lt,.56); hi=mul(lt,1.24); brass=X("#e0b858")
     pad(M,V(0,1.165,.185),V(.128,.180,.084),lt,"chest",3.4,20,12,mul(lt,.76))
     pad(M,V(0,1.300,.190),V(.138,.060,.094),hi,"chest",3.4,18,8,mul(lt,1.04))                 # top flap
@@ -392,11 +394,13 @@ def backpack(M,s,o):
         path=[V(q*.10,1.33,.125),V(q*.112,1.425,.07),V(q*.115,1.445,.0),V(q*.118,1.40,-.082),V(q*.122,1.30,-.118),V(q*.128,1.19,-.105),V(q*.15,1.09,-.04),V(q*.13,1.05,.10)]
         tube(M,s,path,[.019]*len(path),dk,bone="chest",sides=4); pad(M,V(q*.123,1.29,-.137),V(.022,.018,.007),brass,"chest",4,8,4)
     if o.get("roll",True):
-        rc=o.get("bedroll",X("#dcc9a0")); xs=(-.17,-.158,-.095,0,.095,.158,.17); rr=(.040,.063,.067,.064,.067,.063,.040)
-        tube(M,s,[V(x,1.378,.19) for x in xs],rr,rc,bone="chest",sides=9)
+        rc=o.get("bedroll",X("#dcc9a0")); xs=(-.176,-.164,-.095,0,.095,.164,.176); rr=(.046,.072,.075,.073,.075,.072,.046)
+        tube(M,s,[V(x,1.348,.19) for x in xs],rr,rc,bone="chest",sides=12)
         for q in(-1,1):
-            tube(M,s,[V(q*.172,1.378+np.cos(a)*.05*(1-a/19),.19+np.sin(a)*.05*(1-a/19)) for a in np.linspace(0,11,15)],[.0055]*15,mul(rc,.66),bone="chest",sides=3)
-            tube(M,s,[V(q*.09,1.378+np.cos(a)*.072,.19+np.sin(a)*.072) for a in np.linspace(0,6.29,11)],[.012]*11,dk,bone="chest",sides=4)
+            tube(M,s,[V(q*.179,1.348+np.cos(a)*.058*(1-a/19),.19+np.sin(a)*.058*(1-a/19)) for a in np.linspace(0,14,22)],[.0055]*22,mul(rc,.66),bone="chest",sides=3)
+            tube(M,s,[V(q*.09,1.348+np.cos(a)*.080,.19+np.sin(a)*.080) for a in np.linspace(0,6.29,11)],[.012]*11,dk,bone="chest",sides=4)
+    for j in range(k0,len(M.v)):   # a full pack: it grows away from the back, the shoulder straps stay where they are
+        v=M.v[j]; f=smooth(.09,.17,v[:,2]); M.v[j]=np.stack([v[:,0]*(1+.13*f),v[:,1]+(v[:,1]-1.06)*.09*f,v[:,2]+(v[:,2]-.10)*.12*f],1)
 
 def satchel(M,s,o):
     lt=o["pack"]; path=[V(.14,1.41,.0),V(.085,1.33,-.118),V(-.03,1.18,-.106),V(-.13,1.02,-.108),V(-.18,.94,-.03)]
@@ -575,7 +579,7 @@ def human(name,o):
 
 BASE=dict(boot="#7e5e42",belt="#6c4d35",pants="#554a42",male=True)
 HUM=dict(
- warden=dict(adventurer=True,short=True,hair="#4e392e",skin="#f6cba6",iris="#5a7fae",style="tousled",shirt="#e9e0cb",under="#6f6258",vest="#35536f",vtrim="#8a6442",glove="#544032",bracer="#806042",pack="#896646",pants="#5c4f45",collar="#e9e0cb"),
+ warden=dict(adventurer=True,short=True,hair="#4e392e",skin="#f6cba6",iris="#5a7fae",style="tousled",shirt="#ece0c4",under="#6f6258",vest="#35536f",vtrim="#8a6442",glove="#544032",bracer="#806042",pack="#896646",pants="#5c4f45",collar="#ece0c4"),
  warden_b=dict(adventurer=True,short=True,hair="#2c2534",skin="#cd9069",iris="#4f9a6a",style="long",male=False,shirt="#e6e8da",under="#6c7080",vest="#76404c",vtrim="#c89a58",glove="#40302c",bracer="#785846",pack="#867258",pants="#3f4652",scarf=True,collar="#c8a058",bulk=.92),
  npc_elder=dict(outfit="elder",hair="#e8e2da",skin="#eabc98",iris="#6a7a6a",style="bun",old=True,male=False,shirt="#4f4a74",robe="#5e5a86",trim="#e4c070",cargo=False,collar="#d8c8a0",scarf=True,bulk=1.04,belt="#8a5a36",face=1.04),
  npc_smith=dict(outfit="smith",hair="#a8401c",skin="#d99c72",iris="#6a4a2a",style="crop",beard=.85,bdrop=.024,shirt="#8f9aa8",pants="#3c3a40",apron="#7a4a2e",bracer="#54382a",glove="#3c2a22",bulk=1.3,face=1.14,sweep=.05),

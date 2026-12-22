@@ -324,3 +324,4 @@ def footprint(h,v):
 if __name__=="__main__":
     np.array([footprint(h,v) for h in(4,8,13) for v in(0,1)],"<f4").tofile(OUT.parent/"world/cliff_front.bin")
     print({f"{h}_{v}{'_far' if far else ''}":build(h,v,far) for h in(4,8,13) for v in(0,1) for far in(False,True)})
+    import cliff_relief; cliff_relief.write()      # where climbers find their holds
