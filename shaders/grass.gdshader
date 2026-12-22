@@ -26,8 +26,10 @@ void vertex() {
 	float dens = textureLod(aux_tex, uv, 0.0).r; float r = fract(sin(dot(floor(o * 3.0), vec2(12.9898, 78.233))) * 43758.5453);
 	float edge = smoothstep(area * 0.5, area * mix(0.26, 0.36, smoothstep(28.0, 36.0, area)), distance(o, ctr) * mix(0.86, 1.14, r)); float gy = ground(o);
 	float tall = textureLod(noise_tex, o * 0.021, 0.0).r;
-	float k = step(r * 0.85 + 0.08, dens) * edge * mix(0.62, 1.34, tall) * mix(0.62, 1.0, smoothstep(0.1, 0.7, dens));
-	if (bloom > 0.5) k = step(r * 0.85 + 0.08, dens) * edge * step(0.60 - r * 0.10, textureLod(noise_tex, o * 0.0085 + 0.3, 0.0).r) * mix(0.8, 1.2, r);
+	// short turf that shows the paws of beasts, with stands of tall grass in it
+	float r2 = fract(r * 57.31); float stand = smoothstep(0.50, 0.66, tall + (r2 - 0.5) * 0.20); float hk = mix(mix(0.42, 0.60, r2), mix(1.0, 1.36, r2), stand);
+	float k = step(r * 0.85 + 0.08, dens) * edge * hk * mix(0.62, 1.0, smoothstep(0.1, 0.7, dens)); float wk = bloom > 0.5 ? 1.0 : mix(0.86, 1.04, stand) / hk;
+	if (bloom > 0.5) k = step(r * 0.85 + 0.08, dens) * edge * step(0.60 - r * 0.10, textureLod(noise_tex, o * 0.0085 + 0.3, 0.0).r) * mix(0.8, 1.2, r) * mix(0.72, 1.0, stand);
 	float cd = distance(vec3(o.x, gy + 0.3, o.y), CAMERA_POSITION_WORLD);
 	k *= smoothstep(0.7, 2.6, cd); // no blade may stand before the lens
 	vec3 v = mat3(MODEL_MATRIX) * VERTEX * k; vec3 grow = normalize(mat3(MODEL_MATRIX) * NORMAL);
@@ -40,7 +42,7 @@ void vertex() {
 	}
 	vec3 wpos = vec3(o.x, gy - 0.04, o.y) + v;
 	vec3 look = normalize(CAMERA_POSITION_WORLD - wpos); vec3 side = cross(grow, look); side = normalize(side + vec3(1e-4, 0.0, 0.0));
-	wpos += side * UV.x * k * (1.0 + cd * 0.022);
+	wpos += side * UV.x * k * wk * (1.0 + cd * 0.022);
 	VERTEX = (inverse(MODEL_MATRIX) * vec4(wpos, 1.0)).xyz; NORMAL = inverse(mat3(MODEL_MATRIX)) * vec3(0.0, 1.0, 0.0);
 	vec3 g = soft_bright(textureLod(ground_tex, uv, 0.0).rgb);
 	// a soft continuous meadow: dark at the foot, sun-caught tips, drifts of olive and of cool green
@@ -49,7 +51,8 @@ void vertex() {
 	vec3 foot = g * tone * mix(vec3(0.78), vec3(0.50, 0.66, 0.56), green); vec3 mid = g * tone * mix(vec3(0.96), vec3(0.82, 0.93, 0.80), green);
 	vec3 tip = g * tone * mix(vec3(1.10), vec3(1.17, 1.19, 1.06), green) * mix(0.94, 1.14, smoothstep(0.35, 0.7, gust));
 	tip = mix(tip, tip * vec3(1.14, 1.10, 1.02), step(0.86, COLOR.r));
-	col = h < 0.5 ? mix(foot, mid, h * 2.0) : mix(mid, tip, h * 2.0 - 1.0);
+	foot = mix(mix(foot, mid, 0.62), foot, stand);   // sun reaches the bottom of short turf
+	col = h < 0.5 ? mix(foot, mid, h * 2.0) : mix(mid, tip, h * 2.0 - 1.0); col *= mix(vec3(1.10, 1.07, 0.98), vec3(1.0), stand);
 	if (COLOR.g > 0.25) {
 		float which = textureLod(noise_tex, o * 0.031 + 0.8, 0.0).r + (r - 0.5) * 0.16;
 		vec3 petal = which < 0.44 ? vec3(0.93, 0.93, 0.88) : (which < 0.54 ? vec3(0.96, 0.80, 0.26) : (which < 0.62 ? vec3(0.90, 0.62, 0.80) : vec3(0.62, 0.60, 0.92)));
