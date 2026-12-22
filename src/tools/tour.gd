@@ -523,6 +523,49 @@ func _ready() -> void:
 		await w(20)
 		await snap("carter_gone")
 		Game.P.clock = 0.40
+	if wants("day"):
+		Game.P.day = 2
+		var look := func(from: Vector2, to: Vector2, frames: int, shot: String) -> void:
+			await calm(Vector2(c.x, c.z) + from, atan2(from.x - to.x, from.y - to.y))
+			await w(frames)
+			M.hud.visible = false
+			await w(2)
+			await snap(shot)
+			M.hud.visible = true
+		var views := [["hens", 0.27, Vector2(8.6, 13.6), Vector2(5.4, 9.8)], ["forge", 0.36, Vector2(-4.6, 8.2), Vector2(-8.2, 3.6)], ["herbs", 0.36, Vector2(-8.0, -3.6), Vector2(-12.5, -8.5)], ["midday", 0.50, Vector2(1.0, 7.0), Vector2(0.0, 0.0)], ["snail", 0.64, Vector2(-2.0, -7.0), Vector2(-5.0, -2.8)], ["dusk", 0.775, Vector2(-5.0, 4.5), Vector2(0.5, -0.5)]]
+		for v in views:
+			Game.P.clock = 0.0
+			await w(2)
+			Game.P.clock = v[1]
+			await look.call(v[2], v[3], 50, "day_" + v[0])
+		Game.P.clock = 0.90
+		var door := VillageLife.door("npc_elder", -0.1)
+		var out := VillageLife.house_dir(VillageLife.HOMES["npc_elder"])
+		tp(c.x + door.x - out.x * 0.6, c.z + door.y - out.y * 0.6, atan2(-out.x, -out.y))
+		await w(30)
+		await snap("night_door")
+		M.interact()
+		await w(60)
+		await snap("night_knock")
+		if M.dialog.visible:
+			var b: Array = M.dialog.find_children("*", "Button", true, false)
+			b[0].pressed.emit()
+		var g: float = M.life._gate()
+		var road := Vector2.from_angle(g)
+		var side := Vector2(-road.y, road.x)
+		Game.P.clock = 0.0
+		await w(2)
+		Game.P.clock = 0.2705
+		await look.call(road * 27.0 + side * 3.5, road * 37.0, 150, "cart_coming")
+		await look.call(road * 14.0 + side * 6.0, road * 22.0, 150, "cart_near")
+		Game.P.clock = 0.775
+		await look.call(road * 12.0 + side * 5.0, road * 19.0, 200, "cart_leaving")
+		Game.P.clock = 0.36
+		Game.sky_test = "rain"
+		await calm(Vector2(c.x - 4.0, c.z + 9.0), 0.7)
+		await w(90)
+		await snap("day_rain")
+		Game.sky_test = ""
 	if wants("rename"):
 		M.menu.open("Beasts")
 		M.menu._sel = Game.P.party[0].uid

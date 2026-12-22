@@ -40,7 +40,7 @@ void fragment() {
 		float lod = max(0.0, 0.5 * log2(max(dot(dx, dx), dot(dy, dy))));
 		if (tx.a * (1.0 + lod * 0.28) < 0.5) discard;
 		// cards seen edge-on read as paper slivers: drop them
-		vec3 gn = normalize(cross(dFdx(VERTEX), dFdy(VERTEX))); if (!IN_SHADOW_PASS && abs(dot(gn, VIEW)) < 0.12) discard;
+		vec3 gn = normalize(cross(dFdx(VERTEX), dFdy(VERTEX))); if (!IN_SHADOW_PASS && smoothstep(0.10, 0.30, abs(dot(gn, VIEW))) <= fract(52.98 * fract(dot(floor(FRAGCOORD.xy), vec2(0.00583715, 0.06711056))))) discard;
 		c *= tx.rgb * 1.25;
 	} else if (UV2.x < 0.0) {
 		vec3 p = op * vec3(1.0, max(UV2.y, 0.05), 1.0) * 0.42; vec3 w = on * on; w /= (w.x + w.y + w.z + 0.001);
@@ -57,12 +57,17 @@ void fragment() {
 	}
 	float near = smoothstep(0.0, 1.0, (length(q) - clamp(length(ax) * 0.42, 1.6, 6.5)) / 2.2);
 	// what lies below the lens hides nothing: leave bushes and flowers whole
-	near = max(near, smoothstep(0.5, 1.1, CAMERA_POSITION_WORLD.y - wv.y));
+	near = max(near, smoothstep(0.2, 1.4, CAMERA_POSITION_WORLD.y - wv.y));
 	if (near < fract(52.98 * fract(dot(floor(FRAGCOORD.xy), vec2(0.06711056, 0.00583715))))) discard;
-	if (t < 0.86) { float off = length(q - ax * clamp(t, 0.0, 1.0)); float keep = max(smoothstep(0.55, 1.25, off), smoothstep(0.70, 0.86, t)); vec2 p = mod(floor(FRAGCOORD.xy), 4.0); if (keep < fract(52.98 * fract(dot(floor(FRAGCOORD.xy), vec2(0.06711056, 0.00583715))))) discard; }
+	if (t < 0.86) { float off = length(q - ax * clamp(t, 0.0, 1.0)); float keep = max(smoothstep(0.45, 1.65, off), smoothstep(0.62, 0.86, t)); vec2 p = mod(floor(FRAGCOORD.xy), 4.0); if (keep < fract(52.98 * fract(dot(floor(FRAGCOORD.xy), vec2(0.06711056, 0.00583715))))) discard; }
 	if (foe_size > 0.0) {
 		vec3 ay = foe_pos - CAMERA_POSITION_WORLD; float u = dot(q, ay) / max(dot(ay, ay), 0.01);
-		if (u < 0.9 && CAMERA_POSITION_WORLD.y - wv.y < 1.0) { float off = length(q - ay * clamp(u, 0.0, 1.0)); float keep = max(max(smoothstep(foe_size * 0.6, foe_size * 1.4 + 0.4, off), smoothstep(0.74, 0.9, u)), 0.18); if (keep < fract(52.98 * fract(dot(floor(FRAGCOORD.xy), vec2(0.06711056, 0.00583715))))) discard; }
+		if (u < 0.9) {
+			// the dots thicken over a good metre towards the line of sight, and over as much in height: no edge to see
+			float off = length(q - ay * clamp(u, 0.0, 1.0));
+			float thin = (1.0 - smoothstep(foe_size * 0.5, foe_size * 1.1 + 1.4, off)) * (1.0 - smoothstep(0.70, 0.9, u)) * smoothstep(-1.8, -0.4, wv.y - CAMERA_POSITION_WORLD.y);
+			if (1.0 - thin * 0.82 < fract(52.98 * fract(dot(floor(FRAGCOORD.xy), vec2(0.06711056, 0.00583715))))) discard;
+		}
 	}
 	c = (OUTPUT_IS_SRGB ? c : pow(c, vec3(2.2))) * tint.rgb; ALBEDO = c; EMISSION = c * glow * glow_mul; ROUGHNESS = 1.0;
 }

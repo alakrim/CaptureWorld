@@ -3,7 +3,7 @@ class_name Lens
 ## swings of the camera are tried against upright cylinders, without physics.
 
 const SWINGS := [0.0, 0.28, -0.28, 0.55, -0.55, 0.85, -0.85, 1.15, -1.15]
-const PULLS := [1.0, 0.68, 1.4, 1.9]     # closer, or back and higher
+const PULLS := [1.0, 0.68, 1.38]     # closer, or back and higher: never past 1.4 times the distance, the rest is thinned
 const MIDDLE := 0.62          # Warden and foe stay within this share of the half width
 static var _size := {}        # prop type -> [half width, height] of its mesh
 

@@ -1,0 +1,64 @@
+class_name VillageTalk extends Control
+## The villagers' passing remarks, in small parchment bubbles over their heads.
+
+const LINES := {
+	"morning": [["Slept well?", "Till the hens began."], ["Cold hands today.", "Stand by my forge."]],
+	"forenoon": [["Mind the sparks.", "You never warn twice."], ["Anything past the wall?", "Tracks. Big ones."]],
+	"midday": [["Stew again?", "Stew forever."], ["Sit. Spare your knees.", "My knees thank no one."]],
+	"afternoon": [["Herbs are coming in well.", "Save me the bitter ones."]],
+	"evening": [["Any grazers near today?", "One eyed the planter."], ["Tell the river one again.", "Tomorrow. It needs rest."], ["Quiet night, I hope.", "Say it softly."]],
+	"rain": [["Good for the herbs.", "Bad for the bones."], ["Bring the washing in!", "What washing?"]]}
+
+var life: VillageLife
+var _said: Array = []          # {who, text, t}
+var _next := 6.0
+var _turn := 0
+
+func _ready() -> void:
+	set_anchors_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE
+
+func _process(dt: float) -> void:
+	if life.main == null or life.main.player == null: return
+	var was := not _said.is_empty()
+	for s in _said: s.t += dt
+	for s in _said:
+		if s.t >= 0.0 and s.t - dt < 0.0 and is_instance_valid(s.who): s.who.speaking = true
+		if s.t > 3.6 and is_instance_valid(s.who): s.who.speaking = false
+	_said = _said.filter(func(s): return s.t <= 3.6 and is_instance_valid(s.who) and not s.who.indoors)
+	_next -= dt
+	if _next <= 0.0 and _said.is_empty():
+		_next = 3.0
+		if life.main.player.global_position.distance_to(life.c) < 40.0: _chat()
+	if was or not _said.is_empty(): queue_redraw()
+
+func _chat() -> void:
+	var ids: Array = life.people.keys()
+	for i in ids.size():
+		var a: Villager = life.people[ids[(i + _turn) % ids.size()]]
+		if a.indoors or a.walking() or a.work == "hammer" and not a.global_position.distance_to(life.main.player.global_position) > 3.0: continue
+		for id in ids:
+			var b: Villager = life.people[id]
+			if b == a or b.indoors or b.walking() or a.global_position.distance_to(b.global_position) > 7.0: continue
+			var ph := "rain" if VillageLife.rainy() else VillageLife.phase(a.look, Game.P.clock)
+			if not LINES.has(ph): return
+			var pair: Array = LINES[ph][_turn % LINES[ph].size()]
+			_said = [{"who": a, "text": pair[0], "t": -0.01}, {"who": b, "text": pair[1], "t": -2.2}]
+			_turn += 1; _next = 16.0
+			return
+
+func _draw() -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null or life.main.talking_to != "": return
+	var back := StyleBoxFlat.new(); back.bg_color = Color(UI.PARCH, 0.95); back.set_corner_radius_all(9); back.border_color = UI.BRASS_DIM; back.set_border_width_all(1)
+	for s in _said:
+		if s.t < 0.0 or not is_instance_valid(s.who): continue
+		var head: Vector3 = s.who.global_position + Vector3(0, 2.15, 0)
+		if cam.is_position_behind(head) or cam.global_position.distance_to(head) > 22.0: continue
+		var p := get_global_transform().affine_inverse() * cam.unproject_position(head)
+		var a := minf(1.0, minf(s.t / 0.15, (3.6 - s.t) / 0.2))
+		var w := UI.width(s.text, 15, UI.body()) + 22.0
+		var r := Rect2(p + Vector2(-w * 0.5, -40.0 + (1.0 - a) * 6.0), Vector2(w, 28))
+		back.bg_color.a = 0.95 * a; back.border_color.a = a
+		draw_style_box(back, r)
+		draw_colored_polygon(PackedVector2Array([Vector2(p.x - 6, r.end.y - 1), Vector2(p.x + 6, r.end.y - 1), Vector2(p.x, r.end.y + 7)]), Color(UI.PARCH, 0.95 * a))
+		UI.text(self, r.position + Vector2(w * 0.5, 5), s.text, 15, Color(UI.INK, a), 1, UI.body(), false)

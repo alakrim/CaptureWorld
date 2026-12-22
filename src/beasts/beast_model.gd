@@ -101,12 +101,14 @@ func _measure(b: Dictionary) -> Dictionary:
 		else: fz = H.z
 		out.legs.append(q)
 	if out.leg <= 0.0: out.leg = maxf(rest_root.y, 0.2)
-	out.sit = asin(clampf((float(out.hind) * 0.60 - 0.02) / maxf(0.25, cz - fz), 0.45, 0.80)); out["crown"] = crown; out["seat"] = _find_seat(V, arr[Mesh.ARRAY_NORMAL], own, trunkish); return out
+	out.sit = asin(clampf((float(out.hind) * 0.60 - 0.02) / maxf(0.25, cz - fz), 0.45, 0.80)); out["crown"] = crown; out["seat"] = SEATS[id] if SEATS.has(id) else _find_seat(V, arr[Mesh.ARRAY_NORMAL], own, trunkish); return out
 func height() -> float: return size * {"sauropod": 2.2, "strider": 1.6, "cervine": 1.6, "serpent": 1.2, "treant": 1.4, "jelly": 1.2}.get(body, 1.25)
 ## How deep it sits when out of its depth: about to the chest.
 func draught() -> float: return clampf(rest_root.y * size * 0.92, height() * 0.26, height() * 0.55) * lerpf(0.55, 1.0, smoothstep(0.8, 1.8, size))
 ## Highest point of the model in its rest pose: antlers, crests and all.
 func crown() -> float: return maxf(float(geo.crown) * size, height()) * scale.y
+## Shapes the rule below cannot read: a bell tower, a skirt of tentacles, a neck full of wool.
+const SEATS := {"campanox": Vector3(0.92, 0.6, -0.42), "dirgebell": Vector3(0.92, 0.6, 0.30), "sonnavar": Vector3(0.86, 0.75, -0.26)}
 ## Where a rider sits: height of the back, how far the body reaches behind it, how far behind the middle the seat is.
 func seat() -> Vector3: return geo.seat * size
 ## Level backs carry the rider between hip and shoulder; upright bodies carry them piggyback. Heads, crests and tails do not count.
@@ -118,9 +120,9 @@ func _find_seat(V: PackedVector3Array, N: PackedVector3Array, own: PackedInt32Ar
 	if ys.size() < 12: return Vector3(all * 0.7, tail, 0.0)
 	ys.sort(); zs.sort(); var n := ys.size(); var y0 := ys[int(n * 0.05)]; var y1 := ys[int(n * 0.95)]; var z0 := zs[int(n * 0.05)]; var z1 := zs[int(n * 0.95)]
 	var got := PackedFloat32Array()
-	if y1 - y0 > 1.25 * (z1 - z0):
+	if y1 - y0 > 1.25 * (z1 - z0) or body in ["treant", "octopus"]:
 		for i in idx: if N[i].z > 0.3 and absf(V[i].x) < 0.13 and V[i].y > lerpf(y0, y1, 0.40) and V[i].y < lerpf(y0, y1, 0.75): got.append(V[i].z)
-		got.sort(); return Vector3(lerpf(y0, y1, 0.62), tail, (got[int(got.size() * 0.55)] if got.size() else z1) + 0.04)
+		got.sort(); return Vector3(lerpf(y0, y1, 0.62), tail, (got[int(got.size() * (0.97 if body in ["treant", "octopus"] else 0.55))] if got.size() else z1) + 0.04)
 	var hip: float = skel.get_bone_global_rest(b_root).origin.z; var sho: float = skel.get_bone_global_rest(b_chest).origin.z if b_chest >= 0 else hip; var at := clampf(lerpf(hip, sho, 0.40), z0, z1)
 	for i in idx: if N[i].y > 0.3 and absf(V[i].z - at) < 0.15 and absf(V[i].x) < 0.12: got.append(V[i].y)
 	got.sort(); return Vector3(got[int(got.size() * 0.60)] if got.size() else lerpf(y0, y1, 0.9), tail, at)

@@ -230,7 +230,7 @@ func _clear_view(focus: Vector3, shift: float, dist: float, dt: float) -> void:
 
 func _camera(dt: float) -> void:
 	var r := model.position.y; var focus := global_position + Vector3(0, 1.45 + r * 0.8, 0); var dist := cam_dist + (clampf((companion.model.size - 1.2) * 0.6, 0.0, 2.2) if is_instance_valid(companion) and not riding else 0.0) + ((1.0 + seat_back * 1.05) if riding and companion else 0.0)
-	if lock and not busy: var d := lock.global_position - global_position; if d.length() > 1.0: cam_yaw = lerp_angle(cam_yaw, atan2(-d.x, -d.z), minf(1.0, dt * 1.7)); dist += clampf(lock.model.size * 1.3, 0.5, 8.5)
+	if lock and not busy: var d := lock.global_position - global_position; if d.length() > 1.0: cam_yaw = lerp_angle(cam_yaw, atan2(-d.x, -d.z), minf(1.0, dt * 1.7)); dist += clampf(lock.model.size * 1.3 - 1.0, 0.4, 8.0)
 	_battle = lerpf(_battle, 1.0 if lock and not busy and not riding else 0.0, minf(1.0, dt * 2.6)); dist += _battle * 0.7; focus.y += _battle * 0.40 # stand aside, so the Warden never hides the duel
 	_clear_view(focus, 0.62 + _battle * 1.05, dist, dt)
 	var q := Basis.from_euler(Vector3(cam_pitch - _battle * 0.05 - (clampf(seat_back * 0.05, 0.05, 0.22) if riding else 0.0), cam_yaw + swing, 0)); focus += q.x * (0.62 + _battle * 1.05); var want := focus + q.z * dist * pull; want.y += maxf(0.0, pull - 1.0) * dist * 0.3

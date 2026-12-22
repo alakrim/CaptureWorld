@@ -114,6 +114,7 @@ func step(dt: float) -> void:
 		"hammer": var k := fposmod(t, 1.25) / 1.25; var a := _env(k, 0.05, 0.42, 0.48, 0.58); var b := _env(k, 0.48, 0.58, 0.66, 0.95); ax[1] = lerpf(lerpf(0.5, 2.4, a), 0.95, b); ex[1] = lerpf(lerpf(0.9, 1.3, a), 0.25, b); ax[0] = 0.75; ex[0] = 0.85; cx -= 0.12 + 0.12 * b - 0.10 * a; pitch -= 0.08; hx -= 0.25
 		"tend": var w := t * 1.6; ax[0] = 0.75 + sin(w) * 0.12; ax[1] = 0.80 + cos(w) * 0.12; ex[0] = 1.0; ex[1] = 0.95 + sin(w) * 0.15; cx -= 0.12; hx -= 0.30
 		"talk": var w := t * 2.1; ax[1] = lerpf(ax[1], 0.55 + sin(w) * 0.22, 0.9); ex[1] = 1.15 + sin(w * 1.7) * 0.3; az[1] = 0.25 + cos(w) * 0.12; ax[0] = 0.3 + sin(w * 0.8 + 2.0) * 0.15; ex[0] = 0.9 + sin(w * 1.1) * 0.25; hx += sin(w * 1.3) * 0.05; hz += sin(w * 0.7) * 0.05
+		"umbrella": ax[1] = 0.85; ex[1] = 1.7; az[1] = 0.1
 		"gaze": if act == "": ax[0] = 0.15; ex[0] = 1.35; az[0] = 0.35
 
 	# ---- dodge roll and collapse

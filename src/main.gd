@@ -93,8 +93,7 @@ func _village() -> void:
 	for q in [["campfire", 0, 0], ["forge", -9, 5]]: var f := c + Vector3(q[1], 0, q[2]); f.y = W.height_at(f.x, f.z); many[q[0]] = [Transform3D(Basis(), f)]
 	W.place_halos(many)
 	for q in [["campfire", 0, 0, 1.0], ["workbench", 7, -4, 0.8], ["forge", -9, 5, 1.1], ["totem", 0, -12, 0.5], ["tent", 13, 7, 1.4], ["chest", -6, -6, 0.6], ["planter", -13, -9, 0.0]]: var p := c + Vector3(q[1], 0, q[2]); p.y = W.height_at(p.x, p.z); W.place_static(q[0], p, atan2(q[1], q[2])); if q[3] > 0: W.solids.append([p, q[3]]); if q[0] in ["campfire", "workbench", "forge"]: built.append({"node": null, "data": {"id": q[0], "x": p.x, "z": p.z, "fixed": true}}); if q[0] == "campfire": _fire(p, W)
-	var spots := {"npc_elder": Vector3(2.6, 0, 1.6), "npc_smith": Vector3(-7.2, 0, 3.6), "npc_scout": Vector3(6, 0, 9), "npc_healer": Vector3(10.4, 0, 5.2)}
-	for id in spots: var n := NPC.new(); n.look = id; W.add_child(n); var p: Vector3 = c + spots[id]; p.y = W.height_at(p.x, p.z); n.global_position = p; n.home_yaw = atan2(-(c.x - p.x), -(c.z - p.z)); npcs.append({"node": n, "id": id, "pos": p}); W.solids.append([p, 0.35])
+	life = VillageLife.new(); add_child(life); life.setup(self, c, gates)
 func _fire(p: Vector3, into: Node) -> void:
 	W.eco.fires.append(p); var l := OmniLight3D.new(); l.light_color = Color("#ff9a4a"); l.light_energy = 0.5; l.omni_range = 9.0; l.position = p + Vector3(0, 1.0, 0); into.add_child(l); _hearths.append(l)
 ## Firelight breathes, and gives way to the sun by day.
@@ -105,24 +104,6 @@ func _tend_fires() -> void:
 		if not is_instance_valid(l): _hearths.erase(l); continue
 		l.light_energy = lerpf(0.42, 1.7, dusk) * (1.0 + 0.07 * sin(t * 9.0) + 0.05 * sin(t * 23.0 + 1.0))
 var talking_to := ""           # villager in conversation
-class NPC extends Player:
-	var look := ""
-	var home_yaw := 0.0
-	var _greeted := false
-	func _ready() -> void:
-		model = make_human("npc_healer" if look == "npc_trader" else look, self); yaw = home_yaw
-		if look == "npc_trader": Carter.dress(model)
-	func _process(dt: float) -> void:
-		var p: Player = Game.world.main.player; if p == null: return
-		_t += dt; var d := p.global_position - global_position; if d.length() > 60.0: return
-		var seen := d.length() < 6.0; yaw = lerp_angle(yaw, atan2(-d.x, -d.z) if seen else home_yaw, dt * 4.0); model.rotation.y = yaw
-		# they keep busy until someone comes near, then greet once and give their attention
-		motion.routine = ("talk" if Game.world.main.talking_to == look else "") if seen else {"npc_smith": "hammer", "npc_healer": "tend", "npc_scout": "gaze"}.get(look, "")
-		if seen and not _greeted: _greeted = true; gesture("wave")
-		elif d.length() > 14.0: _greeted = false
-		motion.look = Vector2(clampf(wrapf(atan2(-d.x, -d.z) - yaw, -PI, PI), -1.0, 1.0), clampf((d.y + (0.5 if p.riding else 0.0)) * 0.2, -0.4, 0.4)) if d.length() < 11.0 else Vector2.ZERO
-		pose(dt)
-
 # ---- companion ----
 func summon() -> void:
 	if player == null: return
@@ -197,11 +178,11 @@ func _process(dt: float) -> void:
 	if Game.altar != "" and not Game.altar in Game.P.get("altars", []): Game.P["altars"] = Game.P.get("altars", []) + [Game.altar]; Game.toast.emit("The altar notices you", Color("#a0fff0"))
 	if Game.altar != "": Game.journal.emit("reach", Game.altar, 1, {})
 	var mark := Landmarks.near(p); if mark != "" and Game.find_landmark(mark): Game.toast.emit(Landmarks.by_id(mark).lore, Color("#f4e4c0"))
-	_find_use(p); _forage(p); _tend_carter()
+	_find_use(p); _forage(p)
 	for q in W.eco.near(p, 24.0): if q.kind != Beast.COMPANION and not Game.P.seen.has(q.data.id): Game.see(q.data.id)
 func _find_use(p: Vector3) -> void:
 	_use = {}; hud.hint = ""; if player.busy or player.riding: return
-	for n in npcs: if n.pos.distance_to(p) < 2.8: _use = {"k": "npc", "v": n}; hud.hint = "Talk"; return
+	for n in npcs: if n.pos.distance_to(p) < 2.8: _use = {"k": "npc", "v": n}; hud.hint = "Knock" if life != null and life.indoors(n.id) else "Talk"; return
 	if Game.altar != "": _use = {"k": "altar"}; hud.hint = "Kneel at the altar"; return
 	for q in pickups: if q.pos.distance_to(p) < 2.0: _use = {"k": "pick", "v": q}; hud.hint = "Take " + DB.item_name(q.item); return
 	for s in built: if Vector2(s.data.x - p.x, s.data.z - p.z).length() < 2.9 and s.data.id in ["campfire", "workbench", "forge", "tent", "chest", "pen", "planter"]: _use = {"k": "built", "v": s}; hud.hint = {"campfire": "Rest or cook", "workbench": "Craft", "forge": "Smelt", "tent": "Rest", "chest": "Collect camp goods", "planter": "Collect camp goods", "pen": "Look after beasts"}[s.data.id]; return
@@ -283,6 +264,8 @@ func _forage(p: Vector3) -> void:
 	var a := randf() * TAU; var s := p + Vector3(cos(a), 0, sin(a)) * randf_range(20, 60); s.y = W.height_at(s.x, s.z); var item: String = DB.biomes[W.biome_at(s.x, s.z)].forage.pick_random(); if s.y < (-1.2 if item in ["pearl_clam", "river_minnow"] else 0.4) or W.normal_at(s.x, s.z).y < 0.8: return
 	pickups.append({"item": item, "pos": s, "node": W.place_static("pickup", s, randf() * 6.0, 1.1)})
 func _talk(n: Dictionary) -> void:
+	var knocked: bool = life != null and life.indoors(n.id)
+	if knocked: life.answer(n.id); Sfx.play("chop", 0.6, -12.0)
 	player.busy = true; hud.visible = false; talking_to = n.id; var who: String = NPC_NAMES[n.id]; player.talk_to(n.node)
 	if n.id == "npc_trader":
 		var line: String = Trade.LATE if Game.P.clock > Trade.UNTIL - 0.04 else Trade.GREET[(int(Game.P.day) / Trade.EVERY) % Trade.GREET.size()]
@@ -290,6 +273,7 @@ func _talk(n: Dictionary) -> void:
 	for id in Game.P.quests: var q: Dictionary = DB.quest_by_id[id]; if q.giver == n.id and Game.quest_complete(id): dialog.say(who, q.done if q.done != "" else "Good. I had a feeling about you, and I am rarely glad about those.", [["Thank you", func(): Game.quest_turn_in(id)]]); return
 	for q in DB.quests: if q.giver == n.id and Game.quest_available(q): dialog.say(who, q.intro, [["I will do it", func(): Game.quest_start(q.id)], ["Not now"]]); return
 	for id in Game.P.quests: var q: Dictionary = DB.quest_by_id[id]; if q.giver == n.id: dialog.say(who, "Still working on \"%s\"? Take your time. The beasts do." % q.name, [["On my way"]]); return
+	if knocked: dialog.say(who, "Late to be knocking, Warden. Speak low, the village sleeps.", [["Good night"]]); return
 	dialog.say(who, {"npc_elder": "Sit by the fire a while. Things come closer when you stop chasing them.", "npc_smith": "Ore from the peaks, wood from the vale. Bring both and use my forge.", "npc_scout": "Storm on the crest means the big fliers are down low. Just so you know.", "npc_healer": "Feed them what they like. It is most of medicine."}[n.id], [["Farewell"]])
 func _altar() -> void:
 	var s := Game.altar; if Game.offer_at_altar(s): return
@@ -375,25 +359,11 @@ func markers() -> Array:
 	for id in Game.P.quests: var q: Dictionary = DB.quest_by_id[id]; for i in q.steps.size(): if q.steps[i].type in ["reach", "echo"] and Game.P.quests[id].prog[i] < 1: out.append([W.site_pos(q.steps[i].target), Color("#7af0e0")]); break
 	return out
 
-# ---- the carter ----
-var _carter := {}               # {node, cart, solid} while he is in the village
-# He comes with the morning and is gone by dusk, every third day.
-func _tend_carter() -> void:
-	var here := Trade.is_here(int(Game.P.day), Game.P.clock)
-	if here == not _carter.is_empty() or talking_to == "npc_trader": return
-	if not here:
-		npcs = npcs.filter(func(n): return n.id != "npc_trader")
-		W.solids.erase(_carter.solid); W.solids.erase(_carter.stand)
-		_carter.node.queue_free(); _carter.cart.queue_free(); _carter = {}
-		return
-	var c := W.site_pos("hearthwall")
-	var p := c + Vector3(-5.6, 0, 10.6); p.y = W.height_at(p.x, p.z)
-	var q := c + Vector3(-8.0, 0, 11.6); q.y = W.height_at(q.x, q.z)
-	var n := NPC.new(); n.look = "npc_trader"; W.add_child(n); n.global_position = p; n.home_yaw = atan2(-(c.x - p.x), -(c.z - p.z))
-	_carter = {"node": n, "cart": W.place_static("cart", q, atan2(c.x - q.x, c.z - q.z) + 1.2, 1.15), "solid": [q, 1.1], "stand": [p, 0.35]}
-	W.solids.append(_carter.solid); W.solids.append(_carter.stand)
-	npcs.append({"node": n, "id": "npc_trader", "pos": p})
-	if player.global_position.distance_to(c) < 120.0: Game.toast.emit("%s has set down his cart at Hearthwall" % Trade.NAME.get_slice(" ", 0), Color("#f4e4c0")); Sfx.play("toast", 0.9, -8.0)
+# ---- the village day ----
+var life: VillageLife
+func note_carter(coming: bool) -> void:
+	var who := Trade.NAME.get_slice(" ", 0)
+	Game.toast.emit("%s is coming up the road with his cart" % who if coming else "%s has set down his cart at Hearthwall" % who, Color("#f4e4c0")); Sfx.play("toast", 0.9, -8.0)
 
 # ---- camp ----
 func stations() -> Dictionary:

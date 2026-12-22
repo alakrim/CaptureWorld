@@ -2,7 +2,7 @@ class_name Dialog extends Control
 ## Bottom speech panel: who is speaking, their portrait, words that write themselves, and clear choices.
 
 const SPEED := 55.0          # letters a second
-const LOOKS := {"Elder Maren": "npc_elder", "Tovik the smith": "npc_smith", "Iselle the scout": "npc_scout", "Brother Anselm": "npc_healer", Trade.NAME: "npc_healer"}
+const LOOKS := {"Elder Maren": "npc_elder", "Tovik the smith": "npc_smith", "Iselle the scout": "npc_scout", "Brother Anselm": "npc_healer", Trade.NAME: "npc_carter"}
 
 var on_close: Callable
 var _l: Label
@@ -160,7 +160,11 @@ func _portrait(who: String) -> void:
 		cam.make_current()
 	_model = load("res://assets/props/%s.glb" % LOOKS[who]).instantiate()
 	_view.add_child(_model)
-	if who == Trade.NAME: Carter.dress(_model)
+	# a broad hat needs a little more room above and beside the face
+	var hat := who == Trade.NAME
+	var cam := _view.get_camera_3d()
+	cam.fov = 14.8 if hat else 13.5
+	cam.look_at_from_position(cam.position, Vector3(0, 1.53 if hat else 1.46, 0))
 	var mat := Player.human_mat()
 	for q: MeshInstance3D in _model.find_children("*", "MeshInstance3D", true, false):
 		q.material_override = mat

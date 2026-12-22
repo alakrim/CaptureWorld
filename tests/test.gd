@@ -31,6 +31,7 @@ func rules() -> void:
 	landmarks()
 	trade()
 	names()
+	village_day()
 	ok(DB.order.size() == 150, "150 beasts"); var names := {}; for id in DB.order: names[DB.beasts[id].name] = true
 	ok(names.size() == 150, "names are unique")
 	for id in DB.order:
@@ -122,6 +123,15 @@ func trade() -> void:
 	ok(Trade.take(o) and Trade.take(o) and not Trade.take(o), "two swaps a visit, then sold out")
 	ok(Game.count(o.get.keys()[0]) == 2 * int(o.get.values()[0]), "the goods arrive")
 	Game.P = was
+
+func village_day() -> void:
+	for id in VillageLife.NAMES:
+		ok(VillageLife.phase(id, 0.05) == "night" and VillageLife.phase(id, 0.93) == "night", id + " sleeps at night")
+		ok(VillageLife.phase(id, 0.39) == "forenoon" and VillageLife.phase(id, 0.51) == "midday" and VillageLife.phase(id, 0.76) == "evening", id + " keeps the day")
+		ok(VillageLife.door(id).length() < 23.0, id + " has a door inside the houses")
+	var seen := {}
+	for id in VillageLife.NAMES: seen[VillageLife.HOMES[id]] = true
+	ok(seen.size() == VillageLife.NAMES.size(), "each has their own house")
 
 func names() -> void:
 	ok(Game.clean_name("  Ember   Jack  ") == "Ember Jack", "names are trimmed")
