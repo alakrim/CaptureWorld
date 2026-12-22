@@ -22,7 +22,7 @@ const INK := Color(0.06, 0.09, 0.12, 0.62)
 const LINE := Color(1, 1, 1, 0.85)
 
 func _ready() -> void:
-	set_anchors_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE; font = ThemeDB.fallback_font; Game.toast.connect(func(t, c): toasts.append([t, c, 3.4]); if toasts.size() > 5: toasts.pop_front())
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE; font = ThemeDB.fallback_font; Game.toast.connect(func(t, c): toasts.append([t, c, 3.4]); if toasts.size() > 5: toasts.pop_front())
 func _layout() -> void:
 	var R := size - Vector2(24, 18); var B := func(x: float, y: float, r: float): return {"pos": R + Vector2(x, y), "r": r}
 	btns = {"beast": B.call(-88, -92, 52), "m0": B.call(-192, -44, 33), "m1": B.call(-196, -124, 33), "m2": B.call(-150, -194, 33), "m3": B.call(-68, -208, 33), "throw": B.call(-284, -52, 37), "bait": B.call(-292, -140, 27), "lock": B.call(-252, -208, 27), "jump": B.call(-44, -300, 35), "dodge": B.call(-128, -278, 28), "crouch": B.call(-204, -278, 24), "ride": B.call(-44, -384, 25), "menu": {"pos": Vector2(size.x - 46, 44), "r": 26.0}}

@@ -4,7 +4,7 @@ class_name World extends Node3D
 const HALF := 1600.0
 const CHUNK := 64.0
 const NC := 50
-const NEAR := 105.0
+var NEAR: float = [55.0, 80.0, 105.0][Game.quality]
 const RADII := {"oak": .55, "birch": .4, "pine": .5, "giant": 1.3, "mushtree": .6, "palm": .4, "cactus": .6, "deadtree": .5, "snowpine": .5, "charred": .5, "crystal": 1.1, "coral": .7, "stormpine": .45, "rock_a": 1.1, "rock_b": 1.3, "rock_c": 2.7, "oreknob": .9, "berrybush": .7}
 const SMALL := ["bush", "reeds", "fern", "berrybush", "flowerpatch", "coral", "oreknob", "rock_a"]
 const HAS_FAR := ["oak", "birch", "pine", "giant", "mushtree", "palm", "cactus", "deadtree", "snowpine", "charred", "stormpine"]
@@ -138,7 +138,7 @@ func prop_mat(kind: String) -> ShaderMaterial:
 		_mats[kind] = m
 	return _mats[kind]
 func _build_grass() -> void:
-	var n: int = [5000, 11000, 19000][Game.quality]; var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = prop_mesh("grass"); mm.instance_count = n; var r := RandomNumberGenerator.new(); r.seed = 4; var side := int(ceil(sqrt(n))); var a := 72.0
+	var n: int = [4500, 10000, 20000][Game.quality]; var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = prop_mesh("grass"); mm.instance_count = n; var r := RandomNumberGenerator.new(); r.seed = 4; var side := int(ceil(sqrt(n))); var a: float = [44.0, 56.0, 72.0][Game.quality]
 	for i in n: mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, r.randf() * TAU).scaled(Vector3.ONE * r.randf_range(0.8, 1.35)), Vector3(((i % side) + r.randf()) * a / side - a / 2, 0, ((i / side) + r.randf()) * a / side - a / 2)))
 	var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.material_override = _grass_mat; mi.custom_aabb = AABB(Vector3(-2000, -50, -2000), Vector3(4000, 400, 4000)); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; _grass_mat.set_shader_parameter("area", a); add_child(mi)
 func _build_altars() -> void:
@@ -157,7 +157,7 @@ func _build_sky() -> void:
 func _build_weather() -> void:
 	for d in [["rain", 700, Vector2(0.02, 0.7), Color(0.75, 0.88, 1.0, 0.5), 26.0, 0.9], ["snow", 420, Vector2(0.07, 0.07), Color(1, 1, 1, 0.9), 3.0, 6.0], ["ashfall", 300, Vector2(0.06, 0.06), Color(0.35, 0.3, 0.3, 0.9), 2.0, 7.0], ["sandstorm", 420, Vector2(0.5, 0.03), Color(0.95, 0.82, 0.55, 0.5), 1.0, 1.4], ["motes", 60, Vector2(0.05, 0.05), Color(1, 0.95, 0.6, 0.9), -0.15, 6.0]]:
 		var p := CPUParticles3D.new(); p.amount = int(d[1] * [0.4, 0.75, 1.0][Game.quality]); p.lifetime = d[5]; p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; p.emission_box_extents = Vector3(18, 2 if d[0] != "motes" else 5, 18); p.direction = Vector3(1, 0, 0.3) if d[0] == "sandstorm" else Vector3.DOWN; p.spread = 8.0; p.gravity = Vector3.ZERO; p.initial_velocity_min = absf(d[4]) * (16.0 if d[0] == "sandstorm" else 0.85); p.initial_velocity_max = absf(d[4]) * (22.0 if d[0] == "sandstorm" else 1.1)
-		var q := QuadMesh.new(); q.size = d[2]; var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.albedo_color = d[3]; m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y if d[0] == "rain" else BaseMaterial3D.BILLBOARD_ENABLED; q.material = m; p.mesh = q; p.emitting = false; p.position.y = 14.0 if d[0] != "motes" else 2.0; p.preprocess = 2.0; p.local_coords = false; _fx[d[0]] = p; add_child(p)
+		var q := QuadMesh.new(); q.size = d[2]; var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.albedo_color = d[3]; m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y if d[0] == "rain" else BaseMaterial3D.BILLBOARD_ENABLED; m.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA; m.distance_fade_min_distance = 1.5; m.distance_fade_max_distance = 6.0; q.material = m; p.mesh = q; p.emitting = false; p.position.y = 14.0 if d[0] != "motes" else 2.0; p.preprocess = 2.0; p.local_coords = false; _fx[d[0]] = p; add_child(p)
 
 # ---- per frame ----
 func update_focus(p: Vector3) -> void:
@@ -224,8 +224,8 @@ func _process(dt: float) -> void:
 	sky_mat.set_shader_parameter("top", top); sky_mat.set_shader_parameter("horizon", hor); sky_mat.set_shader_parameter("cover", 0.42 + o * 0.5); sky_mat.set_shader_parameter("stars", (1.0 - day) * (1.0 - o)); sky_mat.set_shader_parameter("aurora", _mix.au)
 	sky_mat.set_shader_parameter("cloud_lit", Color("#ffffff").lerp(Color("#ffd9b0"), gold * 0.8).lerp(Color("#98a0a8"), o * 0.7) * lerpf(0.16, 1.0, day)); sky_mat.set_shader_parameter("cloud_dark", Color("#a4c0e4").lerp(Color("#c89aa8"), gold * 0.6).lerp(Color("#6c747c"), o * 0.8) * lerpf(0.14, 1.0, day))
 	var up := alt > -0.04; var a2 := ang if up else ang + PI; var dir := Vector3(cos(a2) * 0.85, maxf(absf(sin(a2)), 0.22), 0.42 + 0.2 * sin(a2)).normalized(); sun.look_at_from_position(dir * 10.0, Vector3.ZERO, Vector3.UP); sky_mat.set_shader_parameter("sun_dir", dir); sky_mat.set_shader_parameter("sun_col", Color("#fff0c8") if up else Color("#c8d8ff") * 0.5)
-	sun.light_color = Color("#fff3dc").lerp(Color("#ffb070"), gold * 0.7) if up else Color("#8aa8f0"); sun.light_energy = lerpf(0.24, 0.86, day) * (1.0 - o * 0.45) * (1.0 - _mix.dark * 0.62) + _flash * 1.4
-	env.ambient_light_color = (_mix.amb as Color).lerp(Color("#5a70b8"), 1.0 - day); env.ambient_light_energy = lerpf(0.30, 0.44, day) + _flash * 0.5; env.fog_light_color = hor; env.fog_light_energy = 1.0; env.fog_density = 1.0; env.fog_depth_begin = _mix.fogd * 0.05; env.fog_depth_end = _mix.fogd; env.fog_depth_curve = 1.15; env.fog_sky_affect = 0.0
+	sun.light_color = Color("#fff3dc").lerp(Color("#ffb070"), gold * 0.7) if up else Color("#8aa8f0"); sun.light_energy = lerpf(0.20, 0.54, day) * (1.0 - o * 0.45) * (1.0 - _mix.dark * 0.62) + _flash * 1.4
+	env.ambient_light_color = (_mix.amb as Color).lerp(Color("#5a70b8"), 1.0 - day); env.ambient_light_energy = lerpf(0.36, 0.60, day) + _flash * 0.5; env.fog_light_color = hor; env.fog_light_energy = 1.0; env.fog_density = 1.0; env.fog_depth_begin = _mix.fogd * 0.05; env.fog_depth_end = _mix.fogd; env.fog_depth_curve = 1.15; env.fog_sky_affect = 0.0
 	_wet = move_toward(_wet, 1.0 if weather in ["rain", "storm"] else 0.0, dt * 0.1); _terrain_mat.set_shader_parameter("wet", _wet); _water_mat.set_shader_parameter("sky_col", hor); _water_mat.set_shader_parameter("murk", lerpf(_water_mat.get_shader_parameter("murk") if _water_mat.get_shader_parameter("murk") != null else 0.0, 1.0 if Game.biome == "gloomfen" else 0.0, k))
 	RenderingServer.global_shader_parameter_set("wind", {"storm": 2.4, "sandstorm": 2.4, "rain": 1.4, "fog": 0.5}.get(weather, 1.0))
 	for q in _fx: _fx[q].emitting = q == weather or (q == "rain" and weather == "storm") or (q == "motes" and (day < 0.5 or dark > 0.0) and weather in ["clear", "fog"])

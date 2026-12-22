@@ -15,7 +15,7 @@ void vertex() {
 	glow = UV.x; lp = VERTEX;
 }
 void fragment() {
-	vec3 c = pow(COLOR.rgb, vec3(2.2)) * tint.rgb;
+	vec3 c = (OUTPUT_IS_SRGB ? COLOR.rgb : pow(COLOR.rgb, vec3(2.2))) * tint.rgb;
 	ALBEDO = mix(c, flash.rgb, flash.a);
 	ROUGHNESS = 1.0;
 	EMISSION = c * glow * glow_mul * 0.75 + flash.rgb * flash.a * 0.4;

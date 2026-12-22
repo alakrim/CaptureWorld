@@ -23,12 +23,12 @@ void vertex() {
 	float k = step(r * 0.85 + 0.08, dens) * edge * mix(0.55, 1.35, textureLod(noise_tex, o * 0.021, 0.0).r);
 	vec3 v = mat3(MODEL_MATRIX) * VERTEX * k * vec3(0.8, 0.82, 0.8);
 	float t = TIME * 1.9; float gust = textureLod(noise_tex, o * 0.012 + vec2(TIME * 0.035, TIME * 0.02), 0.0).r;
-	float h = clamp(VERTEX.y / 0.62, 0.0, 1.0);
+	float h = clamp(VERTEX.y / 0.72, 0.0, 1.0);
 	v.xz += (vec2(0.32, 0.18) * (gust - 0.35) * 1.5 + 0.05 * vec2(sin(t + o.x), cos(t * 1.2 + o.y))) * h * h * wind * k;
 	vec2 away = o - player_pos.xz; float pd = length(away); v.xz += normalize(away + 1e-4) * smoothstep(1.3, 0.2, pd) * 0.45 * h; v.y *= mix(1.0, 0.5, smoothstep(1.2, 0.2, pd));
 	vec3 wpos = vec3(o.x, ground(o) - 0.04, o.y) + v;
 	VERTEX = (inverse(MODEL_MATRIX) * vec4(wpos, 1.0)).xyz; NORMAL = inverse(mat3(MODEL_MATRIX)) * vec3(0.0, 1.0, 0.0);
-	vec3 g = textureLod(ground_tex, uv, 0.0).rgb; col = mix(g * 0.84, g * mix(1.10, 1.38, gust) + vec3(0.02, 0.025, 0.0), h); tipv = h;
+	vec3 g = textureLod(ground_tex, uv, 0.0).rgb; vec3 tone = mix(vec3(0.84, 0.92, 0.84), vec3(1.16, 1.07, 0.92), fract(r * 7.31)); col = g * tone * mix(0.66, mix(1.18, 1.62, smoothstep(0.35, 0.7, gust)), h * h * 0.6 + h * 0.4); tipv = h;
 }
 void fragment() { ALBEDO = col; ROUGHNESS = 1.0; NORMAL = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz); }
 void light() { float d = clamp(dot(NORMAL, LIGHT), 0.0, 1.0) * 0.5 + 0.5; if (LIGHT_IS_DIRECTIONAL) { DIFFUSE_LIGHT += 0.31831 * LIGHT_COLOR * (0.20 * d + smoothstep(0.42, 0.6, d) * mix(0.12, 1.0, ATTENUATION) * 0.7); } else { DIFFUSE_LIGHT += 0.31831 * LIGHT_COLOR * ATTENUATION * 0.8; } }

@@ -23,8 +23,8 @@ void fragment() {
 	vec3 g = texture(ground_tex, uv).rgb * mix(0.86, 1.13, smoothstep(0.35, 0.65, mix(n1, n2, 0.5)));
 	vec3 fn = normalize(cross(dFdy(wp), dFdx(wp)));
 	vec2 ruv = abs(n.x) > abs(n.z) ? wp.zy : wp.xy;
-	float strata = texture(noise_tex, ruv * vec2(0.035, 0.13)).r; float crack = texture(noise_tex, ruv * vec2(0.16, 0.05)).r;
-	vec3 rock = texture(rock_tex, uv).rgb * mix(0.84, 1.10, smoothstep(0.30, 0.70, strata)) * mix(0.86, 1.0, smoothstep(0.34, 0.50, crack));
+	float strata = texture(noise_tex, ruv * vec2(0.022, 0.060)).r; float crack = texture(noise_tex, ruv * vec2(0.085, 0.022)).r;
+	vec3 rock = texture(rock_tex, uv).rgb * mix(1.0, mix(0.80, 1.12, smoothstep(0.30, 0.70, strata)) * mix(0.72, 1.0, smoothstep(0.36, 0.46, crack)), smoothstep(520.0, 60.0, d) * 0.85 + 0.1);
 	float slope = n.y + (n2 - 0.5) * 0.12;
 	float r = 1.0 - smoothstep(0.70, 0.78, slope);
 	vec3 aux = texture(aux_tex, uv).rgb;

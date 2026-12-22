@@ -59,6 +59,13 @@ def tuft(n,L,W,c0,c1,sp=.5,shape="leaf",flut=.7,curl=.25,up=1.2,rad=.12,heads=No
             a=i*2.4; d=norm(V(np.cos(a)*sp,up*rng.uniform(.8,1.2),np.sin(a)*sp)); l=L*rng.uniform(.7,1.15); b=V(np.cos(a),0,np.sin(a))*rad*rng.uniform(.2,1); M.blade(b,d,V(-np.cos(a),.2,-np.sin(a)),l,W,"root",X(c0),X(c1),0,flut,curl=-curl,th=.15,rings=3,shape=shape)
             if heads and i%2==0: M.ball(b+d*l*.98+V(-np.cos(a),.2,-np.sin(a))*-l*curl*.9,V(.05,.16,.05)*L,"root",X(heads),0,6,4)
     return f
+def grassf(M,rng):
+    """one clump: nine cheap blades, white, tinted by the ground in the shader"""
+    P=[];N=[];F=[]
+    for i in range(9):
+        a=i*2.4+rng.uniform(-.3,.3); o=V(np.cos(a),0,np.sin(a)); s=V(-o[2],0,o[0]); b=o*rng.uniform(.02,.26); h=.72*rng.uniform(.62,1.12); w=.030*rng.uniform(.8,1.2); L=o*h*rng.uniform(.25,.6); i0=len(P)
+        P+=[b-s*w,b+s*w,b+L*.3+V(0,h*.55,0)-s*w*.85,b+L*.3+V(0,h*.55,0)+s*w*.85,b+L+V(0,h,0)]; N+=[V(0,1,0)]*5; F+=[(i0,i0+2,i0+1),(i0+1,i0+2,i0+3),(i0+2,i0+4,i0+3)]
+    M.add(np.array(P),np.array(F),np.array(N),np.ones((len(P),3)),np.zeros((len(P),2)),"root")
 def mushtree(far):
     def f(M,rng):
         for (x,z,h,r) in((0,0,4.2,1.9),(1.1,.6,2.4,1.0),(-.9,.7,1.7,.75)):
@@ -68,8 +75,8 @@ def mushtree(far):
     return f
 def palm(far):
     def f(M,rng):
-        pts=[V(.9*t*t,5.6*t,0) for t in np.linspace(-.05,1,7)]; M.tube(pts,np.linspace(.24,.14,7),"root",X("#7a5a3c"),X("#a88258"),5 if far else 8,ridges=.12)
-        for i in range(9): a=i*2*np.pi/9; d=V(np.cos(a),.42,np.sin(a)); M.blade(pts[-1]+V(0,.05,0),norm(d),V(0,1,0),2.9*rng.uniform(.85,1.1),.42,"root",X("#3f8f3a"),X("#a4d055"),0,.4,curl=-.55,th=.12,rings=4,shape="feather")
+        pts=[V(1.1*t*t,7.4*t,0) for t in np.linspace(-.05,1,7)]; M.tube(pts,np.linspace(.24,.14,7),"root",X("#97754f"),X("#c09a6c"),5 if far else 8,ridges=.12)
+        for i in range(9): a=i*2*np.pi/9; d=V(np.cos(a),.42,np.sin(a)); M.blade(pts[-1]+V(0,.05,0),norm(d),V(0,1,0),3.2*rng.uniform(.85,1.1),.62,"root",X("#4f8f42"),X("#a8c660"),0,.4,curl=-.62,th=.22,rings=4,shape="feather")
         if not far: [M.ball(pts[-1]+V(np.cos(a)*.2,-.15,np.sin(a)*.2),.16,"root",X("#6b4a2c"),0,7,5) for a in(0,2,4)]
     return f
 def cactus(far):
@@ -198,12 +205,12 @@ def human(name,hair,vest,shirt,pants,skin,hairstyle="short",pack=True,robe=None)
     write_glb(OUT/f"{name}.glb",M,s.bones); return name,len(np.concatenate(M.f))
 def _box(M,c,h,col,bone):
     k=Mesh(["root"]); box(k,c,V(*h),col); v,n,cc,uv,_,_,f=k.arrays(); M.add(v,f,n,cc,uv,bone)
-OAK=broad(5.2,2.3,8,"#5c9a3a","#a6d356"); BIR=broad(5.4,1.6,6,"#74ac48","#c6e06c",("#d8d0c0","#f0ebe0"),300,.5,.15,.8,1.25); GIA=broad(11.5,4.6,10,"#3f7f42","#86bd50",("#6a4e3e","#8f6d54"),520,1.1,.33,1.05)
+OAK=broad(7.4,2.9,11,"#4c7a3c","#93b454",lv=640,L=.86,W=.27); BIR=broad(6.8,1.9,8,"#648c42","#b2c662",("#d0c8b8","#ece6da"),420,.62,.2,.8,1.25); GIA=broad(14.5,5.2,12,"#3c6c40","#7ba04e",("#6a4e3e","#8f6d54"),760,1.3,.4,1.05)
 JOBS={}
-for n,mk in dict(oak=OAK,birch=BIR,giant=GIA,pine=conifer(8,2.2,7,"#44824a","#74b45a"),snowpine=conifer(7.5,2.2,7,"#5a8c84","#88b8a8","#f8fcff"),stormpine=conifer(6.5,2.,6,"#4d7f70","#82b08c",None,"#4a3a38",1.1),mushtree=mushtree,palm=palm,cactus=cactus,deadtree=dead("#4a4038","#7a6c5c"),charred=dead("#241e1e","#4a3a36",True)).items(): JOBS[n]=mk(False); JOBS[n+"_far"]=mk(True)
-def bushf(M,rng): parts=[(V(0,.5,0),.7),(V(.55,.4,.1),.5),(V(-.5,.42,-.2),.52),(V(.1,.4,.5),.45)]; s=blob(M,parts,X("#569640"),X("#9ccf58"),240,.11,.12,.1); leaves(M,s,parts,150,rng,X("#5a9a42"),X("#a4d45e"),.34,.1)
+for n,mk in dict(oak=OAK,birch=BIR,giant=GIA,pine=conifer(10.5,2.6,8,"#3e6e46","#6c9a58"),snowpine=conifer(9.5,2.5,8,"#5a8c84","#88b8a8","#f8fcff"),stormpine=conifer(6.5,2.,6,"#4d7f70","#82b08c",None,"#4a3a38",1.1),mushtree=mushtree,palm=palm,cactus=cactus,deadtree=dead("#4a4038","#7a6c5c"),charred=dead("#241e1e","#4a3a36",True)).items(): JOBS[n]=mk(False); JOBS[n+"_far"]=mk(True)
+def bushf(M,rng): parts=[(V(0,.5,0),.7),(V(.55,.4,.1),.5),(V(-.5,.42,-.2),.52),(V(.1,.4,.5),.45)]; s=blob(M,parts,X("#4c7a3a"),X("#88ab50"),240,.11,.12,.1); leaves(M,s,parts,260,rng,X("#4f7f3c"),X("#94b858"),.36,.12)
 JOBS.update(bush=bushf,rock_a=rock([(V(0,.25,0),(1.1,.65,.8),0,0),(V(.6,.1,.4),(.5,.4,.5),.5,0)],"#7d7a76","#c4c0b6",130,0,"#8fb84e"),rock_b=rock([(V(0,.8,0),(1.2,1.5,1.0),.3,.2),(V(-.9,.3,.5),(.8,.8,.7),.9,0)],"#74706e","#bdb8b0",170,2),rock_c=rock([(V(0,2.2,0),(2.2,3.6,1.9),.2,.12),(V(1.8,1.,.7),(1.4,2.,1.3),.7,-.1),(V(-1.6,.7,-.9),(1.3,1.4,1.2),.2,0)],"#706c6c","#b6b1aa",240,4),
- reeds=tuft(12,1.5,.045,"#5a8a3a","#b4c860",.22,"leaf",.8,.12,1.4,.4,"#7a5030"),fern=tuft(11,.85,.13,"#2f7a3a","#8fcf5a",1.,"feather",.5,.35,.8,.05),grass=tuft(7,.62,.036,"#ffffff","#ffffff",.55,"flame",1.,.28,1.2,.16),berrybush=berrybush,oreknob=oreknob,flowerpatch=flowerpatch,coral=coral,crystal=crystals(("#5a4ab8","#a8f0ff"),7,3.4,.55),
+ reeds=tuft(12,1.5,.045,"#5a8a3a","#b4c860",.22,"leaf",.8,.12,1.4,.4,"#7a5030"),fern=tuft(11,.85,.13,"#2f7a3a","#8fcf5a",1.,"feather",.5,.35,.8,.05),grass=grassf,berrybush=berrybush,oreknob=oreknob,flowerpatch=flowerpatch,coral=coral,crystal=crystals(("#5a4ab8","#a8f0ff"),7,3.4,.55),
  campfire=campfire,workbench=workbench,pen=pen,chest=chest,planter=planter,forge=forge,totem=totem,tent=tent,altar=altar,house=house,wall=wall,stone_rough=bondstone("#8a8478","#7fd0c0","#5a5048",.5),stone_carved=bondstone("#4a6a8a","#7af0ff","#d0c8b8",.7),stone_runed=bondstone("#4a3a78","#e08aff","#e8c050",.9),stone_firstborn=bondstone("#f0ead8","#ffd84a","#ff8a4a",1.),orb=orb,pickup=pickup)
 HUM=[("warden","#4a2e20","#3f5a7a","#e8dfcc","#4a4038","#f0c8a4"),("warden_b","#2a2430","#6a3f4a","#e0e4d8","#3f4450","#c88f68","long"),("npc_elder","#d8d4cc","#5a6a4a","#e0d4b8","#5a4a3a","#e8bc98","long",False,"#6a7a52"),("npc_smith","#8a3a20","#5a4030","#c8b89a","#3a3a40","#d89a70","short",False),("npc_scout","#e0b860","#4a7a5a","#f0e8d8","#5a5048","#f4d0b0","short",True),("npc_healer","#3a2a40","#e0d0e0","#f4ecf0","#8a7a9a","#a87250","long",False,"#c8a8c8")]
 def run(j): return human(*j) if isinstance(j,tuple) else static(j,JOBS[j])

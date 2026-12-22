@@ -56,15 +56,15 @@ def png(a,name): Image.fromarray(np.clip(np.round(a),0,255).astype("u1")).save(b
 png((nrm*.5+.5)*255,"normal.bin")
 hx=lambda s:np.array([int(s[i:i+2],16) for i in(1,3,5)],float)
 #            ground A    ground B    rock       grass density, spare
-PAL=dict(verdant_vale=("#6ba338","#8dba45","#a9a59b",1.),whisperwood=("#4c8440","#6b9a45","#7f8578",.8),mirror_lakes=("#66a84e","#8abb5e","#a4aaa8",.95),sunscar_dunes=("#e6c078","#f1d596","#c78d5c",.04),gloomfen=("#6b7446","#827d4c","#6b6a62",.55),
- stormcrest=("#83a572","#9fb285","#848a9c",.6),frostveil=("#d3e2ec","#bcd0e0","#8fa6bd",.06),cinderlands=("#57494a","#6f5852","#4b4146",.05),sunken_coast=("#7ab45c","#dccb94","#b9ab95",.6),hollow_deep=("#4a4668","#5c5a84","#4d4870",.25))
+PAL=dict(verdant_vale=("#66893a","#84a24a","#97958b",1.),whisperwood=("#4f7a40","#6f9348","#7f8578",.8),mirror_lakes=("#5f9048","#80a456","#a4aaa8",.95),sunscar_dunes=("#e6c078","#f1d596","#c78d5c",.04),gloomfen=("#6b7446","#827d4c","#6b6a62",.55),
+ stormcrest=("#728f62","#93a478","#848a9c",.6),frostveil=("#d3e2ec","#bcd0e0","#8fa6bd",.06),cinderlands=("#57494a","#6f5852","#4b4146",.05),sunken_coast=("#6f9a50","#d2bf88","#b9ab95",.6),hollow_deep=("#4a4668","#5c5a84","#4d4870",.25))
 col=np.zeros((N,N,3)); rock=np.zeros((N,N,3)); g=np.zeros((N,N)); mixn=np.clip(.5+1.1*n2+.5*fine,0,1)[...,None]
 for k,b in enumerate(IDS): a,c,q,d=PAL[b]; w=W[k][...,None]; col+=w*(hx(a)*(1-mixn)+hx(c)*mixn); rock+=w*hx(q); g+=W[k]*d
 steep=ss(.80,.68,slope); g*=1-ss(.9,.78,slope)
 snow=ss(105,125,h+8*n2)*(1-W[7]); col=col*(1-snow[...,None])+hx("#eef5fa")*snow[...,None]; g*=1-snow
 sand=ss(2.6,1.2,h+.8*fine)*(1-W[4]*.8)*(1-W[9]); sc=hx("#ecd9a6")*(1-W[6][...,None])+hx("#cfdde6")*W[6][...,None]; sc=sc*(1-W[7][...,None])+hx("#4a4043")*W[7][...,None]; col=col*(1-sand[...,None])+sc*sand[...,None]; g*=1-sand
-pth=ss(4.4,2.0,P+1.6*fine)*(h>.8); col=col*(1-pth[...,None]*.85)+hx("#c9a876")*pth[...,None]*.85; g*=1-ss(5.2,2.6,P+1.6*fine)
-for k,(x,z,R) in SITES.items(): d=np.hypot(X-x,Z-z); q=ss(R*.75,R*.4,d+4*fine)*(.75 if k=="hearthwall" else .45); col=col*(1-q[...,None])+hx("#c9b08a")*q[...,None]; g*=1-ss(R*.8,R*.5,d)
+pth=ss(4.4,2.0,P+1.6*fine)*(h>.8); col=col*(1-pth[...,None]*.85)+hx("#b8935f")*pth[...,None]*.85; g*=1-ss(5.2,2.6,P+1.6*fine)
+for k,(x,z,R) in SITES.items(): d=np.hypot(X-x,Z-z); q=ss(R*.75,R*.4,d+4*fine)*(.75 if k=="hearthwall" else .45); col=col*(1-q[...,None])+hx("#b59a70")*q[...,None]; g*=1-ss(R*.8,R*.5,d)
 lava=ss(.035,.0,np.abs(fbm(1/110,2,200))-.012)*ss(.45,.7,W[7])*ss(.86,.93,slope)*(cv>150)*ss(12,20,P); lava=np.maximum(lava,ss(44,36,cv)*ss(110,100,h)); h_l=lava[...,None]; col=col*(1-h_l)+hx("#ff7a1e")*h_l; g*=1-lava
 under=ss(0,-7,h)[...,None]; col=col*(1-under)+hx("#4d8f93")*under; g*=h>.5
 ao=np.clip((h-gaussian_filter(h,5))/7,-1,1)[...,None]; col*=1+.16*ao; shade=1+.05*fine[...,None]
