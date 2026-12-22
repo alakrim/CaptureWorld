@@ -37,7 +37,7 @@ class Collar:
         d=k.q.sdf(p); u,a,_=k.axis(p)
         # flutes running back and round the volume, so the shading itself reads as locks
         w=a*5.0+u*7.0+np.sin(u*9.0)*.6
-        d=d-(np.abs(np.sin(w))-.6)*.034*smooth(.02,.2,u)
+        d=d-(np.abs(np.sin(w))-.6)*.018*smooth(.02,.2,u)
         # the face stays clear: a hollow in front of the cheeks and muzzle
         f=(p-(k.H+V(0,-k.hr*.02,-k.hr*1.05)))/(V(1.02,1.12,1.22)*k.hr*k.open); face=(np.linalg.norm(f,axis=1)-1)*k.hr
         return np.maximum(d,-face)
@@ -83,10 +83,33 @@ def tongue(M,p0,flow,out,L,W,bone,c0,c1,c2,g,fl,sides=5,rings=6,flick=.24,side=0
     for k in range(sides): F.append(((n-1)*sides+k,(n-1)*sides+(k+1)%sides,n*sides))
     locks.add(M,verts,F,nrm,col,uv,bw,a)
 
+def clump(M,p,d,flow,L,W,bone,c0,c1,c2,g,fl,out=None,flick=.2,side=0.,th=.42,line=.8,soft=.55,path=None):
+    """one broad flame of the mane: wide at the shoulder, a slow S along its length, a pointed tip that lifts.
+    Normals lean towards the outward direction of the whole mane, so many flames read as one soft mass."""
+    f=norm(flow); o=norm(d-f*np.dot(d,f)); r=norm(np.cross(f,o)); up=V(0,1,0); out=norm(d if out is None else out)
+    P=(p-d*W*.35, p+f*L*.30+o*L*.20-r*L*side*.8, p+f*L*.68+o*L*.07+r*L*side, p+f*L*1.0+o*L*.13+up*L*flick-r*L*side*.4) if path is None else path; geo=[]
+    xs,ys=zip((0,.62),(.16,.95),(.32,1.0),(.52,.80),(.72,.46),(.88,.20),(1,0)); ts=(0,.15,.32,.5,.68,.85)
+    ring=((-1,0),(-.42,1),(.42,1),(1,0),(0,-.8)); n=len(ring); verts=[];nrm=[];col=[];uv=[];bw=[];a=[]
+    for t in ts:
+        c,dv=locks.bezier(P,t); dv=norm(dv); u=norm(o-dv*np.dot(o,dv)); x=np.cross(dv,u); w=W*np.interp(t,xs,ys)
+        for q,(a_,b_) in enumerate(ring):
+            pt=c+x*a_*w+u*b_*w*th; nl=norm(x*a_*.8+u*(b_ if b_ else .25)); verts.append(pt); geo.append(nl); nrm.append(norm(nl*(1-soft)+out*soft) if b_>=0 else norm(-u*.25+dv*.75+out*.35))
+            tt=np.clip(t**1.1+(-.06 if b_==0 else .07 if b_>0 else -.02),0,1); col.append(np.clip(locks.grad3((c0,c1,c2),tt),0,1))
+            uv.append((g*smooth(.2,.95,t),fl*t*t)); bw.append(bone); a.append(line*smooth(.15,.7,t))
+    tip,dv=locks.bezier(P,1.); verts.append(tip); nrm.append(norm(norm(dv)*.4+out)); col.append(np.asarray(c2)); uv.append((g,fl)); bw.append(bone); a.append(line*.7)
+    F=[]; m=len(ts)
+    for i in range(m-1):
+        for k in range(n): q,w_=i*n+k,i*n+(k+1)%n; F+=[(q,w_,q+n),(w_,w_+n,q+n)]
+    for k in range(n): F.append(((m-1)*n+k,(m-1)*n+(k+1)%n,m*n))
+    geo.append(norm(dv)); F=M._orient(np.array(verts),np.array(F),np.array(geo)); Wt=np.zeros((len(verts),len(M.names)))   # winding from the true shape, shading from the soft one
+    for i,b in enumerate(bw):
+        for nm,x in ({b:1} if isinstance(b,str) else b).items(): Wt[i,M.names.index(nm)]+=x
+    M.add(np.array(verts),F,np.array(nrm),np.array(col),np.array(uv),w=Wt,line=np.asarray(a))
+
 def mane(s,M,A,main,belly,acc,G,st,grow,rng,crown=True):
     P=palette(main,belly,acc); cb=A["chest_bone"]; size=(1.0,1.04,.94)[min(st,3)-1]; k=Collar(s,A,grow,size,1.14 if st>=3 else 1.0); H=k.H; hr=k.hr
     g=G*.55+.45; fl=.8
-    v,f,n=k.bake(950)
+    v,f,n=k.bake(560)
     u,ang,dist=k.axis(v)
     out=smooth(.0,.17,s.sdf(v)); back=smooth(.15,.95,u)
     wave=np.abs(np.sin(ang*5.0+u*7.0+np.sin(u*9.0)*.6))
@@ -107,21 +130,21 @@ def mane(s,M,A,main,belly,acc,G,st,grow,rng,crown=True):
         d=top*np.cos(a)+side*np.sin(a); ts=np.linspace(0,1.0,90); val=k.sdf(o+ts[:,None]*d); ins=np.where(val<0)[0]
         if len(ins)==0: return None,d,T
         return o+d*(ts[ins[-1]]-depth),d,T
-    #        u    locks  arc   length  lift of the flow
-    rows=((.08,6,2.15,.32,.14),(.28,7,2.30,.42,.20),(.50,7,2.35,.44,.28),(.72,6,2.00,.38,.34))
-    for j,(u0,cnt,arc,lf,rise) in enumerate(rows):
+    fire=(mix(P[1],P[0],.35),mix(P[1],P[2],.45),mix(P[2],V(1,.97,.62),.25)); ember=(mix(P[2],P[1],.25),mix(P[1],P[2],.30),mix(P[1],P[0],.18))
+    #        u   flames  arc   length width  rise  flick
+    rows=((.80,5,1.75,.44,.150,.18,.30),(.58,7,2.20,.50,.155,.26,.26),(.34,7,2.35,.46,.145,.32,.22),(.12,7,2.25,.34,.115,.40,.18))
+    for j,(u0,cnt,arc,lf,wd,rise,fk) in enumerate(rows):
         for i in range(cnt):
-            a=((i+.5)/cnt*2-1)*arc+rng.uniform(-.10,.10)+(.09 if j%2 else -.09)
-            L=lf*grow*size*rng.uniform(.85,1.18); W_=L*.15
-            p,d,T=root(u0+rng.uniform(-.05,.05),a,W_*.75)
+            a=((i+.5)/cnt*2-1)*arc+rng.uniform(-.08,.08)+(.12 if j%2 else -.12)
+            L=lf*grow*size*rng.uniform(.88,1.16); W_=wd*grow*size*rng.uniform(.9,1.1)
+            p,d,T=root(u0+rng.uniform(-.03,.03),a,W_*.30)
             if p is None: continue
-            side=abs(a)/arc
-            flow=norm(T*.6+V(0,rise-side*side*.55,.75)+d*.10)
-            warm=np.clip(-.02+side*.12+j*.02+rng.uniform(-.08,.22),0,1)
-            c0,c1=ramp(P,np.array([warm,warm+.42]))
-            c2=P[2] if rng.random()<.66 else ramp(P,np.array([.5]))[0]
-            if j<2 and side>.82: c0,c1,c2=mix(P[3],P[1],.55),mix(P[3],P[1],.2),P[3]
-            tongue(M,p,flow,d,L,W_,weights(A,u0,cb),c0,c1,c2,g,fl,flick=.16 if j<3 else .24,side=np.sin(a)*.10+rng.uniform(-.07,.07))
+            low=abs(a)/arc; flow=norm(T+d*rise+V(0,.30-.75*low*low,.25)); b=weights(A,u0,cb)
+            cs=fire if (i+j)%3 else ember
+            if low>.80: cs=(mix(P[1],P[0],.25),P[1],mix(P[1],P[2],.7)); L*=.86; W_*=.86
+            sd=np.sin(a)*.06+rng.uniform(-.09,.09)
+            clump(M,p,d,flow,L,W_,b,*cs,g,fl,flick=fk*(1-low*.7),side=sd)
+            if low<.75 and j<3: clump(M,p+norm(flow)*L*.30+d*L*.10,d,flow+d*.25,L*.62,W_*.52,b,cs[1],cs[1],cs[2],g,fl,flick=fk*1.6,side=-sd*1.5)
     cream=(mix(P[3],P[1],.18),P[3],mix(P[3],V(1,1,1),.35))
     front=mix(np.asarray(A["neck"][0],float),np.asarray(A["chest"],float),.55)
     for ax,dy,L in((-.75,.05,.24),(0,.12,.28),(.75,.05,.24),(-.34,-.5,.27),(.34,-.5,.27),(0,-.9,.24)):
@@ -141,14 +164,17 @@ def tail(s,M,A,main,belly,acc,G,grow,rng):
     P=palette(main,belly,acc); T=[np.asarray(q,float) for q in A["tail"]]; tip=T[-1]; td=norm(T[-1]-T[-2])
     bone=locks.chain_weights(T,[f"tail{i+1}" for i in range(len(T)-1)]); g=G*.55+.45; fl=.6
     e1=tip+norm(V(0,.55,1.0)+td*.4)*.26*grow; e2=e1+norm(V(0,1.0,.25))*.30*grow
-    pts=T+[e1,e2]; rads=np.array([.06,.10,.17,.235,.24,.19,.11,.0])*grow; rads[0]=A["tail_r"][0]*1.1
+    pts=T+[e1,e2]; rads=np.array([.06,.10,.165,.215,.225,.185,.115,.0])*grow; rads[0]=A["tail_r"][0]*1.1
     sp=locks.plume(M,pts,rads,bone,(P[0],mix(P[0],P[1],.95),P[2]),g*.8,fl*.6,sides=10,rings=12,twist=1.9,groove=.13,streak=.8)
     ru=np.linspace(0,1,len(rads))
-    for u,ang,lf in((.20,np.pi,.75),(.32,1.9,.9),(.38,-1.7,1.0),(.50,.3,1.0),(.58,3.0,1.15),(.66,-.9,1.15),(.72,1.4,1.2),(.82,-2.4,1.0),(.84,0.1,1.1)):
-        o=sp.at(u); t=sp.tan(u); a_=norm(np.cross(t,V(1,0,0))); b_=np.cross(t,a_); r=a_*np.cos(ang)+b_*np.sin(ang)
-        R=np.interp(u,ru,rads); L=.46*grow*lf
-        c0,c1=ramp(P,np.array([u*.75,u*.75+.3]))
-        tongue(M,o+r*R*.55,t+r*.22,r,L,L*.17,bone(o),c0,c1,P[2],g,fl,sides=6,rings=7,flick=.22,side=rng.uniform(-.06,.06))
+    def along(u): return sp.at(u) if u<=1 else sp.at(1.)+sp.tan(1.)*(u-1)*sp.L[-1]
+    for u,ang,lf in((.16,np.pi,.34),(.24,1.7,.36),(.26,-1.7,.36),(.36,.2,.38),(.42,2.7,.40),(.44,-2.4,.40),(.54,1.1,.42),(.56,-.9,.42),(.64,3.1,.42),(.68,0.2,.44)):
+        pts_=[]
+        for q,(du,rf) in enumerate(((0,.72),(.33,1.22),(.70,1.12),(1.0,.62))):
+            x=u+du*lf; t=sp.tan(min(x,1.)); a_=norm(np.cross(t,V(1,0,0))); b_=np.cross(t,a_); r=a_*np.cos(ang+du*.5)+b_*np.sin(ang+du*.5)
+            pts_.append(along(x)+r*(np.interp(min(x,1.),ru,rads)*rf+(.10*grow if q==3 else 0)))
+        t=sp.tan(u); r=norm(pts_[1]-along(u+.33*lf)); c0,c1=ramp(P,np.array([u*.8,u*.7+.32])); L=np.linalg.norm(pts_[3]-pts_[0])
+        clump(M,pts_[0],r,t,L,L*.24,bone(sp.at(u)),c0,c1,P[2],g,fl,path=pts_,soft=.4,th=.34)
 
 def horns(M,s,A,p_of,hs,dark,acc,grow):
     """long ringed horns sweeping back, ending in live coal"""

@@ -26,7 +26,7 @@ class EyeSpec:
         """highest visible point of the eye at x (-1..1); out = which side is the outer corner"""
         top=np.sqrt(max(0.,1-min(1,x*x)))
         if s.mood=="fierce": return min(top,.40+.36*x*out)
-        if s.mood=="proud": return min(top,.58+.24*x*out)
+        if s.mood=="proud": return min(top,.50+.22*x*out)
         if s.mood=="calm": return min(top,.70+.10*x*out)
         if s.mood=="sleepy": return min(top,.16-.10*x*x)
         if s.mood=="gentle": return min(top,.84)
@@ -34,7 +34,9 @@ class EyeSpec:
 
 def eye(M,skin,c,n,r,iris,bone,mood,head_centre,lidc=None,white=None,slit=False):
     n=norm(n); up=V(0,1,0); up=norm(up-n*np.dot(up,n)) if abs(n[1])<.97 else norm(V(0,0,1)-n*n[2]); x=np.cross(up,n)
-    out=1. if np.dot(x,c-head_centre)>=0 else -1.; sp=EyeSpec(mood,None); tall=sp.tall
+    dx=c[0]-head_centre[0]; away=V(np.sign(dx),0,.6) if abs(dx)>.02 else c-head_centre; out=1. if np.dot(x,away)>=0 else -1.   # the outer corner lies away from the nose and further back
+    if mood=="proud": x,up=x*np.cos(.16)+up*np.sin(.16)*out,up*np.cos(.16)-x*np.sin(.16)*out      # a slanted almond
+    sp=EyeSpec(mood,None); tall=sp.tall
     white=V(.97,.96,.95) if white is None else white; lidc=DARK if lidc is None else lidc
     iris=np.asarray(iris,float); iris=iris/max(iris.max(),1e-6)*max(iris.max(),.72)
     def put(lx,ly,lift):
