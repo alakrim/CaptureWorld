@@ -43,6 +43,7 @@ var _st := 0.0
 var _cast := 0.0
 var _cast_cb := Callable()
 var _swung := false
+var _ail := 0.0
 var _tick := 0.0
 var _warned := false
 var _still := 0.0
@@ -52,6 +53,8 @@ var _beat := randi() % 3
 var fight_t := 0.0           # long fights heat up, so none of them stalls
 
 func setup(d: Dictionary, k: int, p: Vector3) -> void:
+	_setup(d, k, p); model.on_step = _stepped
+func _setup(d: Dictionary, k: int, p: Vector3) -> void:
 	data = d; def = DB.beasts[d.id]; kind = k; loco = def.ecology.locomotion; model = BeastModel.new(); add_child(model); model.setup(d.id); home = p; goal = p; global_position = p; net_pos = p; if loco in ["flying", "hover"]: alt = rest_alt(); alt_goal = alt
 	if echo: model.scale = Vector3.ONE * 1.25
 func become(id: String) -> void: def = DB.beasts[id]; loco = def.ecology.locomotion; model.setup(id)
@@ -81,9 +84,9 @@ func _provoked(by: Node3D) -> void:
 	else: state = "fight"; enraged = maxf(enraged, 14.0)
 	for b in Game.world.eco.near(global_position, 22.0): if b != self and b.kind == WILD and b.herd == herd and herd != 0 and b.state != "fight" and b.def.ecology.social in ["pack", "swarm"]: b.target = by; b.state = "fight"; b.enraged = 10.0
 func _fall(by: Node3D) -> void:
-	dead = true; model.pose = "down"; state = "down"; fell.emit(self, by as Beast)
+	dead = true; model.pose = "down"; state = "down"; alt_goal = 0.0; fell.emit(self, by as Beast); FX.one.quake(global_position, clampf(model.size * 0.12, 0.05, 0.6)); FX.one.dust(global_position, ground_tint(), 6, model.radius(), 1.5)
 	if kind == WILD:
-		var tw := create_tween(); tw.tween_interval(1.1); tw.tween_method(model.set_dissolve, 0.0, 1.0, 0.9); tw.tween_callback(queue_free)
+		var tw := create_tween(); tw.tween_interval(1.1); tw.tween_callback(func(): FXElements.depart(FX.one, self)); tw.tween_method(model.set_dissolve, 0.0, 1.0, 0.9); tw.tween_callback(queue_free)
 
 func start_cast(id: String, cb: Callable) -> void: _cast = float(DB.moves[id].windup); _cast_cb = cb; cds[id] = float(DB.moves[id].cooldown); model.pose = "alert"; model.windup(DB.moves[id].kind, _cast); _swung = false
 func known() -> Array: return data.moves if kind == COMPANION else Rules.learnset(data.id, data.level).slice(-5)
@@ -105,6 +108,8 @@ func _process(dt: float) -> void:
 		_tick = 0.0; hunger = minf(1.0, hunger + 0.004)
 		for s in ["burn", "poison", "bleed"]: if status.has(s): _dot(max_hp() * {"burn": 0.018, "poison": 0.022, "bleed": 0.015}[s] * (0.4 if echo else 1.0), s)
 		if kind == WILD and state in ["graze", "sleep", "idle"] and data.hp > 0: data.hp = minf(max_hp(), data.hp + max_hp() * 0.006)
+	if not status.is_empty() and not dead:
+		_ail -= dt; if _ail < 0.0: _ail = 0.17; if FX.one.seen(global_position, 45.0): for s in status: FXElements.ailment(FX.one, self, s)
 	fight_t = fight_t + dt if state == "fight" else maxf(0.0, fight_t - dt * 3.0)
 	if _cast > 0.0:
 		_cast -= dt
@@ -117,6 +122,13 @@ func _process(dt: float) -> void:
 		want = _steer()
 	if status.has("root"): want = Vector3.ZERO
 	_move(want, dt)
+# Feet meet the ground: dust when running, rings in shallow water, a tremor under giants.
+func _stepped(run: float) -> void:
+	var F := FX.one; if not F.seen(global_position, 45.0): return
+	if global_position.y < 0.06 and Game.world.height_at(global_position.x, global_position.z) < -0.05: F.splash(global_position, clampf(model.radius(), 0.25, 1.6)); return
+	if model.size > 2.2: F.quake(global_position, clampf(model.size * 0.045, 0.08, 0.32)); F.dust(global_position + facing() * model.radius() * 0.6, ground_tint(), 3, model.radius() * 0.5, 1.4)
+	elif run > 0.4: F.dust(global_position - facing() * model.radius() * 0.5, ground_tint(), 1, 0.16 + model.radius() * 0.3, 0.8)
+func ground_tint() -> Color: return Game.world.dust_color(global_position)
 func _dot(a: float, s: String) -> void:
 	if bonding: return
 	data.hp = maxf(0.0, data.hp - a); FX.one.number(mid(), str(int(ceil(a))), Color(STATUS_COL[s])); if data.hp <= 0.0: _fall(target)

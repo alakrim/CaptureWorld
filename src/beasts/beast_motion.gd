@@ -76,6 +76,7 @@ var _spin := 0.0
 var _duty := 0.5
 var _amp := 0.0
 var _lift := 0.0
+var freeze := 0.0              # a blow holds both sides still for an instant
 var _back := Vector3.ZERO      # how far the back moves, so riders move with it
 
 func _init(model: BeastModel) -> void: m = model
@@ -102,6 +103,7 @@ func _rot(i: int, x := 0.0, y := 0.0, z := 0.0) -> void: if i >= 0: m.skel.set_b
 func _ease(i: int, on: bool, dt: float, rate: float) -> float: _w[i] = move_toward(_w[i], 1.0 if on else 0.0, dt * rate); return smoothstep(0.0, 1.0, _w[i])
 
 func step(dt: float) -> void:
+	if freeze > 0.0: freeze -= dt; dt *= 0.06
 	var body := m.body; var sz := m.size; var G := m.geo; var pose := m.pose; var speed := m.speed; t += dt
 	var hover := body in HOVER; var hop := body == "hopper" or body == "frog" or body == "blob"; var bird := body in BIRDS; var up := body in UPRIGHT; var splay := body in BeastModel.SPLAY; var water := body in BeastModel.SWIM
 	var sl := _ease(0, pose == "sleep", dt, 1.4); var gz := _ease(1, pose == "graze", dt, 2.0); var fl := _ease(2, pose == "fly" or pose == "swim", dt, 3.0); var al := _ease(3, pose == "alert", dt, 5.0); var si := _ease(5, pose == "sit" and body in BeastModel.SITTERS, dt, 2.2); var still := _ease(6, speed < 0.15, dt, 3.0)

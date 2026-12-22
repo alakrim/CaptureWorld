@@ -72,7 +72,7 @@ func _ready() -> void:
 			# film <move id> [attacker] : eight moments of one attack, side by side
 			var mv: String = arg; var who: String = a[3] if a.size() > 3 else "ignis"; Game.world.eco.set_process(false)
 			for b in Game.world.eco.beasts: if b.kind == Beast.WILD: b.queue_free()
-			Game.P.party[0] = Rules.new_beast(who, 30); tp(95, 300, 0.9); await w(2); M.hud.visible = false; var c2 := M.player.companion; var f2 := foe("flora_grazor", 20, 9.0, 2.5); f2.set_process(false); var fw := Basis(Vector3.UP, 0.9)
+			Game.P.party[0] = Rules.new_beast(who, 30); tp(-60, 470, 0.9); await w(2); M.hud.visible = false; var c2 := M.player.companion; var f2 := foe("flora_grazor", 20, 9.0, 2.5); f2.set_process(false); var fw := Basis(Vector3.UP, 0.9)
 			c2.global_position = f2.global_position - fw.x * 5.2; c2.global_position.y = Game.world.height_at(c2.global_position.x, c2.global_position.z); c2.yaw = atan2(-(f2.global_position.x - c2.global_position.x), -(f2.global_position.z - c2.global_position.z)); c2.order_target = f2; c2.hold_fire = true; M.player.model.visible = false; f2.yaw = c2.yaw + PI; f2.model.rotation.y = f2.yaw
 			var reach: float = float(DB.moves[mv].range); if reach < 5.0: c2.global_position = f2.global_position - fw.x * (reach * 0.6 + f2.model.radius() + c2.model.radius())
 			M.player.set_process(false); var mid := (c2.global_position + f2.global_position) * 0.5; M.player.cam.global_position = mid + fw.z * 8.5 + Vector3(0, 2.6, 0); M.player.cam.look_at(mid + Vector3(0, 0.9, 0)); await w(4); c2.set_process(false); f2.data.hp = 9999.0; Combat.use(c2, mv, f2); var ims: Array = []

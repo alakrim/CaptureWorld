@@ -157,11 +157,13 @@ func interact() -> void:
 func _gather(q: Dictionary) -> void:
 	if player.act > 0.25 or Game.P.stamina < 3.0: return
 	var h: Array = World.HARVEST[q.type]; var tool: String = h[3].trim_suffix("!"); if h[3].ends_with("!") and Game.count(tool) < 1: Game.toast.emit("You need a %s" % DB.item_name(tool), Color("#ffc0a0")); return
-	player.tool_in_hand = "tool_pick" if tool.contains("pick") else "tool_axe"; player.gesture("chop" if tool != "" else "pick"); Game.P.stamina = maxf(0.0, Game.P.stamina - 3.0); var d: Vector3 = q.pos - player.global_position; player.yaw = atan2(-d.x, -d.z); Sfx.play("chop", 0.8 if q.type.begins_with("rock") else 1.1); W.shake_prop(q); FX.one.burst(q.pos + Vector3(0, 1.0, 0) - d.normalized() * 0.4, Color("#a08060") if h[0] == "wood" else Color("#b8b4aa"), 6, 0.8)
+	player.tool_in_hand = "tool_pick" if tool.contains("pick") else "tool_axe"; player.gesture("chop" if tool != "" else "pick"); Game.P.stamina = maxf(0.0, Game.P.stamina - 3.0); var d: Vector3 = q.pos - player.global_position; player.yaw = atan2(-d.x, -d.z); Sfx.play("chop", 0.8 if q.type.begins_with("rock") else 1.1); FX.one.after(0.27 if tool != "" else 0.12, _chip.bind(q, h[0], q.pos - d.normalized() * minf(0.45 * q.scale, 1.0) + Vector3(0, 0.95, 0), -d.normalized()))
 	var better: bool = tool != "" and Game.count(tool) > 0; _hits[q.i] = int(_hits.get(q.i, 0)) + (2 if better else 1); if _hits[q.i] < h[4]: return
 	_hits.erase(q.i); Game.give(h[0], int(randi_range(h[1], h[2]) * (2 if better and not h[3].ends_with("!") else 1))); Game.gain_xp(3); W.hide_prop(q.i)
 	if randf() < 0.12 and h[0] in ["wood", "stone"]: Game.give("resin" if h[0] == "wood" else "stone_chip", 1)
 	var e: Array = EVO_NODE.get(Game.biome, ["", ""]); if q.type == e[0] and randf() < 0.05: Game.give(e[1], 1)
+# The blow lands a moment after the swing starts.
+func _chip(q: Dictionary, gives: String, at: Vector3, away: Vector3) -> void: W.shake_prop(q); FX.one.chips(at, "wood" if gives == "wood" else ("stone" if gives in ["stone", "ore", "crystal"] else "leaf"), away)
 func _forage(p: Vector3) -> void:
 	for q in pickups.duplicate(): if q.pos.distance_to(p) > 90.0: q.node.queue_free(); pickups.erase(q)
 	if pickups.size() >= 9 or randf() > 0.25: return

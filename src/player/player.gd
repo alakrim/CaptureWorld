@@ -44,7 +44,7 @@ func _ready() -> void:
 func make_human(n: String, into: Node3D) -> Node3D:
 	var m: Node3D = load("res://assets/props/%s.glb" % n).instantiate(); into.add_child(m); skel = m.find_children("*", "Skeleton3D", true, false)[0]; mat = human_mat(); for q: MeshInstance3D in m.find_children("*", "MeshInstance3D", true, false): q.material_override = mat
 	for i in skel.get_bone_count(): _b[skel.get_bone_name(i)] = i; _rest[skel.get_bone_name(i)] = skel.get_bone_rest(i).origin
-	motion = WardenMotion.new(self); return m
+	motion = WardenMotion.new(self); motion.on_step = _stepped; return m
 static func human_mat() -> ShaderMaterial:
 	var a := ShaderMaterial.new(); a.shader = load("res://shaders/beast.gdshader"); if Game.quality > 0: var o := ShaderMaterial.new(); o.shader = load("res://shaders/outline.gdshader"); o.set_shader_parameter("width", 0.7); a.next_pass = o
 	return a
@@ -104,6 +104,7 @@ func _move(dt: float) -> void:
 		np.y = p.y + vy * dt
 		if np.y <= floor_y + (0.35 if grounded and vy <= 0.0 else 0.0):
 			if not grounded and vy < -15.0: take_hit((-vy - 15.0) * 6.0, null, true)
+			if not grounded and vy < -4.0: FX.one.dust(np, Game.world.dust_color(np), clampi(int(-vy * 0.5), 2, 7), 0.30, 1.6)
 			np.y = floor_y; vy = 0.0; grounded = true
 		else: grounded = false
 	speed_now = Vector2(vel.x, vel.z).length(); global_position = np; P.stats.walked = float(P.stats.walked) + speed_now * dt; _step += speed_now * dt
@@ -118,7 +119,7 @@ func jump() -> void:
 	if busy or downed: return
 	if swimming: vy = 6.0; grounded = false; global_position.y += 0.2
 	elif grounded and (Game.P.stamina > 4.0) and not (riding and companion.def.ride == "flying"): vy = 7.6; grounded = false; global_position.y += 0.37; Game.P.stamina -= 4.0; Sfx.play("throw", 1.6, -16)
-func dodge() -> void: if roll <= 0.0 and Game.P.stamina > 14.0 and grounded and not riding: roll = 1.0; Game.P.stamina -= 14.0; Sfx.play("throw", 1.2, -10)
+func dodge() -> void: if roll <= 0.0 and Game.P.stamina > 14.0 and grounded and not riding: roll = 1.0; Game.P.stamina -= 14.0; FX.one.dust(global_position, Game.world.dust_color(global_position), 5, 0.35, 1.6); Sfx.play("throw", 1.2, -10)
 func toggle_ride() -> void:
 	if riding: riding = false; companion.state = "follow"; companion.kind = Beast.COMPANION; companion.set_process(true); return
 	if companion == null or companion.dead: return
@@ -137,7 +138,7 @@ func _survive(dt: float) -> void:
 func take_hit(a: float, by: Beast, env := false) -> void:
 	if downed or (roll > 0.35 and not env): return
 	Game.P.hp -= a; _regen = 0.0
-	if not env: _hurt = 1.0; motion.hurt(sign(model.global_basis.x.dot(by.global_position - global_position)) if by else 0.0); Sfx.play("hit", 0.9); FX.one.number(global_position + Vector3(0, 1.8, 0), str(int(ceil(a))), Color("#ff8a7a")); if by and companion and not companion.dead and companion.order_target == null and not companion.hold_fire: companion.order_target = by; if lock == null: set_lock(by)
+	if not env: _hurt = 1.0; FX.one.quake(global_position, 0.35); motion.hurt(sign(model.global_basis.x.dot(by.global_position - global_position)) if by else 0.0); Sfx.play("hit", 0.9); FX.one.number(global_position + Vector3(0, 1.8, 0), str(int(ceil(a))), Color("#ff8a7a")); if by and companion and not companion.dead and companion.order_target == null and not companion.hold_fire: companion.order_target = by; if lock == null: set_lock(by)
 	if Game.P.hp <= 0.0: Game.P.hp = 0.0; downed = true; riding = false; Game.world.main.warden_down()
 func nearest_prop() -> Dictionary:
 	var best := {}; var bd := 9.0
@@ -152,9 +153,13 @@ func _camera(dt: float) -> void:
 	var q := Basis.from_euler(Vector3(cam_pitch - (clampf(seat_back * 0.05, 0.05, 0.22) if riding else 0.0), cam_yaw, 0)); focus += q.x * 0.55; var want := focus + q.z * dist
 	for k in 5: var s := focus.lerp(want, (k + 1) / 5.0); var h: float = Game.world.height_at(s.x, s.z) + 0.35; if s.y < h: want = focus.lerp(want, float(k) / 5.0 + 0.08); want.y = maxf(want.y, Game.world.height_at(want.x, want.z) + 0.4); break
 	if Game.world.height_at(want.x, want.z) < 0.0: want.y = maxf(want.y, 0.55)   # stay above the water line
-	cam.global_position = cam.global_position.lerp(want, minf(1.0, dt * 14.0)) if cam.global_position.distance_to(want) < 20.0 else want; cam.global_basis = q; cam.fov = lerpf(cam.fov, 70.0 if speed_now > 7.0 else 62.0, dt * 3.0)
+	cam.global_position = cam.global_position.lerp(want, minf(1.0, dt * 14.0)) if cam.global_position.distance_to(want) < 20.0 else want; var tr := FX.one.shake * FX.one.shake; cam.global_basis = q * Basis.from_euler(Vector3(sin(_t * 47.0) + sin(_t * 31.0), sin(_t * 41.0 + 1.0) + sin(_t * 27.0), sin(_t * 37.0 + 2.0)) * tr * 0.020); cam.fov = lerpf(cam.fov, 70.0 if speed_now > 7.0 else 62.0, dt * 3.0)
 func pose(dt: float) -> void: act = maxf(0.0, act - dt * 2.0); motion.step(dt); _gear()
 ## Plays a gesture: throw, chop, pick, wave, point. `act` stays above zero while hands are busy.
+func _stepped(run: float) -> void:
+	var W: World = Game.world; if W == null or W.headless: return
+	if W.height_at(global_position.x, global_position.z) < -0.05: FX.one.splash(global_position, 0.35)
+	elif run > 0.3: FX.one.dust(global_position + Vector3(sin(yaw), 0, cos(yaw)) * 0.2, W.dust_color(global_position), 1, 0.17, 0.6)
 func gesture(n: String) -> void: act = 1.0; motion.play(n)
 # Tools appear in the hand only while they are used; the glider opens over the head.
 func _gear() -> void:

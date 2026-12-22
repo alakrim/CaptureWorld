@@ -62,6 +62,8 @@ func height_at(x: float, z: float) -> float:
 	var b := _h(i + 1, j); var c := _h(i, j + 1)
 	if fx + fz < 1.0: var a := _h(i, j); return a + (b - a) * fx + (c - a) * fz
 	var d := _h(i + 1, j + 1); return d + (c - d) * (1.0 - fx) + (b - d) * (1.0 - fz)
+const DUST := {"verdant_vale": "#cfd6a4", "whisperwood": "#b9b98e", "mirror_lakes": "#d8dcc0", "sunscar_dunes": "#f0d8a0", "cinderlands": "#8a7470", "frostveil": "#f4faff", "hollow_deep": "#8f86a8", "stormcrest": "#c0c4c8"}
+func dust_color(p: Vector3) -> Color: return Color(DUST.get(biome_at(p.x, p.z), "#d6ccac"))
 func normal_at(x: float, z: float) -> Vector3: return Vector3(height_at(x - 1, z) - height_at(x + 1, z), 2.0, height_at(x, z - 1) - height_at(x, z + 1)).normalized()
 func biome_at(x: float, z: float) -> String:
 	var i := clampi(int((x + HALF) / 8.0), 0, 400); var j := clampi(int((z + HALF) / 8.0), 0, 400); return meta.biomes[biome_raw[j * 401 + i]]
