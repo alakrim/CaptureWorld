@@ -10,6 +10,7 @@ uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
 uniform sampler2D rockp_tex : filter_linear_mipmap, repeat_enable;
 uniform float near_limit = 0.0;
 uniform float far_limit = 4000.0;
+uniform float moss = 0.0;      // wet rocks by the falls
 uniform float boulder = 0.0;   // 1: vertex colour is only light, turf creeps over the top by itself
 varying vec3 wp; varying vec3 wn; varying vec3 stone; varying vec3 grass; varying vec4 vc; varying float cloud;
 void vertex() {
@@ -31,6 +32,7 @@ void fragment() {
 	float tf = mix(vc.g, smoothstep(0.70, 0.98, n.y) * 0.50, boulder);
 	float g = smoothstep(0.35, 0.62, tf + (c.r - 0.5) * 0.7 + (a.r - 0.5) * 0.5) * step(0.01, tf);
 	ALBEDO = soft_bright(mix(s, grass * (0.92 + (c.r - 0.5) * 0.5), g));
+	if (moss > 0.0) { float mk = smoothstep(0.40, 0.85, n.y * 0.62 + (texture(noise_tex, wp.xz * 0.31 + wp.y * 0.17).r - 0.5) * 1.9 + (c.r - 0.55) * 0.6) * moss; ALBEDO = mix(ALBEDO * vec3(0.74, 0.76, 0.78), vec3(0.19, 0.29, 0.10) * (0.7 + c.r * 0.6), mk * 0.85); }
 	vec2 b = (a.ba - 0.5) * 0.7 + (c.ba - 0.5) * 0.40 * near; vec3 nn = normalize(n + (1.0 - g) * ((side ? vec3(0.0, 0.0, b.x) : vec3(b.x, 0.0, 0.0)) + vec3(0.0, -b.y * 0.7, 0.0)));
 	NORMAL = normalize((VIEW_MATRIX * vec4(nn, 0.0)).xyz); ROUGHNESS = 1.0;
 }

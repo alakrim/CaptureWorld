@@ -101,7 +101,7 @@ func dust(p: Vector3, c: Color, n := 3, sz := 0.3, out := 1.0) -> void:
 	for i in count(n): var a := randf() * TAU; put(PUFF, p + Vector3(cos(a), 0.15, sin(a)) * sz * 0.5, Vector3(cos(a) * out, randf_range(0.3, 0.9), sin(a) * out), randf_range(0.45, 0.8), sz * 0.5, sz * randf_range(1.0, 1.6), c, 0.0, -0.4, 3.0, randf_range(-1, 1), 1.0, randf() * TAU)
 func splash(p: Vector3, sz := 0.6) -> void:
 	if not seen(p, 70.0): return
-	var c := Color("#d8f2ff"); p.y = 0.02; put(FLAT + SHOCK, p, Vector3.ZERO, 0.9, sz * 0.4, sz * 2.2, c, 0.3, 0, 0, 0.3); put(FLAT + SHOCK, p, Vector3.ZERO, 1.2, sz * 0.2, sz * 1.5, c, 0.3, 0, 0, -0.3, 1.0, 1.0, 0.12)
+	var c := Color("#d8f2ff"); p.y = Game.world.pool_level(p.x, p.z) + 0.02; put(FLAT + SHOCK, p, Vector3.ZERO, 0.9, sz * 0.4, sz * 2.2, c, 0.3, 0, 0, 0.3); put(FLAT + SHOCK, p, Vector3.ZERO, 1.2, sz * 0.2, sz * 1.5, c, 0.3, 0, 0, -0.3, 1.0, 1.0, 0.12)
 	for i in count(8): var a := randf() * TAU; put(ALONG + DROP, p, Vector3(cos(a) * sz * 1.8, sz * randf_range(3.0, 5.5), sin(a) * sz * 1.8), 0.6, 0.07 * sqrt(sz), 0.03, c, 0.1, -11.0, 0.3, 0, 1.6)
 ## Chips and leaves when something is chopped, mined or picked.
 func chips(p: Vector3, kind: String, away: Vector3) -> void:

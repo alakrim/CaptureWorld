@@ -39,6 +39,7 @@ var headless := false
 var _tex := {}
 var _terrain_mat: ShaderMaterial
 var _water_mat: ShaderMaterial
+var pool_mat: ShaderMaterial   # the same water at the level of the pools under the falls
 var _chunks: Array = []
 var _lod: PackedByteArray
 var _grids: Array[Mesh] = []
@@ -81,6 +82,17 @@ func biome_at(x: float, z: float) -> String:
 func site_near(p: Vector3, extra := 0.0) -> String:
 	for s in meta.sites: var q: Array = meta.sites[s]; if Vector2(p.x - q[0], p.z - q[2]).length() < q[3] * 0.5 + extra: return s
 	return ""
+## the water surface at a point: a pool or its stream where there is one, else the sea at 0
+func pool_level(x: float, z: float) -> float:
+	for p in meta.get("pools", []):
+		var d := Vector2(x - p.x, z - p.z)
+		if absf(d.x) > 80.0 or absf(d.y) > 80.0: continue
+		if d.length() < p.r * 1.2: return p.y
+		var s: Array = p.stream
+		for i in s.size() - 1:
+			var a := Vector2(s[i][0], s[i][1]); var e := Vector2(s[i + 1][0], s[i + 1][1]) - a; var q := Vector2(x, z) - a; var t := clampf(q.dot(e) / e.length_squared(), 0.0, 1.0)
+			if q.distance_to(e * t) < s[i][3]: return lerpf(s[i][2], s[i + 1][2], t)
+	return 0.0
 func site_pos(s: String) -> Vector3: var q: Array = meta.sites[s]; return Vector3(q[0], height_at(q[0], q[2]), q[2])
 func chunk_props(c: int) -> Array:
 	var out := []
@@ -133,6 +145,7 @@ func _ready() -> void:
 		if hi < -16.0: _chunks.append(null); m.free(); continue
 		m.custom_aabb = AABB(Vector3(0, lo - 14, 0), Vector3(CHUNK, hi - lo + 24, CHUNK)); add_child(m); _chunks.append(m)
 	_merge_far()
+	pool_mat = _water_mat.duplicate(); for k in [["tint_depth", 1.7], ["shore", 0.09], ["wave", 0.15], ["soft", 1.0], ["shallow", Color(0.34, 0.82, 0.82)], ["deep", Color(0.05, 0.34, 0.60)]]: pool_mat.set_shader_parameter(k[0], k[1])
 	_water = MeshInstance3D.new(); var pm := PlaneMesh.new(); pm.size = Vector2(2600, 2600); pm.subdivide_width = 60; pm.subdivide_depth = 60; _water.mesh = pm; _water.material_override = _water_mat; _water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(_water)
 	_build_cliffs(); meadow = Meadow.new(); add_child(meadow); meadow.build(self); _build_sky(); _build_weather(); _build_altars(); var marks := Landmarks.new(); add_child(marks); marks.build(self); add_child(Ambience.new())
 
@@ -285,6 +298,8 @@ func _make_props(cs: Array, far: bool) -> Dictionary:
 		for q in chunk_props(c):
 			if far and not q.type in HAS_FAR: continue
 			var t: String = q.type
+			# three habits of oak, one to each stretch of country: variety without another draw call in a tile
+			if t == "oak": t = ["oak", "oak_b", "oak_c"][(int((q.pos.x + HALF) / 256.0) + 2 * int((q.pos.z + HALF) / 256.0)) % 3]
 			if REGIONAL.has(t):
 				var alt: Array = REGIONAL[t].get(biome_at(q.pos.x, q.pos.z), []); if not alt.is_empty(): t = alt[q.i % alt.size()]
 			if not far: _litter(q, by)
@@ -339,7 +354,7 @@ func _process(dt: float) -> void:
 	var amb: Color = (_mix.amb as Color).lerp(Color("#4a62b8"), 1.0 - day); var fill: float = lerpf(0.29, 0.45, day) * (1.0 - _mix.dark * 0.25) + o * 0.10 + _flash * 0.5; var gw := gold * day * (1.0 - o); var sf: Color = amb.lerp(Color("#b2c2e4"), 0.62).lerp(Color("#b79ac8"), gw * 0.70) * fill; var gf: Color = amb.lerp(Color("#d0b478"), 0.5).lerp(Color("#e0905c"), gw * 0.60) * fill * (0.62 + gw * 0.16)
 	RenderingServer.global_shader_parameter_set("moonlit", (1.0 - day) * (1.0 - _mix.dark * 0.5)); RenderingServer.global_shader_parameter_set("sky_fill", Vector3(sf.r, sf.g, sf.b)); RenderingServer.global_shader_parameter_set("ground_fill", Vector3(gf.r, gf.g, gf.b))
 	env.ambient_light_color = amb; env.ambient_light_energy = 0.04; env.fog_light_color = hor.lerp(top, 0.42 * day * (1.0 - o) * (1.0 - gold * 0.6)) * (1.0 - 0.06 * day) * (1.0 - 0.24 * o); env.fog_light_energy = 1.0; env.fog_density = lerpf(0.86, 1.0, o); env.fog_depth_begin = _mix.fogd * 0.03; env.fog_depth_end = _mix.fogd; env.fog_depth_curve = 0.92; env.fog_sky_affect = 0.0
-	_wet = move_toward(_wet, 1.0 if weather in ["rain", "storm"] else 0.0, dt * 0.1); _terrain_mat.set_shader_parameter("wet", _wet); _water_mat.set_shader_parameter("sky_col", hor); _water_mat.set_shader_parameter("sky_top", top); for q in ["cloud_lit", "cloud_dark", "sun_dir", "sun_col", "grey"]: _water_mat.set_shader_parameter(q, sky_mat.get_shader_parameter(q))
+	_wet = move_toward(_wet, 1.0 if weather in ["rain", "storm"] else 0.0, dt * 0.1); _terrain_mat.set_shader_parameter("wet", _wet); for w in [_water_mat, pool_mat]: w.set_shader_parameter("sky_col", hor); w.set_shader_parameter("sky_top", top); for q in ["cloud_lit", "cloud_dark", "sun_dir", "sun_col", "grey"]: w.set_shader_parameter(q, sky_mat.get_shader_parameter(q))
 	_water_mat.set_shader_parameter("murk", lerpf(_water_mat.get_shader_parameter("murk") if _water_mat.get_shader_parameter("murk") != null else 0.0, 1.0 if Game.biome == "gloomfen" else 0.0, k))
 	RenderingServer.global_shader_parameter_set("wind", {"storm": 2.4, "sandstorm": 2.4, "rain": 1.4, "fog": 0.5}.get(weather, 1.0))
 	for q in _fx: _fx[q].emitting = q == weather or (q == "rain" and weather == "storm")

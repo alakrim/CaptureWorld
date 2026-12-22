@@ -129,7 +129,8 @@ func _process(dt: float) -> void:
 func _stepped(run: float) -> void:
 	var F := FX.one; if not F.seen(global_position, 45.0): return
 	if model.size > 0.55: Sfx.step(global_position, (-27.0 if kind == COMPANION else -25.0) + minf(model.size, 3.2) * 4.2, clampf(1.25 / sqrt(model.size), 0.55, 1.4))
-	if global_position.y < 0.06 and Game.world.height_at(global_position.x, global_position.z) < -0.05: F.splash(global_position, clampf(model.radius(), 0.25, 1.6)); return
+	var wl: float = Game.world.pool_level(global_position.x, global_position.z)
+	if global_position.y < wl + 0.06 and Game.world.height_at(global_position.x, global_position.z) < wl - 0.05: F.splash(global_position, clampf(model.radius(), 0.25, 1.6)); return
 	if model.size > 2.2: F.quake(global_position, clampf(model.size * 0.045, 0.08, 0.32)); F.dust(global_position + facing() * model.radius() * 0.6, ground_tint(), 3, model.radius() * 0.5, 1.4)
 	elif run > 0.4: F.dust(global_position - facing() * model.radius() * 0.5, ground_tint(), 1, 0.16 + model.radius() * 0.3, 0.8)
 var _call_t := randf_range(4.0, 30.0)

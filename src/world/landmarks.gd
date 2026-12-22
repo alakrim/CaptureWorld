@@ -33,6 +33,7 @@ static func solids(w: World) -> Array:
 
 var world: World
 var _parts := []      # {node, anim, axis, speed, amp, rest}
+var _wet: ShaderMaterial
 var _foam: Array[ShaderMaterial] = []
 var _t := 0.0
 
@@ -55,17 +56,23 @@ func _place(l: Dictionary) -> void:
 		var ax: Array = p.get("axis", [0, 1, 0])
 		_parts.append({"node": m, "anim": p.anim, "axis": Vector3(ax[0], ax[1], ax[2]).normalized(), "speed": float(p.get("speed", 1.0)), "amp": float(p.get("amp", 0.3)), "seed": randf() * 10.0})
 
-## a ribbon of water down the face of a scarp, found by walking the baked ground from the lip outwards
+## A waterfall: three ragged ribbons down the face of a scarp (found by walking the baked ground from the lip
+## outwards) into the basin the bake carved for it, with foam, mist, mossy stones and the stream that leaves it.
 func _fall(f: Dictionary) -> void:
 	var dir := Vector3(f.dir[0], 0, f.dir[1]).normalized(); var side := Vector3(-dir.z, 0, dir.x); var w: float = f.width
-	var lip := Vector3(f.x, 0, f.z); var top := world.height_at(f.x, f.z)
+	var lip := Vector3(f.x, 0, f.z); var top := world.height_at(f.x, f.z); var frozen: bool = f.get("frozen", false)
+	var pool: Dictionary = {}
+	for q in world.meta.get("pools", []):
+		if q.id == f.id: pool = q
 	var low := top; var far_u := 0.0
-	for i in 40:
+	for i in 60:
 		var q: Vector3 = lip + dir * (i * 0.6); var h := world.height_at(q.x, q.z)
+		if not pool.is_empty() and h < pool.y: far_u = i * 0.6; low = pool.y; break
 		if h < low - 0.05: low = h; far_u = i * 0.6
+	var foot_y := low + (0.25 if pool.is_empty() else -0.15)
 	var pts: Array[Vector3] = []; var u := 0.0; var steps := 16
 	for i in steps + 1:
-		var y := lerpf(top + 0.3, low + 0.25, pow(float(i) / steps, 1.0))
+		var y := lerpf(top + 0.3, foot_y, float(i) / steps)
 		var reach := u   # the outermost ground at this height, across the width of the fall
 		for k in [-0.45, 0.0, 0.45]:
 			var s := 0.0
@@ -74,46 +81,85 @@ func _fall(f: Dictionary) -> void:
 				if world.height_at(q.x, q.z) >= y - 0.4: reach = maxf(reach, s)
 				s += 0.4
 		u = maxf(reach, u + 0.12)
-		var p: Vector3 = lip + dir * (u + 1.5 + 0.8 * float(i) / steps); p.y = y; pts.append(p)
-	pts.push_front(lip - dir * 2.5 + Vector3(0, top + 0.25, 0))
-	var foot: Vector3 = pts[-1] + dir * 1.2; foot.y = world.height_at(foot.x, foot.z) + 0.12
-	var frozen: bool = f.get("frozen", false)
+		var p: Vector3 = lip + dir * (u + 1.2 + 1.0 * pow(float(i) / steps, 2.0)); p.y = y; pts.append(p)
+	pts.push_front(lip + dir * 0.4 + Vector3(0, top + 0.45, 0)); pts.push_front(lip - dir * 2.6 + Vector3(0, world.height_at(f.x - dir.x * 2.6, f.z - dir.z * 2.6) + 0.1, 0))
 	var mat := ShaderMaterial.new(); mat.shader = load("res://shaders/fall.gdshader"); mat.set_shader_parameter("frozen", 1.0 if frozen else 0.0); mat.set_shader_parameter("noise_tex", world._tex.noise); _foam.append(mat)
-	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); var run := 0.0; var across := 6
-	var row := func(i: int, run_: float) -> Array:
-		var out := []; var wide := w * (0.85 + 0.35 * float(i) / pts.size())
-		for a in across + 1:
-			var k := float(a) / across - 0.5
-			var bulge := dir * (cos(k * PI) * 0.7 + (sin(a * 2.3 + i * 0.7) * 0.35 if frozen else 0.0))
-			out.append([pts[i] + side * (k * wide) + bulge, Vector2(k + 0.5, run_)])
-		return out
-	var prev: Array = row.call(0, 0.0)
-	for i in range(1, pts.size()):
-		run += pts[i].distance_to(pts[i - 1]); var cur: Array = row.call(i, run)
-		for a in across:
-			for v in [prev[a], prev[a + 1], cur[a + 1], prev[a], cur[a + 1], cur[a]]: st.set_uv(v[1]); st.add_vertex(v[0])
-		prev = cur
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	# sideways offset, width, forward offset (all in widths / metres), speed, seed
+	for r in [[0.0, 0.95, 0.0, 0.55, 0.0], [-0.56, 0.45, 0.5, 0.78, 0.37], [0.64, 0.26, 0.8, 0.40, 0.71]]:
+		var row := func(i: int, run_: float) -> Array:
+			var out := []; var t := float(i) / (pts.size() - 1); var wide: float = w * r[1] * (0.8 + 0.8 * t * t)
+			for a in 5:
+				var k := a / 4.0 - 0.5
+				var bulge: Vector3 = dir * (cos(k * PI) * 0.6 * r[1] + float(r[2]) * smoothstep(0.05, 0.35, t) + (sin(a * 2.3 + i * 0.7) * 0.3 if frozen else 0.0))
+				var drift: float = r[0] * w * (0.35 + 0.65 * smoothstep(0.0, 0.5, t)) + sin(t * 7.0 + r[4] * 20.0) * w * 0.05
+				out.append([pts[i] + side * (drift + k * wide) + bulge, Vector2(k + 0.5, run_)])
+			return out
+		var prev: Array = row.call(0, 0.0); var run := 0.0; st.set_color(Color(r[3], r[4], 0.0 if r[1] > 0.5 else 1.0))
+		for i in range(1, pts.size()):
+			run += pts[i].distance_to(pts[i - 1]); var cur: Array = row.call(i, run)
+			for a in 4:
+				for v in [prev[a], prev[a + 1], cur[a + 1], prev[a], cur[a + 1], cur[a]]: st.set_uv(v[1]); st.add_vertex(v[0])
+			prev = cur
 	st.generate_normals()
 	var mi := MeshInstance3D.new(); mi.mesh = st.commit(); mi.material_override = mat; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mi.visibility_range_end = 700.0; add_child(mi)
-	if frozen: return
-	# the pool it has worn, with foam where the water lands
-	var disc := SurfaceTool.new(); disc.begin(Mesh.PRIMITIVE_TRIANGLES); var R := w * 1.45; var c := foot + dir * (w * 0.45)
-	var ring := func(a: float, r: float) -> Vector3:
-		var p: Vector3 = c + (dir * cos(a) + side * sin(a)) * r * (1.0 + 0.12 * sin(a * 3.0 + w)); p.y = maxf(c.y, world.height_at(p.x, p.z) + 0.07); return p
-	for i in 24:
-		var a := i * TAU / 24.0; var b := (i + 1) * TAU / 24.0
-		for k in [[0.0, 0.55], [0.55, 1.0]]:
-			var q := [[ring.call(a, R * k[0]), k[0], i / 24.0], [ring.call(a, R * k[1]), k[1], i / 24.0], [ring.call(b, R * k[1]), k[1], (i + 1) / 24.0], [ring.call(b, R * k[0]), k[0], (i + 1) / 24.0]]
-			for n in [0, 1, 2, 0, 2, 3]: disc.set_uv(Vector2(q[n][2], q[n][1])); disc.add_vertex(q[n][0])
-	disc.generate_normals()
-	var pm := ShaderMaterial.new(); pm.shader = load("res://shaders/fall.gdshader"); pm.set_shader_parameter("pool", 1.0); pm.set_shader_parameter("noise_tex", world._tex.noise)
-	var pool := MeshInstance3D.new(); pool.mesh = disc.commit(); pool.material_override = pm; pool.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; pool.visibility_range_end = 400.0; add_child(pool)
-	for k in 9:   # wet stones round the rim, open towards the fall
-		var a := (k - 4) * 0.55; var p: Vector3 = ring.call(a, R * 1.02); p.y -= 0.35
-		var s := world.place_static("rock_a", p, k * 2.3, 0.55 + 0.25 * (k % 3), self); s.material_override = world.prop_mat("rocknear"); s.visibility_range_end = 150.0
-	var spray := CPUParticles3D.new(); spray.amount = [14, 24, 36][Game.quality]; spray.lifetime = 1.3; spray.preprocess = 1.0; spray.position = foot + Vector3(0, 0.2, 0)
-	spray.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; spray.emission_box_extents = Vector3(w * 0.5, 0.1, w * 0.3); spray.direction = Vector3.UP; spray.spread = 35.0; spray.initial_velocity_min = 1.0; spray.initial_velocity_max = 3.2; spray.gravity = Vector3(0, -3.5, 0); spray.scale_amount_min = 0.5; spray.scale_amount_max = 1.6
-	var quad := QuadMesh.new(); quad.size = Vector2(0.9, 0.9); var sm := ShaderMaterial.new(); sm.shader = load("res://shaders/spray.gdshader"); quad.material = sm; spray.mesh = quad; spray.visibility_range_end = 160.0; spray.visibility_aabb = AABB(Vector3(-8, -2, -8), Vector3(16, 8, 16)); add_child(spray)
+	# the broken lip: two stones part the water where it leaves the rock
+	for k in [[-0.58, 0.2, 1.3], [0.62, -0.4, 1.0], [0.16, -1.7, 0.6]]: _boulder(lip + side * (w * k[0]) + dir * k[1], k[2], k[0] * 7.0, -0.25)
+	if frozen or pool.is_empty(): return
+	var c := Vector3(pool.x, pool.y, pool.z); var R: float = pool.r; var land: Vector3 = pts[-1] + dir * 0.6; land.y = pool.y
+	var rim := func(a: float) -> float: return R * (1.0 + 0.13 * sin(3.0 * a + pool.phase * 2.0) + 0.07 * sin(5.0 * a + pool.phase))
+	var water := SurfaceTool.new(); water.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 32:
+		var a := i * TAU / 32.0; var b := (i + 1) * TAU / 32.0
+		var p: Vector3 = Vector3(cos(a), 0, sin(a)) * float(rim.call(a)) * 1.16; var q: Vector3 = Vector3(cos(b), 0, sin(b)) * float(rim.call(b)) * 1.16
+		for v in [Vector3.ZERO, p * 0.5, q * 0.5, p * 0.5, p, q, p * 0.5, q, q * 0.5]: water.set_normal(Vector3.UP); water.add_vertex(c + v)
+	var s: Array = pool.stream; var prev := []
+	for i in s.size():   # the stream takes over where the pool's surface ends
+		var p := Vector3(s[i][0], s[i][2], s[i][1]); var off := Vector2(p.x - c.x, p.z - c.z); var edge: float = rim.call(off.angle()) * 1.14
+		if off.length() < edge - 2.5: continue
+		if off.length() < edge: var o := off.normalized() * edge; p = Vector3(c.x + o.x, p.y, c.z + o.y)
+		var a := Vector2(s[maxi(i - 1, 0)][0], s[maxi(i - 1, 0)][1]); var b := Vector2(s[mini(i + 1, s.size() - 1)][0], s[mini(i + 1, s.size() - 1)][1]); var t := (b - a).normalized()
+		var half := Vector3(-t.y, 0, t.x) * (float(s[i][3]) + 0.7); var cur := [p - half, p + half]
+		if not prev.is_empty():
+			for v in [prev[0], prev[1], cur[1], prev[0], cur[1], cur[0]]: water.set_normal(Vector3.UP); water.add_vertex(v)
+		prev = cur
+	var wm := MeshInstance3D.new(); wm.mesh = water.commit(); wm.material_override = world.pool_mat; wm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; wm.visibility_range_end = 450.0; add_child(wm)
+	# foam where the water lands
+	var disc := SurfaceTool.new(); disc.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 20:
+		var a := i * TAU / 20.0; var b := (i + 1) * TAU / 20.0
+		for v in [[0.0, a, 0.0], [a, a, 1.0], [b, b, 1.0]]:
+			var rr: float = v[2]; disc.set_uv(Vector2(float(v[1]) / TAU, rr)); disc.set_normal(Vector3.UP); disc.add_vertex(land + (side * cos(v[1]) * w * 1.5 + dir * sin(v[1]) * w * 1.1) * rr + Vector3(0, 0.05, 0))
+	var fm := ShaderMaterial.new(); fm.shader = load("res://shaders/fall.gdshader"); fm.set_shader_parameter("pool", 1.0); fm.set_shader_parameter("noise_tex", world._tex.noise)
+	var foam := MeshInstance3D.new(); foam.mesh = disc.commit(); foam.material_override = fm; foam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; foam.visibility_range_end = 300.0; add_child(foam)
+	var rng := RandomNumberGenerator.new(); rng.seed = hash(f.id)
+	var out_dir := (Vector2(s[mini(4, s.size() - 1)][0], s[mini(4, s.size() - 1)][1]) - Vector2(c.x, c.z)).angle()
+	for k in 22:   # stones round the rim, in clusters of a big one and small ones, the outflow left open
+		var a := k * TAU / 22.0 + rng.randf_range(-0.1, 0.1)
+		if absf(wrapf(a - out_dir, -PI, PI)) < 0.42: continue
+		var big := k % 4 == 0; var p: Vector3 = c + Vector3(cos(a), 0, sin(a)) * rim.call(a) * rng.randf_range(0.98, 1.16)
+		if world.height_at(p.x, p.z) < pool.y + 3.0: _boulder(p, rng.randf_range(1.1, 1.7) if big else rng.randf_range(0.3, 0.7), rng.randf() * TAU, -0.2)
+	for k in [-1.0, 1.0]: _boulder(land + side * (w * 0.85 * k) - dir * 0.6, 1.2 + 0.3 * k, k * 2.0, -0.5)
+	for i in range(3, s.size() - 3, 3): _boulder(Vector3(s[i][0] + rng.randf_range(-1, 1) * s[i][3], 0, s[i][1] + rng.randf_range(-1, 1) * s[i][3]), rng.randf_range(0.3, 0.8), rng.randf() * TAU, -0.15)
+	_spray(land + Vector3(0, 0.15, 0), Vector2(w * 0.5, w * 0.3), [18, 32, 46][Game.quality], 1.1, 1.3, Vector2(1.2, 3.8), 0.5)
+	_spray(land + Vector3(0, 0.5, 0) + dir * 0.5, Vector2(w * 0.6, w * 0.3), [5, 9, 12][Game.quality], 4.0, 3.2, Vector2(0.2, 0.8), 0.24)
+	if f.id == "vale_mesa": _rainbow(land + dir * 2.0, dir, w * 1.6)
+
+func _boulder(p: Vector3, sc: float, rot: float, sink: float) -> void:
+	if not _wet:
+		_wet = world.prop_mat("rocknear").duplicate(); _wet.set_shader_parameter("moss", 1.0)
+	p.y = world.height_at(p.x, p.z) + sink * sc
+	var s := world.place_static("rock_a" if int(rot * 10.0) % 2 == 0 else "rock_b", p, rot, sc, self); s.material_override = _wet; s.visibility_range_end = 220.0
+
+func _spray(p: Vector3, box: Vector2, n: int, size: float, life: float, vel: Vector2, strength: float) -> void:
+	var spray := CPUParticles3D.new(); spray.amount = n; spray.lifetime = life; spray.preprocess = life; spray.position = p
+	spray.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; spray.emission_box_extents = Vector3(box.x, 0.1, box.y); spray.direction = Vector3.UP; spray.spread = 35.0; spray.initial_velocity_min = vel.x; spray.initial_velocity_max = vel.y; spray.gravity = Vector3(0, -3.5 if vel.y > 1.0 else 0.0, 0); spray.scale_amount_min = 0.5; spray.scale_amount_max = 1.5
+	var quad := QuadMesh.new(); quad.size = Vector2(size, size); var sm := ShaderMaterial.new(); sm.shader = load("res://shaders/spray.gdshader"); sm.set_shader_parameter("strength", strength); quad.material = sm; spray.mesh = quad; spray.visibility_range_end = 160.0; spray.visibility_aabb = AABB(Vector3(-8, -2, -8), Vector3(16, 8, 16)); add_child(spray)
+
+func _rainbow(p: Vector3, dir: Vector3, r: float) -> void:
+	var quad := QuadMesh.new(); quad.size = Vector2(r * 2.0, r); quad.center_offset = Vector3(0, r * 0.5, 0)
+	var m := ShaderMaterial.new(); m.shader = load("res://shaders/rainbow.gdshader"); quad.material = m
+	var mi := MeshInstance3D.new(); mi.mesh = quad; mi.position = p; mi.rotation.y = atan2(dir.x, dir.z); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mi.visibility_range_end = 200.0; add_child(mi)
 
 func _process(dt: float) -> void:
 	_t += dt

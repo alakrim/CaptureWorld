@@ -60,13 +60,13 @@ def _box(M,c,h,col,bone):
     k=Mesh(["root"]); box(k,c,V(*h),col); v,n,cc,uv,_,_,f=k.arrays(); M.add(v,f,n,cc,uv,bone)
 JOBS={}
 # occlusion per prop: (strength, radius m, ground darkening height m)
-AO=dict(oak=(.3,1.4,.9),birch=(.22,1.2,0.),giant=(.3,2.4,1.6),pine=(.25,1.2,.8),snowpine=(.2,1.2,.6),stormpine=(.25,1.0,.7),palm=(.6,1.2,.8),mushtree=(.5,1.3,.8),glowcap=(.4,1.3,.8),vine_b=(.6,.9,.6),vine_c=(.6,1.5,1.),basalt_b=(.7,1.0,.6,(.6,.55,.62)),basalt_c=(.7,1.5,1.,(.6,.55,.62)),willow=(.35,1.4,.9),lantern_fungus=(.3,.6,.4),cactus=(.45,.9,.7),deadtree=(.35,1.,.7),charred=(.35,1.,.7),sandrock_b=(.6,1.0,.6,(.62,.52,.55)),sandrock_c=(.6,1.6,1.,(.62,.52,.55)),bush=(.25,.5,.3),berrybush=(.25,.45,.25),
+AO=dict(oak=(.3,1.4,.9),oak_b=(.3,1.4,.9),oak_c=(.3,1.4,.9),birch=(.22,1.2,0.),giant=(.3,2.4,1.6),pine=(.25,1.2,.8),snowpine=(.2,1.2,.6),stormpine=(.25,1.0,.7),palm=(.6,1.2,.8),mushtree=(.5,1.3,.8),glowcap=(.4,1.3,.8),vine_b=(.6,.9,.6),vine_c=(.6,1.5,1.),basalt_b=(.7,1.0,.6,(.6,.55,.62)),basalt_c=(.7,1.5,1.,(.6,.55,.62)),willow=(.35,1.4,.9),lantern_fungus=(.3,.6,.4),cactus=(.45,.9,.7),deadtree=(.35,1.,.7),charred=(.35,1.,.7),sandrock_b=(.6,1.0,.6,(.62,.52,.55)),sandrock_c=(.6,1.6,1.,(.62,.52,.55)),bush=(.25,.5,.3),berrybush=(.25,.45,.25),
         rock_a=(.8,.7,.3,(.55,.54,.52)),rock_b=(.85,1.1,.5,(.55,.54,.52)),rock_c=(.85,1.9,1.,(.55,.54,.52)),oreknob=(.7,.6,.35),fern=(.35,.4,.2),reeds=(.3,.5,.45),flowerpatch=(.2,.3,.12),
         **{n:(.55,.9,.6) for n in ("house","house_b","house_c")},**{n:(.6,.55,.35) for n in ("wall","gatepost","forge","well","woodpile","cart","haybale","barrels","crates","workbench","chest","tent","totem","planter","flowerpot","campfire","bench","fence","signpost","lantern_post","pen","laundry")})
-for n,mk in (TREES:=dict(oak=T.oak,birch=T.birch,giant=T.giant,pine=T.PINE,snowpine=I.snowpine,stormpine=T.STORMPINE,mushtree=T.mushtree,palm=T.palm,cactus=D.cactus,deadtree=D.snag("#6e5a48","#bca890"),charred=D.snag("#201a1c","#4c3c38",True),willow=N.willow,lantern_fungus=N.lantern_fungus)).items(): JOBS[n]=mk(False); JOBS[n+"_far"]=mk(True)
+for n,mk in (TREES:=dict(oak=T.oak,oak_b=T.oak_b,oak_c=T.oak_c,birch=T.birch,giant=T.giant,pine=T.PINE,snowpine=I.snowpine,stormpine=T.STORMPINE,mushtree=T.mushtree,palm=T.palm,cactus=D.cactus,deadtree=D.snag("#6e5a48","#bca890"),charred=D.snag("#201a1c","#4c3c38",True),willow=N.willow,lantern_fungus=N.lantern_fungus)).items(): JOBS[n]=mk(False); JOBS[n+"_far"]=mk(True)
 JOBS.update(glowcap=G.GLOWCAP,glowcap_far=G.GLOWCAP_FAR)
 # trees carry their far version and a horizon version as mesh LODs, so distant tiles stay cheap
-LOD={n:JOBS[n+"_far"] for n in ("oak","birch","giant","pine","snowpine","stormpine","mushtree","palm","cactus","deadtree","charred","willow","lantern_fungus","glowcap")}
+LOD={n:JOBS[n+"_far"] for n in ("oak","oak_b","oak_c","birch","giant","pine","snowpine","stormpine","mushtree","palm","cactus","deadtree","charred","willow","lantern_fungus","glowcap")}
 LOD.update(bush=T.bush_far,berrybush=T.berrybush_far)
 LOD['oreknob']=lambda M,rng: R.oreknob(M,rng,True)
 LOD['rock_c']=lambda M,rng: R.rock_c(M,rng,True)
@@ -74,7 +74,7 @@ LOD['rock_b']=lambda M,rng: R.rock_b(M,rng,True)
 for k_ in ('flowerpatch','fern','reeds'): LOD[k_]=(lambda f: lambda M,rng: f(M,rng,True))(getattr(P,k_))
 LOD['rock_stack']=lambda M,rng: K.rock_stack(M,rng,True)
 LOD['rock_a']=lambda M,rng: R.rock_a(M,rng,True)
-HORIZON={n:TREES[n](2) for n in ("oak","birch","giant","pine","snowpine","stormpine","mushtree","palm")}
+HORIZON={n:TREES[n](2) for n in ("oak","oak_b","oak_c","birch","giant","pine","snowpine","stormpine","mushtree","palm")}
 JOBS.update(vine_b=G.vine_pillar(False),vine_c=G.vine_pillar(True),great_crystal=I.GREAT,basalt_b=E.basalt_b,basalt_c=E.basalt_c,ember_vent=E.ember_vent,ember_crystal=E.EMBER_CRYSTAL,lilypads=N.lilypads,sandrock_b=D.sand_b,sandrock_c=D.sand_c,bush=T.bush,rock_a=R.rock_a,rock_b=R.rock_b,rock_c=R.rock_c,oreknob=R.oreknob,reeds=P.reeds,fern=P.fern,grass=P.grass,flowerpatch=P.flowerpatch,
  berrybush=T.berrybush,coral=K.coral,shells=K.shells,driftwood=K.driftwood,rock_stack=K.rock_stack,crystal=I.CRYSTAL,ice_crystal=I.ICE,
  altar=Q.altar(""),**{"altar_"+n:Q.altar(n) for n in Q.THEMES},**{n:getattr(H,n) for n in ("house","house_b","house_c","wall","gatepost")},

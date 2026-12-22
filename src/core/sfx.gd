@@ -87,4 +87,4 @@ func voice(b: Beast, db := -11.0, pitch := 1.0) -> void:
 	if _on: at("v_" + String(VOICE.get(b.model.body, "small")), b.global_position, pitch * clampf(1.15 / pow(maxf(b.model.size, 0.2), 0.38), 0.55, 1.7), db, 45.0)
 func step(p: Vector3, db := -21.0, pitch := 1.0) -> void:
 	if not _on or Game.world == null: return
-	var W: World = Game.world; var g: String = "water" if W.height_at(p.x, p.z) < 0.05 else ("dirt" if W.trodden(p.x, p.z) > 0.45 else String(GROUND.get(W.biome_at(p.x, p.z), "grass"))); at("step_%s%d" % [g, randi() % 2], p, pitch, db, 26.0)
+	var W: World = Game.world; var g: String = "water" if W.height_at(p.x, p.z) < W.pool_level(p.x, p.z) + 0.05 else ("dirt" if W.trodden(p.x, p.z) > 0.45 else String(GROUND.get(W.biome_at(p.x, p.z), "grass"))); at("step_%s%d" % [g, randi() % 2], p, pitch, db, 26.0)

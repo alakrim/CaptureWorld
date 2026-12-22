@@ -49,6 +49,8 @@ h=h+sum(W[k]*q for k,q in LEDGE)
 r=np.hypot(X,Z*1.02)/1500+.09*n1+.05*n3; h=h*(1-ss(.84,1.0,r))+(-22)*ss(.86,1.02,r)
 def place(x,z): return int(round((x+H)/S)),int(round((z+H)/S))
 SITES={"hearthwall":(0,360,46),"verdant_vale":(170,170,20),"whisperwood":(700,520,20),"mirror_lakes":(-690,330,20),"sunscar_dunes":(1090,60,20),"gloomfen":(-1090,100,20),"stormcrest":(-160,-420,20),"frostveil":(-520,-980,20),"cinderlands":(395,-1010,20),"sunken_coast":(120,1130,20),"hollow_deep":(470,-260,20)}
+# waterfalls (the lips match data/landmarks.json): a bowl worn into the ground at the foot, with a stream running out
+FALLS=[dict(id="vale_mesa",x=264.8,z=67.8,dir=(-.55,.83),r=8.,run=52),dict(id="vale_west",x=-190.7,z=395.2,dir=(.26,-.97),r=6.5,run=44),dict(id="storm_step",x=-213.2,z=-554.8,dir=(-.71,.71),r=7.,run=36)]
 sites={}
 for k,(x,z,R) in SITES.items():
     i,j=place(x,z); d=np.hypot(X-x,Z-z); y=max(3.0,float(np.median(h[d<R]))); h=h+(y-h)*ss(R*1.9,R*.8,d); sites[k]=[x,round(y,2),z,R]
@@ -70,7 +72,41 @@ low=gaussian_filter(h,7); pk=ss(9,2.5,P)*(h>.8); h=h*(1-pk)+np.maximum(low,1.3)*
 fn=fbm(1/26,3,460); fen=ss(.45,.9,W[4])*ss(5,18,P)*ss(7.5,3.5,h)*(h>-.5); bowl=ss(-.22,.12,fn)*fen; pool=ss(.03,.30,fn)*fen          # still pools between the hummocks of the fen
 for k,(x,z,R) in SITES.items(): dry=ss(R*1.1,R*1.9,np.hypot(X-x,Z-z)); pool*=dry; bowl*=dry
 h=h*(1-bowl)+np.minimum(h,.62+.10*h)*bowl; h=gaussian_filter(h,1.6)*bowl+h*(1-bowl); h=h*(1-pool)-1.10*pool
-h=np.clip(h,-24,250); 
+h=np.clip(h,-24,250)
+def hat(x,z,a): u=np.clip((x+H)/S,0,N-1.001); v=np.clip((z+H)/S,0,N-1.001); i=int(u); j=int(v); fu=u-i; fv=v-j; return (a[j,i]*(1-fu)+a[j,i+1]*fu)*(1-fv)+(a[j+1,i]*(1-fu)+a[j+1,i+1]*fu)*fv
+pools=[]; wetm=np.full_like(h,9.)          # wetm: distance from water in pool radii / stream widths (1 = the water's edge)
+def near(x,z,R): i0,j0=int((x+H)/S),int((z+H)/S); n=int(R/S)+2; jj,ii=np.mgrid[j0-n:j0+n+1,i0-n:i0+n+1]; return jj,ii,ii*S-H-x,jj*S-H-z
+for k,f in enumerate(FALLS):
+    dx,dz=np.array(f["dir"])/np.hypot(*f["dir"]); R=f["r"]; top=hat(f["x"],f["z"],h)
+    foot=next((t*.5 for t in range(2,90) if top-hat(f["x"]+dx*t*.5,f["z"]+dz*t*.5,h)>5 and hat(f["x"]+dx*t*.5,f["z"]+dz*t*.5,h)-hat(f["x"]+dx*(t*.5+4),f["z"]+dz*(t*.5+4),h)<1.3),24.)
+    cx,cz=f["x"]+dx*(foot+R*.62),f["z"]+dz*(foot+R*.62)
+    lv=float(np.percentile([hat(cx+np.cos(a)*R*q,cz+np.sin(a)*R*q,h) for a in np.arange(24)*.2618 for q in(.35,.7,1.)],22))
+    jj,ii,ex,ez=near(cx,cz,R*2.4); old=h[jj,ii]; th=np.arctan2(ez,ex); rn=np.hypot(ex,ez)/(R*(1+.13*np.sin(3*th+k*2)+.07*np.sin(5*th+k)))
+    new=np.where(rn<1,lv-1.45*np.clip(1-rn**2,0,1)**.8+.04,(lv+.04+.46*ss(1,1.3,rn))*(1-ss(1.3,2.1,rn))+old*ss(1.3,2.1,rn))
+    keep=ss(3.,7.,old-lv)*ss(.4,.9,rn+np.clip(-(ex*dx+ez*dz)/R,0,1)*.6)   # the rock face behind stays as it is
+    h[jj,ii]=new*(1-keep)+old*keep; wetm[jj,ii]=np.minimum(wetm[jj,ii],np.where(keep<.5,rn,9))
+    # the outflow: leaves by the lowest side, then keeps to the falling ground
+    base=np.arctan2(dz,dx); ang=min((base+a for a in np.linspace(-1.7,1.7,35)),key=lambda a:hat(cx+np.cos(a)*R*2.6,cz+np.sin(a)*R*2.6,h)+abs(a-base)*.8)
+    th0=ang; q=np.array([cx+np.cos(th0)*R*.8,cz+np.sin(th0)*R*.8]); lvl=lv; path=[[q[0],q[1],lvl,2.1]]; d=np.array([np.cos(ang),np.sin(ang)]); run=0.
+    while run<f["run"]:
+        def rot(a): return np.array([d[0]*np.cos(a)-d[1]*np.sin(a),d[0]*np.sin(a)+d[1]*np.cos(a)])
+        a=min(np.linspace(-.6,.6,13),key=lambda a:hat(*(q+rot(a)*7),h)+abs(a)*.9); d=rot(a*.5+.34*np.sin(run*.27+k*3)+.22*np.sin(run*.61+k)); q=q+d*2.5; run+=2.5
+        g_=hat(q[0],q[1],h); lvl=min(lvl,g_-.12 if run>R*.8 else lvl)
+        if lvl<-.1 or g_-lvl>1.7: break
+        path.append([q[0],q[1],lvl,(2.1-1.0*run/f["run"])*(1+.26*np.sin(run*.43+k*2)+.14*np.sin(run*1.1))])
+    if len(path)>2:
+        P_=np.array(path); jj,ii,ex,ez=near(cx,cz,f["run"]+R*3); px_,pz_=ex+cx,ez+cz; old=h[jj,ii]; best=np.full(old.shape,1e9); wl=np.zeros(old.shape); hw=np.ones(old.shape); tt=np.zeros(old.shape)
+        for n_ in range(len(P_)-1):
+            A,B_=P_[n_],P_[n_+1]; e=B_[:2]-A[:2]; t=np.clip(((px_-A[0])*e[0]+(pz_-A[1])*e[1])/(e@e),0,1); dd=np.hypot(px_-A[0]-t*e[0],pz_-A[1]-t*e[1]); m=dd<best
+            best[m]=dd[m]; wl[m]=(A[2]+(B_[2]-A[2])*t)[m]; hw[m]=(A[3]+(B_[3]-A[3])*t)[m]; tt[m]=((n_+t)/(len(P_)-1))[m]
+        fade=1-ss(.6,1.,tt); bed=wl-.55*fade*np.clip(1-(best/hw)**2,0,1)+.02
+        side=np.where(best<hw,bed,(wl+.02+.3*ss(hw,hw+1.6,best))*(1-ss(hw+1.6,hw+5,best))+old*ss(hw+1.6,hw+5,best))
+        out_=ss(1.02,1.35,np.hypot(px_-cx,pz_-cz)/R)          # the pool keeps its own shape
+        m=best<hw+5; blend=np.where(best<hw,np.minimum(side,old),side)
+        h[jj[m],ii[m]]=np.where(out_>0,old*(1-out_)+blend*out_,old)[m]; h[jj[m&(best<hw)],ii[m&(best<hw)]]=np.minimum(h[jj,ii],bed)[m&(best<hw)]
+        wetm[jj,ii]=np.minimum(wetm[jj,ii],best/(hw*(.7+.5*fade)))
+    pools.append(dict(id=f["id"],x=round(float(cx),2),z=round(float(cz),2),r=R,y=round(lv,3),phase=k,stream=[[round(float(v),2) for v in p_] for p_ in path]))
+    print("pool",f["id"],"foot",foot,"level",round(lv,2),"stream",len(path),[round(float(p_[2]),1) for p_ in path[::4]])
 # ---- cliff faces: pieces of hewn rock stand in front of every scarp, looking downhill
 hs1=gaussian_filter(h,.8); qz,qx=np.gradient(hs1,S); qm=np.hypot(qx,qz); cand=np.argwhere((qm>1.05)&(h>-4)&(P>7)); cand=cand[np.argsort(-qm[cand[:,0],cand[:,1]])]; taken=np.zeros((N,N),bool); cl=[]; big=np.zeros((N,N),bool); rc=np.random.default_rng(5)
 def hl_(x,z): u=np.clip((x+H)/S,0,N-1.001); v=np.clip((z+H)/S,0,N-1.001); i=int(u); j=int(v); a=u-i; b=v-j; return (h[j,i]*(1-a)+h[j,i+1]*a)*(1-b)+(h[j+1,i]*(1-a)+h[j+1,i+1]*a)*b
@@ -78,7 +114,7 @@ disk=[(a,b) for a in range(-3,4) for b in range(-3,4) if a*a+b*b<=11]
 for j,i in cand:
     if taken[j,i]: continue
     dx,dz=-qx[j,i]/qm[j,i],-qz[j,i]/qm[j,i]; x,z=i*S-H,j*S-H; lo=hi=h[j,i]; sb=st=0.
-    if any((x-a)**2+(z-b)**2<(R*1.05)**2 for a,b,R in SITES.values()): continue
+    if any((x-a)**2+(z-b)**2<(R*1.05)**2 for a,b,R in SITES.values()) or wetm[j,i]<1.: continue
     for k in range(1,20):
         q=hl_(x+dx*k*.7,z+dz*k*.7)
         if lo-q<.42: break
@@ -121,7 +157,9 @@ house=np.min([np.where(np.cos(ang-a)>0,np.abs(np.sin(ang-a))*vd,99) for a in [i*
 trod=np.maximum(trod,np.maximum(ss(13,8.5,vd+1.6*fine),np.maximum(ss(2.9,1.0,np.abs(vd-17.5+1.2*n2)+.8*fine)*.95,ss(2.6,1.0,house+.7*fine)*ss(25,23,vd))))
 for k,(x,z,R) in SITES.items():
     if k!="hearthwall": trod=np.maximum(trod,ss(9,5,np.hypot(X-x,Z-z)+2*fine)*.9)
-trod*=h>.8; g*=1-ss(.34,.62,trod); g*=1-.45*ss(40,34,vd); painted=trod[...,None]*.85
+damp=ss(1.75,1.15,wetm+.5*fine); mud=ss(1.45,1.05,wetm+.35*fine)          # pool and stream banks: mud, pebbles, no grass
+col=col*(1-damp[...,None]*.45)+hx("#5f5a3e")*damp[...,None]*.45; col=col*(1-mud[...,None])+(hx("#6d5c40")*(1+.14*fine[...,None]))*mud[...,None]; cold=np.maximum(cold,mud[...,None]*.95)
+trod*=h>.8; trod=np.maximum(trod,ss(1.55,1.15,wetm+.45*fine)*.82); g*=1-ss(1.75,1.35,wetm+.2*fine); g*=1-ss(.34,.62,trod); g*=1-.45*ss(40,34,vd); painted=trod[...,None]*.85
 lava=ss(.035,.0,np.abs(fbm(1/110,2,200))-.012)*ss(.45,.7,W[7])*ss(.86,.93,slope)*(cv>150)*ss(12,20,P); lava=np.maximum(lava,ss(44,36,cv)*ss(110,100,h)); h_l=lava[...,None]; col=col*(1-h_l)+hx("#ff7a1e")*h_l; g*=1-lava
 under=ss(0,-7,h)[...,None]; col=col*(1-under)+hx("#4d8f93")*under; g*=h>.5
 ao=np.clip((h-gaussian_filter(h,5))/7,-1,1)[...,None]; col*=1+.16*ao; shade=1+.05*fine[...,None]
@@ -144,6 +182,7 @@ for x,z,i,j,b in zip(gx_,gz_,ii,jj,b_):
     elif t=="coral":
         if not -14<hh_<.6: continue
     elif hh_<1.3 and not(t in("deadtree","palm") and hh_>.4): continue
+    if wetm[j,i]<(1.9 if t in SMALL else 2.6): continue
     if sl<(.72 if t.startswith("rock") else .86) or P[j,i]<(3 if t in SMALL else 6) or lava[j,i]>.05: continue
     if any((x-s[0])**2+(z-s[1])**2<(s[2]*(1.12 if k=="hearthwall" else .8))**2 for k,s in SITES.items()): continue
     rad=0 if t in SMALL else(2 if t not in("giant","rock_c") else 4)
@@ -153,7 +192,7 @@ for x,z,i,j,b in zip(gx_,gz_,ii,jj,b_):
 FL=dict(verdant_vale=.60,mirror_lakes=.45,whisperwood=.16,stormcrest=.22,sunken_coast=.22)   # flowers grow in drifts
 M=420000; fx_=rng.uniform(-H+20,H-20,M); fz_=rng.uniform(-H+20,H-20,M); ii=((fx_+H)/S).astype(int); jj=((fz_+H)/S).astype(int); lot=rng.random(M)
 for x,z,i,j,b,l in zip(fx_,fz_,ii,jj,bid[jj,ii],lot):
-    if drift[j,i]>.08 and l<FL.get(IDS[b],0)*(.5+2*drift[j,i]) and h[j,i]>1.3 and slope[j,i]>.9 and trod[j,i]<.2 and np.hypot(x,z-360)>16: recs.append((TY.index("flowerpatch"),x,z,rng.uniform(.8,1.35),rng.random()))
+    if drift[j,i]>.08 and l<FL.get(IDS[b],0)*(.5+2*drift[j,i]) and h[j,i]>1.3 and slope[j,i]>.9 and wetm[j,i]>1.7 and trod[j,i]<.2 and np.hypot(x,z-360)>16: recs.append((TY.index("flowerpatch"),x,z,rng.uniform(.8,1.35),rng.random()))
 # crystals and mushrooms light the ground around them in the Hollow Deep
 glow=np.zeros((N,N,3)); r_=8; dd=np.hypot(*np.mgrid[-r_:r_+1,-r_:r_+1]); f_=np.clip(1-dd/r_,0,1)**2
 for t,x,z,sz,_ in recs:
@@ -166,5 +205,5 @@ rec=np.zeros(len(q),dtype=[("x","<u2"),("z","<u2"),("t","u1"),("s","u1"),("r","u
 rec.tofile(OUT/"props.bin"); off=np.searchsorted(key,np.arange(nc*nc+1)).astype("<u4"); off.tofile(OUT/"props_index.bin")
 # map image
 L=np.clip((nrm@(np.array([-.5,.75,-.45])))/1.0,0,1.2)[...,None]; mp=(colm*(1-steep[...,None])+rock*steep[...,None])*(.45+.6*L); wat=(h<0)[...,None]; mp=mp*(1-wat)+(hx("#3f93c8")*(1+np.clip(h[...,None],-14,0)/30))*wat; Image.fromarray(mp[::2,::2].clip(0,255).astype("u1")).resize((800,800)).save(OUT/"map.png")
-json.dump(dict(size=3200,n=N,step=S,chunk=C,biomes=IDS,centers={b[0]:b[1] for b in B},sites=sites,prop_types=TY),open(OUT/"world.json","w"),indent=1)
+json.dump(dict(size=3200,n=N,step=S,chunk=C,biomes=IDS,centers={b[0]:b[1] for b in B},sites=sites,pools=pools,prop_types=TY),open(OUT/"world.json","w"),indent=1)
 print("height",h.min().round(1),h.max().round(1),"props",len(q),{TY[k]:int(v) for k,v in zip(*np.unique(q[:,0].astype(int),return_counts=True))}); print({b:round(float((bid==i)[h>0].mean()*100),1) for i,b in enumerate(IDS)},sites)
