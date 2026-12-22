@@ -18,7 +18,7 @@ The goal is the picture in `docs/art/style_reference.jpg`. Compare with `tools/p
 
 ## Still open
 1. **Stone close up**: some ledges show black faces, striped shadow borders in places.
-2. **Beasts, next in line**: ysmirel, pyrrhion against eldroot, khazrun; mirrit, miravel, palefin; the four bugs zappeg, sootick, pumiro, obsidune at small size. Then a motion pass on everything redrawn (grimharn needs a real sit, floestoke's belly hangs in sleep), and the ten weakest of the 64 still generated. From behind, the riders of oculmere and prismarch are hidden.
+2. **Beasts, next in line**: trunkcoil; the hoppers tiklet, tarrigan and thawbok; the three octopuses; the scorpions lurrik and basqira. About 50 bodies are still generated. Long plain legs on hushling and vashqar, flat head leaves on sowkin.
 3. **The other lands**: all but Sunken Coast and Hollow Deep have shapes and ground of their own. Stormcrest is still bare underfoot. The Broken Sky Road and the Still Cascade are hidden from the usual paths.
 4. **First steps** were checked in staged scenes, not in ten real minutes of play by a stranger.
 5. **Real devices**: frame rate and the on-screen keyboard have not been tried on a phone; no iOS build yet.
