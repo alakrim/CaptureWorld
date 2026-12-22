@@ -121,52 +121,114 @@ def trunk_and_limbs(M,rng,far,trunk,rad,clumps,col,paint,root,sides=9,limbs=True
     M.paint=(0,0)
     return at,wide
 
-def crown(M,rng,far,clumps,stops,per,card,cell="leaf",squash=.8,droop=0.,far_n=12):
-    y0=min(c[1]-r*squash for c,r in clumps); y1=max(c[1]+r*squash for c,r in clumps)
-    for c,r in clumps:
-        n=int(round(per*r**1.7)); cs=card*min(1.12,.45+r*.36)
-        if far: n=far_n; cs=r*1.08
-        clump_ball(M,rng,c,r,stops,far,n,cs,cell,y0,y1,squash,droop,hue(rng)*(FARK if far else 1))
+# One crown, not a set of puffs: an egg-shaped envelope, wide below and rounded above, filled with an opaque
+# mid-green hull and covered by overlapping leaf clusters. Light comes from the whole crown (70%) with a
+# little of each cluster (30%), and the paint is three clear tones; nothing underneath goes black.
+class Env:
+    def __init__(e,c,rx,up,down,rz=None): e.c=V(*c); e.r=V(rx,up,rz or rx); e.down=down
+    def at(e,d,k=1.):
+        w=(1.-.20*d[1])*k; return e.c+V(d[0]*e.r[0]*w,d[1]*(e.r[1] if d[1]>0 else e.down)*k,d[2]*e.r[2]*w)
+    def normal(e,p):
+        q=np.asarray(p)-e.c; return norm(q/V(e.r[0],e.r[1] if q[1]>0 else e.down,e.r[2])**2)
+def clusters_on(e,rng,n,size,inset=.68):
+    """cluster centres spread over the envelope, larger low down, and one or two that fill the middle"""
+    out=[]
+    for i,d in enumerate(fib(n,rng)):
+        d=norm(d+rng.normal(0,.12,3)); r=size*(1.08-.22*max(0.,d[1]))*rng.uniform(.84,1.16)
+        out.append((e.at(d,inset*rng.uniform(.9,1.1)),r))
+    return out
+def canopy(M,rng,far,e,clusters,stops,cards,card,cell="leaf",hull=.62,droop=0.,sparse=False,tint=1.):
+    y0=e.c[1]-e.down; y1=e.c[1]+e.r[1]
+    def lit(p,cn,sh=0.):
+        g=e.normal(p); n=norm(g*.7+cn*.3); n=norm(V(n[0],max(n[1],-.05)+.14,n[2])); return n,g
+    def color(p,cn,sh=0.):
+        n,g=lit(p,cn)
+        t=.45+.30*float(np.dot(n,LIT))+.34*((p[1]-y0)/(y1-y0)-.5)+.17*float(np.dot(cn,LIT))+sh
+        return np.clip(ramp(stops,t)*(1+.05*noise3(p,1.3))*tint,0,1)
+    def solid(centre,rad,sub,jit,col,squash=1.,paint=True):
+        v,f=ico(sub); v=v*(1+rng.uniform(-jit,jit,len(v)))[:,None]
+        P=np.array([centre(q) for q in v]) if rad is None else centre+v*rad*V(1,squash,1)
+        C=np.array([col(p,norm(q)) for p,q in zip(P,v)]); N=np.array([lit(p,norm(q))[0] for p,q in zip(P,v)])
+        M.add(P,f,N,C,(0,.1),uv2=(-.95,1.) if paint else (0,0),occ=.25)
+    if far==2:
+        solid(lambda q: e.at(norm(q),.86*np.linalg.norm(q)),None,1,.24,lambda p,d: color(p,d,.02)); return
+    if hull:
+        solid(lambda q: e.at(norm(q),hull*np.linalg.norm(q)),None,1 if far or e.r[0]<6 else 2,.16,lambda p,d: color(p,d,-.10))
+    for c,r in clusters:
+        out=norm(c-e.c) if np.linalg.norm(c-e.c)>.3 else V(0,1,0); shift=rng.uniform(-.06,.06)
+        n=int(round(cards*(r/1.6)**2)); h0=card*.5
+        for d in fib(n,rng):
+            d=norm(d+rng.normal(0,.22,3)); deep=float(np.dot(d,out))
+            if deep<(-.1 if far else -.35): continue
+            p=c+d*r*V(1,.84,1)*rng.uniform(.72,1.0)
+            g=e.normal(p); face=norm(norm(d+g)+rng.normal(0,.30,3))
+            up=V(0,1,0)+V(face[0],0,face[2])*.45+rng.normal(0,.40,3); up=norm(up-face*np.dot(up,face)); side=np.cross(up,face)
+            h=h0*rng.uniform(.80,1.22); tall=1.
+            if droop and d[1]<.1: tall=1+droop*rng.uniform(.2,1.); p=p-V(0,h*(tall-1)*.6,0)
+            P=[p+side*x*h+up*y*h*tall for x,y in ((-1,1),(1,1),(1,-1),(-1,-1))]
+            sh=shift+rng.uniform(-.05,.05)
+            N=[lit(q,norm(q-c))[0] for q in P]; col=[color(q,norm(q-c),sh) for q in P]
+            flip=rng.random()<.5; uv=[cell_uv(cell,(1-u) if flip else u,v) for u,v in ((0,0),(1,0),(1,1),(0,1))]
+            quad(M,P,N,col,uv,.22,both=face[1]<-.28 and not far,occ=.3)
 
-OAKS=(  # three habits: round, spreading to one side, taller and tiered
-    [((.2,9.2,-.2),1.85),((-2.45,7.9,.5),1.65),((2.55,7.6,-.7),1.45),((-3.25,5.4,-.3),1.9),((3.2,5.5,.7),1.75),((.5,6.1,2.7),1.75),((-.5,6.5,-2.8),1.65),((-1.9,3.9,1.9),1.1),((2.0,4.1,-1.7),1.05),((.1,7.1,.1),1.7)],
-    [((1.0,9.0,.2),1.9),((-1.9,8.1,-.6),1.45),((3.4,7.2,.4),1.7),((-3.3,6.0,.6),1.75),((3.9,4.9,-.9),1.35),((1.0,5.9,2.6),1.8),((-.6,6.2,-2.7),1.7),((-2.4,4.1,-1.4),1.1),((1.8,3.9,1.6),1.0),((.4,7.0,0),1.85)],
-    [((-.2,10.1,0),1.55),((1.3,8.6,-.5),1.75),((-2.1,7.6,.4),1.7),((2.9,6.4,.5),1.5),((-3.1,5.0,-.5),1.55),((.2,6.6,2.4),1.65),((.4,5.6,-2.7),1.7),((-1.5,4.0,1.8),1.2),((2.3,4.0,-1.0),1.15),((0,6.9,0),1.75)])
-OAK_C=["#2b5040","#3d6a3a","#5c8838","#8aac3c","#bccc50"]
+def trunk_and_boughs(M,rng,far,trunk,rad,tips,col,paint,root,sides=9):
+    at,wide=trunk_and_limbs(M,rng,far,trunk,rad,[],col,paint,root,sides,limbs=False)
+    if far==2: return at,wide
+    M.paint=paint
+    for k,c in enumerate(tips):
+        if far and k%2: continue
+        y=np.clip(c[1]-rng.uniform(1.6,3.0),trunk[2][1],trunk[-1][1]*.93); a=at(y); w=float(wide(y))
+        m=mix(a,c,.45)+V(0,.09*np.linalg.norm((c-a)[[0,2]]),0)+rng.normal(0,.12,3)
+        limb(M,[a,m,c] if far else spline([a,m,c],2),[w*.75,w*.42,.03] if far else np.linspace(w*.75,.04,5),col,3 if far else 5,cap=False)
+    M.paint=(0,0)
+    return at,wide
+
+OAKS=(  # three habits: envelope (centre, half width, up, down, half depth), clusters
+    dict(env=((0,6.8,0),4.55,4.3,3.1,4.55),n=14,lean=.18),
+    dict(env=((.55,6.6,0),5.1,3.7,2.9,4.3),n=14,lean=-.22),
+    dict(env=((-.1,7.2,0),3.95,4.9,3.5,3.95),n=13,lean=.08))
+OAK_C=["#3b6238","#497430","#5e8e34","#83aa3a","#adc24c"]
 def oak_of(v):
     def mk(far):
         def f(M,rng):
-            clumps=[(V(*c),r) for c,r in OAKS[v]]; lean=(.18,-.22,.08)[v]
+            o=OAKS[v]; e=Env(*o["env"]); lean=o["lean"]
+            shape=np.random.default_rng(40+v); cl=clusters_on(e,shape,o["n"],1.72); tips=[mix(e.c,c,.92) for c,r in cl]
             trunk=[V(0,-.45,0),V(.02,.35,0),V(lean*.6,1.7,.06),V(lean*.2,3.2,0),V(-lean*.4,5.4,-.06),V(lean,8.2,-.1)]
-            col=bark("#62463a","#94714c")
-            at,wide=trunk_and_limbs(M,rng,far,trunk,[.74,.47,.38,.31,.2,.07],clumps,col,(-.55,.35),(6,1.15),10)
+            col=bark("#62463a","#94714c",moss="#567a2e",moss_amt=.5 if far else 1.5)
+            at,wide=trunk_and_boughs(M,rng,far,trunk,[.74,.47,.38,.31,.2,.07],tips,col,(-.9,.22),(6,1.15),12)
             if far!=2:   # the fork: two heavy boughs leaving low
-                for k in (3,4):
-                    c,r=clumps[k]; a=at(2.0+.4*(k-3)); e=c-V(0,r*.3,0); m=mix(a,e,.5)+V(0,.45,0)
-                    M.paint=(-.55,.35); limb(M,[a,m,e] if far else spline([a,m,e],3),[.3,.18,.05] if far else np.linspace(.32,.07,7),col,4 if far else 7,cap=False); M.paint=(0,0)
-            crown(M,rng,far,clumps,OAK_C,21,1.08,far_n=11)
+                M.paint=(-.55,.35)
+                for k,x in ((0,-1),(1,1)):
+                    a=at(2.0+.4*k); end=e.at(norm(V(x,-.1,.5-k)),.66); m=mix(a,end,.5)+V(0,.45,0)
+                    limb(M,[a,m,end] if far else spline([a,m,end],3),[.3,.18,.05] if far else np.linspace(.32,.06,7),col,4 if far else 7,cap=False)
+                M.paint=(0,0)
+            if far: canopy(M,shape,far,e,cl,OAK_C,8,2.3,hull=.46,tint=V(.95,.95,.96))
+            else: canopy(M,shape,far,e,cl,OAK_C,24,1.22,hull=.56)
         return f
     return mk
 oak,oak_b,oak_c=oak_of(0),oak_of(1),oak_of(2)
 
 def birch(far):
     def f(M,rng):
-        clumps=[(V(.35,9.5,0),1.15),(V(-.85,8.1,-.35),1.3),(V(1.2,7.6,.45),1.25),(V(-.1,6.9,1.05),1.15),(V(1.0,6.0,-1.0),1.05),(V(-1.55,5.7,.55),1.1),(V(1.75,4.7,.4),.85),(V(-.9,4.3,-.8),.75),(V(.1,8.1,.1),1.25)]
+        e=Env((.15,6.9,0),2.75,3.45,2.9); shape=np.random.default_rng(52)
+        cl=clusters_on(e,shape,12,1.12,.66); tips=[mix(e.c,c,.9) for c,r in cl]
         white,shade,moss=hexc("#eeeadc"),hexc("#cfcabc"),hexc("#62803a")
         def col(p,n):
             q=mix(white,shade,smooth(-.2,.8,-n[0]))*(1+.04*noise3(p,2.3))
             return mix(q,moss*(1+.2*noise3(p,5.)),smooth(.55,.05,p[1]+.22*noise3(p,4.,1.)))
         trunk=[V(0,-.45,0),V(-.02,.3,0),V(.2,2.1,.06),V(.08,4.2,.02),V(.02,6.4,-.04),V(.38,8.8,0)]; rad=[.36,.235,.175,.145,.095,.035]
-        at,wide=trunk_and_limbs(M,rng,far,trunk,rad,clumps,col,(-.12,.6),(4,.55),8)
-        crown(M,rng,far,clumps,["#33584a","#4a7440","#6a9240","#98b444","#c6d25c"],22,.92,"small",squash=1.02,droop=1.3,far_n=11)
+        at,wide=trunk_and_boughs(M,rng,far,trunk,rad,tips,col,(-.12,.6),(4,.55),8)
+        stops=["#446a3c","#547c36","#6c963a","#90b044","#bcca5c"]
+        if far: canopy(M,shape,far,e,cl,stops,19,1.6,"small",hull=0,droop=.5,tint=V(.95,.95,.96))
+        else: canopy(M,shape,far,e,cl,stops,34,.92,"small",hull=.32,droop=.7)
         if far: return
         dark=hexc("#3e3934")
         for k in range(16):   # lenticels: short dark dashes across the bark
-            y=rng.uniform(.6,4.6); a=k*2.4; o=V(np.cos(a),0,np.sin(a)); s=V(-o[2],0,o[0]); r=float(wide(y))*1.06; w=r*rng.uniform(.45,.85); h=rng.uniform(.018,.045); c=at(y)+o*r
+            y=rng.uniform(.6,4.0); a=k*2.4; o=V(np.cos(a),0,np.sin(a)); s=V(-o[2],0,o[0]); r=float(wide(y))*1.06; w=r*rng.uniform(.45,.85); h=rng.uniform(.018,.045); c=at(y)+o*r
             P=np.array([c-s*w-o*r*.22,c+V(0,h,0),c+s*w-o*r*.22,c-V(0,h,0)]); N=np.tile(o,(4,1)); M.add(P,M._orient(P,np.array([(0,1,2),(0,2,3)]),N),N,[dark]*4,(0,0),occ=0.)
         for y,a,l in ((2.2,2.8,1.1),(3.2,.4,.9)):   # bare side branches, each forked
-            o=V(np.cos(a),0,np.sin(a)); b=at(y); m=b+o*l*.55+V(0,l*.28,0); e=b+o*l+V(0,l*.75,0); w=float(wide(y))*.55
-            limb(M,spline([b,m,e],2),np.linspace(w,.012,5),col,5,cap=False)
+            o=V(np.cos(a),0,np.sin(a)); b=at(y); m=b+o*l*.55+V(0,l*.28,0); end=b+o*l+V(0,l*.75,0); w=float(wide(y))*.55
+            limb(M,spline([b,m,end],2),np.linspace(w,.012,5),col,5,cap=False)
     return f
 def strand(M,rng,p,L,w,c0,c1,n=3,sway=.45,glow=0.):
     """a beard of hanging moss"""
@@ -182,31 +244,84 @@ def shelf(M,rng,p,out,r):
         for c,cols,g in ((top,[hexc("#8a5a3c"),hexc("#d8a866"),hexc("#f0d49a")],.08),(under,[hexc("#3a8a80"),hexc("#7ad8c0"),hexc("#9ae8d0")],.5)):
             P=np.array([c,rim[i],rim[i+1]]); N=np.cross(P[1]-P[0],P[2]-P[0]); N=norm(N*np.sign(N[1] if c is top else -N[1]))
             M.add(P,M._orient(P,np.array([(0,1,2)]),np.tile(N,(3,1))),np.tile(N,(3,1)),cols,(g,0))
+HOLLOW=1.9   # bearing of the hollow round the trunk
+def great_bole(M,rng,far,axis,radius,top):
+    """the trunk as one ridged skin: root buttresses, deep bark grooves, moss on the shaded side, a hollow"""
+    seg=10 if far else 36; ys=[-.6,.5,1.6,3.4,6.6,10.4,13.0] if far else [-.6,-.1,.3,.65,1.0,1.35,1.65,1.95,2.25,2.6,3.1,3.8,4.7,5.8,7.0,8.4,9.8,11.4,13.0]
+    ys=[y for y in ys if y<=top]; P=[]; C=[]
+    bark_lo,bark_hi,groove=hexc("#6a4c3a"),hexc("#9a7658"),hexc("#33241e"); moss,moss2=hexc("#4e742c"),hexc("#84a23c")
+    for y in ys:
+        o=axis(y); R=radius(y); flare=np.exp(-max(y,0)/1.05)
+        for k in range(seg):
+            a=2*np.pi*k/seg; w=a+.55*np.sin(y*.55+a*2.)
+            crest=abs(np.sin(w*5.5))
+            r=R*(1+flare*(.30+1.05*max(0.,np.cos(a*5+1.1))**3)+(0 if far else .17*(crest-.55)))
+            q=mix(bark_lo,bark_hi,smooth(.2,.95,crest)*.8+.2*noise3(V(a*3,y,0),1.1))
+            q=mix(groove,q,smooth(.02,.45,crest)) if not far else q
+            damp=smooth(.05,.75,-np.sin(a)*.8+.55*noise3(V(np.cos(a)*R,y,np.sin(a)*R),1.6,4.)+.55-y*.075)
+            q=mix(q,mix(moss,moss2,smooth(-.3,.6,noise3(V(a*4,y*2,1),1.3)))*(.75+.35*crest),damp*.9)
+            da=np.angle(np.exp(1j*(a-HOLLOW))); g=(da/.42)**2+((y-1.85)/.72)**2
+            if not far:
+                if g<1.: r*=1-.62*(1-g); q=mix(hexc("#120c0a"),groove,smooth(.45,1.,g))
+                elif g<2.0: r*=1+.13*(2.0-g); q=mix(hexc("#b08a64"),q,smooth(1.,2.,g))
+            P.append(o+V(np.cos(a)*r,0,np.sin(a)*r)); C.append(np.clip(q,0,1))
+    P=np.array(P); F=[]
+    for i in range(len(ys)-1):
+        for k in range(seg):
+            a_,b_=i*seg+k,i*seg+(k+1)%seg; F+=[(a_,a_+seg,b_),(b_,a_+seg,b_+seg)]
+    F=np.array(F); fn=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]); N=np.zeros_like(P)
+    for j in range(3): np.add.at(N,F[:,j],fn)
+    N=norm(N); mid=np.array([axis(p[1]) for p in P])
+    if np.mean(np.sum(N*(P-mid),1))<0: N=-N; F=F[:,::-1]
+    M.add(P,M._orient(P,F,N),N,C,(0,0),uv2=(-.6,.22),occ=.45)
+def ivy(M,rng,axis,radius,a0):
+    """a vine winding up the sunny side"""
+    stem=[]; 
+    for t in np.linspace(0,1,13):
+        y=.1+7.4*t; a=a0+1.6*t+.35*np.sin(t*11); r=radius(y)*(1.09+.32*np.exp(-y/1.05)); stem.append(axis(y)+V(np.cos(a)*r,0,np.sin(a)*r))
+    limb(M,stem,np.linspace(.09,.02,len(stem)),lambda p,n: hexc("#4a3a26"),3,cap=False)
+    for i in range(80):
+        t=rng.uniform(0,1); k=min(11,int(t*12)); p=mix(stem[k],stem[k+1],t*12-k); o=norm((p-axis(p[1]))*V(1,0,1))
+        side=V(-o[2],0,o[0]); p=p+side*rng.normal(0,.17)+V(0,rng.normal(0,.14),0)+o*.07
+        h=rng.uniform(.13,.25)*(1-.4*t); face=norm(o+rng.normal(0,.35,3)); up=V(0,1,0)+rng.normal(0,.7,3); up=norm(up-face*np.dot(up,face)); sd=np.cross(up,face)
+        P=[p+sd*x*h+up*y*h for x,y in ((-1,1),(1,1),(1,-1),(-1,-1))]
+        col=ramp(["#3f6a30","#5c8c34","#8cb040","#b4c850"],rng.uniform(.15,.95)); uv=[cell_uv("small",u,v) for u,v in ((0,0),(1,0),(1,1),(0,1))]
+        quad(M,P,[norm(o+V(0,.6,0))]*4,[col]*4,uv,.08,both=False,occ=.15)
 def giant(far):
     def f(M,rng):
-        clumps=[(V(.4,18.0,-.3),3.5),(V(-4.6,16.2,1.2),3.0),(V(4.8,15.8,-.8),2.9),(V(-7.2,12.0,.4),3.2),(V(7.4,11.6,-1.0),3.0),(V(1.2,11.6,6.0),3.1),(V(-1.0,12.8,-6.2),3.0),(V(-4.4,8.6,4.0),1.9),(V(4.6,8.4,3.0),1.7),(V(3.2,8.8,-4.2),1.8),(V(.2,14.2,.4),3.8)]
+        e=Env((0,13.0,0),9.0,7.9,4.8); shape=np.random.default_rng(61)
+        cl=clusters_on(e,shape,22,3.05,.68); tips=[mix(e.c,c,.9) for c,r in cl]
         trunk=[V(0,-.6,0),V(.05,.6,0),V(.3,3.4,.1),V(-.15,6.6,0),V(.15,10.4,-.1),V(.3,15.6,0)]
-        col=bark("#4c3a32","#7c5c4a",moss="#56743a",moss_amt=1.9,height=9.)
-        trunk_and_limbs(M,rng,far,trunk,[1.55,1.05,.82,.68,.5,.2],clumps,col,(-.65,.3),None,11)
-        crown(M,rng,far,clumps,["#22443c","#33583c","#4c763c","#74963e","#a4b84c"],11.5,1.8,far_n=10)
-        masses=clumps[:7]
+        tp=np.array(trunk); rad=[1.55,1.12,.92,.78,.56,.22]
+        axis=lambda y: V(np.interp(y,tp[:,1],tp[:,0]),y,np.interp(y,tp[:,1],tp[:,2]))
+        radius=lambda y: float(np.interp(y,tp[:,1],rad))
+        col=bark("#5c4236","#8c6a50",moss="#56782e",moss_amt=1.5,height=9.)
+        if far==2: limb(M,[trunk[0],trunk[-2]],[1.4,.6],col,4,cap=False)
+        else:
+            great_bole(M,rng,far,axis,radius,13.0)
+            M.paint=(-.65,.3)
+            limb(M,[axis(12.6),axis(15.6)],[radius(12.6),.2],col,4 if far else 8,cap=False)
+            for k,c in enumerate(tips):   # boughs into the crown
+                if k%(4 if far else 2): continue
+                y=np.clip(c[1]-rng.uniform(2.5,5.5),5.0,13.5); a=axis(y); w=radius(y); m=mix(a,c,.45)+V(0,.10*np.linalg.norm((c-a)[[0,2]]),0)
+                limb(M,[a,m,c] if far else spline([a,m,c],3),[w*.7,w*.4,.05] if far else np.linspace(w*.72,.05,7),col,4 if far else 7,cap=False)
+            for i in range(3 if far else 6):   # roots that run on beyond the buttresses
+                a=(i*2*np.pi-1.1)/5+rng.uniform(-.15,.15) if not far else i*2.1; d=V(np.cos(a),0,np.sin(a)); l=rng.uniform(2.9,4.0)
+                pts=[d*1.2+V(0,.95,0),d*2.1+V(0,.28,0),d*l+V(rng.uniform(-.3,.3),-.15,rng.uniform(-.3,.3))]
+                limb(M,pts if far else spline(pts,3),[.45,.26,.05] if far else np.linspace(.48,.05,7),col,3 if far else 6,ridge=.1,rng=rng,cap=False)
+            M.paint=(0,0)
+        stops=["#325236","#3f6432","#527c32","#739838","#9cb046"]
+        if far: canopy(M,shape,far,e,cl,stops,3.1,4.2,hull=.48,tint=V(.95,.95,.96))
+        else: canopy(M,shape,far,e,cl,stops,13.2,2.0)
         if far==2: return
-        # buttress roots: fins that run out of the flare and dive into the ground
-        M.paint=(-.65,.3)
-        for i in range(3 if far else 7):
-            a=i*2*np.pi/(3 if far else 7)+rng.uniform(-.3,.3); d=V(np.cos(a),0,np.sin(a)); l=rng.uniform(2.1,3.1)
-            pts=[d*.25+V(0,2.9,0),d*.9+V(0,1.25,0),d*1.75+V(0,.3,0),d*l+V(rng.uniform(-.3,.3),-.15,rng.uniform(-.3,.3))]
-            limb(M,pts if far else spline(pts,2),[.16,.38,.22,.05] if far else [.1,.27,.42,.34,.24,.15,.05],col,3 if far else 6,ridge=.08,rng=rng,cap=False)
-        M.paint=(0,0)
-        sage,pale=hexc("#5e8468"),hexc("#b4ccA0")
-        for k,(c,r) in enumerate(masses):
-            for i in range(1 if far else 5):
-                a=i*1.05+k+rng.uniform(-.4,.4); q=r*rng.uniform(.25,.85)
-                strand(M,rng,c+V(np.cos(a)*q,-r*.42,np.sin(a)*q),r*rng.uniform(.55,1.15),.8 if far else .34,sage,pale,2 if far else 4)
+        sage,pale=hexc("#3f6438"),hexc("#8aa858")
+        for k in range(10 if far else 30):   # beards of moss under the crown
+            a=k*2.4; q=rng.uniform(.35,.9); d=norm(V(np.cos(a)*q,-.75,np.sin(a)*q))
+            strand(M,rng,e.at(d,.88),rng.uniform(.9,2.4),.9 if far else .55,sage,pale,2 if far else 4)
         if not far:
-            for a,y,r in ((.6,2.2,.55),(.95,2.75,.4),(.45,3.05,.3),(3.7,4.1,.5),(4.0,4.6,.33),(2.2,1.5,.34)):
-                d=V(np.cos(a),0,np.sin(a)); axis=V(np.interp(y,[0,3.6,7.2],[.05,.3,-.15]),y,0); w=np.interp(y,[.6,3.6,7.2],[.9,.7,.6])
-                shelf(M,rng,axis+d*w*.72,d,r)
+            ivy(M,rng,axis,radius,HOLLOW+1.7)
+            for a,y,r in ((HOLLOW-1.0,2.2,.55),(HOLLOW-.75,2.75,.4),(HOLLOW-1.2,3.05,.3),(3.9,4.1,.5),(4.2,4.6,.33),(2.6,1.1,.34)):
+                d=V(np.cos(a),0,np.sin(a)); shelf(M,rng,axis(y)+d*radius(y)*(1+.3*np.exp(-y/1.05)),d,r)
     return f
 
 # ---- conifers

@@ -72,7 +72,7 @@ def frond(seed):
 
 def foliage():
     atlas=Image.new("RGBA",(1024,1024),(204,204,204,0))
-    for (i,j),im in (((0,0),cluster(3,230,.105,.030)),((1,0),cluster(11,330,.082,.024,.44,15)),((0,1),needle(5)),((1,1),frond(8))):
+    for (i,j),im in (((0,0),cluster(3,470,.072,.025,.44,19)),((1,0),cluster(11,520,.064,.020,.44,17)),((0,1),needle(5)),((1,1),frond(8))):
         small=im.resize((512,512),Image.LANCZOS); atlas.paste(small,(i*512,j*512))
     a=np.array(atlas); clear=a[...,3]<8
     # spread colour under the transparent parts so mipmaps never darken the cut edges
