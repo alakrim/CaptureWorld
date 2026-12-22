@@ -41,7 +41,7 @@ static var _geos := {}
 static var _baked := {}         # measured beforehand by tools/shapes.sh
 static var _paint := {}
 ## strokes per metre, strength, hewn stone or brush, how far the strokes bend the light
-const PAINT := {"human": [1.5, 0.26, 0.0, 0.22], "golem": [0.42, 0.62, 1.0, 0.55], "treant": [0.60, 0.55, 1.0, 0.50], "turtle": [0.9, 0.34, 0.0, 0.35], "jelly": [0.5, 0.16, 0.0, 0.10], "blob": [0.5, 0.18, 0.0, 0.12], "octopus": [0.6, 0.22, 0.0, 0.15], "worm": [0.7, 0.24, 0.0, 0.18], "eyeling": [0.6, 0.18, 0.0, 0.1], "wisp": [0.6, 0.14, 0.0, 0.0], "fish": [0.7, 0.22, 0.0, 0.18], "frog": [0.7, 0.24, 0.0, 0.2], "crab": [0.7, 0.30, 0.0, 0.25], "beetle": [0.7, 0.26, 0.0, 0.2], "ray": [0.6, 0.24, 0.0, 0.2]}
+const PAINT := {"human": [1.5, 0.17, 0.0, 0.18], "golem": [0.42, 0.62, 1.0, 0.55], "treant": [0.60, 0.55, 1.0, 0.50], "turtle": [0.9, 0.34, 0.0, 0.35], "jelly": [0.5, 0.16, 0.0, 0.10], "blob": [0.5, 0.18, 0.0, 0.12], "octopus": [0.6, 0.22, 0.0, 0.15], "worm": [0.7, 0.24, 0.0, 0.18], "eyeling": [0.6, 0.18, 0.0, 0.1], "wisp": [0.6, 0.14, 0.0, 0.0], "fish": [0.7, 0.22, 0.0, 0.18], "frog": [0.7, 0.24, 0.0, 0.2], "crab": [0.7, 0.30, 0.0, 0.25], "beetle": [0.7, 0.26, 0.0, 0.2], "ray": [0.6, 0.24, 0.0, 0.2]}
 static func dress_skin(m: ShaderMaterial, plan: String, sz: float) -> void:
 	if sz <= 0.0 or DisplayServer.get_name() == "headless": m.set_shader_parameter("paint", Vector4.ZERO); return
 	var pt: Array = PAINT.get(plan, [1.0, 0.34, 0.0, 0.32]); m.set_shader_parameter("paint_tex", paint_tex("groundp")); m.set_shader_parameter("stone_tex", paint_tex("rockp")); m.set_shader_parameter("paint", Vector4(pt[0] * sqrt(maxf(sz, 0.3)), pt[1], pt[2], pt[3]))

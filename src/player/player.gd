@@ -57,6 +57,7 @@ func _ready() -> void:
 func make_human(n: String, into: Node3D) -> Node3D:
 	var m: Node3D = load("res://assets/props/%s.glb" % n).instantiate(); into.add_child(m); skel = m.find_children("*", "Skeleton3D", true, false)[0]; mat = human_mat(); for q: MeshInstance3D in m.find_children("*", "MeshInstance3D", true, false): q.material_override = mat
 	for i in skel.get_bone_count(): _b[skel.get_bone_name(i)] = i; _rest[skel.get_bone_name(i)] = skel.get_bone_rest(i).origin
+	skel.set_bone_pose_scale(_b.head, Vector3.ONE * 1.08)      # a slightly larger head reads better from afar
 	motion = WardenMotion.new(self); motion.on_step = _stepped; return m
 static func human_mat() -> ShaderMaterial:
 	var a := ShaderMaterial.new(); a.shader = load("res://shaders/beast.gdshader"); BeastModel.dress_skin(a, "human", 1.0 if Game.quality > 0 else 0.0); if Game.quality > 0: var o := ShaderMaterial.new(); o.shader = load("res://shaders/outline.gdshader"); o.set_shader_parameter("width", 0.7); a.next_pass = o

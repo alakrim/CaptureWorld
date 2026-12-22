@@ -32,7 +32,7 @@ class EyeSpec:
         if s.mood=="gentle": return min(top,.80-.10*x*out)
         return min(top,.88+.08*x*out) if s.mood=="bright" else top
 
-def eye(M,skin,c,n,r,iris,bone,mood,head_centre,lidc=None,white=None,slit=False):
+def eye(M,skin,c,n,r,iris,bone,mood,head_centre,lidc=None,white=None,slit=False,person=False):
     n=norm(n); up=V(0,1,0); up=norm(up-n*np.dot(up,n)) if abs(n[1])<.97 else norm(V(0,0,1)-n*n[2]); x=np.cross(up,n)
     dx=c[0]-head_centre[0]; away=V(np.sign(dx),0,.6) if abs(dx)>.02 else c-head_centre; out=1. if np.dot(x,away)>=0 else -1.   # the outer corner lies away from the nose and further back
     if mood=="proud": x,up=x*np.cos(.16)+up*np.sin(.16)*out,up*np.cos(.16)-x*np.sin(.16)*out      # a slanted almond
@@ -43,7 +43,7 @@ def eye(M,skin,c,n,r,iris,bone,mood,head_centre,lidc=None,white=None,slit=False)
         q=c+x*lx*r+up*ly*r*tall; p=skin.cast(q,n,r*1.6); bulge=r*.16*max(0,1-(lx*lx+ly*ly))
         return p+n*(lift+bulge)
     def clip(lx,ly):
-        cx=float(np.clip(lx,-1,1)); return cx, min(ly,sp.lid(cx,out))
+        cx=float(np.clip(lx,-1,1)); return cx, max(min(ly,sp.lid(cx,out)*(.80 if person else 1.)),-.80 if person else -9.)
     def disc(cx,cy,rx,ry,rings,cols,seg,lift,glow=0.):
         P=[put(*clip(cx,cy),lift)]; C=[cols[0](0,0)]; idx=[]
         for q,col in zip(rings,cols[1:]):
@@ -60,6 +60,7 @@ def eye(M,skin,c,n,r,iris,bone,mood,head_centre,lidc=None,white=None,slit=False)
     sw=lambda u,v: mix(white,white*V(.74,.72,.86),np.clip(v*1.3+.1,0,1))
     disc(0,0,.96,.98,(.55,.86,1.0),(sw,sw,sw,lambda u,v: sw(u,v)*V(.86,.8,.84)),18,.004,.08)
     ix,iy=-out*.07,-.06; ir,iry=.69,.75
+    if person: iy=-.02; ir,iry=.70,.90      # a resting eye: both lids touch the iris, so nobody stares
     ig=lambda u,v: np.clip(mix(iris*.42,mix(iris,V(1,1,.9),.38),np.clip(.5-v*.8,0,1)),0,1)
     disc(ix,iy,ir,iry,(.56,.82,.83,1.0),(k(iris*.8),ig,ig,k(iris*.26),k(iris*.26)),14,.007,.18)
     disc(ix,iy+.05,.14 if slit else .31,.55 if slit else .40,(1.0,),(k(DARK*.55),k(DARK*.55)),10,.009)
@@ -68,7 +69,7 @@ def eye(M,skin,c,n,r,iris,bone,mood,head_centre,lidc=None,white=None,slit=False)
     # the upper lid: a bold tapered stroke with a flick at the outer corner
     P=[];F=[];steps=11
     for i in range(steps):
-        t=i/(steps-1); lx=-1.0+2.0*t; lx*=1.02; top=sp.lid(float(np.clip(lx,-1,1)),out); th=.07+.19*np.sin(np.pi*np.clip(t,.06,.94))**.8
+        t=i/(steps-1); lx=-1.0+2.0*t; lx*=1.02; top=sp.lid(float(np.clip(lx,-1,1)),out)*(.80 if person else 1.); th=.07+.19*np.sin(np.pi*np.clip(t,.06,.94))**.8
         if mood=="sleepy": th*=1.2
         P.append(put(lx,top-.05,.014)); P.append(put(lx*1.05,top+th,.010))
     a_=len(P); P.append(put(out*1.34,sp.lid(out*.98,out)+.20,.008)); e=(steps-1) if out>0 else 0
@@ -78,7 +79,7 @@ def eye(M,skin,c,n,r,iris,bone,mood,head_centre,lidc=None,white=None,slit=False)
     # a thin lower lash on the outer half
     P=[];F=[]
     for i in range(5):
-        a=-np.pi/2+out*(.15+i*.3); P.append(put(np.cos(a)*.98,np.sin(a)*.98,.009)); P.append(put(np.cos(a)*1.10,np.sin(a)*1.10,.007))
+        a=-np.pi/2+out*(.15+i*.3); f_=.82 if person else 1.; P.append(put(np.cos(a)*.98,np.sin(a)*.98*f_,.009)); P.append(put(np.cos(a)*1.10,np.sin(a)*1.10*f_,.007))
     for i in range(4): F+=[(2*i,2*i+1,2*i+2),(2*i+1,2*i+3,2*i+2)]
     P=np.array(P); N=np.tile(n,(len(P),1)); M.add(P,M._orient(P,np.array(F),N),N,lidc*1.3,(0,0),bone)
     return dict(c=c,n=n,x=x,up=up,out=out,r=r,tall=tall,put=put)

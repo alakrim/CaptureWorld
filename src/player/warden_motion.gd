@@ -59,20 +59,23 @@ func step(dt: float) -> void:
 	phase += dt * minf(v / stride, 3.0) if climb < 0.5 else dt * 1.7; var c := phase * TAU
 	if on_step.is_valid() and mv > 0.4 and int(phase * 2.0) != int(was * 2.0): on_step.call(run)
 	var br := sin(t * 1.9)
+	# standing at ease: the weight rests on one leg, the other foot is set out a little, and now and then they change
+	_ease = lerpf(_ease, calm * (1.0 if fmod(t, 23.0) < 13.0 else -1.0), 1.0 - exp(-dt * 2.6))
 
 	# ---- trunk
-	var hip := Vector3(sin(c) * 0.018 * mv + sin(t * 0.55) * 0.022 * calm, 0.0, 0.0)
+	var hip := Vector3(sin(c) * 0.018 * mv + 0.040 * _ease + sin(t * 0.55) * 0.006 * calm, 0.0, 0.0)
 	# walking vaults over the standing leg; running sinks on the landing and flies between
 	hip.y = lerpf(-0.042 + 0.022 * cos(2.0 * (c - TAU * 0.30)), -0.070 - 0.012 * spr - (0.036 + 0.010 * spr) * cos(2.0 * (c - TAU * duty * 0.55)), run) * mv - cr * 0.30 + br * 0.004 - clampf(_dip, -0.05, 0.42) - 0.11 * skid - 0.012 * (1.0 - mv)
-	var pitch := -0.05 * mv - 0.17 * run - 0.15 * spr - p.grade * 0.13 * mv - cr * 0.34 + _lean.x - clampf(_dip, 0.0, 0.4) * 0.6 + _rec * 0.35 + 0.26 * skid; var yaw := cos(c) * lerpf(0.09, 0.17, run) * mv; var roll := sin(c) * lerpf(0.045, 0.03, run) * mv + _lean.y + _rec * _side * 0.3 - sin(t * 0.55) * 0.018 * calm
-	var cx := br * 0.014 - cr * 0.10 - _dip * 0.3 - (0.06 + 0.04 * sin(2.0 * c + 0.6)) * run * mv; var cy := -cos(c - 0.25) * lerpf(0.19, 0.40 + 0.08 * spr, run) * mv; var cz := -sin(c) * 0.04 * mv + sin(t * 0.55) * 0.02 * calm - _lean.y * 0.35
+	var pitch := -0.05 * mv - 0.17 * run - 0.15 * spr - p.grade * 0.13 * mv - cr * 0.34 + _lean.x - clampf(_dip, 0.0, 0.4) * 0.6 + _rec * 0.35 + 0.26 * skid; var yaw := cos(c) * lerpf(0.09, 0.17, run) * mv; var roll := sin(c) * lerpf(0.045, 0.03, run) * mv + _lean.y + _rec * _side * 0.3 + 0.060 * _ease
+	var cx := br * 0.014 - cr * 0.10 - _dip * 0.3 - (0.06 + 0.04 * sin(2.0 * c + 0.6)) * run * mv; var cy := -cos(c - 0.25) * lerpf(0.19, 0.40 + 0.08 * spr, run) * mv; var cz := -sin(c) * 0.04 * mv - 0.085 * _ease - _lean.y * 0.35
 	var ax := PackedFloat32Array([0.0, 0.0]); var ay := PackedFloat32Array([0.0, 0.0]); var az := PackedFloat32Array([0.0, 0.0]); var ex := PackedFloat32Array([0.0, 0.0])
 	for i in 2:
 		var q := cos(c + (PI if i == 0 else 0.0)); var sd := -1.0 if i == 0 else 1.0
 		q = cos(c - 0.20 + (PI if i == 0 else 0.0))          # the arms trail the legs a little
 		ax[i] = q * lerpf(0.42, 0.80 + 0.22 * spr, run) * mv - 0.14 * run * mv + br * 0.012 + cr * 0.35 + 0.05 * calm + 0.35 * skid; az[i] = sd * (0.10 + 0.04 * run + cr * 0.22 + absf(_rec) * 0.6 + _dip * 0.8 + 0.45 * skid)
 		ex[i] = 0.24 + (0.14 + maxf(0.0, q) * 0.34) * mv * (1.0 - run) + (1.22 + q * 0.42) * run * mv + cr * 0.6 + 0.4 * skid; ay[i] = -sd * 0.28 * run * mv
-	cy += 0.3 * skid * signf(_lean.y)
+	cy += 0.3 * skid * signf(_lean.y) + 0.07 * _ease
+	for i in 2: ex[i] += 0.16 * calm; ay[i] += (0.20 if i == 0 else -0.20) * calm; az[i] += (-0.02 if i == 0 else 0.02) * calm
 
 	# ---- in the air
 	if air > 0.0:
@@ -150,7 +153,7 @@ func step(dt: float) -> void:
 	_legs(hip, pitch, yaw, roll, knee, stepf, mv, run, duty, cr, air, gl, swim, ride, climb, tuck, dn)
 	p.skel.set_bone_pose_scale(p._b.eyes, Vector3(1, 0.1 if dn > 0.5 or fmod(t, 3.7) < 0.12 or _rec > 0.12 or (act == "stretch" and act_t > 0.6 and act_t < 1.7) else 1.0, 1))
 
-var _front := 0.0; var _back := 0.0; var _spr := 0.0; var _dt := 0.016; var _skid := 0.0; var _sink := 0.0
+var _front := 0.0; var _back := 0.0; var _spr := 0.0; var _dt := 0.016; var _skid := 0.0; var _sink := 0.0; var _ease := 0.0
 # standing feet: where each one is on the ground, and the small step that brings it back under the body
 var _plant := [Vector3.INF, Vector3.INF]; var _from := [Vector3.ZERO, Vector3.ZERO]; var _go := [1.0, 1.0]; var _last := [Vector3(-0.112, 0.095, 0.0), Vector3(0.112, 0.095, 0.0)]; var _deck := 0.0
 # where the ankle is (z, y) when the boot tips over its ball (tip > 0, heel up) or its heel (tip < 0), from the spot it stands on
@@ -202,14 +205,14 @@ func _legs(hip: Vector3, pitch: float, yaw: float, roll: float, knee: float, ste
 ## A standing foot keeps its place in the world. When the body has turned or drifted away from it, it takes a small step,
 ## one foot after the other. Returns the ankle, seen from the body.
 func _stand(i: int, sd: float, xf: Transform3D, own: bool, cr: float, skid: float) -> Vector3:
-	var W: World = Game.world; var want := xf * Vector3(sd * (0.112 + 0.05 * cr), 0.0, (-0.05 if i == 0 else 0.05) * (1.0 + 2.2 * cr)); if own: want.y = lerpf(clampf(W.height_at(want.x, want.z), want.y - 0.36, want.y + 0.36), want.y, _deck)
+	var W: World = Game.world; var want := xf * Vector3(sd * (0.112 + 0.05 * cr), 0.0, (-0.05 if i == 0 else 0.05) * (1.0 + 2.2 * cr)) + xf.basis * Vector3(sd * 0.035, 0.0, -0.075) * maxf(0.0, -_ease * sd); if own: want.y = lerpf(clampf(W.height_at(want.x, want.z), want.y - 0.36, want.y + 0.36), want.y, _deck)
 	var now: Vector3 = _plant[i]
 	if now == Vector3.INF:
 		var was: Vector3 = _last[i]; now = xf * (was - Vector3(0, 0.095, 0)); _from[i] = now; _go[i] = 0.0 if was.y > 0.15 or skid > 0.0 else 1.0
 		if _go[i] >= 1.0: now.y = want.y
 	var away := Vector2(now.x - want.x, now.z - want.z).length()
 	if away > 0.9: now = want; _go[i] = 1.0
-	elif _go[i] >= 1.0 and _go[1 - i] >= 0.8 and away > 0.10: _from[i] = now; _go[i] = 0.0
+	elif _go[i] >= 1.0 and _go[1 - i] >= 0.8 and away > (0.10 if absf(_ease) < 0.7 else 0.045): _from[i] = now; _go[i] = 0.0
 	var lift := 0.0
 	if _go[i] < 1.0: _go[i] = minf(1.0, _go[i] + _dt * 5.5); var k: float = _go[i]; now = _from[i].lerp(want, k * k * (3.0 - 2.0 * k)); lift = 0.055 * sin(PI * k)
 	_plant[i] = now; return xf.affine_inverse() * now + Vector3(0, 0.095 + lift, 0)

@@ -81,9 +81,9 @@ def pad(M,c,half,col,bone,p=4.,seg=12,ring=8,col2=None,yaw=0.,pitch=0.):
 # ------------------------------------------------------------------ head
 def head(M,o):
     s=rig(); sk=o["skin"]; w=o.get("face",1.)
-    s.ell(HC,V(.103*w,.118,.112),"head","skin",.02); s.ell(V(0,1.562,-.022),V(.084*w,.064,.083),"head","skin",.045)
-    s.cone(V(0,1.556,-.05),V(0,1.515,-.074),.038,.019*w,"head","skin",.035)
-    s.cone(V(0,1.585,-.108),V(0,1.562,-.119),.006,.010,"head","skin",.016)
+    s.ell(HC+V(0,.006,0),V(.101*w,.111,.111),"head","skin",.02); s.ell(V(0,1.562,-.024),V(.074*w,.062,.080),"head","skin",.045)
+    s.cone(V(0,1.556,-.05),V(0,1.515,-.074),.032,.0145*w,"head","skin",.035)
+    s.cone(V(0,1.585,-.108),V(0,1.562,-.119),.005,.0085,"head","skin",.018)
     for q in(-1,1): s.ell(V(q*.103*w,1.578,.008),V(.016,.031,.022),"head","ear",.012)
     s.cone(V(0,1.40,.012),V(0,1.52,.004),.052,.045,"neck","neck",.022)
     def col(v,n,P):
@@ -93,15 +93,16 @@ def head(M,o):
             d=np.linalg.norm(v-V(q*.112*w,1.578,.004),axis=1); c=mix(c,X("#d8836a"),(smooth(.024,.008,d)*.6)[:,None])
         tip=np.linalg.norm(v-V(0,1.563,-.122),axis=1); c=mix(c,X("#f08878"),(smooth(.02,.004,tip)*.3)[:,None])
         return mix(c,mul(sk,.8),(smooth(1.50,1.45,v[:,1])*.6)[:,None])
-    m=piece(M,s,900,.0075,col); skin=faces.Skin(s,m["v"],m["f"]); hair=o["hair"]
-    mood="gentle" if o.get("old") else "calm" if o.get("male",True) else "bright"
+    m=piece(M,s,900,.0075,col); M.a[-1]=M.a[-1]*(1-.8*smooth(.034,.012,np.linalg.norm(m["v"]-V(0,1.566,-.118),axis=1)))      # no ink round the nose
+    skin=faces.Skin(s,m["v"],m["f"]); hair=o["hair"]
+    mood="gentle" if o.get("old") or o.get("male",True) else "bright"
     for q in(-1,1):
-        d=norm(V(q*.43,-.11,-1)); p=s.surf(HC,d); nn=norm(s.grad(p[None])[0]*.5+V(0,0,-1))
-        faces.eye(M,skin,p,nn,.0215 if not o.get("old") else .018,o["iris"],"eyes",mood,V(0,p[1],0),mul(hair,.45),X("#fbf6f0"))
+        d=norm(V(q*.425,-.125,-1)); p=s.surf(HC,d); nn=norm(s.grad(p[None])[0]*.5+V(0,0,-1))
+        faces.eye(M,skin,p,nn,.0262 if not o.get("old") else .0205,o["iris"],"eyes",mood,V(0,p[1],0),mul(hair,.45),X("#fbf6f0"),person=True)
         # brows
-        by=1.625 if not o.get("old") else 1.618
+        by=1.631 if not o.get("old") else 1.618
         pts=[V(q*x,by+y,-.12) for x,y in((.018,-.004),(.036,.004),(.056,.004),(.072,-.006))]
-        faces.stroke(M,skin,pts,norm(V(q*.3,0,-1)),.0052 if o.get("male",True) else .0034,"head",mul(hair,.7) if not o.get("old") else mul(hair,.92),.004)
+        faces.stroke(M,skin,pts,norm(V(q*.3,0,-1)),.0060 if o.get("male",True) else .0040,"head",mul(hair,.7) if not o.get("old") else mul(hair,.92),.004)
     faces.stroke(M,skin,[V(x,1.532+abs(x)*.14,-.115) for x in np.linspace(-.022,.022,6)],V(0,0,-1),.0028,"head",mix(X("#8a3a34"),sk,.15),.003)
     if not o.get("male",True): faces.stroke(M,skin,[V(x,1.526,-.11) for x in np.linspace(-.012,.012,4)],V(0,0,-1),.0036,"head",X("#d8706c"),.003)
     return s
@@ -296,7 +297,7 @@ def torso(M,o):
 
 def collar(M,s,o,col):
     """a soft folded collar or scarf"""
-    def ring(y,rx,rz,dip,n=13): return [V(np.sin(a)*rx,y-dip*max(0,np.cos(a))**3,.012-np.cos(a)*rz) for a in np.linspace(0,2*np.pi,n)]
+    def ring(y,rx,rz,dip,n=13): return [V(np.sin(a)*rx,y-dip*max(0,np.cos(a))**3,.012-np.cos(a)*rz) for a in np.linspace(-np.pi,np.pi,n)]      # the seam lies at the nape
     tube(M,s,ring(1.447,.058,.064,.028),[.023]*13,col,bone="chest",sides=5)
     if o.get("scarf"):
         tube(M,s,ring(1.425,.078,.082,.045),[.027]*13,mul(col,.88),bone="chest",sides=5)

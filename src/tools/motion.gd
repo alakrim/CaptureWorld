@@ -8,6 +8,15 @@ func _ready() -> void:
 	var env := WorldEnvironment.new(); env.environment = Environment.new(); add_child(env); env.environment.background_mode = Environment.BG_COLOR; env.environment.background_color = Color("#a9cfe0")
 	env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; env.environment.ambient_light_color = Color("#a9c4e8"); env.environment.ambient_light_energy = 0.6
 	var sun := DirectionalLight3D.new(); sun.rotation_degrees = Vector3(-45, 20, 0); sun.light_color = Color("#fff2d8"); sun.light_energy = 0.54; add_child(sun)
+	if id == "people":
+		# everybody at ease, whole and close up: motion.tscn -- out.png people [seconds]
+		var who := ["warden", "warden_b", "npc_elder", "npc_smith", "npc_scout", "npc_carter", "npc_healer"]; var pc := Camera3D.new(); pc.projection = Camera3D.PROJECTION_ORTHOGONAL; pc.size = 5.6; add_child(pc); pc.position = Vector3(3.3, -0.55, 20)
+		for i in who.size():
+			for big in 2:
+				seed(4 + i); var q := Player.new(); q.set_process(false); q.set_script(load("res://src/tools/dummy.gd")); q.set_meta("look", who[i]); add_child(q); q.position = Vector3(i * 1.1, 0.05 if big == 0 else -5.9, 0); q.scale = Vector3.ONE * (1.0 if big == 0 else 2.6); q.model.rotation.y = PI + (0.45 if big == 0 else -0.35); q.grounded = true; q.motion.t = float(a[2]) if a.size() > 2 else 1.0; q.motion._next = 99.0
+				for k in 90: q.pose(0.033)
+		for i in 6: await get_tree().process_frame
+		get_viewport().get_texture().get_image().save_png(a[0]); get_tree().quit(); return
 	var rows: Array = WROWS if human else ROWS; var sz: float = 1.0 if human else float(DB.beasts[id].visual.size); var w := (1.7 if human else 2.3) * sz; var h := (2.1 if human else 1.75) * sz
 	var cam := Camera3D.new(); cam.projection = Camera3D.PROJECTION_ORTHOGONAL; cam.size = rows.size() * h; add_child(cam); cam.position = Vector3((COLS - 1) * w * 0.5, -(rows.size() - 1) * h * 0.5 + h * 0.42, 40)
 	for r in rows.size():
