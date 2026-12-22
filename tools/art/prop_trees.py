@@ -34,71 +34,100 @@ def roots(M,rng,n,r,reach,col):
         a=i*2*np.pi/n+rng.uniform(-.4,.4); d=V(np.cos(a),0,np.sin(a)); l=reach*rng.uniform(.75,1.2)
         limb(M,spline([d*r*.35+V(0,r*1.5,0),d*r*.95+V(0,r*.32,0),d*l+V(0,-.12,0)],2),np.linspace(r*.42,r*.07,5),col,5,cap=True,rng=rng)
 
-def crown_tree(M,rng,far,clumps,trunk_pts,trunk_r,col,stops,cards,cell="leaf",card=1.,root=(5,1.2),limbs=True,paint=(-.55,.35),far_cards=5,far_size=1.65):
-    cs=np.array([c for c,r in clumps]); rs=np.array([r for c,r in clumps])
-    y0=(cs[:,1]-rs*.75).min(); y1=(cs[:,1]+rs*.8).max(); C=(cs*rs[:,None]**2).sum(0)/(rs**2).sum(); R=np.linalg.norm(cs-C,axis=1).max()+rs.mean()
-    color=shade_of(stops,y0,y1)
-    M.paint=paint
-    if far==2:   # horizon stand-in: a few facets per tuft
-        limb(M,[trunk_pts[0],trunk_pts[-2]],[trunk_r[1],trunk_r[-2]],col,3,cap=False); M.paint=(0,0)
-        for c,r in clumps: octa(M,c,r*.95,lambda p,d: ramp(stops,.22+.5*np.clip(d[1]*.55+.45,0,1)*np.clip((p[1]-y0)/(y1-y0)+.3,0,1)),rng,.25,.82)
-        return
-    if far:
-        limb(M,trunk_pts,trunk_r,col,5,cap=False)
-    else:
-        pts=spline(trunk_pts,3); limb(M,pts,np.interp(np.linspace(0,1,len(pts)),np.linspace(0,1,len(trunk_r)),trunk_r),col,11 if trunk_r[0]>1.2 else 9,ridge=.11,rng=rng,cap=False)
-        if root: roots(M,rng,root[0],trunk_r[1],root[1],col)
-        if limbs:
-            tp=np.asarray(trunk_pts,float); top=tp[-1,1]
-            for c,r in clumps:
-                y=np.clip(c[1]-rng.uniform(2.2,3.6)*r*.8,top*.55,top*.98)
-                a=V(np.interp(y,tp[:,1],tp[:,0]),y,np.interp(y,tp[:,1],tp[:,2])); b=np.asarray(c,float)
-                m=mix(a,b,.5)+V(0,-.18*np.linalg.norm((b-a)[[0,2]]),0)+rng.normal(0,.12,3)
-                w=np.interp(y,tp[:,1],np.interp(np.linspace(0,1,len(tp)),np.linspace(0,1,len(trunk_r)),trunk_r))
-                limb(M,spline([a,m,b],2),np.linspace(w*.62,.05,5),col,5,cap=False)
-    M.paint=(0,0)
-    core=lambda p,d: ramp(stops,.14+.36*np.clip(d[1]*.6+.4,0,1)*np.clip((p[1]-y0)/(y1-y0)+.45,0,1))
-    for c,r in clumps:
-        tint=hue(rng)
-        if far:
-            leafy(M,c,r*.78,core,rng,cell,-1,tint=tint)
-            clump(M,c,r,far_cards,rng,color,(C,R),far_size,cell,.15,tilt=.45,out=.7,tint=tint)
-        else:
-            leafy(M,c,r*.6,core,rng,cell,0,tint=tint)
-            clump(M,c,r,max(14,int(cards*(r/rs.mean())**1.4)),rng,color,(C,R),card,cell,.3,tint=tint)
+FARK=V(.86,.86,.93)   # far crowns catch no shadow of their own: matched on screen to the near crown
 
-def ring(rng,n,rad,y,r,a0=0.,jy=.35,jr=.12):
-    out=[]
-    for i in range(n):
-        a=a0+i*2*np.pi/n+rng.uniform(-.22,.22); q=rad*rng.uniform(.92,1.08)
-        out.append((V(np.cos(a)*q,y+rng.uniform(-jy,jy),np.sin(a)*q),r*rng.uniform(1-jr,1+jr)))
-    return out
+def crown_tree(M,rng,far,masses,trunk_pts,trunk_r,col,stops,cards,cell="leaf",card=1.,root=(5,1.2),paint=(-.55,.35),far_cards=5,far_size=1.6):
+    """a crown of a few separate cloud-like masses, each a main tuft with smaller ones bulging off it,
+    lit on top and shaded beneath on its own, with sky between them. masses: [(centre, radius)]"""
+    tp=np.asarray(trunk_pts,float)
+    trunk_at=lambda y: V(np.interp(y,tp[:,1],tp[:,0]),y,np.interp(y,tp[:,1],tp[:,2]))
+    rad_at=lambda y: np.interp(y,tp[:,1],np.interp(np.linspace(0,1,len(tp)),np.linspace(0,1,len(trunk_r)),trunk_r))
+    y0=min(c[1]-r*.7 for c,r in masses); y1=max(c[1]+r*.7 for c,r in masses)
+    M.paint=paint
+    if far==2: limb(M,[trunk_pts[0],trunk_pts[-2]],[trunk_r[1],trunk_r[-2]],col,3,cap=False)
+    elif far: limb(M,trunk_pts,trunk_r,col,5,cap=False)
+    else:
+        pts=spline(trunk_pts,3); limb(M,pts,np.interp(np.linspace(0,1,len(pts)),np.linspace(0,1,len(trunk_r)),trunk_r),col,11 if trunk_r[1]>.7 else 8,ridge=.09,rng=rng,cap=False)
+        if root: roots(M,rng,root[0],trunk_r[1],root[1],col)
+    if far!=2:   # a limb runs into every mass, seen through the gaps
+        for c,r in masses:
+            y=np.clip(c[1]-rng.uniform(1.2,1.7)*r,tp[-1,1]*.45,tp[-1,1]*.96); a=trunk_at(y); b=np.asarray(c,float)-V(0,r*.15,0)
+            m=mix(a,b,.5)+V(0,-.12*np.linalg.norm((b-a)[[0,2]]),0)+rng.normal(0,.1,3); w=rad_at(y)
+            limb(M,[a,m,b] if far else spline([a,m,b],2),[w*.75,w*.4,.04] if far else np.linspace(w*.72,.04,5),col,3 if far else 5,cap=False)
+    M.paint=(0,0)
+    for k,(c,r) in enumerate(masses):
+        c=np.asarray(c,float); tint=hue(rng)*(FARK if far else 1)
+        def color(p,d,sh,c=c,r=r):
+            t=.5+.62*np.clip((p[1]-c[1])/(r*1.1),-1,1)*.8+.12*(c[1]-y0)/(y1-y0)+.05*d[0]+sh
+            return ramp(stops,t)*V(.93,.95,1.1)*(1+.05*noise3(p,1.3))
+        core=lambda p,d,c=c,r=r: ramp(stops,.2+.45*np.clip((p[1]-c[1])/r+.45,0,1))*V(.93,.95,1.1)
+        a0=rng.uniform(0,6.3); n=3
+        bumps=[(c,r*.82)]+[(c+V(np.cos(a0+i*2.094)*r*.72,rng.uniform(-.22,.12)*r,np.sin(a0+i*2.094)*r*.72),r*rng.uniform(.5,.64)) for i in range(n)]
+        if far==2:
+            octa(M,c+V(0,.05*r,0),r*1.16,lambda p,d: ramp(stops,.22+.6*np.clip(d[1]*.6+.45,0,1))*V(.93,.95,1.1)*FARK,rng,.25,.7); continue
+        if far:
+            leafy(M,c,r*.86,core,rng,cell,-1,squash=.7,tint=tint)
+            for q,(cc,rr) in enumerate(bumps): clump(M,cc,rr,far_cards if q==0 else 2,rng,color,(c,r),far_size,cell,.15,squash=.72,tilt=.45,out=.7,tint=tint)
+            continue
+        leafy(M,c,r*.6,core,rng,cell,0,squash=.7,tint=tint)
+        for q,(cc,rr) in enumerate(bumps):
+            if q: leafy(M,cc,rr*.55,core,rng,cell,-1,squash=.72,tint=tint)
+            clump(M,cc,rr,int(cards*(1.0 if q==0 else .5)*(r/1.7)**.8),rng,color,(c,r),card,cell,.3,squash=.72,tint=tint)
 
 def oak(far):
     def f(M,rng):
-        g=np.random.default_rng(11)
-        cl=[(V(.2,9.9,-.1),1.75)]+ring(g,5,2.85,6.9,1.55,.3,.55)+ring(g,3,1.75,8.75,1.5,1.0,.3)+ring(g,2,2.55,5.25,1.02,2.2,.2)+[(V(-.1,7.5,.2),1.7)]
-        crown_tree(M,rng,far,cl,[V(0,-.45,0),V(.04,.35,0),V(.16,2.2,.05),V(-.05,4.1,0),V(.08,6.0,-.05),V(.1,8.2,0)],[.92,.58,.46,.38,.26,.12],
-                   bark("#63463a","#8d6e4c"),OAK_C,40,"leaf",1.0,(6,1.35))
+        masses=[(V(.3,8.7,-.2),2.25),(V(-3.1,6.9,.5),1.9),(V(3.15,6.5,-.5),1.85),(V(.7,5.8,2.8),1.55),(V(-.5,6.9,-3.0),1.6)]
+        crown_tree(M,rng,far,masses,[V(0,-.45,0),V(.03,.4,0),V(.14,2.1,.05),V(-.05,3.9,0),V(.06,5.8,-.05),V(.2,8.3,-.1)],[.5,.31,.25,.22,.16,.07],
+                   bark("#63463a","#8d6e4c"),OAK_C,24,"leaf",1.12,(5,.78))
     return f
 def birch(far):
     def f(M,rng):
-        g=np.random.default_rng(5)
-        cl=[(V(.25,8.7,0),1.15),(V(-.55,7.7,.4),1.2),(V(1.0,7.2,-.5),1.15),(V(-1.35,6.4,-.55),1.0),(V(.9,5.9,.9),1.05),(V(-.3,5.6,1.3),.8),(V(.1,6.9,-.9),.95),(V(1.65,6.3,.2),.85),(V(-1.3,7.0,.9),.8)]
+        masses=[(V(.3,8.4,0),1.5),(V(-1.5,6.8,-.4),1.3),(V(1.65,6.3,.3),1.25),(V(-.1,5.6,1.5),1.05)]
         white,dark=hexc("#e6e2d4"),hexc("#4a4440")
         def col(p,n):
             band=smooth(.30,.46,noise3(V(p[0]*.6,p[1]*3.4,p[2]*.6),1.6))
             q=mix(white,hexc("#c4bfb4"),smooth(-.2,.8,-n[0])); q=mix(q,dark,band*.9)
             return mix(q,hexc("#5a5448"),smooth(1.1,0,p[1]))
-        crown_tree(M,rng,far,cl,[V(0,-.45,0),V(0,.3,0),V(.18,2.3,.05),V(.02,4.6,0),V(.16,6.7,-.05),V(.25,8.3,0)],[.45,.29,.23,.18,.12,.06],
-                   col,BIRCH_C,34,"small",1.08,(4,.65),paint=(-.25,.6))
+        crown_tree(M,rng,far,masses,[V(0,-.45,0),V(0,.3,0),V(.18,2.3,.05),V(.02,4.6,0),V(.16,6.7,-.05),V(.3,8.3,0)],[.25,.15,.115,.095,.065,.035],
+                   col,BIRCH_C,22,"small",1.22,(4,.34),paint=(-.25,.6))
     return f
+def strand(M,rng,p,L,w,c0,c1,n=3,sway=.45,glow=0.):
+    """a beard of hanging moss"""
+    drift=V(rng.uniform(-.18,.18),0,rng.uniform(-.18,.18)); a=rng.uniform(0,3.14); side=V(np.cos(a),0,np.sin(a))
+    pts=[p+drift*t*t-V(0,L*t,0) for t in np.linspace(0,1,n)]
+    ribbon(M,pts,[side]*n,[w*(1-.55*t) for t in np.linspace(0,1,n)],[mix(c0,c1,t) for t in np.linspace(0,1,n)],[norm(V(-side[2],.7,side[0]))]*n,[sway*t for t in np.linspace(0,1,n)],"needle",glow=glow)
+def shelf(M,rng,p,out,r):
+    """a glowing bracket fungus on the bark"""
+    out=norm(out); s=V(-out[2],0,out[0]); n=9
+    r*=1.15; p=p-out*r*.3
+    rim=[p+(s*np.cos(a)+out*np.sin(a)*.85)*r for a in np.linspace(0,np.pi,n)]; top=p+out*r*.3+V(0,r*.5,0); under=p-V(0,r*.55,0)
+    for i in range(n-1):
+        for c,cols,g in ((top,[hexc("#8a5a3c"),hexc("#d8a866"),hexc("#f0d49a")],.08),(under,[hexc("#3a8a80"),hexc("#7ad8c0"),hexc("#9ae8d0")],.5)):
+            P=np.array([c,rim[i],rim[i+1]]); N=np.cross(P[1]-P[0],P[2]-P[0]); N=norm(N*np.sign(N[1] if c is top else -N[1]))
+            M.add(P,M._orient(P,np.array([(0,1,2)]),np.tile(N,(3,1))),np.tile(N,(3,1)),cols,(g,0))
 def giant(far):
     def f(M,rng):
-        g=np.random.default_rng(23)
-        cl=[(V(.4,17.6,-.3),3.0)]+ring(g,6,5.6,12.6,2.7,.2,.9)+ring(g,4,3.4,15.6,2.8,.9,.5)+ring(g,3,5.6,10.1,1.9,1.9,.4)+[(V(-.3,13.4,.4),3.2),(V(.5,11,-.6),2.4)]
-        crown_tree(M,rng,far,cl,[V(0,-.6,0),V(.05,.5,0),V(.3,3.6,.1),V(-.15,7.2,0),V(.15,10.8,-.1),V(.2,14.6,0)],[2.0,1.32,1.02,.86,.62,.3],
-                   bark("#55402f","#7d6044",moss_amt=1.5,height=9.),GIANT_C,46,"leaf",.86,(8,3.0),paint=(-.65,.3),far_cards=3,far_size=1.9)
+        masses=[(V(.4,17.4,-.3),3.7),(V(-6.0,13.0,.8),3.25),(V(6.2,12.4,-1.0),3.15),(V(1.0,11.4,5.6),2.85),(V(-1.2,13.6,-5.6),3.0),(V(-3.6,9.6,3.4),2.0)]
+        trunk=[V(0,-.6,0),V(.05,.6,0),V(.3,3.6,.1),V(-.15,7.2,0),V(.15,10.8,-.1),V(.3,15.6,0)]
+        col=bark("#4c3a32","#73584a",moss="#54703a",moss_amt=1.9,height=9.)
+        crown_tree(M,rng,far,masses,trunk,[1.45,.9,.7,.6,.45,.2],col,GIANT_C,34,"leaf",.98,None,paint=(-.65,.3),far_cards=1,far_size=2.0)
+        if far==2: return
+        # buttress roots: fins that run out of the flare and dive into the ground
+        M.paint=(-.65,.3)
+        for i in range(3 if far else 7):
+            a=i*2*np.pi/(3 if far else 7)+rng.uniform(-.3,.3); d=V(np.cos(a),0,np.sin(a)); l=rng.uniform(2.1,3.1)
+            pts=[d*.55+V(0,2.1,0),d*1.15+V(0,.75,0),d*1.8+V(0,.22,0),d*l+V(rng.uniform(-.3,.3),-.15,rng.uniform(-.3,.3))]
+            limb(M,pts if far else spline(pts,2),[.5,.34,.2,.05] if far else np.linspace(.52,.05,7),col,3 if far else 6,ridge=.08,rng=rng,cap=False)
+        M.paint=(0,0)
+        sage,pale=hexc("#5e8468"),hexc("#b4ccA0")
+        for k,(c,r) in enumerate(masses):
+            for i in range(1 if far else 6):
+                a=i*1.05+k+rng.uniform(-.4,.4); q=r*rng.uniform(.25,.85)
+                strand(M,rng,c+V(np.cos(a)*q,-r*.42,np.sin(a)*q),r*rng.uniform(.55,1.15),.8 if far else .34,sage,pale,2 if far else 4)
+        if not far:
+            for a,y,r in ((.6,2.2,.55),(.95,2.75,.4),(.45,3.05,.3),(3.7,4.1,.5),(4.0,4.6,.33),(2.2,1.5,.34)):
+                d=V(np.cos(a),0,np.sin(a)); axis=V(np.interp(y,[0,3.6,7.2],[.05,.3,-.15]),y,0); w=np.interp(y,[.6,3.6,7.2],[.9,.7,.6])
+                shelf(M,rng,axis+d*w*.72,d,r)
     return f
 
 # ---- conifers
@@ -113,19 +142,18 @@ def skirt_cone(M,base,top,r,color0,color1,sides,rng,jag=.28,sway=.1,apex_lift=0.
         P=np.array([ring_[i],ring_[(i+1)%n],top]); N=[norm(norm(p-base)*V(1,0,1)+V(0,.75,0)) for p in P[:2]]; N.append(norm(N[0]+N[1]+V(0,.6,0)))
         M.add(P,M._orient(P,np.array([(0,1,2)]),np.array(N)),N,[color0*(1 if i%2 else 1.07),color0*(1.07 if i%2 else 1),color1],(0,sway))
 
-def pine(height,radius,tiers,per,stops,barkc=("#4a342a","#6e4e38"),lean=0.,snow=False,sweep=0.):
+def pine(height,radius,tiers,per,stops,barkc=("#4a342a","#6e4e38"),lean=0.,sweep=0.):
     def mk(far):
         def f(M,rng):
             col=bark(*barkc,moss_amt=.5,height=height*.6)
             axis=lambda t: V(lean*t*t,height*t,0)
-            frost=lambda c,k: mix(c,hexc("#e8f4ff"),k) if snow else c
             y_first=.17
             if far:   # stacked jagged cones
                 limb(M,[axis(0)+V(0,-.45,0),axis(.25)],[radius*.16,radius*.13],col,3 if far==2 else 5,cap=False)
                 nt=2 if far==2 else 5
                 for i in range(nt):
                     t=i/nt; y=y_first-.02+(.9-y_first)*t; rr=radius*((1-t)**.85*.9+.12)*(1.08 if far==2 else 1)
-                    skirt_cone(M,axis(y),axis(min(1.02,y+(.55 if far==2 else .36))),rr,frost(ramp(stops,.22+.25*t),.25),frost(ramp(stops,.62+.3*t),.65),5 if far==2 else 7,rng,.34,apex_lift=0)
+                    skirt_cone(M,axis(y),axis(min(1.02,y+(.55 if far==2 else .36))),rr,ramp(stops,.22+.25*t),ramp(stops,.62+.3*t),5 if far==2 else 7,rng,.34,apex_lift=0)
                 return
             M.paint=(-.55,.3)
             limb(M,[axis(t)+V(0,-.45 if t==0 else 0,0) for t in np.linspace(0,.93,6)],np.linspace(radius*.17,.05,6),col,8,ridge=.1,rng=rng,cap=False)
@@ -133,7 +161,7 @@ def pine(height,radius,tiers,per,stops,barkc=("#4a342a","#6e4e38"),lean=0.,snow=
             M.paint=(0,0)
             for i in range(5):   # a dense heart, so the silhouette stays a full cone
                 t=i/5; y=y_first+.05+(.86-y_first)*t; rr=radius*((1-t)**.85*.62+.08)
-                skirt_cone(M,axis(y),axis(min(.99,y+.27)),rr,frost(ramp(stops,.16+.3*t),.2),frost(ramp(stops,.4+.3*t),.45),6,rng,.25)
+                skirt_cone(M,axis(y),axis(min(.99,y+.27)),rr,ramp(stops,.16+.3*t),ramp(stops,.4+.3*t),6,rng,.25)
             for i in range(tiers):
                 t=i/(tiers-1); y=y_first+(.92-y_first)*t; rr=radius*((1-t)**.85*.92+.14)
                 for k in range(per):
@@ -145,17 +173,15 @@ def pine(height,radius,tiers,per,stops,barkc=("#4a342a","#6e4e38"),lean=0.,snow=
                     tw=rng.uniform(-.3,.3); sv=[norm(s+V(0,tw,0))]*3
                     base=.24+.42*t+rng.uniform(-.09,.09)
                     cols=[ramp(stops,base-.1),ramp(stops,base+.16),ramp(stops,base+.36)]
-                    if snow: cols=[frost(cols[0],.15),frost(cols[1],.55),hexc("#f4f9ff")]
                     nr=[norm(d*.35+V(0,.9,0)),norm(d*.6+V(0,.8,0)),norm(d*.85+V(0,.55,0))]
                     ribbon(M,pts,sv,wid,cols,nr,[0,.12,.3],"needle")
-            top=axis(.89); tc=ramp(stops,.8) if not snow else hexc("#f4f9ff")
+            top=axis(.89); tc=ramp(stops,.8)
             for k in range(3):
                 a=k*np.pi/3; s=V(np.cos(a),0,np.sin(a))
                 ribbon(M,[top+V(0,-height*.02,0),axis(1.04)],[s,s],[radius*.2,radius*.04],[ramp(stops,.55),tc],[norm(V(s[2],.8,-s[0]))]*2,[.1,.25],"needle")
         return f
     return mk
 PINE=pine(10.6,2.85,13,12,["#2a4c46","#355c4a","#47704c","#5f8852","#7ea05c"])
-SNOWPINE=pine(9.7,2.75,12,12,["#2e505a","#3d6462","#527a6c","#6e9280","#94b09c"],snow=True,barkc=("#43343a","#665058"))
 STORMPINE=pine(6.6,2.15,9,11,["#2c4c56","#3a5e62","#4c746c","#668a78","#8aa68c"],barkc=("#453840","#6a5656"),lean=1.15,sweep=.28)
 
 # ---- palm
@@ -195,39 +221,69 @@ def half_ribbon(M,pts,sv,widths,colors,normals,sway,side):
     P=np.array(P); F=M._orient(P,np.array(F),np.array(N)); F=np.vstack([F,F[:,::-1]]); M.add(P,F,N,C,np.array(U),uv2=np.array(U2),occ=.4)
 
 # ---- giant mushrooms
-def cap(M,c,r,h,seg,col_top,col_rim,gill,glow_gill=.55):
-    prof=[(0,h),(.34*r,h*.93),(.66*r,h*.70),(.90*r,h*.36),(1.0*r,h*.04),(.90*r,-h*.10)]
-    cols=[ramp(col_top,v) for v in (1,.85,.62,.42,.28)]+[hexc(col_rim)]
-    def lathe(pr,cols,glows,sign):
+def cap(M,c,r,h,seg,top,rim,gill,up,far=0,glow=.5):
+    """a domed cap with a wavy curled rim, pleated glowing gills beneath, leaning along `up`"""
+    c=np.asarray(c,float); up=norm(up); ax=norm(np.cross(up,V(.2,0,1))); az=np.cross(ax,up); ph=rng_phase=c[0]*3+c[2]
+    wave=lambda a,q: (.07*np.sin(3*a+ph)+.04*np.sin(5*a+ph*2))*q
+    def ring_(q,y,a): k=1+wave(a,q)*.8; return c+(ax*np.cos(a)+az*np.sin(a))*q*r*k+up*(y*h+wave(a,q*q)*r*.55)
+    prof=[(0,1.0),(.3,.97),(.62,.80),(.86,.50),(1.0,.16),(.97,-.02),(.86,-.04)] if not far else [(0,1.0),(.62,.80),(1.0,.12),(.86,-.04)]
+    cols=[ramp(top,v) for v in ((0,.12,.35,.6,.85) if not far else (0,.35,.85))]+([hexc(rim)]*2 if not far else [hexc(rim)])
+    glows=[0,0,0,.05,.14,.4,.4] if not far else [0,0,.2,.4]
+    def sheet(pr,cl,gl,under):
         P=[];N=[];C=[];U=[]
         for i,(q,y) in enumerate(pr):
-            j0,j1=max(i-1,0),min(i+1,len(pr)-1); tq,ty=pr[j1][0]-pr[j0][0],pr[j1][1]-pr[j0][1]
+            j0,j1=max(i-1,0),min(i+1,len(pr)-1); tq,ty=(pr[j1][0]-pr[j0][0])*r,(pr[j1][1]-pr[j0][1])*h
             for k in range(seg):
-                a=2*np.pi*k/seg; wob=1+.05*np.sin(a*3+c[0])*(q/r)
-                P.append(V(c[0]+np.cos(a)*q*wob,c[1]+y*wob,c[2]+np.sin(a)*q*wob)); nn=norm(V(np.cos(a)*-ty,tq,np.sin(a)*-ty))*sign
-                N.append(nn if q>0 else V(0,sign,0)); C.append(cols[i]*(1 if k%2 or sign>0 else .72)); U.append((glows[i],0))
+                a=2*np.pi*k/seg; yy=y; col=cl[i]
+                if under:
+                    yy=y+(.07 if k%2 else -.05)*(q>.2)*(q<.85); col=cl[i]*(1.12 if k%2==0 else .62)
+                P.append(ring_(q,yy,a)); nn=(ax*np.cos(a)+az*np.sin(a))*(-ty)+up*tq
+                N.append(up*(-1 if under else 1) if q==0 else norm(nn)); C.append(np.clip(col,0,1)); U.append((gl[i]*(1.0 if not under or k%2==0 else .55),0))
         F=[]
         for i in range(len(pr)-1):
             for k in range(seg):
-                a,b=i*seg+k,i*seg+(k+1)%seg; F+=[(a,b,a+seg),(b,b+seg,a+seg)]
-        P=np.array(P); M.add(P,M._orient(P,np.array(F),np.array(N)),N,C,np.array(U))
-    lathe(prof,cols,[0,0,0,0,.15,.5],1)
-    lathe([(.90*r,-h*.10),(.55*r,h*.02),(.14*r,h*.16)],[hexc(gill),hexc(gill),hexc(gill)*.7],[glow_gill,glow_gill,.2],-1)
+                a_,b_=i*seg+k,i*seg+(k+1)%seg; F+=[(a_,b_,a_+seg),(b_,b_+seg,a_+seg)]
+        P=np.array(P); N=np.array(N); M.add(P,M._orient(P,np.array(F),N),N,C,np.array(U))
+    sheet(prof,cols,glows,False)
+    g=hexc(gill)
+    sheet([(.86,-.04),(.5,.12),(.14,.26)],[g,g*.92,g*.6],[glow*.9,glow,.15],True)
+def stalk(M,rng,base,top,r,far,cols=("#6a6488","#cfc4c0","#efe4d4")):
+    mid=mix(base,top,.55)+V(rng.uniform(-.25,.25),0,rng.uniform(-.25,.25))*min(1,r*3)
+    pts=[base+V(0,-.3,0),base+V(0,.3,0),mid,top]
+    if far: limb(M,pts,[r*1.5,r*1.0,r*.66,r*.8],lambda p,n: ramp(cols,p[1]/(top[1]*.8+.01)),3 if far==2 else 6,cap=False)
+    else:
+        P=spline(pts,3); limb(M,P,np.interp(np.linspace(0,1,len(P)),[0,.14,.55,1],[r*1.7,r*1.02,r*.66,r*.82]),lambda p,n: ramp(cols,p[1]/(top[1]*.8+.01))*(1+.09*np.sin(np.arctan2(n[2],n[0])*9)),9,cap=False)
+MUSH=(( (0,0),4.15,1.95, ["#3b2a72","#54389a","#7a52bc","#b47ad8"],"#f0b8f0","#8ce8e0",(.1,1,-.06)),
+      ((1.3,.7),2.5,1.1, ["#1f4a72","#2a6a94","#3a94ac","#6ac8c4"],"#b8f4e0","#f0c8f4",(.3,1,.12)),
+      ((-1.05,.8),1.7,.78, ["#6a2a68","#92367c","#bc5492","#e88cb0"],"#ffd0d8","#f8e0b0",(-.34,1,.16)))
 def mushtree(far):
     def f(M,rng):
-        for (x,z,h,r) in ((0,0,4.15,1.9),(1.15,.6,2.4,1.0),(-.95,.7,1.7,.75)):
-            M.paint=(-.3,.3)
-            limb(M,spline([V(x,-.3,z),V(x+.02,.35,z),V(x+.14,h*.55,z),V(x,h+.1,z)],1 if far else 3),
-                 np.interp(np.linspace(0,1,4 if far else 10),[0,.2,.6,1],[r*.30,r*.19,r*.12,r*.17]),lambda p,n: ramp(["#8f86a0","#d8ccc4","#f4ead8"],p[1]/(h*.8)),3 if far==2 else 6 if far else 10,cap=False)
-            M.paint=(0,0)
-            cap(M,V(x,h-.08,z),r,r*.58,6 if far==2 else 10 if far else 18,["#53308c","#7a48b8","#a868d8"],"#e6b4f8","#c8a0f0")
-            if not far:
-                for k in range(9):
-                    a=k*2.4+x; q=.22+.6*((k*.37)%1); y=h-.08+r*.58*(1-q*q*.85)
-                    lump(M,V(x+np.cos(a)*r*q,y,z+np.sin(a)*r*q),r*(.09+.05*(k%3==0)),lambda p,d: hexc("#f2e4ff"),rng,0,.08,squash=.45,normal_up=1.,glow=.7)
-                skirt=V(x+.06,h*.78,z)
-                cap(M,skirt,r*.34,r*.16,10,["#c8b0d8","#e8dcf0","#f6eefc"],"#e0c8f0","#d8c0f0",.25)
+        for n,((x,z),h,r,top,rim,gill,up) in enumerate(MUSH):
+            up=norm(V(*up)); head=V(x,h,z)+V(up[0],0,up[2])*h*.12
+            M.paint=(-.3,.3); stalk(M,rng,V(x,0,z),head+V(0,r*.12,0),r*.17,far); M.paint=(0,0)
+            cap(M,head,r,r*.66,6 if far==2 else 8 if far else 24 if n==0 else 16,top,rim,gill,up,far)
+            if far: continue
+            ax=norm(np.cross(up,V(.2,0,1))); az=np.cross(ax,up)
+            for k in range(14 if n==0 else 7):   # pale freckles, raised a little off the skin
+                a=k*2.4+x; q=.16+.66*((k*.618+.2)%1); y=np.interp(q,[0,.3,.62,.86,1],[1,.97,.80,.50,.16])*r*.66
+                p=head+(ax*np.cos(a)+az*np.sin(a))*q*r*(1+.08*np.sin(3*a+head[0]*3+head[2]))+up*(y+r*.004+(.07*np.sin(3*a+head[0]*3+head[2])+.04*np.sin(5*a+(head[0]*3+head[2])*2))*q*q*r*.55)
+                lump(M,p,r*(.035+.045*((k*.37)%1)),lambda p,d: hexc(rim),rng,0,.15,squash=.22,normal_up=1.,glow=.35)
+            if n==0:
+                cap(M,head-V(0,r*.62,0),r*.3,r*.22,12,["#8a7aa0","#b8aac4","#e4d8ea","#f4ecf8"],"#e0d0ec",gill,V(0,1,0),0,.2)
+                for k in range(9):   # threads of light hanging from the rim
+                    a=k*.698+.3; p=head+(ax*np.cos(a)+az*np.sin(a))*r*.9+up*(-.02*r)
+                    L=rng.uniform(.35,.9); strand(M,rng,p,L,.012,hexc(rim),hexc(gill),2,.6,glow=.5)
+                    octa(M,p-V(0,L+.03,0),.04,lambda pp,d: hexc("#e8fff8"),rng,.1,1.3,sway=.6,glow=.9)
+        if far: return
+        for k,(x,z,h,r) in enumerate(((.55,-.55,.34,.2),(.82,-.3,.22,.13),(-.4,-.7,.26,.15),(-.62,-.45,.16,.1))):
+            stalk(M,rng,V(x,0,z),V(x*1.04,h,z*1.04),r*.24,2 if k%2 else 1)
+            cap(M,V(x*1.04,h-.02,z*1.04),r,r*.8,8,["#1f6a72","#2a8a90","#48b4ac","#8ae4cc"],"#c8fce8","#b0f8e8",V(x*.2,1,z*.2),1,.7)
+        for i in range(7): blades_tuft(M,rng,V(np.cos(i*.9)*.6,0,np.sin(i*.9)*.6))
     return f
+def blades_tuft(M,rng,c):
+    for i in range(3):
+        a=rng.uniform(0,6.3); o=V(np.cos(a),0,np.sin(a)); s=V(-o[2],0,o[0]); h=rng.uniform(.25,.5)
+        P=np.array([c-s*.035,c+s*.035,c+o*h*.45+V(0,h,0)]); M.add(P,np.array([(0,1,2),(0,2,1)]),[V(0,1,0)]*3,[hexc("#2c5038"),hexc("#2c5038"),hexc("#7ab07a")],np.array([(0,0),(0,0),(0,.4)]),occ=.1)
 
 # ---- bushes
 BUSH_C=["#456a38","#577e3e","#6e9444","#88aa4c","#a2bc56"]; BERRY_C=["#47683c","#5a7c40","#709046","#8aa84e","#a4ba58"]

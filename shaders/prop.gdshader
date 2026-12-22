@@ -12,11 +12,11 @@ uniform sampler2D leaf_tex : filter_linear_mipmap, repeat_disable;
 uniform sampler2D paint_tex : filter_linear_mipmap, repeat_enable;
 uniform sampler2D ground_tex : filter_linear, repeat_disable, hint_default_transparent;
 // UV2 (see tools/art/prop_kit.py): x > 0 cut-out card from the leaf atlas, x < 0 painted grain,
-// x = 0 and y < 0 "ground cover" (moss, tufts at a rock's foot): takes the colour of the land it stands on
-varying float glow; varying vec3 wv; varying vec3 op; varying vec3 on; varying float card;
+// x = 0 and y > 0 flower petals, coloured per patch; x = 0 and y < 0 "ground cover" (moss, tufts at a rock's foot): takes the colour of the land it stands on
+varying float glow; varying vec3 wv; varying flat vec3 origin; varying vec3 op; varying vec3 on; varying float card;
 void vertex() {
 	op = VERTEX; on = NORMAL; card = step(0.0001, UV2.x);
-	vec3 o = MODEL_MATRIX[3].xyz; float d = distance(o.xz, player_pos.xz);
+	vec3 o = MODEL_MATRIX[3].xyz; origin = o; float d = distance(o.xz, player_pos.xz);
 	float k = step(near_limit, d) * smoothstep(far_limit, far_limit * 0.92, d);
 	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	float t = TIME * 1.6; float amp = (UV.y * 0.16 + max(VERTEX.y - 0.6, 0.0) * 0.006) * wind * sway;
@@ -41,6 +41,10 @@ void fragment() {
 		vec3 p = op * vec3(1.0, max(UV2.y, 0.05), 1.0) * 0.42; vec3 w = on * on; w /= (w.x + w.y + w.z + 0.001);
 		vec3 g = texture(paint_tex, p.zy).rgb * w.x + texture(paint_tex, p.xz).rgb * w.y + texture(paint_tex, p.xy + 0.37).rgb * w.z;
 		c *= 1.0 + (g - 0.5) * (-UV2.x) * 2.0;
+	} else if (UV2.y > 0.5) {
+		// flower petals: every patch takes one colour, white most often
+		float h = fract(sin(dot(floor(origin.xz * 7.0), vec2(12.9898, 78.233))) * 43758.5453);
+		c *= h < 0.55 ? vec3(1.0) : (h < 0.8 ? vec3(1.0, 0.82, 0.18) : (h < 0.9 ? vec3(1.0, 0.62, 0.74) : vec3(0.74, 0.62, 1.0)));
 	} else if (UV2.y < -0.5) {
 		// sand drifts on desert rocks, snow caps on northern ones, green moss in the vale
 		vec4 g = texture(ground_tex, (wv.xz + 1600.0) / 3202.0 + 0.5 / 1601.0);
@@ -53,5 +57,6 @@ void fragment() {
 	if (t < 0.86) { float off = length(q - ax * clamp(t, 0.0, 1.0)); float keep = max(smoothstep(0.55, 1.25, off), smoothstep(0.70, 0.86, t)); vec2 p = mod(floor(FRAGCOORD.xy), 4.0); if (keep < fract(52.98 * fract(dot(floor(FRAGCOORD.xy), vec2(0.06711056, 0.00583715))))) discard; }
 	c = (OUTPUT_IS_SRGB ? c : pow(c, vec3(2.2))) * tint.rgb; ALBEDO = c; EMISSION = c * glow * glow_mul; ROUGHNESS = 1.0;
 }
-// leaves let some sun through their neighbours, or crowns turn into noise
-void light() { toon_light(NORMAL, LIGHT, VIEW, mix(ATTENUATION, 1.0, card * 0.5), LIGHT_COLOR, ALBEDO, LIGHT_IS_DIRECTIONAL, 0.5, DIFFUSE_LIGHT, SPECULAR_LIGHT); }
+// leaves let some sun through their neighbours, or crowns turn into noise (the sun only: a lamp must keep
+// its falloff, or one campfire paints every card of a tile orange and far crowns glow lime)
+void light() { toon_light(NORMAL, LIGHT, VIEW, LIGHT_IS_DIRECTIONAL ? mix(ATTENUATION, 1.0, card * 0.5) : ATTENUATION, LIGHT_COLOR, ALBEDO, LIGHT_IS_DIRECTIONAL, 0.5, DIFFUSE_LIGHT, SPECULAR_LIGHT); }

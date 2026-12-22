@@ -73,6 +73,7 @@ func _village() -> void:
 		var a := i * TAU / 6.0 + 0.45; var out := Vector3(cos(a), 0, sin(a)); var side := Vector3(sin(a), 0, -cos(a)); var h := c + out * 26.0; var yaw := PI / 2 - a
 		var at := func(lx: float, lz: float) -> Vector3: return h + side * lx + out * lz
 		var kind: String = ["house", "house_b", "house_c"][i % 3]; put.call(kind, h, yaw, 3.1)
+		if kind == "house_c": for z in [-0.8, 0.8]: var lean: Vector3 = at.call(3.15, z); lean.y = W.height_at(lean.x, lean.z); W.solids.append([lean, 0.75])   # the woodstore
 		put.call("flowerpot", at.call(1.15 if i % 2 else -1.15, -2.5), yaw)
 		for e in [-1, 1]:
 			if i != 3 or e < 0: put.call("fence", at.call(e * 2.75, -3.9), yaw); for k in [-0.9, 0.0, 0.9]: var f: Vector3 = at.call(e * 2.75 + k, -3.9); f.y = W.height_at(f.x, f.z); W.solids.append([f, 0.3])

@@ -54,14 +54,18 @@ def beam(M,pts,w,col,rng,paint=(-.55,.18),up=None):
             nn=norm(np.mean(q,0)-(pts[i]+pts[i+1])/2); face(M,q,nn,np.asarray(col)*tone*(1+.1*nn[1]),paint)
     face(M,rings[0][::-1],-T[0],np.asarray(col)*tone*1.12,paint); face(M,rings[-1],T[-1],np.asarray(col)*tone*1.12,paint)
 
-def stone(M,c,r,rng,col=None,moss=0.,paint=(-.6,1.),jit=.2,yaw=None):
-    """a rounded fieldstone (20 triangles)"""
+def stone(M,c,r,rng,col=None,moss=0.,paint=(-.6,1.),jit=.2,yaw=None,out=None):
+    """a rounded fieldstone (20 triangles). out: the only side it is seen from; faces turned away are left out"""
     v,f=ico(0); v=v*(1+rng.uniform(-jit,jit,len(v)))[:,None]; R=rot(rng.uniform(0,6.3) if yaw is None else yaw)
     r=np.asarray(r,float)*np.ones(3); P=np.asarray(c,float)+(v@R.T if yaw is None else v)*r
     N=norm((v@R.T if yaw is None else v)/r)
     base=mix(STONE[0],STONE[1],rng.uniform(.15,.95)) if col is None else np.asarray(col)
     C=np.array([mix(base*(.86+.2*smooth(-1,1,n[1])),mix(*MOSS,rng.random()),smooth(.35,.8,n[1])*moss) for n in N])
-    M.add(P,f,N,np.clip(C,0,1),(0,0),uv2=paint)
+    fn=np.cross(P[f[:,1]]-P[f[:,0]],P[f[:,2]]-P[f[:,0]]); fn*=np.sign(np.einsum("ij,ij->i",fn,P[f].mean(1)-np.asarray(c,float)))[:,None]; fn=norm(fn)
+    keep=fn[:,1]>-.75
+    if out is not None: keep&=fn@norm(np.asarray(out,float))>-.3
+    f=f[keep]; used=np.unique(f); back=np.zeros(len(P),int); back[used]=np.arange(len(used))
+    M.add(P[used],M._orient(P[used],back[f],N[used]),N[used],np.clip(C,0,1)[used],(0,0),uv2=paint)
 
 def rod(M,a,b,r0,r1,col,sides=6,paint=(-.4,.3),cap=True,glow=0.):
     col=np.asarray(col,float)
@@ -159,7 +163,7 @@ def roof(M,rng,kind,cols,hx,hz,eave,ridge,sag=.28,pitch_curve=.20):
                     if rng.random()<(.3 if r>3 else .1): c=mix(c,mix(*MOSS,rng.random()*.6),rng.uniform(.35,.7))
                     q=[pt(a+.012,v0,side,.035),pt(b-.012,v0,side,.035),pt(b-.012,v1+rng.uniform(-.015,.015),side,.11),pt(a+.012,v1+rng.uniform(-.015,.015),side,.11)]
                     face(M,q,n,[c*.82,c*.82,c*1.08,c*1.08],(-.5,.3))
-                    face(M,[q[3],q[2],pt(b,v1,side,0),pt(a,v1,side,0)],norm(V(0,-.5,side)),c*.6,(-.4,.3))
+                    if r==rows-1: face(M,[q[3],q[2],pt(b,v1,side,0),pt(a,v1,side,0)],norm(V(0,-.5,side)),c*.6,(-.4,.3))
         # barge boards down both gable ends
         for x in (-hx,hx):
             beam(M,[pt(x*1.015,t,side,.08) for t in np.linspace(0,1.03,5)],.2,DARK[0] if kind=="thatch" else DARK[1],rng)
@@ -205,9 +209,9 @@ def door(M,rng,c,w,h,col):
         tone=col*(1+rng.uniform(-.13,.1))
         face(M,[c+V(x0+.012,0,-.06),c+V(x1-.012,0,-.06),c+V(x1-.012,top(x1),-.06),c+V(x0+.012,top(x0),-.06)],n,[tone*.8,tone*.8,tone,tone],(-.55,.18))
     face(M,[c+V(x,y,-.04) for x,y in [(-w,0),(w,0)]+[(np.cos(a)*w,h-w+np.sin(a)*w) for a in np.linspace(0,np.pi,9)]],n,col*.5)
-    for i in range(9): stone(M,c+arch(np.pi*i/8,w+.15)+V(0,0,-.07),(.15,.14,.12),rng,paint=(-.5,1.))
+    for i in range(9): stone(M,c+arch(np.pi*i/8,w+.15)+V(0,0,-.07),(.15,.14,.12),rng,paint=(-.5,1.),out=n)
     for x in (-1,1):
-        for j in range(3): stone(M,c+V(x*(w+.15),(h-w)*(j+.3)/3,-.07),(.14,.2,.12),rng)
+        for j in range(3): stone(M,c+V(x*(w+.15),(h-w)*(j+.3)/3,-.07),(.14,.2,.12),rng,out=n)
     for y in (h*.28,h*.62): obox(M,c+V(-w*.25,y,-.085),(w*.68,.035,.012),IRON[0],paint=(0,0))
     obox(M,c+V(w*.55,h*.46,-.1),(.045,.05,.03),GOLD[1],paint=(0,0),glow=.15)
     stone(M,c+V(0,-.03,-.45),(w+.3,.12,.42),rng,paint=(-.6,1.),jit=.08,yaw=0.)
@@ -222,14 +226,14 @@ def footing(M,rng,hx,hz,h=.55,moss=.55):
                 if s>L: continue
                 p=V(s,.16+row*.27,(-hz if side==0 else hz)) if side<2 else V((-hx if side==2 else hx),.16+row*.27,s)
                 if side==0 and abs(s)<.75: continue
-                stone(M,p,(L/n*1.12,.17,.2) if side<2 else (.2,.17,L/n*1.12),rng,moss=moss if row else moss*.4,yaw=0.,jit=.16)
+                stone(M,p,(L/n*1.12,.17,.2) if side<2 else (.2,.17,L/n*1.12),rng,moss=moss if row else moss*.4,yaw=0.,jit=.16,out=((0,0,-1),(0,0,1),(-1,0,0),(1,0,0))[side])
 
 def chimney(M,rng,x,z,y0,y1,w=.34):
     obox(M,(x,(y0+y1)/2,z),(w*.82,(y1-y0)/2,w*.82),STONE[0]*.8,paint=(-.7,1.))
     y=y0+.2; row=0
     while y<y1-.1:
         for i,(dx,dz) in enumerate(((-1,-1),(1,-1),(1,1),(-1,1))):
-            stone(M,(x+dx*w*.55,y+(.07 if i%2 else -.03),z+dz*w*.55),(w*.62,.2,w*.62),rng,moss=.15,jit=.14,yaw=0.)
+            stone(M,(x+dx*w*.55,y+(.07 if i%2 else -.03),z+dz*w*.55),(w*.62,.2,w*.62),rng,moss=.15,jit=.14,yaw=0.,out=(dx,0,dz))
         y+=.32; row+=1
     obox(M,(x,y1+.04,z),(w*1.2,.07,w*1.2),STONE[1],rng=rng,jit=.05,paint=(-.6,1.))
     rod(M,(x,y1+.08,z),(x,y1+.4,z),.14,.11,X("#a8603c"),7)
@@ -279,7 +283,7 @@ def cottage(M,rng,kind,roofc,plaster,shutter,doorc,variant):
                     s=(i+.5+(.25 if r%2 else -.1))/cols
                     if side==0 and abs(s-.5)<.19: continue
                     if side!=0 and rng.random()<.5: continue
-                    stone(M,o+u*s+V(0,.3+r*.55,0)+n*.015,np.abs(u)/L*.34+V(0,.27,0)+np.abs(n)*.09,rng,yaw=0.,jit=.15,moss=.1)
+                    stone(M,o+u*s+V(0,.3+r*.55,0)+n*.015,np.abs(u)/L*.34+V(0,.27,0)+np.abs(n)*.09,rng,yaw=0.,jit=.15,moss=.1,out=n)
             beam(M,[o+V(0,ym-y0,0)+n*.06-u*.02,o+u*.5+V(0,ym-y0-.04,0)+n*.08,o+u*1.02+V(0,ym-y0,0)+n*.06],.24,DARK[1],rng)
             wall_panel(M,o+V(0,ym-y0,0),u,(0,y1-ym,0),n,8,2,plaster,rng,.04)
     else:

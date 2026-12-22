@@ -5,15 +5,21 @@ from prop_kit import *
 from prop_rocks import blades
 
 def grass(M,rng):
-    """one tuft of eleven narrow curved blades, white: coloured by shaders/grass.gdshader (red = blade tone)"""
+    """one tuft, white (coloured by shaders/grass.gdshader, red = blade tone): five tall bent blades of
+    three triangles and twelve short single ones, 27 in all"""
     P=[];N=[];F=[];C=[]
-    for i in range(11):
-        a=i*2.4+rng.uniform(-.4,.4); o=V(np.cos(a),0,np.sin(a)); s=V(-o[2],0,o[0]); b=o*.44*np.sqrt((i+.4)/11)
-        h=rng.uniform(.46,.8)*(1.05 if i<5 else .9); w=.027*rng.uniform(.8,1.2); tone=rng.uniform(0,1); i0=len(P)
+    for i in range(17):
+        tall=i<5
+        a=i*2.4+rng.uniform(-.4,.4); o=V(np.cos(a),0,np.sin(a)); s=V(-o[2],0,o[0]); b=o*(.34 if tall else .48)*np.sqrt((i+.4 if tall else i-4.5)/(5 if tall else 12))
+        h=rng.uniform(.56,.8) if tall else rng.uniform(.34,.56); w=(.0175 if tall else .0145)*rng.uniform(.8,1.2); tone=rng.uniform(0,1); i0=len(P)
         out=norm(o*rng.uniform(.3,1)+s*rng.uniform(-1,1)); lean=out*h*rng.uniform(.18,.6)
-        m=b+lean*.3+V(0,h*.66,0); tip=b+lean+V(0,h*(1.0-.12*(i%3==0)),0)
-        P+=[b-s*w,b+s*w,m-s*w*.62,m+s*w*.62,tip]; N+=[V(0,1,0)]*5; C+=[V(tone,tone,tone)]*5
-        F+=[(i0,i0+2,i0+1),(i0+1,i0+2,i0+3),(i0+2,i0+4,i0+3)]
+        tip=b+lean+V(0,h*(1.0-.12*(i%3==0)),0)
+        if tall:
+            m=b+lean*.3+V(0,h*.66,0)
+            P+=[b-s*w,b+s*w,m-s*w*.6,m+s*w*.6,tip]; F+=[(i0,i0+2,i0+1),(i0+1,i0+2,i0+3),(i0+2,i0+4,i0+3)]
+        else:
+            P+=[b-s*w,b+s*w,tip]; F+=[(i0,i0+2,i0+1)]
+        n=5 if tall else 3; N+=[V(0,1,0)]*n; C+=[V(tone,tone,tone)]*n
     M.add(np.array(P),np.array(F),np.array(N),np.array(C),np.zeros((len(P),2)))
 
 def petals(M,p,up,n,r,col,heart,rng,sway):
@@ -39,19 +45,26 @@ def clover(M,p,r,rng,col):
         N=[norm(V(0,1,0)+d*.2)]*5; F=M._orient(P,np.array([(0,1,2),(0,2,3),(0,3,4)]),np.array(N)); M.add(P,F,N,[col*.78,col*1.08,col*1.18,col*1.08,col],(0,0),occ=.1)
 
 def flowerpatch(M,rng,coarse=False):
-    kinds=[("#f7f4ea","#f4bb2c",5,.078),("#ffd33e","#e08a1c",6,.066),("#f6b8c6","#f8d048",5,.072),("#8fb0f4","#fff0a0",5,.064),("#f7f4ea","#f4bb2c",7,.082)]
-    order=rng.permutation(4)
-    for gi in range(4):
-        ang=gi*1.7+rng.uniform(-.3,.3); q=.14 if gi==0 else rng.uniform(.42,.7); centre=V(np.cos(ang)*q,0,np.sin(ang)*q); col,eye,np_,r=kinds[int(order[gi]) if gi<3 else 4]
-        for j in range(rng.integers(3,6)):
-            o=V(rng.normal(0,.13),0,rng.normal(0,.13)); b=centre+o; h=rng.uniform(.17,.4); lean=o*.55+V(rng.uniform(-.04,.04),0,rng.uniform(-.04,.04)); t=b+V(0,h,0)+lean
-            if coarse:
-                r_=r*.9; P=np.array([t+V(r_,0,0),t+V(0,.02,r_),t+V(-r_,0,0),t+V(0,.02,-r_)]); N=[V(0,1,0)]*4
-                M.add(P,M._orient(P,np.array([(0,1,2),(0,2,3)]),np.array(N)),N,hexc(col),(.04,.4)); continue
-            stem(M,b,t,-lean*.2,hexc("#3f6a2a"),hexc("#7a9c3c"))
-            petals(M,t,V(0,1,0)+lean*2.2,np_,r*rng.uniform(.8,1.15),hexc(col),hexc(eye),rng,.5)
-        blades(M,centre,rng,2 if coarse else 7,.22,.18,"#3c6428","#96ae46",.022)
-        for k in range(0 if coarse else 4): clover(M,centre+V(rng.normal(0,.2),rng.uniform(.04,.1),rng.normal(0,.2)),rng.uniform(.06,.1),rng,hexc("#4f822e"))
+    """a loose drift some 2.2 m wide: fifteen small blooms on thin stems, standing at the grass tips.
+    Petals carry UV2.y = 1: shaders/prop.gdshader turns them white, yellow or violet, patch by patch."""
+    white,heart=V(1,.98,.93),hexc("#ffbe22")
+    for i in range(15):
+        a=i*2.39996+rng.uniform(-.5,.5); q=1.08*np.sqrt((i+.5)/15)*rng.uniform(.75,1.1); b=V(np.cos(a)*q,0,np.sin(a)*q*.8)
+        h=rng.uniform(.29,.44); lean=V(rng.uniform(-.05,.05),0,rng.uniform(-.05,.05)); t=b+V(0,h,0)+lean; r=rng.uniform(.055,.072)
+        up=norm(V(0,1,0)+lean*4+V(rng.uniform(-.25,.25),0,rng.uniform(-.25,.25))); u=norm(np.cross(up,V(.3,.1,.9))); v=np.cross(up,u); turn=rng.uniform(0,6.3)
+        if coarse:   # one broad quad: still a white or yellow dot at sixty metres
+            r*=1.6; P=np.array([t+u*r,t+v*r,t-u*r,t-v*r]); N=[up]*4
+            M.add(P,M._orient(P,np.array([(0,1,2),(0,2,3)]),np.array(N)),N,white,(.12,.4),uv2=(0,1),occ=.05); continue
+        P=[t-up*.008]+[t+(u*np.cos(turn+k*np.pi/5)+v*np.sin(turn+k*np.pi/5))*r*(1. if k%2==0 else .48)+up*(.02 if k%2==0 else .004) for k in range(10)]
+        P=np.array(P); N=[up]*11; F=M._orient(P,np.array([(0,1+k,1+(k+1)%10) for k in range(10)]),np.array(N))
+        M.add(P,F,N,[white*.9]+[white]*10,(.07,.5),uv2=(0,1),occ=.05)
+        Q=np.array([t+up*.012+(u*np.cos(k*1.5708)+v*np.sin(k*1.5708))*r*.36 for k in range(4)])
+        M.add(Q,M._orient(Q,np.array([(0,1,2),(0,2,3)]),np.array([up]*4)),[up]*4,heart,(.1,.5),occ=.05)
+        side=norm(np.cross(up,V(np.cos(a),0,np.sin(a))))*.009   # stem: one blade, seen from both sides
+        S=np.array([b-side,b+side,t-up*.012]); M.add(S,np.array([(0,1,2),(0,2,1)]),[V(0,1,0)]*3,[hexc("#4a7a2c"),hexc("#4a7a2c"),hexc("#86a842")],np.array([(0,0),(0,0),(0,.5)]),occ=.1)
+    if not coarse:
+        for k in range(5):
+            c=V(rng.uniform(-.7,.7),0,rng.uniform(-.55,.55)); blades(M,c,rng,2,.24,.1,"#3c6428","#96ae46",.022)
 
 def shroom(M,p,h,r,cap0,cap1,rng,spots=True):
     limb(M,[p+V(0,-.03,0),p+V(.01,h*.6,0),p+V(0,h,0)],[r*.34,r*.26,r*.24],lambda q,n: hexc("#e8dcc4")*(.8+.2*min(1,(q[1]-p[1])/h)),5,cap=False)

@@ -4,9 +4,12 @@ var M: Main
 # Time passes without drawing: only the frames that are photographed cost anything.
 func w(n: int) -> void:
 	RenderingServer.render_loop_enabled = false
-	for i in n: await get_tree().process_frame
+	for i in n: _beat = Time.get_ticks_msec(); await get_tree().process_frame
+# a scenario that broke half-way should not keep the machine busy until the timeout
+var _beat := 0
+func _process(_dt: float) -> void: if _beat > 0 and Time.get_ticks_msec() - _beat > 25000: print("ERROR: stalled"); get_tree().quit(1)
 func grab() -> Image:
-	RenderingServer.render_loop_enabled = true; for i in 2: await get_tree().process_frame
+	RenderingServer.render_loop_enabled = true; _beat = Time.get_ticks_msec(); for i in 2: await get_tree().process_frame
 	await RenderingServer.frame_post_draw; return get_viewport().get_texture().get_image()
 func tp(x: float, z: float, yaw := 0.0) -> void: M.player.global_position = Vector3(x, Game.world.height_at(x, z), z); M.player.cam_yaw = yaw; M.player.yaw = yaw; M.player.cam.global_position = M.player.global_position; Game.world.update_focus(M.player.global_position); M.summon()
 func foe(id: String, lv: int, d: float, side := 0.0) -> Beast: var f := Vector3(-sin(M.player.cam_yaw), 0, -cos(M.player.cam_yaw)); return Game.world.eco.spawn(id, lv, M.player.global_position + f * d + f.cross(Vector3.UP) * side)
@@ -59,6 +62,9 @@ func _ready() -> void:
 			if v.size() > 3: Game.P.clock = v[3]
 			for i in 7: Game.world.eco.try_spawn(M.player.global_position, true)
 			M.player.cam_pitch = v[4] if v.size() > 4 else -0.12; M.player.cam_dist = v[5] if v.size() > 5 else 4.5; await w(14)
+		"arrive":
+			tp(95, 260, -0.7); await w(20); if arg == "evolve": M._evolved = str(Game.active_beast().uid)
+			M.summon(); M.hud.visible = false; await w(int(a[3]) if a.size() > 3 else 6)
 		"ride": tp(40, 250, 0.4); Game.P.party[0] = Rules.new_beast(arg, 40); Game.P.party[0].bond = 80.0; Game.P.inv["saddle"] = 1; M.summon(); await w(3); M.player.toggle_ride(); M.player.stick_test = Vector2(0, -1); await w(16)
 		"poster":
 			var W: World = Game.world; W.eco.set_process(false); for b in W.eco.beasts: if b.kind == Beast.WILD: b.queue_free()
@@ -66,7 +72,7 @@ func _ready() -> void:
 			c.set_process(false); c.global_position = M.player.global_position - fb.x * 1.7 + fb.z * 0.2; c.global_position.y = W.height_at(c.global_position.x, c.global_position.z); c.model.rotation.y = P2[2] - 0.9; c.model.pose = "sit"; var f := foe("flora_grazor", 14, 5.6, 3.2); f.set_process(false); f.model.pose = "graze"; f.model.rotation.y = P2[2] + 1.25; for k in 60: c.model.animate(0.05); f.model.animate(0.05)
 			M.player.cam_dist = 4.4; M.player.cam_pitch = -0.13; M.player.set_lock(null); if a.size() > 3: M.hud.set_process(true)
 			for i in 3: W.eco.spawn("piffinch", 5, M.player.global_position - fb.z * 34 + fb.x * (i * 6 - 4)).alt = 9.0 + i * 2.0
-			await w(4)
+			await w(18)
 		"cost":
 			# cost <x,z,yaw> : how many triangles and draw calls each kind of thing takes in this view
 			var v := arg.split_floats(","); tp(v[0], v[1], v[2]); M.player.cam_pitch = -0.12; M.hud.visible = false; await w(14); await grab(); M.process_mode = Node.PROCESS_MODE_DISABLED; var kinds := {}

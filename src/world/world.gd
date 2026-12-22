@@ -4,12 +4,14 @@ class_name World extends Node3D
 const HALF := 1600.0
 const CHUNK := 64.0
 const NC := 50
-var NEAR: float = [42.0, 64.0, 100.0][Game.quality]
+var NEAR: float = [40.0, 56.0, 96.0][Game.quality]
 var _super := []              # 13 x 13 merged far terrain tiles of 256 m
 var _super_mesh := []
 var _slod := PackedByteArray()
 var grass_mm: MultiMesh
-const RADII := {"oak": .55, "birch": .4, "pine": .5, "giant": 1.3, "mushtree": .6, "palm": .4, "cactus": .6, "deadtree": .5, "snowpine": .5, "charred": .5, "crystal": 1.1, "coral": .7, "stormpine": .45, "rock_a": 1.1, "rock_b": 1.3, "rock_c": 2.7, "oreknob": .9, "berrybush": .7}
+const RADII := {"oak": .36, "birch": .25, "pine": .5, "giant": .95, "mushtree": .6, "palm": .4, "cactus": .6, "deadtree": .5, "snowpine": .5, "charred": .5, "crystal": 1.1, "coral": .7, "stormpine": .45, "rock_a": 1.1, "rock_b": 1.3, "rock_c": 2.7, "oreknob": .9, "berrybush": .7}
+## a region may have its own stone: same collision and harvest, another mesh
+const REGIONAL := {"rock_b": ["sunscar_dunes", "sandrock_b"], "rock_c": ["sunscar_dunes", "sandrock_c"], "crystal": ["frostveil", "ice_crystal"]}
 const SMALL := ["bush", "reeds", "fern", "berrybush", "flowerpatch", "coral", "oreknob", "rock_a"]
 const HAS_FAR := ["oak", "birch", "pine", "giant", "mushtree", "palm", "cactus", "deadtree", "snowpine", "charred", "stormpine"]
 ## what a prop gives: [item, min, max, tool that doubles or unlocks, hits]
@@ -189,7 +191,7 @@ func _build_cliffs() -> void:
 			var L: Array = set_[k]; var mid := Vector3.ZERO; for t in L: mid += t.origin
 			mid /= L.size(); var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = prop_mesh("cliff_%d_%d" % [[4, 8, 13][k.z / 2], k.z % 2] if set_ == near else "cliff_%d_0_far" % [4, 8, 13][k.z]); mm.instance_count = L.size()
 			for i in L.size(): mm.set_instance_transform(i, Transform3D(L[i].basis, L[i].origin - mid))
-			var m := MultiMeshInstance3D.new(); m.multimesh = mm; m.material_override = mat; m.position = mid; m.visibility_range_begin = 0.0 if set_ == near else reach; m.visibility_range_end = reach if set_ == near else [500.0, 800.0, 1200.0][Game.quality]; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if set_ == near else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(m)
+			var m := MultiMeshInstance3D.new(); m.multimesh = mm; m.material_override = mat; m.position = mid; m.visibility_range_begin = 0.0 if set_ == near else reach; m.visibility_range_end = reach if set_ == near else [500.0, 800.0, 1200.0][Game.quality] * [0.38, 0.55, 1.0][k.z]; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if set_ == near else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(m)
 func _build_grass() -> void:
 	var n: int = [3200, 7200, 18000][Game.quality]; var mm := MultiMesh.new(); grass_mm = mm; mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = prop_mesh("grass"); mm.instance_count = n; var r := RandomNumberGenerator.new(); r.seed = 4; var side := int(ceil(sqrt(n))); var a: float = [38.0, 50.0, 70.0][Game.quality]; var ord := range(n)
 	for i in range(n - 1, 0, -1): var j := r.randi() % (i + 1); var o: int = ord[i]; ord[i] = ord[j]; ord[j] = o
@@ -260,8 +262,10 @@ func _make_props(cs: Array, far: bool) -> Dictionary:
 	for c in cs:
 		for q in chunk_props(c):
 			if far and not q.type in HAS_FAR: continue
-			if not by.has(q.type): by[q.type] = []
-			by[q.type].append(q); all.append(q)
+			var t: String = q.type
+			if REGIONAL.has(t) and biome_at(q.pos.x, q.pos.z) == REGIONAL[t][0]: t = REGIONAL[t][1]
+			if not by.has(t): by[t] = []
+			by[t].append(q); all.append(q)
 	for t in by:
 		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = prop_mesh(t + "_far" if far else t); mm.instance_count = by[t].size()
 		for i in by[t].size(): var q: Dictionary = by[t][i]; q["mm"] = mm; q["mi"] = i; mm.set_instance_transform(i, _xf(q))

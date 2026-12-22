@@ -8,6 +8,11 @@ uniform float dissolve : hint_range(0.0, 1.0) = 0.0;
 uniform vec4 dissolve_color : source_color = vec4(0.5, 0.95, 1.0, 1.0);
 varying float glow;
 varying vec3 lp; varying float cd;
+float h3(vec3 p) { return fract(sin(dot(p, vec3(12.98, 78.23, 37.71))) * 43758.5); }
+float vnoise(vec3 p) {
+	vec3 i = floor(p); vec3 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(mix(h3(i), h3(i + vec3(1, 0, 0)), f.x), mix(h3(i + vec3(0, 1, 0)), h3(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(h3(i + vec3(0, 0, 1)), h3(i + vec3(1, 0, 1)), f.x), mix(h3(i + vec3(0, 1, 1)), h3(i + vec3(1, 1, 1)), f.x), f.y), f.z);
+}
 void vertex() {
 	float f = UV.y;
 	float t = TIME * 5.0;
@@ -21,9 +26,9 @@ void fragment() {
 	if (cd < 2.4) { vec2 p = mod(floor(FRAGCOORD.xy), 4.0); if (smoothstep(0.9, 2.4, cd) < fract(52.98 * fract(dot(floor(FRAGCOORD.xy), vec2(0.06711056, 0.00583715))))) discard; }
 	EMISSION = c * glow * glow_mul * 0.75 + flash.rgb * flash.a * 0.4;
 	if (dissolve > 0.0) {
-		float n = fract(sin(dot(floor(lp * 22.0), vec3(12.98, 78.23, 37.71))) * 43758.5);
-		if (n < dissolve) discard;
-		EMISSION += dissolve_color.rgb * smoothstep(0.18, 0.0, n - dissolve) * 1.6 + dissolve_color.rgb * dissolve * 0.6;
+		// it burns along soft edges in the colour of its element, feet last
+		float n = vnoise(lp * 5.0) * 0.45 + vnoise(lp * 13.0) * 0.20 + 0.35 * clamp(1.0 - lp.y * 0.62, 0.0, 1.0); float e = n - dissolve * 1.02; if (e < 0.0) discard;
+		float rim = smoothstep(0.16, 0.0, e); ALBEDO *= 1.0 - rim * 0.8; EMISSION = mix(EMISSION, dissolve_color.rgb * 1.1, max(rim * 0.9, min(dissolve, 0.55))) + vec3(1.0, 0.97, 0.88) * smoothstep(0.035, 0.0, e) * 0.55;
 	}
 }
 void light() { toon_light(NORMAL, LIGHT, VIEW, ATTENUATION, LIGHT_COLOR, ALBEDO, LIGHT_IS_DIRECTIONAL, 1.0, DIFFUSE_LIGHT, SPECULAR_LIGHT); }

@@ -35,7 +35,8 @@ void vertex() {
 	g = mix(vec3(dot(g, vec3(0.3, 0.55, 0.15))), g, 0.92);
 	vec3 tone = mix(vec3(0.91, 0.96, 0.95), vec3(1.09, 1.03, 0.90), smoothstep(0.3, 0.7, patchy)) * mix(0.93, 1.07, COLOR.r);
 	vec3 base = g * tone * 0.74; vec3 mid = g * tone * 1.0; vec3 tip = g * tone * vec3(1.26, 1.22, 1.14) * mix(0.96, 1.12, smoothstep(0.35, 0.7, gust));
-	tip = mix(tip, tip * vec3(1.22, 1.15, 1.05), step(0.88, COLOR.r));
+	tip = mix(tip, mid, 0.5);
+	tip = mix(tip, tip * vec3(1.16, 1.12, 1.05), step(0.9, COLOR.r));
 	col = h < 0.5 ? mix(base, mid, h * 2.0) : mix(mid, tip, h * 2.0 - 1.0); tipv = h;
 }
 void fragment() { ALBEDO = col; ROUGHNESS = 1.0; NORMAL = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz); }

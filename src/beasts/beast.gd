@@ -55,7 +55,7 @@ var fight_t := 0.0           # long fights heat up, so none of them stalls
 func setup(d: Dictionary, k: int, p: Vector3) -> void:
 	_setup(d, k, p); model.on_step = _stepped
 func _setup(d: Dictionary, k: int, p: Vector3) -> void:
-	data = d; def = DB.beasts[d.id]; kind = k; loco = def.ecology.locomotion; model = BeastModel.new(); add_child(model); model.setup(d.id); home = p; goal = p; global_position = p; net_pos = p; if loco in ["flying", "hover"]: alt = rest_alt(); alt_goal = alt
+	data = d; def = DB.beasts[d.id]; kind = k; loco = def.ecology.locomotion; model = BeastModel.new(); add_child(model); model.setup(d.id); model.mat.set_shader_parameter("dissolve_color", Color(FXElements.COL[def.elements[0]][0]).lightened(0.15)); home = p; goal = p; global_position = p; net_pos = p; if loco in ["flying", "hover"]: alt = rest_alt(); alt_goal = alt
 	if echo: model.scale = Vector3.ONE * 1.25
 func become(id: String) -> void: def = DB.beasts[id]; loco = def.ecology.locomotion; model.setup(id)
 func rest_alt() -> float: return 0.0 if def.visual.body in ["avian", "raptor"] else (0.25 + model.size * 0.15 if loco in ["flying", "hover"] else 0.0)
