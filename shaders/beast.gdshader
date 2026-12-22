@@ -6,6 +6,10 @@ uniform vec4 flash : source_color = vec4(1.0, 1.0, 1.0, 0.0);
 uniform float glow_mul = 1.0;
 uniform float dissolve : hint_range(0.0, 1.0) = 0.0;
 uniform vec4 dissolve_color : source_color = vec4(0.5, 0.95, 1.0, 1.0);
+uniform sampler2D paint_tex : filter_linear_mipmap, repeat_enable;
+uniform vec4 paint = vec4(1.1, 0.30, 0.0, 0.0);   // strokes per metre, strength, how much of it is hewn stone, tilt of the light by the strokes
+uniform sampler2D stone_tex : filter_linear_mipmap, repeat_enable;
+varying vec4 rest; varying vec3 rn;
 varying float glow;
 varying vec3 lp; varying float cd;
 float h3(vec3 p) { return fract(sin(dot(p, vec3(12.98, 78.23, 37.71))) * 43758.5); }
@@ -14,6 +18,7 @@ float vnoise(vec3 p) {
 	return mix(mix(mix(h3(i), h3(i + vec3(1, 0, 0)), f.x), mix(h3(i + vec3(0, 1, 0)), h3(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(h3(i + vec3(0, 0, 1)), h3(i + vec3(1, 0, 1)), f.x), mix(h3(i + vec3(0, 1, 1)), h3(i + vec3(1, 1, 1)), f.x), f.y), f.z);
 }
 void vertex() {
+	rest = CUSTOM0; rn = NORMAL;
 	float f = UV.y;
 	float t = TIME * 5.0;
 	VERTEX += (vec3(sin(t + VERTEX.y * 9.0 + VERTEX.z * 5.0), 0.6 * sin(t * 1.3 + VERTEX.x * 11.0), cos(t * 0.9 + VERTEX.y * 7.0)) * 0.022 + NORMAL * sin(t * 1.7 + VERTEX.z * 8.0) * 0.008) * f;
@@ -21,6 +26,17 @@ void vertex() {
 }
 void fragment() {
 	vec3 c = (OUTPUT_IS_SRGB ? COLOR.rgb : pow(COLOR.rgb, vec3(2.2))) * tint.rgb;
+	vec3 n = NORMAL;
+	if (paint.y > 0.0 && rest.w > 0.05) {
+		vec3 w = abs(rn); w *= w; w *= w; w /= w.x + w.y + w.z + 1e-4; vec3 q = rest.xyz * paint.x; vec4 t;
+		bool hewn = paint.z > 0.5 && rest.w > 1.0; float take = min(rest.w, 1.0) * (rest.w > 1.0 ? min(rest.w - 1.0, 1.0) : 1.0);
+		if (!hewn && paint.z > 0.5) q *= 2.0;
+		if (hewn) t = texture(stone_tex, q.zy) * w.x + texture(stone_tex, q.xy) * w.z + texture(stone_tex, q.xz) * w.y;
+		else t = texture(paint_tex, q.zy) * w.x + texture(paint_tex, q.xy) * w.z + texture(paint_tex, q.zx) * w.y;
+		float v = hewn ? (t.r - 0.56) * 1.25 - (1.0 - t.g) * 0.55 : (t.r - 0.5) + (t.g - 0.5) * 0.45; float k = paint.y * take * (paint.z > 0.5 && !hewn ? 0.6 : 1.0);
+		c *= 1.0 + v * k * 2.0; c = mix(c, c * vec3(1.10, 1.0, 0.86), clamp(v * 2.0, 0.0, 1.0) * k); c = mix(c, c * vec3(0.90, 0.96, 1.12), clamp(-v * 2.0, 0.0, 1.0) * k);
+		n = normalize(n + vec3(v, v * 0.6, 0.0) * paint.w * take); NORMAL = n;
+	}
 	ALBEDO = mix(soft_bright(c), flash.rgb, flash.a);
 	ROUGHNESS = 1.0;
 	if (cd < 2.4) { vec2 p = mod(floor(FRAGCOORD.xy), 4.0); if (smoothstep(0.9, 2.4, cd) < fract(52.98 * fract(dot(floor(FRAGCOORD.xy), vec2(0.06711056, 0.00583715))))) discard; }

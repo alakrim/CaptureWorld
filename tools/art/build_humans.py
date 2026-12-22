@@ -351,7 +351,7 @@ def human(name,o):
     # the outline thins on small parts (straps, buckles, fingers of cloth), so they do not turn into ink
     for i,v in enumerate(M.v): M.a[i]=M.a[i]*np.clip(np.sort(np.ptp(v,axis=0))[1]/.2,.22,.8)
     paint.light(M,strength=.85,reach=.16,soften=o["skin"],low_shade=.7)
-    write_glb(OUT/f"{name}.glb",M,bones); return name,len(np.concatenate(M.f))
+    M.calm="head"; write_glb(OUT/f"{name}.glb",M,bones); return name,len(np.concatenate(M.f))
 
 BASE=dict(boot="#76492e",belt="#6b4128",pants="#4a3f38",male=True)
 HUM=dict(

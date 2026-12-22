@@ -178,6 +178,12 @@ def write_glb(path,mesh,bones=None,name="mesh",meta=None):
             COLOR_0=put((np.c_[c,alpha if len(alpha:=np.concatenate(mesh.a or [c[:0,0]]))==len(c) else np.ones(len(c))]*255).round().astype("u1"),5121,"VEC4",34962,normd=True),TEXCOORD_0=put(uv.astype("<f4"),5126,"VEC2",34962))
     nodes=[];g=dict(asset=dict(version="2.0",generator="captureworld sculpt"),scene=0)
     if bones:
+        # where each vertex rests, so that painted strokes stick to the skin; the last number is how much paint it takes (none on eyes)
+        names=list(bones); dull=np.where(j[:,0]==(names.index("eyes") if "eyes" in names else -1),0,1-np.clip(uv[:,0],0,1))
+        hewn=getattr(mesh,"hewn",0)                             # 1: all of it is stone (above 1 in the file), 2: all but the bright leaves
+        if hewn: dull=np.where((dull>.05)&((c.max(1)-c.min(1)<.52*c.max(1))|(hewn==1)),dull+1,dull)
+        if getattr(mesh,"calm",None) in names: dull=np.where(j[:,0]==names.index(mesh.calm),dull*.25,dull)
+        q=np.c_[np.round(v*128)/128,dull].astype("<f4"); at["TEXCOORD_1"]=put(np.zeros((len(v),2),"<f4"),5126,"VEC2",34962); at["TEXCOORD_2"]=put(q[:,:2].copy(),5126,"VEC2",34962); at["TEXCOORD_3"]=put(q[:,2:].copy(),5126,"VEC2",34962)
         at["JOINTS_0"]=put(j.astype("<u2"),5123,"VEC4",34962); at["WEIGHTS_0"]=put(w.astype("<f4"),5126,"VEC4",34962)
     idx=put(f.astype("<u4").reshape(-1),5125,"SCALAR",34963)
     g["meshes"]=[dict(name=name,primitives=[dict(attributes=at,indices=idx,material=0)])]; g["materials"]=[dict(name="toon",doubleSided=False)]

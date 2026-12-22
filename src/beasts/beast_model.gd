@@ -38,6 +38,15 @@ var chest_off := Vector2.ZERO
 var _inner: Node3D
 var _tilt := Vector2.ZERO
 static var _geos := {}
+static var _paint := {}
+## strokes per metre, strength, hewn stone or brush, how far the strokes bend the light
+const PAINT := {"human": [1.5, 0.26, 0.0, 0.22], "golem": [0.42, 0.62, 1.0, 0.55], "treant": [0.60, 0.55, 1.0, 0.50], "turtle": [0.9, 0.34, 0.0, 0.35], "jelly": [0.5, 0.16, 0.0, 0.10], "blob": [0.5, 0.18, 0.0, 0.12], "octopus": [0.6, 0.22, 0.0, 0.15], "worm": [0.7, 0.24, 0.0, 0.18], "eyeling": [0.6, 0.18, 0.0, 0.1], "wisp": [0.6, 0.14, 0.0, 0.0], "fish": [0.7, 0.22, 0.0, 0.18], "frog": [0.7, 0.24, 0.0, 0.2], "crab": [0.7, 0.30, 0.0, 0.25], "beetle": [0.7, 0.26, 0.0, 0.2], "ray": [0.6, 0.24, 0.0, 0.2]}
+static func dress_skin(m: ShaderMaterial, plan: String, sz: float) -> void:
+	if sz <= 0.0 or DisplayServer.get_name() == "headless": m.set_shader_parameter("paint", Vector4.ZERO); return
+	var pt: Array = PAINT.get(plan, [1.0, 0.34, 0.0, 0.32]); m.set_shader_parameter("paint_tex", paint_tex("groundp")); m.set_shader_parameter("stone_tex", paint_tex("rockp")); m.set_shader_parameter("paint", Vector4(pt[0] * sqrt(maxf(sz, 0.3)), pt[1], pt[2], pt[3]))
+static func paint_tex(n: String) -> ImageTexture:
+	if not _paint.has(n): var im := Image.new(); im.load_png_from_buffer(FileAccess.get_file_as_bytes("res://assets/paint/%s.bin" % n)); im.generate_mipmaps(); _paint[n] = ImageTexture.create_from_image(im)
+	return _paint[n]
 
 func setup(beast_id: String) -> void:
 	for c in get_children(): c.queue_free()
@@ -46,6 +55,7 @@ func setup(beast_id: String) -> void:
 	skel = _inner.find_children("*", "Skeleton3D", true, false)[0]
 	if _sh == null: _sh = load("res://shaders/beast.gdshader"); _osh = load("res://shaders/outline.gdshader")
 	mat = ShaderMaterial.new(); mat.shader = _sh; outline = null
+	dress_skin(mat, body, size if Game.quality > 0 else 0.0)
 	if Game.quality > 0: outline = ShaderMaterial.new(); outline.shader = _osh; outline.set_shader_parameter("scale_comp", size); mat.next_pass = outline
 	for m: MeshInstance3D in _inner.find_children("*", "MeshInstance3D", true, false): m.material_override = mat; m.visibility_range_end = 190.0; m.extra_cull_margin = size * 1.5
 	var b := {}

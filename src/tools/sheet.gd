@@ -10,8 +10,8 @@ func _ready() -> void:
 	cam.position = Vector3((cols - 1) * 1.15, -(rows - 1) * 1.05 + 1.6, 20); cam.look_at(Vector3((cols - 1) * 1.15, -(rows - 1) * 1.05 + 0.55, 0))
 	for i in ids.size():
 		var n: Node3D = load("res://assets/beasts/%s.glb" % ids[i]).instantiate(); add_child(n)
-		n.position = Vector3((i % cols) * 2.3, -(i / cols) * 2.1, 0); n.rotation_degrees.y = 180 + 48; n.scale = Vector3.ONE * 0.95
-		var m := ShaderMaterial.new(); m.shader = load("res://shaders/beast.gdshader"); var o := ShaderMaterial.new(); o.shader = load("res://shaders/outline.gdshader"); o.set_shader_parameter("width", 0.35); m.next_pass = o
+		n.position = Vector3((i % cols) * 2.3, -(i / cols) * 2.1, 0); n.rotation_degrees.y = 180 + float(OS.get_environment("YAW") if OS.has_environment("YAW") else "48"); n.scale = Vector3.ONE * 0.95
+		var m := ShaderMaterial.new(); m.shader = load("res://shaders/beast.gdshader"); BeastModel.dress_skin(m, DB.beasts[ids[i]].visual.body, float(DB.beasts[ids[i]].visual.size)); var o := ShaderMaterial.new(); o.shader = load("res://shaders/outline.gdshader"); o.set_shader_parameter("width", 0.35); m.next_pass = o
 		for mi in n.find_children("*", "MeshInstance3D", true, false): mi.material_override = m
 		var l := Label3D.new(); l.text = ids[i]; l.position = n.position + Vector3(0, -0.15, 1); l.pixel_size = 0.005; add_child(l)
 	for i in 6: await get_tree().process_frame

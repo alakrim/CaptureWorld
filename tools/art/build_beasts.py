@@ -167,7 +167,7 @@ def build(b,trim=0):
     if hound: blaze.markings(s,M,A,m,main,belly,acc,G,grow)
     total=sum(len(q) for q in M.f)
     if total>limit and trim==0: return build(b,total-limit+90)
-    stage_morph(b,M,s); shape_morph(b,M,s); paint.light(M); write_glb_checked(b["id"],M,s.bones); return total
+    stage_morph(b,M,s); shape_morph(b,M,s); paint.light(M); M.hewn={"golem":1,"treant":2}.get(body,0); write_glb_checked(b["id"],M,s.bones); return total
 
 def flower(M,p,d,r,bone,rng):
     d=norm(d); a=norm(np.cross(d,V(.2,.3,.9))); bb=np.cross(d,a); col=[V(1,.97,.93),V(1,.75,.82),V(1,.88,.5)][rng.integers(3)]
