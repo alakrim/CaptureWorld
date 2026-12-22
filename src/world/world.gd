@@ -104,7 +104,12 @@ func chunk_props(c: int) -> Array:
 	for k in range(props_idx[c], props_idx[c + 1]):
 		var o := k * 8; var x := props_raw.decode_u16(o) / 20.0 - HALF; var z := props_raw.decode_u16(o + 2) / 20.0 - HALF
 		if Landmarks.covers(x, z, 1.5): continue   # nothing grows through a set piece
-		out.append({"i": k, "type": types[props_raw[o + 4]], "pos": Vector3(x, height_at(x, z), z), "scale": props_raw[o + 5] / 100.0, "rot": props_raw[o + 6] / 255.0 * TAU})
+		var type: String = types[props_raw[o + 4]]; var scale := props_raw[o + 5] / 100.0
+		# no monoliths round the first village: a new Warden's road stays open to the eye
+		if type == "rock_c" and meta.sites.has("hearthwall"):
+			var home := site_pos("hearthwall")
+			if Vector2(x - home.x, z - home.z).length_squared() < 130.0 * 130.0: scale *= 0.45
+		out.append({"i": k, "type": type, "pos": Vector3(x, height_at(x, z), z), "scale": scale, "rot": props_raw[o + 6] / 255.0 * TAU})
 	return out
 func props_around(p: Vector3, r: float) -> Array:
 	var out := []; var x0 := int((p.x - r + HALF) / CHUNK); var x1 := int((p.x + r + HALF) / CHUNK); var z0 := int((p.z - r + HALF) / CHUNK); var z1 := int((p.z + r + HALF) / CHUNK)

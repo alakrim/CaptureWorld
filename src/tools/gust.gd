@@ -10,6 +10,8 @@ func _ready() -> void:
 	Game.world.eco.set_process(false); await w(5)
 	for name in a[1].split(","):
 		if name == "reeds": await reeds(); continue
+		if name == "cloud": await clouds(); continue
+		if name.begins_with("herd_"): await herd(name.substr(5)); continue
 		if name.begins_with("run_"): await sprint(name.substr(4)); continue
 		if name.begins_with("oak"): await oak(float(name.substr(3))); continue
 		var v: Array = VIEWS[name] if VIEWS.has(name) else []
@@ -70,7 +72,8 @@ func reeds() -> void:
 ## A sprint seen from the side, six frames a fifth of a second apart, on the named ground.
 const GROUNDS := {"path": [40.0, 340.0, 0.6], "grass": [3.0, 430.0, 0.0], "sand": [1080.0, 90.0, 0.6], "ash": [395.0, -975.0, 0.0], "snow": [-530.0, -940.0, 0.0], "wood": [710.0, 540.0, 0.0]}
 func sprint(name: String) -> void:
-	var v: Array = GROUNDS[name.get_slice("_", 0)]; Game.sky_test = "clear"
+	var v: Array = GROUNDS[name.get_slice("_", 0)] if GROUNDS.has(name.get_slice("_", 0)) else land("hollow_deep"); Game.sky_test = "clear"
+	var close := name.ends_with("_close"); Game.sky_test = "snow" if name.begins_with("snow") else "clear"
 	tp(v[0], v[1], v[2]); for b in Game.world.eco.beasts.duplicate(): if is_instance_valid(b) and b.kind == Beast.WILD: Game.world.eco.beasts.erase(b); b.queue_free()
 	M.hud.visible = false; await w(40)
 	var P := M.player
@@ -78,7 +81,7 @@ func sprint(name: String) -> void:
 		Game.P.party[0] = Rules.new_beast("ignirath", 30); Game.P.party[0].bond = 60.0; Game.P.inv["saddle"] = 1; M.summon(); await w(10); P.toggle_ride()
 	elif P.companion: P.companion.visible = false; P.companion.set_process(false)
 	P.stick_test = Vector2(0, -1); P.sprint = true; var ims: Array = []
-	var lens := func(): var side := Vector3(cos(P.yaw), 0, -sin(P.yaw)); var back := Vector3(sin(P.yaw), 0, cos(P.yaw)); var at := P.global_position; P.cam.global_position = at + side * 6.0 + back * 3.5 + Vector3(0, 3.0, 0); P.cam.look_at(at + back * 1.2 + Vector3(0, 0.6, 0))
+	var lens := func(): var side := Vector3(cos(P.yaw), 0, -sin(P.yaw)); var back := Vector3(sin(P.yaw), 0, cos(P.yaw)); var at := P.global_position; P.cam.global_position = at + (side * 2.4 + back * 1.6 + Vector3(0, 1.3, 0) if close else side * 6.0 + back * 3.5 + Vector3(0, 3.0, 0)); P.cam.look_at(at + back * 1.2 + Vector3(0, 0.6, 0))
 	for k in 36: Game.P.stamina = 999.0; lens.call(); await run(1)
 	for k in 6:
 		lens.call(); ims.append(await grab()); ims[-1].save_jpg("%s/run_%s_%d.jpg" % [dir, name, k], 0.9)
@@ -90,6 +93,53 @@ func sprint(name: String) -> void:
 	for k in 6: ims[k].resize(cw, ch); ims[k].convert(Image.FORMAT_RGB8); out.blit_rect(ims[k], Rect2i(0, 0, cw, ch), Vector2i((k % 2) * cw, (k / 2) * ch))
 	out.save_jpg("%s/run_%s.jpg" % [dir, name], 0.92)
 	print("beasts [0] run ", name, " ground ", FX.one.ground_kind(P.global_position), " speed %.1f riding %s" % [P.speed_now, rode])
+
+## The first ground of a country, looked for in rings from the middle of the island.
+func land(biome: String) -> Array:
+	for r in range(100, 1500, 20):
+		for k in 48:
+			var q := Vector2.from_angle(k * TAU / 48.0) * r
+			if Game.world.biome_at(q.x, q.y) == biome and Game.world.height_at(q.x, q.y) > 1.0 and absf(Game.world.height_at(q.x + 12.0, q.y) - Game.world.height_at(q.x, q.y)) < 1.5: return [q.x, q.y, -PI * 0.5]
+	return [0.0, 0.0, 0.0]
+
+## Three wild beasts put to flight across the view, to see what their feet throw up and leave.
+func herd(ground: String) -> void:
+	var v: Array = GROUNDS[ground]; Game.sky_test = "snow" if ground == "snow" else "clear"; tp(v[0], v[1], v[2]); M.hud.visible = false; await w(20)
+	var P := M.player; P.set_process(false)
+	if P.companion: P.companion.visible = false; P.companion.set_process(false)
+	var at: Vector3 = P.global_position; var back := Vector3(sin(float(v[2])), 0, cos(float(v[2]))); var side := Vector3(back.z, 0, -back.x)
+	var all: Array = []
+	for i in 3:
+		var b: Beast = Game.world.eco.spawn(["sowkin", "ewerlin", "bramlet"][i], 8, at - back * (4.0 + i * 2.0) - side * (7.0 - i)); if b == null: continue
+		b.state = "flee"; b.target = P; b._st = 99.0; b.hunger = 0.0; all.append(b)
+	P.global_position = at - back * 6.0 - side * 14.0; P.model.visible = false
+	P.cam.global_position = at + back * 5.0 + Vector3(0, 4.0, 0); P.cam.look_at(at - back * 7.0 + side * 2.0)
+	var ims: Array = []
+	for k in 6:
+		await run(8); ims.append(await grab()); ims[-1].save_jpg("%s/herd_%s_%d.jpg" % [dir, ground, k], 0.9)
+	sheet(ims, "herd_" + ground)
+	for b in all: Game.world.eco.beasts.erase(b); b.queue_free()
+	P.model.visible = true; P.set_process(true)
+	print("beasts [0] herd ", ground, " ", all.size())
+
+## Cloud shadows: the same hills, the wind run on by twelve seconds between frames.
+func clouds() -> void:
+	Game.sky_test = "clear"; tp(40.0, 330.0, 0.6); M.hud.visible = false; await w(20)
+	var P := M.player; P.set_process(false); P.model.visible = false
+	if P.companion: P.companion.visible = false
+	var at: Vector3 = P.global_position; P.cam.global_position = at + Vector3(0, 45.0, 0); P.cam.look_at(at + Vector3(-90, 0, -120))
+	await w(10)
+	var ims: Array = []
+	for k in 6:
+		ims.append(await grab()); ims[-1].save_jpg("%s/cloud_%d.jpg" % [dir, k], 0.9); Wind.advance(12.0, Game.P.clock, "clear", at); await run(1)
+	sheet(ims, "cloud")
+	P.model.visible = true; P.set_process(true)
+	print("beasts [0] cloud ", Wind.clouds)
+
+func sheet(ims: Array, name: String) -> void:
+	var cw: int = ims[0].get_width() / 2; var ch: int = ims[0].get_height() / 2; var out := Image.create(cw * 2, ch * 3, false, Image.FORMAT_RGB8)
+	for k in 6: var im: Image = ims[k].duplicate(); im.resize(cw, ch); im.convert(Image.FORMAT_RGB8); out.blit_rect(im, Rect2i(0, 0, cw, ch), Vector2i((k % 2) * cw, (k / 2) * ch))
+	out.save_jpg("%s/%s.jpg" % [dir, name], 0.92)
 
 ## A player standing still before a tree, through the game's own lens: eight frames over four seconds.
 func oak(dist: float) -> void:

@@ -40,6 +40,10 @@ func _draw() -> void:
 	var a := minf(inn, out)
 	var c := Vector2(size.x * 0.5, size.y * 0.24).round()
 	var col: Color = cur.color
+	# on a phone it is smaller and higher, so the place it names can still be seen under it
+	if size.y < 640.0:
+		c.y = roundf(size.y * 0.2)
+		draw_set_transform(c * 0.25, 0.0, Vector2(0.75, 0.75))
 	var w := maxf(UI.width(cur.title, 40, UI.display()), 200.0)
 	UI.glow(self, c + Vector2(0, -4), w * 0.95 + 80.0, 86.0, Color(0, 0.05, 0.04, 0.62 * a))
 	var half := (w * 0.5 + 90.0) * inn

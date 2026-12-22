@@ -5,6 +5,7 @@ class_name HudFight extends Control
 var pl: Player
 var plate: Control
 var _t := 0.0
+var _taken: Array = []      # what already stands on screen: the foe's plate and the tags drawn
 
 func _init() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
@@ -17,6 +18,7 @@ func _process(dt: float) -> void:
 func _draw() -> void:
 	if pl == null or not is_instance_valid(pl): return
 	var cam := pl.cam
+	_taken = [Rect2(plate.position, plate.size)] if plate.visible else []
 	var foes := CombatMarks.attackers(pl)
 	var seen := Rect2(Vector2(24, 40), size - Vector2(48, 80))
 	for b in foes:
@@ -36,6 +38,9 @@ func _cast(b: Beast, fill: Color, rim: Color) -> void:
 	var w := UI.width(m.name, 16, UI.display()) + 44.0
 	at = at.clamp(Vector2(w * 0.5 + 8.0, 76), size - Vector2(w * 0.5 + 8.0, 250))
 	var r := Rect2(at - Vector2(w * 0.5, 13), Vector2(w, 26))
+	for other in _taken:      # never one tag across another, or across the foe's name
+		if r.intersects(other): r.position.y = other.position.y - r.size.y - 7.0; at.y = r.position.y + 13.0
+	_taken.append(r)
 	UI.plate(self, r, Color(fill, 0.93), Color(rim, 0.9), 9.0)
 	UI.icon(self, "el:" + m.element, Vector2(r.position.x + 15, at.y), 15.0, rim, false)
 	UI.text(self, Vector2(at.x + 9, at.y + 5), m.name, 16, UI.CREAM, 1, UI.display())

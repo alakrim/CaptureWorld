@@ -50,7 +50,7 @@ func _ready() -> void:
 	var n: int = [6, 10, 16][Game.quality]; var pm := PlaneMesh.new(); pm.size = Vector2(0.26, 0.26); pm.subdivide_width = 1; _mm = MultiMesh.new(); _mm.transform_format = MultiMesh.TRANSFORM_3D; _mm.use_colors = true; _mm.use_custom_data = true; _mm.mesh = pm; _mm.instance_count = n + DRAGON
 	var m := ShaderMaterial.new(); m.shader = load("res://shaders/flutter.gdshader"); m.set_shader_parameter("atlas", load("res://assets/fx/atlas.png")); _mi = MultiMeshInstance3D.new(); _mi.multimesh = _mm; _mi.material_override = m; _mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; _mi.custom_aabb = AABB(Vector3(-4000, -400, -4000), Vector3(8000, 900, 8000)); add_child(_mi)
 	for i in DRAGON:
-		_darts.append({"p": Vector3(0, -900, 0), "to": Vector3(0, -900, 0), "t": 0.0}); _mm.set_instance_transform(n + i, Transform3D(Basis.from_scale(Vector3.ONE * 0.001), Vector3(0, -900, 0))); _mm.set_instance_color(n + i, Color("#5cf0e0") if i % 2 == 0 else Color("#90c4ff")); _mm.set_instance_custom_data(n + i, Color(1.0, randf(), 0, 0))
+		_darts.append({"p": Vector3(0, -900, 0), "to": Vector3(0, -900, 0), "t": 0.0}); _mm.set_instance_transform(n + i, Transform3D(Basis.from_scale(Vector3.ONE * 0.001), Vector3(0, -900, 0))); _mm.set_instance_color(n + i, Color("#2fd6c0") if i % 2 == 0 else Color("#4a86ff")); _mm.set_instance_custom_data(n + i, Color(1.0, randf(), 1.0, 0))
 	for i in n: _fly.append({"p": Vector3(0, -900, 0), "a": randf() * TAU, "h": 1.0, "s": randf_range(1.0, 1.9), "w": randf()}); _mm.set_instance_color(i, Color.WHITE); _mm.set_instance_custom_data(i, Color(randf(), randf(), 0, 0))
 func _process(dt: float) -> void:
 	var F := FX.one; var W: World = Game.world; if not F.on or W.main == null or W.main.player == null: return
@@ -103,13 +103,16 @@ func _dragonflies(dt: float, at: Vector3, W: World) -> void:
 			if p.y > -800.0: f.p = Vector3(0, -900, 0); _mm.set_instance_transform(base + i, Transform3D(Basis.from_scale(Vector3.ONE * 0.001), f.p))
 			continue
 		f.t -= dt
-		if f.t <= 0.0:
-			f.t = randf_range(0.6, 1.8); var reed: Vector3 = _reeds[(i + randi() % 2) % mini(_reeds.size(), 4)]
-			f.to = reed + Vector3(randf_range(-1.3, 1.3), 0, randf_range(-1.3, 1.3)); f.to.y = maxf(W.pool_level(reed.x, reed.z), reed.y) + randf_range(1.0, 1.9)
+		if f.t <= 0.0:      # stand in the air a while, then flick somewhere else
+			f.t = randf_range(0.5, 1.6); var reed: Vector3 = _reeds[(i + randi() % 2) % mini(_reeds.size(), 4)]
+			f.to = reed + Vector3(randf_range(-1.6, 1.6), 0, randf_range(-1.6, 1.6)); f.to.y = maxf(W.pool_level(reed.x, reed.z), reed.y) + randf_range(1.1, 2.0)
 		if p.y < -800.0 or p.distance_to(f.to) > 30.0: p = f.to
-		var go: Vector3 = f.to - p; p += go * minf(1.0, dt * 5.0); f.p = p
-		var yaw := atan2(go.x, go.z) if go.length() > 0.3 else float(i) * 1.7
-		_mm.set_instance_transform(base + i, Transform3D(Basis.from_euler(Vector3(0, yaw + PI, 0)) * Basis.from_scale(Vector3(2.7, 1.2, 1.0)), p + Vector3(0, sin(_t * 9.0 + i) * 0.03, 0)))
+		var go: Vector3 = f.to - p; p += go * minf(1.0, dt * 9.0); f.p = p
+		if Vector2(go.x, go.z).length() > 0.25: f.head = Vector3(go.x, 0, go.z).normalized()
+		# the flat of the wings is turned to whoever looks, or at this size only a line would be seen
+		var up: Vector3 = ((W.main.player.cam.global_position - p).normalized() + Vector3(0, 0.6, 0)).normalized()
+		var fwd: Vector3 = f.get("head", Vector3(cos(i * 1.7), 0, sin(i * 1.7))); fwd = (fwd - up * fwd.dot(up)).normalized()
+		_mm.set_instance_transform(base + i, Transform3D(Basis(fwd.cross(up) * 2.5, up, -fwd * 2.7), p + Vector3(0, sin(_t * 9.0 + i) * 0.04, 0)))
 
 # Chimneys and camp fires: a thin rope of smoke that leans with the wind, denser when supper is on.
 var _sm := 0.0

@@ -69,8 +69,10 @@ func _ready() -> void:
 	T.pick = "ignis"
 	T._begin()
 	await w(60)
+	# a phone draws the interface larger than a desktop window of the same size does
+	if get_window().size.y < 500: Game.P.settings["ui"] = 1.3; Game.apply_ui(); await w(5)
 	await snap("arrival")
-	await tap(Vector2(640, 360))
+	await tap(M.hud.size * 0.5)
 	await w(40)
 	var c: Vector3 = Game.world.site_pos("hearthwall")
 	await snap("first_sight")
@@ -116,6 +118,7 @@ func _ready() -> void:
 	var road: Vector3 = M.road_point(72.0, -5.0)
 	tp(road.x, road.z, 0.0); await w(20)
 	await walk_to(M.road_point(50.0, -9.0), 17.0, true, 300)
+	if M._friend != null and is_instance_valid(M._friend): face(M._friend.global_position); await w(8)
 	await snap("beast_seen")
 	if await hint("crouch"):
 		await tap_btn("crouch"); await w(10)

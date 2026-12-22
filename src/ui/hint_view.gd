@@ -37,6 +37,7 @@ func _watch(dt: float) -> void:
 		_walked += Vector2(pl.global_position.x - _pos.x, pl.global_position.z - _pos.z).length()
 		if pl.sprint and pl.speed_now > 4.0: _ran += dt
 	_pos = pl.global_position
+	if _walked > 2.0: Guide.did("look")      # someone already on their way does not need the view explained over it
 	if _walked > 4.0: Guide.did("move")
 	if _ran > 0.7: Guide.did("run")
 	if pl.roll > 0.0: Guide.did("dodge")
@@ -69,7 +70,8 @@ func _need() -> Dictionary:
 		"talk": quests.is_empty() and Game.P.done.is_empty() and main._use.get("k", "") == "npc" and main._use.v.id == "npc_elder",
 		"run": Guide.done("talk") and quests.has("m01") and not hud._war,
 		"berry": hud.hint == "Pick berries",
-		"crouch": calm and not pl.crouching and reach > 5.0,
+		# only once the berries are in hand and the beast is where the player is looking
+		"crouch": calm and not pl.crouching and reach > 5.0 and _ahead(near) and (Guide.done("berry") or not quests.has("m01")),
 		"bait": calm and reach < 12.0 and Game.count(hud.bait_i) > 0,
 		"command": hud._war and out and locked and c.order_target == null,
 		"skill": hud._war and out and c.order_target != null,
@@ -80,11 +82,15 @@ func _need() -> Dictionary:
 		"map": not Game.P.done.is_empty() or pl.global_position.distance_to(village) > 130.0,
 	}
 
+func _ahead(b: Beast) -> bool:
+	var cam := get_viewport().get_camera_3d()
+	return b != null and cam != null and cam.is_position_in_frustum(b.global_position + Vector3(0, 0.6, 0))
+
 ## Where on the screen the hint belongs.
 func _anchor(id: String) -> Array:
 	var button := {"dodge": "dodge", "bond": "throw", "skill": "m0", "command": "beast", "call": "beast", "talk": "use", "crouch": "crouch",
 		"bait": "bait", "berry": "use", "camp": "menu", "craft": "use", "map": "menu"}
-	if id == "look": return [Vector2(size.x * 0.68, size.y * 0.46), 44.0]
+	if id == "look": return [Vector2(size.x * 0.66, size.y * 0.68), 24.0]      # low and small: the middle is for the land
 	if id in ["move", "run"]: return [Vector2(136, size.y - 122), 62.0]
 	var k: String = button[id]
 	if not hud.btns.has(k): return []
@@ -143,15 +149,21 @@ func _draw() -> void:
 	var free: bool = device != "touch" and current in ["look", "move", "run"]
 	var breath := 0.5 - 0.5 * cos(_t * 3.4)
 	var ring := _r + 6.0 + breath * 6.0
-	if not free:
+	var wide: bool = current in ["talk", "berry", "craft"] and hud.btns.has("use")
+	if wide:      # a long button is ringed along its own shape
+		var around: Rect2 = (hud.btns.use.rect as Rect2).grow(breath * 4.0)
+		var sb := StyleBoxFlat.new(); sb.draw_center = false; sb.set_corner_radius_all(int(around.size.y * 0.42)); sb.set_border_width_all(3); sb.border_color = Color(UI.BRASS.lightened(0.25), (0.95 - breath * 0.35) * a)
+		draw_style_box(sb, around)
+		ring = around.size.y * 0.5
+	elif not free:
 		UI.glow(self, at, ring * 1.7, ring * 1.7, Color(UI.BRASS, 0.16 * a))
 		draw_arc(at, ring, 0, TAU, 56, Color(0, 0.05, 0.03, 0.55 * a), 5.0, true)
 		draw_arc(at, ring, 0, TAU, 56, Color(UI.BRASS.lightened(0.25), (0.95 - breath * 0.35) * a), 2.6, true)
 	# a finger's path for the two gestures that have no button
 	if current == "look" and device == "touch":
-		var x := sin(_t * 2.2) * 52.0
-		draw_line(at + Vector2(-52, 0), at + Vector2(52, 0), Color(UI.CREAM, 0.3 * a), 2.0, true)
-		draw_circle(at + Vector2(x, 0), 11.0, Color(UI.CREAM, 0.75 * a))
+		var x := sin(_t * 2.2) * 34.0
+		draw_line(at + Vector2(-34, 0), at + Vector2(34, 0), Color(UI.CREAM, 0.3 * a), 2.0, true)
+		draw_circle(at + Vector2(x, 0), 8.0, Color(UI.CREAM, 0.75 * a))
 	elif current in ["move", "run"] and device == "touch":
 		var up := fmod(_t * 0.9, 1.0) * (78.0 if current == "run" else 46.0)
 		draw_circle(at - Vector2(0, up), 15.0, Color(UI.CREAM, 0.7 * a * (1.0 - fmod(_t * 0.9, 1.0) * 0.5)))
@@ -166,7 +178,7 @@ func _draw() -> void:
 	var p: Vector2                 # middle of the tag
 	if free: p = Vector2(size.x * 0.5, size.y - 130.0)
 	elif current in ["move", "run"]: p = at + Vector2(minf(w * 0.5, 160.0) - 20.0, -128)
-	elif current == "look": p = at + Vector2(0, -78)
+	elif current == "look": p = at + Vector2(0, -56)
 	elif at.y < 110.0: p = Vector2(at.x - w * 0.5 - _r - 8.0, at.y + _r + 34.0)
 	elif current in ["talk", "berry", "craft"]: p = at + Vector2(0, -68)
 	else: p = Vector2(size.x - 356.0 - w * 0.5, at.y)      # left of the thumb's cluster, clear of its buttons
