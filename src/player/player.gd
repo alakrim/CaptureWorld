@@ -10,8 +10,8 @@ var _b := {}
 var _rest := {}
 var cam: Camera3D
 var cam_yaw := 0.0
-var cam_pitch := -0.22
-var cam_dist := 5.2
+var cam_pitch := -0.15
+var cam_dist := 4.5
 var seat_back := 0.0
 var move_in := Vector2.ZERO    # from HUD stick or keys
 var sprint := false
@@ -40,7 +40,7 @@ var busy := false              # bonding ritual or menu
 var model: Node3D
 
 func _ready() -> void:
-	model = make_human(Game.P.look, self); cam = Camera3D.new(); cam.fov = 62; cam.near = 0.1; cam.far = 2600.0; cam.top_level = true; add_child(cam); cam.make_current(); yaw = 0.0; cam_yaw = -0.10
+	model = make_human(Game.P.look, self); cam = Camera3D.new(); cam.fov = 55; cam.near = 0.1; cam.far = 2600.0; cam.top_level = true; add_child(cam); cam.make_current(); yaw = 0.0; cam_yaw = -0.10
 func make_human(n: String, into: Node3D) -> Node3D:
 	var m: Node3D = load("res://assets/props/%s.glb" % n).instantiate(); into.add_child(m); skel = m.find_children("*", "Skeleton3D", true, false)[0]; mat = human_mat(); for q: MeshInstance3D in m.find_children("*", "MeshInstance3D", true, false): q.material_override = mat
 	for i in skel.get_bone_count(): _b[skel.get_bone_name(i)] = i; _rest[skel.get_bone_name(i)] = skel.get_bone_rest(i).origin
@@ -148,12 +148,12 @@ func nearest_prop() -> Dictionary:
 	return best
 
 func _camera(dt: float) -> void:
-	var r := model.position.y; var focus := global_position + Vector3(0, 1.55 + r * 0.8, 0); var dist := cam_dist + ((1.0 + seat_back * 1.05) if riding and companion else 0.0)
+	var r := model.position.y; var focus := global_position + Vector3(0, 1.45 + r * 0.8, 0); var dist := cam_dist + (clampf((companion.model.size - 1.2) * 0.6, 0.0, 2.2) if is_instance_valid(companion) and not riding else 0.0) + ((1.0 + seat_back * 1.05) if riding and companion else 0.0)
 	if lock and not busy: var d := lock.global_position - global_position; if d.length() > 1.0: cam_yaw = lerp_angle(cam_yaw, atan2(-d.x, -d.z), minf(1.0, dt * 1.7)); dist += clampf(lock.model.size * 1.3, 0.5, 8.5)
-	var q := Basis.from_euler(Vector3(cam_pitch - (clampf(seat_back * 0.05, 0.05, 0.22) if riding else 0.0), cam_yaw, 0)); focus += q.x * 0.55; var want := focus + q.z * dist
+	var q := Basis.from_euler(Vector3(cam_pitch - (clampf(seat_back * 0.05, 0.05, 0.22) if riding else 0.0), cam_yaw, 0)); focus += q.x * 0.62; var want := focus + q.z * dist
 	for k in 5: var s := focus.lerp(want, (k + 1) / 5.0); var h: float = Game.world.height_at(s.x, s.z) + 0.35; if s.y < h: want = focus.lerp(want, float(k) / 5.0 + 0.08); want.y = maxf(want.y, Game.world.height_at(want.x, want.z) + 0.4); break
 	if Game.world.height_at(want.x, want.z) < 0.0: want.y = maxf(want.y, 0.55)   # stay above the water line
-	cam.global_position = cam.global_position.lerp(want, minf(1.0, dt * 14.0)) if cam.global_position.distance_to(want) < 20.0 else want; var tr := FX.one.shake * FX.one.shake; cam.global_basis = q * Basis.from_euler(Vector3(sin(_t * 47.0) + sin(_t * 31.0), sin(_t * 41.0 + 1.0) + sin(_t * 27.0), sin(_t * 37.0 + 2.0)) * tr * 0.020); cam.fov = lerpf(cam.fov, 70.0 if speed_now > 7.0 else 62.0, dt * 3.0)
+	cam.global_position = cam.global_position.lerp(want, minf(1.0, dt * 14.0)) if cam.global_position.distance_to(want) < 20.0 else want; var tr := FX.one.shake * FX.one.shake; cam.global_basis = q * Basis.from_euler(Vector3(sin(_t * 47.0) + sin(_t * 31.0), sin(_t * 41.0 + 1.0) + sin(_t * 27.0), sin(_t * 37.0 + 2.0)) * tr * 0.020); cam.fov = lerpf(cam.fov, 62.0 if speed_now > 7.0 else 55.0, dt * 3.0)
 func pose(dt: float) -> void: act = maxf(0.0, act - dt * 2.0); motion.step(dt); _gear()
 ## Plays a gesture: throw, chop, pick, wave, point. `act` stays above zero while hands are busy.
 func _stepped(run: float) -> void:

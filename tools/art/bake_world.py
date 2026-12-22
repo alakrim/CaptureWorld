@@ -1,16 +1,23 @@
 #!/usr/bin/env python3
 """Bakes the island of Verdance: heights, painted ground, normals, biome ids, prop scatter, map.
 World: 3200 m square centred on 0,0; x east, z south; sea level y=0. Grid N=1601 at 2 m."""
-import numpy as np, json, io, pathlib, sys
+import numpy as np, json, io, pathlib, sys, tempfile
 from PIL import Image
 from scipy.ndimage import gaussian_filter, distance_transform_edt, zoom, maximum_filter
 OUT=pathlib.Path(__file__).parents[2]/"assets/world"; OUT.mkdir(parents=True,exist_ok=True)
 N=1601; S=2.0; H=1600.0; ax=np.arange(N)*S-H; X,Z=np.meshgrid(ax,ax)   # arrays indexed [z,x]
+CACHE=pathlib.Path(tempfile.gettempdir())/"cw_noise"; CACHE.mkdir(exist_ok=True)
 def perlin(x,z,f,seed):
     r=np.random.default_rng(seed); a=r.uniform(0,2*np.pi,(256,256)); gx,gz=np.cos(a),np.sin(a); x=x*f+1000; z=z*f+1000; i=np.floor(x).astype(int); j=np.floor(z).astype(int); u=x-i; v=z-j
     F=lambda t:t*t*t*(t*(t*6-15)+10); g=lambda di,dj:gx[(j+dj)%256,(i+di)%256]*(u-di)+gz[(j+dj)%256,(i+di)%256]*(v-dj)
     return 1.5*((g(0,0)*(1-F(u))+g(1,0)*F(u))*(1-F(v))+(g(0,1)*(1-F(u))+g(1,1)*F(u))*F(v))
 def fbm(f,o,seed,x=None,z=None,ridge=False):
+    if x is None and z is None and CACHE:            # noise is the slow part and never changes: keep it between runs
+        q=CACHE/f"{f:.6f}_{o}_{seed}_{ridge}.npy"
+        if q.exists(): return np.load(q)
+        r=fbm_(f,o,seed,None,None,ridge); np.save(q,r); return r
+    return fbm_(f,o,seed,x,z,ridge)
+def fbm_(f,o,seed,x,z,ridge):
     x=X if x is None else x; z=Z if z is None else z; s=0;a=1;t=0
     for k in range(o): n=perlin(x,z,f*2**k,seed+k*17); s=s+a*((1-2*np.abs(n)) if ridge else n); t+=a; a*=.5
     return s/t
@@ -21,7 +28,8 @@ wx=X+70*fbm(1/260,3,5); wz=Z+70*fbm(1/260,3,9)
 D=np.stack([np.hypot(wx-c[0],wz-c[1])/s for _,c,s in B]); W=np.exp(-(D-D.min(0))/34); W/=W.sum(0); bid=D.argmin(0)
 n1=fbm(1/240,4,21); n2=fbm(1/64,3,33); n3=fbm(1/170,3,47); n4=fbm(1/150,3,58); rd=fbm(1/330,5,71,ridge=True); fine=fbm(1/22,2,90)
 LEDGE=[]                                        # scarps are kept apart, so that rounding the hills leaves cliffs sharp
-def scarp(n,t,w,h,k): LEDGE.append((k,h*ss(t+w*.35,t+w*.62,n))); return 0*n
+broken=ss(-.10,.10,fbm(1/80,2,77))              # where this is 0 a scarp fades into a slope one can walk up
+def scarp(n,t,w,h,k): soft=ss(t-w*1.6,t+w*3.2,n); LEDGE.append((k,h*(soft+(ss(t+w*.35,t+w*.62,n)-soft)*broken))); return 0*n
 cliff=scarp(n3,.10,.055,12,0)+scarp(n4,.22,.05,15,0)
 hv=13+11*n1+2.6*n2+cliff
 hw=16+12*n1+3.5*n2+scarp(n3,.16,.06,9,1)
@@ -50,12 +58,20 @@ order=[("hearthwall","verdant_vale"),("hearthwall","whisperwood"),("hearthwall",
 vd=np.hypot(X,Z-360); wan=ss(44,150,vd); px=X+30*fbm(1/120,2,140)*wan; pz=Z+30*fbm(1/120,2,150)*wan
 for a,b in order:
     A,Bb=np.array(SITES[a][:2],float),np.array(SITES[b][:2],float); d=Bb-A; t=np.clip(((px-A[0])*d[0]+(pz-A[1])*d[1])/(d@d),0,1); P=np.minimum(P,np.hypot(px-A[0]-t*d[0],pz-A[1]-t*d[1]))
+# landmark mesas of the Vale: a tall face on one side, a long grassy back to climb on the other
+for k,(x,z,fx,fz,Hm,L,Wd) in enumerate([(-92,236,.62,.78,25,105,64),(66,112,-.25,.97,40,135,58),(-66,14,.15,.99,54,130,74),(158,318,-.97,.22,17,95,50),(-168,430,.96,-.28,16,95,48),(262,72,-.55,.83,33,120,60),(-236,176,.70,.71,31,125,62),(-20,560,.1,-.99,15,90,58),(330,250,-.9,.4,24,110,60),(-330,470,.9,-.3,19,100,60)]):
+    n=np.hypot(fx,fz); fx/=n; fz/=n; u=(X-x)*fx+(Z-z)*fz; v=-(X-x)*fz+(Z-z)*fx; wob=fbm(1/38,3,400+k); edge=-(v/Wd)**2*16+wob*13+2.2*np.sign(np.sin(v*.33+k)); back=edge-u     # how far behind the face
+    side=np.abs(v)*(1+.25*wob); lat=ss(Wd*1.02,Wd*.90,side)*ss(L*.55,L*.25,back)+ss(Wd*1.05,Wd*.45,side)*(1-ss(L*.55,L*.25,back))
+    m=ss(-1.6,1.6,back)*np.clip(1-back/L,0,1)**.85*(1-.12*(v/Wd)); foot=ss(-1.6,1.6,back+9+5*fbm(1/30,2,430+k))*ss(.62,.50,np.abs(v/Wd-.25*(-1)**k))*.36
+    keep=ss(5,17,P)
+    for q,(a,b,R) in SITES.items(): keep=keep*ss(R*1.25,R*1.8,np.hypot(X-a,Z-b))
+    h=h+np.maximum(m*lat,foot*(back<4))*Hm*keep
 low=gaussian_filter(h,7); pk=ss(9,2.5,P)*(h>.8); h=h*(1-pk)+np.maximum(low,1.3)*pk
 h=np.clip(h,-24,250); 
 # ---- cliff faces: pieces of hewn rock stand in front of every scarp, looking downhill
 hs1=gaussian_filter(h,.8); qz,qx=np.gradient(hs1,S); qm=np.hypot(qx,qz); cand=np.argwhere((qm>1.05)&(h>-4)&(P>7)); cand=cand[np.argsort(-qm[cand[:,0],cand[:,1]])]; taken=np.zeros((N,N),bool); cl=[]; big=np.zeros((N,N),bool); rc=np.random.default_rng(5)
 def hl_(x,z): u=np.clip((x+H)/S,0,N-1.001); v=np.clip((z+H)/S,0,N-1.001); i=int(u); j=int(v); a=u-i; b=v-j; return (h[j,i]*(1-a)+h[j,i+1]*a)*(1-b)+(h[j+1,i]*(1-a)+h[j+1,i+1]*a)*b
-disk=[(a,b) for a in range(-2,3) for b in range(-2,3) if a*a+b*b<=6]
+disk=[(a,b) for a in range(-3,4) for b in range(-3,4) if a*a+b*b<=11]
 for j,i in cand:
     if taken[j,i]: continue
     dx,dz=-qx[j,i]/qm[j,i],-qz[j,i]/qm[j,i]; x,z=i*S-H,j*S-H; lo=hi=h[j,i]; sb=st=0.
@@ -73,7 +89,9 @@ for j,i in cand:
     if long and (rc.random()>.10 or big[max(0,j-5):j+6,max(0,i-5):i+6].any()): continue
     if long: big[j,i]=True; sb=min(sb,3.); lo=hl_(x+dx*sb,z+dz*sb); hi=min(hi,lo+17)
     for a,b in disk: taken[min(N-1,max(0,j+a)),min(N-1,max(0,i+b))]=True
-    T=hi-lo+.35; t=0 if T<6 else 1 if T<10.8 else 2; base=(4,8,13)[t]; cl.append((x+dx*(sb-1.5),lo-.15,z+dz*(sb-1.5),np.arctan2(dx,dz),np.clip(T/base,.78,1.15)*(1.45 if long else 1.),T/base,t*2+(i*7+j*13)%2))
+    T=hi-lo+.35; t=0 if T<6 else 1 if T<10.8 else 2; base=(4,8,13)[t]
+    tiers=max(1,int(np.ceil(T/17)))                     # tall faces are built in storeys, each set back a little
+    for q in range(tiers): Tq=T/tiers+(1. if q<tiers-1 else 0); off=sb-1.5-q*(sb+st)/tiers*.8; cl.append((x+dx*off,lo-.15+q*T/tiers,z+dz*off,np.arctan2(dx,dz)+(.12*(-1)**q if q else 0),np.clip(Tq/base,.85,1.15)*(1.6 if long else 1.28),Tq/base,t*2+(i*7+j*13+q)%2))
 up=h.copy()                                     # the ground follows the stone: what one sees is what one climbs
 for x,y,z,a,sxz,sy,t in cl:
     R=int(5*sxz/S)+2; i0,j0=int((x+H)/S),int((z+H)/S); jj,ii=np.mgrid[max(0,j0-R):min(N,j0+R+1),max(0,i0-R):min(N,i0+R+1)]; dx_,dz_=ii*S-H-x,jj*S-H-z; lz=dx_*np.sin(a)+dz_*np.cos(a); lx=dx_*np.cos(a)-dz_*np.sin(a)
@@ -86,8 +104,8 @@ def png(a,name): Image.fromarray(np.clip(np.round(a),0,255).astype("u1")).save(b
 png((nrm*.5+.5)*255,"normal.bin")
 hx=lambda s:np.array([int(s[i:i+2],16) for i in(1,3,5)],float)
 #            ground A    ground B    rock       grass density, spare
-PAL=dict(verdant_vale=("#6b8b3a","#93a94c","#97958b",1.),whisperwood=("#4f7a40","#6f9348","#7f8578",.8),mirror_lakes=("#668f45","#8aa754","#a4aaa8",.95),sunscar_dunes=("#cda566","#d9b87c","#b67f54",.04),gloomfen=("#6b7446","#827d4c","#6b6a62",.55),
- stormcrest=("#728f62","#93a478","#848a9c",.6),frostveil=("#c0d1df","#a9c0d6","#86a0b8",.06),cinderlands=("#57494a","#6f5852","#4b4146",.05),sunken_coast=("#6f9a50","#c2b07c","#b9ab95",.6),hollow_deep=("#4a4668","#5c5a84","#4d4870",.25))
+PAL=dict(verdant_vale=("#6b8b3a","#93a94c","#b3aea2",1.),whisperwood=("#4f7a40","#6f9348","#959a8a",.8),mirror_lakes=("#668f45","#8aa754","#b4b6b0",.95),sunscar_dunes=("#cda566","#d9b87c","#b67f54",.04),gloomfen=("#6b7446","#827d4c","#6b6a62",.55),
+ stormcrest=("#728f62","#93a478","#969cab",.6),frostveil=("#c0d1df","#a9c0d6","#86a0b8",.06),cinderlands=("#57494a","#6f5852","#4b4146",.05),sunken_coast=("#6f9a50","#c2b07c","#b9ab95",.6),hollow_deep=("#4a4668","#5c5a84","#4d4870",.25))
 col=np.zeros((N,N,3)); rock=np.zeros((N,N,3)); g=np.zeros((N,N)); mixn=np.clip(.5+1.1*n2+.5*fine,0,1)[...,None]
 for k,b in enumerate(IDS): a,c,q,d=PAL[b]; w=W[k][...,None]; col+=w*(hx(a)*(1-mixn)+hx(c)*mixn); rock+=w*hx(q); g+=W[k]*d
 steep=ss(.80,.68,slope); g*=1-ss(.9,.78,slope)

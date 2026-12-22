@@ -25,8 +25,8 @@ def pillar(r,x,z,w,d,h,far,lean):
     return P,np.array(F)
 def build(h,seed,far):
     r=np.random.default_rng(seed); parts=[]; x=-W/2-.3
-    while x<W/2: w=r.uniform(1.5,2.9)*(1.0 if h<8 else 1.12); parts.append([x+w/2,r.uniform(-1.0,.35),w*1.12,r.uniform(2.6,3.4),h*r.choice([1.,.97,.90,.80],p=[.4,.25,.2,.15]),r.uniform(-.25,.25,2)]); x+=w*.93
-    for _ in range(2 if h<8 else 3): w=r.uniform(1.3,2.4); parts.append([r.uniform(-W/2+.6,W/2-.6),r.uniform(1.0,1.7),w,r.uniform(1.5,2.2),h*r.uniform(.30,.62),r.uniform(-.2,.2,2)])
+    while x<W/2: w=r.uniform(1.9,4.4); parts.append([x+w/2,r.uniform(-1.3,.9),w*1.12,r.uniform(3.0,4.2),h*r.choice([1.,.96,.86,.70],p=[.4,.25,.2,.15]),np.array([r.uniform(-.35,.35),-r.uniform(.05,.12)*h])]); x+=w*.93
+    for _ in range(2): w=r.uniform(2.0,3.4); parts.append([r.uniform(-W/2+.6,W/2-.6),r.uniform(1.2,2.0),w,r.uniform(2.0,2.8),h*r.uniform(.22,.55),np.array([r.uniform(-.2,.2),-.05*h])])
     if not far:
         for _ in range(4): w=r.uniform(.7,1.7); parts.append([r.uniform(-W/2,W/2),r.uniform(2.2,3.3),w,w*r.uniform(.8,1.1),r.uniform(.5,1.4),np.zeros(2)])
     M=Mesh(["root"]); B=np.array([[q[0],q[1],q[2],q[3],q[4]] for q in parts])
@@ -39,7 +39,7 @@ def build(h,seed,far):
         s=v+n*.75; occ=np.zeros(len(v))                       # how deep a point sits between its neighbours
         for j,b in enumerate(B):
             if j!=k: e=np.maximum(np.abs(s[:,0]-b[0])-b[2]/2,np.abs(s[:,2]-b[1])-b[3]/2); occ=np.maximum(occ,np.clip(.42-e*.9,0,1)*(s[:,1]<b[4]+.15))
-        lit=(1-.62*occ)*(.66+.34*np.clip(v[:,1]/min(h*.55,4.),0,1))*(.88+.12*np.clip(n[:,1]+.3,0,1)); lit*=np.random.default_rng(seed*7+k).uniform(.90,1.06)
+        lit=(1-.74*occ)*(.66+.34*np.clip(v[:,1]/min(h*.55,4.),0,1))*(.88+.12*np.clip(n[:,1]+.3,0,1)); lit*=np.random.default_rng(seed*7+k).uniform(.90,1.06)
         M.add(v,np.arange(len(v)).reshape(-1,3),n,np.c_[lit.clip(0,1),np.clip((n[:,1]-.55)*3,0,1)*(v[:,1]>q[4]*.8),np.zeros(len(v))],np.zeros((len(v),2)),"root")
     write_glb(OUT/f"cliff_{h}_{seed%10}{'_far' if far else ''}.glb",M); return sum(len(f) for f in M.f) if isinstance(M.f,list) else len(M.f)
 if __name__=="__main__":

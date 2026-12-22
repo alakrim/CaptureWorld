@@ -281,7 +281,7 @@ func _process(dt: float) -> void:
 	var over: float = {"rain": .85, "storm": 1.0, "fog": .55, "snow": .7, "ashfall": .8, "sandstorm": .6}.get(weather, 0.0); var dark: float = B.get("dark", 0.0)
 	var T := {"fog": Color(B.fog), "sky": Color(B.sky), "amb": Color(B.ambient)}
 	for q in T: _mix[q] = _mix.get(q, T[q]).lerp(T[q], k)
-	for q in [["over", over], ["dark", dark], ["fogd", {"fog": 150.0, "storm": 420.0, "rain": 480.0, "snow": 340.0, "sandstorm": 130.0, "ashfall": 330.0}.get(weather, 1150.0) * (0.45 if dark else 1.0)], ["au", 1.0 if weather == "aurora" else 0.0]]: _mix[q[0]] = lerpf(_mix.get(q[0], q[1]), q[1], k)
+	for q in [["over", over], ["dark", dark], ["fogd", {"fog": 150.0, "storm": 420.0, "rain": 480.0, "snow": 340.0, "sandstorm": 130.0, "ashfall": 330.0}.get(weather, 980.0) * (0.45 if dark else 1.0)], ["au", 1.0 if weather == "aurora" else 0.0]]: _mix[q[0]] = lerpf(_mix.get(q[0], q[1]), q[1], k)
 	var night := Color("#2a3f74"); var o: float = _mix.over; var lum := lerpf(0.10, 1.0, day)
 	var hor: Color = (_mix.fog as Color).lerp(Color("#9aa6b0"), o * 0.6).lerp(Color("#ffb880"), gold * 0.55 * (1.0 - o)).lerp(night * 0.9, 1.0 - day); var top: Color = (_mix.sky as Color).lerp(Color("#76828e"), o * 0.8).lerp(Color("#6a70b8"), gold * 0.4).lerp(Color("#101c48"), 1.0 - day)
 	_flash = maxf(0.0, _flash - dt * 3.5)

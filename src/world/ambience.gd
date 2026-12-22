@@ -32,7 +32,7 @@ func _lay_mist(at: Vector3) -> void:
 		for i in range(ci - 5, ci + 6):
 			if n >= _mist.instance_count: break
 			var h := hash(Vector2i(i, j)); var x := (i + 0.2 + (h % 97) / 160.0) * g; var z := (j + 0.2 + (h / 97 % 97) / 160.0) * g; var y := W.height_at(x, z); if y < -2.0: continue
-			var round_ := (W.height_at(x - 70, z) + W.height_at(x + 70, z) + W.height_at(x, z - 70) + W.height_at(x, z + 70)) * 0.25; var low := clampf((round_ - y - 0.5) / 7.0, 0.0, 1.0); if low <= 0.05: continue
+			var round_ := (W.height_at(x - 70, z) + W.height_at(x + 70, z) + W.height_at(x, z - 70) + W.height_at(x, z + 70)) * 0.25; var low := clampf((round_ - y + 1.5) / 8.0, 0.0, 1.0); if low <= 0.05: continue
 			var hi := 5.0 + low * 7.0; _mist.set_instance_transform(n, Transform3D(Basis(), Vector3(x, maxf(y, 0.0) + hi * 0.62, z))); _mist.set_instance_custom_data(n, Color(34.0 + h % 23, hi, 0.45 + low * 0.55, 0)); n += 1
 	_mist.visible_instance_count = n
 func _ready() -> void:
