@@ -77,6 +77,7 @@ func _measure(b: Dictionary) -> Dictionary:
 	for q: MeshInstance3D in _inner.find_children("*", "MeshInstance3D", true, false): if q.mesh and q.skin: mi = q
 	var arr := mi.mesh.surface_get_arrays(0); var V: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]; var B: PackedInt32Array = arr[Mesh.ARRAY_BONES]; var W: PackedFloat32Array = arr[Mesh.ARRAY_WEIGHTS]; var per := B.size() / V.size()
 	var bind := PackedInt32Array(); for i in mi.skin.get_bind_count(): var bn := mi.skin.get_bind_name(i); bind.append(skel.find_bone(bn) if bn != &"" else mi.skin.get_bind_bone(i))
+	var crown := 0.0; for v in V: crown = maxf(crown, v.y)
 	var own := PackedInt32Array(); own.resize(V.size()); var low := {}; var ys := PackedFloat32Array(); var xs := PackedFloat32Array(); var trunkish := [b.root, b.get("chest", -1)]; var cz: float = skel.get_bone_global_rest(b.root).origin.z
 	for i in V.size():
 		var best := 0; for k in per: if W[i * per + k] > W[i * per + best]: best = k
@@ -100,8 +101,10 @@ func _measure(b: Dictionary) -> Dictionary:
 		else: fz = H.z
 		out.legs.append(q)
 	if out.leg <= 0.0: out.leg = maxf(rest_root.y, 0.2)
-	out.sit = asin(clampf((float(out.hind) * 0.60 - 0.02) / maxf(0.25, cz - fz), 0.45, 0.80)); return out
+	out.sit = asin(clampf((float(out.hind) * 0.60 - 0.02) / maxf(0.25, cz - fz), 0.45, 0.80)); out["crown"] = crown; return out
 func height() -> float: return size * {"sauropod": 2.2, "strider": 1.6, "cervine": 1.6, "serpent": 1.2, "treant": 1.4, "jelly": 1.2}.get(body, 1.25)
+## Highest point of the model in its rest pose: antlers, crests and all.
+func crown() -> float: return maxf(float(geo.crown) * size, height())
 static var _seats := {}
 ## Where a rider sits, read from the mesh: x = height of the back, y = how far the body reaches behind it.
 func seat(id: String) -> Vector2:

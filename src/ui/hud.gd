@@ -23,6 +23,9 @@ var _status: HudStatus
 var _quest: HudQuest
 var _compass: HudCompass
 var _plate: HudPlate
+var _strip: HudStrip
+var _war := false             # a foe is locked or a wild beast has turned on us
+var _wild := false            # something wild is close enough to stalk or lock
 var _touchp: HudTouch
 var _ritual: HudRitual
 var _banner: HudBanner
@@ -69,9 +72,11 @@ func _ready() -> void:
 	_compass.offset_bottom = 90
 	_world.add_child(_compass)
 	_plate = HudPlate.new()
-	_plate.size = Vector2(HudPlate.W, HudPlate.H)
 	_plate.visible = false
 	_world.add_child(_plate)
+	_strip = HudStrip.new()
+	_strip.visible = false
+	_world.add_child(_strip)
 	_touchp = HudTouch.new()
 	_touchp.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_world.add_child(_touchp)
@@ -148,10 +153,10 @@ func _layout() -> void:
 		var at: Vector2 = P + Vector2.from_angle(a) * 106.0
 		btns["m%d" % i] = B.call(at.x, at.y, 30.0)
 	btns.merge({"throw": B.call(-258, -48, 40.0), "bait": B.call(-268, -140, 25.0), "lock": B.call(-220, -200, 25.0),
-		"jump": B.call(-42, -268, 27.0), "dodge": B.call(-108, -266, 23.0), "crouch": B.call(-164, -264, 21.0),
+		"jump": B.call(-42, -268, 27.0), "dodge": B.call(-108, -266, 23.0), "crouch": B.call(-176, -262, 21.0),
 		"ride": B.call(-42, -334, 22.0), "menu": {"pos": Vector2(size.x - 42, 38), "r": 24.0}})
-	if _plate != null and _plate.visible and _plate.more.is_finite():
-		btns["info"] = {"pos": _plate.position + _plate.more, "r": 22.0}
+	if _strip != null and _strip.visible and _strip.more.is_finite():
+		btns["info"] = {"pos": _strip.position + _strip.more, "r": 32.0}
 	if hint != "":
 		# high on the right, clear of whoever stands in the middle of the screen
 		var at: Vector2 = R + Vector2(-_touchp.pill_width() * 0.5 - 70.0, -334)
@@ -178,11 +183,14 @@ func _process(dt: float) -> void:
 	var low: bool = Game.P.hp < Game.max_hp() * 0.3
 	_hurt.visible = low
 	if low: _hurt.modulate = Color(0.75, 0.05, 0.02, 0.42 + 0.14 * sin(_flash_t * 5.0))
-	_status.refresh(main, pl)
-	_quest.refresh(main)
-	_quest.modulate.a = move_toward(_quest.modulate.a, 0.8 if pl.lock != null else 1.0, dt * 3.0)
+	_sense()
+	_status.refresh(main, pl, _war, dt)
+	_quest.refresh(main, _war, dt)
+	_quest.position.y = move_toward(_quest.position.y, 62.0 if _status.calm else 132.0, dt * 500.0)
 	_compass.refresh(main, pl, dt)
-	_plate.refresh(pl, stone, size, dt)
+	_plate.refresh(pl, size, dt)
+	_strip.refresh(pl, stone, size, size.x - 318.0, bonding != null and is_instance_valid(bonding))
+	if is_instance_valid(_toasts): _toasts.lift = _strip.size.y + 4.0 if _strip.visible else 0.0
 	_feed_buttons(dt)
 	_touchp.stick_on = stick_id != -1
 	_touchp.stick_o = stick_o
@@ -194,6 +202,14 @@ func _process(dt: float) -> void:
 	if btns.has("use"): _touchp.at = btns.use.pos
 	_touchp.pressed = "use" in held.values()
 	_touchp.refresh(dt)
+
+func _sense() -> void:
+	_war = pl.lock != null
+	_wild = false
+	for b in Game.world.eco.near(pl.global_position, 30.0):
+		if not is_instance_valid(b) or b.kind == Beast.COMPANION or b.dead: continue
+		_wild = true
+		if b.state == "fight" and (b.target == pl or (pl.companion != null and b.target == pl.companion)): _war = true
 
 func _verb_icon() -> String:
 	var use: Dictionary = main._use
@@ -210,6 +226,7 @@ func _verb_icon() -> String:
 
 func _put(k: String, state: Dictionary, dt: float, shown := true) -> void:
 	var n: HudButton = _b[k]
+	if shown and not n.visible: n.modulate.a = 0.0
 	n.visible = shown
 	if not shown: return
 	n.setup(k, btns[k].r if k != "beast" else 62.0)
@@ -240,8 +257,8 @@ func _feed_buttons(dt: float) -> void:
 			"bond": snappedf(float(b.bond) / 100.0, 0.02), "on": alive and c.order_target != null and is_instance_valid(c.order_target)}, dt)
 		for i in 4:
 			var key := "m%d" % i
-			if i >= b.moves.size():
-				_put(key, {"off": true}, dt, false)        # nothing to show until a move is learned
+			if i >= b.moves.size() or not _war:
+				_put(key, {"off": true}, dt, false)        # moves are for fighting, and only learned ones
 				continue
 			var m: Dictionary = DB.moves[b.moves[i]]
 			var left: float = c.cds.get(b.moves[i], 0.0) if alive else 0.0
@@ -253,10 +270,10 @@ func _feed_buttons(dt: float) -> void:
 	_put("throw", {"icon": "item:" + stone, "tint": Color("#1d4a52"), "count": stones, "dim": stones == 0, "zoom": 1.3, "on": pl.lock != null and stones > 0}, dt)
 	var baits := Game.count(bait_i)
 	_put("bait", {"icon": "item:" + bait_i, "tint": UI.INK, "count": baits, "dim": baits == 0, "zoom": 1.25}, dt)
-	_put("lock", {"icon": "lock", "tint": UI.INK, "on": pl.lock != null}, dt)
+	_put("lock", {"icon": "lock", "tint": UI.INK, "on": pl.lock != null}, dt, _wild or _war)
 	_put("jump", {"icon": "jump", "tint": UI.INK}, dt)
-	_put("dodge", {"icon": "dodge", "tint": UI.INK}, dt)
-	_put("crouch", {"icon": "crouch", "tint": UI.INK, "on": pl.crouching}, dt)
+	_put("dodge", {"icon": "dodge", "tint": UI.INK}, dt, _war)
+	_put("crouch", {"icon": "crouch", "tint": UI.INK, "on": pl.crouching}, dt, _wild or pl.crouching)
 	_put("menu", {"icon": "satchel", "tint": UI.INK}, dt)
 	_put("ride", {"icon": "ride", "tint": UI.INK, "on": pl.riding}, dt, alive and c.def.ride)
 	# out of a fight the controls stand back; a fight or a finger brings them forward
@@ -315,9 +332,9 @@ func _press_at(p: Vector2, i: int) -> bool:
 	var best := ""
 	var near := 1.15
 	for b in btns:
-		var d: float = p.distance_to(btns[b].pos) / btns[b].r
+		if _b.has(b) and not _b[b].visible: continue
+		var d: float = p.distance_to(btns[b].pos) / maxf(btns[b].r, 32.0)         # no target under 64 px
 		if btns[b].has("rect") and btns[b].rect.has_point(p): d = 0.0
-		if b == "ride" and not _b.ride.visible: continue
 		if d < near:
 			near = d
 			best = b
@@ -337,7 +354,7 @@ func _look(r: Vector2) -> void:
 func act(k: String) -> void:
 	if pl.busy and k != "menu" or pl.downed: return
 	match k:
-		"info": _plate.open = not _plate.open
+		"info": _strip.open = not _strip.open
 		"jump": pl.jump()
 		"dodge": pl.dodge()
 		"crouch": pl.crouching = not pl.crouching

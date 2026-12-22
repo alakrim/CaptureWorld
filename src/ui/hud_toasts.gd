@@ -6,6 +6,7 @@ const LIFE := 3.4
 var list: Array = []         # the note on screen
 var waiting: Array = []      # [text, colour] still to be said
 var top := false             # stack from the top while a speaker owns the bottom
+var lift := 0.0              # room taken at the foot of the screen by something else
 var single := false          # over the journal only the newest shows, low in the middle
 
 func _init() -> void:
@@ -116,7 +117,7 @@ func _process(dt: float) -> void:
 	var n: Note = list[-1]
 	# others waiting their turn hurry this one along
 	n.left -= dt * (2.2 if not waiting.is_empty() else 1.0)
-	var y := 12.0 if top else size.y - (10.0 if single else 16.0) - n.size.y
+	var y := 12.0 if top else size.y - (10.0 if single else 16.0 + lift) - n.size.y
 	if top and n.position.y > 80.0: n.position.y = -n.size.y     # come down from above
 	n.position = Vector2((size.x - n.size.x) * 0.5, lerpf(n.position.y, y, minf(1.0, dt * 14.0)))
 	n.modulate.a = minf(n.modulate.a + dt * 7.0, 1.0)
