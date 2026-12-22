@@ -118,7 +118,7 @@ func summon() -> void:
 	if player.riding: player.riding = false
 	if player.companion and is_instance_valid(player.companion): player.companion.queue_free()
 	player.companion = null; var b := Game.active_beast(); if b.is_empty() or b.hp <= 0.0: return
-	var c := Beast.new(); c.owner_id = Net.me(); c.nid = -1000000; W.eco.add_child(c); var p := player.global_position + player.model.global_basis.x * (1.4 + float(DB.beasts[b.id].visual.size) * 0.5) - player.model.global_basis.z * 0.6; p.y = W.height_at(p.x, p.z); c.setup(b, Beast.COMPANION, p); c.yaw = player.yaw; c.fell.connect(func(_a, _b): Game.toast.emit("%s cannot go on" % Game.bname(b), Color("#ffa090")); Game.add_bond(b, -2.0); _next_beast()); W.eco.beasts.append(c); player.companion = c; _arrive(c, _evolved == str(b.uid)); _evolved = ""
+	var c := Beast.new(); c.owner_id = Net.me(); c.nid = -1000000; W.eco.add_child(c); var p := player.global_position + player.model.global_basis.x * (1.4 + float(DB.beasts[b.id].visual.size) * 0.62) - player.model.global_basis.z * (0.6 + maxf(0.0, float(DB.beasts[b.id].visual.size) - 1.6) * 1.1); p.y = W.height_at(p.x, p.z); c.setup(b, Beast.COMPANION, p); c.yaw = player.yaw; c.fell.connect(func(_a, _b): Game.toast.emit("%s cannot go on" % Game.bname(b), Color("#ffa090")); Game.add_bond(b, -2.0); _next_beast()); W.eco.beasts.append(c); player.companion = c; _arrive(c, _evolved == str(b.uid)); _evolved = ""
 var _evolved := ""             # the beast that has just taken a new shape, shown once the menu is closed
 # A companion steps out of light; after an evolution it is a proper event.
 func _arrive(c: Beast, evolved: bool) -> void:

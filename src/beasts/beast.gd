@@ -266,7 +266,7 @@ func _steer() -> Vector3:
 			else: to = to.cross(Vector3.UP) * (1.0 if nid % 2 else -1.0); sp = rs * 0.16
 		"follow":
 			if target == null: return Vector3.ZERO
-			var fb: Basis = target.model.global_basis.orthonormalized(); var tp: Vector3 = target.global_position + fb.x * (1.9 + model.radius()) - fb.z * (0.6 + model.radius() * 0.8 + minf(target.speed_now, 8.0) * 0.16); to = tp - p; var l2 := Vector2(to.x, to.z).length(); if loco == "flying": alt_goal = rest_alt() if target.speed_now < 1.0 and l2 < 3.0 else 2.2
+			var fb: Basis = target.model.global_basis.orthonormalized(); var tp: Vector3 = target.global_position + fb.x * (1.9 + model.radius() * 1.1) - fb.z * (0.6 + model.radius() * 0.8 + maxf(0.0, model.radius() - 1.1) * 1.6 + minf(target.speed_now, 8.0) * 0.16); to = tp - p; var l2 := Vector2(to.x, to.z).length(); if loco == "flying": alt_goal = rest_alt() if target.speed_now < 1.0 and l2 < 3.0 else 2.2
 			if l2 > 45.0: global_position = tp; return Vector3.ZERO
 			if l2 < 1.4 and target.speed_now < 0.6: return Vector3.ZERO
 			# match the Warden's pace, then close the gap: runs beside, not behind
