@@ -13,7 +13,7 @@ uniform float area = 50.0;
 uniform vec4 mown[4];          // fights flatten the grass: centre and radius, so marks and small beasts show
 uniform vec4 shade[6];         // who stands in the grass: place and half width, for the dark pool underneath
 uniform float bloom = 0.0;     // 1: a flower that only stands in the drifts painted on the far ground
-varying vec3 col; varying float cloud;
+varying vec3 col; varying float cloud; varying vec3 glow;
 float hgt(ivec2 p) { vec2 c = texelFetch(height_tex, clamp(p, ivec2(0), ivec2(1600)), 0).rg; return (c.r * 255.0 + c.g * 65280.0) / 200.0 - 30.0; }
 float ground(vec2 xz) {
 	vec2 g = (xz + 1600.0) / 2.0; ivec2 i = ivec2(floor(g)); vec2 f = fract(g);
@@ -62,7 +62,10 @@ void vertex() {
 	float dim = mix(0.62, 1.0, smoothstep(0.10, 0.85, pd));
 	for (int i = 0; i < 6; i++) { if (shade[i].w > 0.0) dim = min(dim, mix(0.50, 1.0, smoothstep(0.25, 1.0, distance(o, shade[i].xz) / shade[i].w))); }
 	col *= mix(vec3(dim * 0.94, dim, mix(dim, 1.0, 0.12)), vec3(1.0), smoothstep(0.35, 1.0, h) * 0.45);
+	// under the violet sky some blades and every flower hold their own light
+	float deep = smoothstep(0.03, 0.12, g.b - g.r) * smoothstep(0.55, 0.35, g.b); float pulse = 0.72 + 0.28 * sin(TIME * 0.8 + o.x * 0.21 + o.y * 0.17);
+	vec3 lamp = mix(vec3(0.10, 0.62, 0.70), vec3(0.46, 0.28, 0.86), smoothstep(0.42, 0.58, patchy)); glow = lamp * deep * pulse * (COLOR.g > 0.25 ? 0.75 : h * h * h * mix(0.22, 1.35, step(0.72, COLOR.r)));
 	cloud = mix(0.60, 1.0, smoothstep(0.40, 0.56, textureLod(noise_tex, o * 0.00115 + TIME * vec2(0.0016, 0.0009), 0.0).r));
 }
-void fragment() { ALBEDO = col; ROUGHNESS = 1.0; NORMAL = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz); }
+void fragment() { ALBEDO = col; EMISSION = glow; ROUGHNESS = 1.0; NORMAL = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz); }
 void light() { toon_light(NORMAL, LIGHT, VIEW, ATTENUATION * cloud, LIGHT_COLOR, ALBEDO, LIGHT_IS_DIRECTIONAL, 0.0, DIFFUSE_LIGHT, SPECULAR_LIGHT); }
