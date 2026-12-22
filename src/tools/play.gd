@@ -57,6 +57,21 @@ func _ready() -> void:
 			tp(-560, 330, 0.9); var W3: World = Game.world; for r in range(0, 400, 6): for k in 16: var q := Vector3(-690 + cos(k * 0.39) * r, 0, 330 + sin(k * 0.39) * r); if W3.height_at(q.x, q.z) < -2.2 and M.player.stick_test == Vector2.ZERO: tp(q.x, q.z, 0.4); M.player.global_position.y = -0.9; M.player.stick_test = Vector2(0, -1)
 			await w(40)
 		"echo": var P3: Vector3 = Game.world.site_pos(arg); tp(P3.x, P3.z + 9.0, 0.0); await w(4); Game.altar = arg; M._wake(DB.mythic_of[arg], true); await w(50)
+		"film":
+			# film <move id> [attacker] : eight moments of one attack, side by side
+			var mv: String = arg; var who: String = a[3] if a.size() > 3 else "ignis"; Game.world.eco.set_process(false)
+			for b in Game.world.eco.beasts: if b.kind == Beast.WILD: b.queue_free()
+			Game.P.party[0] = Rules.new_beast(who, 30); tp(95, 300, 0.9); await w(2); M.hud.visible = false; var c2 := M.player.companion; var f2 := foe("flora_grazor", 20, 9.0, 2.5); f2.set_process(false); var fw := Basis(Vector3.UP, 0.9)
+			c2.global_position = f2.global_position - fw.x * 5.2; c2.global_position.y = Game.world.height_at(c2.global_position.x, c2.global_position.z); c2.yaw = atan2(-(f2.global_position.x - c2.global_position.x), -(f2.global_position.z - c2.global_position.z)); c2.order_target = f2; c2.hold_fire = true; M.player.model.visible = false; f2.yaw = c2.yaw + PI; f2.model.rotation.y = f2.yaw
+			var reach: float = float(DB.moves[mv].range); if reach < 5.0: c2.global_position = f2.global_position - fw.x * (reach * 0.6 + f2.model.radius() + c2.model.radius())
+			M.player.set_process(false); var mid := (c2.global_position + f2.global_position) * 0.5; M.player.cam.global_position = mid + fw.z * 8.5 + Vector3(0, 2.6, 0); M.player.cam.look_at(mid + Vector3(0, 0.9, 0)); await w(4); c2.set_process(false); f2.data.hp = 9999.0; Combat.use(c2, mv, f2); var ims: Array = []
+			for k in 12:
+				for z in 3:
+					c2._process(1.0 / 30.0); f2.model.animate(1.0 / 30.0); await w(1)
+				await RenderingServer.frame_post_draw; ims.append(get_viewport().get_texture().get_image())
+			var iw: int = ims[0].get_width() / 2; var ih: int = ims[0].get_height() / 2; var out := Image.create(iw * 4, ih * 3, false, Image.FORMAT_RGB8)
+			for k in 12: ims[k].resize(iw, ih); ims[k].convert(Image.FORMAT_RGB8); out.blit_rect(ims[k], Rect2i(0, 0, iw, ih), Vector2i((k % 4) * iw, (k / 4) * ih))
+			out.save_jpg(a[0], 0.9); get_tree().quit(); return
 		"talk": tp(2.6, 364.0, 0.0); await w(8); M.interact(); await w(4)
 	shot(a[0])
 func shot(p: String) -> void:

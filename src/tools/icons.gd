@@ -6,7 +6,7 @@ func _ready() -> void:
 	var sun := DirectionalLight3D.new(); sun.rotation_degrees = Vector3(-42, 200, 0); sun.light_color = Color("#fff0d4"); sun.light_energy = 1.05; V.add_child(sun); var cam := Camera3D.new(); cam.projection = Camera3D.PROJECTION_ORTHOGONAL; V.add_child(cam)
 	var ids: Array = OS.get_cmdline_user_args(); if ids.is_empty(): ids = DB.order
 	for id in ids:
-		var m := BeastModel.new(); V.add_child(m); m.setup(id); var s := 1.0 / m.size; m.scale = Vector3.ONE * s; m.rotation.y = PI - 0.72; m._t = 0.4; m._blink = 3.0; if DB.beasts[id].ecology.locomotion in ["flying", "hover"]: m.pose = "fly"
+		var m := BeastModel.new(); V.add_child(m); m.setup(id); var s := 1.0 / m.size; m.scale = Vector3.ONE * s; m.rotation.y = PI - 0.72; m.motion.t = 0.4; m.motion.blink = 3.0; if DB.beasts[id].ecology.locomotion in ["flying", "hover"]: m.pose = "fly"
 		for k in 20: m.animate(0.05)
 		cam.size = 3.4; cam.position = Vector3(0, 0.8, 8); cam.rotation = Vector3.ZERO; for k in 2: await RenderingServer.frame_post_draw
 		var u := V.get_texture().get_image().get_used_rect(); if u.size.x < 4: push_error("empty icon " + id); continue

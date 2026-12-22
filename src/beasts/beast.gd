@@ -42,6 +42,7 @@ var _think := randf() * 0.4
 var _st := 0.0
 var _cast := 0.0
 var _cast_cb := Callable()
+var _swung := false
 var _tick := 0.0
 var _warned := false
 var _still := 0.0
@@ -69,7 +70,7 @@ func add_status(s: String, t := 5.0) -> void:
 func hit(amount: float, by: Node3D, eff := 1.0, crit := false) -> void:
 	if dead or bonding: return
 	if status.has("sleep"): status.erase("sleep")
-	data.hp = maxf(0.0, data.hp - amount); model.hurt(); stagger_pool += amount * eff; if state == "sleep": state = "idle"
+	data.hp = maxf(0.0, data.hp - amount); model.hurt((global_position - by.global_position).normalized() if is_instance_valid(by) else Vector3.ZERO, clampf(amount / max_hp() * 6.0, 0.15, 1.0)); stagger_pool += amount * eff; if state == "sleep": state = "idle"
 	FX.one.number(mid() + Vector3(0, 0.5, 0), str(int(ceil(amount))) + ("!" if crit else ""), Color("#ffd24a") if eff > 1.1 else (Color("#a8b0b8") if eff < 0.9 else Color.WHITE), crit or eff > 1.1); Sfx.play("hit", clampf(1.3 / sqrt(model.size), 0.6, 1.6))
 	if stagger_pool > max_hp() * 0.34: stagger_pool = 0.0; stagger = 2.2; FX.one.number(mid() + Vector3(0, 1.0, 0), "STAGGERED", Color("#ffe08a"), true)
 	if kind == WILD and by: _provoked(by)
@@ -84,7 +85,7 @@ func _fall(by: Node3D) -> void:
 	if kind == WILD:
 		var tw := create_tween(); tw.tween_interval(1.1); tw.tween_method(model.set_dissolve, 0.0, 1.0, 0.9); tw.tween_callback(queue_free)
 
-func start_cast(id: String, cb: Callable) -> void: _cast = float(DB.moves[id].windup); _cast_cb = cb; cds[id] = float(DB.moves[id].cooldown); model.pose = "alert"; model.attack()
+func start_cast(id: String, cb: Callable) -> void: _cast = float(DB.moves[id].windup); _cast_cb = cb; cds[id] = float(DB.moves[id].cooldown); model.pose = "alert"; model.windup(DB.moves[id].kind, _cast); _swung = false
 func known() -> Array: return data.moves if kind == COMPANION else Rules.learnset(data.id, data.level).slice(-5)
 
 func _process(dt: float) -> void:
@@ -107,6 +108,7 @@ func _process(dt: float) -> void:
 	fight_t = fight_t + dt if state == "fight" else maxf(0.0, fight_t - dt * 3.0)
 	if _cast > 0.0:
 		_cast -= dt
+		if _cast < 0.07 and not _swung: _swung = true; model.strike()
 		if _cast <= 0.0 and can_act() and _cast_cb.is_valid(): _cast_cb.call()
 	var want := Vector3.ZERO
 	if can_act() and _cast <= 0.0:
@@ -193,7 +195,7 @@ func _engage(t: Node3D) -> void: target = t; state = "fight"; enraged = 12.0; Sf
 func _hunt() -> void:
 	if target == null or not is_instance_valid(target) or target.dead: state = "idle"; return
 	if global_position.distance_to(target.global_position) < 1.2 + model.radius() + target.model.radius():
-		model.attack(); (target as Beast).hit((target as Beast).max_hp() * 0.4, self)
+		model.strike("melee"); (target as Beast).hit((target as Beast).max_hp() * 0.4, self)
 		if target.dead: hunger = 0.0; state = "graze"; _st = 8.0; Game.world.eco.shift_abundance(target.data.id, -0.03)
 func _fight(t: Node3D) -> void:
 	var d := global_position.distance_to(t.global_position); var best := ""; var bs := -1.0
@@ -267,13 +269,19 @@ func _move(want: Vector3, dt: float) -> void:
 	p.y = lerpf(p.y, g + alt, minf(1.0, dt * 12.0)) if absf(p.y - g - alt) < 6.0 else g + alt
 	global_position = p; if kind == COMPANION: data.walked = float(data.walked) + vel.length() * dt
 	model.rotation.y = yaw
+	if not flying and loco != "water" and not _far and (Engine.get_process_frames() + nid) % 3 == 0: _slope(W, p)
 	var cam := get_viewport().get_camera_3d(); var cd := cam.global_position.distance_squared_to(p) if cam else 0.0; _far = cd > 3600.0 and state != "fight"
 	model.speed = Vector2(vel.x, vel.z).length(); _still = _still + dt if model.speed < 0.2 and state == "follow" else 0.0
 	if not dead: model.pose = "sleep" if asleep() else ("fly" if flying and alt > 1.0 else ("swim" if loco == "water" else ("graze" if state in ["graze", "eat"] else ("sit" if kind == COMPANION and _still > 5.0 else ("alert" if state in ["alert"] or _cast > 0.0 else "idle")))))
 	if is_instance_valid(target) and state in ["alert", "fight", "approach", "follow"]: var a := wrapf(atan2(-(target.global_position.x - p.x), -(target.global_position.z - p.z)) - yaw, -PI, PI); model.look_yaw = lerpf(model.look_yaw, clampf(a, -1.0, 1.0), minf(1.0, dt * 5.0))
 	else: model.look_yaw = lerpf(model.look_yaw, 0.0, minf(1.0, dt * 3.0))
 	if model.outline: model.mat.next_pass = model.outline if cd < 2500.0 else null
+	model.motion.near = cd < 1000.0
 	if cd < 4900.0 or (cd < 22500.0 and Engine.get_process_frames() % 3 == nid % 3): model.animate(dt if cd < 4900.0 else dt * 3.0)
+# Leans the body into the hillside, so all feet touch the ground. Upright bodies stay mostly upright.
+func _slope(W: World, p: Vector3) -> void:
+	var r := maxf(0.5, model.radius() * 0.9); var f := facing() * r; var sd := Vector3(-f.z, 0, f.x); var k := 0.25 if model.body in BeastMotion.UPRIGHT or model.legs.size() == 2 else 0.9
+	model.tilt = Vector2(atan((W.height_at(p.x + f.x, p.z + f.z) - W.height_at(p.x - f.x, p.z - f.z)) / (2.0 * r)), atan((W.height_at(p.x + sd.x, p.z + sd.z) - W.height_at(p.x - sd.x, p.z - sd.z)) / (2.0 * r))).limit_length(0.6) * k
 ## alert, fast beasts slip thrown stones unless they are pinned, busy or asleep
 func speed_dodge() -> bool:
 	if asleep() or stagger > 0.0 or status.has("root") or status.has("stun") or state in ["eat", "graze"]: return false

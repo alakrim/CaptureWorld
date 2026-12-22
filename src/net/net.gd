@@ -100,4 +100,4 @@ func bait(item: String, p: Vector3) -> void:
 func show_move(id: String) -> void: if online: moved.rpc(id)
 @rpc("any_peer", "unreliable") func moved(id: String) -> void:
 	var r: Variant = Game.world.eco.persons.get(multiplayer.get_remote_sender_id()) if Game.world else null
-	if r and r.companion and is_instance_valid(r.companion) and DB.moves.has(id): r.companion.model.attack(); FX.one.burst(r.companion.mid(), DB.el_color(DB.moves[id].element), 8, 1.0)
+	if r and r.companion and is_instance_valid(r.companion) and DB.moves.has(id): r.companion.model.strike(DB.moves[id].kind); FX.one.burst(r.companion.mid(), DB.el_color(DB.moves[id].element), 8, 1.0)
