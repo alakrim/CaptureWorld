@@ -66,11 +66,36 @@ def wobble(p,a):
     x,y,z=p[:,0],p[:,1],p[:,2]
     return a*np.c_[np.sin(y*1.3+z*.7)+np.sin(y*.55+x*.9), .5*np.sin(x*1.1+z*1.7), np.sin(x*1.6+y*.45)+np.sin(y*1.05-x*.6)]/2
 
-def emit(M,pts,F,R,G,flat=.72):
+def emit(M,pts,F,R,G,flat=.72,soft=None,B=None):
     t=pts[F]; fn=np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0]); ar=np.linalg.norm(fn,axis=1,keepdims=True); fn/=ar+1e-9
-    vn=np.zeros_like(pts); [np.add.at(vn,F[:,i],fn*ar) for i in range(3)]; vn/=np.linalg.norm(vn,axis=1,keepdims=True)+1e-9
-    v=t.reshape(-1,3); n=fn.repeat(3,0)*flat+vn[F].reshape(-1,3)*(1-flat); n/=np.linalg.norm(n,axis=1,keepdims=True)+1e-9
-    M.add(v,np.arange(len(v)).reshape(-1,3),n,np.c_[np.clip(R(v,n),0,1),np.clip(G(v,n),0,1),np.zeros(len(v))],np.zeros((len(v),2)),"root")
+    v=t.reshape(-1,3)
+    if soft is None:
+        vn=np.zeros_like(pts); [np.add.at(vn,F[:,i],fn*ar) for i in range(3)]; vn/=np.linalg.norm(vn,axis=1,keepdims=True)+1e-9
+        n=fn.repeat(3,0)*flat+vn[F].reshape(-1,3)*(1-flat)
+    else:      # a corner takes the mean of the faces round it that turn less than `soft` from its own: only hard edges stay
+        round_={}; [round_.setdefault(int(i),[]).append(k) for k,f in enumerate(F) for i in f]
+        lim=np.cos(np.radians(soft))
+        n=np.array([(fn[g]*ar[g])[fn[g]@fn[k]>lim].sum(0) for k,f in enumerate(F) for i in f for g in (round_[int(i)],)])
+    n/=np.linalg.norm(n,axis=1,keepdims=True)+1e-9
+    bb=np.zeros(len(v)) if B is None else B(v,n)
+    M.add(v,np.arange(len(v)).reshape(-1,3),n,np.c_[np.clip(R(v,n),0,1),np.clip(G(v,n),0,1),bb],np.zeros((len(v),2)),"root")
+
+def bevelled(m,width):
+    """the block's long hard edges are planed off, leaving narrow faces that will be painted as worn rims"""
+    pts,F=m.hull(); face=[]
+    for f in F:
+        c=pts[f].mean(0); face.append(int(np.argmin([abs(n@c-d) for n,d in m.P])))
+    edges={}
+    for f,k in zip(F,face):
+        for i in range(3): edges.setdefault((min(f[i],f[(i+1)%3]),max(f[i],f[(i+1)%3])),set()).add(k)
+    old=len(m.P); new=[]; done=set()
+    for (a,b),ks in edges.items():
+        if len(ks)!=2 or tuple(sorted(ks)) in done: continue
+        n0,n1=(m.P[k][0] for k in ks)
+        if n0@n1>np.cos(np.radians(38)) or min(n0[1],n1[1])<-.5 or np.linalg.norm(pts[a]-pts[b])<.7: continue
+        done.add(tuple(sorted(ks))); n=unit(n0+n1); new.append((n,float(n@(pts[a]+pts[b])/2)-width))
+    m.P=m.P+new; pts,F=m.hull(); m.P=m.P[:old]
+    return pts,F,new
 
 def cushion(M,r,pts,F,m,others):
     """turf lies thick and rounded on the brow and hangs over it in blades and strands. It is built from the
@@ -98,23 +123,28 @@ def cushion(M,r,pts,F,m,others):
             for k in range(1,n+1): V.append(pts[a]+(pts[b]-pts[a])*k/n); O.append(norm[a])
             a=b
         V=np.array(V); L=np.linalg.norm(np.diff(V,axis=0),axis=1).sum()
+        if L<1.6: continue      # a stub of turf is only a brown box
         if L<1.2: continue
         O=np.array(O); O=unit_rows(O+np.r_[O[:1],O[:-1]]+np.r_[O[1:],O[-1:]])
-        n=len(V); T=np.array([r.uniform(.06,.12) for _ in range(n)]); T[0]*=.2; T[-1]*=.2
-        w=np.ones(n); w[0]=w[-1]=.4; up=np.array([0.,1,0])
-        sec=[(-.60,-.05,.74),(-.30,1.0,.98),(-.06,.55,.80),(.04,-.3,.55)]     # a low swell that ends on the edge itself
-        P=np.array([[V[i]+O[i]*u*w[i]*(1.2 if i%2 else .85)+up*v*T[i] for u,v,_ in sec] for i in range(n)]); K=len(sec)
+        n=len(V); T=np.array([r.uniform(.2,.34) for _ in range(n)])*min(1.,.35+m.h/11); T[0]*=.25; T[-1]*=.25
+        w=np.ones(n); w[0]=w[-1]=.35; up=np.array([0.,1,0])
+        #      out    up   light turf  soil
+        sec=[(-.70,-.10, .74, 1.,  0.),(-.28, .85, .98, 1., 0.),( .12, .80, 1.0, 1., 0.),( .34, .25, .92, 1., 0.),
+             ( .24,-.30, .50, .75, .3),( .04,-.65, .80, 0., .5),(-.08,-1.05, .66, 0., .5),(-.30,-1.1, .50, 0., .0)]
+        K=len(sec); lump=np.array([r.uniform(.5,1.6) if i%2 else r.uniform(.8,1.2) for i in range(n)]); sag=np.array([r.uniform(-.55,.15) if i%2 else r.uniform(-.15,.2) for i in range(n)])
+        P=np.array([[V[i]+O[i]*u*w[i]*(lump[i] if u>0 else 1)+up*v*T[i]*(r.uniform(.8,1.25) if v<0 else r.uniform(.6,1.35))+up*sag[i]*T[i]*(.35<k<6 and k in(3,4)) for k,(u,v,*_) in enumerate(sec)] for i in range(n)])      # scalloped, never a roll
         Fq=[]
         for i in range(n-1):
             for k in range(K-1): a=i*K+k; Fq+=[(a,a+1,a+K+1),(a,a+K+1,a+K)]
-        P=P.reshape(-1,3); Fq=np.array(Fq); light=np.array([q[2] for q in sec]*n)
+        P=P.reshape(-1,3); Fq=np.array(Fq)
         g=np.cross(P[Fq[:,1]]-P[Fq[:,0]],P[Fq[:,2]]-P[Fq[:,0]])
         if g[:,1].sum()<0: Fq=Fq[:,::-1]
-        idx={tuple(np.round(q,4)):l for q,l in zip(P,light)}; turfy={tuple(np.round(q,4)):g_ for q,g_ in zip(P,[1.,1.,.75,0.]*n)}   # no green wall: the front is stone under hanging blades
-        emit(M,P,Fq,lambda v,nn: np.array([idx[tuple(np.round(q,4))] for q in v]),lambda v,nn: np.array([turfy[tuple(np.round(q,4))] for q in v]),flat=.0)
-        blades=[]; tone=[]
-        def blade(a,tip,half,side,l0,l1):
-            tri=[a-side*half,tip,a+side*half]; blades.extend(tri); tone.extend([l0,l1,l0]); blades.extend(tri[::-1]); tone.extend([l0,l1,l0])
+        look={tuple(np.round(q,4)):(l,gg,bb) for q,(_,_,l,gg,bb) in zip(P,sec*n)}
+        at=lambda j: lambda v,nn: np.array([look[tuple(np.round(q,4))][j] for q in v])
+        emit(M,P,Fq,at(0),at(1),soft=75,B=at(2))
+        blades=[]; tone=[]; soil=[]
+        def blade(a,tip,half,side,l0,l1,g_=1.,b_=0.):
+            tri=[a-side*half,tip,a+side*half]; blades.extend(tri+tri[::-1]); tone.extend([(l0,g_,b_),(l1,g_,b_),(l0,g_,b_)]*2)
         s_=0.
         while s_<L:
             acc=0.
@@ -122,21 +152,36 @@ def cushion(M,r,pts,F,m,others):
                 l=np.linalg.norm(V[i+1]-V[i])
                 if acc+l>=s_ or i==n-2: break
                 acc+=l
-            u=np.clip((s_-acc)/(l+1e-9),0,1); q=V[i]+(V[i+1]-V[i])*u; o=unit(O[i]+(O[i+1]-O[i])*u); side=unit(np.cross(up,o)); s_+=r.uniform(.06,.10)
+            u=np.clip((s_-acc)/(l+1e-9),0,1); q=V[i]+(V[i+1]-V[i])*u; o=unit(O[i]+(O[i+1]-O[i])*u); side=unit(np.cross(up,o)); s_+=r.uniform(.055,.095)
             if any(m_.depth(q)>.1 for m_ in others): continue
-            a=q+o*.08+up*.01+side*r.uniform(-.08,.08)      # over the edge: arching out, then down
-            blade(a,a+o*r.uniform(.1,.28)-up*r.uniform(.04,.34 if r.random()<.9 else .65)+side*r.uniform(-.14,.14),.022,side,r.uniform(.56,.82),r.uniform(.5,.9))
-            a=q-o*r.uniform(0,.14)+side*r.uniform(-.1,.1)  # and standing along it, as the meadow stands
-            blade(a,a+o*r.uniform(.0,.24)+up*r.uniform(.12,.40)+side*r.uniform(-.17,.17),.021,side,r.uniform(.56,.76),r.uniform(.82,1.0))
-            a=q-o*r.uniform(.1,.55)+up*.06+side*r.uniform(-.1,.1)
-            blade(a,a+o*r.uniform(-.05,.14)+up*r.uniform(.08,.28)+side*r.uniform(-.14,.14),.02,side,r.uniform(.6,.8),r.uniform(.8,1.0))
+            th=T[i]+(T[i+1]-T[i])*u
+            a=q+o*.26+up*th*.3+side*r.uniform(-.08,.08)      # over the lip: arching out, then down
+            blade(a,a+o*r.uniform(.08,.3)-up*r.uniform(.1,.5 if r.random()<.85 else .85)+side*r.uniform(-.18,.18),.05,side,r.uniform(.72,.95),r.uniform(.6,1.0))
+            a=q-o*r.uniform(-.1,.2)+up*th*.7+side*r.uniform(-.1,.1)  # and standing along it, as the meadow stands
+            blade(a,a+o*r.uniform(.0,.24)+up*r.uniform(.14,.42)+side*r.uniform(-.17,.17),.026,side,r.uniform(.56,.76),r.uniform(.82,1.0))
+            a=q+o*.3+up*th*r.uniform(.3,.85)+side*r.uniform(-.1,.1)      # locks lying down over the face of the mat
+            blade(a,a+o*r.uniform(.04,.16)-up*r.uniform(.16,.4)+side*r.uniform(-.1,.1),.045,side,r.uniform(.8,1.0),r.uniform(.5,.8))
+            if r.random()<.22:      # a root hanging out of the soil
+                a=q+o*.1-up*th*.8; blade(a,a-o*r.uniform(0,.2)-up*r.uniform(.25,.85)+side*r.uniform(-.25,.25),.035,side,.6,.45,0.,.5)
         if blades:
             B=np.array(blades)
-            M.add(B,np.arange(len(B)).reshape(-1,3),np.tile(unit((0,1,.35)),(len(B),1)),np.c_[np.array(tone),np.ones(len(B)),np.zeros(len(B))],np.zeros((len(B),2)),"root")
+            M.add(B,np.arange(len(B)).reshape(-1,3),np.tile(unit((0,1,.35)),(len(B),1)),np.array(tone),np.zeros((len(B),2)),"root")
 def unit_rows(v): return v/(np.linalg.norm(v,axis=1,keepdims=True)+1e-9)
 def scree(M,r,x,z,s):
     P=np.array([np.array([x,s*.22,z])+unit(r.normal(0,1,3))*s*np.array([1.,.66,.85])*r.uniform(.72,1.05) for _ in range(11)])
     emit(M,P,outward(P,ConvexHull(P).simplices),lambda v,n: .66+.30*np.clip(v[:,1]/s,0,1),lambda v,n: np.zeros(len(v)),flat=.8)
+
+def nub(M,r,c,w):
+    """a knob of stone standing out of the face, flat enough on top for a toe; some carry a tuft"""
+    P=np.array([np.asarray(c)+unit(r.normal(0,1,3))*np.array([w,w*.8,w*.6])*r.uniform(.8,1.1) for _ in range(14)])-np.array([0,w*.25,w*.12]); P[:,1]=np.minimum(P[:,1],c[1]+w*.15)
+    F=outward(P,ConvexHull(P).simplices)
+    emit(M,P,F,lambda v,n: .66+.22*np.clip((v[:,1]-c[1])/w+.7,0,1),lambda v,n: np.zeros(len(v)),soft=30,B=lambda v,n: (n[:,1]>.55)*.82)
+    if r.random()<.55:
+        B=[]
+        for _ in range(7):
+            a=np.asarray(c)+np.array([r.uniform(-.6,.6)*w,w*.15,r.uniform(.1,.55)*w]); side=np.array([.022,0,0])
+            tri=[a-side,a+np.array([r.uniform(-.12,.12),r.uniform(.12,.32),r.uniform(-.02,.16)]),a+side]; B+=tri+tri[::-1]
+        B=np.array(B); M.add(B,np.arange(len(B)).reshape(-1,3),np.tile(unit((0,1,.35)),(len(B),1)),np.tile((.8,1.,0.),(len(B),1)),np.zeros((len(B),2)),"root")
 
 def layout(kind,h,r):
     """the masses of one piece; x runs along the face, +z is out of it"""
@@ -189,15 +234,22 @@ def build(h,v,far):
     else:
         masses=layout(kind,h,r)
         for k,m in enumerate(masses):
-            pts,F=m.hull(); pts,F=refine(pts,F,max(1.6,h*.18),3); pts=pts+wobble(pts,.15); tint=r.uniform(.94,1.04)
+            pts,F,rims=bevelled(m,min(.34,.16+h*.014)); pts,F=refine(pts,F,max(1.25,h*.14),3)
+            c_=pts[F].mean(1); isrim=np.array([any(abs(n@c-d)<.02 for n,d in rims) for c in c_])
+            pts=pts+wobble(pts,.15); tint=r.uniform(.94,1.04)
             def light(p,n,m=m,tint=tint):
                 s=p+n*.8; occ=np.zeros(len(p))
                 for o in masses:
                     if o is not m: occ=np.maximum(occ,np.array([np.clip(.55+o.depth(q)*.8,0,1) for q in s]))
                 return (1-.62*occ)*(.62+.38*np.clip(p[:,1]/min(h*.55,4.),0,1))*(.90+.10*np.clip(n[:,1]+.4,0,1))*tint
             turf=lambda p,n,m=m: ((n[:,1]>.82)&(p[:,1]>m.h*.3)).astype(float)
-            emit(M,pts,F,light,turf,flat=.9)
+            rimk=isrim.repeat(3).astype(float)*(pts[F][:,:,1].reshape(-1)>.2)
+            emit(M,pts,F,light,turf,soft=34,B=lambda v,n,k_=rimk: k_)
             if m.h>h*.5 and not (kind=="wall" and k==len(masses)-2): cushion(M,r,pts,F,m,[o for o in masses if o is not m])
+        for i in range(int(3+h*.5)):
+            x=r.uniform(-4.4,4.4); y=r.uniform(.7,max(1.2,h*.85))
+            here=[m for m in masses if m.x0-.2<x<m.x1+.2 and m.h>y+.5]
+            if here: nub(M,r,(x,y,max(m.front(x,y) for m in here)+.04),r.uniform(.3,.55))
         for i in range(4 if v==0 else 1):          # fallen stone here and there, not along every foot
             x=r.uniform(-4.3,4.3); front=max([m.front(x,.3) for m in masses if m.x0-.3<x<m.x1+.3] or [0.])
             scree(M,r,x,front+r.uniform(-.1,.5),r.uniform(.28,.6) if i>0 else r.uniform(.6,min(.95,.45+h*.06)))

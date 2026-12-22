@@ -13,10 +13,10 @@ uniform float far_limit = 4000.0;
 uniform float moss = 0.0;      // wet rocks by the falls
 uniform float boulder = 0.0;   // 1: vertex colour is only light, turf creeps over the top by itself
 #include "res://shaders/rockpaint.gdshaderinc"
-varying vec3 wp; varying vec3 wn; varying vec3 stone; varying vec3 grass; varying vec4 vc; varying float cloud; varying float stony;
+varying vec3 wp; varying vec3 wn; varying vec3 stone; varying vec3 grass; varying vec4 vc; varying float cloud; varying float stony; varying vec3 gn;
 void vertex() {
 	vec3 o = MODEL_MATRIX[3].xyz; float d = distance(o.xz, player_pos.xz); VERTEX *= step(near_limit, d) * smoothstep(far_limit, far_limit * 0.92, d);
-	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; wn = normalize(mat3(MODEL_MATRIX) * NORMAL); vc = COLOR;
+	gn = normalize(mat3(MODELVIEW_MATRIX) * NORMAL); wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; wn = normalize(mat3(MODEL_MATRIX) * NORMAL); vc = COLOR;
 	vec2 uv = (wp.xz + 1600.0) / 3202.0 + 0.5 / 1601.0; grass = textureLod(ground_tex, uv, 0.0).rgb; stone = textureLod(rock_tex, uv, 0.0).rgb;
 	cloud = mix(0.62, 1.0, smoothstep(0.40, 0.56, textureLod(noise_tex, wp.xz * 0.00115 + TIME * vec2(0.0016, 0.0009), 0.0).r));
 }
@@ -41,6 +41,9 @@ void fragment() {
 	// turf on the cliffs is the meadow of that place: dark underneath, sunlit on top, as the blades are
 	float green = smoothstep(0.0, 0.10, grass.g - max(grass.r, grass.b));
 	vec3 turf = boulder > 0.5 ? grass * (0.92 + (c.r - 0.5) * 0.5) : soft_bright(grass) * (0.94 + (c.r - 0.5) * 0.22) * mix(mix(vec3(0.56), vec3(0.42, 0.58, 0.50), green), mix(vec3(1.06), vec3(1.10, 1.12, 1.0), green), smoothstep(0.20, 1.0, vc.r));
+	s = mix(s, vec3(0.42, 0.30, 0.19) * (0.65 + c.r * 0.65), (1.0 - smoothstep(0.12, 0.25, abs(vc.b - 0.5))) * (1.0 - boulder));   // soil and roots under the turf
+	s *= 1.0 + 0.17 * smoothstep(0.75, 1.0, vc.b) * (1.0 - boulder) * (0.6 + c.r);                                                   // the worn rims catch the light
+	if (boulder < 0.5) { vec2 along = vec2((wp.x + wp.z) * 0.85, wp.y * 0.22); turf *= 1.0 + (texture(noise_tex, along).r - 0.5) * 0.55 + (c.r - 0.55) * 0.35; }   // tufts hang in locks, lighter and darker
 	ALBEDO = calm(soft_bright(mix(s, turf, g))); stony = (1.0 - g) * (1.0 - boulder);
 	if (moss > 0.0) { float mk = smoothstep(0.40, 0.85, n.y * 0.62 + (texture(noise_tex, wp.xz * 0.31 + wp.y * 0.17).r - 0.5) * 1.9 + (c.r - 0.55) * 0.6) * moss; ALBEDO = mix(ALBEDO * vec3(0.74, 0.76, 0.78), vec3(0.19, 0.29, 0.10) * (0.7 + c.r * 0.6), mk * 0.85); }
 	vec3 nn = normalize(n + (1.0 - g) * ((side ? vec3(0.0, 0.0, b.x) : vec3(b.x, 0.0, 0.0)) + vec3(0.0, -b.y * 0.7, 0.0)));
@@ -48,4 +51,5 @@ void fragment() {
 	NORMAL = normalize((VIEW_MATRIX * vec4(nn, 0.0)).xyz); ROUGHNESS = 1.0;
 }
 // stone that the sun only brushes counts as shade: the shadow map would cut steps into it
-void light() { toon_light(NORMAL, LIGHT, VIEW, min(ATTENUATION, LIGHT_IS_DIRECTIONAL ? smoothstep(0.0, 0.26, dot(NORMAL, LIGHT)) : 1.0) * cloud, LIGHT_COLOR, ALBEDO, LIGHT_IS_DIRECTIONAL, 0.25 * (1.0 - stony), DIFFUSE_LIGHT, SPECULAR_LIGHT); if (LIGHT_IS_DIRECTIONAL) DIFFUSE_LIGHT *= mix(vec3(1.0), rock_sun_tint(NORMAL, LIGHT, ATTENUATION), stony); }
+void light() { float att = mix(ATTENUATION, mix(1.0, ATTENUATION, 0.35), stony);    // the map's coarse steps barely show on stone
+	toon_light(NORMAL, LIGHT, VIEW, min(att, LIGHT_IS_DIRECTIONAL ? smoothstep(-0.16, 0.30, dot(mix(NORMAL, normalize(gn), 0.75 * stony), LIGHT)) : 1.0) * cloud, LIGHT_COLOR, ALBEDO, LIGHT_IS_DIRECTIONAL, 0.25 * (1.0 - stony), DIFFUSE_LIGHT, SPECULAR_LIGHT); if (LIGHT_IS_DIRECTIONAL) DIFFUSE_LIGHT *= mix(vec3(1.0), rock_sun_tint(NORMAL, LIGHT, min(att, smoothstep(-0.16, 0.30, dot(mix(NORMAL, normalize(gn), 0.75 * stony), LIGHT)))), stony); }

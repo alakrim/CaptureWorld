@@ -11,13 +11,15 @@ The goal is the picture in `docs/art/style_reference.jpg`. Compare with `tools/p
 - Villagers follow a daily routine; Osk the carter comes on foot on day 2 and every third day after (`data/trades.json`). Companions can be named.
 - Fights stay in view: the camera steps around trunks, obstacles thin out, rings and arrows mark danger.
 - Score, sounds and ambience; over-the-shoulder talks; a calm HUD that shows moves only in a fight.
+- A new Warden is led by one hint at a time (`src/core/guide.gd`, `src/ui/hint_view.gd`), kept in the save and switchable; markers lead the way until the first task is done. Controller sticks and in-game buttons work, menus do not yet.
 
 ## Still open
-1. **Stone close up**: large flat facets, blotches and stair-step shadow borders at arm's length, where the climber sees it; ledge turf looks thin from below.
-2. **Beasts**: a few look-alikes are left (small quilled animals, two octopuses, dragonflies) and some legends need more presence; then a motion pass on everything redrawn.
+1. **Stone close up**: thin dark slivers where two cliff blocks cross, jagged shadow borders in places, the crack pattern is a little busy at 15 m.
+2. **Beasts, next in line**: ysmirel, pyrrhion against eldroot, khazrun; mirrit, miravel, palefin; the four bugs zappeg, sootick, pumiro, obsidune at small size. Then a motion pass on everything redrawn (grimharn needs a real sit, floestoke's belly hangs in sleep), and the ten weakest of the 64 still generated. From behind, the riders of oculmere and prismarch are hidden.
 3. **The other nine lands** beside the Vale: middle distance and a landmark in every view, above all in Cinderlands and Sunscar Dunes.
-4. **First steps**: hints for a new player, one at a time.
+4. **First steps** were checked in staged scenes, not in ten real minutes of play by a stranger.
 5. **Real devices**: frame rate and the on-screen keyboard have not been tried on a phone; no iOS build yet.
+6. The browser and Android builds are from before the first-run hints, the new stone and the last ten beasts.
 
 ## Things to know
 - After beasts were rebuilt and imported, run `tools/shapes.sh`; a test fails otherwise.

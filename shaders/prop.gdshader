@@ -39,9 +39,10 @@ void fragment() {
 		vec2 dx = dFdx(UV2 * 1024.0); vec2 dy = dFdy(UV2 * 1024.0);
 		// mipmaps thin out a cut-out; give distant leaves their coverage back
 		float lod = max(0.0, 0.5 * log2(max(dot(dx, dx), dot(dy, dy))));
-		if (tx.a * (1.0 + lod * 0.28) < 0.5) discard;
-		// cards seen edge-on read as paper slivers: drop them
-		vec3 gn = normalize(cross(dFdx(VERTEX), dFdy(VERTEX))); if (!IN_SHADOW_PASS && smoothstep(0.10, 0.30, abs(dot(gn, VIEW))) <= fract(52.98 * fract(dot(floor(FRAGCOORD.xy), vec2(0.00583715, 0.06711056))))) discard;
+		// cards seen edge-on read as paper slivers: they wear away to their densest leaves and are gone (no dots, so a
+		// crown at rest has clean edges)
+		vec3 gn = normalize(cross(dFdx(VERTEX), dFdy(VERTEX))); float flat_on = IN_SHADOW_PASS ? 1.0 : smoothstep(0.08, 0.30, abs(dot(gn, VIEW)));
+		if (tx.a * (1.0 + lod * 0.28) < mix(1.3, 0.5, flat_on)) discard;
 		c *= tx.rgb * 1.25;
 	} else if (UV2.x < 0.0) {
 		vec3 p = op * vec3(1.0, max(UV2.y, 0.05), 1.0) * 0.42; vec3 w = on * on; w /= (w.x + w.y + w.z + 0.001);
