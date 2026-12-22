@@ -47,6 +47,70 @@ func walk_up(q: Dictionary, gap := 1.0) -> void:
 	var yaw := 0.7
 	await calm(Vector2(q.pos.x + sin(yaw) * r, q.pos.z + cos(yaw) * r), yaw)
 
+# Twelve pictures over three seconds of one villager from the side, to catch sliding feet and loose tools.
+func strip(who: Villager, name: String, side: float) -> void:
+	var cam := Camera3D.new(); cam.fov = 17.0; add_child(cam); cam.make_current()
+	var sheet: Image
+	for i in 12:
+		var at := who.global_position
+		var across := Basis(Vector3.UP, who.yaw + side) * Vector3(0, 0, -9.4)
+		cam.global_position = at + across + Vector3(0, 2.2, 0)
+		cam.look_at(at + Vector3(0, 0.95, 0))
+		var im := await grab()
+		var cell := im.get_region(Rect2i(im.get_width() / 2 - 180, im.get_height() / 2 - 250, 360, 500))
+		if sheet == null: sheet = Image.create_empty(360 * 6, 500 * 2, false, cell.get_format())
+		sheet.blit_rect(cell, Rect2i(0, 0, 360, 500), Vector2i((i % 6) * 360, (i / 6) * 500))
+		await w(5)
+	sheet.save_jpg("%s/%s.jpg" % [dir, name], 0.92)
+	cam.queue_free()
+	M.player.cam.make_current()
+
+func film() -> void:
+	var c: Vector3 = Game.world.site_pos("hearthwall")
+	Game.P.day = 2
+	Game.P.clock = 0.36
+	await calm(Vector2(c.x, c.z + 30.0), 0.0)
+	M.hud.visible = false
+	await w(10)
+	var L: VillageLife = M.life
+	var spots := {"npc_elder": Vector2(4.6, 9.4), "npc_smith": Vector2(-7.2, 3.6), "npc_scout": VillageLife.ring(96, 34.5), "npc_healer": Vector2(-12.0, -7.9)}
+	for id in spots:
+		var v: Villager = L.people[id]
+		var back: Vector3 = v.global_position
+		v.work = L.plan(id, "forenoon").work
+		await w(20)
+		await strip(v, id.trim_prefix("npc_") + "_work", 1.2)
+		v.route = [L.ground(spots[id] + Vector2(7.0, 1.0))]
+		await w(25)
+		await strip(v, id.trim_prefix("npc_") + "_walk", PI * 0.5)
+		v.route = [back]
+		await w(10)
+		await strip(v, id.trim_prefix("npc_") + "_turn", 0.4)
+	Game.P.clock = 0.0
+	await w(2)
+	Game.P.clock = 0.2705
+	await w(200)
+	var n: Villager = L._carter.node
+	await strip(n, "carter_walk", PI * 0.5)
+
+# The work spots themselves, and the carter on the road.
+func film_work() -> void:
+	var c: Vector3 = Game.world.site_pos("hearthwall")
+	Game.P.day = 2
+	for v in [["npc_smith", 0.36, "smith_anvil", -1.3], ["npc_healer", 0.36, "healer_herbs", 1.5], ["npc_healer", 0.63, "healer_bench", 1.5], ["npc_elder", 0.27, "elder_feed", 1.2]]:
+		Game.P.clock = 0.0
+		await w(2)
+		Game.P.clock = v[1]
+		await calm(Vector2(c.x, c.z + 30.0), 0.0)
+		M.hud.visible = false
+		await w(40)
+		await strip(M.life.people[v[0]], v[2], v[3])
+	Game.P.clock = 0.0
+	await w(2)
+	Game.P.clock = 0.2705
+	await w(240)
+	await strip(M.life._carter.node, "carter_walk", PI * 0.5)
+
 func wants(k: String) -> bool:
 	return want.is_empty() or k in want
 
@@ -523,6 +587,16 @@ func _ready() -> void:
 		await w(20)
 		await snap("carter_gone")
 		Game.P.clock = 0.40
+	if wants("keyhints"):
+		await calm(Vector2(0, 58.0), 0.0)
+		var h: HintView = M.hud.hints
+		for dev in ["keys", "pad"]:
+			h.device = dev; h.looked = 0.0; Game.P.hints = {}
+			await w(20); await snap(dev + "_look")
+			Guide.did("look"); await w(20); await snap(dev + "_move")
+			Guide.did("move"); M.player.companion.queue_free(); M.player.companion = null
+			await w(20); await snap(dev + "_call")
+			M._call_out(); await w(20)
 	if wants("day"):
 		Game.P.day = 2
 		var look := func(from: Vector2, to: Vector2, frames: int, shot: String) -> void:
@@ -566,6 +640,10 @@ func _ready() -> void:
 		await w(90)
 		await snap("day_rain")
 		Game.sky_test = ""
+	if "film" in want:
+		await film()
+	if "film2" in want:
+		await film_work()
 	if wants("rename"):
 		M.menu.open("Beasts")
 		M.menu._sel = Game.P.party[0].uid

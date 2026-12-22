@@ -53,7 +53,7 @@ func adapt(dt: float) -> void:
 
 func new_profile(n: String, starter: String) -> void:
 	P = {"v": 1, "name": n, "look": "warden", "level": 1, "xp": 0, "hp": 100.0, "stamina": 100.0, "food": 100.0, "pos": [0.0, 0.0, 372.0], "home": [0.0, 372.0], "inv": {"stone_rough": 5, "sweet_berry": 4, "salve": 3},
-		"party": [], "box": [], "active": 0, "seen": {}, "caught": {}, "fam": {}, "quests": {}, "done": [], "built": [], "found": [], "harvest": {}, "clock": 0.36, "day": 1, "abundance": {}, "biomes": {"verdant_vale": true}, "stats": {"captures": 0, "wins": 0, "throws": 0, "walked": 0.0}, "camp_t": Time.get_unix_time_from_system(), "settings": {"sens": 1.0, "vol": 0.8}}
+		"party": [], "box": [], "active": 0, "seen": {}, "caught": {}, "fam": {}, "quests": {}, "done": [], "built": [], "found": [], "harvest": {}, "clock": 0.36, "day": 1, "hints": {}, "abundance": {}, "biomes": {"verdant_vale": true}, "stats": {"captures": 0, "wins": 0, "throws": 0, "walked": 0.0}, "camp_t": Time.get_unix_time_from_system(), "settings": {"sens": 1.0, "vol": 0.8}}
 	if starter != "":
 		var b := Rules.new_beast(starter, 5); b.bond = 30.0; P.party.append(b); P.seen[starter] = true; P.caught[starter] = 1
 
@@ -68,10 +68,12 @@ func load_save() -> bool:
 	var v: Variant = JSON.parse_string(FileAccess.get_file_as_string(SAVE)) if has_save() else null
 	if not v is Dictionary or not v.has("party"): return false
 	var fresh := P.duplicate(true); P = v
+	var old: bool = not P.has("hints") and (int(P.get("level", 1)) > 1 or not P.get("done", []).is_empty())
 	for k in fresh: if not P.has(k): P[k] = fresh[k]
 	var keep := func(b): return DB.beasts.has(b.id)
 	P.party = P.party.filter(keep); P.box = P.box.filter(keep); P.active = clampi(int(P.active), 0, maxi(0, P.party.size() - 1))
 	for b in P.party + P.box: b["name"] = clean_name(str(b.get("name", "")))
+	if old: Guide.did_all()      # someone well on their way needs no first steps
 	_camp_catch_up(); return true
 
 func _notification(w: int) -> void:

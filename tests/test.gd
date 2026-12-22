@@ -176,6 +176,35 @@ func climb() -> void:
 	M.player.stick_test = Vector2.ZERO; print("  climbed %d of %d cliffs" % [up, tried]); for q in stuck: print("   stuck ", q)
 	ok(tried > 5 and up >= tried * 0.8, "cliffs can be climbed (%d of %d)" % [up, tried])
 
+## First-run guidance: every hint shows once, goes when the thing is done and never comes back.
+func guide() -> void:
+	await boot(); calm(); await frames(3)
+	var h: HintView = M.hud.hints
+	for row in Guide.LIST:
+		var id: String = row[0]
+		Game.P.hints = {}
+		ok(Guide.pick({id: true}) == id, "hint offered " + id)
+		Guide.did(id)
+		ok(Guide.pick({id: true}) == "", "hint gone for good " + id)
+		ok(row[2].split(" ").size() <= 6 and row[3] != "" and row[4] != "", "short words with a key and a button " + id)
+	Game.P.hints = {}; h.looked = 0.0
+	await frames(3)
+	ok(h.current == "look", "a new Warden is told to look, got '%s'" % h.current)
+	h.looked = 1.0; await frames(3)
+	ok(Guide.done("look") and h.current == "move", "looking done, walking next: '%s'" % h.current)
+	Game.save(); Game.P.hints = {}; Game.load_save(); h.looked = 0.0; await frames(3)
+	ok(Guide.done("look") and h.current != "look", "what was learned is in the save")
+	Game.P.settings.hints = false; await frames(3)
+	ok(h.current == "" and Guide.pick({"move": true}) == "", "switched off, no hint")
+	Game.P.settings.hints = true; await frames(3)
+	ok(h.current == "move", "switched on again: '%s'" % h.current)
+	Game.journal.emit("gather", "sweet_berry", 1, {}); ok(Guide.done("berry"), "picking teaches berry")
+	Game.journal.emit("build", "campfire", 1, {}); ok(Guide.done("camp"), "building teaches camp")
+	Game.journal.emit("craft", "stone_rough", 1, {}); ok(Guide.done("craft"), "crafting teaches craft")
+	Game.journal.emit("capture", "bramlet", 1, {}); ok(Guide.done("bond"), "bonding teaches bond")
+	M.menu.open("Map"); await frames(2); ok(Guide.done("map"), "opening the map teaches map"); M.menu.toggle()
+	M.player.roll = 0.3; await frames(1); ok(Guide.done("dodge"), "rolling teaches dodge")
+
 func story() -> void:
 	await boot(); calm(); var P: Dictionary = Game.P; var guard := 0
 	while P.done.size() < DB.quests.size() and guard < 60:

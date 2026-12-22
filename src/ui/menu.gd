@@ -142,6 +142,7 @@ func keep_scroll(key: String, column: Control) -> void:
 	s.get_h_scroll_bar().value_changed.connect(func(v): if s.is_inside_tree(): _scrolls[key] = Vector2i(int(v), _scrolls.get(key, Vector2i.ZERO).y))
 
 func show_tab(t: String) -> void:
+	if t == "Map": Guide.did("map")
 	var turned := t != tab or body == null
 	tab = t
 	if stage.get_parent(): stage.get_parent().remove_child(stage)

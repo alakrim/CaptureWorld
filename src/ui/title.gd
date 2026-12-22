@@ -260,6 +260,10 @@ func _begin() -> void:
 	Game.new_profile(warden_name.strip_edges() if warden_name.strip_edges() != "" else "Warden", pick)
 	Game.P.look = look
 	Game.P.party[0]["met"] = "hearthwall"
+	# the first steps start on the road below the south gate, the village in view
+	Game.P["tour"] = true
+	var road: Vector3 = main.road_point(60.0)
+	Game.P.pos = [road.x, road.y, road.z]
 	_carry(stand, Game.P)
 	main.start(true)
 

@@ -34,6 +34,7 @@ var _banner: HudBanner
 var _toasts: HudToasts
 var _hurt: TextureRect
 var _move_tip: Pane
+var hints: HintView
 var _b := {}                   # name -> HudButton
 var _last_banner := 0.0
 var _new_land := ""
@@ -94,6 +95,10 @@ func _ready() -> void:
 	_move_tip = Pane.new()
 	_move_tip.draw.connect(_draw_tip)
 	_world.add_child(_move_tip)
+	hints = HintView.new()
+	hints.hud = self
+	hints.main = main
+	_world.add_child(hints)
 	_ritual = HudRitual.new()
 	_ritual.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	add_child(_ritual)
@@ -181,6 +186,8 @@ func _process(dt: float) -> void:
 	if pl == null: return
 	_layout()
 	if not is_visible_in_tree(): return
+	var turn := Vector2(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X), Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y))
+	if turn.length() > 0.2 and not pl.busy: hints.device = "pad"; _look(turn * dt * 620.0)
 	var ritual := _ritual.refresh(bonding if is_instance_valid(bonding) else null, dt)
 	_world.modulate.a = move_toward(_world.modulate.a, 0.0 if ritual else 1.0, dt * 6.0)
 	_world.visible = _world.modulate.a > 0.01
@@ -217,6 +224,7 @@ func _process(dt: float) -> void:
 	if btns.has("use"): _touchp.at = btns.use.pos
 	_touchp.pressed = "use" in held.values()
 	_touchp.refresh(dt)
+	hints.refresh(dt)
 
 # The slow beat of whatever asks to be pressed, 0..1.
 func _beat() -> float: return snappedf(fmod(_flash_t, 0.9) / 0.9, 0.05)
@@ -324,6 +332,9 @@ func _draw_tip() -> void:
 # ---- input ----
 func _unhandled_input(e: InputEvent) -> void:
 	if pl == null or not visible: return
+	if e is InputEventScreenTouch or e is InputEventScreenDrag: hints.device = "touch"
+	elif e is InputEventKey or (e is InputEventMouseButton and e.device != InputEvent.DEVICE_ID_EMULATION): hints.device = "keys"
+	elif e is InputEventJoypadButton or (e is InputEventJoypadMotion and absf(e.axis_value) > 0.4): hints.device = "pad"
 	e = make_input_local(e)
 	if bonding and is_instance_valid(bonding) and bonding.phase in ["pulse", "wait"]:
 		if (e is InputEventScreenTouch and e.pressed) or (e is InputEventMouseButton and e.pressed and not DisplayServer.is_touchscreen_available()) or (e is InputEventKey and e.pressed and not e.echo and e.physical_keycode in [KEY_SPACE, KEY_F, KEY_E]): bonding.tap()
@@ -340,8 +351,14 @@ func _unhandled_input(e: InputEvent) -> void:
 			if e.pressed: 
 				if not _press_at(e.position, -2): look_id = -2
 			else: _release(-2); if look_id == -2: look_id = -1
+	elif e is InputEventJoypadButton:
+		var j: String = {JOY_BUTTON_A: "jump", JOY_BUTTON_B: "dodge", JOY_BUTTON_X: "use", JOY_BUTTON_Y: "beast", JOY_BUTTON_LEFT_SHOULDER: "lock", JOY_BUTTON_RIGHT_SHOULDER: "throw",
+			JOY_BUTTON_LEFT_STICK: "bait", JOY_BUTTON_RIGHT_STICK: "crouch", JOY_BUTTON_DPAD_UP: "m0", JOY_BUTTON_DPAD_RIGHT: "m1", JOY_BUTTON_DPAD_DOWN: "m2", JOY_BUTTON_DPAD_LEFT: "m3",
+			JOY_BUTTON_START: "menu", JOY_BUTTON_BACK: "map"}.get(e.button_index, "")
+		if j == "jump": pl.jump_held = e.pressed
+		if j != "" and e.pressed: act(j)
 	elif e is InputEventKey and not e.echo:
-		var k: String = {KEY_SPACE: "jump", KEY_1: "m0", KEY_2: "m1", KEY_3: "m2", KEY_4: "m3", KEY_F: "throw", KEY_E: "use", KEY_Q: "lock", KEY_C: "crouch", KEY_R: "ride", KEY_TAB: "menu", KEY_M: "menu", KEY_ESCAPE: "menu", KEY_X: "beast", KEY_B: "bait", KEY_CTRL: "dodge", KEY_ALT: "dodge"}.get(e.physical_keycode, "")
+		var k: String = {KEY_SPACE: "jump", KEY_1: "m0", KEY_2: "m1", KEY_3: "m2", KEY_4: "m3", KEY_F: "throw", KEY_E: "use", KEY_Q: "lock", KEY_C: "crouch", KEY_R: "ride", KEY_TAB: "menu", KEY_M: "map", KEY_ESCAPE: "menu", KEY_X: "beast", KEY_B: "bait", KEY_CTRL: "dodge", KEY_ALT: "dodge"}.get(e.physical_keycode, "")
 		if k == "jump": pl.jump_held = e.pressed
 		if k != "" and e.pressed: act(k)
 func _touch(i: int, p: Vector2, down: bool) -> void:
@@ -376,7 +393,8 @@ func _stick(p: Vector2) -> void:
 	stick_p = p; var d := p - stick_o; var R := 62.0; if d.length() > R * 1.9: stick_o = p - d.normalized() * R * 1.9
 	pl.move_in = (d / R).limit_length(1.0); pl.sprint = d.length() > R * 1.35
 func _look(r: Vector2) -> void:
-	var s: float = 0.0042 * float(Game.P.settings.sens); pl.cam_yaw -= r.x * s; pl.cam_pitch = clampf(pl.cam_pitch - r.y * s, -1.2, 0.55)
+	var s: float = 0.0042 * float(Game.P.settings.sens); if hints: hints.looked += r.length() * s
+	pl.cam_yaw -= r.x * s; pl.cam_pitch = clampf(pl.cam_pitch - r.y * s, -1.2, 0.55)
 func act(k: String) -> void:
 	if pl.busy and k != "menu" or pl.downed: return
 	match k:
@@ -386,7 +404,10 @@ func act(k: String) -> void:
 		"crouch": pl.crouching = not pl.crouching
 		"ride": pl.toggle_ride()
 		"lock": pl.cycle_lock()
-		"menu": main.menu.toggle()
+		"menu":
+			if not main.menu.visible and Guide.TABS.has(hints.current): main.menu.open(Guide.TABS[hints.current])
+			else: main.menu.toggle()
+		"map": main.menu.open("Map")
 		"use": main.interact()
 		"throw": main.throw_stone(stone)
 		"bait": main.throw_bait(bait_i)

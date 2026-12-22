@@ -6,6 +6,7 @@ const NAMES := ["npc_elder", "npc_smith", "npc_scout", "npc_healer"]
 const HOMES := {"npc_elder": 5, "npc_smith": 2, "npc_scout": 1, "npc_healer": 0}      # which house
 const FIRE := {"npc_elder": Vector2(2.6, 1.6), "npc_smith": Vector2(-2.3, 1.7), "npc_scout": Vector2(0.3, -2.9), "npc_healer": Vector2(2.5, -1.4)}
 const HENS := Vector2(6.2, 10.6)
+const ANVIL := Vector2(-7.76, 4.66)      # the anvil that stands before the forge
 
 var main: Main
 var c := Vector3.ZERO
@@ -27,14 +28,16 @@ func setup(m: Main, centre: Vector3, gate_angles: Array) -> void:
 		n.solid = [Vector3.ZERO, 0.35]; W.solids.append(n.solid)
 		main.npcs.append({"node": n, "id": id, "pos": Vector3.ZERO})
 	if not W.headless:
-		for d in [["piffinch", HENS + Vector2(0.6, 0.3), "hen"], ["piffinch", HENS + Vector2(-0.9, 1.0), "hen"], ["sonnel", Vector2(-5.0, -2.8), "snail"]]:
-			var b := BeastModel.new(); W.add_child(b); b.setup(d[0]); b.scale = Vector3.ONE * (1.5 if d[2] == "hen" else 1.0); b.global_position = ground(d[1]); b.rotation.y = randf() * TAU
+		for d in [["piffinch", HENS + Vector2(0.6, 0.3), "hen"], ["piffinch", HENS + Vector2(-0.9, 1.0), "hen"], ["piffinch", HENS + Vector2(1.2, -0.8), "hen"], ["piffinch", HENS + Vector2(-0.4, -1.1), "hen"], ["sonnel", Vector2(-5.0, -2.8), "snail"]]:
+			var b := BeastModel.new(); W.add_child(b); b.setup(d[0]); b.scale = Vector3.ONE * (1.95 if d[2] == "hen" else 1.0); b.global_position = ground(d[1]); b.rotation.y = randf() * TAU
 			_beasts.append({"m": b, "at": d[1], "goal": d[1], "wait": randf_range(1.0, 4.0), "kind": d[2]})
 
 func ground(at: Vector2) -> Vector3:
 	var p := c + Vector3(at.x, 0, at.y); p.y = Game.world.height_at(p.x, p.z); return p
 
-static func house_dir(i: int) -> Vector2: return Vector2.from_angle(i * TAU / 6.0 + 0.45)
+## The houses stand every sixth of the ring; the second steps aside so the south road runs free.
+static func house_angle(i: int) -> float: return i * TAU / 6.0 + 0.45 + (0.27 if i == 1 else 0.0)
+static func house_dir(i: int) -> Vector2: return Vector2.from_angle(house_angle(i))
 static func door(id: String, out := 0.0) -> Vector2: return house_dir(HOMES[id]) * (22.3 - out)
 static func ring(deg: float, r: float) -> Vector2: return Vector2.from_angle(deg_to_rad(deg)) * r
 static func face(from: Vector2, to: Vector2) -> float: return atan2(from.x - to.x, from.y - to.y)
@@ -59,10 +62,10 @@ func plan(id: String, ph: String) -> Dictionary:
 		if rain: return {"at": door(id, 0.5), "to": Vector2.ZERO, "work": ""}
 		return {"at": FIRE[id], "to": Vector2.ZERO, "work": ""}
 	match id:
-		"npc_smith": return {"at": Vector2(-7.2, 3.6), "to": Vector2(-9, 5), "work": "hammer"}
+		"npc_smith": return {"at": ANVIL + Vector2(0.34, -0.64), "to": ANVIL, "work": "hammer"}
 		"npc_healer":
-			if ph == "afternoon": return {"at": Vector2(10.4, 5.2), "to": Vector2(13, 7), "work": "tend"}
-			return {"at": Vector2(-12.0, -7.9), "to": Vector2(-13, -9), "work": "tend"}
+			if ph == "afternoon": return {"at": Vector2(6.08, -3.46), "to": Vector2(7, -4), "work": "tend"}      # sorting at the workbench
+			return {"at": Vector2(-12.3, -8.5), "to": Vector2(-13, -9), "work": "tend"}
 		"npc_elder":
 			if ph == "morning": return {"at": Vector2(4.6, 9.4), "to": HENS, "work": "feed"}
 			if ph == "afternoon": return {"at": Vector2(1.4, -10.0), "to": Vector2(0, -12), "work": "gaze"}
@@ -118,7 +121,7 @@ func _process(dt: float) -> void:
 			e.pos = ground(door(e.id)) if n.indoors else n.global_position
 			n.solid[0] = Villager.AWAY if n.indoors or n.walking() else n.global_position
 	if _lamp and main.talking_to == "": _lamp.queue_free(); _lamp = null; _shut_doors()
-	_sparks(dt); _tend_carter(jump, clock); _tend_beasts(dt, clock)
+	_sparks(dt); _grain(); _tend_carter(jump, clock); _tend_beasts(dt, clock)
 
 func _indoors(n: Villager, on: bool, heard: bool) -> void:
 	if n.indoors == on: return
@@ -148,10 +151,22 @@ func _sparks(dt: float) -> void:
 	var k := fposmod(n.motion.t, 1.25) / 1.25
 	if k < 0.56 or k > 0.72: return
 	_spark = 0.9
-	var at := n.global_position - n.model.global_basis.z * 0.72 + Vector3(0, 0.92, 0)
+	var at := ground(ANVIL) + Vector3(0, 0.82, 0)
 	if FX.one and FX.one.seen(at, 45.0):
 		FX.one.burst(at, Color("#ffb040"), 7, 0.32, 0.8)
 		Sfx.at("hammer", at, 1.15, -17.0, 22.0)
+
+var _thrown := false
+func _grain() -> void:
+	var n: Villager = people.get("npc_elder")
+	if n == null or n.motion.act != "scatter": _thrown = false; return
+	if _thrown or n.motion.act_t < 0.45: return
+	_thrown = true
+	if FX.one and FX.one.seen(n.global_position, 30.0):
+		var fwd := -n.model.global_basis.z
+		for i in 9:
+			var v := fwd * randf_range(1.0, 2.2) + Vector3(randf_range(-0.5, 0.5), randf_range(0.4, 1.2), randf_range(-0.5, 0.5))
+			FX.one.put(FX.DOT, n.global_position + fwd * 0.45 + Vector3(0, 1.0, 0), v, 0.7, 0.045, 0.035, Color("#e8c25a"), 0.0, -7.0)
 
 # ---- the carter ----
 ## The way in: the gate with the most room between the houses, the nearer to his pitch the better.
@@ -160,7 +175,7 @@ func _gate() -> float:
 	var top := -1e9
 	for g in gates:
 		var room := PI
-		for i in 6: room = minf(room, absf(wrapf(g - (i * TAU / 6.0 + 0.45), -PI, PI)))
+		for i in 6: room = minf(room, absf(wrapf(g - house_angle(i), -PI, PI)))
 		var score: float = minf(room, 0.4) * 3.0 - absf(wrapf(g - 2.18, -PI, PI)) * 0.3
 		if score > top:
 			top = score; best = g
@@ -177,6 +192,7 @@ func _tend_carter(jump: bool, clock: float) -> void:
 		if not here: return
 		var n := Villager.new(); n.look = "npc_carter"; W.add_child(n)
 		var road := _road(); var walks: bool = not jump or clock < Trade.FROM + 0.02
+		n.pulling = true
 		if walks and main.player.global_position.distance_to(c) < 75.0:
 			n.place(ground(road[0]), face(road[0], road[1]))
 			for q in road.slice(1): n.route.append(ground(q))
@@ -205,10 +221,12 @@ func _tend_carter(jump: bool, clock: float) -> void:
 		n.gesture("wave")
 		main.npcs = main.npcs.filter(func(e): return e.id != "npc_trader")
 	if _carter.leaving and (not n.walking() or jump): _drop_carter(); return
-	if n.speed_now > 0.0: _hitch(_carter.cart, n, false)
+	if n.walking(): _hitch(_carter.cart, n, false)
+	elif not _carter.leaving: _rest_cart(_carter.cart)
 	_carter.solid[0] = Villager.AWAY if n.walking() else _carter.cart.position
 	n.solid[0] = Villager.AWAY if n.walking() else n.global_position
 	n.shade(rainy() and not n.walking())
+	n.pulling = n.walking()
 	for e in main.npcs:
 		if e.id == "npc_trader": e.pos = n.global_position
 
@@ -217,12 +235,26 @@ func _cart_yaw(toward: Vector2) -> float: return atan2(-toward.y, toward.x)     
 ## The cart rolls behind the man who has its shafts in hand.
 func _hitch(cart: Node3D, n: Villager, fresh: bool) -> void:
 	var at := n.global_position
-	var back := Vector2(cart.position.x - at.x, cart.position.z - at.z)
+	var was: Vector3 = cart.get_meta("at", cart.position)
+	var back := Vector2(was.x - at.x, was.z - at.z)
 	if fresh: back = Vector2(sin(n.yaw), cos(n.yaw))
-	back = back.normalized() * 1.9
+	back = back.normalized() * CART_REACH
 	var q := at + Vector3(back.x, 0, back.y); q.y = Game.world.height_at(q.x, q.z)
-	cart.position = q
-	cart.rotation.y = _cart_yaw(-back)
+	_set_cart(cart, q, _cart_yaw(-back), CART_TILT)
+
+const CART_REACH := 1.95       # from his heels to the middle of the cart
+const CART_TILT := 0.20        # lifts the shaft ends from the ground to his hands
+
+## Turns the cart about its axle, not about the ground under it.
+static func _set_cart(cart: Node3D, at: Vector3, yaw: float, tilt: float) -> void:
+	var sc := 1.15
+	var turn := Basis(Vector3.UP, yaw); var tip := Basis(Vector3.BACK, tilt)
+	var axle := Vector3(-0.1, 0.46, 0.0) * sc
+	cart.transform = Transform3D(turn * tip * Basis.from_scale(Vector3.ONE * sc), at + turn * (axle - tip * axle))
+	cart.set_meta("at", at); cart.set_meta("yaw", yaw)
+
+func _rest_cart(cart: Node3D) -> void:
+	if cart.has_meta("at"): _set_cart(cart, cart.get_meta("at"), cart.get_meta("yaw"), 0.0)
 
 func _drop_carter() -> void:
 	main.npcs = main.npcs.filter(func(e): return e.id != "npc_trader")

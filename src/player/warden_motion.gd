@@ -2,7 +2,7 @@ class_name WardenMotion extends RefCounted
 ## Moves a human skeleton: walking and running with planted feet, throwing, chopping, picking,
 ## jumping, gliding, swimming, climbing, riding, dodging, flinching and small idle habits.
 
-const LEN := {"throw": 0.62, "chop": 0.62, "pick": 0.75, "wave": 1.7, "point": 0.8, "strap": 2.2, "stretch": 2.6, "brow": 3.0}
+const LEN := {"throw": 0.62, "chop": 0.62, "pick": 0.75, "wave": 1.7, "point": 0.8, "strap": 2.2, "stretch": 2.6, "brow": 3.0, "scatter": 0.9}
 const HIP := 0.88; const KNEE := 0.48; const L1 := 0.402; const L2 := 0.462; const LEG := 0.86
 var p: Player
 var phase := 0.0
@@ -104,6 +104,8 @@ func step(dt: float) -> void:
 			"stretch":
 				var a := _env(e, 0.0, 0.7, T - 0.8, T); for i in 2: ax[i] = lerpf(ax[i], 2.9, a); az[i] = lerpf(az[i], (1.0 if i == 0 else -1.0) * (0.10 + 0.2 * sin(e * 1.4)), a); ex[i] = lerpf(ex[i], 0.25, a)
 				cx += 0.24 * a; hx += 0.25 * a; roll += sin(e * 2.2) * 0.10 * a
+			"scatter":      # a handful of grain, low and wide, with empty hands
+				var a := _env(e, 0.0, 0.25, 0.3, 0.45); var b := _env(e, 0.3, 0.5, 0.6, T); ax[1] = lerpf(lerpf(ax[1], 0.25, a), 1.0, b); az[1] = lerpf(az[1], 0.05, a) + 0.45 * b; ex[1] = lerpf(lerpf(ex[1], 1.5, a), 0.25, b); ax[0] = lerpf(ax[0], 0.55, maxf(a, b)); ex[0] = lerpf(ex[0], 1.5, maxf(a, b)); pitch -= 0.16 * b; cy += 0.2 * a - 0.25 * b
 			"brow": var a := _env(e, 0.0, 0.4, T - 0.5, T); ax[1] = lerpf(ax[1], 1.55, a); az[1] = lerpf(az[1], 0.45, a); ex[1] = lerpf(ex[1], 2.0, a); hy += sin(e * 1.8) * 0.6 * a; cy += sin(e * 1.8) * 0.2 * a
 		if act_t >= T: act = ""
 	elif calm < 0.5: _next = maxf(_next, 8.0)
@@ -111,10 +113,11 @@ func step(dt: float) -> void:
 		_next -= dt
 		if _next < 0.0: _next = randf_range(7.0, 15.0); play(["strap", "stretch", "brow"].pick_random() if routine == "" else "brow")
 	match routine:
-		"hammer": var k := fposmod(t, 1.25) / 1.25; var a := _env(k, 0.05, 0.42, 0.48, 0.58); var b := _env(k, 0.48, 0.58, 0.66, 0.95); ax[1] = lerpf(lerpf(0.5, 2.4, a), 0.95, b); ex[1] = lerpf(lerpf(0.9, 1.3, a), 0.25, b); ax[0] = 0.75; ex[0] = 0.85; cx -= 0.12 + 0.12 * b - 0.10 * a; pitch -= 0.08; hx -= 0.25
-		"tend": var w := t * 1.6; ax[0] = 0.75 + sin(w) * 0.12; ax[1] = 0.80 + cos(w) * 0.12; ex[0] = 1.0; ex[1] = 0.95 + sin(w) * 0.15; cx -= 0.12; hx -= 0.30
+		"hammer": var k := fposmod(t, 1.25) / 1.25; var a := _env(k, 0.05, 0.42, 0.48, 0.58); var b := _env(k, 0.48, 0.58, 0.66, 0.95); ax[1] = lerpf(lerpf(0.4, 2.4, a), 0.55, b); ex[1] = lerpf(lerpf(0.9, 1.3, a), 0.2, b); ax[0] = 0.55; ex[0] = 0.75; cx -= 0.14 + 0.18 * b - 0.10 * a; pitch -= 0.12 + 0.20 * b; hx -= 0.25
+		"tend": var w := t * 1.6; ax[0] = 0.72 + sin(w) * 0.16; ax[1] = 0.78 + cos(w * 1.3) * 0.20; ex[0] = 0.55 + cos(w) * 0.15; ex[1] = 0.55 + sin(w) * 0.25; pitch -= 0.30; cx -= 0.30; hx -= 0.22
 		"talk": var w := t * 2.1; ax[1] = lerpf(ax[1], 0.55 + sin(w) * 0.22, 0.9); ex[1] = 1.15 + sin(w * 1.7) * 0.3; az[1] = 0.25 + cos(w) * 0.12; ax[0] = 0.3 + sin(w * 0.8 + 2.0) * 0.15; ex[0] = 0.9 + sin(w * 1.1) * 0.25; hx += sin(w * 1.3) * 0.05; hz += sin(w * 0.7) * 0.05
 		"umbrella": ax[1] = 0.85; ex[1] = 1.7; az[1] = 0.1
+		"pull": for i in 2: ax[i] = -0.22; ex[i] = 0.35; az[i] = (1.0 if i == 0 else -1.0) * 0.06
 		"gaze": if act == "": ax[0] = 0.15; ex[0] = 1.35; az[0] = 0.35
 
 	# ---- dodge roll and collapse

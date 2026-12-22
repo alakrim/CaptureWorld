@@ -63,7 +63,10 @@ func _keys() -> void:
 	var hud: HUD = Game.world.main.hud
 	if stick_test != Vector2.ZERO: move_in = stick_test
 	elif k != Vector2.ZERO: move_in = k.normalized(); sprint = Input.is_physical_key_pressed(KEY_SHIFT)
-	elif hud and hud.stick_id == -1: move_in = Vector2.ZERO
+	elif hud and hud.stick_id == -1:
+		var j := Vector2(Input.get_joy_axis(0, JOY_AXIS_LEFT_X), Input.get_joy_axis(0, JOY_AXIS_LEFT_Y))
+		move_in = j.limit_length(1.0) if j.length() > 0.22 else Vector2.ZERO
+		if j.length() > 0.22: sprint = j.length() > 0.95; hud.hints.device = "pad"
 # ---- conversation: over the Warden's shoulder at whoever is speaking ----
 var talk_with: Node3D
 var _talk_k := 0.0

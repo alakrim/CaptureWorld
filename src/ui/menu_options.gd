@@ -53,6 +53,7 @@ static func settings(col: Node, again: Callable, journey := false) -> void:
 		r.add_child(sl)
 	_switch(_row(col, "heart", "Gentle fighting", "Your beast holds back the last blow once the bond is 25."), Game.P.get("gentle", true), func(v): Game.P["gentle"] = v)
 	_switch(_row(col, "el:stone", "Camera shake", "A jolt when heavy blows land."), Game.P.get("shake", true), func(v): Game.P["shake"] = v)
+	_switch(_row(col, "talk", "Guidance", "Short hints beside the controls while you learn."), S.get("hints", true), func(v): S["hints"] = v)
 	Kit.heading(col, "Picture")
 	var q := _row(col, "wx:clear", "Detail", "Takes effect the next time you start.")
 	for i in 3:

@@ -10,6 +10,7 @@ var home_yaw := 0.0
 var route: Array = []          # ground points still to walk
 var work := ""                 # what to do on arrival: hammer tend gaze talk feed
 var indoors := false
+var pulling := false           # both hands at the cart shafts
 var speaking := false
 var solid: Array = []          # their own entry in World.solids
 var _greeted := false
@@ -43,7 +44,7 @@ func _process(dt: float) -> void:
 	yaw = lerp_angle(yaw, face, minf(1.0, dt * 5.0)); model.rotation.y = yaw
 	# they keep at their work while the Warden passes: a wave, a turn of the head
 	var busy := speed_now == 0.0 and not walking() and not near
-	motion.routine = "talk" if mine or speaking else (work if busy and act <= 0.0 and work != "feed" else "")
+	motion.routine = "talk" if mine or speaking else (work if busy and act <= 0.0 and work != "feed" else ("pull" if pulling and speed_now > 0.0 else ""))
 	if d.length() < 7.0 and not _greeted and not mine:
 		_greeted = true
 		if work not in ["hammer"] or speed_now > 0.0: gesture("wave")
@@ -54,7 +55,7 @@ func _process(dt: float) -> void:
 		_idle -= dt
 		if _idle <= 0.0:
 			_idle = randf_range(2.6, 4.2) if work == "feed" else randf_range(6.0, 11.0)
-			var g: String = {"feed": "throw", "tend": "pick", "gaze": "brow"}.get(work, "")
+			var g: String = {"feed": "scatter", "tend": "pick", "gaze": "brow"}.get(work, "")
 			if g != "": gesture(g)
 	pose(dt)
 
