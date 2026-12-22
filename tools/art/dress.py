@@ -9,7 +9,9 @@ def tones(kind,main,belly,acc):
     """root, middle, tip"""
     if kind=="flame" and main.mean()<.25: return (mix(acc,V(.8,.32,.06),.55),mix(acc,V(1,.92,.7),.2),mix(acc,V(1,1,.94),.75))
     if kind=="flame": return (mix(mix(main,acc,.3),WINE,.5),mix(mix(acc,main,.18),V(1,.45,.06),.16),mix(acc,V(1,.97,.5),.66))
-    if kind=="leaf": return (acc*.62,mix(acc,main,.12),mix(mix(acc,main,.45),V(.86,1,.42),.5))
+    if kind=="leaf":
+        green=acc[1]>acc[0] and acc[1]>=acc[2]
+        return (acc*(.5 if green else .62),mix(acc,main,.12),mix(mix(mix(acc,main,.45),V(.86,1,.42),.5),V(.56,.75,.29),.75 if green else 0))
     if kind=="fur": return (mix(acc,main,.45)*.9,mix(acc,main,.12),mix(acc,V(1,1,1),.28))
     return (mix(acc,V(.6,.65,.85),.3),mix(acc,V(1,1,1),.45),V(1,1,1))
 
@@ -68,17 +70,17 @@ def mane(s,M,A,kind,main,belly,acc,G,st,grow,big,rng,crown):
             d=norm(V(x,.95,-.38)); p=s.surf(H,d); L=hr*lf*grow
             swept(s,M,p,d,V(x*.5,.18,1),L,L*.19,"head",jit(rng,stops),lift=.34,flick=.34,side=x*.2,glow=g,flut=fl*.7)
 
-def leaf_at(s,M,p,dr,flow,L,bone,stops,g,fl,lift=.3,flick=.1,wide=.34,side=0.):
-    swept(s,M,p,dr,flow,L,L*wide,bone,stops,lift=lift,flick=flick,side=side,glow=g,flut=fl,kind="leaf",rings=6,th=.3)
+def leaf_at(s,M,p,dr,flow,L,bone,stops,g,fl,lift=.3,flick=.1,wide=.30,side=0.,rings=6):
+    swept(s,M,p,dr,flow,L,L*wide,bone,stops,lift=lift,flick=flick,side=side,glow=g,flut=fl,kind="leaf",rings=rings,th=.3,line=(0.,.55))
 
 def leafridge(s,M,A,stops,g,st,grow,big,rng):
     """overlapping broad leaves from brow to rump"""
     H=np.asarray(A["head"]); hr=A["head_r"]; nk=[np.asarray(q) for q in A["neck"]]; cb=A["chest_bone"]; bk=[np.asarray(q) for q in A["back"]]
     path=Spine([H+V(0,0,hr*.1),mix(nk[1],nk[0],.6),mix(nk[0],bk[0],.55),bk[0],bk[1],bk[-1]+V(0,0,.06)])
-    rows=11
+    rows=10
     for j in range(rows):
         u=.03+.95*j/(rows-1); o=path.at(u); ax=-path.tan(u); top,side=frame(ax)
-        size=np.interp(u,(0,.2,.45,.7,1),(.95,1.45,1.6,1.35,1.05))*big*1.05
+        size=np.interp(u,(0,.2,.45,.7,1),(.95,1.45,1.6,1.35,1.05))*big*1.14
         bone="head" if u<.07 else "neck" if u<.3 else cb if u<.62 else "root"
         cnt,arc=(3,1.05) if j%2 else (4,1.5)
         if u>.7: cnt,arc=cnt+1,arc*1.2
@@ -87,6 +89,14 @@ def leafridge(s,M,A,stops,g,st,grow,big,rng):
             flow=-ax+V(0,-.35*(abs(a)/arc),.2)+side*np.sin(a)*.15
             sh=1.0+.13*np.cos(a)-.08+rng.uniform(-.09,.09)
             leaf_at(s,M,p,dr,flow,L,bone,tuple(np.clip(q*sh,0,1) for q in stops),g,fl=.2,lift=.34,flick=.22,side=rng.uniform(-.08,.08))
+    # smaller rows carrying on down over the rump to the root of the tail
+    end=bk[-1]; down=Spine([end+V(0,0,.04),end+V(0,-.02,.18),end+V(0,-.10,.30)])
+    for j,(u,cnt,arc,lf) in enumerate(((.15,5,1.75,.92),(.55,6,1.85,.76),(.95,5,1.7,.62))):
+        o=down.at(u); ax=-down.tan(u); top,side=frame(ax)
+        for k in range(cnt):
+            a=(k/(cnt-1)*2-1)*arc+rng.uniform(-.08,.08); dr=top*np.cos(a)+side*np.sin(a); p=s.surf(o,dr); L=big*lf*rng.uniform(.9,1.1)
+            sh=1.0+.1*np.cos(a)-.06+rng.uniform(-.07,.07)
+            leaf_at(s,M,p,dr,-ax+V(0,-.45,.1)+side*np.sin(a)*.1,L,"root",tuple(np.clip(q*sh,0,1) for q in stops),g,fl=.18,lift=.28,flick=.2,rings=5)
     for q in(-1,1):   # small leaves framing the cheeks
         for d,fw,lf in((V(q,-.1,.3),V(q*.4,-.2,1),1.2),(V(q*.8,-.55,.2),V(q*.3,-.6,1),1.0),(V(q*.7,.6,.35),V(q*.5,.35,1),1.35)):
             p=s.surf(H,d); leaf_at(s,M,p,d,fw,hr*lf*grow,"head",jit(rng,stops),g,.2,lift=.3,flick=.2)
@@ -148,20 +158,28 @@ def mood(b):
 def face(b,s,M,A,m,main,belly,acc,G):
     skin=faces.Skin(s,m["v"],m["f"]); H=np.asarray(A["head"],float); hr=A["head_r"]; body=b["visual"]["body"]; F=set(b["visual"]["features"])
     young=b.get("stage",1)==1 and bool(b.get("evolution")); md=mood(b)
-    if "eyes shut" in b["visual"].get("hook","").lower(): md="sleepy"
+    shut="eyes shut" in b["visual"].get("hook","").lower()
+    if shut: md="calm"
     er=A["eye_r"]; er*=1.56 if er<.055 else 1.40 if er<.075 else 1.10
     if young: er*=1.08
+    hound=body=="canine" and "mane_flame" in F
+    if hound: er*=.9; md="proud"
     iris=acc if np.ptp(acc)>.18 else hexc("#4a90c0")
     E=A.get("eyes_at") or [(H,d) for d in A["eyedir"]]; eyes=[]
     lidc=mix(DARK,deep(main,.9)*.45,.45)
     for o,d in E:
         d=norm(np.asarray(d,float)*(V(.92,1,1.12) if A.get("nose") else V(1,1,1)))
         p=s.surf(o,d); nn=norm(s.grad(p[None])[0]*.75+d*.65)
+        if shut:   # a closed, contented lid: one dark curve with two lashes
+            up=norm(V(0,1,0)-nn*nn[1]); x=np.cross(up,nn); out=1. if np.dot(x,p-H)>=0 else -1.; r=er*1.15
+            faces.stroke(M,skin,[p+x*out*r*q+up*r*(.42*q*q-.22) for q in np.linspace(-1,1.05,8)],nn,r*.17,"eyes",faces.DARK,lift=.008)
+            for q in(.55,.95): faces.stroke(M,skin,[p+x*out*r*(q+.3*t)+up*r*(.42*q*q-.22-.3*t) for t in np.linspace(0,1,3)],nn,r*.09,"eyes",faces.DARK,lift=.007)
+            continue
         eyes.append(faces.eye(M,skin,p,nn,er if len(E)<3 else er*(1 if abs(d[0])<.5 and d[1]<.25 else .72),iris,"eyes",md,H,lidc))
     # brow shadow: fierce beasts frown, gentle ones lift
     if A.get("nose") and len(eyes)==2:
         for e in eyes:
-            tilt={"fierce":.42,"calm":.14}.get(md,-.06); hi={"fierce":1.02,"calm":1.2}.get(md,1.42)
+            tilt={"fierce":.42,"proud":.34,"calm":.14}.get(md,-.06); hi={"fierce":1.02,"proud":1.05,"calm":1.2}.get(md,1.42)
             pts=[e["c"]+e["x"]*e["out"]*e["r"]*xx+e["up"]*e["r"]*e["tall"]*(hi+xx*tilt-.12*xx*xx) for xx in np.linspace(-.7,.95,6)]
             faces.stroke(M,skin,pts,e["n"],e["r"]*.11,"head",mix(deep(main,.8)*.6,DARK,.2),lift=.007)
     if A.get("nose"):
@@ -183,7 +201,7 @@ def face(b,s,M,A,m,main,belly,acc,G):
     # claws
     for p,bn,ft,sty in A.get("feet",[]):
         if sty!="hoof":
-            for q in(-1,0,1): M.blade(p+V(q*ft*.5,.0,ft*.42),V(q*.12,-.3,-1),V(0,1,0),ft*.5,ft*.13,bn,DARK*1.15,DARK*2.0,curl=-.32,th=.95,rings=2,shape="spike")
+            for q in(-1,0,1): M.blade(p+V(q*ft*.5,.0,ft*.42),V(q*.12,-.3,-1),V(0,1,0),ft*(.66 if hound else .5),ft*(.17 if hound else .13),bn,DARK*1.15,DARK*2.0,curl=-.32,th=.95,rings=2,shape="spike")
 
 def spiral_shell(M,c,R,col,bone,glow=0.,turns=2.3,tilt=0.,mouth=False,nu=26,nv=13):
     """a rounded shell with a raised spiral on both sides, glassy top-to-bottom colour and two glints.

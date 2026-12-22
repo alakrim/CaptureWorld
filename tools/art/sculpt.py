@@ -76,9 +76,10 @@ class Sculpt:
 
 class Mesh:
     """accumulates triangles with colour/uv/skin"""
-    def __init__(s,bones): s.names=list(bones); s.v=[];s.n=[];s.c=[];s.uv=[];s.j=[];s.w=[];s.f=[];s.count=0
-    def add(s,v,f,n,c,uv,bone=None,w=None):
-        v=np.asarray(v,float); m=len(v)
+    def __init__(s,bones): s.names=list(bones); s.v=[];s.n=[];s.c=[];s.uv=[];s.j=[];s.w=[];s.f=[];s.count=0; s.a=[]
+    def add(s,v,f,n,c,uv,bone=None,w=None,line=1.0):
+        """line: outline weight 0..1 per vertex, stored in the colour alpha"""
+        v=np.asarray(v,float); m=len(v); s.a.append(np.clip(np.ones(m)*line,0,1))
         if w is None:
             w=np.zeros((m,len(s.names)))
             if isinstance(bone,str): w[:,s.names.index(bone)]=1
@@ -174,7 +175,7 @@ def write_glb(path,mesh,bones=None,name="mesh",meta=None):
         if mm: d["min"]=a.min(0).tolist(); d["max"]=a.max(0).tolist()
         acc.append(d); return len(acc)-1
     at=dict(POSITION=put(v.astype("<f4"),5126,"VEC3",34962,True),NORMAL=put(n.astype("<f4"),5126,"VEC3",34962),
-            COLOR_0=put((np.c_[c,np.ones(len(c))]*255).round().astype("u1"),5121,"VEC4",34962,normd=True),TEXCOORD_0=put(uv.astype("<f4"),5126,"VEC2",34962))
+            COLOR_0=put((np.c_[c,alpha if len(alpha:=np.concatenate(mesh.a or [c[:0,0]]))==len(c) else np.ones(len(c))]*255).round().astype("u1"),5121,"VEC4",34962,normd=True),TEXCOORD_0=put(uv.astype("<f4"),5126,"VEC2",34962))
     nodes=[];g=dict(asset=dict(version="2.0",generator="captureworld sculpt"),scene=0)
     if bones:
         at["JOINTS_0"]=put(j.astype("<u2"),5123,"VEC4",34962); at["WEIGHTS_0"]=put(w.astype("<f4"),5126,"VEC4",34962)

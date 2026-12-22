@@ -108,7 +108,6 @@ def octopus(b):
     s.anchor.update(tail=[V(0,.5,.3),V(0,.5,.4),V(0,.5,.5)],tail_r=[.06,.04,.02],tail_bone="root"); return std(s,neck=[V(0,.5,0),V(0,.68,0)],neck_r=(.26,.24),back=[V(0,1.1,.1),V(0,.95,.2),V(0,.75,.2)],body_r=.28,chest=V(0,.5,-.24),side=V(.24,.6,0),upright=True,head_top=V(0,.92,.05))
 def jelly(b):
     s=Sculpt(); s.bone("root",V(0,.85,0)); s.bone("chest",V(0,.88,0),"root"); s.bone("neck",V(0,.9,0),"chest"); w=.8+.2*b; s.ell(V(0,.86,0),V(.42*w,.3,.42*w),"chest","body",.08); s.ell(V(0,.7,0),V(.47*w,.09,.47*w),"chest","sock",.08); head(s,V(0,.88,-.08),.3,"neck",(0,0,0),eye=.24,eyedir=(.42,-.12,-1),jaw=False,nose=False); s.bones["tail1"]=(V(0,.66,0),"root"); s.bones["tail2"]=(V(0,.42,0),"tail1"); s.bones["tail3"]=(V(0,.2,0),"tail2")
-    for i in range(5): a=i*1.257; d=V(np.sin(a),0,np.cos(a)); s.tube([d*.16+V(0,.68,0),d*.2+V(0,.42,0),d*.13+V(0,.2,0),d*.2+V(0,-.02,0)],[.07,.055,.04,.015],["tail1","tail2","tail3"],"ruff",.04)
     s.anchor.update(tail=[V(0,.6,0),V(0,.4,0),V(0,.2,0)],tail_r=[.1,.08,.04],tail_bone="tail3"); return std(s,neck=[V(0,.72,0),V(0,.8,0)],neck_r=(.42,.4),back=[V(0,1.0,.0),V(0,.95,.12),V(0,.85,.2)],body_r=.3,chest=V(0,.8,-.4),side=V(.4,.8,0),upright=True,wing_root=V(0,.9,.1),span=.8,arms_trail=True)
 def cluster(b):
     s=Sculpt(); y=.68; s.bone("root",V(0,y,0)); s.bone("chest",V(0,y,0),"root"); s.bone("neck",V(0,y+.02,0),"chest"); head(s,V(0,y,0),.24*b**.5,"neck",(0,0,0),eye=.32,eyedir=(.42,.05,-1),jaw=False,nose=False); s.ell(V(0,y,0),V(.22,.22,.22)*b**.5,"chest","body",.05)

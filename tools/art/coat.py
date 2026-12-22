@@ -20,7 +20,17 @@ def paint(b,s,A,m,main,belly,acc,G,rng):
     low=bw(lambda x:x.startswith("leg") and x.endswith("l")); leg=bw(lambda x:x.startswith(("leg","arm"))); headw=bw(lambda x:x in("head","jaw"))
     flame=bool({"mane_flame","tail_flame"}&F); leafy=bool({"antlers","mane_leaf"}&F)
     up=n[:,1]; H=max(v[:,1].max(),.1)
+    if "mane_flame" in F and vis["body"]=="canine" and main.mean()>=.25: main=mix(main,WINE,.22)
     c=np.tile(main,(len(v),1))
+    if vis["body"]=="golem": return np.tile(mix(acc,V(1,1,.9),.15),(len(v),1)),np.tile([.85,0.],(len(v),1))   # the lit core seen between the stones
+    if vis["body"]=="treant":   # bark: long streaks up the trunk, darker feet
+        ang=np.arctan2(v[:,0],v[:,2]); q=np.sin(ang*11+np.sin(v[:,1]*7)*1.3+v[:,0]*9)
+        c=c*(1+.11*smooth(.3,.8,q)-.14*smooth(-.3,-.8,q))[:,None]
+        c=mix(c,mix(main,DARK,.45),smooth(.5,.05,v[:,1])[:,None])
+        face=smooth(1.25,.8,np.sqrt((v[:,0]/.25)**2+((v[:,1]-.95)/.23)**2))*smooth(-.2,-.75,n[:,2])
+        heart=belly if belly.min()>.35 else mix(main,belly,.3)
+        c=mix(c,heart*(1+.07*smooth(.3,.8,q))[:,None],face[:,None])
+        return np.clip(c,0,1),np.zeros((len(v),2))
     # deeper along the spine, lighter toward the underside
     back=smooth(.35,.95,up)*(1-headw*.6); c=mix(c,deep(main,.55),(back*.55)[:,None])
     under=smooth(.0,.7,-up)*(1-leg*.9)
@@ -36,12 +46,15 @@ def paint(b,s,A,m,main,belly,acc,G,rng):
     bel=mix(np.tile(belly,(len(v),1)),light(belly,.25),(smooth(.2,-.8,up)*.4)[:,None])
     c=mix(c,bel,smooth(.15,.85,t)[:,None])
     # stockings and paws
+    hound="mane_flame" in F and vis["body"]=="canine"
     if leafy: sock,paw=BARK,DARK*1.25
+    elif hound and main.mean()>=.25: sock,paw=mix(belly,main,.04),mix(belly,V(1,1,1),.12)
     elif flame: sock,paw=mix(main,WINE,.55),mix(belly,main,.18)
     else: sock,paw=deep(main,.8)*.86,mix(deep(main,.8),DARK,.45)
     lowy=smooth(H*.36,H*.08,v[:,1])
+    if hound: lowy=smooth(H*.29,H*.22,v[:,1]+np.sin(v[:,0]*40+v[:,2]*33)*.014)
     sk=np.clip(np.maximum(low*lowy,pw("sock")*smooth(.0,.5,1-headw)*(.35+.65*lowy)),0,1)
-    c=mix(c,sock,(sk*.88)[:,None])
+    c=mix(c,sock,(sk*(.97 if hound else .88))[:,None])
     pm=smooth(.3,.7,pw("paw")); c=mix(c,paw,pm[:,None])
     c=mix(c,deep(main,.45)*.9*(1+.2*up[:,None]),pw("shell")[:,None]); c=mix(c,light(belly,.25),pw("ruff")[:,None]*.85)
     uv=np.zeros((len(v),2)); free=np.clip(1-pm-smooth(.2,.8,t),0,1)
@@ -51,7 +64,7 @@ def paint(b,s,A,m,main,belly,acc,G,rng):
     if "spots" in F:
         pts=v[rng.choice(len(v),34,replace=False)]; rad=rng.uniform(.024,.062,34); d=np.min(np.linalg.norm(v[:,None]-pts[None],axis=2)-rad,1)
         a=smooth(.016,-.012,d)*free*(1-headw*.6); c=mix(c,light(acc,.12),(a*.9)[:,None]); uv[:,0]+=a*G
-    if flame and "stripes" not in F:
+    if flame and not hound and "stripes" not in F:
         # flame tongues licking up and back from shoulder and hip
         p2=np.stack([v[:,2],v[:,1]],1); tongue=z.copy(); heat=z.copy()
         for bn in ("leg0u","leg2u"):

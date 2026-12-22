@@ -141,11 +141,11 @@ def moth(b):
         for q in(-1,1): a=V(q*.1,y-.08,z);k=V(q*.22,y-.22,z-.05);t=V(q*.18,y-.42,z-.02); s.bone(f"leg{n}u",a,"chest"); s.bone(f"leg{n}l",k,f"leg{n}u"); s.cone(a,k,.035,.025,f"leg{n}u","sock",.02); s.cone(k,t,.024,.014,f"leg{n}l","sock",.02); n+=1
     s.anchor.update(neck=[V(0,y+.05,-.12),V(0,y+.1,-.26)],neck_r=(.19,.16),back=[V(0,y+.08,-.15),V(0,y+.05,.05),V(0,y-.02,.25)],body_r=.18,chest=V(0,y,-.3),side=V(.15,y,-.1),wing_root=V(0,y+.15,-.1),span=1.1,auto_wings="insect",chest_bone="chest"); return s
 def golem(b):
-    s=Sculpt(); s.bone("root",V(0,.5,0)); s.bone("chest",V(0,.72,0),"root"); s.ell(V(0,.78,0),V(.42*b**.6,.3,.3),"chest","body",.05); s.ell(V(0,.5,0),V(.27*b**.5,.2,.22),"root","body",.05); s.bone("neck",V(0,.98,-.08),"chest")
-    head(s,V(0,1.08,-.2),.17,"neck",(.02,.13,.12),.1,.27,(.55,.1,-1),jaw=True,nose=False,wide=1.15)
+    s=Sculpt(); s.bone("root",V(0,.5,0)); s.bone("chest",V(0,.72,0),"root"); s.ell(V(0,.78,0),V(.3*b**.35,.2,.2),"chest","body",.05); s.ell(V(0,.5,0),V(.16*b**.35,.14,.13),"root","body",.05); s.bone("neck",V(0,.98,-.08),"chest")
+    head(s,V(0,1.11,-.18),.11,"neck",(.02,.13,.12),.1,.27,(.55,.1,-1),jaw=True,nose=False,wide=1.15)
     for i,q in enumerate((-1,1)):
-        a=V(q*.18,.42,0);k=V(q*.2,.22,-.03);t=V(q*.21,.07,-.03); s.bone(f"leg{i}u",a,"root"); s.bone(f"leg{i}l",k,f"leg{i}u"); s.cone(a,k,.12,.12,f"leg{i}u"); s.cone(k,t,.12,.13,f"leg{i}l","sock",.03); s.ell(t+V(0,-.01,-.05),V(.15,.07,.19),f"leg{i}l","paw",.03)
-        a=V(q*.46*b**.5,.86,-.02);k=V(q*.62,.55,-.06);t=V(q*.6,.24,-.12); s.bone(f"arm{i}",a,"chest"); s.bone(f"arm{i}b",k,f"arm{i}"); s.ell(a,V(.19,.18,.18),f"arm{i}","body",.04); s.cone(a,k,.12,.12,f"arm{i}"); s.cone(k,t,.13,.17,f"arm{i}b","sock",.03); s.ell(t,V(.18,.16,.19),f"arm{i}b","paw",.03)
+        a=V(q*.18,.42,0);k=V(q*.2,.22,-.03);t=V(q*.21,.07,-.03); s.bone(f"leg{i}u",a,"root"); s.bone(f"leg{i}l",k,f"leg{i}u"); s.cone(a,k,.07,.07,f"leg{i}u"); s.cone(k,t,.07,.07,f"leg{i}l","sock",.03); s.ell(t+V(0,-.01,-.05),V(.09,.05,.11),f"leg{i}l","paw",.03)
+        a=V(q*.46*b**.5,.86,-.02);k=V(q*.62,.55,-.06);t=V(q*.6,.24,-.12); s.bone(f"arm{i}",a,"chest"); s.bone(f"arm{i}b",k,f"arm{i}"); s.ell(a,V(.11,.11,.11),f"arm{i}","body",.04); s.cone(a,k,.06,.06,f"arm{i}"); s.cone(k,t,.07,.08,f"arm{i}b","sock",.03); s.ell(t,V(.1,.09,.11),f"arm{i}b","paw",.03)
     s.anchor.update(neck=[V(0,.85,0),V(0,1.0,-.1)],neck_r=(.3,.18),back=[V(0,.98,.0),V(0,.8,.1),V(0,.55,.1)],body_r=.3,chest=V(0,.75,-.28),side=V(.38,.8,0),tail=[V(0,.45,.18),V(0,.4,.32),V(0,.4,.46)],tail_r=[.1,.08,.05],tail_bone="root",chest_bone="chest",upright=True); return s
 def wisp(b):
     s=Sculpt(); y=.68; s.bone("root",V(0,y,0)); s.bone("chest",V(0,y+.05,0),"root"); s.bone("neck",V(0,y+.08,0),"chest"); s.ell(V(0,y-.05,.02),V(.3*b,.3,.28*b),"chest","body",.1)
@@ -162,7 +162,7 @@ def biped(b):
     s.anchor.update(neck=[V(0,.8,-.02),V(0,.98,-.06)],neck_r=(.16,.12),back=[V(0,.88,.02),V(0,.7,.06),V(0,.5,.08)],body_r=.2,chest=V(0,.72,-.18),side=V(.2,.75,0),wing_root=V(0,.8,.12),span=1.,chest_bone="chest",upright=True); return s
 
 BODY=dict(
- canine=quad(L=1.0,cr=.272,hr=.205,wid=.8,nl=.3,na=1.0,head_r=.208,muz=(.165,.115,.064),drop=.14,leg=.075,foot=.094,waist=.66,keel=1.0,tail=((0,.03,.2),(0,.1,.24),(0,.18,.2)),tr=(.055,.075,.07,.03),fx=.15,bx=.15,neck_r=(.175,.13),eyedir=(.68,.26,-.8),eye=.27),
+ canine=quad(L=1.0,cr=.298,hr=.232,wid=.8,nl=.3,na=1.0,head_r=.208,muz=(.165,.115,.064),drop=.14,leg=.07,foot=.094,waist=.58,keel=1.0,tail=((0,.03,.2),(0,.1,.24),(0,.18,.2)),tr=(.055,.075,.07,.03),fx=.15,bx=.15,neck_r=(.175,.13),eyedir=(.68,.26,-.8),eye=.27),
  feline=quad(L=1.08,cr=.225,hr=.2,wid=.8,nl=.27,na=.85,head_r=.185,muz=(.09,.105,.075),drop=.25,leg=.066,foot=.082,tail=((0,-.05,.25),(0,.03,.28),(0,.16,.24)),tr=(.045,.042,.04,.036),fx=.15,bx=.15,neck_r=(.16,.13),cheek=.42,eye=.27,eyedir=(.66,.2,-.85),h=.95),
  bovine=quad(L=1.18,cr=.345,hr=.265,wid=.82,nl=.3,na=.62,head_r=.228,muz=(.19,.135,.105),drop=.42,leg=.1,foot=.102,waist=.72,keel=.9,style="hoof",tail=((0,-.03,.12),(0,-.2,.13),(0,-.24,.05)),tr=(.045,.03,.026,.025),fx=.21,bx=.2,neck_r=(.24,.18),belly_sag=.05,hump=.8,eye=.2,eyedir=(.95,.2,-.35),h=1.05),
  cervine=quad(L=1.02,cr=.21,hr=.2,wid=.78,nl=.48,na=1.05,head_r=.135,muz=(.2,.085,.055),drop=.28,leg=.05,foot=.058,style="hoof",tail=((0,.04,.08),(0,-.03,.08),(0,-.05,.05)),tr=(.05,.055,.04,.02),fx=.13,bx=.13,neck_r=(.13,.088),eye=.27,eyedir=(.95,.2,-.35)),

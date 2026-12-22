@@ -224,8 +224,9 @@ func step(dt: float) -> void:
 	for i in n:
 		var k := float(i + 1) / n; var lx := lerpf(_lag.x, _tip.x, k); var ly := lerpf(_lag.y, _tip.y, k); var soft := 1.9 / n
 		var tx := A[12] * (1.0 if body == "scorpion" else soft * 0.55) + lx * soft * 0.8 + rc * 0.25 * soft - run * mv * 0.12 * soft + cos(c - k * 2.0) * 0.18 * run * mv * soft - gz * 0.05 - si * 0.35 * soft * float(i == 0)
+		var ts := si if body == "canine" and i < 3 else 0.0; tx -= [0.45, 0.22, 0.20][mini(i, 2)] * ts
 		if body in ["jelly", "wisp"]: tx += 0.12 * sin(t * 2.0 - k * 2.0) - speed * 0.05
-		_rot(m.tails[i], tx, sin(t * tf - k * 2.4) * ta + ly * soft + (sin(t * 15.0 - k * 1.4) * 0.42 * wag * soft) + curl * 1.1 * soft, 0.0)
+		_rot(m.tails[i], tx, sin(t * tf - k * 2.4) * ta + ly * soft + (sin(t * 15.0 - k * 1.4) * 0.42 * wag * soft) + curl * 1.1 * soft + [0.30, 0.25, 0.20][mini(i, 2)] * ts, 0.0)
 	for i in m.trunk.size(): _rot(m.trunk[i], sin(t * 1.2 - i * 0.7) * 0.10 - gz * (0.15 - nib * 0.2) + A[8] * 0.45 - A[0] * 0.2 + _lag.x * 0.5, sin(t * 0.8 - i * 0.5) * 0.08 + _tip.y * 0.35)
 	for q in m.wings: _wing(q, body, sz, speed, hover, fl, mv, s, c, dn, A[14] + e * 0.0, air)
 	for q in m.arms:

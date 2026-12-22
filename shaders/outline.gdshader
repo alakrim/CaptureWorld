@@ -8,7 +8,7 @@ void vertex() {
 	float t = TIME * 5.0;
 	VERTEX += (vec3(sin(t + VERTEX.y * 9.0 + VERTEX.z * 5.0), 0.6 * sin(t * 1.3 + VERTEX.x * 11.0), cos(t * 0.9 + VERTEX.y * 7.0)) * 0.022 + NORMAL * sin(t * 1.7 + VERTEX.z * 8.0) * 0.008) * UV.y;
 	float dist = length((MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz);
-	VERTEX += NORMAL * width * clamp(dist * 0.0016, 0.004, 0.035) / max(scale_comp, 0.01) * (1.0 - UV.x * 0.55);
+	VERTEX += NORMAL * width * clamp(dist * 0.0016, 0.004, 0.035) / max(scale_comp, 0.01) * (1.0 - UV.x * 0.55) * COLOR.a; // alpha: baked outline weight, thin where shapes overlap or are small
 	vc = (OUTPUT_IS_SRGB ? COLOR.rgb : pow(COLOR.rgb, vec3(2.2))) * mix(0.22, 0.60, UV.x);
 }
 void fragment() { if (fade < 0.5) discard; ALBEDO = vc; }

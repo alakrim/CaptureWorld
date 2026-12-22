@@ -115,7 +115,7 @@ def lockon(M,s,root,end,width,cols,lift=.028,flick=.02,end_pos=None,bend=0.,bone
         d=sph(a*(1-t)+b*t+side*bend*np.sin(np.pi*t)); p=s.surf(HC,d,.4); return p+d*o
     p0=at(0,off*.6); p1=at(.36,off+lift); p2=at(.72,off+lift*.8); p3=at(1.,off+flick)
     if end_pos is not None: e=np.asarray(end_pos,float); p2=mix(p2,e,.5)+sph(p2-HC)*.02; p3=e
-    lock(M,(p0,p1,p2,p3),width,sph(a+b),bone,cols,0,0,"flame",rings=5,th=.45)
+    lock(M,(p0,p1,p2,p3),width*1.08,sph(a+b),bone,cols,0,0,"flame",rings=5,th=.36,line=(0.,.4))
 
 def hairdo(M,s,o):
     h=o["hair"]; style=o["style"]; rng=np.random.default_rng(o.get("seed",5))
@@ -143,12 +143,12 @@ def hairdo(M,s,o):
     long=style=="long"
     for k,x in enumerate(np.linspace(-1,1,9)):
         a=x*2.45; end=(np.sin(a)*.9,-.02 if abs(x)>.6 else -.12,-np.cos(a)*.9)
-        lockon(M,s,(np.sin(a)*.18,.95,.2-np.cos(a)*.1),end,.036,cols(),lift=.022,flick=.026,bend=.1*(1 if k%2 else -1))
+        lockon(M,s,(np.sin(a)*.18,.95,.2-np.cos(a)*.1),end,.036,cols(),lift=.02,flick=.022,bend=.05)
     for k,x in enumerate(np.linspace(-1,1,8)):
         a=np.pi+x*1.55
         end=(np.sin(a)*.8,-.62,-np.cos(a)*.75)
         ep=V(np.sin(a)*.125,1.29+.04*abs(x),.055-np.cos(a)*.075) if long else None
-        lockon(M,s,(np.sin(a)*.6,.55,-np.cos(a)*.6),end,.037,cols(.92),lift=.02,flick=.026,end_pos=ep,bend=.08*(1 if k%2 else -1))
+        lockon(M,s,(np.sin(a)*.6,.55,-np.cos(a)*.6),end,.037,cols(.92),lift=.02,flick=.026,end_pos=ep,bend=.05)
     if long:
         for x in(-1,-.5,0,.5,1):
             lockon(M,s,(x*.5,.3,.9),(x*.6,-.7,.7),.042,cols(.86),lift=.02,end_pos=V(x*.11,1.215+.03*abs(x),.115-.02*abs(x)))
@@ -161,7 +161,7 @@ def hairdo(M,s,o):
         lockon(M,s,(q*.62,.68,-.3),(q*.93,-.30,-.34),.021,cols(),lift=.016,flick=.01,end_pos=V(q*.108,1.45 if long else 1.53,-.058) if long else None)
     # crown, a little unruly
     for k,a in enumerate((-2.6,-1.6,-.5,.7,1.8,2.9)):
-        lockon(M,s,whorl,(np.sin(a)*.8,.62,-np.cos(a)*.8),.038,cols(1.04),lift=.028,flick=.02 if k%2 else .032,bend=.18)
+        lockon(M,s,whorl,(np.sin(a)*.8,.62,-np.cos(a)*.8),.038,cols(1.04),lift=.024,flick=.018 if k%2 else .026,bend=.12)
     if style=="tail":
         base=V(0,1.63,.115); pad(M,base,V(.028,.028,.024),o.get("trim",mul(h,.5)),"head",2.4,8,6)
         for x in(-1,0,1): lock(M,(base,base+V(x*.03,.02,.085),base+V(x*.07,-.11,.13),base+V(x*.075,-.27,.09)),.042,V(x*.3,.3,1),"head",cols(),0,0,"flame",rings=7,th=.55)
@@ -186,20 +186,20 @@ def hand(M,q,i,skin,glove):
         a=w+V(0,-.052,z); m=a+V(-q*.004,-.030+.004*abs(k-1),-.001); e=m+V(-q*.016,-.018,0)
         s.cone(a,m,.0105,.0095,b,"glove" if glove is not None else "skin",.006); s.cone(m,e,.0095,.0082,b,"skin",.004)
     t=w+V(-q*.006,-.014,-.030); s.cone(t,t+V(-q*.010,-.030,-.014),.0135,.011,b,"glove",.01); s.cone(t+V(-q*.010,-.030,-.014),t+V(-q*.016,-.052,-.012),.0105,.0088,b,"skin",.004)
-    piece(M,s,200,.0048,lambda v,n,P: np.where((P=="glove")[:,None],glove if glove is not None else skin,skin))
+    piece(M,s,170,.0048,lambda v,n,P: np.where((P=="glove")[:,None],glove if glove is not None else skin,skin))
 
 def arms(M,o):
     sk=o["skin"]; sh=o["shirt"]; under=o.get("under"); w=o.get("bulk",1.); glove=o.get("glove")
     for i,q in enumerate((-1,1)):
         sho,elb,wri=V(q*.178,1.365,0),V(q*.212,1.11,.012),V(q*.224,.868,-.006)
         s=rig(); s.ell(sho+V(q*.004,-.014,0),V(.058*w,.064,.06*w),f"arm{i}","sleeve",.03); s.cone(sho+V(0,-.02,0),elb+V(0,.02,0),.052*w,.043*w,f"arm{i}","sleeve",.03)
-        s.ell(sho+V(-q*.04,.0,0),V(.05,.045,.05),"chest","sleeve",.04)
+        s.ell(sho+V(-q*.032,-.004,0),V(.042,.04,.044),"chest","sleeve",.04)
         solid(M,s,180,.011,sh)
         f=rig(); f.cone(elb,mix(elb,wri,.4),.0345*w,.040*w,f"arm{i}b","a",.02); f.cone(mix(elb,wri,.4),wri,.040*w,.024*w,f"arm{i}b","b",.02); f.cone(elb+V(0,.05,0),elb,.040*w,.036*w,f"arm{i}","c",.015)
         tube(M,f,[mix(elb,wri,t)+(V(0,.035,0) if t<0 else 0) for t in(-.02,.0,.2,.42,.68,.88,1.04)],np.array([.026,.036,.040,.039,.031,.024,.022])*w,under if under is not None else sk,sides=8)
         g=[2*np.pi*k/10 for k in range(10)]
         # rolled cuff above the elbow
-        wrap(M,s,sho,elb,[.70,.76,.84,.90],g,lambda k,a:(.003,.018,.017,.002)[k],lambda k,a:mul(sh,(.86,1.06,1.0,.8)[k]),f,closed=True)
+        wrap(M,s,sho,elb,[.70,.76,.84,.90],g,lambda k,a:(.008,.022,.021,.007)[k],lambda k,a:mul(sh,(.86,1.06,1.0,.8)[k]),f,closed=True)
         if o.get("bracer") is not None:
             br=o["bracer"]
             wrap(M,f,elb,wri,[.32,.36,.60,.86,.92],g,lambda k,a:(.001,.008,.008,.007,.001)[k],lambda k,a:mul(br,(.8,1.05,1.0,.95,.75)[k]),f,closed=True)
@@ -237,7 +237,7 @@ def torso(M,o):
     s.cone(V(0,1.37,.012),V(0,1.43,.012),.07,.053,"chest","s",.045)
     if not male:
         for q in(-1,1): s.ell(V(q*.05,1.25,-.052),V(.052,.05,.05),"chest","s",.045)
-    solid(M,s,420,.012,sh,.06)
+    solid(M,s,480,.011,sh,.06)
     return s
 
 def collar(M,s,o,col):
@@ -253,7 +253,7 @@ def collar(M,s,o,col):
 def vest(M,s,o):
     ve=o["vest"]; trim=o.get("vtrim",mul(ve,.6))
     open_=[.58,.56,.52,.44,.36,.34,.5,.75]; ys=[.99,1.05,1.12,1.19,1.26,1.33,1.385,1.42]
-    pts=[]; na=13
+    pts=[]; na=15
     for i,(y,op) in enumerate(zip(ys,open_)):
         pass
     a=V(0,.99,.006); b=V(0,1.42,.01); ts=[(y-.99)/.43 for y in ys]
@@ -263,7 +263,7 @@ def vest(M,s,o):
             d=V(np.sin(g),0,-np.cos(g)); o_=V(0,y,.008)
             p=s.surf(o_,d,.45); r=np.dot(p-o_,d)
             if i>=6: r=min(r,(.17 if i==6 else .085)/max(.55,abs(d[0])+.55*abs(d[2])))
-            P.append(o_+d*(r+(.014 if i<6 else .016))); N.append(d); C.append(mul(ve,(.74,.92,1.0,1.02,1.05,1.08,1.1,1.02)[i]))
+            P.append(o_+d*(r+(.020 if i<6 else .019))); N.append(d); C.append(mul(ve,(.74,.92,1.0,1.02,1.05,1.08,1.1,1.02)[i]))
     P=np.array(P);F=[]
     for i in range(len(ys)-1):
         for k in range(na-1): q=i*na+k; F+=[(q,q+1,q+na),(q+1,q+na+1,q+na)]
@@ -348,6 +348,8 @@ def human(name,o):
     belt(M,ts,o,None)
     if o.get("apron") is not None: apron(M,ts,o)
     if o.get("pack") is not None: (satchel if o.get("satchel") else backpack)(M,ts,o)
+    # the outline thins on small parts (straps, buckles, fingers of cloth), so they do not turn into ink
+    for i,v in enumerate(M.v): M.a[i]=M.a[i]*np.clip(np.sort(np.ptp(v,axis=0))[1]/.2,.22,.8)
     paint.light(M,strength=.85,reach=.16,soften=o["skin"],low_shade=.7)
     write_glb(OUT/f"{name}.glb",M,bones); return name,len(np.concatenate(M.f))
 

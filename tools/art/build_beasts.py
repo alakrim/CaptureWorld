@@ -4,7 +4,7 @@ Usage: build_beasts.py [--force] [--check] [id ...]"""
 import sys, json, pathlib, hashlib, zlib, numpy as np
 from concurrent.futures import ProcessPoolExecutor
 sys.path.insert(0,str(pathlib.Path(__file__).parent))
-from sculpt import *; from bodies import BODY; import bodies2; import paint, coat, dress
+from sculpt import *; from bodies import BODY; import bodies2; import paint, coat, dress, blaze, drift, grove, wings as wing
 ROOT=pathlib.Path(__file__).parents[2]; OUT=ROOT/"assets/beasts"
 HORN0,HORN1=hexc("#3b2620"),hexc("#8a6a4c"); BONEC=hexc("#efe4cc"); DARK=hexc("#2a2024")
 
@@ -15,6 +15,10 @@ def build(b,trim=0):
     s=BODY[vis["body"]](vis["bulk"],**kw); A=s.anchor; H=A["head"]; hr=A["head_r"]; hb=s.bones["head"][0]
     eyes_c=H+V(0,hr*.25,-hr*.6) if "eyes_at" not in A else np.mean([e[0] for e in A["eyes_at"]],0); s.bone("eyes",eyes_c,"head")
     M=Mesh(s.bones); sf=s.surf
+    # golems and treants wear their own crowns, gems and growths (grove.py)
+    body=vis["body"]
+    if body=="golem": F-={"back_crystals","back_spikes","back_moss","spots","gem_forehead","horn_single","antennae","tusks"}; grove.golem(M,s,A,b,main,belly,acc,G,rng)
+    if body=="treant": F-={"mane_flame","mane_leaf","horns_curved","back_crystals","back_leaves","back_moss","back_mushrooms","tentacles","halo"}
     # ---- helpers for placing tufts
     def ruff(line,rad,bones,cnt,layers,L,W,shape,c0,c1,glow,flut,back=.9,arc=2.6,curl=.3,jit=.16,skipfront=True):
         p0,p1=map(np.asarray,line); ax=norm(p1-p0); side=norm(np.cross(ax,V(0,1,0) if abs(ax[1])<.95 else V(0,0,1))); top=norm(np.cross(side,ax)); top=top if top[1]+top[2]*.6>0 else -top
@@ -36,8 +40,10 @@ def build(b,trim=0):
     midm=mix(main,acc,.35)
     nr=max(A["neck_r"]); big=max(nr*1.55,.2)*grow
     line=[nk[0]-V(0,.02,-.03),nk[1]+V(0,.02,0)]
+    hound="mane_flame" in F and vis["body"]=="canine"
+    if hound: blaze.mane(s,M,A,main,belly,acc,G,st,grow,rng)
     for k in("flame","leaf","fur","cloud"):
-        if "mane_"+k in F: dress.mane(s,M,A,k,main,belly,acc,G,st,grow,big,rng,"crest_feather" not in F)
+        if "mane_"+k in F and not hound and vis["body"]!="jelly": dress.mane(s,M,A,k,main,belly,acc,G,st,grow,big,rng,"crest_feather" not in F)
     if "mane_crystal" in F:
         for i in range(15): a=np.linspace(-2.4,2.4,15)[i]; ax=norm(line[1]-line[0]); sd=norm(np.cross(ax,V(0,1,.01))); tp=np.cross(sd,ax); tp=tp if tp[1]+tp[2]>0 else -tp; d=tp*np.cos(a)+sd*np.sin(a); o=mix(line[0],line[1],.35+.3*(i%2)); M.crystal(sf(o,d),norm(d-ax*.55),big*(1.15-.25*abs(a)/2.4)*rng.uniform(.8,1.1),big*.16,"neck",acc*.8,mix(acc,V(1,1,1),.5),.25+G*.5)
     # back
@@ -70,28 +76,24 @@ def build(b,trim=0):
         for i in range(17): a=i*2.399; r0=.12+.8*np.sqrt(i/17); yy=np.sqrt(max(0,1-r0*r0)); d=V(np.cos(a)*r0,yy,np.sin(a)*r0) if not A.get("upright") else V(np.cos(a)*r0,np.sin(a)*r0,yy); M.crystal(o+d*R*.9,norm(d/R),.085*grow,.1*(1-.3*r0),bn,sc*.8,mix(sc,V(1,1,.9),.3),G*.35,6)
     if A.get("shell_line"): 
         pts=[sf(V(0,.55,zz),V(0,1,0))+V(0,.004,0) for zz in np.linspace(-.05,.62,6)]; M.tube(pts,[.012]*6,"root",DARK,DARK,4)
-    if vis["body"]=="golem":
-        for i in range(26): a=i*2.399; y=.42+.62*((i*.618)%1); o=V(np.sign(np.cos(a))*(.42 if i%3 else 0),y,0); d=V(np.cos(a),rng.uniform(-.1,.7),np.sin(a)); p=sf(o,d); k=rng.uniform(.8,1.15); r=rng.uniform(.07,.12); M.crystal(p-norm(d)*r*.7,norm(d),r*1.25,r,nearbone(p),main*k*.85,main*k*1.12,0,5)
     if A.get("auto_quills"):
         nq=72 if vis["size"]<.7 else 120
         for i in range(nq): a=i*2.399; y=1-(i/nq)*1.15; rr=np.sqrt(max(0,1-y*y)); d=V(np.cos(a)*rr,max(y,-.1),np.sin(a)*rr*1.1+.25); o=mix(bk[0],bk[-1],np.clip(d[2]*.6+.45,0,1)); p=sf(o,d); M.blade(p-norm(d)*.03,norm(norm(d)+V(0,.1,.75)),d,(.2+.05*rng.random())*grow,.034,nearbone(p),mix(main,DARK,.35),acc,G*.4,.05,curl=.05,th=.9,rings=2,shape="spike")
     if A.get("maw"):
         o=sf(H,V(0,-.05,-1)); r=hr*.62; M.ball(o+V(0,0,.05),V(r,r,.08),"head",DARK*.8,0,12,6)
         for k in range(12): a=k*np.pi/6; d=V(np.cos(a),np.sin(a),0); M.blade(o+d*r*.95+V(0,0,.0),norm(V(0,0,-1)-d*.6),d,.13,.035,"head",BONEC*.9,BONEC,0,0,curl=-.2,th=.9,rings=2,shape="spike")
-    if A.get("petals"):
-        for j,(cnt,L,tilt) in enumerate(((9,.34,.25),(9,.46,.8))):
-            for k in range(cnt): a=2*np.pi*(k+.5*j)/cnt; d=V(np.cos(a),np.sin(a),0); p=sf(H,norm(d+V(0,0,-.1+.35*j))); M.blade(p-d*.04,norm(d+V(0,0,tilt-.55*(1-j))),V(0,0,-1),L*grow,.1*grow,"neck",main*.85 if j else mix(main,acc,.5),acc,G*.4,.15,curl=.12,th=.16,shape="leaf")
+    if A.get("petals"): drift.eyeling(M,s,A,b,main,belly,acc,G,grow,rng)
+    if vis["body"]=="jelly": drift.jelly(M,s,A,b,main,belly,acc,G,grow,rng)
     if "orbit" in A:
         for j,(cnt,R0,bn) in enumerate(((6,.42,"orbit"),(5,.56,"orbit2"))):
             for k in range(cnt): a=2*np.pi*k/cnt+j; d=V(np.cos(a),(.35 if j else -.2)*np.sin(a*(1 if j else 2)),np.sin(a)); r=rng.uniform(.07,.13)*grow; M.crystal(A["orbit"]+d*R0*grow-V(0,r*.7,0),norm(V(rng.normal()*.3,1,rng.normal()*.3)),r*2.1,r*.62,bn,mix(main,DARK,.15),mix(acc,V(1,1,1),.25),.1+G*.6,5)
-    if A.get("bark"):
-        for i in range(30): a=i*2.4; y=.3+.8*((i*.618)%1); o=V(0,y,0); d=V(np.cos(a),0,np.sin(a)); p=sf(o,d); (d[2]<-.5 and .8<y<1.12) or M.blade(p-d*.015,V(0,-1,0)+d*.12,d,.2,.045,nearbone(p),main*.8,mix(main,DARK,.3),0,0,curl=.05,th=.5,rings=2,shape="feather")
     if A.get("back_fin"): along(bk,6,lambda i,u,q,ax,uu:M.blade(sf(q,uu)-uu*.02,norm(uu+V(0,.35-.6*u,0)),V(1,0,0),(.2-.05*abs(u-.4))*grow,.05,nearbone(q),main*.85,acc,G*.5,.8,curl=.0,th=.14,rings=3,shape="feather"),upv)
     # tail
     T=A["tail"]; TB=A.get("tail_bone"); tb=TB or f"tail{len(T)-1}"; tip=np.asarray(T[-1]); td=norm(np.subtract(T[-1],T[-2])); tu=norm(V(0,1,0)-td*td[1]) if abs(td[1])<.95 else V(0,0,-1); ts=np.cross(td,tu)
     def tb_at(u): return TB or f"tail{min(len(T)-1,1+int(u*(len(T)-1)))}"
+    if hound: blaze.tail(s,M,A,main,belly,acc,G,grow,rng)
     for k in("flame","fluffy","leaf"):
-        if "tail_"+k in F: dress.tail(s,M,A,k,main,belly,acc,G,grow,tb,rng)
+        if "tail_"+k in F and not (hound and k=="flame"): dress.tail(s,M,A,k,main,belly,acc,G,grow,tb,rng)
     if "tail_feather" in F or (A.get("tail_flat") and not {"tail_flame","tail_leaf","tail_fin","tail_whip"}&F):
         n_=7 if "tail_feather" in F else 5; LL=(.55 if "tail_feather" in F else .32)*grow
         for i,a in enumerate(np.linspace(-.55,.55,n_)): M.blade(tip-td*.12,norm(td+ts*a),tu+ts*a*.2,LL*(1-.25*abs(a)),.06,tb,main*.85,acc if i%2 or "tail_feather" in F else main,G*.4,.35,curl=.1,th=.12,shape="feather")
@@ -108,7 +110,8 @@ def build(b,trim=0):
     def hs(x,y,zc): return sf(H,V(x,y,zc))
     for q in(-1,1):
         X=V(q,1,1); dcol=(HORN0,HORN1) if el not in("lumen","frost","mind") else (mix(acc,HORN0,.4),mix(acc,V(1,1,1),.6)); hs_=hr/.18*grow
-        if "horns_curved" in F: p=hs(q*.5,.9,-.05); M.tube([p+V(q*a,y,zz)*hs_ for a,y,zz in((-.01,-.03,0),(.035,.07,.0),(.06,.15,.05),(.06,.21,.13),(.035,.25,.21))],np.array([.043,.04,.033,.022,.01])*hs_,"head",*dcol,8,ridges=.25)
+        if "horns_curved" in F and not hound: p=hs(q*.5,.9,-.05); M.tube([p+V(q*a,y,zz)*hs_ for a,y,zz in((-.01,-.03,0),(.035,.07,.0),(.06,.15,.05),(.06,.21,.13),(.035,.25,.21))],np.array([.043,.04,.033,.022,.01])*hs_,"head",*dcol,8,ridges=.25)
+        if hound and q>0: blaze.horns(M,s,A,hs,hr/.18*grow,HORN0,acc,grow)
         if "horns_straight" in F: p=hs(q*.5,.9,-.1); M.tube([p+V(q*a,y,zz)*hs_ for a,y,zz in((-.01,-.03,0),(.03,.1,.03),(.06,.21,.06),(.085,.32,.08))],np.array([.036,.03,.02,.007])*hs_,"head",*dcol,7,ridges=.2)
         if "horns_ram" in F: p=hs(q*.75,.7,.05); M.tube([p+V(q*(.02+.05*t),.1*np.sin(t*1.5+.3)-.02,.02-.0+.13*(1-np.cos(t*1.5)))*hs_*1.15 for t in np.linspace(0,3.3,9)],np.linspace(.06,.014,9)*hs_,"head",*dcol,8,ridges=.3)
         if "antlers" in F:
@@ -136,9 +139,9 @@ def build(b,trim=0):
     if "beak" in F or A.get("beak"):
         o=sf(H,V(0,-.12,-1)); w=hr*.42; BK=hexc("#e8a33a") if np.linalg.norm(main-hexc("#e8a33a"))>.35 else hexc("#4a4038"); hook=.35 if vis["body"]=="raptor" else .15
         M.tube([o+V(0,.02,.05),o+V(0,.02,-.05),o+V(0,-.01,-.13),o+V(0,-.03-hook*.1,-.2)],[w,w*.75,w*.42,w*.08],"head",BK,BK*.75,7); M.tube([o+V(0,-.04,.04),o+V(0,-.05,-.05),o+V(0,-.05,-.12)],[w*.7,w*.45,w*.1],"jaw" if "jaw" in s.bones else "head",BK*.8,BK*.65,6)
-    if "tentacles" in F and vis["body"]!="octopus":
+    if "tentacles" in F and vis["body"] not in("octopus","jelly","eyeling"):
         o=sf(H,V(0,-.6,-.7)) if vis["body"] not in("wisp",) else A["back"][2]
-        for i in range(7): a=(i/6-.5)*2.4; p=o+V(np.sin(a)*hr*.55,0,-np.cos(a)*hr*.2+.04); M.tube([p+V(0,.02,0),p+V(np.sin(a)*.04,-.12,-.02),p+V(np.sin(a)*.09,-.24,.01),p+V(np.sin(a)*.1,-.35,-.05)],[.032,.028,.018,.008],"head" if vis["body"]!="wisp" else "tail1",main*.9,acc,6,glow=G,flut=.8)
+        drift.whiskers(M,o,hr,"head" if vis["body"]!="wisp" else "tail1",main,acc,G,rng)
     if "halo" in F: c0=H+V(0,hr*1.75,hr*.1); M.tube([c0+V(np.cos(a),0,np.sin(a))*hr*.85 for a in np.linspace(0,2*np.pi,19)],[.02]*19,"head",mix(acc,V(1,1,.85),.5),mix(acc,V(1,1,.85),.5),6,glow=1)
     if "flowers" in F:
         for i in range(8): q=mix(bk[0],bk[-1],rng.random()); d=V(rng.uniform(-1,1),1,rng.uniform(-.2,.2)); p=sf(q,d); flower(M,p+norm(d)*.03,d,.055,nearbone(p),rng)
@@ -146,12 +149,15 @@ def build(b,trim=0):
         for i in range(9): a=i*2.4; q=mix(bk[0],bk[-1],i/8)+V(np.cos(a),abs(np.sin(a))+.2,np.sin(a)*.4)*(br*1.45); M.crystal(q,norm(V(rng.normal(),1,rng.normal())),.05,.016,"root" if i>4 else cb,acc,mix(acc,V(1,1,1),.6),1.,4)
     # wings
     wk="feather" if "wings_feather" in F else "membrane" if "wings_membrane" in F else "insect" if "wings_insect" in F else A.get("auto_wings")
-    if wk: wings(M,s,A,wk,main,belly,acc,G,grow,cb,sf)
+    if wk: wing.build(M,s,A,b,wk,main,belly,acc,G,grow,cb,sf)
     limit=4500 if vis["size"]<.7 else 6500
     used=sum(len(q) for q in M.f); face_room=900+(280 if len(A.get("eyes_at",[0,0]))>2 else 0)
-    body_tris=int(np.clip(limit-used-face_room,1500,3900))-trim; m=s.bake(max(body_tris,650),.023)
+    body_tris=int(np.clip(limit-used-face_room,1500,3900))-trim; body_tris=650 if body=="golem" else body_tris
+    m=s.bake(max(body_tris,650),.023)
     c,uv=coat.paint(b,s,A,m,main,belly,acc,G,rng); M.add(m["v"],m["f"],m["n"],c,uv,w=m["w"])
-    dress.face(b,s,M,A,m,main,belly,acc,G)
+    if body=="treant": grove.treant(M,s,A,b,m,main,belly,acc,G,rng)
+    elif body!="golem": dress.face(b,s,M,A,m,main,belly,acc,G)
+    if hound: blaze.markings(s,M,A,m,main,belly,acc,G,grow)
     total=sum(len(q) for q in M.f)
     if total>limit and trim==0: return build(b,total-limit+90)
     stage_morph(b,M,s); shape_morph(b,M,s); paint.light(M); write_glb_checked(b["id"],M,s.bones); return total
@@ -164,46 +170,12 @@ def flower(M,p,d,r,bone,rng):
         for sg in(1,-1): M.add(P+d*sg*r*.03,M._orient(P,F,np.tile(d*sg,(6,1))),np.tile(d*sg+V(0,.5,0),(6,1)),C,(.12,0),bone)
     M.ball(p+d*r*.12,r*.3,bone,V(1,.75,.18),.2,6,4)
 
-def wings(M,s,A,kind,main,belly,acc,G,grow,cb,sf):
-    o=A.get("wing_root",np.asarray(A["back"][0])+V(0,.06,.05)); sp=A.get("span",1.25)*grow**.5
-    for i,q in enumerate((-1,1)):
-        a=sf(o,V(q,.35,0))-V(q*.03,0,0); w0,w1=f"wing{i}",f"wing{i}b"; el=a+V(q*.36,.14,-.06)*sp; wr=a+V(q*.72,.1,-.0)*sp
-        # bones were not in the skeleton: extend it
-        if w0 not in s.bones: s.bone(w0,a,cb); s.bone(w1,el,w0); 
-        for nme in(w0,w1):
-            if nme not in M.names: M.names.append(nme); M.w=[w for w in M.w]
-        if kind=="long":
-            for d,L,g0 in((V(q,.12,-.22),1.0,0),(V(q,.02,.3),.88,1)): M.blade(a+V(0,0,.12*g0-.04),norm(d),V(0,1,.1),L*sp,.115*sp,w0,mix(main,V(1,1,1),.45),mix(acc,V(1,1,1),.45),max(.3,G*.6),.12,curl=.03,th=.05,rings=4,shape="feather")
-            continue
-        if kind=="insect":
-            for (d,L,W,g0) in((V(q*1,.45,-.25),.95,.3,0),(V(q*.85,-.1,.6),.7,.26,1)):
-                M.blade(a,norm(d),V(0,.35,1) if not g0 else V(0,1,.2),L*sp*.95,W*sp,w0,mix(main,acc,.35),mix(acc,V(1,1,1),.1),max(.35,G*.6),.12,curl=.05,th=.05,rings=4,shape="feather"); dn=norm(d); M.ball(a+dn*L*sp*.62+V(0,.0,.0),V(.09,.09,.09)*sp*V(1,1,.5),w0,belly,G*.5,9,5); M.ball(a+dn*L*sp*.62,V(.05,.05,.1)*sp,w0,DARK,0,8,5)
-            continue
-        M.tube([a,mix(a,el,.5),el],[.075,.06,.05],w0,main,main,7); M.tube([el,mix(el,wr,.5)+V(0,.01,0),wr],[.05,.04,.025],w1,main,main*.95,7)
-        if kind=="feather":
-            for j in range(6): u=j/5; p=mix(a,el,u); M.blade(p,norm(V(q*(.12+.3*u),-.12,1)),V(0,1,0),.46*sp*(.8+.2*u),.085*sp,w0,main*.92,mix(main,acc,.65),G*.25,.12,curl=-.04,th=.1,rings=3,shape="feather")
-            for j in range(8): u=j/7; p=mix(el,wr,u); M.blade(p,norm(V(q*(.4+1.3*u*u),-.05,1-.55*u)),V(0,1,0),(.5+.24*u)*sp,.075*sp,w1,main*.88,acc,G*.35,.15,curl=.05*u,th=.1,rings=3,shape="feather")
-            for j in range(10): u=j/9; p=mix(a,el,u*2) if u<.5 else mix(el,wr,u*2-1); M.blade(p+V(0,.035,-.01),norm(V(q*(.25+.4*u),.0,1)),V(0,1,0),.21*sp,.07*sp,w0 if u<.5 else w1,main*1.05,mix(main,belly,.35),0,.05,curl=-.03,th=.14,rings=3,shape="feather")
-        else:
-            tips=[wr+V(q*.42,.02,.12)*sp,wr+V(q*.3,-.05,.42)*sp,wr+V(q*.02,-.06,.55)*sp,el+V(q*-.02,-.08,.55)*sp,a+V(q*.08,-.06,.42)*sp]; hub=[wr,wr,wr,el,a]; bn=[w1,w1,w1,w0,w0]
-            for t,h,x in zip(tips,hub,bn): M.tube([h,mix(h,t,.5)+V(0,.02,0),t],[.025,.018,.006],x,main*.9,main*.7,5)
-            P=[];N=[];C=[];U=[];FF=[];W=[]
-            for k in range(4):
-                r=5; i0=len(P)
-                for x in range(r+1):
-                    for y in range(r+1):
-                        u,v=x/r,y/r; p=mix(mix(hub[k],hub[k+1],v),mix(tips[k],tips[k+1],v),u*(1-.2*np.sin(np.pi*v)))-V(0,.05*np.sin(np.pi*v)*u,0); P.append(p);N.append(V(0,1,0));C.append(mix(mix(main,acc,.55),acc,u));U.append((G*.3*u,.0)); W.append((k,v))
-                for x in range(r):
-                    for y in range(r): c=i0+x*(r+1)+y; FF+=[(c,c+1,c+r+1),(c+1,c+r+2,c+r+1)]
-            P=np.array(P);N=np.array(N);FF=np.array(FF); wt=np.zeros((len(P),len(M.names)))
-            for e,(k,v) in enumerate(W): z1={0:1,1:1,2:1-v,3:0}[k]; wt[e,M.names.index(w1)]=z1; wt[e,M.names.index(w0)]=1-z1
-            M.add(P+V(0,.004,0),M._orient(P,FF,N),N,C,U,w=wt); M.add(P-V(0,.004,0),M._orient(P,FF,-N),-N,np.array(C)*.85,U,w=wt)
-
 def stage_morph(b,M,s):
     """young stages get big heads and short legs, final stages the reverse"""
     if b["stage"]==1 and not b.get("evolution"): return
     k,leg={1:(1.3,.86),2:(1.04,1.),3:(.9,1.1)}[b["stage"]]
     if b["visual"]["body"] in("frog","fish","ray","crab","golem","wisp","beetle"): k=1+(k-1)*.45
+    if b["visual"]["body"]=="treant": k=1.   # the face is carved into the trunk, not set on a head
     hb=s.bones["head"][0]; HB=[M.names.index(x) for x in("head","jaw","eyes") if x in M.names]; Y=.42; sq=lambda y:np.where(y<Y,y*leg,y+Y*(leg-1))
     for i in range(len(M.v)):
         w=(M.w[i]*np.isin(M.j[i],HB)).sum(1,keepdims=True); v=M.v[i]; v=v+(hb+(v-hb)*k-v)*w; v[:,1]=sq(v[:,1]); M.v[i]=v
@@ -213,7 +185,7 @@ def shape_morph(b,M,s):
     sh=b["visual"].get("shape",{}); g=lambda k:sh.get(k,1.)
     if all(abs(v-1)<.02 for v in sh.values()) or not sh: return
     B0={k:p.copy() for k,(p,_) in s.bones.items()}; rt=B0["root"]; hb=B0["head"]; nb=B0["neck"]; legy=min(rt[1],.62)*.8; names=M.names; kids=lambda pre:[n for n in names if n.startswith(pre)]
-    HEAD={"head","jaw","eyes"}|set(kids("trunk")); neckd=hb-nb; tb=B0.get("tail1")
+    HEAD=set() if b["visual"]["body"]=="treant" else {"head","jaw","eyes"}|set(kids("trunk")); neckd=hb-nb; tb=B0.get("tail1")
     def f(p,wh,wn,wt):
         q=p.copy(); up=(neckd*(g("neck")-1)); L=np.array([g("width"),1.,g("length")])
         q=np.where(True,p,p); body=1-wh; q=rt*[0,1,1]+(p-rt*[0,1,1])*(1+(L-1)*(1-wh)); 
@@ -224,7 +196,7 @@ def shape_morph(b,M,s):
     for i in range(len(M.v)): w=lambda S:(M.w[i]*np.isin(M.j[i],S)).sum(1,keepdims=True); M.v[i]=f(M.v[i],w(TH),w(TN),w(TT))
     for n,(p,par) in list(s.bones.items()): o=lambda c:np.full((1,1),float(c)); s.bones[n]=(f(p[None].copy(),o(n in HEAD),o(n=="neck"),o(n.startswith("tail")))[0],par)
 def write_glb_checked(i,M,bones): write_glb(OUT/f"{i}.glb",M,bones,i)
-SRC=hashlib.md5(b"".join((pathlib.Path(__file__).parent/f).read_bytes() for f in("sculpt.py","bodies.py","bodies2.py","build_beasts.py","paint.py","coat.py","dress.py","faces.py","locks.py"))).hexdigest()
+SRC=hashlib.md5(b"".join((pathlib.Path(__file__).parent/f).read_bytes() for f in("sculpt.py","bodies.py","bodies2.py","build_beasts.py","paint.py","coat.py","dress.py","faces.py","locks.py","blaze.py","drift.py","grove.py","wings.py"))).hexdigest()
 def job(b):
     try: return b["id"],build(b),None
     except Exception as e:

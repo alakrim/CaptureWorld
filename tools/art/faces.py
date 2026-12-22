@@ -21,11 +21,12 @@ DARK=V(.13,.07,.09)
 
 class EyeSpec:
     def __init__(s,mood="bright",tall=1.18):
-        s.mood=mood; s.tall={"fierce":.96,"bright":1.2,"gentle":1.1,"sleepy":1.0,"calm":1.06}[mood] if tall is None else tall
+        s.mood=mood; s.tall={"fierce":.96,"proud":.74,"bright":1.2,"gentle":1.1,"sleepy":1.0,"calm":1.06}[mood] if tall is None else tall
     def lid(s,x,out):
         """highest visible point of the eye at x (-1..1); out = which side is the outer corner"""
         top=np.sqrt(max(0.,1-min(1,x*x)))
         if s.mood=="fierce": return min(top,.40+.36*x*out)
+        if s.mood=="proud": return min(top,.58+.24*x*out)
         if s.mood=="calm": return min(top,.70+.10*x*out)
         if s.mood=="sleepy": return min(top,.16-.10*x*x)
         if s.mood=="gentle": return min(top,.84)
