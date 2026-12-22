@@ -25,29 +25,25 @@ func _ready() -> void:
 	if "--autoplay" in OS.get_cmdline_user_args(): Game.new_profile("Tester", "ignis"); start(); return
 	_title()
 func _title() -> void:
-	title = Control.new(); title.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); title.theme = GameMenu.theme_make(); ui.add_child(title); var bg := TextureRect.new(); bg.texture = load("res://assets/title.jpg") if ResourceLoader.exists("res://assets/title.jpg") else null; bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED; bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); title.add_child(bg); var sh := ColorRect.new(); sh.color = Color(0.03, 0.07, 0.12, 0.35); sh.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); title.add_child(sh)
-	var v := VBoxContainer.new(); v.set_anchors_and_offsets_preset(Control.PRESET_CENTER); v.grow_horizontal = Control.GROW_DIRECTION_BOTH; v.grow_vertical = Control.GROW_DIRECTION_BOTH; v.alignment = BoxContainer.ALIGNMENT_CENTER; title.add_child(v); var L := func(t: String, s: int, c: Color): var l := Label.new(); l.text = t; l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.add_theme_font_size_override("font_size", s); l.add_theme_color_override("font_color", c); l.add_theme_constant_override("outline_size", 10); l.add_theme_color_override("font_outline_color", Color(0, 0.05, 0.1, 0.6)); v.add_child(l)
-	L.call("CaptureWorld", 64, Color("#fff4d8")); L.call("The beasts of Verdance do not belong to anyone.", 19, Color("#e0ecf0"))
-	var B := func(t: String, f: Callable): var b := Button.new(); b.text = t; b.custom_minimum_size = Vector2(340, 56); b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; b.pressed.connect(func(): Sfx.play("click"); f.call()); v.add_child(b)
-	if Game.has_save() and not Game.P.party.is_empty(): B.call("Continue", start)
-	B.call("New journey", func(): _starters(v))
-func _starters(v: VBoxContainer) -> void:
-	for c in v.get_children(): c.queue_free()
-	var l := Label.new(); l.text = "Three young beasts sit by the gate. One of them looks at you." + ("\nStarting again replaces your current journey." if Game.has_save() else ""); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.add_theme_font_size_override("font_size", 22); v.add_child(l); var h := HBoxContainer.new(); h.alignment = BoxContainer.ALIGNMENT_CENTER; h.add_theme_constant_override("separation", 18); v.add_child(h)
-	for id in DB.starters:
-		var d: Dictionary = DB.beasts[id]; var p := PanelContainer.new(); h.add_child(p); var c := VBoxContainer.new(); c.custom_minimum_size.x = 300; p.add_child(c); var t := TextureRect.new(); t.texture = DB.icon(id); t.custom_minimum_size = Vector2(170, 170); t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; c.add_child(t)
-		for q in [[d.name, 24], ["%s  |  %s" % [d.title, " / ".join(d.elements.map(func(e): return DB.elements.names[e]))], 16], [d.lore, 16]]: var x := Label.new(); x.text = q[0]; x.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; x.add_theme_font_size_override("font_size", q[1]); c.add_child(x)
-		var b := Button.new(); b.text = "Walk with %s" % d.name; b.custom_minimum_size.y = 50; b.pressed.connect(func(): Game.new_profile("Warden", id); start()); c.add_child(b)
-
-func start() -> void:
-	if title: title.queue_free(); title = null
-	W = World.new(); W.main = self; Game.world = W; add_child(W); var fx := FX.new(); W.add_child(fx); W.eco = Ecosystem.new(); W.add_child(W.eco)
+	title = Title.new(); title.main = self; ui.add_child(title)
+# The island and its village; the title raises it early so it can be seen behind the menu.
+func make_world() -> void:
+	if W: return
+	W = World.new(); W.main = self; Game.world = W; add_child(W); var fx := FX.new(); W.add_child(fx); W.eco = Ecosystem.new(); W.add_child(W.eco); _village()
+func start(arrive := false) -> void:
+	if title: title.hand_back(); title.queue_free(); title = null
+	if W:
+		# the title's strays make way for the game proper
+		for b in W.eco.beasts: b.queue_free()
+		W.eco.beasts.clear(); W.eco.set_process(true); W.refresh_props()
+	make_world()
 	player = Player.new(); W.add_child(player); var p: Array = Game.P.pos; player.global_position = Vector3(p[0], W.height_at(p[0], p[2]), p[2]); W.eco.persons[1] = player; Game.biome = W.biome_at(p[0], p[2])
 	Game.apply_ui(); hud = HUD.new(); hud.main = self; hud.pl = player; ui.add_child(hud); menu = GameMenu.new(); menu.main = self; ui.add_child(menu); dialog = Dialog.new(); ui.add_child(dialog); dialog.on_close = func(): player.busy = false; talking_to = ""; hud.visible = true
 	Game.leveled.connect(_on_leveled); Game.journal.connect(func(e: String, id: String, _n: float, _i: Dictionary): if e == "evolve": for q in Game.P.party: if q.id == id: _evolved = str(q.uid))
-	_village(); for s in Game.P.built: _place_built(s)
+	for s in Game.P.built: _place_built(s)
 	summon(); camp_beasts(); W.update_focus(player.global_position); for i in 40: W.eco.try_spawn(player.global_position, true) if W.eco.beasts.size() < W.eco.MAX[Game.quality] else 0
-	if Game.P.quests.is_empty() and Game.P.done.is_empty(): banner("Verdance")
+	if arrive: var a := Arrival.new(); a.main = self; ui.add_child(a)
+	elif Game.P.quests.is_empty() and Game.P.done.is_empty(): banner("Verdance")
 func rekey_self() -> void:
 	for k in W.eco.persons.keys():
 		if W.eco.persons[k] == player: W.eco.persons.erase(k); break

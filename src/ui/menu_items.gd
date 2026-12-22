@@ -3,6 +3,10 @@ class_name MenuItems
 
 const KINDS := [["Bondstones", ["bondstone"]], ["Bait and food", ["bait", "food"]], ["Remedies", ["heal", "revive", "cure"]],
 	["Treasures", ["evolution"]], ["Tools and wear", ["tool", "gear"]], ["Materials", ["resource", "material"]]]
+const USE := {"bondstone": "Lock on to a calm beast and throw one.", "bait": "Set it out to draw a beast near, or offer it to a companion.",
+	"food": "Eat it to keep your strength up.", "heal": "Restores health, to you or a beast.", "revive": "Wakes a beast that cannot go on.",
+	"cure": "Clears an ailment.", "evolution": "Some beasts need it to take a new shape.", "tool": "Carried tools work by themselves when you gather.",
+	"gear": "Carry it and it protects you.", "resource": "For crafting and building.", "material": "For crafting."}
 const STATION := {"campfire": "campfire", "workbench": "hammer", "forge": "hammer"}
 
 ## Two columns: the shelf on the left, the card on the right.
@@ -64,6 +68,7 @@ static func bag(m: GameMenu) -> void:
 		return
 	var it: Dictionary = DB.items[id]
 	_hero(card, "item:" + id, it.name, "%s  ·  you carry %d" % [it.kind.capitalize(), Game.count(id)], it.desc)
+	if USE.has(it.kind): Kit.label(card, USE[it.kind], 14, UI.FADED, null, true).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_spring(card)
 	if it.kind == "bondstone":
 		var on: bool = hud.stone == id

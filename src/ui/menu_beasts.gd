@@ -2,6 +2,9 @@ class_name MenuBeasts
 ## Your companions: medallions across the top, the chosen one turning on its stage, its particulars beside it.
 
 const PARTS := ["Nature", "Moves", "Growth", "Care"]
+const NATURE := {"territorial": "Keeps an eye on its own ground, and on yours.", "curious": "Has to see what is behind every stone.",
+	"docile": "Takes the day slowly and trusts the ground under it.", "skittish": "Startles at a snapped twig, then creeps back to look.",
+	"aggressive": "Meets everything head first, and is loyal the same way.", "apex": "Carries itself as if nothing has ever chased it."}
 const KIND_WORD := {"melee": "Close blow", "projectile": "Thrown", "area": "Around", "dash": "Rush", "buff": "Boost", "heal": "Mends", "status": "Hinders"}
 
 static func find(uid: String) -> Dictionary:
@@ -99,13 +102,21 @@ static func _medal(m: GameMenu, row: Node, q: Dictionary, sel: Dictionary, lead:
 
 static func _nature(m: GameMenu, col: Node, b: Dictionary, d: Dictionary) -> void:
 	var mx := float(Rules.stat(b, "hp"))
-	Kit.stat(col, "Health", "%d/%d" % [b.hp, mx], b.hp / mx, UI.HP)
+	Kit.stat(col, "Health", "%d/%d" % [minf(b.hp, mx), mx], minf(1.0, b.hp / mx), UI.HP)
 	for s in [["Attack", "atk", Color("#f09a54")], ["Defence", "def", Color("#8fb4e0")], ["Speed", "spd", Color("#9fe0b0")], ["Focus", "focus", Color("#c8a0ee")]]:
 		var v := Rules.stat(b, s[1])
 		# measured against a strong beast of the same level
 		var top := Rules.stat({"id": b.id, "level": b.level, "gift": {}, "bond": 0.0}, s[1]) * 120.0 / maxf(1.0, float(d.stats[s[1]]))
 		Kit.stat(col, s[0], str(v), v / maxf(1.0, top), s[2])
 	Kit.label(col, "%d battles won   ·   %.1f km walked together" % [b.wins, float(b.walked) / 1000.0], 15, UI.FADED)
+	Kit.heading(col, "Its story")
+	Kit.label(col, NATURE.get(d.ecology.temperament, ""), 16, UI.CREAM, null, true)
+	var facts := Kit.flow(col, 6)
+	var food: String = d.capture.preferred_bait
+	Kit.chip(facts, "Loves " + DB.item_name(food), "item:" + food, Color("#e89ab0"))
+	var met: String = b.get("met", "")
+	if met == "hearthwall": Kit.chip(facts, "Chose you at the Hearthwall", "campfire", Color("#e8c878"))
+	elif DB.biomes.has(met): Kit.chip(facts, "Bonded in " + DB.biomes[met].name, "pin", Color("#8fc8a8"))
 	# camp beasts can be set to work
 	if Game.P.party.find(b) < 0:
 		Kit.heading(col, "Camp work")

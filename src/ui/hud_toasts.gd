@@ -4,7 +4,8 @@ class_name HudToasts extends Control
 
 const LIFE := 3.4
 var list: Array = []
-var top := false             # stack from the top while a page or a speaker owns the bottom
+var top := false             # stack from the top while a speaker owns the bottom
+var single := false          # over the journal only the newest shows, low in the middle
 
 func _init() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
@@ -72,8 +73,7 @@ func _drop(n: Note) -> void:
 
 ## `base` is the bottom edge of the stack; `cx` its middle.
 func _process(dt: float) -> void:
-	# while a page is open only the newest note shows, in the empty middle of its heading
-	var y := 12.0 if top else size.y - 16.0
+	var y := 12.0 if top else size.y - (10.0 if single else 16.0)
 	for i in range(list.size() - 1, -1, -1):
 		var n: Note = list[i]
 		n.left -= dt
@@ -83,5 +83,5 @@ func _process(dt: float) -> void:
 		n.position = Vector2((size.x - n.size.x) * 0.5, lerpf(n.position.y, y, k))
 		n.modulate.a = minf(n.modulate.a + dt * 7.0, 1.0)
 		y += n.size.y + 6.0 if top else -6.0
-		n.visible = not top or i == list.size() - 1
+		n.visible = not (top or single) or i == list.size() - 1
 		if n.left <= 0.0: _drop(n)

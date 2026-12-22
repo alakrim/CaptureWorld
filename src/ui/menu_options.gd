@@ -28,10 +28,15 @@ static func _switch(p: Node, value: bool, f: Callable) -> void:
 	p.add_child(s)
 
 static func options(m: GameMenu) -> void:
-	var S: Dictionary = Game.P.settings
 	var sheet := Kit.sheet(m.body, 22)
 	sheet.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var col := Kit.scroll(sheet)
+	settings(col, m.again, true)
+	m.keep_scroll("options", col)
+
+## The switches themselves, shared with the title screen. `again` redraws after a choice.
+static func settings(col: Node, again: Callable, journey := false) -> void:
+	var S: Dictionary = Game.P.settings
 	Kit.heading(col, "Feel")
 	for q in [["ride", "Camera speed", "sens", 0.3, 2.5], ["talk", "Volume", "vol", 0.0, 1.0]]:
 		var r := _row(col, q[0], q[1])
@@ -53,22 +58,22 @@ static func options(m: GameMenu) -> void:
 	for i in 3:
 		_choice(q, ["Low", "Medium", "High"][i], int(S.get("quality", Game.quality)) == i, func():
 			S["quality"] = i
-			m.again())
+			again.call())
 	var u := _row(col, "satchel", "Text and button size")
 	for z in [["Small", 1.0], ["Normal", 1.15], ["Large", 1.3], ["Largest", 1.45]]:
 		_choice(u, z[0], absf(Game.ui_scale() - z[1]) <= 0.01, func():
 			S["ui"] = z[1]
 			Game.apply_ui()
-			m.again())
-	Kit.heading(col, "Journey")
-	Kit.button(col, "Save now", func():
-		Game.save()
-		Game.toast.emit("Saved", UI.CREAM), true, true, "check").size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+			again.call())
+	if journey:
+		Kit.heading(col, "Journey")
+		Kit.button(col, "Save now", func():
+			Game.save()
+			Game.toast.emit("Saved", UI.CREAM), true, true, "check").size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	if not Game.touch():
 		var keys := Kit.flow(col, 6)
 		for k in ["WASD move", "Shift run", "Space jump and glide", "C crouch", "Ctrl dodge", "Q lock on", "X send beast", "1–4 moves", "F bondstone", "B bait", "E use", "R ride", "Tab journal"]:
 			Kit.chip(keys, k, "", UI.BRASS_DIM, 14)
-	m.keep_scroll("options", col)
 
 static func coop(m: GameMenu) -> void:
 	var sheet := Kit.sheet(m.body, 26)

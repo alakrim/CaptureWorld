@@ -158,7 +158,10 @@ func _process(dt: float) -> void:
 	offset_right = -pad.y
 	_flash_t += dt
 	_watch_banners(dt)
-	if is_instance_valid(_toasts): _toasts.top = not visible
+	if is_instance_valid(_toasts):
+		var paged: bool = main.menu != null and main.menu.visible
+		_toasts.top = not visible and not paged
+		_toasts.single = paged
 	if pl == null: return
 	_layout()
 	if not is_visible_in_tree(): return

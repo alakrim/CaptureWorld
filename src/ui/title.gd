@@ -1,0 +1,525 @@
+class_name Title extends Control
+## The front of the game: the living Vale behind the lettering, and the first steps of a journey.
+## While it is up the game runs on a blank stand-in profile, so nothing here touches the save.
+
+const LOGO := preload("res://assets/ui/logo.png")
+const HOUR := 0.705                       # golden hour
+const MEADOW := Vector2(2.0, 428.0)       # near here new journeys begin
+const LOOKS := [["warden", "Trail coat"], ["warden_b", "Field coat"]]
+## id: [one sentence of character, three strengths]
+const COMPANIONS := {
+	"ignis": ["Proud and watchful. It sits very still beside people it is still judging.", ["Strikes hard", "Quick on its feet", "Sets foes burning"]],
+	"ewerlin": ["Gentle and curious. It will pour a drink for anyone who waits politely.", ["Hard to knock down", "Wards and soothes", "At home in water"]],
+	"sowkin": ["Busy and bright. It plants as it goes, then argues with birds about it.", ["Light and quick", "Mends with sap", "Keeps a clear head"]]}
+
+## Someone standing in the meadow to be looked at.
+class Figure extends Player:
+	var look := ""
+	func _ready() -> void: model = make_human(look, self)
+	func _process(dt: float) -> void:
+		_t += dt
+		pose(dt)
+
+var main: Node
+var stage_at := MEADOW                    # a clear patch found once the island is up
+var page := ""
+var flight: Flight
+var cam: Camera3D                         # the camera for the meadow pages
+var saved: Dictionary                     # the real profile, set aside while the title is up
+var stand: Dictionary                     # the blank one in its place
+var has_journey := false
+var warden_name := "Warden"
+var look := "warden"
+var pick := "ignis"
+var ready_world := false
+var _ui: Control
+var _shade: Art
+var _veil: Art
+var _figure: Figure
+var _spin := 0.0
+var _drag := -1.0
+var _beasts := {}                         # id -> {m, rock, home, top, k}
+var _tags := {}
+var _stage: Node3D
+var _fade := 1.0                          # the calm gradient before the world is ready
+var _ip := "192.168.1."
+
+class Art extends Control:
+	var paint: Callable
+	func _draw() -> void:
+		if paint.is_valid(): paint.call(self)
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	theme = UI.theme()
+	mouse_filter = MOUSE_FILTER_PASS
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	saved = Game.P
+	has_journey = Game.has_save() and not saved.get("party", []).is_empty()
+	if has_journey: warden_name = saved.name
+	Game.new_profile("", "")
+	stand = Game.P
+	_carry(saved, Game.P)
+	Game.P.clock = HOUR
+	Game.biome = "verdant_vale"
+	Game.apply_ui()
+	_shade = _layer(_draw_shade)
+	_ui = Control.new()
+	_ui.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	_ui.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(_ui)
+	_veil = _layer(_draw_veil)
+	go("home", false)
+	_wake.call_deferred()
+
+## Settings travel with the player, whichever profile is in hand.
+func _carry(from: Dictionary, to: Dictionary) -> void:
+	if from.has("settings"): to.settings = from.settings
+	for k in ["gentle", "shake"]:
+		if from.has(k): to[k] = from[k]
+
+func _layer(paint: Callable) -> Art:
+	var a := Art.new()
+	a.paint = paint
+	a.mouse_filter = MOUSE_FILTER_IGNORE
+	a.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	add_child(a)
+	return a
+
+# The words are already on screen; now the island is raised behind them.
+func _wake() -> void:
+	for i in 3: await get_tree().process_frame
+	if not is_inside_tree() or is_queued_for_deletion(): return
+	main.make_world()
+	var W: World = Game.world
+	W.eco.set_process(false)
+	flight = Flight.new()
+	add_child(flight)
+	W.update_focus(Flight.ground_ahead(flight.cam))
+	cam = Camera3D.new()
+	cam.near = 0.2
+	cam.far = 2600.0
+	add_child(cam)
+	_find_stage()
+	_wildlife()
+	ready_world = true
+	_ui_show()
+
+# A patch with no bush or trunk in it, nor between it and either camera, wherever the island was rebuilt to.
+func _find_stage() -> void:
+	var W: World = Game.world
+	var best := 1e9
+	for j in range(-6, 7):
+		for i in range(-8, 9):
+			var at := MEADOW + Vector2(i * 3.0, j * 3.0)
+			var cost := at.distance_to(MEADOW) * 0.05 + absf(W.height_at(at.x - 3, at.y) - W.height_at(at.x + 3, at.y)) + absf(W.height_at(at.x, at.y + 5) - W.height_at(at.x, at.y - 3))
+			for q in W.props_around(Vector3(at.x, 0, at.y), 14.0):
+				var d := Vector2(q.pos.x, q.pos.z) - at
+				# the stage itself and the sight line to it, and a little way behind
+				if d.y > -9.0 and d.y < 8.0 and absf(d.x) < 4.5 + q.scale: cost += 3.0 if q.type != "flowerpatch" else 0.1
+			if cost < best:
+				best = cost
+				stage_at = at
+
+func _wildlife() -> void:
+	var E: Ecosystem = Game.world.eco
+	for h in [["flora_grazor", 34.0, 410.0, 3], ["daisel", -28.0, 412.0, 4], ["sowkin", 58.0, 404.0, 2], ["flora_grazor", -56.0, 398.0, 2], ["bramlet", 8.0, 405.0, 2]]:
+		if not DB.beasts.has(h[0]): continue
+		for i in h[3]:
+			var b := E.spawn(h[0], 4, Vector3(h[1] + i * 2.6 - 3.0, 0, h[2] + (i % 2) * 3.0))
+			b.model.pose = "graze"
+	for i in 7:
+		var b := E.spawn("piffinch", 4, Vector3(-60.0 + i * 19.0, 0, 372.0 + (i % 3) * 9.0))
+		b.alt = 13.0 + (i % 3) * 3.0
+		b.alt_goal = b.alt
+		b.state = "wander"
+		b.goal = b.global_position + Vector3(90, 0, -20)
+		b._st = 60.0
+
+# ---- pages ----
+func go(to: String, fade := true) -> void:
+	if to == page: return
+	var move := (to in ["warden", "starter"]) or (page in ["warden", "starter"])
+	page = to
+	if fade and move:
+		var tw := create_tween()
+		tw.tween_method(_set_veil, 0.0, 1.0, 0.18)
+		tw.tween_callback(_ui_show)
+		tw.tween_method(_set_veil, 1.0, 0.0, 0.3)
+	else: _ui_show()
+
+var _dim := 0.0
+func _set_veil(v: float) -> void:
+	_dim = v
+	_veil.queue_redraw()
+
+func _ui_show() -> void:
+	for c in _ui.get_children():
+		_ui.remove_child(c)
+		c.queue_free()
+	_tags.clear()
+	var meadow := page in ["warden", "starter"]
+	if ready_world:
+		flight.active = not meadow
+		if meadow:
+			_set_stage()
+			cam.make_current()
+		else: flight.cam.make_current()
+		if _figure: _figure.visible = page == "warden"
+		if _stage: _stage.visible = page == "starter"
+		_frame()
+	match page:
+		"home": _home()
+		"warden": _warden()
+		"starter": _starter()
+		"join": _join()
+		"options": _options()
+	_shade.queue_redraw()
+	_ui.modulate.a = 0.0
+	create_tween().tween_property(_ui, "modulate:a", 1.0, 0.2)
+
+func _column(x: float, y: float, w: float) -> VBoxContainer:
+	var v := Kit.vbox(_ui, 10)
+	v.position = Vector2(x, y)
+	v.size.x = w
+	v.custom_minimum_size.x = w
+	return v
+
+func _logo(y: float, w: float, centred := false) -> void:
+	var t := TextureRect.new()
+	t.texture = LOGO
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	t.size = Vector2(w, w * LOGO.get_height() / LOGO.get_width())
+	t.position = Vector2((size.x - w) * 0.5 if centred else 18.0 + Game.safe_pad().x, y)
+	var m := ShaderMaterial.new()
+	m.shader = load("res://src/ui/logo.gdshader")
+	t.material = m
+	t.mouse_filter = MOUSE_FILTER_IGNORE
+	_ui.add_child(t)
+
+func _view() -> Vector2: return get_viewport_rect().size
+
+func _home() -> void:
+	var view := _view()
+	var w := minf(560.0, view.x * 0.52)
+	_logo(14.0, w)
+	var x := 48.0 + Game.safe_pad().x
+	var top := 14.0 + w * 0.236
+	var v := _column(x, top + 26.0, 340)
+	var line := Art.new()
+	line.custom_minimum_size = Vector2(340, 22)
+	line.paint = func(c: Control): UI.text(c, Vector2(2, 15), "The beasts of Verdance belong to no one.", 17, UI.CREAM)
+	v.add_child(line)
+	if not ready_world: return
+	if has_journey: _continue_card(v)
+	Kit.button(v, "New journey", func(): go("warden"), not has_journey)
+	Kit.button(v, "Join a friend", func(): go("join"))
+	Kit.button(v, "Options", func(): go("options"))
+	var ver := Art.new()
+	ver.size = Vector2(120, 22)
+	ver.position = view - Vector2(130 + Game.safe_pad().y, 28)
+	ver.paint = func(c: Control): UI.text(c, Vector2(120, 16), "v" + str(ProjectSettings.get_setting("application/config/version")), 13, Color(UI.CREAM, 0.75), 2)
+	_ui.add_child(ver)
+
+func _continue_card(v: Node) -> void:
+	var P := saved
+	var where: String = DB.biomes[_region()].name
+	var heads: Array = P.party.slice(0, 3).map(func(b): return UI.head(b.id))
+	var t := Kit.tile(v, Vector2(340, 92), func(c: Kit.Tile):
+		var r := Rect2(Vector2.ONE, c.size - Vector2(2, 2))
+		UI.plate(c, r, Color("#d9b266"), UI.CREAM, 14.0)
+		UI.text(c, Vector2(18, 33), "Continue", 26, UI.DEEP, 0, UI.display(), false)
+		UI.text(c, Vector2(18, 57), "%s  ·  Day %d" % [P.name, int(P.day)], 15, UI.DEEP, 0, UI.bold(), false)
+		UI.text(c, Vector2(18, 77), where, 15, Color("#3c3018"), 0, null, false)
+		for i in heads.size():
+			var at := Vector2(c.size.x - 34 - (heads.size() - 1 - i) * 42, 46)
+			Kit.medal(c, at, 24, heads[i], DB.el_color(DB.beasts[P.party[i].id].elements[0]), UI.DEEP, true, 2.0),
+		func(): _continue())
+	t.tex = heads[0]
+
+## Puts the real profile back if the blank one is still in hand (tests start the game directly).
+func hand_back() -> void:
+	if is_same(Game.P, stand):
+		_carry(stand, saved)
+		Game.P = saved
+
+func _region() -> String:
+	var p: Array = saved.pos
+	return Game.world.biome_at(p[0], p[2])
+
+func _continue() -> void:
+	set_process(false)     # or this frame would still stamp the evening hour on the journey
+	hand_back()
+	main.start()
+
+func _begin() -> void:
+	set_process(false)
+	var stand := Game.P
+	Game.new_profile(warden_name.strip_edges() if warden_name.strip_edges() != "" else "Warden", pick)
+	Game.P.look = look
+	Game.P.party[0]["met"] = "hearthwall"
+	_carry(stand, Game.P)
+	main.start(true)
+
+func _back(to: String) -> void:
+	var b := Kit.button(_ui, "Back", func(): go(to), false, true, "back")
+	b.position = Vector2(20 + Game.safe_pad().x, 16)
+	b.size = Vector2(120, 46)
+
+func _head_line(t: String) -> void:
+	var a := Art.new()
+	a.size = Vector2(_view().x, 70)
+	a.position = Vector2(0, 14)
+	a.paint = func(c: Control):
+		UI.glow(c, Vector2(c.size.x * 0.5, 28), 330, 44, Color(0, 0.05, 0.03, 0.55))
+		UI.text(c, Vector2(c.size.x * 0.5, 36), t, 28, UI.CREAM, 1, UI.display())
+		UI.rule(c, Vector2(c.size.x * 0.5, 50), 170.0, UI.BRASS)
+	a.mouse_filter = MOUSE_FILTER_IGNORE
+	_ui.add_child(a)
+
+func _warden() -> void:
+	var view := _view()
+	_back("home")
+	var sheet := Kit.sheet(_ui, 22)
+	sheet.position = Vector2(36 + Game.safe_pad().x, 80)
+	sheet.custom_minimum_size = Vector2(390, 0)
+	var v := Kit.vbox(sheet, 10)
+	Kit.label(v, "Who walks out today?", 30, UI.CREAM, UI.display())
+	Kit.heading(v, "Name")
+	var e := LineEdit.new()
+	e.text = warden_name
+	e.max_length = 16
+	e.custom_minimum_size = Vector2(340, 48)
+	e.add_theme_font_size_override("font_size", 20)
+	e.text_changed.connect(func(t: String): warden_name = t)
+	v.add_child(e)
+	Kit.heading(v, "Look")
+	var row := Kit.hbox(v, 10)
+	for l in LOOKS:
+		var b := Kit.button(row, l[1], func():
+			look = l[0]
+			_dress()
+			_ui_show(), look == l[0])
+		b.size_flags_horizontal = SIZE_EXPAND_FILL
+	Kit.label(v, "Drag to turn around.", 14, UI.FADED)
+	if has_journey: Kit.label(v, "A new journey replaces the one you have.", 15, UI.BAD, null, true)
+	Kit.button(v, "Meet your companion", func(): go("starter"), true, true, "next")
+
+func _starter() -> void:
+	var view := _view()
+	_back("warden")
+	_head_line("Three young beasts wait by the gate")
+	for id in DB.starters:
+		var d: Dictionary = DB.beasts[id]
+		var t := Kit.tile(_ui, Vector2(150, 190), func(c: Kit.Tile):
+			var on: bool = pick == id
+			var y := c.size.y - 20
+			var w := UI.width(d.name, 20, UI.display()) + 26.0
+			UI.ribbon(c, Vector2(c.size.x * 0.5, y), w, 32, Color("#d9b266") if on else Color(UI.INK, 0.88), UI.CREAM if on else Color(UI.BRASS, 0.7))
+			UI.text(c, Vector2(c.size.x * 0.5, y + 7), d.name, 20, UI.DEEP if on else UI.CREAM, 1, UI.display(), false)
+			if on: UI.diamond(c, Vector2(c.size.x * 0.5, y - 25), 6.0, UI.BRASS, UI.CREAM),
+			func():
+				if pick == id: return
+				pick = id
+				_ui_show.call_deferred())
+		t.mouse_filter = MOUSE_FILTER_STOP
+		_tags[id] = t
+	var d: Dictionary = DB.beasts[pick]
+	var h := 156.0
+	var sheet := Kit.sheet(_ui, 16)
+	var wide := minf(900.0, view.x - 40.0)
+	sheet.position = Vector2((view.x - wide) * 0.5, view.y - h - 14.0)
+	sheet.custom_minimum_size = Vector2(wide, h)
+	var row := Kit.hbox(sheet, 18)
+	var v := Kit.vbox(row, 8)
+	v.size_flags_horizontal = SIZE_EXPAND_FILL
+	var top := Kit.hbox(v, 10)
+	Kit.label(top, d.name, 28, UI.CREAM, UI.display())
+	for el in d.elements:
+		var k := Kit.vbox(top, 0)
+		k.alignment = BoxContainer.ALIGNMENT_CENTER
+		Kit.element_chip(k, el)
+	Kit.label(v, COMPANIONS[pick][0], 17, UI.PARCH, null, true)
+	var chips := Kit.flow(v, 8)
+	for s in COMPANIONS[pick][1]: Kit.chip(chips, s, "star5", UI.BRASS)
+	var b := Kit.button(row, "Walk with %s" % d.name, _begin, true, true, "bondstone")
+	b.custom_minimum_size = Vector2(240, 60)
+	b.size_flags_vertical = SIZE_SHRINK_CENTER
+
+func _join() -> void:
+	var view := _view()
+	_back("home")
+	var sheet := Kit.sheet(_ui, 24)
+	sheet.custom_minimum_size = Vector2(520, 0)
+	sheet.position = Vector2((view.x - 520) * 0.5, 92)
+	var v := Kit.vbox(sheet, 12)
+	Kit.label(v, "Join a friend", 30, UI.CREAM, UI.display())
+	if OS.has_feature("web"):
+		Kit.label(v, "Browsers cannot open this kind of connection. Playing together works in the Android and computer versions.", 17, UI.PARCH, null, true)
+	elif not has_journey:
+		Kit.label(v, "Begin a journey of your own first. You bring your own beasts and satchel with you when you visit.", 17, UI.PARCH, null, true)
+		Kit.button(v, "New journey", func(): go("warden"), true)
+	else:
+		Kit.label(v, "Your friend chooses \"Host my world\" in the journal and tells you the address shown there.", 16, UI.PARCH, null, true)
+		var e := LineEdit.new()
+		e.text = _ip
+		e.custom_minimum_size = Vector2(0, 48)
+		e.add_theme_font_size_override("font_size", 20)
+		e.text_changed.connect(func(t: String): _ip = t)
+		v.add_child(e)
+		Kit.button(v, "Join", func():
+			var to := _ip.strip_edges()
+			_continue()
+			Net.join(to), true, true, "coop")
+
+func _options() -> void:
+	var view := _view()
+	_back("home")
+	var sheet := Kit.sheet(_ui, 20)
+	var wide := minf(820.0, view.x - 60.0)
+	sheet.position = Vector2((view.x - wide) * 0.5, 76)
+	sheet.custom_minimum_size = Vector2(wide, view.y - 90.0)
+	sheet.size = sheet.custom_minimum_size
+	var col := Kit.scroll(sheet)
+	MenuOptions.settings(col, func():
+		_ui_show.call_deferred())
+
+# ---- the meadow ----
+func _ground(x: float, z: float) -> Vector3: return Vector3(x, Game.world.height_at(x, z), z)
+
+func _dress() -> void:
+	if _figure:
+		_figure.queue_free()
+		_figure = null
+	if ready_world: _set_stage()
+
+func _set_stage() -> void:
+	var W: World = Game.world
+	if _figure == null:
+		_figure = Figure.new()
+		_figure.look = look
+		W.add_child(_figure)
+		_figure.global_position = _ground(stage_at.x + 0.5, stage_at.y + 2.0)
+		_figure.visible = page == "warden"
+	if _stage: return
+	_stage = Node3D.new()
+	W.add_child(_stage)
+	var rock := W.prop_mesh("rock_b")
+	var box := rock.get_aabb()
+	var i := 0
+	for id in DB.starters:
+		var x := stage_at.x + (i - 1) * 2.0
+		var z := stage_at.y - 3.0 + absf(i - 1) * 0.25
+		var home := _ground(x, z)
+		# a low flat rock that lifts the beast clear of the grass
+		var r := MeshInstance3D.new()
+		r.mesh = rock
+		r.material_override = W.prop_mat("rock")
+		r.scale = Vector3(1.5 / box.size.x, 0.62 / box.size.y, 1.25 / box.size.z)
+		r.rotation.y = 0.4 + i * 2.1
+		_stage.add_child(r)
+		var m := BeastModel.new()
+		_stage.add_child(m)
+		m.setup(id)
+		for k in 10: m.animate(0.05)
+		var b := Studio.bounds(m)
+		var k := minf(1.15 / maxf(b.size.y, 0.1), 1.35 / maxf(maxf(b.size.x, b.size.z), 0.1))
+		m.scale = Vector3.ONE * k
+		_beasts[id] = {"m": m, "rock": r, "home": home, "top": 0.55, "low": b.position.y * k, "forward": 1.0 if id == pick else 0.0}
+		i += 1
+	_place_beasts(1.0)
+
+func _place_beasts(dt: float) -> void:
+	for id in _beasts:
+		var q: Dictionary = _beasts[id]
+		q.forward = move_toward(q.forward, 1.0 if id == pick else 0.0, dt * 3.5)
+		var f := smoothstep(0.0, 1.0, q.forward)
+		var at: Vector3 = q.home + Vector3(0, 0, 0.9 * f)
+		q.rock.position = at - Vector3(0, q.rock.mesh.get_aabb().position.y * q.rock.scale.y + 0.07, 0)
+		var m: BeastModel = q.m
+		m.position = at + Vector3(0, q.top - q.low, 0)
+		# facing the camera, a little turned so the shape reads
+		var turn: float = {0: -0.45, 1: 0.1, 2: 0.45}[DB.starters.find(id)]
+		m.rotation.y = PI - turn * (1.0 - f * 0.6)
+
+## Where the meadow camera stands, by page.
+func _frame() -> void:
+	if not page in ["warden", "starter"]: return
+	var view := _view()
+	if page == "warden":
+		var at := _figure.global_position
+		cam.fov = 40
+		cam.global_position = at + Vector3(-0.95, 1.55, 4.1)
+		cam.look_at(at + Vector3(-1.0, 0.98, 0))
+		cam.h_offset = 0.0
+		Game.world.update_focus(at)
+	else:
+		var at := _ground(stage_at.x, stage_at.y - 3.0)
+		cam.fov = 40
+		cam.global_position = at + Vector3(0, 2.15, 6.4)
+		cam.look_at(at + Vector3(0, 0.12, 0))
+		Game.world.update_focus(at)
+
+func _process(dt: float) -> void:
+	if _fade > 0.0 and ready_world:
+		_fade = maxf(0.0, _fade - dt / 1.1)
+		_veil.queue_redraw()
+	if not ready_world: return
+	Game.P.clock = HOUR
+	if page == "warden" and _figure:
+		_figure.model.rotation.y = PI + _spin
+	if page == "starter":
+		_place_beasts(dt)
+		for id in _beasts:
+			var q: Dictionary = _beasts[id]
+			var m: BeastModel = q.m
+			m.pose = "alert" if id == pick else "idle"
+			m.animate(minf(dt, 0.05))
+			var t: Control = _tags.get(id)
+			if t:
+				var top := cam.unproject_position(m.position + Vector3(0, q.low + 1.3, 0))
+				var foot := cam.unproject_position(q.home + Vector3(0, 0.1, 0.9 * q.forward + 0.55))
+				# the whole beast and its ribbon are one target
+				t.size = Vector2(maxf(150.0, t.custom_minimum_size.x), maxf(110.0, foot.y + 26.0 - top.y))
+				t.position = Vector2(foot.x - t.size.x * 0.5, top.y)
+				t.queue_redraw()
+
+func _unhandled_input(e: InputEvent) -> void:
+	if page != "warden": return
+	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
+		_drag = e.position.x if e.pressed else -1.0
+	elif e is InputEventMouseMotion and _drag >= 0.0:
+		_spin += (e.position.x - _drag) * 0.012
+		_drag = e.position.x
+
+func _exit_tree() -> void:
+	if not is_instance_valid(Game.world): return
+	if is_instance_valid(_figure): _figure.queue_free()
+	if is_instance_valid(_stage): _stage.queue_free()
+
+# ---- painted layers ----
+func _draw_shade(c: Control) -> void:
+	if page in ["warden", "starter"]: return
+	var W := c.size.x
+	var H := c.size.y
+	var ink := Color(0.02, 0.09, 0.08)
+	var a := 0.62 if page == "home" else 0.45
+	var reach := W * (0.55 if page == "home" else 1.0)
+	c.draw_polygon(PackedVector2Array([Vector2.ZERO, Vector2(reach, 0), Vector2(reach, H), Vector2(0, H)]),
+		PackedColorArray([Color(ink, a), Color(ink, 0.0 if page == "home" else a), Color(ink, 0.0 if page == "home" else a), Color(ink, a)]))
+
+func _draw_veil(c: Control) -> void:
+	# before the island is ready: a calm evening sky under the logo
+	if _fade > 0.0:
+		var a := _fade
+		var H := c.size.y
+		var W := c.size.x
+		c.draw_polygon(PackedVector2Array([Vector2.ZERO, Vector2(W, 0), Vector2(W, H * 0.62), Vector2(0, H * 0.62)]),
+			PackedColorArray([Color(0.06, 0.13, 0.17, a), Color(0.06, 0.13, 0.17, a), Color(0.22, 0.34, 0.33, a), Color(0.22, 0.34, 0.33, a)]))
+		c.draw_polygon(PackedVector2Array([Vector2(0, H * 0.62), Vector2(W, H * 0.62), Vector2(W, H), Vector2(0, H)]),
+			PackedColorArray([Color(0.22, 0.34, 0.33, a), Color(0.22, 0.34, 0.33, a), Color(0.04, 0.09, 0.08, a), Color(0.04, 0.09, 0.08, a)]))
+		var w := minf(640.0, W * 0.7)
+		c.draw_texture_rect(LOGO, Rect2(Vector2((W - w) * 0.5, H * 0.36), Vector2(w, w * 0.236)), false, Color(1, 1, 1, a))
+		UI.text(c, Vector2(W * 0.5, H * 0.36 + w * 0.236 + 34), "Waking the island…", 16, Color(UI.PARCH, a * 0.8), 1, null, false)
+	if _dim > 0.0: c.draw_rect(Rect2(Vector2.ZERO, c.size), Color(0.03, 0.08, 0.07, _dim))

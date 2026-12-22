@@ -158,6 +158,7 @@ func see(id: String) -> void:
 	if not P.seen.has(id): P.seen[id] = true; journal.emit("seen", id, 1, {}); toast.emit("New in the bestiary: %s" % DB.beasts[id].name, Rules.RARITY_COLOR[DB.beasts[id].rarity])
 func capture(b: Dictionary) -> void:
 	P.caught[b.id] = int(P.caught.get(b.id, 0)) + 1; P.stats.captures += 1; see(b.id)
+	if not b.has("met"): b["met"] = biome     # remembered for the journal
 	for q in P.party: q["witnessed"] = int(q.get("witnessed", 0)) + 1
 	if P.party.size() < 5: P.party.append(b)
 	else: P.box.append(b)

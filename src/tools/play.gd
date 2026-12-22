@@ -19,12 +19,26 @@ func tap_ring() -> void:
 	if M.hud.bonding: M.hud.bonding.tap()
 	await w(4)
 func _ready() -> void:
-	var a := OS.get_cmdline_user_args(); Game.quality = int(OS.get_environment("QUALITY")) if OS.has_environment("QUALITY") else 1; M = load("res://scenes/main.tscn").instantiate(); Game.new_profile("Aren", "ignis"); var arg: String = a[2].replace("\\", "") if a.size() > 2 else ""
-	if a[1] == "title": add_child(M); await w(8); shot(a[0]); return
-	Game.sky_test = OS.get_environment("SKY")
+	var a := OS.get_cmdline_user_args(); Game.quality = int(OS.get_environment("QUALITY")) if OS.has_environment("QUALITY") else 1; M = load("res://scenes/main.tscn").instantiate(); Game.new_profile("Aren", "ignis"); var arg: String = a[2].replace("\\", "") if a.size() > 2 else ""; Game.sky_test = OS.get_environment("SKY")
+	if a[1] == "title":
+		# title [home|warden|starter|join|options] [seconds into the flight] [starter]
+		if OS.has_environment("UI"): Game.P.settings["ui"] = float(OS.get_environment("UI"))
+		if arg == "continue": Game.P.party.append(Rules.new_beast("sowkin", 6)); Game.P.party.append(Rules.new_beast("ewerlin", 7)); Game.save()
+		add_child(M); await w(14); var T: Title = M.title; T.go(arg if arg not in ["", "continue", "flight"] else "home", false); if a.size() > 4: T.pick = a[4]; T._ui_show()
+		if arg == "flight":
+			# title flight : the whole loop, a frame every two seconds, with the clearance under the lens
+			var pics: Array = []; var low := 99.0; T._ui.visible = false; T._shade.visible = false; T.flight.active = false; T._fade = 0.0; T._veil.queue_redraw()
+			for k in 19: var sec := k * 2.0; T.flight.place(sec); var e: Vector3 = T.flight.eye(sec); low = minf(low, e.y - T.flight.top_at(Vector2(e.x, e.z))); await w(6); pics.append(await grab())
+			var fw: int = pics[0].get_width() / 4; var fh: int = pics[0].get_height() / 4; var sheet := Image.create(fw * 4, fh * 5, false, Image.FORMAT_RGB8)
+			for k in pics.size(): pics[k].resize(fw, fh); pics[k].convert(Image.FORMAT_RGB8); sheet.blit_rect(pics[k], Rect2i(0, 0, fw, fh), Vector2i((k % 4) * fw, (k / 4) * fh))
+			sheet.save_jpg(a[0], 0.9); print("beasts [0] least clearance ", low); get_tree().quit(); return
+		T.flight.t = float(a[3]) if a.size() > 3 else 4.0; await w(24); shot(a[0]); return
 	if OS.has_environment("UI"): Game.P.settings["ui"] = float(OS.get_environment("UI"))
-	M.set_script(load("res://src/main.gd")); add_child(M); M.start(); await w(2); Game.P.clock = 0.40
+	M.set_script(load("res://src/main.gd")); add_child(M); M.start(a[1] == "arrival"); await w(2); Game.P.clock = 0.40
 	match a[1]:
+		"arrival":
+			# arrival <seconds> : a moment of the first sight of the village
+			Game.P.clock = 0.40; var A: Arrival = M.ui.get_children().filter(func(c): return c is Arrival)[0]; A.t = float(arg); A.modulate.a = 1.0; await w(4)
 		"village":
 			M.player.cam_yaw = PI * 0.0; await w(20)
 			# village banner | toast: the big moments and the notes, caught mid-way
