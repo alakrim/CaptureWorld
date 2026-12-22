@@ -127,13 +127,14 @@ TY=["oak","birch","pine","giant","mushtree","palm","cactus","deadtree","snowpine
 MIXT=dict(verdant_vale=dict(oak=5,birch=2,bush=7,rock_a=2.2,rock_b=1.6,rock_c=.7,berrybush=1.4),whisperwood=dict(giant=4,oak=6,mushtree=3,fern=12,bush=4,rock_a=1.5,rock_b=1,berrybush=1),mirror_lakes=dict(birch=6,oak=1.5,bush=4,reeds=9,rock_a=2,rock_b=1,berrybush=1),
  sunscar_dunes=dict(cactus=3.2,palm=.7,rock_b=2,rock_c=1.3,deadtree=.6,oreknob=.7),gloomfen=dict(deadtree=6,mushtree=3,reeds=9,fern=5,rock_a=1.5,bush=2),stormcrest=dict(stormpine=5,rock_a=3,rock_b=2.6,rock_c=1.6,bush=2,oreknob=.9),
  frostveil=dict(snowpine=6,rock_b=2,rock_c=1.4,crystal=.6,oreknob=.6),cinderlands=dict(charred=4,rock_b=3,rock_c=2,oreknob=1.2,crystal=.25),sunken_coast=dict(palm=5,coral=3,rock_a=2,rock_b=1,bush=2,reeds=2),hollow_deep=dict(crystal=7,mushtree=5,rock_c=2,rock_b=2,oreknob=1.6,fern=4))
-rng=np.random.default_rng(777); recs=[]; clump=fbm(1/95,2,301); drift=fbm(1/34,2,311); occ=np.zeros((N,N),bool)
+rng=np.random.default_rng(777); recs=[]; clump=fbm(1/95,2,301); drift=fbm(1/34,2,311); grove=ss(.0,.24,fbm(1/62,2,321)); occ=np.zeros((N,N),bool)
 M=230000; gx_=rng.uniform(-H+20,H-20,M); gz_=rng.uniform(-H+20,H-20,M); ii=((gx_+H)/S).astype(int); jj=((gz_+H)/S).astype(int); b_=bid[jj,ii]
 SMALL={"fern","flowerpatch","reeds","bush"}
 for x,z,i,j,b in zip(gx_,gz_,ii,jj,b_):
     mx=MIXT[IDS[b]]; ks=list(mx); tot=sum(mx.values()); 
     if rng.random()>tot/24*(1+2.2*clump[j,i]): continue
     t=ks[np.searchsorted(np.cumsum([mx[k] for k in ks]),rng.random()*tot)]; hh_=h[j,i]; sl=slope[j,i]
+    if t in("oak","birch") and IDS[b]!="whisperwood" and rng.random()>.13+.95*grove[j,i]: continue      # groves with open meadow between them
     if t=="reeds":
         if not -.5<hh_<1.6: continue
     elif t=="coral":

@@ -63,6 +63,23 @@ func _ready() -> void:
 			M.player.cam_dist = 4.4; M.player.cam_pitch = -0.13; M.player.set_lock(null); if a.size() > 3: M.hud.set_process(true)
 			for i in 3: W.eco.spawn("piffinch", 5, M.player.global_position - fb.z * 34 + fb.x * (i * 6 - 4)).alt = 9.0 + i * 2.0
 			await w(4)
+		"cost":
+			# cost <x,z,yaw> : how many triangles and draw calls each kind of thing takes in this view
+			var v := arg.split_floats(","); tp(v[0], v[1], v[2]); M.player.cam_pitch = -0.12; M.hud.visible = false; await w(14); await grab(); M.process_mode = Node.PROCESS_MODE_DISABLED; var kinds := {}
+			for n in M.find_children("*", "GeometryInstance3D", true, false):
+				if not n.is_visible_in_tree(): continue
+				var mesh: Mesh = n.multimesh.mesh if n is MultiMeshInstance3D else (n.mesh if n is MeshInstance3D else null); var k: String = mesh.resource_path.get_file() if mesh else n.get_class(); if k.contains("::") or k == "": k = mesh.get_class() if mesh else n.get_class()
+				if n is MultiMeshInstance3D and mesh and mesh.has_meta("n"): k = str(mesh.get_meta("n"))
+				if not kinds.has(k): kinds[k] = []
+				kinds[k].append(n)
+			var info := func(t: int) -> int: return RenderingServer.get_rendering_info(t)
+			await grab(); var p0: int = info.call(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME); var d0: int = info.call(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME); var rows := []; print("all ", p0, " in ", d0)
+			for k in kinds:
+				for n in kinds[k]: n.visible = false
+				await grab(); rows.append([p0 - int(info.call(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)), d0 - int(info.call(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)), k])
+				for n in kinds[k]: n.visible = true
+			rows.sort_custom(func(a1, b1): return a1[0] > b1[0]); for r in rows.slice(0, 24): print("  %7d tris %4d draws  %s" % r)
+			get_tree().quit(); return
 		"perf":
 			tp(95, 260, -0.7); await w(20); M.player.stick_test = Vector2(0, -1); M.player.sprint = true; var s1 := 0.0; var top := 0.0; Game.P.stamina = 999.0
 			await w(30); M.player.stick_test = Vector2.ZERO; var E: Ecosystem = Game.world.eco; while E.beasts.size() < 40: E.try_spawn(M.player.global_position, true)

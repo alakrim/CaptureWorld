@@ -8,7 +8,7 @@ from sculpt import Mesh, write_glb
 OUT=pathlib.Path(__file__).parents[2]/"assets/props"; W=8.0
 def pillar(r,x,z,w,d,h,far,lean):
     """one block: a chiselled column with ledges, chamfered edges and a gently tilted top"""
-    n=5 if far else 8; a=np.linspace(0,2*np.pi,n,endpoint=False)+np.pi/n+r.uniform(-.10,.10,n); p=np.c_[np.cos(a),np.sin(a)]; p=np.sign(p)*np.abs(p)**.55; p*=np.array([w,d])/2/np.abs(p).max(0); p*=r.uniform(.90,1.06,(n,1))
+    n=5 if far else 8; a=np.linspace(0,2*np.pi,n,endpoint=False)+np.pi/n+r.uniform(-.10,.10,n); p=np.c_[np.cos(a),np.sin(a)]; p=np.sign(p)*np.abs(p)**.62; p*=np.array([w,d])/2/np.abs(p).max(0); p*=r.uniform(.90,1.06,(n,1)); q0=r.uniform(-.55,.55)*(0 if far else 1); p=p@np.array([[np.cos(q0),-np.sin(q0)],[np.sin(q0),np.cos(q0)]])
     lv=[0.,1.] if far else sorted({0.,1.,*np.round(r.uniform(.22,.86,max(1,int(h/3.4))),2)}); tilt=r.uniform(-.16,.16,2); V=[];T=[];rows=[]; off=np.zeros(2); sc=1.
     for k,t in enumerate(lv):
         here=lambda s,y,o:np.c_[x+p[:,0]*s+o[0]+lean[0]*y/h, np.full(n,y), z+p[:,1]*s+o[1]+lean[1]*y/h]
@@ -40,7 +40,7 @@ def build(h,seed,far):
         for j,b in enumerate(B):
             if j!=k: e=np.maximum(np.abs(s[:,0]-b[0])-b[2]/2,np.abs(s[:,2]-b[1])-b[3]/2); occ=np.maximum(occ,np.clip(.42-e*.9,0,1)*(s[:,1]<b[4]+.15))
         lit=(1-.74*occ)*(.66+.34*np.clip(v[:,1]/min(h*.55,4.),0,1))*(.88+.12*np.clip(n[:,1]+.3,0,1)); lit*=np.random.default_rng(seed*7+k).uniform(.90,1.06)
-        M.add(v,np.arange(len(v)).reshape(-1,3),n,np.c_[lit.clip(0,1),np.clip((n[:,1]-.55)*3,0,1)*(v[:,1]>q[4]*.8),np.zeros(len(v))],np.zeros((len(v),2)),"root")
+        M.add(v,np.arange(len(v)).reshape(-1,3),n,np.c_[lit.clip(0,1),np.maximum(np.clip((n[:,1]-.55)*3,0,1)*(v[:,1]>q[4]*.8),.52*(v[:,1]>q[4]-.45)),np.zeros(len(v))],np.zeros((len(v),2)),"root")
     write_glb(OUT/f"cliff_{h}_{seed%10}{'_far' if far else ''}.glb",M); return sum(len(f) for f in M.f) if isinstance(M.f,list) else len(M.f)
 if __name__=="__main__":
     print({f"{h}_{v}{'_far' if far else ''}":build(h,h*10+v,far) for h in(4,8,13) for v in(0,1) for far in(False,True)})

@@ -24,7 +24,7 @@ var _mist_mat: ShaderMaterial
 var _mist_t := 0.0
 func _build_mist() -> void:
 	if Game.quality == 0: return
-	var q := QuadMesh.new(); q.size = Vector2(2, 2); _mist = MultiMesh.new(); _mist.transform_format = MultiMesh.TRANSFORM_3D; _mist.use_custom_data = true; _mist.mesh = q; _mist.instance_count = 36; _mist.visible_instance_count = 0
+	var q := QuadMesh.new(); q.size = Vector2(2, 2); _mist = MultiMesh.new(); _mist.transform_format = MultiMesh.TRANSFORM_3D; _mist.use_custom_data = true; _mist.mesh = q; _mist.instance_count = 121; _mist.visible_instance_count = 0
 	_mist_mat = ShaderMaterial.new(); _mist_mat.shader = load("res://shaders/mist.gdshader"); _mist_mat.set_shader_parameter("noise_tex", Game.world._tex.noise); var m := MultiMeshInstance3D.new(); m.multimesh = _mist; m.material_override = _mist_mat; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.custom_aabb = AABB(Vector3(-4000, -400, -4000), Vector3(8000, 900, 8000)); add_child(m)
 func _lay_mist(at: Vector3) -> void:
 	var W: World = Game.world; var n := 0; var g := 84.0; var ci := int(floor(at.x / g)); var cj := int(floor(at.z / g))
