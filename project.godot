@@ -39,6 +39,14 @@ player_pos={
 "type": "vec3",
 "value": Vector3(0, 0, 0)
 }
+foe_pos={
+"type": "vec3",
+"value": Vector3(0, -900, 0)
+}
+foe_size={
+"type": "float",
+"value": 0.0
+}
 wind={
 "type": "float",
 "value": 1.0

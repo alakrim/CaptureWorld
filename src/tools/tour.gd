@@ -90,6 +90,58 @@ func afloat(id: String, lv: int) -> void:
 	await snap("afloat_" + id)
 	f.queue_free(); W.eco.beasts.erase(f)
 
+# Thirty fights begun among trees: how often is the foe (or the Warden) out of the middle 70 % of the
+# width, or behind a trunk or rock, for more than half a second at a stretch?
+func lens_check() -> void:
+	var W: World = Game.world
+	var r := RandomNumberGenerator.new()
+	r.seed = 7
+	var out := 0
+	var covered := 0
+	var total := 0
+	var shots := 0
+	while total < 30:
+		var from := Vector2(r.randf_range(-250, 330), r.randf_range(-100, 420))
+		var trees := W.props_around(Vector3(from.x, 0, from.y), 25.0).filter(func(q): return q.type in ["oak", "birch", "pine", "giant"])
+		if trees.is_empty(): continue
+		var t: Dictionary = trees[r.randi() % trees.size()]
+		var a := r.randf() * TAU
+		var me := Vector2(t.pos.x, t.pos.z) + Vector2(cos(a), sin(a)) * r.randf_range(2.0, 6.0)
+		var there := me + Vector2.from_angle(r.randf() * TAU) * r.randf_range(5.0, 11.0)
+		if W.height_at(me.x, me.y) < 0.3 or W.height_at(there.x, there.y) < 0.3: continue
+		total += 1
+		await calm(me, r.randf() * TAU)
+		var f: Beast = W.eco.spawn("flora_grazor", 8, Vector3(there.x, W.height_at(there.x, there.y), there.y), 0)
+		f.set_process(false)
+		M.player.set_lock(f)
+		var away := 0
+		var behind := 0
+		var worst_away := 0
+		var worst_behind := 0
+		for k in 90:
+			await w(1)
+			if k < 12: continue                      # the turn towards a new foe
+			var cam: Camera3D = M.player.cam
+			var width := get_viewport().get_visible_rect().size.x
+			var ok := true
+			for p in [f.mid(), M.player.global_position + Vector3(0, 1.2, 0)]:
+				var x := cam.unproject_position(p).x / width
+				if cam.is_position_behind(p) or x < 0.15 or x > 0.85: ok = false
+			away = 0 if ok else away + 1
+			var things := Lens.blockers(M.player.global_position, 24.0)
+			behind = behind + 1 if Lens.hidden(cam.global_position, f.mid(), things) else 0
+			worst_away = maxi(worst_away, away)
+			worst_behind = maxi(worst_behind, behind)
+		if worst_away > 15: out += 1
+		if worst_behind > 15: covered += 1
+		if (worst_away > 15 or worst_behind > 15 or total % 6 == 0) and shots < 9:
+			shots += 1
+			await snap("lens_%02d%s%s" % [total, "_out" if worst_away > 15 else "", "_behind" if worst_behind > 15 else ""])
+		M.player.set_lock(null)
+		f.queue_free()
+		W.eco.beasts.erase(f)
+	print("beasts [0] of ", total, " fights: out of the middle ", out, " (", out * 100 / total, " %), behind trunk or rock ", covered, " (", covered * 100 / total, " %, thinned by the shader)")
+
 # One fight, photographed as it unfolds.
 func duel(name: String, at: Vector2, who: Array, echo := false) -> void:
 	await calm(at, -0.7)
@@ -442,4 +494,52 @@ func _ready() -> void:
 		await duel("two", Vector2(95, 260), [["flora_grazor", 18, 8.0, 3.0], ["flora_grazor", 18, 8.0, -3.0]])
 		await trunk(Vector2(95, 260))
 		await duel("behind", Vector2(95, 260), [["flora_grazor", 18, 8.0, 0.0], ["marauk", 18, -9.0, 2.0]])
+	if wants("lens"):
+		await lens_check()
+	if wants("carter"):
+		Game.P.day = 2
+		Game.P.clock = 0.40
+		Game.P.biomes["whisperwood"] = true
+		for k in ["wood", "stone", "fibre", "sweet_berry", "raw_meat"]: Game.P.inv[k] = 20
+		await calm(Vector2(c.x - 3.0, c.z + 15.5), 0.55)
+		await w(30)
+		await snap("carter_arrives")
+		tp(c.x - 5.0, c.z + 12.6, 0.3)
+		await w(20)
+		await snap("carter_prompt")
+		M.interact()
+		await w(60)
+		await snap("carter_talk")
+		var b: Array = M.dialog.find_children("*", "Button", true, false)
+		b[0].pressed.emit()
+		await w(20)
+		await snap("barter")
+		Trade.take(Trade.offers(2)[0])
+		M.menu.again()
+		await w(20)
+		await snap("barter_done")
+		if M.menu.visible: M.menu.toggle()
+		Game.P.clock = 0.80
+		await w(20)
+		await snap("carter_gone")
+		Game.P.clock = 0.40
+	if wants("rename"):
+		M.menu.open("Beasts")
+		M.menu._sel = Game.P.party[0].uid
+		M.menu.show_tab("Beasts")
+		await w(20)
+		await snap("beast_page")
+		M.menu._renaming = M.menu._sel
+		M.menu._draft = "Cinder"
+		M.menu.again()
+		await w(10)
+		await snap("renaming")
+		Game.rename(Game.P.party[0], "Cinder")
+		M.menu._renaming = ""
+		M.menu.again()
+		await w(10)
+		await snap("renamed")
+		M.menu.toggle()
+		await w(20)
+		await snap("renamed_hud")
 	get_tree().quit()

@@ -70,7 +70,9 @@ func load_save() -> bool:
 	var fresh := P.duplicate(true); P = v
 	for k in fresh: if not P.has(k): P[k] = fresh[k]
 	var keep := func(b): return DB.beasts.has(b.id)
-	P.party = P.party.filter(keep); P.box = P.box.filter(keep); P.active = clampi(int(P.active), 0, maxi(0, P.party.size() - 1)); _camp_catch_up(); return true
+	P.party = P.party.filter(keep); P.box = P.box.filter(keep); P.active = clampi(int(P.active), 0, maxi(0, P.party.size() - 1))
+	for b in P.party + P.box: b["name"] = clean_name(str(b.get("name", "")))
+	_camp_catch_up(); return true
 
 func _notification(w: int) -> void:
 	if w in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_CLOSE_REQUEST] and world: save()
@@ -158,6 +160,21 @@ func gain_beast_xp(b: Dictionary, n: int) -> void:
 func add_bond(b: Dictionary, n: float) -> void:
 	if b.is_empty(): return
 	b.bond = clampf(b.bond + n, 0.0, 100.0); journal.emit("bond", b.id, 0, {"bond": b.bond})
+const NAME_MAX := 14
+## A name as typed or as sent by a stranger: printable, no markup, one to fourteen characters, or "".
+static func clean_name(s: String) -> String:
+	var out := ""
+	for ch in s.left(64):
+		var u := ch.unicode_at(0)
+		if u < 32 or (u >= 127 and u < 160) or (u >= 0x200B and u <= 0x206F) or u == 0xFEFF or ch in "[]<>{}\\|": continue
+		if ch == " " and (out == "" or out.ends_with(" ")): continue
+		out += ch
+	return out.lstrip("+ ").left(NAME_MAX).strip_edges()
+## Gives a companion its own name; an empty one, or its kind's name, takes it back off.
+func rename(b: Dictionary, s: String) -> void:
+	var n := clean_name(s)
+	b["name"] = "" if n == DB.beasts[b.id].name else n
+	party_changed.emit(); save()
 func bname(b: Dictionary) -> String: return b.name if b.get("name", "") != "" else DB.beasts[b.id].name
 func see(id: String) -> void:
 	if not P.seen.has(id): P.seen[id] = true; journal.emit("seen", id, 1, {}); toast.emit("New in the bestiary: %s" % DB.beasts[id].name, Rules.RARITY_COLOR[DB.beasts[id].rarity])

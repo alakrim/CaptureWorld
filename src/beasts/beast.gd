@@ -280,6 +280,24 @@ func _steer() -> Vector3:
 			# match the Warden's pace, then close the gap: runs beside, not behind
 			var go := Vector3(to.x, 0, to.z) * 1.6 + (Vector3(target.vel.x, 0, target.vel.z) if target is Player else Vector3.ZERO); return go.limit_length(maxf(rs, 13.0))
 	to.y = 0.0; return to.normalized() * sp if to.length() > 0.05 else Vector3.ZERO
+var _veiled := 0.0
+## How much to thin out: a flyer about to fill the lens, or a companion cut by the edge of the picture.
+func _veil(cam: Camera3D) -> float:
+	var flyer := loco in ["flying", "hover"] and kind != COMPANION
+	if not flyer and kind != COMPANION: return 0.0
+	var pl: Player = Game.world.main.player if Game.world and Game.world.main else null
+	if pl == null or pl.riding or pl.busy: return 0.0
+	var at := mid()
+	var d := cam.global_position.distance_to(at)
+	if flyer:
+		if d > cam.global_position.distance_to(pl.global_position) + 1.0: return 0.0
+		return clampf((2.0 + model.radius() * 1.6 - d) / 1.6, 0.0, 0.82)
+	if owner_id != Net.me() or model.size < 1.4 or cam.is_position_behind(at): return 0.0
+	var view := cam.get_viewport().get_visible_rect().size
+	var s := cam.unproject_position(at)
+	var reach := absf(cam.unproject_position(at + cam.global_basis.x * model.radius()).x - s.x)
+	var over := maxf(reach - s.x, s.x + reach - view.x)          # how far it hangs past a side
+	return clampf(over / maxf(1.0, reach), 0.0, 0.75)
 ## A companion that stands between the lens and its foe steps out of the way.
 func _off_the_view(foe: Vector3) -> Vector3:
 	var cam := get_viewport().get_camera_3d()
@@ -316,7 +334,11 @@ func _move(want: Vector3, dt: float) -> void:
 	if not dead: model.pose = "sleep" if asleep() else ("fly" if flying and alt > 1.0 else ("swim" if loco == "water" or afloat else ("graze" if state in ["graze", "eat"] else ("sit" if kind == COMPANION and _still > 5.0 else ("alert" if state in ["alert"] or _cast > 0.0 else "idle")))))
 	if is_instance_valid(target) and state in ["alert", "fight", "approach", "follow"]: var a := wrapf(atan2(-(target.global_position.x - p.x), -(target.global_position.z - p.z)) - yaw, -PI, PI); model.look_yaw = lerpf(model.look_yaw, clampf(a, -1.0, 1.0), minf(1.0, dt * 5.0))
 	else: model.look_yaw = lerpf(model.look_yaw, 0.0, minf(1.0, dt * 3.0))
-	if model.outline: model.mat.next_pass = model.outline if cd < 2500.0 else null
+	var veil := _veil(cam) if cam and not dead else 0.0
+	if veil != _veiled:
+		_veiled = move_toward(_veiled, veil, dt * 4.0)
+		model.mat.set_shader_parameter("veil", _veiled)
+	if model.outline: model.mat.next_pass = model.outline if cd < 2500.0 and _veiled < 0.25 else null
 	model.motion.near = cd < 1000.0
 	if cd < 900.0 and not dead and FX.one.on: FXElements.aura(FX.one, self, dt, 1.0 if kind == COMPANION else 0.5)
 	if cd < 4900.0 or (cd < 22500.0 and Engine.get_process_frames() % 3 == nid % 3): model.animate(dt if cd < 4900.0 else dt * 3.0)

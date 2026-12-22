@@ -202,6 +202,10 @@ var swing := 0.0              # the lens steps aside from trunks and rocks; cont
 var pull := 1.0
 var _aside := Vector2(0, 1)
 var _look := 0.0
+var _turn := 0.0              # extra turn of the view that keeps Warden and foe both in the picture
+func _half_tan() -> float:
+	var view := get_viewport().get_visible_rect().size
+	return tan(deg_to_rad(cam.fov) * 0.5) * view.x / maxf(1.0, view.y)
 # Looks for a clear view a few times a second and eases into it.
 func _clear_view(focus: Vector3, shift: float, dist: float, dt: float) -> void:
 	_look -= dt
@@ -209,18 +213,18 @@ func _clear_view(focus: Vector3, shift: float, dist: float, dt: float) -> void:
 		_look = 0.12
 		_aside = Vector2(0, 1)
 		if not (busy or gliding or climbing or Game.world.headless):
-			var targets := [[global_position + Vector3(0, 1.25 + model.position.y, 0), 6.0]]
+			var targets := [[global_position + Vector3(0, 1.25 + model.position.y, 0), 5.0]]
 			var far := dist
 			if lock:
 				var wide := Vector3(cos(cam_yaw), 0, -sin(cam_yaw)) * lock.model.radius() * 0.8
-				targets.append([lock.mid(), 6.0])
-				targets.append([lock.mid() + wide, 2.5])
-				targets.append([lock.mid() - wide, 2.5])
+				targets.append([lock.mid(), 3.0])          # trunks before the foe also thin out, so swinging matters less
+				targets.append([lock.mid() + wide, 1.0])
+				targets.append([lock.mid() - wide, 1.0])
 				for b in CombatMarks.attackers(self):
-					if b != lock: targets.append([b.mid(), 2.0])
+					if b != lock: targets.append([b.mid(), 1.0])
 				targets.append([lock.global_position + Vector3(0, lock.model.height() * 0.9, 0), 2.0])
 				far += global_position.distance_to(lock.global_position)
-			_aside = Lens.pick(focus, cam_yaw, cam_pitch, shift, dist, targets, Lens.blockers(focus, minf(far + 6.0, 32.0)), swing, pull)
+			_aside = Lens.pick(focus, cam_yaw, cam_pitch, shift, dist, _half_tan(), targets, Lens.blockers(focus, minf(far + 6.0, 32.0)), swing, pull)
 	swing = lerpf(swing, _aside.x, minf(1.0, dt * 4.0))
 	pull = lerpf(pull, _aside.y, minf(1.0, dt * (6.0 if _aside.y < pull else 2.5)))
 
@@ -229,12 +233,24 @@ func _camera(dt: float) -> void:
 	if lock and not busy: var d := lock.global_position - global_position; if d.length() > 1.0: cam_yaw = lerp_angle(cam_yaw, atan2(-d.x, -d.z), minf(1.0, dt * 1.7)); dist += clampf(lock.model.size * 1.3, 0.5, 8.5)
 	_battle = lerpf(_battle, 1.0 if lock and not busy and not riding else 0.0, minf(1.0, dt * 2.6)); dist += _battle * 0.7; focus.y += _battle * 0.40 # stand aside, so the Warden never hides the duel
 	_clear_view(focus, 0.62 + _battle * 1.05, dist, dt)
-	var q := Basis.from_euler(Vector3(cam_pitch - _battle * 0.05 - (clampf(seat_back * 0.05, 0.05, 0.22) if riding else 0.0), cam_yaw + swing, 0)); focus += q.x * (0.62 + _battle * 1.05); var want := focus + q.z * dist * pull
+	var q := Basis.from_euler(Vector3(cam_pitch - _battle * 0.05 - (clampf(seat_back * 0.05, 0.05, 0.22) if riding else 0.0), cam_yaw + swing, 0)); focus += q.x * (0.62 + _battle * 1.05); var want := focus + q.z * dist * pull; want.y += maxf(0.0, pull - 1.0) * dist * 0.3
 	# hewn faces stand a little in front of the slope behind them, so the lens keeps a shoulder's width from both sides
 	for k in range(1, 11): var s := focus.lerp(want, k / 10.0); if s.y < _wall(s, q.x) + 0.35: want = focus.lerp(want, maxf(0.16, (k - 1.0) / 10.0)); want.y = maxf(want.y, Game.world.height_at(want.x, want.z) + 0.4); break
 	if Game.world.height_at(want.x, want.z) < 0.0: want.y = maxf(want.y, 0.55)   # stay above the water line
-	cam.global_position = cam.global_position.lerp(want, minf(1.0, dt * 14.0)) if cam.global_position.distance_to(want) < 20.0 else want; var tr := FX.one.shake * FX.one.shake; cam.global_basis = q * Basis.from_euler(Vector3(sin(_t * 47.0) + sin(_t * 31.0), sin(_t * 41.0 + 1.0) + sin(_t * 27.0), sin(_t * 37.0 + 2.0)) * tr * 0.020); cam.fov = lerpf(cam.fov, 62.0 if speed_now > 7.0 else 55.0, dt * 3.0)
+	cam.global_position = cam.global_position.lerp(want, minf(1.0, dt * 14.0)) if cam.global_position.distance_to(want) < 20.0 else want; var tr := FX.one.shake * FX.one.shake; cam.global_basis = q * Basis.from_euler(Vector3(sin(_t * 47.0) + sin(_t * 31.0), sin(_t * 41.0 + 1.0) + sin(_t * 27.0), sin(_t * 37.0 + 2.0)) * tr * 0.020); _keep_both(dt); cam.fov = lerpf(cam.fov, 62.0 if speed_now > 7.0 else 55.0, dt * 3.0)
 	_talk_camera(dt)
+# With a foe held, the view turns (and dips) from wherever the lens really is, so neither leaves the middle.
+func _keep_both(dt: float) -> void:
+	var turn := 0.0
+	var held: bool = lock != null and not busy
+	if held: turn = Lens.frame(cam.global_position, cam_yaw + swing, global_position + Vector3(0, 1.2, 0), lock.mid(), _half_tan())[0]
+	_turn = lerp_angle(_turn, turn, minf(1.0, dt * 9.0))
+	var tip := -atan2(maxf(0.0, pull - 1.0) * cam_dist * 0.3, cam_dist * pull)
+	if absf(_turn) > 0.001 or tip < 0.0: cam.global_basis = Basis(Vector3.UP, _turn) * cam.global_basis * Basis(Vector3.RIGHT, tip)
+	# trunks and crowns in front of the foe thin out, as they do before the Warden
+	RenderingServer.global_shader_parameter_set("foe_pos", lock.mid() if held else Vector3(0, -900, 0))
+	RenderingServer.global_shader_parameter_set("foe_size", lock.model.radius() if held else 0.0)
+
 func _wall(p: Vector3, side: Vector3) -> float: var s := side * 0.9; return maxf(Game.world.height_at(p.x, p.z), maxf(Game.world.height_at(p.x + s.x, p.z + s.z), Game.world.height_at(p.x - s.x, p.z - s.z)) - 0.9)
 func pose(dt: float) -> void: act = maxf(0.0, act - dt * 2.0); motion.step(dt); _gear()
 ## Plays a gesture: throw, chop, pick, wave, point. `act` stays above zero while hands are busy.

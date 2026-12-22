@@ -197,6 +197,7 @@ func _process(dt: float) -> void:
 	_sense()
 	_status.refresh(main, pl, _war, dt)
 	_quest.refresh(main, _war, dt)
+	_quest.modulate.a = move_toward(_quest.modulate.a, 0.0 if _war else 1.0, dt * 6.0)      # tasks wait while a fight is on
 	_quest.position.y = move_toward(_quest.position.y, 62.0 if _status.calm else 132.0, dt * 500.0)
 	_compass.refresh(main, pl, dt)
 	_plate.refresh(pl, size, dt)

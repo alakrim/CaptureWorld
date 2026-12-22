@@ -47,7 +47,7 @@ func _drop(id: int) -> void:
 func _process(dt: float) -> void:
 	if not online or Game.world == null or Game.world.main.player == null or multiplayer.get_peers().is_empty(): return
 	_t += dt; if _t < 0.1: return
-	_t = 0.0; var p: Player = Game.world.main.player; var c := p.companion; var cb := [] if c == null or not is_instance_valid(c) else [c.data.id, c.global_position, c.yaw, c.hp_ratio(), int(c.data.level), c.model.pose]
+	_t = 0.0; var p: Player = Game.world.main.player; var c := p.companion; var cb := [] if c == null or not is_instance_valid(c) else [c.data.id, c.global_position, c.yaw, c.hp_ratio(), int(c.data.level), c.model.pose, String(c.data.get("name", ""))]
 	me_state.rpc(p.global_position, p.yaw, p.crouching, p.downed, cb)
 	if multiplayer.is_server():
 		clock.rpc(Game.P.clock, Game.P.day)
@@ -65,7 +65,16 @@ func _process(dt: float) -> void:
 	if r.companion == null or not is_instance_valid(r.companion) or r.companion.data.id != cb[0]:
 		if r.companion and is_instance_valid(r.companion): r.companion.queue_free()
 		var b := Beast.new(); b.owner_id = id; b.nid = -id; E.add_child(b); b.setup(Rules.new_beast(cb[0], cb[4]), Beast.PUPPET, cb[1]); E.beasts.append(b); r.companion = b
+	if cb.size() > 6 and cb[6] is String: _tag(r.companion, Game.clean_name(cb[6]))
 	r.companion.net_pos = cb[1]; r.companion.net_yaw = cb[2]; r.companion.data.hp = cb[3] * r.companion.max_hp(); r.companion.state = "fly" if cb[5] == "fly" else "idle"; r.companion.dead = cb[3] <= 0.0
+# A friend's companion wears its name, if it has one.
+func _tag(c: Beast, n: String) -> void:
+	if c.data.get("name", "") == n: return
+	c.data["name"] = n
+	var l: Label3D = c.get_node_or_null("Name")
+	if l == null:
+		l = Label3D.new(); l.name = "Name"; l.billboard = BaseMaterial3D.BILLBOARD_ENABLED; l.font = UI.display(); l.font_size = 36; l.pixel_size = 0.0045; l.modulate = UI.CREAM; l.outline_modulate = Color(UI.INK, 0.95); l.outline_size = 12; c.add_child(l)
+	l.text = n; l.position.y = c.model.crown() + 0.3
 @rpc("authority", "unreliable_ordered") func wild(L: Array, first: bool, all: Array) -> void:
 	if Game.world == null: return
 	var E: Ecosystem = Game.world.eco

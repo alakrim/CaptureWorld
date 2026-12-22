@@ -3,7 +3,8 @@ class_name Lens
 ## swings of the camera are tried against upright cylinders, without physics.
 
 const SWINGS := [0.0, 0.28, -0.28, 0.55, -0.55, 0.85, -0.85, 1.15, -1.15]
-const PULLS := [1.0, 0.68]
+const PULLS := [1.0, 0.68, 1.4, 1.9]     # closer, or back and higher
+const MIDDLE := 0.62          # Warden and foe stay within this share of the half width
 static var _size := {}        # prop type -> [half width, height] of its mesh
 
 ## Things that can hide someone near `at`: [x, z, radius, bottom, top].
@@ -47,18 +48,38 @@ static func hidden(eye: Vector3, to: Vector3, things: Array) -> bool:
 		if maxf(y0, y1) > b[3] and minf(y0, y1) < b[4]: return true
 	return false
 
+## Where the lens stands for a swing and pull: pulling back also climbs.
+static func eye(focus: Vector3, q: Basis, shift: float, dist: float, pull: float) -> Vector3:
+	var at: Vector3 = focus + q.x * shift + q.z * dist * pull
+	at.y += maxf(0.0, pull - 1.0) * dist * 0.3
+	return at
+
+## How far the view must turn from `yaw` so both points lie in the middle of the picture (0 when they
+## already do), and whether that is possible at all from here.
+static func frame(from: Vector3, yaw: float, a: Vector3, b: Vector3, half_tan: float) -> Array:
+	var lim := atan(MIDDLE * half_tan)
+	var x := wrapf(atan2(from.x - a.x, from.z - a.z) - yaw, -PI, PI)
+	var y := wrapf(atan2(from.x - b.x, from.z - b.z) - yaw, -PI, PI)
+	var lo := maxf(x, y) - lim
+	var hi := minf(x, y) + lim
+	if lo <= hi: return [lerpf(clampf(0.0, lo, hi), (x + y) * 0.5, 0.45), true]     # in bounds, leaning to centre both
+	return [(x + y) * 0.5, false]
+
 ## The swing and pull to use, staying with the present ones unless another is clearly better.
-static func pick(focus: Vector3, yaw: float, pitch: float, shift: float, dist: float, targets: Array, things: Array, swing: float, pull: float) -> Vector2:
+static func pick(focus: Vector3, yaw: float, pitch: float, shift: float, dist: float, half_tan: float, targets: Array, things: Array, swing: float, pull: float) -> Vector2:
 	var best := Vector2(0.0, 1.0)
 	var low := 1e9
 	for s in SWINGS:
+		var q := Basis.from_euler(Vector3(pitch, yaw + s, 0))
 		for p in PULLS:
-			var q := Basis.from_euler(Vector3(pitch, yaw + s, 0))
-			var eye: Vector3 = focus + q.x * shift + q.z * dist * p
-			eye.y = maxf(eye.y, Game.world.height_at(eye.x, eye.z) + 0.4)
-			var cost: float = absf(s) * 1.5 + (1.0 - p) * 2.0 + absf(s - swing) * 0.8 + absf(p - pull)
+			var from := eye(focus, q, shift, dist, p)
+			from.y = maxf(from.y, Game.world.height_at(from.x, from.z) + 0.4)
+			var cost: float = absf(s) * 2.6 + absf(p - 1.0) * 2.0 + absf(s - swing) * 0.8 + absf(p - pull)
+			if targets.size() > 1:
+				var f := frame(from, yaw + s, targets[0][0], targets[1][0], half_tan)
+				cost += absf(f[0]) * 1.5 + (0.0 if f[1] else 40.0)
 			for t in targets:
-				if hidden(eye, t[0], things): cost += t[1]
+				if hidden(from, t[0], things): cost += t[1]
 			if cost < low:
 				low = cost
 				best = Vector2(s, p)

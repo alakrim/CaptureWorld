@@ -104,7 +104,7 @@ func _measure(b: Dictionary) -> Dictionary:
 	out.sit = asin(clampf((float(out.hind) * 0.60 - 0.02) / maxf(0.25, cz - fz), 0.45, 0.80)); out["crown"] = crown; return out
 func height() -> float: return size * {"sauropod": 2.2, "strider": 1.6, "cervine": 1.6, "serpent": 1.2, "treant": 1.4, "jelly": 1.2}.get(body, 1.25)
 ## How deep it sits when out of its depth: about to the chest.
-func draught() -> float: return clampf(rest_root.y * size * 0.92, height() * 0.26, height() * 0.55)
+func draught() -> float: return clampf(rest_root.y * size * 0.92, height() * 0.26, height() * 0.55) * lerpf(0.55, 1.0, smoothstep(0.8, 1.8, size))
 ## Highest point of the model in its rest pose: antlers, crests and all.
 func crown() -> float: return maxf(float(geo.crown) * size, height()) * scale.y
 static var _seats := {}

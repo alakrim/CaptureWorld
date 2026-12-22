@@ -1,7 +1,7 @@
 class_name Main extends Node3D
 ## Wires the systems together: title, village, camp, interaction, rewards, travel hazards.
 
-const NPC_NAMES := {"npc_elder": "Elder Maren", "npc_smith": "Tovik the smith", "npc_scout": "Iselle the scout", "npc_healer": "Brother Anselm"}
+const NPC_NAMES := {"npc_elder": "Elder Maren", "npc_smith": "Tovik the smith", "npc_scout": "Iselle the scout", "npc_healer": "Brother Anselm", "npc_trader": Trade.NAME}
 const EVO_NODE := {"cinderlands": ["oreknob", "cinder_core"], "frostveil": ["crystal", "rime_crystal"], "hollow_deep": ["crystal", "night_ink"], "stormcrest": ["oreknob", "storm_shard"], "sunscar_dunes": ["oreknob", "geode_heart"], "sunken_coast": ["coral", "tide_pearl"], "whisperwood": ["giant", "elder_seed"], "mirror_lakes": ["reeds", "dream_shell"], "verdant_vale": ["berrybush", "dawn_glass"], "gloomfen": ["mushtree", "venom_gland"]}
 var W: World
 var player: Player
@@ -109,7 +109,9 @@ class NPC extends Player:
 	var look := ""
 	var home_yaw := 0.0
 	var _greeted := false
-	func _ready() -> void: model = make_human(look, self); yaw = home_yaw
+	func _ready() -> void:
+		model = make_human("npc_healer" if look == "npc_trader" else look, self); yaw = home_yaw
+		if look == "npc_trader": Carter.dress(model)
 	func _process(dt: float) -> void:
 		var p: Player = Game.world.main.player; if p == null: return
 		_t += dt; var d := p.global_position - global_position; if d.length() > 60.0: return
@@ -195,7 +197,7 @@ func _process(dt: float) -> void:
 	if Game.altar != "" and not Game.altar in Game.P.get("altars", []): Game.P["altars"] = Game.P.get("altars", []) + [Game.altar]; Game.toast.emit("The altar notices you", Color("#a0fff0"))
 	if Game.altar != "": Game.journal.emit("reach", Game.altar, 1, {})
 	var mark := Landmarks.near(p); if mark != "" and Game.find_landmark(mark): Game.toast.emit(Landmarks.by_id(mark).lore, Color("#f4e4c0"))
-	_find_use(p); _forage(p)
+	_find_use(p); _forage(p); _tend_carter()
 	for q in W.eco.near(p, 24.0): if q.kind != Beast.COMPANION and not Game.P.seen.has(q.data.id): Game.see(q.data.id)
 func _find_use(p: Vector3) -> void:
 	_use = {}; hud.hint = ""; if player.busy or player.riding: return
@@ -282,6 +284,9 @@ func _forage(p: Vector3) -> void:
 	pickups.append({"item": item, "pos": s, "node": W.place_static("pickup", s, randf() * 6.0, 1.1)})
 func _talk(n: Dictionary) -> void:
 	player.busy = true; hud.visible = false; talking_to = n.id; var who: String = NPC_NAMES[n.id]; player.talk_to(n.node)
+	if n.id == "npc_trader":
+		var line: String = Trade.LATE if Game.P.clock > Trade.UNTIL - 0.04 else Trade.GREET[(int(Game.P.day) / Trade.EVERY) % Trade.GREET.size()]
+		dialog.say(who, line, [["Barter", func(): menu.open("Trade")], ["Farewell"]]); return
 	for id in Game.P.quests: var q: Dictionary = DB.quest_by_id[id]; if q.giver == n.id and Game.quest_complete(id): dialog.say(who, q.done if q.done != "" else "Good. I had a feeling about you, and I am rarely glad about those.", [["Thank you", func(): Game.quest_turn_in(id)]]); return
 	for q in DB.quests: if q.giver == n.id and Game.quest_available(q): dialog.say(who, q.intro, [["I will do it", func(): Game.quest_start(q.id)], ["Not now"]]); return
 	for id in Game.P.quests: var q: Dictionary = DB.quest_by_id[id]; if q.giver == n.id: dialog.say(who, "Still working on \"%s\"? Take your time. The beasts do." % q.name, [["On my way"]]); return
@@ -369,6 +374,26 @@ func markers() -> Array:
 	if ng == "": if player.global_position.distance_to(W.site_pos("hearthwall")) > 60: out.append([W.site_pos("hearthwall"), Color("#ffd070")])
 	for id in Game.P.quests: var q: Dictionary = DB.quest_by_id[id]; for i in q.steps.size(): if q.steps[i].type in ["reach", "echo"] and Game.P.quests[id].prog[i] < 1: out.append([W.site_pos(q.steps[i].target), Color("#7af0e0")]); break
 	return out
+
+# ---- the carter ----
+var _carter := {}               # {node, cart, solid} while he is in the village
+# He comes with the morning and is gone by dusk, every third day.
+func _tend_carter() -> void:
+	var here := Trade.is_here(int(Game.P.day), Game.P.clock)
+	if here == not _carter.is_empty() or talking_to == "npc_trader": return
+	if not here:
+		npcs = npcs.filter(func(n): return n.id != "npc_trader")
+		W.solids.erase(_carter.solid); W.solids.erase(_carter.stand)
+		_carter.node.queue_free(); _carter.cart.queue_free(); _carter = {}
+		return
+	var c := W.site_pos("hearthwall")
+	var p := c + Vector3(-5.6, 0, 10.6); p.y = W.height_at(p.x, p.z)
+	var q := c + Vector3(-8.0, 0, 11.6); q.y = W.height_at(q.x, q.z)
+	var n := NPC.new(); n.look = "npc_trader"; W.add_child(n); n.global_position = p; n.home_yaw = atan2(-(c.x - p.x), -(c.z - p.z))
+	_carter = {"node": n, "cart": W.place_static("cart", q, atan2(c.x - q.x, c.z - q.z) + 1.2, 1.15), "solid": [q, 1.1], "stand": [p, 0.35]}
+	W.solids.append(_carter.solid); W.solids.append(_carter.stand)
+	npcs.append({"node": n, "id": "npc_trader", "pos": p})
+	if player.global_position.distance_to(c) < 120.0: Game.toast.emit("%s has set down his cart at Hearthwall" % Trade.NAME.get_slice(" ", 0), Color("#f4e4c0")); Sfx.play("toast", 0.9, -8.0)
 
 # ---- camp ----
 func stations() -> Dictionary:

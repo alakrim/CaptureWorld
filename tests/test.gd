@@ -29,6 +29,8 @@ func landmarks() -> void:
 
 func rules() -> void:
 	landmarks()
+	trade()
+	names()
 	ok(DB.order.size() == 150, "150 beasts"); var names := {}; for id in DB.order: names[DB.beasts[id].name] = true
 	ok(names.size() == 150, "names are unique")
 	for id in DB.order:
@@ -81,6 +83,60 @@ func eco() -> void:
 					if q.loco == "water" and g > 1.0: ok(false, "%s stranded on land in %s" % [q.data.id, b])
 		ok(peak > 3, b + " is inhabited"); ok(peak <= 100, b + " is not flooded (%d)" % peak); print("   %-14s peak %2d  %s" % [b, peak, st])
 	print("   species met %d, hunting samples %d, flying samples %d" % [seen.size(), hunts, fly]); ok(seen.size() > 30, "variety"); ok(fly > 50, "beasts fly")
+
+func trade() -> void:
+	var offers: Array = Trade.data().offers
+	var ids := {}
+	ok(offers.size() >= 16, "about sixteen offers (%d)" % offers.size())
+	for o in offers:
+		ids[o.id] = true
+		ok(o.line != "", o.id + " has something to say")
+		if o.has("biome"): ok(DB.biomes.has(o.biome), o.id + " country " + o.biome)
+		for side in [o.give, o.get]:
+			for k in side:
+				ok(DB.items.has(k), o.id + " item " + k)
+				if DB.items.has(k): ok(Trade.worth(k) > 0.0, o.id + " has a worth for " + k)
+		# every swap loses at least a tenth, and no recipe gains, so no round of trades and crafting can pay
+		ok(Trade.value(o.get) <= Trade.value(o.give) * 0.9, "%s cannot be cycled: gives %.0f for %.0f" % [o.id, Trade.value(o.get), Trade.value(o.give)])
+	ok(ids.size() == offers.size(), "offer ids are unique")
+	for i in DB.items:
+		var r: Dictionary = DB.items[i].recipe
+		if r.is_empty(): continue
+		ok(Trade.worth(i) * (2.0 if i == "stone_rough" else 1.0) <= Trade.value(r) + 0.001, i + " is worth no more than its parts")
+	var seen := {}
+	var same := true
+	for day in range(2, 302, Trade.EVERY):
+		var a: Array = Trade.offers(day).map(func(o): return o.id)
+		same = same and a == Trade.offers(day).map(func(o): return o.id)
+		ok(a.size() >= 3 and a.size() <= 5, "three to five offers on day %d" % day)
+		var uniq := {}
+		for x in a: uniq[x] = true; seen[x] = true
+		ok(uniq.size() == a.size(), "no offer twice on day %d" % day)
+	ok(same, "a day's cart is always the same")
+	ok(seen.size() == offers.size(), "every offer turns up in time (%d)" % seen.size())
+	ok(Trade.is_here(2, 0.4) and not Trade.is_here(3, 0.4) and not Trade.is_here(2, 0.9) and Trade.is_here(5, 0.5), "every third day, morning to dusk")
+	var was: Dictionary = Game.P.duplicate(true)
+	var o: Dictionary = offers[0]
+	Game.P.inv = o.give.duplicate()
+	for k in o.give: Game.P.inv[k] = int(o.give[k]) * 3
+	ok(Trade.take(o) and Trade.take(o) and not Trade.take(o), "two swaps a visit, then sold out")
+	ok(Game.count(o.get.keys()[0]) == 2 * int(o.get.values()[0]), "the goods arrive")
+	Game.P = was
+
+func names() -> void:
+	ok(Game.clean_name("  Ember   Jack  ") == "Ember Jack", "names are trimmed")
+	ok(Game.clean_name("[b]x[/b]<i>") == "bx/bi", "markup is stripped")
+	ok(Game.clean_name("a\nb\tc") == "abc", "control characters are stripped")
+	ok(Game.clean_name("abcdefghijklmnopqrstuvwxyz").length() == Game.NAME_MAX, "fourteen at most")
+	ok(Game.clean_name("   ") == "" and Game.clean_name("+5 Wood") == "5 Wood", "blank is none, and no leading plus")
+	var was: Dictionary = Game.P.duplicate(true)
+	var b := Rules.new_beast("ignis", 5)
+	Game.P.party = [b]
+	Game.rename(b, "Cinder")
+	ok(Game.bname(b) == "Cinder", "a companion answers to its new name")
+	Game.rename(b, "")
+	ok(Game.bname(b) == DB.beasts.ignis.name, "and to its kind's name again")
+	Game.P = was
 
 func story() -> void:
 	await boot(); calm(); var P: Dictionary = Game.P; var guard := 0

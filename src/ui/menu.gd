@@ -5,7 +5,7 @@ class_name GameMenu extends Control
 const TABS := ["Beasts", "Bestiary", "Bag", "Craft", "Build", "Tasks", "Map", "Co-op", "Options"]
 const ICONS := ["paw", "book", "satchel", "hammer", "build", "scroll", "map", "coop", "gear"]
 const TITLES := {"Beasts": "Your beasts", "Bestiary": "Bestiary", "Bag": "Satchel", "Craft": "Craft", "Build": "Camp", "Tasks": "Tasks",
-	"Map": "The island", "Co-op": "Walk together", "Options": "Options"}
+	"Trade": "Barter", "Map": "The island", "Co-op": "Walk together", "Options": "Options"}
 const RAIL := 76.0
 
 var main: Node
@@ -15,6 +15,8 @@ var stage: BeastStage
 var _tabs := {}
 var _sel := ""                   # beast uid or bestiary id
 var _item := ""                  # picked item, recipe, structure or task
+var _renaming := ""           # uid of the beast whose name is being typed
+var _draft := ""
 var _part := 0                   # section of the beast page
 var _land := ""                  # bestiary filter
 var _confirm := ""
@@ -119,6 +121,8 @@ func toggle() -> void:
 		create_tween().tween_property(self, "modulate:a", 1.0, 0.16)
 	else:
 		_confirm = ""
+		_renaming = ""
+		if tab == "Trade": tab = "Beasts"
 
 func open(t: String) -> void:
 	_sel = ""
@@ -158,6 +162,7 @@ func show_tab(t: String) -> void:
 		"Build": MenuItems.build(self)
 		"Tasks": MenuBook.tasks(self)
 		"Map": MenuMap.build(self)
+		"Trade": MenuTrade.build(self)
 		"Co-op": MenuOptions.coop(self)
 		"Options": MenuOptions.options(self)
 	if turned:

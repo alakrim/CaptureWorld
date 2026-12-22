@@ -47,7 +47,19 @@ static func build(m: GameMenu) -> void:
 		UI.text(c, c.size * 0.5 + Vector2(0, 8), str(int(b.level)), 22, UI.CREAM, 1, UI.display(), false))
 	var names := Kit.vbox(top, -2)
 	names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	Kit.label(names, Game.bname(b), 28, rare.lerp(UI.CREAM, 0.6), UI.display())
+	if m._renaming == b.uid: _name_field(m, names, b)
+	else:
+		var line := Kit.hbox(names, 6)
+		Kit.label(line, Game.bname(b), 28, rare.lerp(UI.CREAM, 0.6), UI.display())
+		Kit.tile(line, Vector2(44, 40), func(c: Kit.Tile):
+			UI.diamond(c, c.size * 0.5, 14.0, Color(UI.DEEP, 0.85), Color(UI.BRASS, 0.8), 1.2)
+			var at := c.size * 0.5
+			c.draw_line(at + Vector2(-4, 5), at + Vector2(5, -4), UI.CREAM, 3.0, true)
+			c.draw_line(at + Vector2(-6, 7), at + Vector2(-4, 5), UI.BRASS.lightened(0.3), 2.0, true),
+			func():
+				m._renaming = b.uid
+				m._draft = Game.bname(b)
+				m.again()).tooltip_text = "Rename"
 	Kit.label(names, "%s  ·  %s" % [d.title, d.rarity.capitalize()], 15, UI.FADED)
 	Kit.hearts(top, b.bond).size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var chips := Kit.hbox(v, 6)
@@ -79,6 +91,31 @@ static func build(m: GameMenu) -> void:
 		2: _growth(m, col, b, d)
 		3: _care(m, col, b, d)
 	m.keep_scroll("beast%d" % m._part, col)
+
+# The name turns into a line to type in; the phone's keyboard opens by itself.
+static func _name_field(m: GameMenu, at: Node, b: Dictionary) -> void:
+	var row := Kit.hbox(at, 6)
+	var f := LineEdit.new()
+	f.text = m._draft
+	f.max_length = Game.NAME_MAX
+	f.placeholder_text = DB.beasts[b.id].name
+	f.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	f.custom_minimum_size = Vector2(150, 44)
+	f.add_theme_font_override("font", UI.display())
+	f.add_theme_font_size_override("font_size", 22)
+	row.add_child(f)
+	var done := func():
+		m._renaming = ""
+		Game.rename(b, m._draft)
+		m.main.sync_companion()
+		m.again()
+	f.text_changed.connect(func(t): m._draft = t)
+	f.text_submitted.connect(func(_t): done.call())
+	Kit.button(row, "Keep", done, true, true, "check")
+	(func():
+		if is_instance_valid(f) and f.is_inside_tree():
+			f.grab_focus()
+			f.caret_column = f.text.length()).call_deferred()
 
 static func _medal(m: GameMenu, row: Node, q: Dictionary, sel: Dictionary, lead: bool) -> void:
 	var d: Dictionary = DB.beasts[q.id]
