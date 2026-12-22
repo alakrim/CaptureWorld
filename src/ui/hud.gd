@@ -108,6 +108,7 @@ func _on_leveled(what: String) -> void:
 
 func _on_journal(ev: String, target: String, _amount: float, _info: Dictionary) -> void:
 	if ev == "discover" and DB.biomes.has(target): _new_land = DB.biomes[target].name
+	elif ev == "landmark": _banner.push(Landmarks.by_id(target).name, "A place found", "pin", UI.BRASS)
 	elif ev == "capture" and DB.beasts.has(target):
 		_banner.push(DB.beasts[target].name, "A bond is made", "bondstone", Color("#8fe8e0"), target)
 

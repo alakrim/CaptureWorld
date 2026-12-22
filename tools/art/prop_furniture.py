@@ -14,7 +14,23 @@ def flame(M,c,h,r,rng,c0,c1,sides=5,sway=2.2):
         for q,col in (((base[i],base[j],mid[i]),(c0,c0,mix(c0,c1,.5))),((base[j],mid[j],mid[i]),(c0,mix(c0,c1,.5),mix(c0,c1,.5))),((mid[i],mid[j],tip),(mix(c0,c1,.5),mix(c0,c1,.5),c1))):
             face(M,q,norm(np.mean(q,0)-c-V(0,h*.3,0)),col,glow=1.,sway=[0 if p[1]<c[1]+.01 else (p[1]-c[1])/h*sway for p in q],occ=0)
 
+def seat(M,rng,a,b,r=.16):
+    """a split log to sit on: bark under, pale cut ends, two chocks"""
+    a,b=V(*a),V(*b); d=norm(b-a); side=V(-d[2],0,d[0])
+    rod(M,a,b,r,r*.94,DARK[1],8)
+    for p,s in ((a,-1),(b,1)):
+        face(M,[p+side*np.cos(t)*r*.86+V(0,np.sin(t)*r*.86,0)+d*s*.004 for t in np.arange(8)*.785],d*s,X("#d8b078"),(-.3,.2))
+    for t in (.2,.8):
+        p=mix(a,b,t); obox(M,(p[0],p[1]-r*1.05,p[2]),(.09,.09,.18),DARK[0],yaw=np.arctan2(d[0],d[2]))
+
+def bedroll(M,rng,at,yaw,col):
+    R=rot(yaw); at=V(*at)
+    rod(M,at+R@V(-.34,0,0),at+R@V(.34,0,0),.13,.13,col,9)
+    for x in (-.2,.2): rod(M,at+R@V(x-.025,0,0),at+R@V(x+.025,0,0),.138,.138,X("#6a4430"),9,cap=False)
+
 def campfire(M,rng):
+    seat(M,rng,(1.25,.24,-.65),(1.45,.24,.6)); seat(M,rng,(-.6,.24,1.3),(.65,.24,1.42))
+    for i,(x,y) in enumerate(((-1.45,.09),(-1.29,.09),(-1.13,.09),(-1.37,.23),(-1.21,.23))): rod(M,(x,y,-.55),(x+.03,y,.0),.075,.07,mix(*WOOD,.3+.12*i),6)
     for i in range(10):
         a=i*.628; stone(M,(np.cos(a)*.6,.1,np.sin(a)*.6),(.2,.15,.17),rng,jit=.22)
     for i in range(5):
@@ -39,7 +55,14 @@ def workbench(M,rng):
         beam(M,[V(x,.3,-.36),V(x,.3,.36)],.09,DARK[0],rng)
     beam(M,[V(-.82,.32,0),V(.82,.32,0)],.1,DARK[0],rng)
     for i in range(3): obox(M,(-.4+i*.4,.4+.02*i,0),(.16,.045,.3),mix(*WOOD,rng.random()),yaw=.1*i-.1)
-    # vise, hammer, saw, chisels, a jar of pins and a half-made carving
+    # a board of tools behind, and a lamp to work by
+    for x in (-.94,.94): beam(M,[V(x,.9,.46),V(x,1.9,.48)],.08,DARK[1],rng)
+    for i,y in enumerate((1.28,1.5,1.72)): obox(M,(0,y,.49),(.94,.1,.028),mix(*WOOD,.3+.22*i),jit=.012,rng=rng,paint=(-.6,.2))
+    for k,x in enumerate((-.66,-.38,-.1,.2,.5)):
+        rod(M,(x,1.72,.43),(x+.02,1.3+.05*(k%2),.43),.022,.018,WOOD[1],5)
+        if k%2: obox(M,(x+.02,1.3+.05,.43),(.085,.05,.022),IRON[1],roll=.2)
+        else: face(M,[V(x-.04,1.34,.43),V(x+.09,1.36,.43),V(x+.03,1.22,.43)],V(0,0,-1),X("#c8ccd4"),both=True)
+    lantern(M,(.82,1.62,.3),.75)
     obox(M,(.78,1.02,-.34),(.1,.07,.09),IRON[1]); rod(M,(.78,1.02,-.45),(.78,1.02,-.62),.018,.018,IRON[0],5)
     rod(M,(-.55,.98,.1),(-.12,.975,-.14),.028,.028,WOOD[1],6); obox(M,(-.57,.99,.11),(.05,.045,.11),IRON[0],yaw=1.06)
     face(M,[V(.02,.956,.1),V(.5,.956,.22),V(.5,.956,.34),V(.02,.956,.17)],V(0,1,0),X("#c8ccd4"),both=True); obox(M,(.56,.975,.29),(.09,.03,.08),DARK[0],yaw=-.25)
@@ -58,6 +81,7 @@ def chest(M,rng):
         for x in (-.4,.4): face(M,[P(a,x-.05)*V(1,1,1.03)+V(0,.012,0),P(a,x+.05)*V(1,1,1.03)+V(0,.012,0),P(b,x+.05)*V(1,1,1.03)+V(0,.012,0),P(b,x-.05)*V(1,1,1.03)+V(0,.012,0)],norm(V(0,np.sin((a+b)/2),-np.cos((a+b)/2))),IRON[1])
     for x in (-.4,.4): obox(M,(x,.31,0),(.055,.3,.375),IRON[0],paint=(0,0))
     for y in (.04,.57): obox(M,(0,y,0),(.575,.035,.385),IRON[1],paint=(0,0))
+    bedroll(M,rng,(-.08,.93,.02),.08,X("#b4563e")); sack(M,rng,(.82,0,.12),.66)
     obox(M,(0,.52,-.39),(.09,.11,.025),GOLD[1],glow=.12,paint=(0,0)); obox(M,(0,.5,-.418),(.02,.035,.006),IRON[0],paint=(0,0))
 
 def tent(M,rng):
@@ -84,6 +108,14 @@ def tent(M,rng):
                 rod(M,(x*.64,.86,z-.17),(x*.86,.9,z-.12),.03,.03,stripe,5)
     for z in (-1.46,1.46): beam(M,[V(0,-.05,z),V(0,1.0,z),V(0,2.2,z)],.09,DARK[1],rng)
     beam(M,[V(0,2.03,-1.52),V(0,1.9,0),V(0,2.03,1.52)],.075,DARK[1],rng)
+    # a lamp on the front pole, a pennant above it, a pack and a rolled blanket by the door
+    lantern(M,(.27,1.5,-1.52),.8); rod(M,(0,1.72,-1.47),(.27,1.72,-1.52),.022,.018,DARK[0],4)
+    rod(M,(0,2.2,-1.46),(0,2.66,-1.46),.022,.012,DARK[1],4)
+    for i in range(3):
+        u0,u1=i/3,(i+1)/3; P=lambda u,s: V(u*.62,2.62-u*.1+s*.13*(1-u*.8),-1.46)
+        face(M,[P(u0,-1),P(u1,-1),P(u1,1),P(u0,1)],V(0,0,-1),stripe*(1.1 if i%2 else .92),sway=np.array([u0,u1,u1,u0])*1.3,both=True)
+    bedroll(M,rng,(-1.12,.14,-1.62),.5,X("#4a7a8a"))
+    sack(M,rng,(1.12,0,-1.55),.72)
     obox(M,(.1,.06,.15),(.55,.06,.95),X("#8a4a3a"),paint=(-.4,1.)); obox(M,(.1,.135,-.05),(.53,.02,.6),X("#d8c090"),paint=(-.3,1.))
     rod(M,(-.32,.2,.95),(.52,.2,.95),.14,.14,X("#5a7a6a"),9)
 
@@ -118,6 +150,23 @@ def pen(M,rng):
         beam(M,[p+V(0,-.3,0),p+V(rng.uniform(-.04,.04),.6,0),p+V(rng.uniform(-.06,.06),1.2+rng.uniform(-.06,.1),rng.uniform(-.05,.05))],.17,DARK[1],rng)
         if i!=3:
             for y in (.45,.92): beam(M,[p+V(0,y+rng.uniform(-.05,.05),0),(p+q)/2+V(0,y-.04,0),q+V(0,y+rng.uniform(-.05,.05),0)],.09,mix(*WOOD,rng.random()),rng)
+    # two beast beds, a water bowl, a shelter at the back and lamps by the gate
+    for bx,bz,col in ((-1.55,.75,X("#a84a3c")),(1.5,.95,X("#4a6e8a"))):
+        for i in range(11):
+            a,b=i*.571,(i+1)*.571+.12; y=.13+.02*(i%2)
+            rod(M,(bx+np.cos(a)*.68,y,bz+np.sin(a)*.68),(bx+np.cos(b)*.68,y,bz+np.sin(b)*.68),.14,.13,mix(*STRAW,rng.uniform(.2,1)),6,(-.7,.2))
+        pad=[V(bx+np.cos(a)*.6,.1,bz+np.sin(a)*.6) for a in np.arange(10)*.628]
+        for i in range(10): face(M,[V(bx,.19,bz),pad[i],pad[(i+1)%10]],V(0,1,0),[col*1.2,col,col],(-.4,.5))
+    rod(M,(-.2,-.02,1.9),(-.2,.16,1.9),.26,.34,STONE[1],10,cap=False)
+    face(M,[V(-.2+np.cos(a)*.31,.13,1.9+np.sin(a)*.31) for a in np.arange(10)*.628],V(0,1,0),X("#6aa6bc"))
+    for x in (-1.5,1.5): beam(M,[V(x,-.2,-2.75),V(x,1.9,-2.75)],.13,DARK[1],rng)
+    for x in (-1.4,1.4): beam(M,[V(x,-.2,-1.0),V(x,1.55,-1.0)],.11,DARK[1],rng)
+    for i in range(8):
+        x0,x1=-1.75+i*.4375,-1.75+(i+1)*.4375; y=rng.uniform(-.03,.03)
+        face(M,[V(x0,2.02+y,-2.95),V(x1,2.02+y,-2.95),V(x1,1.52+y,-.75),V(x0,1.52+y,-.75)],norm(V(0,2.2,.5)),mix(*STRAW,.35+.5*(i%2)),(-.6,.2),both=True)
+        face(M,[V(x0,1.52+y,-.75),V(x1,1.52+y,-.75),V((x0+x1)/2,1.33+y,-.71)],V(0,0,1),mix(*STRAW,.3+.5*(i%2)),both=True)
+    for i in (3,4):
+        a=i*2*np.pi/16; p=V(np.cos(a)*3.2,0,np.sin(a)*3.2); rod(M,p+V(0,1.1,0),p+V(0,1.72,0),.05,.04,DARK[1],5); lantern(M,p+V(0,1.95,0),.8)
     for x in (-.8,.8): obox(M,(x,.22,-1.6),(.06,.22,.34),DARK[1])
     for z in (-1.88,-1.32): obox(M,(0,.26,z),(.86,.16,.05),mix(*WOOD,.5),jit=.03,rng=rng)
     obox(M,(0,.14,-1.6),(.8,.04,.28),WOOD[0]); 

@@ -6,6 +6,7 @@ global uniform float wind;
 uniform float near_limit = 0.0;
 uniform float far_limit = 1000.0;
 uniform float sway = 1.0;
+uniform float height_sway = 1.0;   // 0 for buildings: only what is marked in UV.y moves
 uniform vec4 tint : source_color = vec4(1.0);
 uniform float glow_mul = 1.0;
 uniform sampler2D leaf_tex : filter_linear_mipmap, repeat_disable;
@@ -19,7 +20,7 @@ void vertex() {
 	vec3 o = MODEL_MATRIX[3].xyz; origin = o; float d = distance(o.xz, player_pos.xz);
 	float k = step(near_limit, d) * smoothstep(far_limit, far_limit * 0.92, d);
 	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	float t = TIME * 1.6; float amp = (UV.y * 0.16 + max(VERTEX.y - 0.6, 0.0) * 0.006) * wind * sway;
+	float t = TIME * 1.6; float amp = (UV.y * 0.16 + max(VERTEX.y - 0.6, 0.0) * 0.006 * height_sway) * wind * sway;
 	VERTEX += vec3(sin(t + w.x * 0.35 + w.z * 0.2), 0.25 * sin(t * 1.7 + w.x), cos(t * 0.8 + w.z * 0.4)) * amp;
 	VERTEX *= k; glow = UV.x; wv = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }

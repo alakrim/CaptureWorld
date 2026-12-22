@@ -1,0 +1,1048 @@
+{
+ "landmarks": [
+  {
+   "id": "vale_windmill",
+   "name": "The Patient Mill",
+   "lore": "It grinds for no one now, yet the Wardens still grease its axle each spring.",
+   "region": "verdant_vale",
+   "x": -248,
+   "z": 376,
+   "yaw": 0.0,
+   "scale": 1.3,
+   "mesh": "lm_vale_windmill",
+   "clear": 14,
+   "solids": [
+    [
+     0,
+     0,
+     3.8
+    ]
+   ],
+   "parts": [
+    {
+     "mesh": "lm_mill_sails",
+     "at": [
+      0,
+      9.6,
+      -3.75
+     ],
+     "anim": "spin",
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "speed": 0.45
+    }
+   ]
+  },
+  {
+   "id": "vale_hand",
+   "name": "The Holding Hand",
+   "lore": "A stone palm raised out of the meadow. Something large lays its eggs there, and returns.",
+   "region": "verdant_vale",
+   "x": 24,
+   "z": 264,
+   "yaw": -2.25,
+   "scale": 1.0,
+   "mesh": "lm_vale_hand",
+   "clear": 9,
+   "solids": [
+    [
+     0.3,
+     0.5,
+     2.4
+    ]
+   ]
+  },
+  {
+   "id": "ww_fallen",
+   "name": "The Sleeper's Hollow",
+   "lore": "The eldest tree lay down to rest. Walk softly through it.",
+   "region": "whisperwood",
+   "x": 528,
+   "z": 528,
+   "yaw": -0.32,
+   "scale": 1.0,
+   "mesh": "lm_ww_fallen",
+   "clear": 14,
+   "solids": [
+    [
+     -3.2,
+     -8.4,
+     0.8
+    ],
+    [
+     -3.2,
+     -7.0,
+     0.8
+    ],
+    [
+     -3.2,
+     -5.6,
+     0.8
+    ],
+    [
+     -3.2,
+     -4.2,
+     0.8
+    ],
+    [
+     -3.2,
+     -2.8,
+     0.8
+    ],
+    [
+     -3.2,
+     -1.4,
+     0.8
+    ],
+    [
+     -3.2,
+     0.0,
+     0.8
+    ],
+    [
+     -3.2,
+     1.4,
+     0.8
+    ],
+    [
+     -3.2,
+     2.8,
+     0.8
+    ],
+    [
+     -3.2,
+     4.2,
+     0.8
+    ],
+    [
+     -3.2,
+     5.6,
+     0.8
+    ],
+    [
+     -3.2,
+     7.0,
+     0.8
+    ],
+    [
+     -3.2,
+     8.4,
+     0.8
+    ],
+    [
+     3.2,
+     -8.4,
+     0.8
+    ],
+    [
+     3.2,
+     -7.0,
+     0.8
+    ],
+    [
+     3.2,
+     -5.6,
+     0.8
+    ],
+    [
+     3.2,
+     -4.2,
+     0.8
+    ],
+    [
+     3.2,
+     -2.8,
+     0.8
+    ],
+    [
+     3.2,
+     -1.4,
+     0.8
+    ],
+    [
+     3.2,
+     0.0,
+     0.8
+    ],
+    [
+     3.2,
+     1.4,
+     0.8
+    ],
+    [
+     3.2,
+     2.8,
+     0.8
+    ],
+    [
+     3.2,
+     4.2,
+     0.8
+    ],
+    [
+     3.2,
+     5.6,
+     0.8
+    ],
+    [
+     3.2,
+     7.0,
+     0.8
+    ],
+    [
+     3.2,
+     8.4,
+     0.8
+    ]
+   ]
+  },
+  {
+   "id": "ww_lanterntree",
+   "name": "Lantern Bough",
+   "lore": "Where lost travellers were once called home, one lamp for each of them.",
+   "region": "whisperwood",
+   "x": 808,
+   "z": 440,
+   "yaw": 0.74,
+   "scale": 1.2,
+   "mesh": "lm_ww_lanterntree",
+   "clear": 18,
+   "solids": [
+    [
+     0,
+     0,
+     2.4
+    ],
+    [
+     11,
+     -1,
+     1.1
+    ]
+   ]
+  },
+  {
+   "id": "ml_belltower",
+   "name": "The Drowned Bell",
+   "lore": "When the water rose the bell kept ringing. On still nights it rings yet.",
+   "region": "mirror_lakes",
+   "x": -536,
+   "z": 248,
+   "yaw": -2.99,
+   "scale": 1.0,
+   "mesh": "lm_ml_belltower",
+   "clear": 8,
+   "solids": [
+    [
+     0,
+     0,
+     3.4
+    ]
+   ],
+   "base": 0.0,
+   "parts": [
+    {
+     "mesh": "lm_bell",
+     "at": [
+      0,
+      12.5,
+      0
+     ],
+     "anim": "swing",
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "speed": 1.1,
+     "amp": 0.35
+    }
+   ]
+  },
+  {
+   "id": "ml_jetty",
+   "name": "Ferrier's Rest",
+   "lore": "The boats are sound and the lamps are lit, but the ferrier has gone walking.",
+   "region": "mirror_lakes",
+   "x": -396,
+   "z": 409,
+   "yaw": -1.77,
+   "scale": 1.0,
+   "mesh": "lm_ml_jetty",
+   "clear": 11,
+   "solids": [
+    [
+     -5.6,
+     0.5,
+     0.35
+    ],
+    [
+     -1.9,
+     0.5,
+     0.35
+    ],
+    [
+     -5.6,
+     4.5,
+     0.35
+    ],
+    [
+     -1.9,
+     4.5,
+     0.35
+    ],
+    [
+     -3.75,
+     4.7,
+     1.2
+    ],
+    [
+     -5.6,
+     2.5,
+     0.9
+    ]
+   ],
+   "base": 0.0
+  },
+  {
+   "id": "sd_ribs",
+   "name": "The Long Sleeper",
+   "lore": "Ribs taller than a house. No beast alive will say whose they were.",
+   "region": "sunscar_dunes",
+   "x": 920,
+   "z": 288,
+   "yaw": 1.05,
+   "scale": 1.0,
+   "mesh": "lm_sd_ribs",
+   "clear": 18,
+   "solids": [
+    [
+     -4.8,
+     -6,
+     0.8
+    ],
+    [
+     -4.8,
+     -2.5,
+     0.8
+    ],
+    [
+     -4.8,
+     1,
+     0.8
+    ],
+    [
+     -4.8,
+     4.5,
+     0.8
+    ],
+    [
+     -4.8,
+     8,
+     0.8
+    ],
+    [
+     4.8,
+     -6,
+     0.8
+    ],
+    [
+     4.8,
+     -2.5,
+     0.8
+    ],
+    [
+     4.8,
+     1,
+     0.8
+    ],
+    [
+     4.8,
+     4.5,
+     0.8
+    ],
+    [
+     4.8,
+     8,
+     0.8
+    ],
+    [
+     0,
+     -12,
+     2.4
+    ],
+    [
+     0,
+     -15,
+     1.2
+    ]
+   ]
+  },
+  {
+   "id": "sd_observatory",
+   "name": "The Sunk Observatory",
+   "lore": "Its glass still follows one star that no chart remembers.",
+   "region": "sunscar_dunes",
+   "x": 944,
+   "z": 104,
+   "yaw": -2.36,
+   "scale": 1.0,
+   "mesh": "lm_sd_observatory",
+   "clear": 13,
+   "solids": [
+    [
+     5.6,
+     0.0,
+     1.4
+    ],
+    [
+     5.05,
+     2.43,
+     1.4
+    ],
+    [
+     3.49,
+     4.38,
+     1.4
+    ],
+    [
+     1.25,
+     5.46,
+     1.4
+    ],
+    [
+     -1.25,
+     5.46,
+     1.4
+    ],
+    [
+     -3.49,
+     4.38,
+     1.4
+    ],
+    [
+     -5.05,
+     2.43,
+     1.4
+    ],
+    [
+     -5.6,
+     0.0,
+     1.4
+    ],
+    [
+     -5.05,
+     -2.43,
+     1.4
+    ],
+    [
+     -3.49,
+     -4.38,
+     1.4
+    ],
+    [
+     -1.25,
+     -5.46,
+     1.4
+    ],
+    [
+     1.25,
+     -5.46,
+     1.4
+    ],
+    [
+     3.49,
+     -4.38,
+     1.4
+    ],
+    [
+     5.05,
+     -2.43,
+     1.4
+    ]
+   ],
+   "parts": [
+    {
+     "mesh": "lm_orrery",
+     "at": [
+      0,
+      13.6,
+      1.5
+     ],
+     "anim": "spin",
+     "axis": [
+      0,
+      1,
+      0
+     ],
+     "speed": 0.35
+    }
+   ]
+  },
+  {
+   "id": "gf_lighthouse",
+   "name": "The Leaning Light",
+   "lore": "A lamp for a sea that drained away. The fen folk follow it still.",
+   "region": "gloomfen",
+   "x": -896,
+   "z": 168,
+   "yaw": 2.53,
+   "scale": 1.0,
+   "mesh": "lm_gf_lighthouse",
+   "clear": 9,
+   "solids": [
+    [
+     0,
+     0,
+     3.6
+    ],
+    [
+     2.8,
+     1.6,
+     1.6
+    ],
+    [
+     -2.6,
+     -1.8,
+     1.5
+    ]
+   ]
+  },
+  {
+   "id": "gf_shrine",
+   "name": "Mire Shrine",
+   "lore": "Leave a berry, take the dry path home.",
+   "region": "gloomfen",
+   "x": -888,
+   "z": 304,
+   "yaw": -0.2,
+   "scale": 1.0,
+   "mesh": "lm_gf_shrine",
+   "clear": 13,
+   "solids": [
+    [
+     -1.9,
+     1.2,
+     0.3
+    ],
+    [
+     -1.9,
+     4.4,
+     0.3
+    ],
+    [
+     1.9,
+     1.2,
+     0.3
+    ],
+    [
+     1.9,
+     4.4,
+     0.3
+    ],
+    [
+     0,
+     3.2,
+     1.0
+    ],
+    [
+     -1.25,
+     -13.6,
+     0.3
+    ],
+    [
+     1.25,
+     -13.6,
+     0.3
+    ]
+   ],
+   "base": 0.0
+  },
+  {
+   "id": "sc_masts",
+   "name": "The Humming Masts",
+   "lore": "Raised to drink the lightning. Whatever they filled is still full.",
+   "region": "stormcrest",
+   "x": -24,
+   "z": -256,
+   "yaw": 2.15,
+   "scale": 1.0,
+   "mesh": "lm_sc_masts",
+   "clear": 13,
+   "solids": [
+    [
+     -8,
+     2,
+     1.5
+    ],
+    [
+     0,
+     -1,
+     1.5
+    ],
+    [
+     8.5,
+     2.5,
+     1.5
+    ]
+   ],
+   "parts": [
+    {
+     "mesh": "lm_bolts",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "anim": "flicker"
+    }
+   ]
+  },
+  {
+   "id": "sc_bridge",
+   "name": "The Broken Sky Road",
+   "lore": "It crossed to somewhere. The far end is still looking for its ground.",
+   "region": "stormcrest",
+   "x": -304,
+   "z": -536,
+   "yaw": -0.91,
+   "scale": 1.0,
+   "mesh": "lm_sc_bridge",
+   "clear": 22,
+   "solids": [
+    [
+     -11,
+     0,
+     2.3
+    ],
+    [
+     11,
+     0,
+     2.3
+    ],
+    [
+     -21,
+     0,
+     2.3
+    ]
+   ]
+  },
+  {
+   "id": "fv_cairns",
+   "name": "The Warden's Way",
+   "lore": "One stone for each winter walked. The flags carry names upward.",
+   "region": "frostveil",
+   "x": -360,
+   "z": -648,
+   "yaw": -0.97,
+   "scale": 1.0,
+   "mesh": "lm_fv_cairns",
+   "clear": 17,
+   "solids": [
+    [
+     -2.6,
+     -14,
+     1.2
+    ],
+    [
+     2.8,
+     -8,
+     1.2
+    ],
+    [
+     -2.8,
+     -2,
+     1.2
+    ],
+    [
+     2.6,
+     4,
+     1.2
+    ],
+    [
+     0,
+     9.5,
+     1.6
+    ],
+    [
+     0,
+     13,
+     1.4
+    ]
+   ]
+  },
+  {
+   "id": "cl_forgegate",
+   "name": "The Cold Forge Gate",
+   "lore": "The first bondstones were fired beyond it. The doors never quite shut.",
+   "region": "cinderlands",
+   "x": 384,
+   "z": -560,
+   "yaw": -1.38,
+   "scale": 1.0,
+   "mesh": "lm_cl_forgegate",
+   "clear": 13,
+   "solids": [
+    [
+     -5.0,
+     0,
+     1.9
+    ],
+    [
+     -6.6,
+     0,
+     1.9
+    ],
+    [
+     5.0,
+     0,
+     1.9
+    ],
+    [
+     6.6,
+     0,
+     1.9
+    ],
+    [
+     -3.6,
+     -1.3,
+     1.0
+    ],
+    [
+     3.6,
+     -1.3,
+     1.0
+    ],
+    [
+     -2.8,
+     -0.4,
+     0.6
+    ],
+    [
+     2.8,
+     -0.4,
+     0.6
+    ]
+   ]
+  },
+  {
+   "id": "cl_arch",
+   "name": "The Black Glass Arch",
+   "lore": "Poured in one night when the mountain spoke.",
+   "region": "cinderlands",
+   "x": 520,
+   "z": -568,
+   "yaw": 1.89,
+   "scale": 1.0,
+   "mesh": "lm_cl_arch",
+   "clear": 12,
+   "solids": [
+    [
+     -7.5,
+     0,
+     2.4
+    ],
+    [
+     7.5,
+     0,
+     2.4
+    ]
+   ],
+   "parts": [
+    {
+     "mesh": "lm_shards",
+     "at": [
+      0,
+      6.6,
+      0
+     ],
+     "anim": "spin",
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "speed": 0.2,
+     "scale": 0.6
+    }
+   ]
+  },
+  {
+   "id": "sk_wreck",
+   "name": "The Grey Heron",
+   "lore": "She came in on the high water of the storm year and never left.",
+   "region": "sunken_coast",
+   "x": 80,
+   "z": 1208,
+   "yaw": 1.9,
+   "scale": 1.45,
+   "mesh": "lm_sk_wreck",
+   "clear": 21,
+   "solids": [
+    [
+     0.6,
+     -7,
+     2.6
+    ],
+    [
+     0.6,
+     -3,
+     2.6
+    ],
+    [
+     0.6,
+     1,
+     2.6
+    ],
+    [
+     0.6,
+     5,
+     2.6
+    ],
+    [
+     0.6,
+     8,
+     2.6
+    ]
+   ],
+   "base": -0.4
+  },
+  {
+   "id": "sk_beacon",
+   "name": "The Stack Beacon",
+   "lore": "Kept burning by someone who is never there when you look.",
+   "region": "sunken_coast",
+   "x": 88,
+   "z": 1352,
+   "yaw": -0.15,
+   "scale": 1.0,
+   "mesh": "lm_sk_beacon",
+   "clear": 9,
+   "solids": [
+    [
+     0,
+     0,
+     4.6
+    ],
+    [
+     4.8,
+     2.6,
+     2
+    ],
+    [
+     -4.4,
+     -3,
+     1.5
+    ]
+   ],
+   "base": 0.0,
+   "parts": [
+    {
+     "mesh": "lm_beam",
+     "at": [
+      0,
+      17.6,
+      0
+     ],
+     "anim": "spin",
+     "axis": [
+      0,
+      1,
+      0
+     ],
+     "speed": 0.7
+    }
+   ]
+  },
+  {
+   "id": "hd_organ",
+   "name": "The Crystal Organ",
+   "lore": "The deep plays it when no one is listening.",
+   "region": "hollow_deep",
+   "x": 456,
+   "z": -152,
+   "yaw": 1.26,
+   "scale": 1.0,
+   "mesh": "lm_hd_organ",
+   "clear": 13,
+   "solids": [
+    [
+     -7.0,
+     1.7,
+     0.65
+    ],
+    [
+     -5.83,
+     1.03,
+     0.65
+    ],
+    [
+     -4.67,
+     0.48,
+     0.65
+    ],
+    [
+     -3.5,
+     0.05,
+     0.65
+    ],
+    [
+     -2.33,
+     -0.26,
+     0.65
+    ],
+    [
+     -1.17,
+     -0.44,
+     0.65
+    ],
+    [
+     0.0,
+     -0.5,
+     0.65
+    ],
+    [
+     1.17,
+     -0.44,
+     0.65
+    ],
+    [
+     2.33,
+     -0.26,
+     0.65
+    ],
+    [
+     3.5,
+     0.05,
+     0.65
+    ],
+    [
+     4.67,
+     0.48,
+     0.65
+    ],
+    [
+     5.83,
+     1.03,
+     0.65
+    ],
+    [
+     7.0,
+     1.7,
+     0.65
+    ]
+   ],
+   "parts": [
+    {
+     "mesh": "lm_shards",
+     "at": [
+      0,
+      14.5,
+      0
+     ],
+     "anim": "bob",
+     "axis": [
+      0,
+      1,
+      0
+     ],
+     "speed": 0.8,
+     "amp": 0.5
+    }
+   ]
+  },
+  {
+   "id": "hd_stair",
+   "name": "The Winding Stair",
+   "lore": "Someone meant to climb out of the dark, one step a day.",
+   "region": "hollow_deep",
+   "x": 400,
+   "z": -336,
+   "yaw": -1.45,
+   "scale": 1.0,
+   "mesh": "lm_hd_stair",
+   "clear": 11,
+   "solids": [
+    [
+     0,
+     0,
+     5.4
+    ]
+   ]
+  },
+  {
+   "id": "fv_icefall",
+   "name": "The Still Cascade",
+   "lore": "It froze in the middle of saying something.",
+   "region": "frostveil",
+   "x": -428,
+   "z": -832,
+   "yaw": 0.26,
+   "scale": 1.0,
+   "mesh": "lm_fv_icefall",
+   "clear": 10,
+   "solids": [
+    [
+     -5,
+     0.6,
+     1.0
+    ],
+    [
+     5,
+     0.6,
+     1.0
+    ],
+    [
+     0,
+     1.2,
+     2.0
+    ]
+   ]
+  }
+ ],
+ "falls": [
+  {
+   "id": "vale_mesa",
+   "x": 262,
+   "z": 72,
+   "dir": [
+    -0.55,
+    0.83
+   ],
+   "width": 4.5
+  },
+  {
+   "id": "vale_west",
+   "x": -192,
+   "z": 400,
+   "dir": [
+    0.26,
+    -0.97
+   ],
+   "width": 3.2
+  },
+  {
+   "id": "storm_step",
+   "x": -216,
+   "z": -552,
+   "dir": [
+    -0.71,
+    0.71
+   ],
+   "width": 3.6
+  },
+  {
+   "id": "fv_frozen",
+   "x": -424,
+   "z": -816,
+   "dir": [
+    -0.26,
+    -0.97
+   ],
+   "width": 6.5,
+   "frozen": true
+  }
+ ]
+}

@@ -87,6 +87,7 @@ func chunk_props(c: int) -> Array:
 	var out := []
 	for k in range(props_idx[c], props_idx[c + 1]):
 		var o := k * 8; var x := props_raw.decode_u16(o) / 20.0 - HALF; var z := props_raw.decode_u16(o + 2) / 20.0 - HALF
+		if Landmarks.covers(x, z, 1.5): continue   # nothing grows through a set piece
 		out.append({"i": k, "type": types[props_raw[o + 4]], "pos": Vector3(x, height_at(x, z), z), "scale": props_raw[o + 5] / 100.0, "rot": props_raw[o + 6] / 255.0 * TAU})
 	return out
 func props_around(p: Vector3, r: float) -> Array:
@@ -112,6 +113,7 @@ var solids: Array = []        # [pos, radius] from village and camp structures
 # ---- building the view ----
 func _ready() -> void:
 	headless = DisplayServer.get_name() == "headless"
+	solids.append_array(Landmarks.solids(self))
 	if headless: return
 	var ht := Image.create_from_data(1601, 1601, false, Image.FORMAT_RG8, h_raw); _tex.height = ImageTexture.create_from_image(ht)
 	for n in ["ground", "normal", "aux", "rock"]:
@@ -132,7 +134,7 @@ func _ready() -> void:
 		m.custom_aabb = AABB(Vector3(0, lo - 14, 0), Vector3(CHUNK, hi - lo + 24, CHUNK)); add_child(m); _chunks.append(m)
 	_merge_far()
 	_water = MeshInstance3D.new(); var pm := PlaneMesh.new(); pm.size = Vector2(2600, 2600); pm.subdivide_width = 60; pm.subdivide_depth = 60; _water.mesh = pm; _water.material_override = _water_mat; _water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(_water)
-	_build_cliffs(); _build_grass(); _build_sky(); _build_weather(); _build_altars(); add_child(Ambience.new())
+	_build_cliffs(); _build_grass(); _build_sky(); _build_weather(); _build_altars(); var marks := Landmarks.new(); add_child(marks); marks.build(self); add_child(Ambience.new())
 
 func _merge_far() -> void:
 	_slod.resize(169); _slod.fill(255)
@@ -186,6 +188,7 @@ func prop_mat(kind: String) -> ShaderMaterial:
 			"small": m.set_shader_parameter("far_limit", [55.0, 80.0, 100.0][Game.quality])
 			"far": m.set_shader_parameter("near_limit", NEAR); m.set_shader_parameter("far_limit", far)
 			"solid": m.set_shader_parameter("far_limit", 900.0); m.set_shader_parameter("sway", 0.0)
+			"land", "landfar": m.set_shader_parameter("far_limit", 1e5); m.set_shader_parameter("height_sway", 0.0)
 		_mats[kind] = m
 	return _mats[kind]
 # Hewn rock in front of the scarps: full detail near by, one light mesh per larger tile further away.
@@ -215,16 +218,16 @@ func _build_altars() -> void:
 		for i in 7: var a := i * TAU / 7.0 + 0.22; solids.append([p + Vector3(cos(a), 0, sin(a)) * 3.45, 0.45])
 ## where the lit things are on the village props (local position, halo size, strength)
 const _PANES := [[Vector3(-1.68, 1.92, -2.05), 2.1, 0.6], [Vector3(1.68, 1.92, -2.05), 2.1, 0.6], [Vector3(-2.52, 1.95, 0.85), 1.8, 0.45], [Vector3(2.52, 1.95, 0.85), 1.8, 0.45], [Vector3(0, 1.95, 2.05), 1.8, 0.45], [Vector3(0.86, 2.1, -2.4), 2.3, 0.7]]
-const LAMPS := {"house": _PANES, "house_b": _PANES, "house_c": _PANES, "gatepost": [[Vector3(0, 2.4, 0), 2.6, 0.75]], "lantern_post": [[Vector3(0, 1.82, -0.5), 2.8, 0.8]], "forge": [[Vector3(0, 1.0, 0.1), 2.6, 0.35]], "campfire": [[Vector3(0, 0.6, 0), 3.6, 0.3]]}
+const LAMPS := {"tent": [[Vector3(0.27, 1.5, -1.52), 2.0, 0.6]], "workbench": [[Vector3(0.82, 1.62, 0.3), 1.6, 0.5]], "pen": [[Vector3(1.22, 1.95, 2.96), 2.4, 0.7], [Vector3(0.0, 1.95, 3.2), 2.4, 0.7]], "house": _PANES, "house_b": _PANES, "house_c": _PANES, "gatepost": [[Vector3(0, 2.4, 0), 2.6, 0.75]], "lantern_post": [[Vector3(0, 1.82, -0.5), 2.8, 0.8]], "forge": [[Vector3(0, 1.0, 0.1), 2.6, 0.35]], "campfire": [[Vector3(0, 0.6, 0), 3.6, 0.3]]}
 ## one draw call of soft additive cards round every lamp and window placed with place_many
-func place_halos(many: Dictionary) -> void:
+func place_halos(many: Dictionary, parent: Node = null) -> void:
 	if headless: return
 	var at := []
 	for n in many: if LAMPS.has(n): for t in many[n]: for l in LAMPS[n]: at.append([t * (l[0] as Vector3), l[1], l[2]])
 	if at.is_empty(): return
 	var q := QuadMesh.new(); q.size = Vector2.ONE; var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_custom_data = true; mm.mesh = q; mm.instance_count = at.size()
 	for i in at.size(): mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * at[i][1]), at[i][0])); mm.set_instance_custom_data(i, Color(at[i][2], 0, 0))
-	var m := ShaderMaterial.new(); m.shader = load("res://shaders/halo.gdshader"); var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.material_override = m; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mi.extra_cull_margin = 2.0; add_child(mi)
+	var m := ShaderMaterial.new(); m.shader = load("res://shaders/halo.gdshader"); var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.material_override = m; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mi.extra_cull_margin = 2.0; (parent if parent else self).add_child(mi)
 ## many copies of one still prop in one draw call (village clutter, walls, houses)
 func place_many(n: String, at: Array, shadows := true) -> void:
 	if headless: return

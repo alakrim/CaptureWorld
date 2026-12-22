@@ -53,7 +53,7 @@ func adapt(dt: float) -> void:
 
 func new_profile(n: String, starter: String) -> void:
 	P = {"v": 1, "name": n, "look": "warden", "level": 1, "xp": 0, "hp": 100.0, "stamina": 100.0, "food": 100.0, "pos": [0.0, 0.0, 372.0], "home": [0.0, 372.0], "inv": {"stone_rough": 5, "sweet_berry": 4, "salve": 3},
-		"party": [], "box": [], "active": 0, "seen": {}, "caught": {}, "fam": {}, "quests": {}, "done": [], "built": [], "harvest": {}, "clock": 0.36, "day": 1, "abundance": {}, "biomes": {"verdant_vale": true}, "stats": {"captures": 0, "wins": 0, "throws": 0, "walked": 0.0}, "camp_t": Time.get_unix_time_from_system(), "settings": {"sens": 1.0, "vol": 0.8}}
+		"party": [], "box": [], "active": 0, "seen": {}, "caught": {}, "fam": {}, "quests": {}, "done": [], "built": [], "found": [], "harvest": {}, "clock": 0.36, "day": 1, "abundance": {}, "biomes": {"verdant_vale": true}, "stats": {"captures": 0, "wins": 0, "throws": 0, "walked": 0.0}, "camp_t": Time.get_unix_time_from_system(), "settings": {"sens": 1.0, "vol": 0.8}}
 	if starter != "":
 		var b := Rules.new_beast(starter, 5); b.bond = 30.0; P.party.append(b); P.seen[starter] = true; P.caught[starter] = 1
 
@@ -135,6 +135,11 @@ func craft(i: String) -> bool:
 
 # ---- warden and beasts ----
 func active_beast() -> Dictionary: return P.party[P.active] if P.party.size() > int(P.active) else {}
+## first visit to a set piece: true once, then never again
+func find_landmark(id: String) -> bool:
+	var found: Array = P.get("found", [])
+	if id in found or Landmarks.by_id(id).is_empty(): return false
+	found.append(id); P["found"] = found; gain_xp(40); journal.emit("landmark", id, 1, {}); save(); return true
 func gain_xp(n: int) -> void:
 	P.xp += n
 	while P.xp >= Rules.warden_xp_for(P.level) and P.level < Rules.MAX_LEVEL: P.xp -= Rules.warden_xp_for(P.level); P.level += 1; toast.emit("Warden level %d" % P.level, Color("#ffd86a")); leveled.emit("warden"); Sfx.play("level")

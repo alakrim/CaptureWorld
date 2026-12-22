@@ -11,7 +11,24 @@ func calm() -> void: Game.world.eco.set_process(false); for b in Game.world.eco.
 func _ready() -> void:
 	var a := OS.get_cmdline_user_args(); await call(a[0]); print(a[0], ": ", checks, " checks, ", fails, " failed"); get_tree().quit(1 if fails else 0)
 
+func landmarks() -> void:
+	var w := World.new(); var per := {}; var ids := {}
+	for l in Landmarks.list():
+		ids[l.id] = true; per[l.region] = int(per.get(l.region, 0)) + 1
+		ok(l.name != "" and l.lore != "" and l.clear > 0.0, l.id + " is described")
+		ok(w.biome_at(l.x, l.z) == l.region, l.id + " stands in its region")
+		for s in w.meta.sites: var q: Array = w.meta.sites[s]; ok(Vector2(l.x - q[0], l.z - q[2]).length() >= 60.0, l.id + " is well away from " + s)
+		for n in [l.mesh, l.mesh + "_far"] + l.get("parts", []).map(func(p): return p.mesh): ok(ResourceLoader.exists("res://assets/props/%s.glb" % n), l.id + " mesh " + n)
+		for s2 in l.solids: ok(s2.size() == 3 and Vector2(s2[0], s2[1]).length() <= l.clear + 2.0, l.id + " solid inside its footprint")
+	ok(ids.size() == 20 and Landmarks.list().size() == 20, "twenty landmarks with their own ids")
+	for b in DB.biomes: ok(int(per.get(b, 0)) == 2, b + " has two landmarks")
+	Game.new_profile("Tester", ""); var first: String = Landmarks.list()[0].id; var xp: int = Game.P.xp
+	ok(Game.find_landmark(first), "a first visit is marked"); var after: int = Game.P.xp; ok(after > xp, "and teaches the warden something")
+	ok(not Game.find_landmark(first) and Game.P.found.size() == 1 and Game.P.xp == after, "only once"); ok(not Game.find_landmark("nowhere"), "unknown places are not places")
+	w.free()
+
 func rules() -> void:
+	landmarks()
 	ok(DB.order.size() == 150, "150 beasts"); var names := {}; for id in DB.order: names[DB.beasts[id].name] = true
 	ok(names.size() == 150, "names are unique")
 	for id in DB.order:

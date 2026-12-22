@@ -175,6 +175,7 @@ func _process(dt: float) -> void:
 	if b != _biome_seen: _biome_seen = b; banner(DB.biomes[b].name); Sfx.play("place_name", 1.0, -9); if not Game.P.biomes.has(b): Game.P.biomes[b] = true; Game.journal.emit("discover", b, 1, {}); Game.gain_xp(60)
 	if Game.altar != "" and not Game.altar in Game.P.get("altars", []): Game.P["altars"] = Game.P.get("altars", []) + [Game.altar]; Game.toast.emit("The altar notices you", Color("#a0fff0"))
 	if Game.altar != "": Game.journal.emit("reach", Game.altar, 1, {})
+	var mark := Landmarks.near(p); if mark != "" and Game.find_landmark(mark): Game.toast.emit(Landmarks.by_id(mark).lore, Color("#f4e4c0"))
 	_find_use(p); _forage(p)
 	for q in W.eco.near(p, 24.0): if q.kind != Beast.COMPANION and not Game.P.seen.has(q.data.id): Game.see(q.data.id)
 func _find_use(p: Vector3) -> void:
@@ -304,7 +305,7 @@ func build(id: String) -> void:
 	var s := {"id": id, "x": p.x, "z": p.z, "r": player.yaw}; Game.P.built.append(s); _place_built(s); Sfx.play("place", 1.0, -5); if id == "tent": Game.P.home = [p.x, p.z]
 	Game.journal.emit("build", id, 1, {}); Game.gain_xp(20); camp_beasts(); Game.save()
 func _place_built(s: Dictionary) -> void:
-	var p := Vector3(s.x, W.height_at(s.x, s.z), s.z); var n := W.place_static(s.id, p, s.r); var sol := [p, {"campfire": 0.7, "workbench": 0.9, "tent": 1.3, "chest": 0.6, "forge": 1.0, "totem": 0.4, "wall": 1.6, "planter": 0.9}.get(s.id, 0.0)]; if sol[1] > 0: W.solids.append(sol)
+	var p := Vector3(s.x, W.height_at(s.x, s.z), s.z); var n := W.place_static(s.id, p, s.r); W.place_halos({s.id: [Transform3D()]}, n); var sol := [p, {"campfire": 0.7, "workbench": 0.9, "tent": 1.3, "chest": 0.6, "forge": 1.0, "totem": 0.4, "wall": 1.6, "planter": 0.9}.get(s.id, 0.0)]; if sol[1] > 0: W.solids.append(sol)
 	if s.id == "campfire": _fire(Vector3.ZERO, n); W.eco.fires.pop_back(); W.eco.fires.append(p)
 	built.append({"node": n, "data": s, "solid": sol})
 func pack_up() -> void:

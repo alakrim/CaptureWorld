@@ -2,7 +2,7 @@ class_name MenuMap
 ## The island drawn as an old chart, with a key beside it.
 
 const LEGEND := [["pin", Color("#ffffff"), "You"], ["coop", Color("#9fc4ff"), "Other Wardens"], ["talk", Color("#b8e890"), "Someone to see"],
-	["campfire", Color("#ffcc6a"), "Hearthwall"], ["altar", Color("#7af0e0"), "Altar"], ["build", Color("#ff9a50"), "Your camp"]]
+	["campfire", Color("#ffcc6a"), "Hearthwall"], ["altar", Color("#7af0e0"), "Altar"], ["build", Color("#ff9a50"), "Your camp"], ["pin", Color("#e8c060"), "Place found"]]
 
 static func build(m: GameMenu) -> void:
 	m.note("%d of %d countries walked" % [Game.P.biomes.size(), DB.biomes.size()])
@@ -94,6 +94,8 @@ class Chart extends Control:
 			var p2: Vector2 = to.call(Game.world.site_pos(k))
 			if k == "hearthwall": mark.call(p2, "campfire", Color("#ffcc6a"), 11.0)
 			else: mark.call(p2 + Vector2(0, 16), "altar", Color("#7af0e0"), 8.0)
+		for id in Game.P.get("found", []):
+			var l := Landmarks.by_id(id); if not l.is_empty(): mark.call(to.call(Vector3(l.x, 0, l.z)), "pin", Color("#e8c060"), 6.0)
 		for q in Game.P.built:
 			if q.id in ["tent", "campfire"]: mark.call(to.call(Vector3(q.x, 0, q.z)), "build", Color("#ff9a50"), 7.0)
 		for mk in main.markers():
