@@ -97,7 +97,7 @@ func _ready() -> void:
 		"poster":
 			var W: World = Game.world; W.eco.set_process(false); for b in W.eco.beasts: if b.kind == Beast.WILD: b.queue_free()
 			var P2: Array = Array(arg.split(",")).map(func(x): return float(x)); tp(P2[0], P2[1], P2[2]); M.hud.visible = a.size() > 3; var c := M.player.companion; var fb := Basis(Vector3.UP, P2[2]); await w(2); M.player.model.rotation.y = P2[2]
-			c.set_process(false); c.global_position = M.player.global_position - fb.x * 1.7 + fb.z * 0.2; c.global_position.y = W.height_at(c.global_position.x, c.global_position.z); c.model.rotation.y = P2[2] - 0.9; c.model.pose = "sit"; var f := foe("flora_grazor", 14, 5.6, 3.2); f.set_process(false); f.model.pose = "graze"; f.model.rotation.y = P2[2] + 1.25; for k in 60: c.model.animate(0.05); f.model.animate(0.05)
+			c.set_process(false); c.global_position = M.player.global_position - fb.x * 1.7 + fb.z * 0.2; c.global_position.y = W.height_at(c.global_position.x, c.global_position.z); c.model.rotation.y = P2[2] - 0.9; c.yaw = P2[2] - 0.9; c._slope(W, c.global_position); c.model.pose = "sit"; var f := foe("flora_grazor", 14, 5.6, 3.2); f.set_process(false); f.model.pose = "graze"; f.model.rotation.y = P2[2] + 1.25; for k in 60: c.model.animate(0.05); f.model.animate(0.05)
 			M.player.cam_dist = 4.4; M.player.cam_pitch = -0.13; M.player.set_lock(null); if a.size() > 3: M.hud.set_process(true)
 			for i in 3: W.eco.spawn("piffinch", 5, M.player.global_position - fb.z * 34 + fb.x * (i * 6 - 4)).alt = 9.0 + i * 2.0
 			await w(18)

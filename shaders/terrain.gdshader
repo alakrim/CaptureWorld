@@ -60,7 +60,7 @@ void fragment() {
 	float r = 1.0 - smoothstep(0.69, 0.75, n.y + ledge * 0.7 + (s2.r - 0.5) * 0.10);
 	rock = mix(rock, g0 * 0.86, smoothstep(0.52, 0.74, n.y + ledge) * 0.55);
 	g *= 1.0 - 0.30 * smoothstep(0.90, 0.76, ny) * (1.0 - r);
-	ALBEDO = soft_bright(mix(g, rock, r)) * mix(1.0, 0.72, wet * (1.0 - r * 0.5));
+	ALBEDO = soft_bright(calm(mix(g, rock, r))) * mix(1.0, 0.72, wet * (1.0 - r * 0.5));
 	NORMAL = normalize((VIEW_MATRIX * vec4(mix(normalize(mix(n, vec3(0.0, 1.0, 0.0), 0.25) - vec3(rip.x, 0.0, rip.y)), nn, r), 0.0)).xyz);
 	float lava = smoothstep(0.35, 0.7, aux.g + (s2.r - 0.5) * 0.4);
 	EMISSION = vec3(0.0);

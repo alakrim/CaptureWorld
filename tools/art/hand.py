@@ -117,14 +117,14 @@ def veyla(b,s,J,M,rng):
     for q in(-1,1):
         g=np.zeros((13,9,3)); C=np.zeros((13,9,3)); Cu=np.zeros((13,9,3)); W=np.zeros((13,9,len(M.names))); th=np.zeros((13,9)); fl=np.zeros((13,9))
         for i,u in enumerate(U):
-            x=.14+1.52*u; lead=np.interp(u,(0,.3,.62,.86,1),(-.44,-.34,-.13,.10,.34)); trail=np.interp(u,(0,.25,.5,.75,.92,1),(.50,.47,.40,.38,.40,.36))
+            x=.14+1.52*u; lead=np.interp(u,(0,.3,.62,.86,1),(-.56,-.48,-.22,.08,.34)); trail=np.interp(u,(0,.25,.5,.75,.92,1),(.78,.70,.52,.42,.41,.36))
             for k,v_ in enumerate(V_):
                 sc=.075*abs(np.sin(u*np.pi*4.5))*smooth(.6,1.,v_)*(1-u*.6)
                 z=lead+(trail-lead)*v_+sc; y=.45+.38*u**2.2+.05*np.sin(np.pi*v_)*(1-u)-.03*v_*v_
                 g[i,k]=(q*x,y,z); hem=smooth(.78,1.,v_)
                 C[i,k]=mix(dorsal(q*x,z),mix(belly,vio,.25),hem*.85); Cu[i,k]=mix(belly,WHITE,.15) if v_<.8 else mix(belly,vio,.45)
                 if i==12: C[i,k]=vio
-                th[i,k]=.10*(1-u)**1.3*np.sin(np.pi*np.clip(v_*.9+.05,0,1))+.006; fl[i,k]=.55*hem*smooth(.2,1,u)
+                th[i,k]=.22*(1-u)**1.6*np.sin(np.pi*np.clip(v_*.9+.05,0,1))+.006; fl[i,k]=.55*hem*smooth(.2,1,u)
                 a=smooth(.04,.34,u); bb=smooth(.42,.66,u)
                 for nm,wt in(("chest",1-a),(f"wing{0 if q<0 else 1}",a*(1-bb)),(f"wing{0 if q<0 else 1}b",a*bb)): W[i,k,M.names.index(nm)]+=wt
         C[:,-1]=C[:,-2]=mix(belly,WHITE,.35); C[:,-3]=vio
@@ -254,9 +254,9 @@ def jerrik(b,s,J,M,rng):
     tip=V(0,1.22,-.80); s.cone(H+V(0,-.04,-.08),tip,.11,.062,"head","muzzle",.06); s.cone(V(0,1.20,-.56),tip+V(0,-.06,.04),.055,.032,"jaw","muzzle",.025)
     for q in(-1,1): s.ell(H+V(q*.09,-.07,-.04),V(.08,.075,.09),"head","body",.05)
     # the brow grows into a bony ridge: one swelling over the eyes and two small ones behind it
-    crest=H+V(0,.135,-.105)
-    s.cone(H+V(0,.02,-.19),crest,.040,.105,"head","body",.055); s.cone(crest,H+V(0,.135,.02),.105,.055,"head","body",.06)
-    for q in(-1,1): s.ell(H+V(q*.082,.160,.050),V(.046,.050,.056),"head","body",.022)
+    crest=H+V(0,.135,-.115)
+    s.cone(H+V(0,.02,-.19),crest,.026,.058,"head","body",.045); s.cone(crest,H+V(0,.150,.02),.058,.028,"head","body",.045)
+    for q in(-1,1): s.ell(H+V(q*.045,.168,.045),V(.026,.030,.040),"head","body",.018)
     for i,q in enumerate((-1,1,-1,1)):
         u,l=f"leg{i}u",f"leg{i}l"; hip=J[u]+V(q*.035,0,0); kn=J[l]+V(q*.03,0,0); foot=V(q*.16,.075,-.24 if i<2 else .27)
         if i<2:
@@ -281,9 +281,9 @@ def jerrik(b,s,J,M,rng):
             c=paint_on(c,smooth(.045,.02,np.abs(y-1.355+.4*(z+.6)))*smooth(.05,.1,ax)*smooth(-.68,-.6,z)*smooth(-.30,-.42,z),deep)
         for z0,y0,r in((.10,1.03,.04),(.22,1.0,.032),(.30,1.07,.026),(-.02,1.06,.028)):
             c=paint_on(c,smooth(r,r*.6,np.sqrt((z-z0)**2+(y-y0)**2))*smooth(.05,.09,ax),cream)
-        d=np.linalg.norm((v-(H+V(0,.15,-.13)))*V(1,1.15,.9),axis=1)
-        c=paint_on(c,smooth(.215,.065,d),coral); c=paint_on(c,smooth(.085,.0,d),mix(coral,cream,.45))
-        for q in(-1,1): c=paint_on(c,smooth(.075,.035,np.linalg.norm(v-(H+V(q*.085,.20,.05)),axis=1)),mix(coral,cream,.3))
+        d=np.linalg.norm((v-(H+V(0,.15,-.12)))*V(1.7,1.15,.9),axis=1)
+        c=paint_on(c,smooth(.17,.06,d),coral); c=paint_on(c,smooth(.07,.0,d),mix(coral,cream,.45))
+        for q in(-1,1): c=paint_on(c,smooth(.048,.022,np.linalg.norm(v-(H+V(q*.046,.19,.045)),axis=1)),mix(coral,cream,.3))
         return c
     m=bake(M,s,2400,.016,colour); skin=faces.Skin(s,m["v"],m["f"])
     wh=_one(M,"head"); wn=_one(M,"neck"); wc=_one(M,"chest")
@@ -542,6 +542,12 @@ import hand3
 HAND.update(hand3.HAND)
 import hand4
 HAND.update(hand4.HAND)
+import hand5
+HAND.update(hand5.HAND)
+import hand6
+HAND.update(hand6.HAND)
+import hand7
+HAND.update(hand7.HAND)
 
 def wants(b): return b["id"] in HAND
 def build(b):

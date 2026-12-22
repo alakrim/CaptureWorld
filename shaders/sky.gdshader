@@ -27,7 +27,7 @@ void sky() {
 	float a = atan(d.x, d.z) / 6.28318; float el = asin(clamp(d.y, -1.0, 1.0)); float haze = exp(-max(d.y, 0.0) * 9.0);
 	if (d.y > 0.02) { vec2 h = d.xz / (d.y + 0.30) * vec2(0.16, 0.07); float w = cl(h + TIME * 0.0009); c = mix(c, cloud_lit.rgb, smoothstep(0.56, 0.86, w) * 0.42 * smoothstep(0.05, 0.40, d.y) * (1.0 - grey)); }
 	vec4 k = texture(cloud_tex, vec2(a * 3.0 + TIME * 0.0008, 1.0 - (el + 0.035) / 0.80)); float cov = k.r * step(-0.035, el) * smoothstep(0.765, 0.70, el) * (1.0 - grey * 0.75);
-	float lt = smoothstep(0.08, 0.58, k.g) * 0.55 + smoothstep(0.42, 0.85, k.g) * 0.45; float glow = pow(s, 5.0) * 0.25; vec3 cc = mix(cloud_dark.rgb, cloud_lit.rgb, lt) + sun_col.rgb * glow * lt * 0.35;
+	float lt = smoothstep(0.05, 0.62, k.g) * 0.50 + smoothstep(0.45, 1.0, k.g) * 0.50; float glow = pow(s, 5.0) * 0.25; vec3 cc = mix(cloud_dark.rgb, cloud_lit.rgb, lt) + sun_col.rgb * glow * lt * 0.35;
 	c = mix(c, mix(cc, horizon.rgb, haze * 0.62), cov);
 	if (grey > 0.01) { vec2 h = d.xz / (max(d.y, 0.0) + 0.16) * 0.09; float w = cl(h + TIME * 0.002); vec3 lid = mix(cloud_dark.rgb, cloud_lit.rgb, smoothstep(0.32, 0.72, w)); c = mix(c, mix(lid, horizon.rgb, haze), grey * smoothstep(-0.25, 0.35, w + grey * 0.6)); }
 	COLOR = d.y < 0.0 ? mix(horizon.rgb, c, smoothstep(-0.03, 0.0, d.y)) : c;

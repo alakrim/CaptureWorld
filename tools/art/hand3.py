@@ -158,11 +158,11 @@ def dirgebell(b,s,J,M,rng):
         g[:,1:4,2]+=.045; sheet(M,g,C,np.tile(wh,(4,5,1)),.035,line=.9,under=np.tile(mix(wine,blush,.25),(4,5,1)))
         for col_ in(0,4): edge(M,g[:,col_],[wh]*4,.018,deep,0.)
         # two skin sails on struts
-        yy=lambda u,v:.80+.62*np.sin(u*2.2)*.7-.55*v*(1-u*.55)
-        lead=lambda u:float(np.interp(u,(0,.35,.7,1),(.02,-.10,.02,.16)))
-        trail=lambda u:float(np.interp(u,(0,.35,.7,1),(.26,.30,.30,.24)))
+        yy=lambda u,v:.86+.62*np.sin(u*2.2)*.7-.80*v*(1-u*.62)
+        lead=lambda u:float(np.interp(u,(0,.35,.7,1),(-.14,-.18,.00,.16)))
+        trail=lambda u:float(np.interp(u,(0,.35,.7,1),(.55,.42,.32,.24)))
         col=lambda u,v,x,z:cyan if v>.80 else blush if v>.55 else mix(wine,blush,.18)
-        g,W=wing(M,q,.36,2.05,lead,trail,yy,col,mix(wine,blush,.62),deep,nu=13,nv=8,scal=.04,teeth=4,thick=.06,flut=.45,root="head",at=(.0,.20,.42,.62))
+        g,W=wing(M,q,.36,2.05,lead,trail,yy,col,mix(wine,blush,.62),deep,nu=13,nv=8,scal=.04,teeth=4,thick=.12,flut=.45,root="head",at=(.0,.20,.42,.62))
         for i in(3,6,9,12):
             edge(M,g[i,:],W[i,:],.020,deep,.3)
         # antennae arching forward

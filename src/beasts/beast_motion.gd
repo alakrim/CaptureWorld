@@ -190,7 +190,7 @@ func step(dt: float) -> void:
 
 	# ---- resting poses
 	var grounded := not hover and not water
-	if si > 0.0: y = lerpf(y, -G.hind * 0.60, si); pitch = lerpf(pitch, G.sit, si) + A[0] * si
+	if si > 0.0: y = lerpf(y, G.sit_y, si); pitch = lerpf(pitch, G.sit, si) + A[0] * si
 	if sl > 0.0 and grounded: y = lerpf(y, -maxf(0.0, float(G.belly) - 0.03), sl); pitch *= 1.0 - sl
 	elif sl > 0.0: y -= 0.06 * sl; pitch -= 0.10 * sl
 	if pose == "down": _fall += dt
@@ -223,7 +223,7 @@ func step(dt: float) -> void:
 	var n := m.tails.size(); var sway := body in SWAYERS; var ta := (0.20 + 0.24 * minf(1.0, s) if sway else 0.09 + 0.05 * mv) * (1.0 - sl * 0.75) * (1.0 - dn); var tf := (2.2 + minf(s, 1.6) * 5.0) if sway else 1.7 + mv * 2.2
 	for i in n:
 		var k := float(i + 1) / n; var lx := lerpf(_lag.x, _tip.x, k); var ly := lerpf(_lag.y, _tip.y, k); var soft := 1.9 / n
-		var tx := A[12] * (1.0 if body == "scorpion" else soft * 0.55) + lx * soft * 0.8 + rc * 0.25 * soft - run * mv * 0.12 * soft + cos(c - k * 2.0) * 0.18 * run * mv * soft - gz * 0.05 - si * 0.35 * soft * float(i == 0)
+		var tx := A[12] * (1.0 if body == "scorpion" else soft * 0.55) + lx * soft * 0.8 + rc * 0.25 * soft - run * mv * 0.12 * soft + cos(c - k * 2.0) * 0.18 * run * mv * soft - gz * 0.05 - si * float(i == 0) * (0.30 if body == "canine" else float(G.sit) * 1.05 + 0.12)
 		var ts := si if body == "canine" and i < 3 else 0.0; tx -= [0.45, 0.22, 0.20][mini(i, 2)] * ts
 		if body in ["jelly", "wisp"]: tx += 0.12 * sin(t * 2.0 - k * 2.0) - speed * 0.05
 		_rot(m.tails[i], tx, sin(t * tf - k * 2.4) * ta + ly * soft + (sin(t * 15.0 - k * 1.4) * 0.42 * wag * soft) + curl * 1.1 * soft + [0.30, 0.25, 0.20][mini(i, 2)] * ts, 0.0)

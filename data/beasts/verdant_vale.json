@@ -120,7 +120,7 @@
   "ride": null,
   "visual": {
    "body": "canine",
-   "size": 0.8,
+   "size": 0.95,
    "bulk": 1.0,
    "colors": {
     "main": "#d9501f",

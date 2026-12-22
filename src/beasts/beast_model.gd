@@ -101,7 +101,17 @@ func _measure(b: Dictionary) -> Dictionary:
 		else: fz = H.z
 		out.legs.append(q)
 	if out.leg <= 0.0: out.leg = maxf(rest_root.y, 0.2)
-	out.sit = asin(clampf((float(out.hind) * 0.60 - 0.02) / maxf(0.25, cz - fz), 0.45, 0.80)); out["crown"] = crown; out["seat"] = SEATS[id] if SEATS.has(id) else _find_seat(V, arr[Mesh.ARRAY_NORMAL], own, trunkish); return out
+	out.sit = asin(clampf((float(out.hind) * 0.60 - 0.02) / maxf(0.25, cz - fz), 0.45, 0.80)); out["crown"] = crown
+	# sitting: as upright as it can be with the rump on the ground, not in it, and both front paws still down
+	var rump := PackedVector3Array(); for i in V.size(): if own[i] in trunkish and V[i].z > rest_root.z - 0.1: rump.append(V[i] - rest_root)
+	var top: float = out.sit; out["sit_y"] = -float(out.hind) * 0.60
+	for step in 12:
+		var a := top * (1.0 - step * 0.075); var cs := cos(a); var sn := sin(a); var need := PackedFloat32Array(); var gap := -9.0
+		for v in rump: need.append(0.02 - rest_root.y - v.y * cs + v.z * sn)
+		need.sort(); out.sit = a; out.sit_y = maxf(-float(out.hind) * 0.60, need[int(need.size() * 0.97)] if need.size() else -9.0)
+		for q in out.legs: if not q.back and q.has("l1"): var h := skel.get_bone_global_rest(q.u).origin - rest_root; gap = maxf(gap, rest_root.y + out.sit_y + h.y * cs - h.z * sn - q.fy - (q.l1 + q.l2) * 0.985)
+		if gap <= 0.0: break
+	out["seat"] = SEATS[id] if SEATS.has(id) else _find_seat(V, arr[Mesh.ARRAY_NORMAL], own, trunkish); return out
 func height() -> float: return size * {"sauropod": 2.2, "strider": 1.6, "cervine": 1.6, "serpent": 1.2, "treant": 1.4, "jelly": 1.2}.get(body, 1.25)
 ## How deep it sits when out of its depth: about to the chest.
 func draught() -> float: return clampf(rest_root.y * size * 0.92, height() * 0.26, height() * 0.55) * lerpf(0.55, 1.0, smoothstep(0.8, 1.8, size))

@@ -7,6 +7,8 @@ global uniform vec3 ground_fill;
 global uniform float moonlit;   // by night colours fade towards silver blue, lamps bring them back
 // pale ground (snow, sand) would clip under full sun: roll its highlights off
 vec3 soft_bright(vec3 c) { float m = max(c.r, max(c.g, c.b)); return c * mix(1.0, 0.80, smoothstep(0.50, 0.88, m)); }
+// the greens of the land rest: closer to dry olive than to lime, so that beasts and people carry the strongest colours
+vec3 calm(vec3 c) { float k = smoothstep(0.0, 0.10, c.g - max(c.r, c.b)); return mix(c, mix(vec3(dot(c, vec3(0.30, 0.55, 0.15))), c, 0.88) * vec3(1.05, 1.0, 1.08), k); }
 vec3 sky_light(float up) { return mix(ground_fill, sky_fill, up * 0.5 + 0.5); }
 void toon_lit(vec3 n, vec3 l, vec3 v, float att, vec3 lc, vec3 alb, bool dir, float gloss, float up, inout vec3 diff, inout vec3 spec) {
 	lc *= 0.31831; // engine hands us colour * PI

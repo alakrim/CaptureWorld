@@ -49,9 +49,9 @@ void vertex() {
 	// a soft continuous meadow: dark at the foot, sun-caught tips, drifts of olive and of cool green
 	float patchy = textureLod(noise_tex, o * 0.047 + 0.37, 0.0).r; float green = smoothstep(0.0, 0.10, g.g - max(g.r, g.b));
 	vec3 tone = mix(vec3(0.86, 0.97, 0.92), vec3(1.10, 1.03, 0.88), smoothstep(0.3, 0.7, patchy)) * mix(0.90, 1.10, COLOR.r);
-	vec3 foot = g * tone * mix(vec3(0.78), vec3(0.50, 0.66, 0.56), green); vec3 mid = g * tone * mix(vec3(0.96), vec3(0.82, 0.93, 0.80), green);
-	vec3 tip = g * tone * mix(vec3(1.10), vec3(1.17, 1.19, 1.06), green) * mix(0.94, 1.14, smoothstep(0.35, 0.7, gust));
-	tip = mix(tip, tip * vec3(1.14, 1.10, 1.02), step(0.86, COLOR.r));
+	vec3 foot = g * tone * mix(vec3(0.78), vec3(0.70, 0.80, 0.76), green); vec3 mid = g * tone * mix(vec3(0.96), vec3(0.90, 0.96, 0.90), green);
+	vec3 tip = g * tone * mix(vec3(1.10), vec3(1.08, 1.08, 1.02), green) * mix(0.95, 1.09, smoothstep(0.35, 0.7, gust));
+	tip = mix(tip, tip * vec3(1.09, 1.07, 1.02), step(0.86, COLOR.r));
 	foot = mix(mix(foot, mid, 0.62), foot, stand);   // sun reaches the bottom of short turf
 	col = h < 0.5 ? mix(foot, mid, h * 2.0) : mix(mid, tip, h * 2.0 - 1.0); col *= mix(vec3(1.10, 1.07, 0.98), vec3(1.0), stand);
 	if (COLOR.g > 0.25) {
@@ -67,5 +67,5 @@ void vertex() {
 	vec3 lamp = mix(vec3(0.10, 0.62, 0.70), vec3(0.46, 0.28, 0.86), smoothstep(0.42, 0.58, patchy)); glow = lamp * deep * pulse * (COLOR.g > 0.25 ? 0.75 : h * h * h * mix(0.22, 1.35, step(0.72, COLOR.r)));
 	cloud = mix(0.60, 1.0, smoothstep(0.40, 0.56, textureLod(noise_tex, o * 0.00115 + TIME * vec2(0.0016, 0.0009), 0.0).r));
 }
-void fragment() { ALBEDO = col; EMISSION = glow; ROUGHNESS = 1.0; NORMAL = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz); }
+void fragment() { ALBEDO = calm(col); EMISSION = glow; ROUGHNESS = 1.0; NORMAL = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz); }
 void light() { toon_light(NORMAL, LIGHT, VIEW, ATTENUATION * cloud, LIGHT_COLOR, ALBEDO, LIGHT_IS_DIRECTIONAL, 0.0, DIFFUSE_LIGHT, SPECULAR_LIGHT); }

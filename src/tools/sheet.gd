@@ -13,6 +13,11 @@ func _ready() -> void:
 			var who := ids[i].split("@"); var h: Node3D = load("res://assets/props/%s.glb" % who[0]).instantiate(); add_child(h); h.position = Vector3((i % cols) * 2.3, -(i / cols) * 2.1 - 0.25, 0); h.rotation_degrees.y = float(who[1]) if who.size() > 1 else 0.0; h.scale = Vector3.ONE * 1.04
 			for mi in h.find_children("*", "MeshInstance3D", true, false): mi.material_override = Player.human_mat()
 			continue
+		if ":" in ids[i]:      # a beast at rest: id:pose@degrees, on a green floor line
+			var w := ids[i].split("@"); var q := w[0].split(":"); var b := BeastModel.new(); add_child(b); b.setup(q[0]); b.position = Vector3((i % cols) * 2.3, -(i / cols) * 2.1, 0); b.rotation_degrees.y = float(w[1]) if w.size() > 1 else 132.0; b.scale = Vector3.ONE * 0.95 / b.size; b.pose = q[1]
+			for k in 80: b.animate(0.05)
+			var f := MeshInstance3D.new(); f.mesh = BoxMesh.new(); f.mesh.size = Vector3(2.2, 0.02, 2.2); f.position = b.position + Vector3(0, -0.01, 0); f.material_override = StandardMaterial3D.new(); f.material_override.albedo_color = Color("#7f9e4a"); add_child(f)
+			continue
 		var n: Node3D = load("res://assets/beasts/%s.glb" % ids[i]).instantiate(); add_child(n)
 		n.position = Vector3((i % cols) * 2.3, -(i / cols) * 2.1, 0); n.rotation_degrees.y = 180 + float(OS.get_environment("YAW") if OS.has_environment("YAW") else "48"); n.scale = Vector3.ONE * 0.95
 		var m := ShaderMaterial.new(); m.shader = load("res://shaders/beast.gdshader"); BeastModel.dress_skin(m, DB.beasts[ids[i]].visual.body, float(DB.beasts[ids[i]].visual.size)); var o := ShaderMaterial.new(); o.shader = load("res://shaders/outline.gdshader"); o.set_shader_parameter("width", 0.35); m.next_pass = o

@@ -74,11 +74,11 @@ def clouds():
             m=int(4+ph*6)
             for k in range(m): t=(k+.5)/m; R=w*(.235-.125*t)*q.uniform(.8,1.2)*(.55+.45*ph); lobe(cx+px*w+q.normal()*w*.055*(1-.3*t),by-h*ph*t*.92-R*.2,z+q.normal()*7,R,R*q.uniform(.8,1.05),min(R,dz+6))
     n=0
-    for cx,w,h,z in [(110,400,330,64),(470,300,180,74),(760,450,400,62),(1075,260,160,76),(1310,380,280,66)]: heap(cx,H-34,w,h,z,100+n); n+=1
+    for cx,w,h,z in [(110,400,250,64),(470,280,130,74),(760,460,300,62),(1075,250,115,76),(1310,380,215,66)]: heap(cx,H-34,w,h,z,100+n); n+=1
     for k in range(8): heap(r.uniform(0,W),H-22+r.uniform(-8,10),r.uniform(200,340),r.uniform(50,95),36+r.uniform(-6,6),200+k,11)
     for k in range(6): c=(k+.5+r.uniform(-.3,.3))*W/6; y=r.uniform(70,220); w=r.uniform(40,90); [lobe(c+q*w*.62,y-abs(r.normal())*7*(1-abs(q)),50+r.normal()*6,w*r.uniform(.10,.26),r.uniform(5,14)*(1.1-.6*abs(q)),r.uniform(8,15)) for q in np.linspace(-1,1,11)]
-    big=np.abs(_vol(F.shape,58,1)); mid=np.abs(_vol(F.shape,25,2)); sm=np.abs(_vol(F.shape,11,3)); f=F+.20*big+.125*mid+.060*sm-.30; del big,mid
-    fin=_vol(F.shape,5,4); f+=.018*fin; del fin; base=np.arange(H)[:,None,None]; d=np.clip(f*7.,0,1).astype("f4")*ss(H-1,H-30,base).astype("f4"); del F
+    big=np.abs(_vol(F.shape,58,1)); mid=np.abs(_vol(F.shape,25,2)); sm=np.abs(_vol(F.shape,11,3)); f=F+.21*big+.135*mid+.068*sm-.31; del big,mid
+    fin=_vol(F.shape,5,4); f+=.020*fin; del fin; base=np.arange(H)[:,None,None]; d=np.clip(f*5.,0,1).astype("f4")*ss(H-1,H-30,base).astype("f4"); del F
     # sunlight walks down the volume from the upper left front
     T=np.zeros((W,D),"f4"); L=np.empty_like(d); sx,sz=.55,.42
     for y in range(H):

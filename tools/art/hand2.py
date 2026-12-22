@@ -59,7 +59,8 @@ def wing(M,q,x0,x1,lead,trail,y,cols,under,rim,rows=(),nu=13,nv=9,scal=.07,teeth
             th[i,k]=thick*(1-u)**1.3*np.sin(np.pi*np.clip(v*.9+.05,0,1))+.006; fl[i,k]=flut*smooth(.7,1.,v)*smooth(.2,1,u)
             a=smooth(at[0],at[1],u); c=smooth(at[2],at[3],u)
             W[i,k]=wmix(M,((root,1-a),(w0,a*(1-c)),(w0b,a*c)))
-    sheet(M,g,C,W,th,glow=glow,flut=fl,line=.9,under=np.tile(under,(nu,nv,1)))
+    U=np.tile(under,(nu,nv,1)); U[:,(nv*3)//5:]=C[:,(nv*3)//5:]*.82+np.asarray(under)*.18   # the hem colour shows below too
+    sheet(M,g,C,W,th,glow=glow,flut=fl,line=.9,under=U)
     for row,r in((nv-1,.011),(0,.018)): edge(M,g[:,row],W[:,row],r,rim,.25 if row else 0.)
     for k in rows: edge(M,g[::1,k],W[:,k],.010,rim,.1)
     return g,W
@@ -89,27 +90,30 @@ def jerrakan(b,s,J,M,rng):
         return c
     m=bake(M,s,2500,.018,colour); skin=faces.Skin(s,m["v"],m["f"])
     wh=_one(M,"head"); wn=_one(M,"neck"); wc=_one(M,"chest")
-    # the battering plate: a broad shield rising from the brow, thick rim, a crest ridge and two small knobs behind
-    ax=norm(V(0,.45,-.9)); up=norm(V(0,1,0)-ax*ax[1]); x=V(1,0,0); C=H+V(0,.165,-.135)
-    outline=[(0,-.115),(.12,-.085),(.235,.03),(.285,.17),(.22,.245),(.11,.215),(0,.285)]
-    ring=outline+[(-a,b_) for a,b_ in outline[-2:0:-1]]
-    def pt(a,b_,off): return C+x*a+up*b_+ax*(off-1.5*a*a*.55)
-    n_=len(ring); P=np.array([[pt(a*t,b_*t,.085*(1-t*t)) for a,b_ in ring+[ring[0]]] for t in(1.0,.66,.33,.02)])
-    cols=np.array([[mix(gold,cream,.55) if i==0 else gold if i<2 else mix(gold,coral,.55) for k in range(n_+1)] for i in range(4)])
-    sheet(M,P,np.tile(deep,(4,n_+1,1)),np.tile(wh,(4,n_+1,1)),.055,line=1.0,under=cols)
-    pipe(M,[pt(a,b_,0.) for a,b_ in ring+[ring[0]]],[.034]*(n_+1),lambda p:wh,(cream,cream),5,line=.7,rings=n_*2+2)
-    pipe(M,[pt(0,-.11,.04),pt(0,.04,.115),pt(0,.17,.08),pt(0,.28,.02)],[.020,.040,.032,.012],lambda p:wh,(cream,cream),5,line=.5,rings=9)
-    for q in(-1,1): lump(M,pt(q*.12,.06,.085),V(.040,.040,.040),ax,cream,wh,rng,8,5,.05,.5)
+    # a slim bony shield between the horns: narrower than the skull, swept back, three ridges and a drawn edge
+    bone=mix(cream,gold,.18); C=H+V(0,.165,-.155); up=norm(V(0,.60,.80)); ax=norm(np.cross(V(1,0,0),up)); ax=ax if ax[2]<0 else -ax; x=V(1,0,0)
+    half=((0,.045),(.20,.092),(.45,.100),(.72,.064),(1.0,.008)); L_=.40
+    def pt(e,t,off=0.): return C+up*L_*t+x*e*float(np.interp(t,[a_ for a_,_ in half],[b_ for _,b_ in half]))+ax*(.045*(1-e*e)*(1-.6*t)-.02*t+off)
+    T=(0,.2,.45,.72,1.0); g=np.array([[pt(e,t) for e in(-1,-.5,0,.5,1)] for t in T])
+    cols=np.array([[mix(bone,gold,.5*t) for e in range(5)] for t in T])
+    sheet(M,g,cols,np.tile(wh,(5,5,1)),.045,line=1.0,under=cols*.85)
+    ink=mix(deep,INK,.55)
+    rim=[pt(-1,t) for t in T]+[pt(1,t) for t in T[::-1]]+[pt(-1,0)]
+    pipe(M,rim,[.014]*len(rim),lambda p:wh,(ink,ink),4,line=.4,rings=34)
+    for e,r in((-.52,.014),(0,.022),(.52,.014)): pipe(M,[pt(e,t,.028) for t in(.04,.3,.55,.8)],[r*.7,r,r*.8,r*.3],lambda p:wh,(mix(cream,WHITE,.4),gold),5,line=.6,rings=10)
     # horns curling back and down behind the plate
     for q in(-1,1):
         pts=[H+V(q*.13,.14,.02),H+V(q*.27,.27,.13),H+V(q*.37,.20,.31),H+V(q*.36,.00,.33),H+V(q*.33,-.08,.18),H+V(q*.35,-.02,.06)]
         pipe(M,pts,[.080,.068,.055,.042,.028,.010],lambda p:wh,(deep,mix(cream,gold,.3),cream),7,line=.9,rings=18)
         ear(M,wh,H+V(q*.20,-.01,.06),norm(V(q*1,.10,.45)),norm(V(q*.15,.2,-1)),.26,.085,coat,mix(coral,cream,.4),deep)
-    # a heavy ruff over neck and shoulders
-    for row,(z,y,R,L,w_) in enumerate(((-.50,1.20,.19,.30,wn),(-.40,1.10,.24,.34,wn),(-.28,1.04,.30,.32,wc))):
-        for k in range(9):
-            a=(k/8-.5)*3.9; c=V(0,y,z); d=norm(V(np.sin(a),np.cos(a),0)); p=s.surf(c,d); nn=norm(s.grad(p[None])[0])
-            tuft(M,p-nn*.015,norm(V(np.sin(a)*.35,np.cos(a)*.25-.15,1)),nn,L*(1.1-.25*abs(a)/2)*rng.uniform(.9,1.1),.075,w_,(deep,cream if row==1 else coat,mix(cream,WHITE,.4)) if row==1 else (deep,coat,mix(coat,cream,.35)),flick=.2,arch=.4,flut=.2,line=.6)
+    # the sun-gold mane: rows of broad leaf-shaped locks all round the neck
+    amber=mix(gold,hexc("#d9641c"),.45); pale=mix(gold,WHITE,.5)
+    for row,(y,z,L,w_,c0,c1,n_) in enumerate(((1.31,-.57,.25,wn,gold,pale,13),(1.21,-.47,.33,wn,amber,gold,15),(1.08,-.36,.40,wc,amber,mix(gold,cream,.25),15))):
+        axis=norm(V(0,.62,-.78)); a1=V(1,0,0); a2=np.cross(a1,axis); a2=a2 if a2[1]>0 else -a2
+        for k in range(n_):
+            th=2*np.pi*(k+.5*(row%2))/n_; d=a1*np.sin(th)+a2*np.cos(th); p=s.surf(V(0,y,z),d); nn=norm(s.grad(p[None])[0])
+            flow=norm(d*.75-axis*.85+V(0,-.25,0))
+            leaf(M,p-nn*.02,flow,norm(nn+axis*.5),L*(1.0-.22*max(0,np.cos(th)))*rng.uniform(.93,1.07),.085,w_,c0,c1,mix(c0,deep,.25),flut=.25,droop=-.02,line=.9)
     base=J["tail1"]+V(0,.02,.0)
     for d,L in(((0,.8,.6),.30),((.45,.5,.7),.25),((-.45,.5,.7),.25),((0,.2,1),.28),((.6,0,.7),.19),((-.6,0,.7),.19),((0,-.35,.9),.20),((.25,.9,.25),.22),((-.25,.9,.25),.22)):
         d=norm(V(*d)); tuft(M,base,d,V(0,1,0) if abs(d[1])<.7 else V(0,0,-1),L*1.3,.11,_one(M,"tail2"),(coat,cream,mix(cream,WHITE,.6)),flick=.1,arch=.15,flut=.3,line=.6)
@@ -247,14 +251,14 @@ def bigwings(M,J,span,y0,pal,k):
     """two-colour swept wings with separate flight feathers along the hind edge and a pale drawn leading edge"""
     cover,band,tipc,rim,under=pal
     for q in(-1,1):
-        lead=lambda u,:float(np.interp(u,(0,.3,.62,1),(-.24,-.38,-.16,.40)))*k
-        trail=lambda u:float(np.interp(u,(0,.3,.62,.85,1),(.26,.20,.30,.48,.50)))*k
-        yy=lambda u,v:y0+.55*k*np.sin(min(u,.85)*1.9)-.09*k*v
+        lead=lambda u,:float(np.interp(u,(0,.3,.62,1),(-.40,-.46,-.20,.40)))*k
+        trail=lambda u:float(np.interp(u,(0,.3,.62,.85,1),(.80,.56,.40,.50,.50)))*k
+        yy=lambda u,v:y0+.62*k*np.sin(min(u,.85)*1.9)-k*v*(.30+.22*(1-u)**2)
         col=lambda u,v,x,z:band if v>.55 else mix(cover,rim,.25) if v<.16 else cover
-        g,W=wing(M,q,.16*k,span*.80,lead,trail,yy,col,under,rim,nu=13,nv=7,scal=.02*k,thick=.10*k,flut=.35,at=(.02,.22,.40,.62))
+        g,W=wing(M,q,.16*k,span*.80,lead,trail,yy,col,under,rim,nu=13,nv=7,scal=.02*k,thick=.18*k,flut=.35,at=(.02,.22,.40,.62))
         for n_,i in enumerate(range(2,13)):
-            u=i/12; p=V(*g[i,-2]); d=norm(V(q*(.15+1.15*u**2),-.02+.35*u**2,1.0-.35*u)); L=k*(.30+.42*smooth(.3,1,u))
-            leaf(M,p-d*.04*k,d,V(0,1,0),L,.070*k,W[i,-1],band if n_%2 else cover,tipc,rim*.55,flut=.45,droop=.03)
+            u=i/12; p=V(*g[i,-2]); d=norm(V(q*(.15+1.15*u**2),-.02+.35*u**2,1.0-.35*u)); L=k*(.34+.40*smooth(.3,1,u))
+            leaf(M,p-d*.04*k,d,V(0,1,0),L,.095*k,W[i,-1],band if n_%2 else cover,tipc,rim*.55,flut=.45,droop=.03)
 
 def skirlamar(b,s,J,M,rng):
     main,belly,acc=cols_of(b); rose=mix(main,hexc("#e03468"),.35); deep=mix(rose,hexc("#35082c"),.55); cream=mix(belly,WHITE,.2); gold=acc
@@ -338,14 +342,14 @@ def sandrel(b,s,J,M,rng):
     m=bake(M,s,2100,.02,colour); skin=faces.Skin(s,m["v"],m["f"])
     wh=_one(M,"head")
     for q in(-1,1):
-        lead=lambda u:float(np.interp(u,(0,.25,.55,.8,1),(-.52,-.38,-.08,.30,.92)))
-        trail=lambda u:float(np.interp(u,(0,.25,.5,.75,1),(.58,.55,.60,.74,1.02)))
-        yy=lambda u,v:.45+.26*u**2.4+.02*np.sin(np.pi*v)*(1-u)
+        lead=lambda u:float(np.interp(u,(0,.25,.55,.8,1),(-.66,-.56,-.20,.26,.92)))
+        trail=lambda u:float(np.interp(u,(0,.25,.5,.75,1),(.95,.84,.70,.76,1.02)))
+        yy=lambda u,v:.45+.34*u**2.2+.06*np.sin(np.pi*v)*(1-u)
         def col(u,v,x,z):
             if v>.80: return mix(sand,WHITE,.3) if v>.93 else orange
             if v>.62: return deep
             return mix(teal,sand,smooth(.55,.9,np.sin(u*17+v*3.5))*smooth(.15,.3,u)*.85)
-        wing(M,q,.24,1.86,lead,trail,yy,col,sand,deep,rows=(5,),nu=15,nv=10,scal=.085,teeth=5,thick=.11,flut=.5)
+        wing(M,q,.24,1.86,lead,trail,yy,col,sand,deep,rows=(5,),nu=15,nv=10,scal=.085,teeth=5,thick=.20,flut=.5)
         # scoop horns either side of the snout
         pipe(M,[(q*.11,.47,-.72),(q*.23,.46,-.90),(q*.25,.50,-1.06),(q*.18,.58,-1.12)],[.070,.052,.030,.008],lambda p:wh,(teal,orange,mix(orange,WHITE,.3)),6,line=.9,rings=10)
     # a row of orange sail spines down the back
