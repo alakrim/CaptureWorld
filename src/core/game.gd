@@ -47,7 +47,7 @@ func adapt(dt: float) -> void:
 	if _slow >= 3:
 		_slow = 0
 		if render_scale > 0.5: _cap = render_scale - 0.05; render_scale = maxf(0.5, render_scale - 0.1)
-		elif world.grass_mm: world.grass_mm.visible_instance_count = maxi(800, (world.grass_mm.visible_instance_count if world.grass_mm.visible_instance_count > 0 else world.grass_mm.instance_count) * 2 / 3)
+		elif world.meadow: world.meadow.thin()
 	elif _fast >= 12 and render_scale < _cap: _fast = 0; render_scale = minf(_cap, render_scale + 0.05)
 	if absf(get_viewport().scaling_3d_scale - render_scale) > 0.01: get_viewport().scaling_3d_scale = render_scale
 

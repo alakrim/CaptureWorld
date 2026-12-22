@@ -1,14 +1,17 @@
 shader_type spatial;
-render_mode cull_disabled, specular_disabled, shadows_disabled;
+render_mode cull_disabled, specular_disabled;
 #include "res://shaders/toon.gdshaderinc"
+// One blade is a bent centre line; its width always turns to the lens, so a meadow never thins out to wires.
+// NORMAL: direction of growth. UV: signed half width, height along the blade. COLOR: tone, petal, which petal colour.
 global uniform vec3 player_pos;
 global uniform float wind;
 uniform sampler2D height_tex : filter_nearest, repeat_disable;
 uniform sampler2D ground_tex : source_color, filter_linear, repeat_disable;
 uniform sampler2D aux_tex : filter_linear, repeat_disable;
 uniform sampler2D noise_tex : filter_linear, repeat_enable;
-uniform float area = 72.0;
-varying vec3 col; varying float tipv;
+uniform float area = 50.0;
+uniform float bloom = 0.0;     // 1: a flower that only stands in the drifts painted on the far ground
+varying vec3 col; varying float cloud;
 float hgt(ivec2 p) { vec2 c = texelFetch(height_tex, clamp(p, ivec2(0), ivec2(1600)), 0).rg; return (c.r * 255.0 + c.g * 65280.0) / 200.0 - 30.0; }
 float ground(vec2 xz) {
 	vec2 g = (xz + 1600.0) / 2.0; ivec2 i = ivec2(floor(g)); vec2 f = fract(g);
@@ -16,29 +19,39 @@ float ground(vec2 xz) {
 	return f.x + f.y < 1.0 ? a + (b - a) * f.x + (c - a) * f.y : d + (c - d) * (1.0 - f.x) + (b - d) * (1.0 - f.y);
 }
 void vertex() {
-	vec2 o = MODEL_MATRIX[3].xz; vec2 fwd = -normalize(INV_VIEW_MATRIX[2].xz + vec2(1e-4)); vec2 ctr = player_pos.xz + fwd * area * 0.30;
+	vec2 o = MODEL_MATRIX[3].xz; vec2 fwd = -normalize(INV_VIEW_MATRIX[2].xz + vec2(1e-4)); vec2 ctr = player_pos.xz + fwd * area * mix(0.17, 0.30, smoothstep(28.0, 36.0, area));
 	o += floor((ctr - o) / area + 0.5) * area;
 	vec2 uv = (o + 1600.0) / 3202.0 + 0.5 / 1601.0;
 	float dens = textureLod(aux_tex, uv, 0.0).r; float r = fract(sin(dot(floor(o * 3.0), vec2(12.9898, 78.233))) * 43758.5453);
-	float edge = smoothstep(area * 0.5, area * 0.36, distance(o, ctr));
-	float k = step(r * 0.85 + 0.08, dens) * edge * mix(0.72, 1.28, textureLod(noise_tex, o * 0.021, 0.0).r);
-	k *= smoothstep(0.7, 2.6, distance(vec3(o.x, ground(o) + 0.3, o.y), CAMERA_POSITION_WORLD)); // no blade may stand before the lens
-	vec3 v = mat3(MODEL_MATRIX) * VERTEX * k * vec3(0.82, 0.76, 0.82);
-	float t = TIME * 1.9; float gust = textureLod(noise_tex, o * 0.012 + vec2(TIME * 0.035, TIME * 0.02), 0.0).r;
-	float h = clamp(VERTEX.y / 0.72, 0.0, 1.0);
-	v.xz += (vec2(0.32, 0.18) * (gust - 0.35) * 1.5 + 0.05 * vec2(sin(t + o.x), cos(t * 1.2 + o.y))) * h * h * wind * k;
-	vec2 away = o - player_pos.xz; float pd = length(away); v.xz += normalize(away + 1e-4) * smoothstep(1.3, 0.2, pd) * 0.45 * h; v.y *= mix(1.0, 0.5, smoothstep(1.2, 0.2, pd));
-	vec3 wpos = vec3(o.x, ground(o) - 0.04, o.y) + v;
+	float edge = smoothstep(area * 0.5, area * mix(0.26, 0.36, smoothstep(28.0, 36.0, area)), distance(o, ctr) * mix(0.86, 1.14, r)); float gy = ground(o);
+	float tall = textureLod(noise_tex, o * 0.021, 0.0).r;
+	float k = step(r * 0.85 + 0.08, dens) * edge * mix(0.62, 1.34, tall) * mix(0.62, 1.0, smoothstep(0.1, 0.7, dens));
+	if (bloom > 0.5) k = step(r * 0.85 + 0.08, dens) * edge * step(0.60 - r * 0.10, textureLod(noise_tex, o * 0.0085 + 0.3, 0.0).r) * mix(0.8, 1.2, r);
+	float cd = distance(vec3(o.x, gy + 0.3, o.y), CAMERA_POSITION_WORLD);
+	k *= smoothstep(0.7, 2.6, cd); // no blade may stand before the lens
+	vec3 v = mat3(MODEL_MATRIX) * VERTEX * k; vec3 grow = normalize(mat3(MODEL_MATRIX) * NORMAL);
+	float gust = textureLod(noise_tex, o * 0.012 + vec2(TIME * 0.035, TIME * 0.02), 0.0).r; float t = TIME * 1.9;
+	float h = UV.y; float hh = clamp(VERTEX.y / 0.72, 0.0, 1.0); vec2 bend = (vec2(0.32, 0.18) * (gust - 0.35) * 1.5 + 0.05 * vec2(sin(t + o.x), cos(t * 1.2 + o.y))) * wind * k;
+	v.xz += bend * hh * hh;
+	vec2 away = o - player_pos.xz; float pd = length(away); v.xz += normalize(away + 1e-4) * smoothstep(1.3, 0.2, pd) * 0.45 * hh; v.y *= mix(1.0, 0.5, smoothstep(1.2, 0.2, pd));
+	vec3 wpos = vec3(o.x, gy - 0.04, o.y) + v;
+	vec3 look = normalize(CAMERA_POSITION_WORLD - wpos); vec3 side = cross(grow, look); side = normalize(side + vec3(1e-4, 0.0, 0.0));
+	wpos += side * UV.x * k * (1.0 + cd * 0.022);
 	VERTEX = (inverse(MODEL_MATRIX) * vec4(wpos, 1.0)).xyz; NORMAL = inverse(mat3(MODEL_MATRIX)) * vec3(0.0, 1.0, 0.0);
-	vec3 g = textureLod(ground_tex, uv, 0.0).rgb; g *= mix(1.0, 0.80, smoothstep(0.50, 0.88, max(g.r, max(g.g, g.b))));
-	// one soft continuous meadow: shaded foot, sun-caught tips, drifts of olive and of cool green, a few pale blades
-	float patchy = textureLod(noise_tex, o * 0.047 + 0.37, 0.0).r;
-	g = mix(vec3(dot(g, vec3(0.3, 0.55, 0.15))), g, 0.92);
-	vec3 tone = mix(vec3(0.91, 0.96, 0.95), vec3(1.09, 1.03, 0.90), smoothstep(0.3, 0.7, patchy)) * mix(0.93, 1.07, COLOR.r);
-	vec3 base = g * tone * 0.74; vec3 mid = g * tone * 1.0; vec3 tip = g * tone * vec3(1.26, 1.22, 1.14) * mix(0.96, 1.12, smoothstep(0.35, 0.7, gust));
-	tip = mix(tip, mid, 0.5);
-	tip = mix(tip, tip * vec3(1.16, 1.12, 1.05), step(0.9, COLOR.r));
-	col = h < 0.5 ? mix(base, mid, h * 2.0) : mix(mid, tip, h * 2.0 - 1.0); tipv = h;
+	vec3 g = soft_bright(textureLod(ground_tex, uv, 0.0).rgb);
+	// a soft continuous meadow: dark at the foot, sun-caught tips, drifts of olive and of cool green
+	float patchy = textureLod(noise_tex, o * 0.047 + 0.37, 0.0).r; float green = smoothstep(0.0, 0.10, g.g - max(g.r, g.b));
+	vec3 tone = mix(vec3(0.86, 0.97, 0.92), vec3(1.10, 1.03, 0.88), smoothstep(0.3, 0.7, patchy)) * mix(0.90, 1.10, COLOR.r);
+	vec3 foot = g * tone * mix(vec3(0.78), vec3(0.50, 0.66, 0.56), green); vec3 mid = g * tone * mix(vec3(0.96), vec3(0.82, 0.93, 0.80), green);
+	vec3 tip = g * tone * mix(vec3(1.10), vec3(1.17, 1.19, 1.06), green) * mix(0.94, 1.14, smoothstep(0.35, 0.7, gust));
+	tip = mix(tip, tip * vec3(1.14, 1.10, 1.02), step(0.86, COLOR.r));
+	col = h < 0.5 ? mix(foot, mid, h * 2.0) : mix(mid, tip, h * 2.0 - 1.0);
+	if (COLOR.g > 0.25) {
+		float which = textureLod(noise_tex, o * 0.031 + 0.8, 0.0).r + (r - 0.5) * 0.16;
+		vec3 petal = which < 0.44 ? vec3(0.93, 0.93, 0.88) : (which < 0.54 ? vec3(0.96, 0.80, 0.26) : (which < 0.62 ? vec3(0.90, 0.62, 0.80) : vec3(0.62, 0.60, 0.92)));
+		col = COLOR.g > 0.75 ? mix(petal * 0.82, petal, COLOR.b) : vec3(0.93, 0.66, 0.16);
+	}
+	cloud = mix(0.60, 1.0, smoothstep(0.40, 0.56, textureLod(noise_tex, o * 0.00115 + TIME * vec2(0.0016, 0.0009), 0.0).r));
 }
 void fragment() { ALBEDO = col; ROUGHNESS = 1.0; NORMAL = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz); }
-void light() { toon_light(NORMAL, LIGHT, VIEW, ATTENUATION, LIGHT_COLOR, ALBEDO, LIGHT_IS_DIRECTIONAL, 0.0, DIFFUSE_LIGHT, SPECULAR_LIGHT); }
+void light() { toon_light(NORMAL, LIGHT, VIEW, ATTENUATION * cloud, LIGHT_COLOR, ALBEDO, LIGHT_IS_DIRECTIONAL, 0.0, DIFFUSE_LIGHT, SPECULAR_LIGHT); }

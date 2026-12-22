@@ -14,7 +14,7 @@ void toon_lit(vec3 n, vec3 l, vec3 v, float att, vec3 lc, vec3 alb, bool dir, fl
 	float lit = smoothstep(0.44, 0.62, d);
 	if (dir) {
 		float sun = lit * att;
-		diff += sky_light(up) + lc * (0.10 * d + sun * 0.72 + smoothstep(0.78, 0.96, d) * att * 0.18);
+		diff += sky_light(up) * mix(mix(0.74, 0.90, moonlit), 1.0, att) + lc * (0.10 * d * mix(0.5, 1.0, att) + sun * 0.72 + smoothstep(0.78, 0.96, d) * att * 0.18);
 		diff += lc * vec3(0.30, 0.08, -0.04) * smoothstep(0.40, 0.50, d) * smoothstep(0.66, 0.54, d) * att * 0.55 * (1.0 - moonlit); // a warm seam where light turns to shade
 		vec3 silver = dot(alb, vec3(0.30, 0.55, 0.15)) * vec3(0.72, 1.0, 1.42); diff *= mix(vec3(1.0), silver / max(alb, vec3(0.03)), moonlit * NIGHT_FADE);
 	} else { diff += lc * lit * att; }

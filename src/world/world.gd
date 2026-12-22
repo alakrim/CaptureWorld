@@ -8,7 +8,7 @@ var NEAR: float = [40.0, 56.0, 96.0][Game.quality]
 var _super := []              # 13 x 13 merged far terrain tiles of 256 m
 var _super_mesh := []
 var _slod := PackedByteArray()
-var grass_mm: MultiMesh
+var meadow: Meadow
 const RADII := {"oak": .36, "birch": .25, "pine": .5, "giant": 1.9, "mushtree": .6, "palm": .4, "cactus": .6, "deadtree": .5, "snowpine": .5, "charred": .5, "crystal": 1.1, "coral": .7, "stormpine": .45, "rock_a": 1.1, "rock_b": 1.3, "rock_c": 2.7, "oreknob": .9, "berrybush": .7}
 ## a region may dress a kind of thing its own way: same collision and harvest, another mesh (chosen by index)
 ## small things lying beside another, picture only: [mesh, every nth, distance, height (NAN = on the ground)]
@@ -39,7 +39,6 @@ var headless := false
 var _tex := {}
 var _terrain_mat: ShaderMaterial
 var _water_mat: ShaderMaterial
-var _grass_mat: ShaderMaterial
 var _chunks: Array = []
 var _lod: PackedByteArray
 var _grids: Array[Mesh] = []
@@ -123,7 +122,7 @@ func _ready() -> void:
 	for n in ["rockp", "groundp", "clouds"]:
 		var im2 := Image.new(); im2.load_png_from_buffer(FileAccess.get_file_as_bytes("res://assets/paint/%s.bin" % n)); im2.generate_mipmaps(); _tex[n] = ImageTexture.create_from_image(im2)
 	var nz := FastNoiseLite.new(); nz.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH; nz.frequency = 0.012; nz.fractal_octaves = 4; var ni := nz.get_seamless_image(256, 256); ni.generate_mipmaps(); _tex.noise = ImageTexture.create_from_image(ni)
-	_terrain_mat = _mat("terrain"); _grass_mat = _mat("grass"); _water_mat = _mat("water"); _water_mat.set_shader_parameter("cloud_tex", _tex.clouds if _tex.has("clouds") else _tex.cloud)
+	_terrain_mat = _mat("terrain"); _water_mat = _mat("water"); _water_mat.set_shader_parameter("cloud_tex", _tex.clouds if _tex.has("clouds") else _tex.cloud)
 	for s in [2, 4, 8, 16]: _grids.append(_grid(s))
 	for s in [8, 16]: _super_mesh.append(_grid(s, 256.0))
 	_lod.resize(NC * NC); _lod.fill(255)
@@ -135,7 +134,7 @@ func _ready() -> void:
 		m.custom_aabb = AABB(Vector3(0, lo - 14, 0), Vector3(CHUNK, hi - lo + 24, CHUNK)); add_child(m); _chunks.append(m)
 	_merge_far()
 	_water = MeshInstance3D.new(); var pm := PlaneMesh.new(); pm.size = Vector2(2600, 2600); pm.subdivide_width = 60; pm.subdivide_depth = 60; _water.mesh = pm; _water.material_override = _water_mat; _water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(_water)
-	_build_cliffs(); _build_grass(); _build_sky(); _build_weather(); _build_altars(); var marks := Landmarks.new(); add_child(marks); marks.build(self); add_child(Ambience.new())
+	_build_cliffs(); meadow = Meadow.new(); add_child(meadow); meadow.build(self); _build_sky(); _build_weather(); _build_altars(); var marks := Landmarks.new(); add_child(marks); marks.build(self); add_child(Ambience.new())
 
 func _merge_far() -> void:
 	_slod.resize(169); _slod.fill(255)
@@ -207,11 +206,6 @@ func _build_cliffs() -> void:
 			mid /= L.size(); var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = prop_mesh("cliff_%d_%d" % [[4, 8, 13][k.z / 2], k.z % 2] if set_ == near else "cliff_%d_0_far" % [4, 8, 13][k.z]); mm.instance_count = L.size()
 			for i in L.size(): mm.set_instance_transform(i, Transform3D(L[i].basis, L[i].origin - mid))
 			var m := MultiMeshInstance3D.new(); m.multimesh = mm; m.material_override = mat; m.position = mid; m.visibility_range_begin = 0.0 if set_ == near else reach; m.visibility_range_end = reach if set_ == near else [500.0, 800.0, 1200.0][Game.quality] * [0.38, 0.55, 1.0][k.z]; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if set_ == near else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(m)
-func _build_grass() -> void:
-	var n: int = [3200, 7200, 18000][Game.quality]; var mm := MultiMesh.new(); grass_mm = mm; mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = prop_mesh("grass"); mm.instance_count = n; var r := RandomNumberGenerator.new(); r.seed = 4; var side := int(ceil(sqrt(n))); var a: float = [38.0, 50.0, 70.0][Game.quality]; var ord := range(n)
-	for i in range(n - 1, 0, -1): var j := r.randi() % (i + 1); var o: int = ord[i]; ord[i] = ord[j]; ord[j] = o
-	for i in n: mm.set_instance_transform(ord[i], Transform3D(Basis(Vector3.UP, r.randf() * TAU).scaled(Vector3.ONE * r.randf_range(0.8, 1.35)), Vector3(((i % side) + r.randf()) * a / side - a / 2, 0, ((i / side) + r.randf()) * a / side - a / 2)))
-	var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.material_override = _grass_mat; mi.custom_aabb = AABB(Vector3(-2000, -50, -2000), Vector3(4000, 400, 4000)); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; _grass_mat.set_shader_parameter("area", a); add_child(mi)
 func _build_altars() -> void:
 	for s in meta.sites:
 		if s == "hearthwall": continue
@@ -243,7 +237,7 @@ func _build_sky() -> void:
 	var sk := Sky.new(); sk.sky_material = sky_mat; sk.radiance_size = Sky.RADIANCE_SIZE_32; sk.process_mode = Sky.PROCESS_MODE_INCREMENTAL; env.sky = sk; env.background_mode = Environment.BG_SKY; env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	env.fog_enabled = true; env.fog_mode = Environment.FOG_MODE_DEPTH; env.fog_sky_affect = 0.0; env.fog_aerial_perspective = 0.0; env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 
-	sun = DirectionalLight3D.new(); sun.shadow_enabled = true; sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if Game.quality < 2 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS; sun.directional_shadow_max_distance = [45.0, 70.0, 110.0][Game.quality]; sun.shadow_bias = 0.06; sun.shadow_normal_bias = 1.5; sun.shadow_opacity = 0.85; add_child(sun)
+	sun = DirectionalLight3D.new(); sun.shadow_enabled = true; sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if Game.quality < 2 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS; sun.directional_shadow_max_distance = [40.0, 56.0, 110.0][Game.quality]; sun.shadow_bias = 0.06; sun.shadow_normal_bias = 1.5; sun.shadow_opacity = 0.85; add_child(sun)
 func _build_weather() -> void:
 	for d in [["rain", 700, Vector2(0.02, 0.7), Color(0.75, 0.88, 1.0, 0.5), 26.0, 0.9], ["snow", 420, Vector2(0.07, 0.07), Color(1, 1, 1, 0.9), 3.0, 6.0], ["ashfall", 300, Vector2(0.06, 0.06), Color(0.35, 0.3, 0.3, 0.9), 2.0, 7.0], ["sandstorm", 420, Vector2(0.5, 0.03), Color(0.95, 0.82, 0.55, 0.5), 1.0, 1.4], ["motes", 60, Vector2(0.05, 0.05), Color(1, 0.95, 0.6, 0.9), -0.15, 6.0]]:
 		var p := CPUParticles3D.new(); p.amount = int(d[1] * [0.4, 0.75, 1.0][Game.quality]); p.lifetime = d[5]; p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; p.emission_box_extents = Vector3(18, 2 if d[0] != "motes" else 5, 18); p.direction = Vector3(1, 0, 0.3) if d[0] == "sandstorm" else Vector3.DOWN; p.spread = 8.0; p.gravity = Vector3.ZERO; p.initial_velocity_min = absf(d[4]) * (16.0 if d[0] == "sandstorm" else 0.85); p.initial_velocity_max = absf(d[4]) * (22.0 if d[0] == "sandstorm" else 1.1)
