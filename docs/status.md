@@ -7,7 +7,7 @@ The goal is the picture in `docs/art/style_reference.jpg`. Compare with `tools/p
 - Trees in separate sunlit clumps with boughs and sky between, round leafy bushes, snow pines and palms to match; stones, bushes and lone trees dot the middle distance.
 - Cliffs of one painted stone in big leaning masses. The Warden climbs them hand over hand for stamina and vaults over the brow; the lens stays out of the stone.
 - Swimmers sit in the water and leave rings. Nights have stars, silver-edged clouds and fireflies. Far ranges fade into a calm blue haze.
-- The Warden rebuilt after the reference (both looks), and 76 of the 150 beasts redrawn by hand (`tools/art/hero.py`, `tools/art/hand*.py`). Riders sit on the back, or hang on piggyback behind tall mounts.
+- The Warden rebuilt after the reference (both looks), and 86 of the 150 beasts redrawn by hand (`tools/art/hero.py`, `tools/art/hand*.py`). Riders sit on the back, or hang on piggyback behind tall mounts.
 - Villagers follow a daily routine; Osk the carter comes on foot on day 2 and every third day after (`data/trades.json`). Companions can be named.
 - Fights stay in view: the camera steps around trunks, obstacles thin out, rings and arrows mark danger.
 - Score, sounds and ambience; over-the-shoulder talks; a calm HUD that shows moves only in a fight.

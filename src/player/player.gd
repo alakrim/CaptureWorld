@@ -246,7 +246,7 @@ func _clear_view(focus: Vector3, shift: float, dist: float, dt: float) -> void:
 	pull = lerpf(pull, _aside.y, minf(1.0, dt * (6.0 if _aside.y < pull else 2.5)))
 
 func _camera(dt: float) -> void:
-	var r := model.position.y; var focus := global_position + Vector3(0, 1.45 + r * 0.8, 0); var dist := cam_dist + (clampf((companion.model.size - 1.2) * 0.6, 0.0, 2.2) if is_instance_valid(companion) and not riding else 0.0) + ((1.0 + seat_back * 1.05) if riding and companion else 0.0)
+	var r := model.position.y; var focus := global_position + Vector3(0, 1.45 + r * 0.8, 0); var dist := cam_dist + (clampf((companion.model.size - 1.2) * 0.6, 0.0, 2.2) if is_instance_valid(companion) and not riding else 0.0) + ((1.0 + seat_back * 1.05 + clampf(r - 1.5, 0.0, 6.0) * 1.15 + clampf(companion.model.radius() - 1.2, 0.0, 4.0) * 0.5) if riding and companion else 0.0)     # tall, broad mounts need room, or their back fills the view
 	if lock and not busy: var d := lock.global_position - global_position; if d.length() > 1.0: cam_yaw = lerp_angle(cam_yaw, atan2(-d.x, -d.z), minf(1.0, dt * 1.7)); dist += clampf(lock.model.size * 1.3 - 1.0, 0.4, 8.0)
 	_battle = lerpf(_battle, 1.0 if lock and not busy and not riding else 0.0, minf(1.0, dt * 2.6)); dist += _battle * 0.7; focus.y += _battle * 0.40 # stand aside, so the Warden never hides the duel
 	_clear_view(focus, 0.62 + _battle * 1.05, dist, dt)
