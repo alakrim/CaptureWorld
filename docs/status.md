@@ -32,7 +32,7 @@ The goal is the picture in `docs/art/style_reference.jpg`. Compare with `tools/p
 - Picture mode, a camp grid with filters, likes that light up when they hold, tonic at hand in a fight, controller in the bonding.
 
 ## Still open
-1. **World**: water in Hollow Deep (Palefin cannot live there yet), softer borders between lands, Gloomfen's paths, the viaduct, the icefall.
+1. **World**: Gloomfen's paths, the viaduct, the icefall.
 2. **Beasts**: no beast of the first builder is left untouched; the next pass goes by a contact sheet of all 152. All three first beasts now have three stages (Cisternel and Granavel were added, 152 beasts).
 3. **Budget**: near-oak stands at 393k and the village at 385k of 420k triangles at medium (`tools/play.sh out.jpg budget`). `tools/phone_cost.sh` measures a phone's picture.
 4. **First steps**: `tools/newcomer.sh outdir 9` plays the first minutes with stick and buttons only and writes down where it gets stuck; a real stranger has not played yet.

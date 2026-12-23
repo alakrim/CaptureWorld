@@ -1,9 +1,10 @@
 class_name HudStrip extends Pane
 ## A small plate at the foot of the screen, only while a bondstone is ready to be thrown: how likely the
-## beast is to accept it and, in up to three green or red tags, why. Its habit opens on the "i".
+## beast is to accept it and, why: one thing in words, the rest as small marks. Its habit opens on the "i".
 
 const H := 64.0
 const LINE := 20.0
+const MARK := 32.0            # room for one small mark
 var st := {}
 var open := false
 var more := Vector2.INF       # where the "i" is, in strip space, when there is more to read
@@ -31,22 +32,30 @@ func refresh(pl: Player, stone: String, view: Vector2, right: float, left: float
 	var word := Rules.chance_word(ch)
 	var head := 110.0 + UI.width(word, 17, UI.bold())          # stone, five diamonds and the word
 	var room := minf(520.0, right - left)      # between the walking thumb and the buttons
-	# as many of the three weightiest reasons as fit
+	# one thing in words, the next thing to do about it; the other reasons stay small marks
+	var reasons := Rules.bond_reasons(t.data.id, t.data.level, ctx)
+	var first: Array = reasons.filter(func(r): return not r.good and r.help != "")
+	if first.is_empty(): first = reasons
 	var tags := []
+	var marks := []
 	var tags_w := 0.0
-	for r in Rules.bond_reasons(t.data.id, t.data.level, ctx).slice(0, 3):
-		var said: String = ("+ " if r.good else "– ") + r.text      # a sign, for eyes that do not part red from green
-		var tw := UI.width(said, 16, UI.bold()) + 34.0
-		if tags_w + tw > room - 16.0: break
+	if not first.is_empty():
+		var r: Dictionary = first[0]
+		var said: String = r.text if r.good else (String(r.help).trim_suffix(".") if r.help != "" else r.text)
+		var tw := UI.width(said, 16, UI.bold()) + 36.0
 		tags.append([r.good, r.icon, said, tw])
-		tags_w += tw + 6.0
+		tags_w = tw + 6.0
+		for q in reasons:
+			if q != r and marks.size() < 3 and tags_w + MARK < room - 16.0:
+				marks.append([q.good, q.icon])
+				tags_w += MARK
 	var w := maxf(head + 40.0, tags_w + 14.0)
 	var full := UI.wrap(habit, w - 40.0, 16)
 	var h := H + (LINE * full.size() + 4.0 if open else 0.0)
 	more = Vector2(w - 18.0, h - 17.0)
 	position = Vector2(clampf((view.x - w) * 0.5, left, right - w), view.y - h - 12.0).round()
 	size = Vector2(w, h)
-	st = {"chance": snappedf(ch, 0.01), "word": word, "tags": tags, "full": full, "ready": ready, "open": open, "w": w, "h": h}
+	st = {"chance": snappedf(ch, 0.01), "word": word, "tags": tags, "marks": marks, "full": full, "ready": ready, "open": open, "w": w, "h": h}
 	show_state([st])
 
 # The habit sentence (when opened), the reasons in the middle, the odds at the foot.
@@ -76,6 +85,16 @@ func _draw() -> void:
 		UI.icon(self, t[1], Vector2(x + 15.0, row - 0.5), 17.0, tc.lightened(0.25), false)
 		UI.text(self, Vector2(x + 27.0, row + 5.0), t[2], 16, tc.lightened(0.55), 0, UI.bold(), false)
 		x += t[3] + 6.0
+	for m in st.marks:
+		# a shape as well as a colour: the good ones sit in a disc, the ones against in a diamond
+		var mc: Color = Color("#7fe0a0") if m[0] else Color("#ff9079")
+		var at := Vector2(x + 13.0, row - 0.5)
+		if m[0]:
+			UI.disc(self, at, 12.0, Color(mc.darkened(0.72), 0.95))
+			UI.ring(self, at, 12.0, Color(mc, 0.85), true)
+		else: UI.diamond(self, at, 14.0, Color(mc.darkened(0.72), 0.95), Color(mc, 0.85), 1.4)
+		UI.icon(self, m[1], at, 14.0, mc.lightened(0.3), false)
+		x += MARK
 	if st.open:
 		var colour: Color = UI.GOOD if st.ready else UI.PARCH
 		for i in st.full.size(): UI.text(self, Vector2(16, 20 + i * LINE), st.full[i], 16, colour)

@@ -55,7 +55,12 @@ func _draw() -> void:
 			if r[0] == "title" and y > 8.0 and i == 0: y += 7.0
 			lines.append([r[0], parts[i], r[2] if i == 0 else "", y, i == 0])
 			y += h
-	UI.glow(self, Vector2(W * 0.34, y * 0.5 + 2.0), W * 0.72, y * 0.5 + 20.0, Color(0, 0.05, 0.04, 0.62))      # bright sky and pale paths lie behind
+	# bright sky and pale paths lie behind: a soft shade, and every letter edged in dark
+	UI.glow(self, Vector2(W * 0.34, y * 0.5 + 2.0), W * 0.72, y * 0.5 + 20.0, Color(0, 0.05, 0.04, 0.62))
+	for l in lines:
+		var at := Vector2(2.0 if l[0] == "title" else (21.0 if l[0] == "hint" else 17.0), l[3] + 14.0)
+		var f: Font = UI.display() if l[0] == "title" else UI.body()
+		draw_string_outline(f, at, l[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 17 if l[0] == "title" else 16, 5, Color(0.01, 0.07, 0.05, 0.62))
 	for l in lines:
 		var p := Vector2(2, l[3] + 14.0)
 		var text_w := UI.width(l[1], 16)
