@@ -61,21 +61,18 @@ def skulkrab(b,s,J,M,rng):
         for k in range(n_): q0,q1=j*n_+k,j*n_+(k+1)%n_; F+=[(q0,q1,q0+n_),(q1,q1+n_,q0+n_)]
     M.add(P,M._orient(P,np.array(F),Nn),Nn,Cc,np.zeros((len(P),2)),w=np.tile(wc,(len(P),1)),line=1.0)
     pipe(M,[on(2.15,a,.01) for a in np.linspace(0,2*np.pi,25)],[.045]*25,lambda p:wc,(shade,shade),6,line=1.0,rings=34)
-    # the false face it grew, looking back at whoever follows: not a skull, a startled person's face
-    out=norm(rot(V(0,.22,1))); up=norm(V(0,1,0)-out*out[1]); right=np.cross(up,out)
-    F0=C+rot(V(0,.06,.46)); skin_=mix(bone,hexc("#e8a878"),.55); blush=mix(skin_,hexc("#d8485c"),.55); hair=mix(plum,hexc("#140818"),.4)
-    _oval(M,F0,right,up,out,.34,.36,.12,wc,mix(skin_,WHITE,.18),skin_)
-    _oval(M,F0-out*.02,right,up,-out,.34,.36,.06,wc,deep,plum)
-    for q in(-1,1):
-        e=F0+right*q*.135+up*.060+out*.122
-        _oval(M,e,right,up,out,.092,.092,.016,wc,WHITE*.96,WHITE*.8,.9,16)
-        _oval(M,e-up*.008+out*.018,right,up,out,.048,.056,.010,wc,mix(acid,hexc("#1c5820"),.45),None,.3,12,.5)
-        _oval(M,e-up*.008+out*.030,right,up,out,.024,.030,.006,wc,INK,None,0,10)
-        _oval(M,e+right*.020+up*.018+out*.040,right,up,out,.011,.011,.004,wc,WHITE,None,0,8,.8)
-        pipe(M,[F0+right*q*x+up*y+out*(.13-.25*x*x) for x,y in((.055,.205),(.13,.245),(.22,.200))],[.014,.022,.008],lambda p:wc,(hair,hair),4,line=0,rings=8)
-        _oval(M,F0+right*q*.195-up*.085+out*.095,right,up,out,.060,.040,.008,wc,blush,None,0,12)
-    pipe(M,[F0+up*.02+out*.14,F0-up*.065+out*.165,F0+right*.028-up*.085+out*.145],[.012,.022,.012],lambda p:wc,(skin_,blush),5,line=0,rings=6)
-    _oval(M,F0-up*.190+out*.108,right,up,out,.058,.072,.010,wc,mix(blush,hair,.75),blush,.4,14)
+    # its false face, painted the way a moth's wing is: two great eye spots, and a row of ivory spines below like teeth
+    ochre=hexc("#e0a02c"); ring_=mix(plum,hexc("#10040e"),.7)
+    def spot(th,a,out,rx):
+        c=on(th,a); nv=norm((c-C)/norm(c-C).clip(.2,1) if False else (on(th,a,.2)-c)); up=norm(V(0,1,0)-nv*nv[1]); right=np.cross(up,nv)
+        for r,col,lift,dep,line in((1.0,ivory,.012,.035,.9),(.88,ochre,.026,.040,0),(.64,ring_,.044,.040,0),(.36,mix(ochre,WHITE,.15),.062,.034,0),(.20,ring_,.074,.028,0)):
+            _oval(M,c+nv*(lift-.02),right,up,nv,rx*r,rx*r*1.06,dep,wc,col,None,line,18)
+        _oval(M,c+nv*.094+up*rx*.20+right*rx*.20,right,up,nv,rx*.13,rx*.13,.012,wc,WHITE*.96,None,0,10,.6)
+    for q in(-1,1): spot(1.08,q*.50,0,.215)
+    teeth=[on(1.72,a,-.02) for a in np.linspace(-.78,.78,8)]
+    pipe(M,[on(1.72,a,.012) for a in np.linspace(-.86,.86,11)],[.030]*11,lambda p:wc,(ochre,ochre),6,line=.9,rings=20)
+    for k,p in enumerate(teeth):
+        a=np.linspace(-.78,.78,8)[k]; M.crystal(p+norm(p-C)*.035,norm(V(np.sin(a)*.15,-1,.45)),.17 if k%2 else .115,.038,"chest",ivory,WHITE*.95,0.,4)
     for th,a,L in((.55,1.7,.20),(.55,-1.7,.20),(.9,1.9,.15),(.9,-1.9,.15),(.35,3.14,.18)):
         M.crystal(on(th,a,-.02),norm(on(th,a)-C),L,.050,"chest",shade,ivory,0.,4)
     # its own shy eyes, up on two short stalks, and long feelers
@@ -139,7 +136,7 @@ def zappeg(b,s,J,M,rng):
 
 # ------------------------------------------------------------------ prickwin: a low lizard with an organ of cactus pipes down its back
 def prickwin(b,s,J,M,rng):
-    clay,sand,green=cols_of(b); dk=lids(clay); deep=mix(clay,hexc("#3c1008"),.5); leafg=mix(green,hexc("#1f6a3a"),.45); pale=mix(green,WHITE,.45); pink=hexc("#ff6fa8"); gold=hexc("#ffd23a")
+    clay,sand,green=cols_of(b); dk=lids(clay); deep=mix(clay,hexc("#3c1008"),.5); leafg=mix(green,hexc("#1f6a3a"),.45); pale=mix(green,WHITE,.45); coral=hexc("#ff5a48"); pink=hexc("#ff6fa8"); gold=hexc("#ffd23a")
     wh=_one(M,"head")
     H=V(0,.62,-.84)
     s.ell(V(0,.36,-.02),V(.38,.21,.56),"chest","body",.10); s.cone(V(0,.40,-.44),H,.17,.17,"neck","body",.09)
@@ -159,12 +156,12 @@ def prickwin(b,s,J,M,rng):
         for t,rr in rings_:
             for i in range(n_):
                 a=2*np.pi*i/n_; o=V(np.sin(a),0,np.cos(a)); rib=1.0+.16*(i%2==0)
-                P.append(base+d*h*t+o*r*rr*rib); N.append(norm(o+V(0,.6 if t>=1 else 0,0))); C.append(mix(leafg,green,t) if i%2 else mix(green,pale,t))
+                P.append(base+d*h*t+o*r*rr*rib); N.append(norm(o+V(0,.6 if t>=1 else 0,0))); C.append(mix(mix(leafg,green,t) if i%2 else mix(green,pale,t),coral,float(np.clip((t-.55)/.35,0,1))))
         F=[]
         for j in range(len(rings_)-1):
             for i in range(n_): q0,q1=j*n_+i,j*n_+(i+1)%n_; F+=[(q0,q1,q0+n_),(q1,q1+n_,q0+n_)]
         closed(M,P,F,N,C,w,0.,0.,1.0)
-        ring(M,top+d*.012,r*.58,d,r*.20,w,pale,5,14)
+        ring(M,top+d*.016,r*.62,d,r*.34,w,gold,5,14)
         lump(M,top,V(r*.55,.012,r*.55),d,hexc("#14381c"),w,rng,9,4,.0,0.)
         for t in(.3,.55,.8):
             for i in range(0,n_,4):

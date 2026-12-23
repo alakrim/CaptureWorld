@@ -90,14 +90,18 @@ def puff(M,c,r,w,col,flut=.12,glow=.5,seg=8,rn=6):
         for k in range(seg): q,q2=i*seg+k,i*seg+(k+1)%seg; F+=[(q,q2,q+seg),(q2,q2+seg,q+seg)]
     P=np.array(P); N=np.array(N); M.add(P,M._orient(P,np.array(F),N),N,np.array(C),np.tile((glow,flut),(len(P),1)),w=np.tile(w,(len(P),1)),line=0.)
 
-def smoke(M,o,h,R,w,col,drift=(.10,0,.06),sizes=(.5,.82,1.0,.72,.46,.28),phase=0.):
-    """a rising run of puffs that swells, then thins away as it climbs. Call it after finish(), so it stays unlit"""
-    o=V(*o); d=V(*drift); n=len(sizes); y=0.; prev=0.
+def clump(M,c,R,w,col,phase=0.,flut=.12,glow=.5,sats=3):
+    """one bank of cloud: a big puff with smaller ones sunk half into it, so it never reads as beads on a string"""
+    puff(M,c,R,w,col,flut,glow)
+    for i,(k,dy) in enumerate(((.74,-.10),(.54,.45),(.40,-.30))[:sats]):
+        a=phase+i*2.25; d=norm(V(np.cos(a),dy,np.sin(a)*.8)); puff(M,c+d*R*(.55+.45*k),R*k,w,col,flut,glow,6,4)
+
+def smoke(M,o,h,R,w,col,drift=(.10,0,.06),sizes=(1.0,.66,.34),phase=0.):
+    """two or three clouds rising off one spot, each smaller and further gone than the last. Call it after finish()"""
+    o=V(*o); d=V(*drift); n=len(sizes)
     for i,k in enumerate(sizes):
-        t=i/max(1,n-1); y+=R*(prev+k)*(.55+.55*t); prev=k
-        c=o+V(0,y*h,0)+d*(t*t*2.0)+V(np.sin(i*2.1+phase),0,np.cos(i*1.7+phase))*R*.45*t
-        cc=mix(col,hexc("#cfe0f0"),t*.6); puff(M,c,R*k,w,cc,.06+.22*t)
-        if 0<i<3: puff(M,c+V(np.cos(i*2.4+phase)*R*k*.75,-R*k*.2,np.sin(i*2.4+phase)*R*k*.5),R*k*.6,w,cc,.06+.22*t,seg=6,rn=4)
+        t=i/max(1,n-1); c=o+V(0,R*.6+t*h*R*7.0,0)+d*(t*t*2.0)+V(np.sin(i*2.6+phase),0,np.cos(i*2.6+phase))*R*.7*t
+        clump(M,c,R*k,w,mix(col,hexc("#cfe0f0"),t*.5),phase+i*1.9,.06+.2*t,sats=max(1,2-i))
 
 def sheet(M,grid,cols,w,thick,glow=0.,flut=0.,line=.8,under=None):
     """a membrane from a grid of points (rows x cols x 3): a top and an underside, with its own weights per point"""
@@ -599,10 +603,12 @@ import hand19
 import hand20
 import hand21
 import hand22
+import hand23
 HAND.update(hand19.HAND)
 HAND.update(hand20.HAND)
 HAND.update(hand21.HAND)
 HAND.update(hand22.HAND)
+HAND.update(hand23.HAND)
 
 def wants(b): return b["id"] in HAND
 def build(b):

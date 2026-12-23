@@ -4,7 +4,7 @@ import numpy as np
 from sculpt import V, norm, mix, smooth, hexc
 import faces
 from hero import leaf, tuft, ear, shape, bake, _one, add
-from hand import INK, WHITE, cmap, paint_on, part, face, brow, chain, pipe, lump, sheet, finish, cols_of, tube, puff
+from hand import INK, WHITE, cmap, paint_on, part, face, brow, chain, pipe, lump, sheet, finish, cols_of, tube, puff, clump
 from hand2 import wmix, edge, bird_leg, claws, beak, toes, hoof_leg
 from hand3 import on, mouth, fan
 from hand5 import limb, rings, circle
@@ -294,9 +294,7 @@ def nose(M,s,J,rng,path,R,col,col2,ringc,tipc,w_of):
 
 def puffs(M,o,n,R,w,col,rng,spread=(.25,.2,.25)):
     """soft round clouds of fog"""
-    for k in range(n):
-        p=o+V(*(rng.uniform(-1,1,3)*spread)); r=R*rng.uniform(.6,1.15)
-        puff(M,p,r,w,col,.14,.4)
+    p=o+V(*(rng.uniform(-1,1,3)*spread*.4)); clump(M,p,R*1.1,w,col,rng.uniform(0,6.),.14,.4)
 
 def whisk(M,o,q,L,w,col):
     for k,dy in enumerate((.0,-.045,-.09)):
@@ -372,10 +370,10 @@ def miasmaw(b,s,J,M,rng):
         whisk(M,o+V(q*.16,-.01,-.10),q,.52,wh,ivory)
         pipe(M,[H+V(q*.18,-.13,-.20),H+V(q*.33,-.42,-.30),H+V(q*.34,-.62,-.22),H+V(q*.30,-.66,-.06)],[.070,.056,.034,.008],lambda p:wh,(khaki,ivory),8,line=1.0,rings=14)
         M.crystal(o+V(q*.11,-.12,-.02),V(q*.2,-1,-.3),.13,.030,"head",ivory,WHITE,0,5)
-    # a mane of fog round the neck
-    for k in range(13):
-        a=(k/12-.5)*5.0; c=V(0,.82,J["neck"][2]+.10); d=norm(V(np.sin(a),np.cos(a),.12)); p,n=on(s,c,d)
-        puff(M,p+n*.02,.145*rng.uniform(.7,1.2),wn,fog if k%2==0 else mix(fog,khaki,.25),.08,.3,8,6)
+    # a mane of fog round the neck: three banks of it, lapping into one another
+    for k,(a,r) in enumerate(((-1.75,.20),(1.55,.17),(.20,.125))):
+        c=V(0,.82,J["neck"][2]+.10); d=norm(V(np.sin(a),np.cos(a),.12)); p,n=on(s,c,d)
+        clump(M,p+n*.04,r,wn,fog if k!=1 else mix(fog,khaki,.2),k*2.1,.08,.3)
     # a grove of bell-caps on its back that breathes out more fog
     for x,y,z,r,h,w_ in((-.31,.74,.02,.24,.34,wc),(-.17,.70,.40,.16,.20,wr),(.27,.70,.32,.14,.18,wr),(.02,.64,.55,.11,.13,wr)):
         base=V(x,y-.14,z); top=V(x*1.25,y+h,z+.05)

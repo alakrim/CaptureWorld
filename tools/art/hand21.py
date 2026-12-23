@@ -59,20 +59,20 @@ def gelipeep(b,s,J,M,rng):
         c=paint_on(c,part(m,"foot"),tan); return paint_on(c,smooth(.62,.9,np.sin(x*19+z*7)*np.sin(z*17+y*11))*(z>-.2),mix(bark,dk,.5))
     m=bake(M,s,1700,.016,colour); skin=faces.Skin(s,m["v"],m["f"])
     C=V(0,.66,.27); R=V(.47,.55,.45)
-    P=_faceted(M,C,R,wc,(mix(blue,ice,.45),mix(ice,WHITE,.35),deep),rng,11,8,.08,.16)
+    P=_faceted(M,C,R,wc,(mix(blue,ice,.45),mix(ice,blue,.22),deep),rng,11,8,.08,.16)
     for j in(2,4):   # bright cracks running over the facets
         k=int(rng.integers(0,11)); pts=[C+(P[j,k]-C)*1.015]
         for d in range(4): j_=min(7,max(1,j+(d%2))); k=(k+1)%11; pts.append(C+(P[j_,k]-C)*1.015)
         for p,q in zip(pts,pts[1:]): pipe(M,[p,(p+q)*.5,q],[.010,.012,.008],lambda p_:wc,(WHITE*.95,WHITE*.95),3,glow=.5,line=0,rings=3)
     for x,y,z,L in((0,1.17,.25,.30),(-.17,1.10,.36,.20),(.19,1.08,.20,.17),(-.30,.96,.50,.15),(.26,.92,.55,.19)):
-        M.crystal(V(x,y-.06,z),norm(V(x*1.2,1,(z-.25)*.8)),L,.055,"chest",blue,WHITE*.95,.35,5)
+        M.crystal(V(x,y-.06,z),norm(V(x*1.2,1,(z-.25)*.8)),L*1.25,.066,"chest",mix(blue,hexc("#1666e0"),.65),mix(ice,WHITE,.5),.45,5)
     for q in(-1,1):
         for y,z,L in((.34,.06,.16),(.30,.36,.20),(.36,.60,.13)): M.crystal(V(q*.34,y,z),norm(V(q*.5,-1,0)),L,.040,"chest",mix(blue,ice,.5),WHITE*.95,.3,4)
     eyes=face(M,s,skin,H+V(0,.12,0),.082,blue,"gentle",aim=(.52,.22,-.80),lidc=mix(bark,dk,.55))
     for p in eyes: brow(M,skin,p,.082,mix(bark,dk,.5),-.34,H+V(0,.12,0),1.34)
     faces.stroke(M,skin,[s.surf(H+V(0,-.04,0),norm(V(x,-.20+.5*x*x,-1))) for x in np.linspace(-.55,.55,11)],V(0,0,-1),.011,"head",dk,lift=.008)
     finish(M,s,low=.3,stroke=.35)
-    smoke(M,(0,1.17,.28),.8,.070,wc,hexc("#e4f6ff"),drift=(.05,0,.14),sizes=(.55,.9,1.0,.66,.4))
+    smoke(M,(0,1.17,.28),.8,.070,wc,hexc("#e4f6ff"),drift=(.05,0,.14),sizes=(1.0,.62,.34))
 
 # ------------------------------------------------------------------ gustle: gulps air into a striped balloon and spreads four parachute feet
 def gustle(b,s,J,M,rng):
@@ -121,14 +121,14 @@ def gustle(b,s,J,M,rng):
 def ashmaw(b,s,J,M,rng):
     sulphur,pale,teal=cols_of(b); dk=mix(sulphur,hexc("#2a1404"),.7); crust=hexc("#e8862a"); rock=hexc("#8a6a30"); gullet=mix(teal,hexc("#04181c"),.55)
     wh=_one(M,"head"); wj=_one(M,"jaw"); wc=_one(M,"chest"); wr=_one(M,"root")
-    s.ell(V(0,.33,.14),V(.62,.26,.46),"chest","body",.10); s.ell(V(0,.48,-.09),V(.50,.19,.20),"head","body",.09); s.ell(V(0,.27,.34),V(.50,.20,.30),"root","body",.10)
+    s.ell(V(0,.33,.14),V(.62,.26,.46),"chest","body",.10); s.ell(V(0,.49,-.10),V(.52,.20,.25),"head","body",.09); s.ell(V(0,.27,.34),V(.50,.20,.30),"root","body",.10)
     for q in(-1,1): s.ell(V(q*.33,.70,-.36),V(.13,.12,.12),"head","body",.07)
     _frog_legs(s,J,.085,toe=.8)
     def colour(v,n,m):
         x,y,z=v[:,0],v[:,1],v[:,2]; c=cmap(m,sulphur); blot=np.sin(x*11+z*5)*np.sin(z*13-y*7)+np.sin(x*23-z*19)*.4
         c=paint_on(c,smooth(.45,.62,blot)*smooth(.3,.5,y),crust); c=paint_on(c,smooth(-.35,-.6,blot)*smooth(.35,.55,y),pale)
         c=paint_on(c,smooth(.24,.14,y),mix(pale,crust,.25)); return paint_on(c,part(m,"foot"),crust)
-    m=bake(M,s,1000,.024,colour); skin=faces.Skin(s,m["v"],m["f"])
+    m=bake(M,s,880,.025,colour); skin=faces.Skin(s,m["v"],m["f"])
     # the gape: one curved throat from lip to lip, corners closed, darkening to a deep red-brown
     na,nr=19,9; A=np.linspace(-np.pi/2,np.pi/2,na); S=np.linspace(0,1,nr)
     op=lambda a: max(0.,np.cos(a))
@@ -139,11 +139,11 @@ def ashmaw(b,s,J,M,rng):
     flesh,deep=hexc("#b4503a"),hexc("#380a08")
     tc=[[mix(flesh,deep,smooth(0.,.75,np.sin(np.pi*t)*(.35+.65*op(a)))) for a in A] for t in S]
     tw=np.array([[wmix(.5+(t-.5)*op(a)) for a in A] for t in S])
-    sheet(M,throat,tc,tw,.012,0.,0.,0.,tc)
     # the skin of both jaws, back from the lips into the head and the belly
-    R_=lambda a: V(np.sin(a)*.54,.60+.08*op(a),-.24*op(a)-.16)
-    B_=lambda a: V(np.sin(a)*.52,.17,-.24*op(a)-.12)
+    R_=lambda a: V(np.sin(a)*.47,.52+.07*op(a),-.20*op(a)+.02)
+    B_=lambda a: V(np.sin(a)*.46,.18,-.22*op(a)-.02)
     hide=lambda p: mix(mix(sulphur,crust,smooth(.3,.7,np.sin(p[0]*11+p[2]*5)*np.sin(p[2]*13-p[1]*7))),pale,.6*smooth(.26,.16,p[1]))
+    sheet(M,throat,[[hide(p) for p in row] for row in throat],tw,.012,0.,0.,0.,tc)
     for lipf,back,w_,up_ in((U,R_,wh,1),(L,B_,wj,-1)):
         grid=np.array([[lipf(a)*(1-t)+back(a)*t+V(0,up_*.075*np.sin(np.pi*t)*op(a)**.5,0) for a in A] for t in np.linspace(0,1,6)])
         gc=[[hide(p) for p in row] for row in grid]
@@ -179,7 +179,7 @@ def ashmaw(b,s,J,M,rng):
     finish(M,s,low=.3,stroke=.45)
     for i,(x,z,y0,hgt,r,lean) in enumerate(chim):
         base=V(x,y0,z); top=base+norm(V(lean,1,.10))*hgt
-        smoke(M,top+V(0,.02,0),.8,r*.62,wc,hexc("#fbf3cc"),drift=(.10*(-1)**i,0,.08),sizes=(.65,1.0,.82,.52,.3),phase=i*2.0)
+        smoke(M,top+V(0,.02,0),.8,r*.62,wc,hexc("#fbf3cc"),drift=(.10*(-1)**i,0,.08),sizes=(1.0,.68,.38),phase=i*2.0)
 
 # ------------------------------------------------------------------ blorp: a little muck-snuffler under its swelling stink bladder
 def blorp(b,s,J,M,rng):
@@ -220,7 +220,7 @@ def blorp(b,s,J,M,rng):
     for off,w0 in((.0,.024),(2.1,.019),(4.0,.021)):   # plum veins wandering over the leather
         pipe(M,[on(th,off+.45*np.sin(th*3.1+off),.008) for th in np.linspace(.15,2.3,9)],[w0*k for k in(.6,1,1,.9,.8,.7,.6,.45,.2)],lambda p:wc,(plum,plum),4,line=0,rings=16)
         pipe(M,[on(1.1+.5*t,off+.45*np.sin(3.4+off)+t*.8,.008) for t in np.linspace(0,1,4)],[w0*.7,w0*.55,w0*.4,.003],lambda p:wc,(plum,plum),4,line=0,rings=7)
-    for th,a,sz,col in((.75,.95,.18,plum),(1.15,-2.0,.20,tan),(.9,2.9,.14,plum)):   # patches, stitched on
+    for th,a,sz,col in((.55,.60,.25,plum),(1.15,-2.0,.20,tan),(.72,3.4,.22,plum)):   # patches, stitched on
         corner=[on(th+dt*sz*1.8,a+da*sz*1.6,.012) for dt,da in((-1,-1),(-1,1),(1,1),(1,-1))]
         g=np.array([[ (corner[0]*(1-u)+corner[1]*u)*(1-t)+(corner[3]*(1-u)+corner[2]*u)*t for u in np.linspace(0,1,4)] for t in np.linspace(0,1,4)])
         g=np.array([[on(th+(t*2-1)*sz*1.8,a+(u*2-1)*sz*1.6,.014) for u in np.linspace(0,1,4)] for t in np.linspace(0,1,4)])
@@ -247,7 +247,7 @@ def blorp(b,s,J,M,rng):
         lump(M,H+V(q*.25,.32,-.07),V(.038,.038,.038),V(0,1,0),pink,wh,rng,7,5,.0,.8,.25)
     face(M,s,skin,H+V(0,.025,0),.072,mix(pink,hexc("#601030"),.3),"gentle",aim=(.52,.14,-.84),lidc=dk)
     finish(M,s,low=.3,stroke=.35)
-    smoke(M,end+V(.07,-.02,0),.7,.064,wc,hexc("#d6dca0"),drift=(.26,0,.04),sizes=(.55,.8,1.0,.72,.46))
+    smoke(M,end+V(.07,-.02,0),.7,.064,wc,hexc("#d6dca0"),drift=(.26,0,.04),sizes=(1.0,.68,.38))
 
 # ------------------------------------------------------------------ atollar: the body is a ring of reef with its own lagoon inside
 def atollar(b,s,J,M,rng):

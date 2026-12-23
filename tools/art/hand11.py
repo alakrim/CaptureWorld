@@ -4,7 +4,7 @@ import numpy as np
 from sculpt import V, norm, mix, smooth, hexc
 import faces
 from hero import leaf, bake, _one
-from hand import puff, INK, WHITE, cmap, paint_on, part, face, brow, chain, pipe, lump, sheet, finish, cols_of
+from hand import puff, clump, INK, WHITE, cmap, paint_on, part, face, brow, chain, pipe, lump, sheet, finish, cols_of
 from hand2 import wmix, edge
 from hand3 import mouth, on
 
@@ -150,8 +150,8 @@ def cindle(b,s,J,M,rng):
     lump(M,V(0,.52,0),V(.12,.07,.12),V(0,1,0),hexc("#6a4030"),wr,rng,12,6,.04,1.0)
     lump(M,V(0,.63,0),V(.075,.105,.075),V(0,1,0),hot,wr,rng,10,7,.08,.3,.95); lump(M,V(0,.61,-.02),V(.042,.07,.042),V(0,1,0),hexc("#fff2a0"),wr,rng,8,6,.03,0.,.95)
     # a smoke ring rising over its head, and sparks
-    for k,p in enumerate(ring(V(.02,1.80,.02),.23,V(.08,1,-.55),13)[:-1]):
-        r=(.112,.080,.094)[k%3]; puff(M,p,r,wh,cream,.14,.55,9,6)
+    for k,(p,r) in enumerate(((V(-.17,1.80,.08),.125),(V(.19,1.86,-.06),.098),(V(.04,2.02,.02),.062))):
+        clump(M,p,r,wh,cream,k*2.3,.14,.55)
     for x,y in((-.08,1.68),(.10,2.05),(-.36,1.88),(.40,1.72)): M.crystal(V(x,y,0),V(0,1,0),.075,.022,"head",gold,WHITE,.9,4)
     # curled steering threads
     wt=tails(M,J)

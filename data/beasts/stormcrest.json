@@ -779,9 +779,9 @@
    "size": 3.4,
    "bulk": 1.1,
    "colors": {
-    "main": "#f4efe8",
-    "belly": "#6b1d45",
-    "accent": "#ffb11f"
+    "main": "#4c5670",
+    "belly": "#96a4c0",
+    "accent": "#e8303a"
    },
    "features": [
     "wings_feather",
@@ -791,7 +791,7 @@
     "halo"
    ],
    "glow": 0.45,
-   "hook": "Its crest has become a sail that reads pressure, so it arrives a moment before each storm does."
+   "hook": "Its single red crest has become a sail that reads pressure, so on four swept wings it arrives a moment before each gust."
   }
  },
  {

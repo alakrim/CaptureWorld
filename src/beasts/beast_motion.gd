@@ -246,7 +246,7 @@ func step(dt: float) -> void:
 	var dn := 0.0
 	if _fall > 0.0:
 		var f := clampf(_fall / 0.42, 0.0, 1.0); dn = f * f; if _fall > 0.42: dn -= absf(sin((_fall - 0.42) * 11.0)) * exp(-(_fall - 0.42) * 7.0) * 0.16
-		var over := 2.9 if splay and not hover else (0.55 if hover or up else 1.42); y = lerpf(y, -(float(G.root) - float(G.half) * (0.80 if over < 2.0 else 1.1)) if not up else -float(G.root) * 0.55, dn); roll = lerpf(roll, _side * over, dn); pitch = lerpf(pitch, 1.25 if up and not hover else 0.0, dn)
+		var over := 0.25 if m.id == "paddon" else 0.45 if m.id == "sandrel" else 2.9 if splay and not hover else (0.55 if hover or up else 1.42); y = lerpf(y, -(float(G.root) - float(G.half) * (0.80 if over < 2.0 else 1.1)) if not up else -float(G.root) * 0.55, dn); roll = lerpf(roll, _side * over, dn); pitch = lerpf(pitch, 1.25 if up and not hover else 0.0, dn)
 	m.skel.set_bone_pose_position(m.b_root, m.rest_root + Vector3(sin(_flash * 38.0) * 0.03 * _flash, y - sq * float(G.root) * 0.5, -z)); _rot(m.b_root, pitch, yaw, roll); m.skel.set_bone_pose_scale(m.b_root, Vector3(1.0 + sq * 0.5, 1.0 - sq - inch * 0.05, 1.0 + sq * 0.5 + inch * 0.10))
 	_back = Vector3(0, y - sq * float(G.root), -z)
 	var curl := sl * (0.42 if body in CURLERS else 0.0)

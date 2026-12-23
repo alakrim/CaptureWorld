@@ -113,9 +113,9 @@
    "size": 0.5,
    "bulk": 1.0,
    "colors": {
-    "main": "#e98aa0",
-    "belly": "#fff0e8",
-    "accent": "#3a2a55"
+    "main": "#2a2e78",
+    "belly": "#ffd63c",
+    "accent": "#6a4aa0"
    },
    "features": [
     "ears_round",
@@ -123,7 +123,7 @@
     "spots"
    ],
    "glow": 0.15,
-   "hook": "A living bellows that puffs up and shrieks, then feels the echo come back through its skin."
+   "hook": "A living bellows hung from the crook of its one hooked foot; it opens its night-blue pleats to shriek, showing the yellow inside, then feels the echo come back."
   }
  },
  {
