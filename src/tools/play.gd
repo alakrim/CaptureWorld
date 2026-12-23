@@ -104,6 +104,11 @@ func _ready() -> void:
 				M.menu._sel = "sowkin"; M.menu.show_tab("Bestiary"); await one.call("entry"); M.menu.toggle()
 				tp(2.6, 364.0, 0.0); await w(8); M.interact(); await w(80); await one.call("talk")
 				get_tree().quit(); return
+			if arg == "Map" and a.size() > 3:
+				# menu Map <near|whole> : a few weeks in: two more lands, places found, a camp, a mark of your own
+				for b in ["whisperwood", "sunscar_dunes"]: Game.P.biomes[b] = true
+				var found := []; for l in Landmarks.list().slice(0, 3): found.append(l.id)
+				Game.P["found"] = found; Game.P.built.append({"id": "tent", "x": 120.0, "z": 300.0, "r": 0.0}); Game.P["way"] = [-160.0, 180.0]; Game.P["way_name"] = "Your mark"; MenuMap.whole = a[3] == "whole"
 			M.menu.open(arg); if a.size() > 3 and a[3] != "-": M.menu._sel = Game.P.party[0].uid if arg == "Beasts" else a[3]; M.menu._item = a[3]
 			if a.size() > 4: M.menu._part = int(a[4])
 			M.menu.show_tab(arg)

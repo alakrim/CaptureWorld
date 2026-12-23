@@ -281,6 +281,7 @@ func guide() -> void:
 	await worn()
 	await handling()
 	await big_moments()
+	await chart()
 	await pads()
 
 ## The big moments wait for quiet, take the lens, give it back on a tap; without a picture they are words.
@@ -492,3 +493,20 @@ func join() -> void:
 	var x0: int = Game.P.stats.wins; await get_tree().create_timer(3.0).timeout; ok(Game.P.stats.wins > x0, "guest is rewarded for the win"); var q := E.beasts.filter(func(b): return is_instance_valid(b) and b.kind == Beast.PUPPET and b.owner_id == 0 and not b.dead)
 	if q.size(): Net.ask_bond(q[0].nid, 0.92, null); await get_tree().create_timer(1.0).timeout
 	Net.leave(); await get_tree().create_timer(0.5).timeout; ok(Net.is_authority(), "plays on alone after leaving")
+
+# the chart: a mark set by a tap reaches the compass, snaps to known places, lifts again, and is reached
+func chart() -> void:
+	var m := M.menu; var P: Dictionary = Game.P; P.erase("way")
+	m.open("Map"); await frames(4)
+	var ch: MenuMap.Chart = m.find_children("*", "Control", true, false).filter(func(c): return c is MenuMap.Chart)[0]
+	var home := ch.to(Vector2(0, 360))
+	ch.tap(home + Vector2(6, 4)); ok(P.has("way") and P.get("way_name", "") != "", "a tap on a known place marks it")
+	ch.tap(ch.to(Vector2(P.way[0], P.way[1]))); ok(not P.has("way"), "a tap on the mark lifts it")
+	var at := ch.size * Vector2(0.8, 0.2); ch.tap(at)
+	ok(P.has("way") and ch.to(Vector2(P.way[0], P.way[1])).distance_to(at) < 1.0, "a tap on open paper sets the mark there: %s %s of %s, %s" % [str(P.get("way")), str(at), str(ch.size), str(P.get("way_name"))])
+	ok(M.markers().any(func(k): return (k[1] as Color).is_equal_approx(MenuMap.WAY)), "the compass is given the mark")
+	await pad(JOY_BUTTON_DPAD_DOWN); await walk("chart with a mark")
+	m.toggle(); await frames(2)
+	goto(float(P.way[0]), float(P.way[1])); await frames(12)
+	ok(not P.has("way"), "walking up to the mark takes it away")
+	MenuMap.whole = false

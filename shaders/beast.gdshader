@@ -5,6 +5,7 @@ render_mode diffuse_burley, specular_disabled, shadows_disabled;
 uniform vec4 tint : source_color = vec4(1.0);
 uniform vec4 flash : source_color = vec4(1.0, 1.0, 1.0, 0.0);
 uniform float glow_mul = 1.0;
+uniform float near_fade = 1.0;   // 0 where the lens is meant to come close
 uniform float veil = 0.0;      // thins out a beast that would fill or cut the frame
 uniform float dissolve : hint_range(0.0, 1.0) = 0.0;
 uniform vec4 dissolve_color : source_color = vec4(0.5, 0.95, 1.0, 1.0);
@@ -41,7 +42,7 @@ void fragment() {
 	}
 	ALBEDO = mix(soft_bright(c), flash.rgb, flash.a);
 	ROUGHNESS = 1.0;
-	if (cd < 2.4) { vec2 p = mod(floor(FRAGCOORD.xy), 4.0); if (smoothstep(0.9, 2.4, cd) < fract(52.98 * fract(dot(floor(FRAGCOORD.xy), vec2(0.06711056, 0.00583715))))) discard; }
+	if (cd < 2.4 * near_fade) { vec2 p = mod(floor(FRAGCOORD.xy), 4.0); if (smoothstep(0.9, 2.4, cd / near_fade) < fract(52.98 * fract(dot(floor(FRAGCOORD.xy), vec2(0.06711056, 0.00583715))))) discard; }
 	if (veil > 0.0 && veil > fract(52.98 * fract(dot(floor(FRAGCOORD.xy), vec2(0.06711056, 0.00583715))))) discard;
 	EMISSION = c * glow * glow_mul * 0.75 + flash.rgb * flash.a * 0.4;
 	if (dissolve > 0.0) {

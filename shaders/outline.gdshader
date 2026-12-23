@@ -3,6 +3,7 @@ render_mode unshaded, cull_front, shadows_disabled;
 uniform float width = 1.0;
 uniform float scale_comp = 1.0;
 uniform float fade = 1.0;
+uniform float near_fade = 1.0;
 varying vec3 vc; varying float cd;
 void vertex() {
 	float t = TIME * 5.0;
@@ -12,4 +13,4 @@ void vertex() {
 	VERTEX += NORMAL * width * ink * clamp(dist * 0.0016, 0.004, 0.035) / max(scale_comp, 0.01) * (1.0 - UV.x * 0.55) * COLOR.a; // alpha: baked outline weight, thin where shapes overlap or are small
 	cd = dist; vc = (OUTPUT_IS_SRGB ? COLOR.rgb : pow(COLOR.rgb, vec3(2.2))) * mix(0.22, 0.60, UV.x);
 }
-void fragment() { if (fade < 0.5 || cd < 2.2) discard; ALBEDO = vc; }
+void fragment() { if (fade < 0.5 || cd < 2.2 * near_fade) discard; ALBEDO = vc; }

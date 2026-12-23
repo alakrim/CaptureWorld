@@ -17,7 +17,7 @@ func refresh(main: Node, pl: Player, dt: float) -> void:
 	for m in main.markers():
 		var v: Vector3 = m[0] - pl.global_position
 		var c: Color = m[1]
-		var ic := "talk" if c.is_equal_approx(Color("#c8f0a0")) else ("campfire" if c.is_equal_approx(Color("#ffd070")) else "altar")
+		var ic := "pin" if c.is_equal_approx(MenuMap.WAY) else "talk" if c.is_equal_approx(Color("#c8f0a0")) else ("campfire" if c.is_equal_approx(Color("#ffd070")) else "altar")
 		marks.append([atan2(v.x, -v.z), int(v.length()), c, ic])
 	if locked:
 		var v2: Vector3 = pl.lock.global_position - pl.global_position

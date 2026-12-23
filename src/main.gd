@@ -204,6 +204,8 @@ func _process(dt: float) -> void:
 		if not Game.P.biomes.has(b): Game.P.biomes[b] = true; Game.journal.emit("discover", b, 1, {}); Game.gain_xp(60)
 	if Game.altar != "" and not Game.altar in Game.P.get("altars", []): Game.P["altars"] = Game.P.get("altars", []) + [Game.altar]; Game.toast.emit("The altar notices you", Color("#a0fff0"))
 	if Game.altar != "": Game.journal.emit("reach", Game.altar, 1, {})
+	if Game.P.has("way") and Vector2(p.x - float(Game.P.way[0]), p.z - float(Game.P.way[1])).length() < 10.0:
+		Game.P.erase("way"); Game.P.erase("way_name"); Game.toast.emit("You reached your mark", MenuMap.WAY.lightened(0.3))
 	var mark := Landmarks.near(p); if mark != "" and Game.find_landmark(mark): Game.toast.emit(Landmarks.by_id(mark).lore, Color("#f4e4c0"))
 	_find_use(p); _forage(p); _tutor()
 	for q in W.eco.near(p, 24.0): if q.kind != Beast.COMPANION and not Game.P.seen.has(q.data.id): Game.see(q.data.id)
@@ -385,6 +387,7 @@ func markers() -> Array:
 	var out := []; var ng := next_giver()
 	for n in npcs:
 		if n.id == ng: out.append([via(n.pos), Color("#c8f0a0")])
+	if Game.P.has("way"): var wx := float(Game.P.way[0]); var wz := float(Game.P.way[1]); out.append([via(Vector3(wx, W.height_at(wx, wz), wz)), MenuMap.WAY])
 	if worn_out():
 		var fire := nearest_fire()
 		if fire != Vector3.INF: out.append([via(fire), Color("#ffb070")]); return out

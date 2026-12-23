@@ -162,15 +162,22 @@ class Scene extends Control:
 		Game.world.add_child(b)
 		b.setup(id)
 		b.pose = "alert"
+		# the lens comes closer here than it ever does in play
+		for mt in [b.mat, b.outline]: if mt: mt.set_shader_parameter("near_fade", 0.0001)
 		return b
 
 	# far enough for all of it, wings, horns and tail
-	func _far(b: BeastModel) -> float: return maxf(1.9, maxf(b.crown() * 2.0, b.radius() * 3.4))
+	## A small beast is met at its own eye height, close enough to fill nearly half the picture.
+	func _low(b: BeastModel) -> bool: return b.crown() < 1.1
+
+	func _far(b: BeastModel) -> float:
+		if _low(b): return maxf(1.1, maxf(b.crown() * 3.0, b.radius() * 3.4))
+		return maxf(1.9, maxf(b.crown() * 2.0, b.radius() * 3.4))
 
 	func _eye(yaw: float, d: float) -> Vector3:
 		var h := m.crown()
-		var p := at + Vector3(sin(yaw) * d, maxf(h * 0.75, 0.9) + d * 0.09, cos(yaw) * d)
-		p.y = maxf(p.y, Game.world.height_at(p.x, p.z) + 0.8)
+		var p := at + Vector3(sin(yaw) * d, h * 0.75 if _low(m) else maxf(h * 0.75, 0.9) + d * 0.09, cos(yaw) * d)
+		p.y = maxf(p.y, Game.world.height_at(p.x, p.z) + (0.3 if _low(m) else 0.8))
 		return p
 
 	# The clearest of twelve sides: no rise, trunk, wall, Warden or beast between the lens and its subject.
@@ -216,7 +223,9 @@ class Scene extends Control:
 		var h := lerpf(old.crown() if old else m.crown(), m.crown(), grow)
 		var yaw := _yaw + lerpf(-0.12, 0.12, u)
 		cam.global_position = _eye(yaw, d * lerpf(1.08, 0.94, smoothstep(0.0, 1.0, u)))
-		cam.look_at(at + Vector3(0, h * 0.4, 0))
+		cam.look_at(at + Vector3(0, h * (0.5 if _low(m) else 0.4), 0))
+		# the grass makes room for a small one as it does for the Warden
+		if _low(m) and not Game.world.headless: RenderingServer.global_shader_parameter_set("player_pos", at)
 
 	func _process(dt: float) -> void:
 		if _done: return
