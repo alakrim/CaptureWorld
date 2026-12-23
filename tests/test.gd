@@ -72,7 +72,7 @@ func chase() -> void:
 		pl.set_lock(null); f.state = "idle"; f.target = null; f.enraged = 0.0; f.data.hp = f.max_hp(); pl.global_position += Vector3(60, 0, 0); await frames(20 * 7); ok(is_instance_valid(f) and f.winded <= 0.0 and f.breath > 0.6, "left alone it gets its breath back"); if is_instance_valid(f): f.queue_free()
 
 func fights() -> void:
-	await boot(); calm(); await chase(); goto(40, 250); var R := {}; var W := {}; var N := {}
+	await boot(); calm(); await chase(); goto(40, 250); Game.P.level = 14; var R := {}; var W := {}; var N := {}
 	# moves are picked at random and the true odds against weaker foes are about 60%, so one round of seven is a
 	# coin toss near the limit: after a poor first round two more are fought and all 21 are judged together
 	var rounds := [-3, 0, 4]; var again := false
@@ -92,6 +92,28 @@ func fights() -> void:
 		if gap == -3 and won < 4 and not again: again = true; rounds.push_front(-3); rounds.push_front(-3)
 		W[gap] = W.get(gap, 0) + won; N[gap] = N.get(gap, 0) + n; R[gap] = W[gap] / float(N[gap]); print("   foe %+d levels: won %d of %d, average %.0f s, %.0f%% health left when winning" % [gap, won, n, t / n, 100.0 * left / maxi(1, won)]); ok(t / n < 80.0, "fights end")
 	ok(R[-3] >= R[4], "weaker foes are easier"); ok(R[-3] >= (0.43 if again else 0.57), "winning against weaker foes is likely (%d of %d)" % [W[-3], N[-3]])
+
+## The first fights near the village, with the beast one starts with: single foes should mostly be beaten, and the herd of
+## a mild one must not fall on a beginner.
+func first() -> void:
+	await boot(); calm(); goto(40, 250); var all := 0; var won := 0; Game.P.level = 2
+	for who in DB.starters:
+		var line := ""
+		for f in [["bramlet", 4], ["nubbin", 4], ["daisel", 5], ["piffinch", 4], ["sowkin", 4], ["gribble", 5]]:
+			var mine := Rules.new_beast(who, 5); Game.P.party = [mine]; Game.P.active = 0; Game.P["gentle"] = false; Game.P.hp = 9999.0; M.player.downed = false; M.summon(); await frames(1)
+			var at := M.player.global_position + Vector3(5, 0, -5); var foes := []; for i in 4: foes.append(Game.world.eco.spawn(f[0], f[1], at + Vector3(i * 1.6, 0, -i), 9000 + all))
+			var b: Beast = foes[0]; M.player.companion.order_target = b; M.player.set_lock(b); var k := 0; var crowd := 0
+			while k < 20 * 60 and is_instance_valid(b) and not b.dead and mine.hp > 0:
+				k += 1; await frames(1); if k % 40 == 0: M.order_move(randi() % mine.moves.size())
+				crowd = maxi(crowd, foes.filter(func(q): return is_instance_valid(q) and not q.dead and q.state == "fight" and q != b).size())
+			var good: bool = mine.hp > 0 and (not is_instance_valid(b) or b.dead); var fled: bool = not good and mine.hp > 0
+			if not fled: all += 1; won += int(good)
+			line += "%s %s %.0f s %d%% +%d  " % [f[0], "won" if good else ("got away" if fled else "LOST"), k / 20.0, 100 * mine.hp / Rules.stat(mine, "hp"), crowd]
+			ok(crowd <= 2, "%s: no crowd falls on a beginner (%d)" % [f[0], crowd])
+			for q in foes: if is_instance_valid(q): q.queue_free()
+			await frames(1)
+		print("   ", who, ": ", line)
+	ok(won >= all * 0.55, "most first fights are won (%d of %d)" % [won, all])
 
 func eco() -> void:
 	await boot(); var E: Ecosystem = Game.world.eco; Game.P.hp = 1e9; Game.P.party.clear(); M.summon(); var seen := {}; var hunts := 0; var fly := 0

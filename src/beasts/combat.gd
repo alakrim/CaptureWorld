@@ -59,12 +59,14 @@ static func foes(a: Beast, r: float) -> Array:
 			var c: Beast = p.companion
 			if c and is_instance_valid(c) and not c.dead and c.global_position.distance_to(a.global_position) < r + c.model.radius(): out.append(c)
 	return out
+## The wild hits harder than a companion of the same level: hardly at all in a Warden's first days, in full from level ten.
+static func wild_edge(warden: int) -> float: return lerpf(0.90, 1.45, clampf((warden - 1) / 9.0, 0.0, 1.0))
 static func strike(a: Beast, id: String, t: Node3D) -> void:
 	var M: Dictionary = DB.moves[id]
 	if (a.status.has("blind") or a.status.has("daze")) and randf() < 0.4: FX.one.number(t.global_position + Vector3(0, 1.6, 0), "miss", Color("#a0a8b0")); return
 	if not t is Beast: _feel(a, M, t, clampf(float(M.power) / 100.0, 0.2, 1.0)); t.call("take_hit", float(M.power) * 0.36 * (float(Rules.stat(a.data, "atk")) + 14.0) / (34.0 + float(Game.P.level) * 1.4) * 0.9, a); return
 	var b: Beast = t; if b.dead or b.bonding: return
-	var r := Rules.damage(a.data, b.data, id, randf(), (1.3 if a.buffs.has("power") else 1.0) * (1.45 if a.kind == Beast.WILD else 1.0) * (1.0 + clampf((a.fight_t - 20.0) / 30.0, 0.0, 1.0)), (1.4 if b.buffs.has("guard") else 1.0)); var amt: float = r.amount if M.power > 0 else 0.0
+	var r := Rules.damage(a.data, b.data, id, randf(), (1.3 if a.buffs.has("power") else 1.0) * (wild_edge(int(Game.P.level)) if a.kind == Beast.WILD and not a.echo else (1.45 if a.kind == Beast.WILD else 1.0)) * (1.0 + clampf((a.fight_t - 20.0) / 30.0, 0.0, 1.0)), (1.4 if b.buffs.has("guard") else 1.0)); var amt: float = r.amount if M.power > 0 else 0.0
 	if b.status.has("soak") and M.element == "volt": amt *= 1.25
 	if a.echo: amt *= 1.25
 	# a bonded companion learns to stop short of a kill when told to be gentle

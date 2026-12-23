@@ -100,7 +100,26 @@ func _provoked(by: Node3D) -> void:
 	bait = ""; var t: String = def.ecology.temperament; target = by
 	if winded <= 0.0 and (t == "skittish" and hp_ratio() < 0.9 or t == "docile" and hp_ratio() < 0.35): state = "flee"; _st = 9.0
 	else: state = "fight"; enraged = maxf(enraged, 14.0)
-	for b in Game.world.eco.near(global_position, 22.0): if b != self and b.kind == WILD and b.herd == herd and herd != 0 and b.state != "fight" and b.def.ecology.social in ["pack", "swarm"]: b.target = by; b.state = "fight"; b.enraged = 10.0
+	_kin(by)
+## What the others of its herd do about it. Packs and bold swarms send as many helpers as the Warden is ready for: one at
+## first, more with the years; the rest stand and watch. The mild and the shy scatter.
+func _room() -> int:
+	if herd == 0: return 1
+	var busy := 0
+	for b in Game.world.eco.near(global_position, 24.0): if b != self and b.kind == WILD and b.herd == herd and not b.dead and b.state == "fight": busy += 1
+	return (1 if state == "fight" else 2) + int(Game.P.level) / 6 - busy
+func _kin(by: Node3D) -> void:
+	if herd == 0: return
+	var e: Dictionary = def.ecology; var timid: bool = e.temperament in ["docile", "skittish"] or e.social == "flock"
+	var brave: bool = not timid and (e.social in ["pack", "swarm"] or e.social == "pair" and e.temperament in ["aggressive", "territorial"])
+	var kin: Array = Game.world.eco.near(global_position, 22.0).filter(func(b): return b != self and b.kind == WILD and b.herd == herd and not b.dead and not b.bonding and b.winded <= 0.0)
+	var room := _room()
+	for b in kin:
+		if b.state == "fight": continue
+		if brave and room > 0: room -= 1; b.target = by; b.state = "fight"; b.enraged = 10.0
+		elif timid: if b.state != "flee": b.state = "flee"; b.target = by; b._st = randf_range(2.6, 4.4); b._startled = b._st
+		else: b.state = "alert"; b.target = by; b._st = 2.5
+var _startled := 0.0         # runs from a neighbour's trouble, not from a hunter
 func _fall(by: Node3D) -> void:
 	dead = true; model.pose = "down"; state = "down"; alt_goal = 0.0; fell.emit(self, by as Beast); FX.one.quake(global_position, clampf(model.size * 0.12, 0.05, 0.6)); FX.one.dust(global_position, ground_tint(), 6, model.radius(), 1.5)
 	if kind == WILD:
@@ -174,7 +193,7 @@ func _puppet(dt: float) -> void:
 # ---- the chase ----
 ## Is somebody close behind? The Warden or a companion; hunters of the wild have their own rules.
 func hunted() -> bool:
-	if state != "flee" or not is_instance_valid(target): return false
+	if state != "flee" or not is_instance_valid(target) or _startled > 0.0: return false
 	if not (target is Player or (target is Beast and target.kind != WILD)): return false
 	var pl: Node3D = Game.world.eco.nearest_person(global_position)
 	if pl and pl.global_position.distance_to(global_position) < 17.0: return true
@@ -182,6 +201,7 @@ func hunted() -> bool:
 	return false
 ## The quick have more breath than the slow, but every flight ends: five to seven seconds with a hunter behind.
 func _breathe(dt: float) -> void:
+	_startled -= dt
 	if winded > 0.0:
 		winded -= dt; _pants(dt)
 		if winded <= 0.0: breath = 0.65; model.motion.pant = 0.0
@@ -237,7 +257,7 @@ func _decide() -> void:
 			if T == "skittish" and winded <= 0.0 and pd < 13.0 * seen: state = "flee"; target = pl; _st = 5.0; return
 			if T in ["aggressive", "apex"] and pd < (17.0 if T == "aggressive" else 24.0) * seen and act: _engage(pl); return
 			if T == "territorial" and act and pd < 13.0 * seen:
-				if pd < 6.5: _engage(pl); return
+				if pd < 6.5 and _room() > 0: _engage(pl); return
 				if not _warned: _warned = true; _shout(); FX.one.number(mid() + Vector3(0, 0.8, 0), "!", Color("#ff8a5a"), true)
 				state = "alert"; target = pl; _st = 1.5; return
 			if T == "curious" and act and pd < 15.0 and pd > 4.0 and randf() < 0.3: state = "approach"; target = pl; _st = 3.0; return
