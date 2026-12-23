@@ -201,17 +201,19 @@ func _ready() -> void:
 			else: await w(int(a[3]))
 		"drive":
 			# drive <x,z,yaw> <program> [every] [side] : plays stick moves and films them. f b l r = where to, g = let go, capital = sprint,
-			# w = half stick, j = jump, d = dodge; the number is how many frames (30 a second). Prints speed, turning and foot slide.
+			# w = half stick, j = jump, d = dodge, h = forward with the jump held (a glide); RIDE=<beast> in the saddle, UP=<metres> starts in the air; the number is how many frames (30 a second). Prints speed, turning and foot slide.
 			var dv := Array(arg.split(",")).map(func(x): return float(x)); tp(dv[0], dv[1], dv[2]); M.hud.visible = false; Game.P.stamina = 100.0; for id in DB.order: Game.P.seen[id] = true
 			var every := int(a[4]) if a.size() > 4 else 4; var side := a.size() > 5; await w(20); var pl := M.player; var n := 0; var shots := 0; var foot := [Vector3.INF, Vector3.INF, Vector3.INF, Vector3.INF]; var sink := 0.0; var gap := 0.0; var slid := 0.0; var held := 0; var path := 0.0; var was := pl.global_position; var line := ""
 			var sc: Camera3D = null
 			if side: sc = Camera3D.new(); add_child(sc); sc.fov = 30; sc.top_level = true; sc.make_current()
 			var wake := pl.companion; if side and wake: wake.visible = false
+			if OS.has_environment("RIDE"): Game.P.party[0] = Rules.new_beast(OS.get_environment("RIDE"), 40); Game.P.party[0].bond = 80.0; Game.P.inv["saddle"] = 1; M.summon(); await w(3); pl.toggle_ride(); await w(20)
+			if OS.has_environment("UP"): Game.P.inv["glider"] = 1; pl.global_position.y += float(OS.get_environment("UP")); pl.grounded = false
 			for part in a[3].split(" ", false):
-				var k: String = part[0]; var cnt := int(part.substr(1)); var way: Vector2 = {"f": Vector2(0, -1), "b": Vector2(0, 1), "l": Vector2(-1, 0), "r": Vector2(1, 0), "w": Vector2(0, -0.45), "g": Vector2.ZERO}.get(k.to_lower(), Vector2.ZERO)
+				var k: String = part[0]; var cnt := int(part.substr(1)); var way: Vector2 = {"f": Vector2(0, -1), "b": Vector2(0, 1), "l": Vector2(-1, 0), "r": Vector2(1, 0), "w": Vector2(0, -0.45), "h": Vector2(0, -1), "g": Vector2.ZERO}.get(k.to_lower(), Vector2.ZERO)
 				if k == "j": pl.jump(); way = Vector2(0, -1)
 				if k == "d": pl.dodge(); way = Vector2(0, -1)
-				pl.sprint = k != k.to_lower()
+				pl.sprint = k != k.to_lower(); pl.jump_held = k == "h"
 				for i in cnt:
 					pl.stick_test = Vector2.ZERO; pl.move_in = Vector2.ZERO; pl.drive = way; Game.P.stamina = 100.0; await w(1); n += 1; path += pl.global_position.distance_to(was); was = pl.global_position
 					if side: sc.global_position = pl.global_position + Vector3(cos(dv[2]), 0, -sin(dv[2])) * 8.0 + Vector3(0, 1.0, 0); sc.look_at(pl.global_position + Vector3(0, 0.9, 0))

@@ -335,6 +335,7 @@ func _follow(dt: float) -> Vector3:
 	if _focus == Vector3.INF or _focus.distance_to(at) > 7.0: _focus = at
 	var k := 1.0 - exp(-dt * 15.0); _focus.x = lerpf(_focus.x, at.x, k); _focus.z = lerpf(_focus.z, at.z, k)
 	_focus.y = lerpf(_focus.y, at.y, 1.0 - exp(-dt * (7.5 if grounded else (5.0 if vy > 0.0 else 13.0))))
+	_focus.y = minf(_focus.y, at.y + 0.7)      # in a long fall the lens falls along
 	looked += dt
 	if lock == null and not busy and speed_now > 1.0 and looked > 1.1 and move_in != Vector2.ZERO:
 		var off := wrapf(atan2(-vel.x, -vel.z) - cam_yaw, -PI, PI); var ease_in := clampf((looked - 1.1) * 1.5, 0.0, 1.0)
