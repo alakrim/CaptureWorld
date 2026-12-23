@@ -211,7 +211,7 @@ func evolve(b: Dictionary) -> bool:
 	if not ev: return false
 	for c in Rules.evolution_checks(b, world_state(), P.inv): if not c[1]: return false
 	if ev.item: take(ev.item)
-	var r: float = b.hp / float(Rules.stat(b, "hp")); var old := bname(b); b.id = ev.to; b.hp = maxf(0.3, r) * Rules.stat(b, "hp"); P.caught[b.id] = int(P.caught.get(b.id, 0)) + 1; see(b.id); gain_xp(80); toast.emit("%s became %s" % [old, DB.beasts[b.id].name], Color("#ffe08a")); Sfx.play("evolve")
+	var r: float = b.hp / float(Rules.stat(b, "hp")); var old := bname(b); b.id = ev.to; b.hp = maxf(0.3, r) * Rules.stat(b, "hp"); P.caught[b.id] = int(P.caught.get(b.id, 0)) + 1; see(b.id); gain_xp(80); toast.emit("%s became %s" % [old, DB.beasts[b.id].name], Color("#ffe08a"))
 	journal.emit("evolve", b.id, 1, {}); party_changed.emit(); save(); return true
 func rest() -> void:
 	P.hp = max_hp(); P.stamina = 100.0
@@ -249,6 +249,17 @@ func _regrow() -> void:
 
 # ---- quests ----
 func quest_available(q: Dictionary) -> bool: return not P.quests.has(q.id) and not q.id in P.done and (q.after == null or q.after in P.done) and int(P.level) + 3 >= int(q.level)
+## What a running task still asks to be made ("craft") or raised ("build"), or "".
+func wanted(kind: String) -> String:
+	for q in DB.quests:
+		if not P.quests.has(q.id): continue
+		for i in q.steps.size():
+			var s: Dictionary = q.steps[i]
+			if int(P.quests[q.id].prog[i]) >= int(s.count): continue
+			if s.type == kind: return s.target
+			# goods to be handed over that are made at a bench are asked for too
+			if kind == "craft" and s.type in ["gather", "offer"] and not DB.items.get(s.target, {}).get("recipe", {}).is_empty(): return s.target
+	return ""
 func quest_start(id: String) -> void:
 	var q: Dictionary = DB.quest_by_id[id]; var pr := []
 	for s in q.steps: pr.append(_already(s))

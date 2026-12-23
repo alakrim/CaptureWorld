@@ -151,8 +151,25 @@ func _ready() -> void:
 			for i in 7: Game.world.eco.try_spawn(M.player.global_position, true)
 			M.player.cam_pitch = v[4] if v.size() > 4 else -0.12; M.player.cam_dist = v[5] if v.size() > 5 else 3.6; await w(int(OS.get_environment("WAIT")) if OS.has_environment("WAIT") else 14)
 		"arrive":
-			tp(95, 260, -0.7); await w(20); if arg == "evolve": M._evolved = str(Game.active_beast().uid)
+			tp(95, 260, -0.7); await w(20)
 			M.summon(); M.hud.visible = false; await w(int(a[3]) if a.size() > 3 else 6)
+		"moment":
+			# moment <evolve|friend|level> [beast] : one of the big moments as a strip of pictures
+			tp(95, 260, -0.7) if OS.get_environment("AT") == "" else tp(float(OS.get_environment("AT").split(",")[0]), float(OS.get_environment("AT").split(",")[1]), 0.0)
+			var who: String = a[3] if a.size() > 3 else ""
+			Game.P.party[0] = Rules.new_beast(who if who != "" and arg != "friend" else "ignis", 17); M.summon(); M.moments._note_forms(); await w(40)
+			var b: Dictionary = Game.P.party[0]
+			if arg == "evolve": var to: String = DB.beasts[b.id].evolution.to; b.id = to; M.summon(); Game.journal.emit("evolve", to, 1, {})
+			elif arg == "friend": Game.capture(Rules.new_beast(who if who != "" else "nubbin", 6))
+			else: Game.gain_beast_xp(b, Rules.xp_for(b.level))
+			var waited := 0
+			while M.moments.scene == null and waited < 300: waited += 1; await w(1)
+			var pics: Array = []
+			while M.moments.scene != null and pics.size() < 12: pics.append(await grab()); await w(8)
+			pics.append(await grab())
+			var fw: int = pics[0].get_width() / 2; var fh: int = pics[0].get_height() / 2; var sheet := Image.create(fw * 3, fh * ceili(pics.size() / 3.0), false, Image.FORMAT_RGB8)
+			for k in pics.size(): pics[k].resize(fw, fh); pics[k].convert(Image.FORMAT_RGB8); sheet.blit_rect(pics[k], Rect2i(0, 0, fw, fh), Vector2i((k % 3) * fw, (k / 3) * fh))
+			sheet.save_jpg(a[0], 0.9); print("beasts moment [%d] pictures" % pics.size()); get_tree().quit(); return
 		"ride":
 			# ride <id> [turn] : in the saddle, seen from behind or turned by some radians
 			tp(40, 250, 0.4); Game.P.party[0] = Rules.new_beast(arg, 40); Game.P.party[0].bond = 80.0; Game.P.inv["saddle"] = 1; M.summon(); await w(3); M.player.toggle_ride(); M.player.stick_test = Vector2(0, -1); await w(16)

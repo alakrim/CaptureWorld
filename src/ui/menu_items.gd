@@ -95,31 +95,43 @@ static func _recipe(m: GameMenu, at: Node, i: String, near: bool) -> void:
 		UI.icon(c, "item:" + i, Vector2(29, 30), 40, Color(1, 1, 1, 1.0 if short.is_empty() else 0.55), false)
 		var name: String = it.name
 		var sz := 17 if UI.width(name, 17, UI.display()) <= c.size.x - 60.0 else 14
-		UI.text(c, Vector2(56, 27), name, sz, UI.CREAM if short.is_empty() else UI.FADED, 0, UI.display(), false)
+		UI.text(c, Vector2(56, 26), name, sz, UI.CREAM if short.is_empty() else UI.FADED, 0, UI.display(), false)
 		var under := "Ready" if ok else ("You have the makings" if short.is_empty() else "Needs " + DB.item_name(short[0]) + (" +%d" % (short.size() - 1) if short.size() > 1 else ""))
-		UI.text(c, Vector2(56, 47), under, 13, UI.GOOD if ok else (UI.PARCH if short.is_empty() else Color("#d8907c")), 0, null, false),
+		UI.text(c, Vector2(56, 48), under, 15, UI.GOOD if ok else (UI.PARCH if short.is_empty() else Color("#d8907c")), 0, null, false),
 		func():
 			m._item = i
 			m.again())
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	t.selected = i == m._item
+	if i == Game.wanted("craft"): _task_mark(t)
+
+# The small gold diamond that means a task, in a tile's corner.
+static func _task_mark(t: Control) -> void:
+	var a := Kit.art(t, Vector2(16, 16), func(c: Control): UI.diamond(c, Vector2(8, 8), 7.0, Color("#ffe08a"), UI.DEEP, 1.4))
+	a.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	a.offset_left = -18
+	a.offset_top = 2
+	a.offset_right = -2
+	a.offset_bottom = 18
 
 ## Ingredients as pictures, each with what you have against what is needed.
 static func _costs(card: Node, cost: Dictionary) -> void:
 	Kit.heading(card, "Needs")
-	var f := Kit.flow(card, 8)
-	f.alignment = FlowContainer.ALIGNMENT_CENTER
 	for k in cost:
 		var have := Game.count(k)
 		var need := int(cost[k])
-		var a := Kit.art(f, Vector2(68, 92), func(c: Control):
+		var name := DB.item_name(k)
+		var a := Kit.art(card, Vector2(0, 48), func(c: Control):
 			var ok := have >= need
-			UI.plate(c, Rect2(2, 0, 64, 64), Color(UI.DEEP, 0.75), Color("#6cc87a", 0.8) if ok else Color("#d8705c", 0.8), 10.0)
-			UI.icon(c, "item:" + k, Vector2(34, 32), 46, Color(1, 1, 1, 1.0 if ok else 0.55), false)
-			UI.text(c, Vector2(34, 80), "%d / %d" % [have, need], 16, UI.GOOD if ok else UI.BAD, 1, UI.bold(), false))
-		a.tooltip_text = DB.item_name(k)
-	var names := cost.keys().map(func(k): return DB.item_name(k))
-	Kit.label(card, ",  ".join(names), 13, UI.FADED, null, true).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			UI.plate(c, Rect2(0, 0, c.size.x, 46), Color(UI.DEEP, 0.75), Color("#6cc87a", 0.7) if ok else Color("#d8705c", 0.85), 10.0)
+			UI.icon(c, "item:" + k, Vector2(26, 23), 34, Color(1, 1, 1, 1.0 if ok else 0.6), false)
+			var n := "%d / %d" % [have, need]
+			var nw := UI.width(n, 19, UI.bold())
+			var sz := 18 if UI.width(name, 18) <= c.size.x - 62.0 - nw else 15
+			UI.text(c, Vector2(50, 29), name, sz, UI.CREAM, 0, null, false)
+			UI.text(c, Vector2(c.size.x - 12, 30), n, 19, UI.GOOD if ok else Color("#ff9d86"), 2, UI.bold(), false))
+		a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		a.tooltip_text = name
 
 ## Recipes as named rows: what can be made now first, then the rest by the station that makes them.
 static func craft(m: GameMenu) -> void:
@@ -131,12 +143,15 @@ static func craft(m: GameMenu) -> void:
 	var all: Array = DB.items.keys().filter(func(i): return not DB.items[i].recipe.is_empty())
 	all.sort_custom(func(a, b): return [DB.items[a].kind, DB.items[a].name] < [DB.items[b].kind, DB.items[b].name])
 	var ready: Array = all.filter(func(i): return st.has(DB.items[i].station) and Game.can_pay(DB.items[i].recipe))
-	var groups := [["Ready to make", ready]]
+	var asked := Game.wanted("craft")
+	if not asked in all: asked = ""
+	ready.erase(asked)
+	var groups := [["For your task", [asked] if asked != "" else []], ["Ready to make", ready]]
 	for w in STATION:
 		var head: String = {"campfire": "At a campfire", "workbench": "At a workbench", "forge": "At a forge"}[w]
-		groups.append([head + ("  ·  beside you" if st.has(w) else ""), all.filter(func(i): return DB.items[i].station == w and not i in ready)])
+		groups.append([head + ("  ·  beside you" if st.has(w) else ""), all.filter(func(i): return DB.items[i].station == w and i != asked and not i in ready and Game.can_pay(DB.items[i].recipe)) + all.filter(func(i): return DB.items[i].station == w and i != asked and not Game.can_pay(DB.items[i].recipe))])
 	groups = groups.filter(func(g): return not g[1].is_empty())
-	if not m._item in all: m._item = groups[0][1][0]
+	if not m._item in all: m._item = groups[0][1][0]      # the task's, else the first that can be made
 	for group in groups:
 		Kit.heading(shelf, group[0])
 		var f := GridContainer.new()
@@ -162,15 +177,20 @@ static func build(m: GameMenu) -> void:
 	var s := _split(m)
 	var shelf: VBoxContainer = s[0]
 	var card: VBoxContainer = s[1]
-	if not DB.structures.has(m._item): m._item = DB.structures.keys()[0]
+	var asked := Game.wanted("build")
+	var order: Array = DB.structures.keys().filter(func(i): return i == asked)
+	order += DB.structures.keys().filter(func(i): return i != asked and Game.can_pay(DB.structures[i].cost))
+	order += DB.structures.keys().filter(func(i): return not i in order)
+	if not DB.structures.has(m._item): m._item = order[0]
 	Kit.heading(shelf, "It goes up right in front of you")
 	var f := Kit.flow(shelf, 10)
-	for i in DB.structures:
+	for i in order:
 		var box := Kit.vbox(f, 2)
 		var ok := Game.can_pay(DB.structures[i].cost)
-		Kit.item_tile(box, i, "", i == m._item, func():
+		var t := Kit.item_tile(box, i, "", i == m._item, func():
 			m._item = i
 			m.again(), not ok, 96.0)
+		if i == asked: _task_mark(t)
 		var l := Kit.label(box, DB.structures[i].name, 14, UI.PARCH if ok else UI.FADED)
 		l.custom_minimum_size.x = 96
 		l.clip_text = true

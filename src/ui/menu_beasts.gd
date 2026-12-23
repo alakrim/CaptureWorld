@@ -292,7 +292,7 @@ static func _growth(m: GameMenu, col: Node, b: Dictionary, d: Dictionary) -> voi
 	Kit.button(col, "Evolve", func():
 		if Game.evolve(b):
 			m.main.summon()
-			m.again(), true, ok, "levelup")
+			m.toggle(), true, ok, "levelup")     # the journal closes and the change is watched
 
 static func _care(m: GameMenu, col: Node, b: Dictionary, d: Dictionary) -> void:
 	for side in [["Likes", d.likes, Color("#6cc87a")], ["Dislikes", d.dislikes, Color("#d8705c")]]:

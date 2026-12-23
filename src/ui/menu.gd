@@ -116,6 +116,7 @@ func toggle() -> void:
 	main.hud.visible = not visible
 	Sfx.play("open" if visible else "close", 1.0, -9)
 	if visible:
+		if tab in ["Craft", "Build"]: _item = ""      # these open afresh on what is wanted now
 		show_tab(tab)
 		modulate.a = 0.0
 		create_tween().tween_property(self, "modulate:a", 1.0, 0.16)

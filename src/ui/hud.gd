@@ -110,7 +110,6 @@ func _ready() -> void:
 	get_parent().add_child.call_deferred(_toasts)
 	tree_exiting.connect(func(): if is_instance_valid(_toasts): _toasts.queue_free())
 	Game.toast.connect(_on_toast)
-	Game.leveled.connect(_on_leveled)
 	Game.journal.connect(_on_journal)
 	_done_n = Game.P.done.size()
 
@@ -123,14 +122,9 @@ func _on_toast(t: String, c: Color) -> void:
 func announce(title: String, over: String, icon: String, portrait := "") -> void:
 	_banner.push(title, over, icon, UI.GOOD, portrait)
 
-func _on_leveled(what: String) -> void:
-	if what == "warden": _banner.push("Level %d" % Game.P.level, "Warden level up", "levelup", UI.STAMINA)
-
 func _on_journal(ev: String, target: String, _amount: float, _info: Dictionary) -> void:
 	if ev == "discover" and DB.biomes.has(target): _new_land = DB.biomes[target].name
 	elif ev == "landmark": _banner.push(Landmarks.by_id(target).name, "A place found", "pin", UI.BRASS)
-	elif ev == "capture" and DB.beasts.has(target):
-		_banner.push(DB.beasts[target].name, "A bond is made", "bondstone", Color("#8fe8e0"), target)
 
 ## Main writes `banner` and `banner_t`; turn each new one into a moment on screen.
 func _watch_banners(dt: float) -> void:

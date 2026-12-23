@@ -249,7 +249,43 @@ func guide() -> void:
 	Game.journal.emit("capture", "bramlet", 1, {}); ok(Guide.done("bond"), "bonding teaches bond")
 	M.menu.open("Map"); await frames(2); ok(Guide.done("map"), "opening the map teaches map"); M.menu.toggle()
 	M.player.roll = 0.3; await frames(1); ok(Guide.done("dodge"), "rolling teaches dodge")
+	await openings()
+	await big_moments()
 	await pads()
+
+## The big moments wait for quiet, take the lens, give it back on a tap; without a picture they are words.
+func big_moments() -> void:
+	var mo := M.moments; var P: Dictionary = Game.P; var pl := M.player; mo.queue.clear()
+	Game.journal.emit("capture", "nubbin", 1, {}); await frames(3); ok(mo.queue.is_empty() and mo.scene == null, "without a picture a moment is only words")
+	mo.live = true; pl.busy = true; Game.journal.emit("capture", "nubbin", 1, {}); await frames(60); ok(mo.scene == null and mo.queue.size() == 1, "it waits while the Warden is busy")
+	pl.busy = false; pl.vel = Vector3.ZERO
+	for i in 200:
+		if mo.scene: break
+		await frames(1)
+	ok(mo.scene != null and pl.busy and not M.hud.visible and get_viewport().get_camera_3d() == mo.scene.cam, "then the lens goes to the new friend")
+	await frames(12); var tap := InputEventScreenTouch.new(); tap.pressed = true; get_viewport().push_input(tap); await frames(3)
+	ok(mo.scene == null and not pl.busy and M.hud.visible and get_viewport().get_camera_3d() == pl.cam, "a tap gives everything back")
+	Game.gain_beast_xp(P.party[0], Rules.xp_for(P.party[0].level)); ok(mo.queue.size() == 1 and mo.queue[0].kind == "level", "a level is a moment")
+	for i in 200:
+		if mo.scene: break
+		await frames(1)
+	ok(mo.scene != null, "and it plays")
+	for i in 200:
+		if not mo.scene: break
+		await frames(1)
+	ok(mo.scene == null and not pl.busy, "and ends by itself")
+	mo.live = false
+
+## The bench and the camp open on what is asked for, else on what can be made now.
+func openings() -> void:
+	var m := M.menu; var P: Dictionary = Game.P; var had: Dictionary = P.inv.duplicate(); var tasks: Dictionary = P.quests.duplicate(true)
+	P.quests = {}; P.inv = {}; for k in DB.items["berry_mash"].recipe: P.inv[k] = 20
+	m.open("Craft"); await frames(2); ok(Game.wanted("craft") == "" and DB.items[m._item].recipe.keys().all(func(k): return Game.count(k) >= int(DB.items[m._item].recipe[k])), "with no task the bench opens on what there is enough for: " + m._item); m.toggle()
+	Game.quest_start("m02"); P.inv = {}
+	m.open("Craft"); await frames(2); ok(m._item == "stone_rough", "the bench opens on the task's goods: " + m._item); m.toggle()
+	m.open("Build"); await frames(2); ok(m._item == "workbench", "the camp opens on what the task asks to be raised: " + m._item)
+	m._item = "tent"; m.again(); await frames(2); m.toggle(); m.toggle(); await frames(2); ok(m._item == "workbench", "and again when the journal is reopened"); m.toggle()
+	P.quests = tasks; P.inv = had
 
 ## Every page by controller: the frame can be walked to each thing that can be pressed.
 func pad(b: int) -> void:
