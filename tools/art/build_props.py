@@ -10,7 +10,7 @@ OUT=pathlib.Path(__file__).parents[2]/"assets/props"; OUT.mkdir(parents=True,exi
 # wind weight (UV.y): 0 at the foot, 1 at the leaf tips, so a plant bends instead of sliding
 TALL=("mossoak","oak","oak_b","oak_c","birch","giant","pine","snowpine","stormpine","palm","willow","silverwillow","mushtree","glowcap","lantern_fungus","deadtree","charred")
 # at 1 a tip swings about a metre in a gust (shaders/prop.gdshader), so low plants get only their share
-LOW=dict(bush=.6,berrybush=.55,fern=.4,reeds=.7,flowerpatch=.2,drybush=.45,toadstool=.12,lupine=.45,bogpod=.4,marram=.35,moorgrass=.8,hibiscus=.3,glowfrond=.3,sporepod=.2,heather=.15,rimebush=.3)
+LOW=dict(bush=.6,berrybush=.55,fern=.4,reeds=.7,flowerpatch=.2,drybush=.45,toadstool=.12,lupine=.45,bogpod=.4,marram=.35,moorgrass=.8,footgrass=.45,hibiscus=.3,glowfrond=.3,sporepod=.2,heather=.15,rimebush=.3)
 def bend(M,base,H):
     if base not in TALL and base not in LOW: return
     for k,(v,uv,u2,c) in enumerate(zip(M.v,M.uv,M.uv2,M.c)):
@@ -113,6 +113,7 @@ import prop_frost as _PF
 JOBS.update(drift=_PF.drift,snowpole=_PF.snowpole,icespire=_PF.icespire,icespire_far=lambda M,rng: _PF.icespire(M,rng,True))
 LOD['drift']=lambda M,rng: _PF.drift(M,rng,True)
 JOBS['pathroot']=_PL.pathroot
+JOBS['footgrass']=_PL.footgrass
 LOD['menhir']=lambda M,rng: _PL.menhir(M,rng,True); LOD['moorgrass']=lambda M,rng: _PL.moorgrass(M,rng,True)
 JOBS.update(bush_far=T.bush_horizon,rock_b_far=lambda M,rng: R.rock_b(M,rng,True))
 JOBS.update(vine_b=G.vine_pillar(False),vine_c=G.vine_pillar(True),great_crystal=I.GREAT,basalt_b=E.basalt_b,basalt_c=E.basalt_c,ember_vent=E.ember_vent,ember_crystal=E.EMBER_CRYSTAL,lilypads=N.lilypads,sandrock_b=D.sand_b,sandrock_c=D.sand_c,bush=T.bush,rock_a=R.rock_a,rock_b=R.rock_b,rock_c=R.rock_c,oreknob=R.oreknob,reeds=P.reeds,fern=P.fern,grass=P.grass,flowerpatch=P.flowerpatch,

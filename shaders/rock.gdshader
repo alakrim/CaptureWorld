@@ -10,17 +10,24 @@ uniform sampler2D rock_tex : source_color, filter_linear, repeat_disable;
 uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
 uniform sampler2D rockp_tex : filter_linear_mipmap, repeat_enable;
 #include "res://shaders/wetline.gdshaderinc"
+uniform sampler2D height_tex : filter_nearest, repeat_disable;
 uniform float near_limit = 0.0;
 uniform float far_limit = 4000.0;
 uniform float moss = 0.0;      // wet rocks by the falls
 uniform float boulder = 0.0;   // 1: vertex colour is only light, turf creeps over the top by itself
 #include "res://shaders/rockpaint.gdshaderinc"
-varying float ly; varying vec3 wp; varying vec3 wn; varying vec3 stone; varying vec3 grass; varying vec4 vc; varying float cloud; varying float stony; varying vec3 gn; varying float soaked;
+varying float ly; varying float above; varying vec3 wp; varying vec3 wn; varying vec3 stone; varying vec3 grass; varying vec4 vc; varying float cloud; varying float stony; varying vec3 gn; varying float soaked;
+float hgt(ivec2 p) { vec2 c = texelFetch(height_tex, clamp(p, ivec2(0), ivec2(1600)), 0).rg; return (c.r * 255.0 + c.g * 65280.0) / 200.0 - 30.0; }
+float ground(vec2 xz) {
+	vec2 g = (xz + 1600.0) / 2.0; ivec2 i = ivec2(floor(g)); vec2 f = fract(g);
+	return mix(mix(hgt(i), hgt(i + ivec2(1, 0)), f.x), mix(hgt(i + ivec2(0, 1)), hgt(i + ivec2(1, 1)), f.x), f.y);
+}
 void vertex() {
 	vec3 o = MODEL_MATRIX[3].xyz; float d = distance(o.xz, player_pos.xz); VERTEX *= step(near_limit, d) * smoothstep(far_limit, far_limit * 0.92, d);
 	gn = normalize(mat3(MODELVIEW_MATRIX) * NORMAL); wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; wn = normalize(mat3(MODEL_MATRIX) * NORMAL); vc = COLOR;
 	vec2 uv = (wp.xz + 1600.0) / 3202.0 + 0.5 / 1601.0; grass = textureLod(ground_tex, uv, 0.0).rgb; stone = textureLod(rock_tex, uv, 0.0).rgb; soaked = textureLod(rock_tex, uv, 0.0).a;
 	ly = wp.y - o.y;     // height above the stone's own foot
+	above = max(wp.y - ground(wp.xz + wn.xz * 1.6), ly - 1.3);     // and above the ground before it
 	cloud = mix(0.62, 1.0, smoothstep(0.40, 0.56, textureLod(noise_tex, wp.xz * 0.00115 - cloud_off, 0.0).r));
 }
 void fragment() {
@@ -31,7 +38,7 @@ void fragment() {
 	if (n.y > 0.75) uf = wp.xz;
 	float near = 1.0 - smoothstep(25.0, 110.0, d); vec4 a = texture(rockp_tex, uf * 0.048 + 0.13); vec4 c = texture(rockp_tex, uf * 0.21 + 0.4);
 	vec3 s; vec2 b;
-	if (boulder < 0.5) s = rock_paint(wp, n, stone, d, vc.r, b);
+	if (boulder < 0.5) { s = rock_paint(wp, n, stone, d, vc.r, b); s = rock_foot(s, wp, above, grass); }
 	else {
 		// a boulder is painted from three sides so that nothing is ever pulled long: planes a stride wide, smaller
 		// ones a hand wide within reach, a lit rim where the block turns up to the sky, a dark mossy foot and cracks

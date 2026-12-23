@@ -342,12 +342,12 @@ def scree(M,rng,far=False):
 def marram(M,rng,far=False):
     """low wiry tussocks laid over by the sea wind, with bare sand between them"""
     for i,(x,z,s) in enumerate(((0,0,1.),(.95,.45,.8),(-.8,.7,.7),(.2,-.95,.75),(-.7,-.55,.55))):
-        if far and i>2: break
-        n=8 if far else 34
+        if i>2: break
+        n=7 if far else 13
         for k in range(n):
-            a=k*2.39996+rng.uniform(-.4,.4); q=rng.uniform(.02,.2)*s; o=V(np.cos(a),0,np.sin(a)); w=V(-o[2],0,o[0])*(.06 if far else .022); b=V(x,-.03,z)+o*q; h=rng.uniform(.28,.54)*s
+            a=k*2.39996+rng.uniform(-.4,.4); q=rng.uniform(.02,.2)*s; o=V(np.cos(a),0,np.sin(a)); w=V(-o[2],0,o[0])*(.11 if far else .06); b=V(x,-.03,z)+o*q; h=rng.uniform(.4,.72)*s
             m=b+o*h*.22+V(.22*h,h*.80,0); t=b+o*h*.35+V(h*rng.uniform(.95,1.25),h*rng.uniform(.45,.75),0)      # bent over, all leaning off the sea
-            P=np.array([b-w,b+w,m+w*.65,m-w*.65,t]); c0,c1,c2=hexc("#4c6a30"),hexc("#92a444"),hexc("#dcc66c")
+            P=np.array([b-w,b+w,m+w*.65,m-w*.65,t]); c0,c1,c2=hexc("#6a7c38"),hexc("#b0ac50"),hexc("#ecd884")
             F=np.array([(0,1,2),(0,2,3),(3,2,4)]); M.add(P,np.vstack([F,F[:,::-1]]),[V(0,1,0)]*5,[c0,c0,c1,c1,c2],np.array([(0,0),(0,0),(0,.3),(0,.3),(0,.7)]),occ=.1)
 
 def hibiscus(M,rng,far=False):
@@ -412,6 +412,13 @@ def sporepod(M,rng,far=False):
     for i in range(3 if far else 7):
         a=i*.9; d=V(np.cos(a),0,np.sin(a)); s=V(-d[2],0,d[0]); l=rng.uniform(.4,.7)
         ribbon(M,[d*.05+V(0,.02,0),d*l*.6+V(0,.22,0),d*l+V(0,.06,0)],[s]*3,[.05,.09,.01],[hexc("#201c4c"),hexc("#343c84"),hexc("#4c9cb4")],[V(0,1,0)]*3,[0,.15,.3],glow=.1)
+
+def footgrass(M,rng,far=False):
+    """broad-bladed clumps that stand against the foot of a cliff; few blades, so that thousands cost little"""
+    for i in range(5 if far else 11):
+        a=i*2.39996+rng.uniform(-.3,.3); o=V(np.cos(a),0,np.sin(a)); w=V(-o[2],0,o[0])*(.06 if far else .036); b=o*rng.uniform(.02,.3)+V(0,-.03,0); h=rng.uniform(.34,.74)
+        m=b+o*h*.18+V(0,h*.72,0); t=b+o*h*rng.uniform(.4,.8)+V(0,h*rng.uniform(.85,1.05),0); c0,c1,c2=hexc("#3e6428"),hexc("#6e9a36"),hexc("#b4c858")
+        P=np.array([b-w,b+w,m+w*.7,m-w*.7,t]); F=np.array([(0,1,2),(0,2,3),(3,2,4)]); M.add(P,np.vstack([F,F[:,::-1]]),[V(0,1,0)]*5,[c0,c0,c1,c1,c2],np.array([(0,0),(0,0),(0,.3),(0,.3),(0,.8)]),occ=.1)
 
 def grasstuft(M,rng,far=False):
     """a tuft of long grass that the scythe cannot reach: at the foot of walls and fences"""

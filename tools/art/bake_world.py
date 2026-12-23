@@ -85,6 +85,16 @@ o_=grey_opening(h,size=9); cut=np.maximum(h-o_-3.5,0)*ss(8,16,h); h=h-cut*.9; k_
 fn=fbm(1/26,3,460); fen=ss(.45,.9,W[4])*ss(5,18,P)*ss(7.5,3.5,h)*(h>-.5); bowl=ss(-.22,.12,fn)*fen; pool=ss(.03,.30,fn)*fen          # still pools between the hummocks of the fen
 for k,(x,z,R) in SITES.items(): dry=ss(R*1.1,R*1.9,np.hypot(X-x,Z-z)); pool*=dry; bowl*=dry
 h=h*(1-bowl)+np.minimum(h,.62+.10*h)*bowl; h=gaussian_filter(h,1.6)*bowl+h*(1-bowl); h=h*(1-pool)-1.10*pool
+# the arrival on the Sunken Coast: the road climbs a dune, and from its crest an arm of the sea lies open below
+dz_=Z-1098-7*fbm(1/45,2,470)-.0016*(X-112)**2
+dune=np.exp(-(dz_/17)**2)*ss(10,45,X)*ss(215,175,X)*(1-.3*np.exp(-((X-112)/11)**2))
+h=h+5.6*dune*(1+.22*fbm(1/19,2,471))
+ax_in=128+9*np.sin((Z-1170)/38); wd_=10+52*ss(1165,1330,Z)+5*fbm(1/24,2,472)
+q_=np.abs(X-ax_in)/wd_; q_=np.hypot(q_,np.clip((1184-Z)/19,0,None))
+inlet=np.where((Z<1420)&(q_<3.0),-1.5+2.0*ss(.55,1.0,q_)+1.6*ss(1.0,1.9,q_)*1.0+40*ss(1.9,3.2,q_),999.)
+h=np.minimum(h,inlet)
+fan_=ss(1.25,.8,np.abs(X-119)/(26+.32*np.clip(Z-1105,0,None)))*ss(1112,1140,Z)*ss(1340,1300,Z)
+h=h*(1-fan_)+np.minimum(h,1.15)*fan_
 h=np.clip(h,-24,250)
 def hat(x,z,a): u=np.clip((x+H)/S,0,N-1.001); v=np.clip((z+H)/S,0,N-1.001); i=int(u); j=int(v); fu=u-i; fv=v-j; return (a[j,i]*(1-fu)+a[j,i+1]*fu)*(1-fv)+(a[j+1,i]*(1-fu)+a[j+1,i+1]*fu)*fv
 pools=[]; wetm=np.full_like(h,9.)          # wetm: distance from water in pool radii / stream widths (1 = the water's edge)
@@ -193,6 +203,7 @@ PAL=dict(verdant_vale=("#6b8b3a","#93a94c","#d8d3c6",1.),whisperwood=("#4f7a40",
  stormcrest=("#85803e","#bda255","#7c84a0",.9),frostveil=("#e9ebec","#cbdaf0","#a8bccd",.05),cinderlands=("#a69da0","#c9beb6","#2c262e",.05),sunken_coast=("#72a04a","#e4cb90","#d9caac",.6),hollow_deep=("#5a5590","#43808a","#4d4870",.72))
 col=np.zeros((N,N,3)); rock=np.zeros((N,N,3)); g=np.zeros((N,N)); mixn=np.clip(.5+1.1*n2+.5*fine,0,1)[...,None]
 coastal=ss(.42,.66,mixn[...,0]+.35*fine)[...,None]
+coastal=np.maximum(coastal,ss(.06,.3,dune+.12*(fine if fine.ndim==2 else fine[...,0]))[...,None])     # the dune is bare sand; marram holds it
 for k,b in enumerate(IDS): a,c,q,d=PAL[b]; w=W[k][...,None]; mx=coastal if b=="sunken_coast" else mixn; col+=w*(hx(a)*(1-mx)+hx(c)*mx); rock+=w*hx(q); g+=W[k]*d
 g*=1-.92*W[8]*coastal[...,0]; steep=ss(.80,.68,slope); g*=1-ss(.9,.78,slope)
 snow=ss(105,125,h+8*n2)*(1-W[7]); col=col*(1-snow[...,None])+hx("#c9d8e6")*snow[...,None]; g*=1-snow
@@ -211,7 +222,7 @@ under=ss(0,-7,h)[...,None]; col=col*(1-under)+hx("#4d8f93")*under; g*=h>.5
 ao=np.clip((h-gaussian_filter(h,5))/7,-1,1)[...,None]; col*=1+.16*ao; shade=1+.05*fine[...,None]
 colm=col*(1-painted)+((hx("#b8935f")*(1-cold)+col*.8*cold)*(1-np.clip(W[9]+W[7],0,1)[...,None])+hx("#8d84c0")*W[9][...,None]+hx("#554a50")*W[7][...,None])*painted; cracks=.26*np.clip(gaussian_filter(lava,7)*5+ss(.02,.30,fbm(1/70,2,205))*.9,0,1)*ss(.5,.8,W[7])*ss(.80,.92,slope)*(1-trod*.6); g=g*(1-.15*W[5]); g=np.maximum(g,W[5]*.32*ss(.66,.76,slope)*(1-ss(.34,.62,trod))*(h>.5)); png(np.stack([g*255,np.maximum(lava,cracks)*255,trod*255,(1-cold[...,0])*255],-1),"aux.bin"); png(np.dstack([rock,W[5]*255])[::4,::4],"rock.bin"); png(W[1][::8,::8]*255,"wood.bin"); bid[::4,::4].astype("u1").tofile(OUT/"biome.bin")
 # ---- scatter:  type table must match src/world/props.gd
-TY=["oak","birch","pine","giant","mushtree","palm","cactus","deadtree","snowpine","charred","crystal","coral","stormpine","bush","rock_a","rock_b","rock_c","reeds","fern","berrybush","oreknob","flowerpatch"]
+TY=["oak","birch","pine","giant","mushtree","palm","cactus","deadtree","snowpine","charred","crystal","coral","stormpine","bush","rock_a","rock_b","rock_c","reeds","fern","berrybush","oreknob","flowerpatch","driftwood","marram","footgrass"]
 MIXT=dict(verdant_vale=dict(oak=5,birch=2,bush=7,rock_a=2.2,rock_b=1.6,rock_c=.7,berrybush=1.4),whisperwood=dict(giant=4,oak=6,mushtree=3,fern=12,bush=4,rock_a=1.5,rock_b=1,berrybush=1),mirror_lakes=dict(birch=6,oak=1.5,bush=4,reeds=9,rock_a=2,rock_b=1,berrybush=1),
  sunscar_dunes=dict(cactus=3.2,palm=.7,rock_b=2,rock_c=1.3,deadtree=.6,oreknob=.7),gloomfen=dict(deadtree=6,mushtree=3,reeds=9,fern=5,rock_a=1.5,bush=2),stormcrest=dict(stormpine=5,rock_a=3,rock_b=2.6,rock_c=1.6,bush=2,oreknob=.9),
  frostveil=dict(snowpine=6,rock_b=2,rock_c=1.4,crystal=.6,oreknob=.6),cinderlands=dict(charred=4,rock_b=3,rock_c=2,oreknob=1.2,crystal=.25),sunken_coast=dict(palm=5,coral=3,rock_a=2,rock_b=1,bush=2,reeds=2),hollow_deep=dict(crystal=7,mushtree=5,rock_c=2,rock_b=2,oreknob=1.6,fern=4))
@@ -240,6 +251,16 @@ for x,y,z,a,sxz,sy,t in cl:
     if rb.random()>.1: continue
     d=rb.uniform(1.8,3.0)*sxz; u=rb.uniform(-3,3)*sxz; bx,bz=x+np.sin(a)*d+np.cos(a)*u,z+np.cos(a)*d-np.sin(a)*u; i,j=int((bx+H)/S),int((bz+H)/S)
     if IDS[bid[j,i]] in("verdant_vale","whisperwood","mirror_lakes","stormcrest") and h[j,i]>1.3 and slope[j,i]>.8 and P[j,i]>3 and wetm[j,i]>2: recs.append((bush_,bx,bz,rb.uniform(.9,1.6),rb.random()))
+rk=np.random.default_rng(47)          # grass stands right against the faces, and fallen blocks lie half sunk before them
+for x,y,z,a,sxz,sy,t in cl:
+    for u in np.arange(-2.4,2.5,1.6):
+        for d in np.arange(.2,3.6,.3):                 # walk out until the ground levels: that is the foot
+            d_=d*sxz if d<1 else d+sxz-1; bx,bz=x+np.sin(a)*d_+np.cos(a)*u*sxz,z+np.cos(a)*d_-np.sin(a)*u*sxz; i,j=int((bx+H)/S+.5),int((bz+H)/S+.5)
+            if slope[j,i]>.86: break
+        else: continue
+        if IDS[bid[j,i]] not in("verdant_vale","whisperwood","mirror_lakes","stormcrest") or h[j,i]<1.3 or P[j,i]<4 or wetm[j,i]<1.3: continue
+        for k in range(int(rk.integers(1,3)) if min(np.hypot(bx,bz-372),np.hypot(bx+10,bz-452))>190 else 0): recs.append((TY.index("footgrass"),bx+rk.normal(0,.45),bz+rk.normal(0,.45),rk.uniform(1.2,1.9),rk.random()))
+        if rk.random()<.14 and min(np.hypot(bx,bz-372),np.hypot(bx+10,bz-452))>190: recs.append((TY.index("rock_a"),bx+np.sin(a)*rk.uniform(.3,1.6),bz+np.cos(a)*rk.uniform(.3,1.6),rk.uniform(.35,.75),rk.random()))
 for x,y,z,a,sxz,sy,t in cl:                      # green on the ledges: where the old slope still rises above a brow
     if rb.random()>.3: continue
     top=y+(4,8,13)[t//2]*sy; u=rb.uniform(-2.5,2.5)*sxz
@@ -328,6 +349,23 @@ for d0 in np.arange(95,340,9.):
 CLEAR={TY.index(n) for n in ("oak","birch","pine","rock_a","rock_b","rock_c","bush","berrybush","oreknob")}     # nothing stands in the poster's foreground
 def fore_(x,z): u=(x-VIEW[0])*VIEW[2]+(z-VIEW[1])*VIEW[3]; v=(x-VIEW[0])*-VIEW[3]+(z-VIEW[1])*VIEW[2]; return -4<u<24 and abs(v)<5+u*.6
 recs=[r_ for r_ in recs if not(r_[0] in CLEAR and fore_(r_[1],r_[2]))]
+def sea_fan(x,z): return 1096<z<1345 and abs(x-119)<22+.3*max(z-1100,0)      # nothing tall between the dune and the sea
+recs=[r_ for r_ in recs if not(sea_fan(r_[1],r_[2]) and TY[r_[0]] in("palm","bush","rock_a","rock_b","rock_c","oreknob","dead","deadtree"))]
+dr=np.random.default_rng(640)
+def lay(t,x,z,sc):
+    i,j=int((x+H)/S),int((z+H)/S)
+    if h[j,i]>.25 and slope[j,i]>.8 and trod[j,i]<.3 and P[j,i]>3.2: recs.append((TY.index(t),x,z,sc,dr.random()))
+for x in np.arange(22,205,2.6):                        # marram all along the dune's back, driftwood under it
+    cz=1098+.0016*(x-112)**2
+    for k in range(int(dr.integers(1,4))): lay("marram",x+dr.normal(0,1.2),cz+7*float(hat(x,cz,fbm(1/45,2,470)))+dr.normal(0,4.5),dr.uniform(1.0,1.7))
+    if dr.random()<.16: lay("driftwood",x,cz+dr.uniform(9,20),dr.uniform(.8,1.3))
+for z in np.arange(1176,1330,5.5):                     # the tide leaves its line along both banks
+    for side in(-1,1):
+        w_=10+52*float(ss(1165,1330,z)); x=128+9*np.sin((z-1170)/38)+side*w_*dr.uniform(1.08,1.3)
+        if dr.random()<.45: lay("driftwood",x,z,dr.uniform(.7,1.4))
+        if dr.random()<.5: lay("marram",x+side*dr.uniform(2,6),z+dr.uniform(-2,2),dr.uniform(.9,1.5))
+for x,z,sz in((97,1114,1.5),(131,1122,1.15),(106,1150,1.0)): recs.append((TY.index("driftwood"),x,z,sz,dr.random()))
+for x,z in((84,1108),(78,1116),(146,1104),(153,1113),(90,1140)): recs.append((TY.index("palm"),x,z,dr.uniform(.9,1.25),dr.random()))
 rs=np.random.default_rng(77)
 for (ax_,az_),(bx2,bz2) in zip(TRACK[1:-1],TRACK[2:]):              # a few stones lie at the edges of the track
     d=np.array((bx2-ax_,bz2-az_)); n=np.array((-d[1],d[0]))/np.hypot(*d)
