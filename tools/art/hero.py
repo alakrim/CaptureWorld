@@ -262,34 +262,55 @@ def mane(M,stage,wide,weights,ramp,G):
         cowl(M,rr,shear*size,nt,(j%2)*np.pi/nt,lf,weights,ramp,G,seed=7*stage+j)
 
 def brush_tail(M,path,weights,coat,G,fat=1.0,ramp=FIRE,root="#8c1604"):
-    n=16; rows=15
-    ry=lambda t: fat*float(np.interp(t,(0,.14,.30,.46,.62,.74,.86,.94,1.0),(.070,.072,.100,.150,.195,.205,.150,.080,.004)))
-    # tongues: (row, column, how far out, how far along); column 4 is the upper edge, 12 the lower
-    T={(5,4):(.55,.13),(8,4):(.70,.20),(11,4):(.75,.22),(7,12):(.55,.15),(10,12):(.70,.20),(9,1):(.45,.16),(9,7):(.45,.16),(12,11):(.60,.16),(12,4):(.20,.08)}
+    """one burning brush: a broad body of flame that parts, over its last third, into curved tongues of unequal length"""
+    n=16; rows=12; END=.76; X=V(1,0,0)
+    ry=lambda t: fat*float(np.interp(t,(0,.14,.30,.46,.58,.66,.72,END),(.070,.072,.100,.150,.182,.160,.105,.030)))
+    T={(6,4):(.40,.12),(9,4):(.34,.14),(7,12):(.42,.13),(9,11):(.30,.12),(9,1):(.30,.12),(9,7):(.30,.12)}      # small licks on the body
     pull={}
     for (i,q),(o,l) in T.items():
-        for di,dq,k in ((0,0,1.),(0,1,.30),(0,-1,.30),(-1,0,.34),(-1,1,.12),(-1,-1,.12)):
+        for di,dq,k in ((0,0,1.),(0,1,.30),(0,-1,.30),(-1,0,.34)):
             key=(i+di,(q+dq)%n)
             if k>pull.get(key,(0,0,0))[2]: pull[key]=(o,l,k)
-    P=[];N=[];C=[];U=[]; X=V(1,0,0)
+    def colour(u,a,t):
+        col=fire(np.clip((u-.10)/.86,0,1),a+t*1.5,ramp)
+        return mix(mix(col,hexc(root),float(smooth(.34,.10,u))),coat,float(smooth(.16,.02,u)))
+    def put(P,F,N,C,U,line):
+        P=np.array(P); U=np.array(U)
+        painted(M,P,F,np.array(N),np.array(C),np.array([weights(p) for p in P]),.22+G*.22*smooth(.4,1,U),.22*U**2,line(U))
+    def rings(rows_,n_):
+        F=[]
+        for i in range(rows_-1):
+            for q in range(n_): a_,a2=i*n_+q,i*n_+(q+1)%n_; F+=[(a_,a2,a_+n_),(a2,a2+n_,a_+n_)]
+        for q in range(n_): F+=[((rows_-1)*n_+q,(rows_-1)*n_+(q+1)%n_,rows_*n_),((q+1)%n_,q,rows_*n_+1)]
+        return F
+    P=[];N=[];C=[];U=[]
     for i in range(rows):
-        t=i/(rows-1)*.99; c=path.at(t); d=norm(path.tan(t)); rx=norm(X-d*d[0]); up=norm(np.cross(d,rx)); r=ry(t)
+        t=i/(rows-1)*END; c=path.at(t); d=norm(path.tan(t)); rx=norm(X-d*d[0]); up=norm(np.cross(d,rx)); r=ry(t)
         for q in range(n):
             a=2*np.pi*q/n; o=rx*np.cos(a)*.56+up*np.sin(a); p=c+o*r; u=t
             if (i,q) in pull:
                 out,lng,k=pull[(i,q)]; e=norm(path.tan(min(1,t+.14))); p=p+(o*r*out+e*lng)*k; u=min(1,t+.25*k)
-            P.append(p); N.append(norm(rx*np.cos(a)+up*np.sin(a)*.6+V(0,.3,0)))
-            col=fire(np.clip((u-.10)/.86,0,1),a+t*1.5,ramp)
-            C.append(mix(mix(col,hexc(root),float(smooth(.34,.10,u))),coat,float(smooth(.16,.02,u)))); U.append(t)
-    F=[]
-    for i in range(rows-1):
-        for q in range(n): a_,a2=i*n+q,i*n+(q+1)%n; F+=[(a_,a2,a_+n),(a2,a2+n,a_+n)]
-    for q in range(n): F+=[((rows-1)*n+q,(rows-1)*n+(q+1)%n,rows*n),((q+1)%n,q,rows*n+1)]
-    d=norm(path.tan(1.))
-    for p,u,dr in ((path.at(1.)+d*.07+V(0,.03,0),1.,d),(path.at(0),0.,-norm(path.tan(0)))):
-        P.append(p); N.append(dr); C.append(fire(1.,0,ramp) if u else coat); U.append(u)
-    P=np.array(P); U=np.array(U)
-    painted(M,P,F,np.array(N),np.array(C),np.array([weights(p) for p in P]),.22+G*.22*smooth(.4,1,U),.22*U**2,.4*(1-.8*smooth(.6,1,U)))
+            P.append(p); N.append(norm(rx*np.cos(a)+up*np.sin(a)*.6+V(0,.3,0))); C.append(colour(u,a,t)); U.append(u)
+    for t,dr in ((END,norm(path.tan(END))),(0.,-norm(path.tan(0)))):
+        P.append(path.at(t)+(dr*.02 if t else 0)); N.append(dr); C.append(colour(t,0,t)); U.append(t)
+    put(P,rings(rows,n),N,C,U,lambda U:.4)
+    # the tongues: (where it leaves the brush, where it ends, offset across at root and tip, swing, half width, sideways)
+    arc=sum(np.linalg.norm(path.at((i+1)/20)-path.at(i/20)) for i in range(20))
+    at=lambda t: path.at(min(t,1.))+norm(path.tan(1.))*max(0,t-1.)*arc
+    m=8; nr=9
+    for bt,te,o0,o1,sw,hw,side in ((.50,1.08,0.,.02,.060,.128,0.),(.55,.95,.090,.345,.040,.078,.045),(.50,.86,-.095,-.320,-.055,.076,-.045),(.38,.70,.095,.335,.035,.052,-.055)):
+        P=[];N=[];C=[];U=[]
+        for i in range(nr):
+            s_=i/(nr-1)*.93; t=bt+(te-bt)*s_; d=norm(path.tan(min(t,1.))); rx=norm(X-d*d[0]); up=norm(np.cross(d,rx))
+            c=at(t)+up*fat*(o0+(o1-o0)*s_**1.7+sw*np.sin(np.pi*s_*1.25))+rx*side*fat*(.4+s_)
+            w=fat*hw*float(np.interp(s_,(0,.25,.50,.72,.93),(.90,1.0,.70,.36,.07))); u=min(1.,bt+(1-bt)*s_*1.04)
+            for q in range(m):
+                a=2*np.pi*q/m; o=rx*np.cos(a)*.56+up*np.sin(a)
+                P.append(c+o*w); N.append(norm(rx*np.cos(a)+up*np.sin(a)*.5+V(0,.3,0))); C.append(colour(u,a+hw*40,t)); U.append(u)
+        d=norm(path.tan(min(te,1.)))
+        tip=at(te)+norm(np.cross(d,norm(X-d*d[0])))*fat*(o1+sw*np.sin(np.pi*1.25))+X*side*fat*1.4
+        for p,dr,u,a in ((tip,d,1.,0),(at(bt),-d,bt,0)): P.append(p); N.append(dr); C.append(colour(u,a,u)); U.append(u)
+        put(P,rings(nr,m),N,C,U,lambda U:.4*(1-.8*smooth(.7,1,U)))
 
 def hound(b):
     st=b.get("stage",1); vis=b["visual"]; rng=np.random.default_rng(40+st)
@@ -378,7 +399,7 @@ def hound(b):
         c=mix(c,ramp[2]*one,(nape*.8)[:,None])
         if dark: c=mix(c,hexc("#7a2410")*one,(smooth(.5,.15,y)*legw*(1-t)*.5)[:,None])
         return c
-    m=bake(M,s,(3600,3300,2500)[k],.0140,colour); v,fc=m["v"],m["f"]; skin=faces.Skin(s,v,fc)
+    m=bake(M,s,(3600,3300,2000)[k],.0140,colour); v,fc=m["v"],m["f"]; skin=faces.Skin(s,v,fc)
     ws=lambda p: weigh(s,p)[0]
     near=lambda p: m["w"][np.linalg.norm(v-p,axis=1).argmin()]
 

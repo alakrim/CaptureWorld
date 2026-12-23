@@ -219,7 +219,7 @@ def shape_morph(b,M,s):
     for i in range(len(M.v)): w=lambda S:(M.w[i]*np.isin(M.j[i],S)).sum(1,keepdims=True); M.v[i]=f(M.v[i],w(TH),w(TN),w(TT))
     for n,(p,par) in list(s.bones.items()): o=lambda c:np.full((1,1),float(c)); s.bones[n]=(f(p[None].copy(),o(n in HEAD),o(n=="neck"),o(n.startswith("tail")))[0],par)
 def write_glb_checked(i,M,bones): write_glb(OUT/f"{i}.glb",M,bones,i)
-SRC=hashlib.md5(b"".join((pathlib.Path(__file__).parent/f).read_bytes() for f in("sculpt.py","bodies.py","bodies2.py","build_beasts.py","paint.py","coat.py","dress.py","faces.py","locks.py","blaze.py","drift.py","grove.py","kin.py","wings.py","hero.py","hand.py","hand2.py","hand3.py","hand4.py","hand5.py","hand6.py","hand7.py","hand8.py","hand9.py","hand10.py","hand11.py","hand12.py","hand13.py","hand14.py","hand15.py","hand16.py","hand17.py","hand18.py","hand19.py","hand20.py","hand21.py","hand22.py","hand23.py","hand24.py","hand25.py","manes.py","hand_rigs.json"))).hexdigest()
+SRC=hashlib.md5(b"".join((pathlib.Path(__file__).parent/f).read_bytes() for f in("sculpt.py","bodies.py","bodies2.py","build_beasts.py","paint.py","coat.py","dress.py","faces.py","locks.py","blaze.py","drift.py","grove.py","kin.py","wings.py","hero.py","hand.py","hand2.py","hand3.py","hand4.py","hand5.py","hand6.py","hand7.py","hand8.py","hand9.py","hand10.py","hand11.py","hand12.py","hand13.py","hand14.py","hand15.py","hand16.py","hand17.py","hand18.py","hand19.py","hand20.py","hand21.py","hand22.py","hand23.py","hand24.py","hand25.py","hand26.py","manes.py","hand_rigs.json"))).hexdigest()
 def job(b):
     try: return b["id"],build(b),None
     except Exception as e:

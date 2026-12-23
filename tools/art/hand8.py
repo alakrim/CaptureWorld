@@ -278,6 +278,7 @@ def orrowen(b,s,J,M,rng):
     s.ell(V(0,.66,.02),V(.56,.46,.72),"root","body",.16); s.ell(V(0,.70,-.46),V(.47,.42,.45),"chest","body",.16)
     tube(s,[(0,.74,-.62),(0,1.12,-1.08),(0,1.55,-1.42),H-V(0,.10,-.10)],[.34,.23,.19,.20],["chest","neck","neck"],k=.12)
     s.ell(H,V(.34,.29,.31),"head","body",.09); s.ell(H+V(0,-.11,-.25),V(.23,.17,.21),"head","snout",.09); s.ell(H+V(0,-.22,-.16),V(.17,.08,.17),"jaw","snout",.05)
+    for q in(-1,1): s.cone(H+V(q*.06,.13,-.27),H+V(q*.30,.07,-.12),.085,.060,"head","body",.05)
     s.cone(V(0,.66,.60),J["tail1"],.30,.23,"root","body",.12); s.cone(J["tail1"],J["tail2"],.23,.14,"tail1","body",.07); s.cone(J["tail2"],J["tail3"],.14,.08,"tail2","body",.05); s.cone(J["tail3"],V(0,.30,2.25),.08,.045,"tail3","body",.04)
     for i in range(4):
         q=-1 if i%2==0 else 1; u,l=f"leg{i}u",f"leg{i}l"; z=-.60 if i<2 else .48
@@ -289,18 +290,23 @@ def orrowen(b,s,J,M,rng):
         c=paint_on(c,smooth(.0,-.5,n[:,1]),cream); c=paint_on(c,top(v,n),grass)
         c=paint_on(c,top(v,n)*smooth(.55,.85,np.sin(x*13)*np.sin(z*11)),mix(grass,hexc("#c8d850"),.5))
         c=paint_on(c,part(m,"toe"),dk); c=paint_on(c,part(m,"snout"),cream)
-        for q in(-1,1): c=paint_on(c,smooth(.13,.06,np.linalg.norm(v-(H+V(q*.27,-.08,-.14)),axis=1))*.7,mix(pink,hide,.3))
+        c=paint_on(c,smooth(.16,.05,np.minimum(np.linalg.norm(v-(H+V(.19,.06,-.19)),axis=1),np.linalg.norm(v-(H+V(-.19,.06,-.19)),axis=1)))*.45,dk)
         return c
     m=bake(M,s,1450,.034,colour); skin=faces.Skin(s,m["v"],m["f"])
     wr=_one(M,"root"); wc=_one(M,"chest"); wh=_one(M,"head"); wn=_one(M,"neck")
     def ground(x,z): return V(x,float(s.surf(V(x,.70,z),V(0,1,0))[1]),z)
     # small round trees, a stream that runs off the flank, a pond and flowers
-    for x,z,h,r,w_ in((-.27,.00,.46,.21,wr),(.25,.10,.60,.28,wr),(-.26,.38,.44,.21,wr),(.10,.60,.34,.16,wr),(.32,-.22,.26,.13,wc)):
-        p=ground(x,z)
-        pipe(M,[p-V(0,.04,0),p+V(0,h*.5,0),p+V(x*.1,h,0)],[.050,.036,.028],lambda q,w_=w_:w_,(trunk,trunk),6,line=.9,rings=6)
-        c=p+V(x*.1,h+r*.35,0)
-        lump(M,c,V(r,r*.82,r),V(0,1,0),crown,w_,rng,8,6,.13,1.0)
-        for k in range(3): lump(M,c+V(np.cos(k*2.1+x)*r*.6,r*.18,np.sin(k*2.1+x)*r*.6),V(r*.52,r*.45,r*.52),V(0,1,0),mix(crown,grass,.5),w_,rng,8,5,.12,.7)
+    base=ground(.08,.24); fork=base+V(.01,.36,0); blossom=mix(pink,WHITE,.35)
+    pipe(M,[base-V(0,.05,0),base+V(-.03,.20,.01),fork],[.105,.072,.055],lambda q:wr,(trunk,trunk),7,line=.9,rings=7)
+    for dx,dy,dz,r in((-.34,.30,-.10,.30),(.32,.34,.06,.32),(.02,.46,.30,.28),(0,.52,-.05,.34)):
+        c=fork+V(dx,dy,dz)
+        pipe(M,[fork,(fork+c)*.5+V(0,.06,0),c],[.048,.034,.020],lambda q:wr,(trunk,trunk),5,line=.8,rings=6)
+        lump(M,c,V(r,r*.46,r),V(0,1,0),crown,wr,rng,11,6,.16,1.0)
+        for k in range(6):
+            an=k*1.05+dx*7; o=V(np.cos(an)*r*.72,r*.30+.02*(k%2),np.sin(an)*r*.72)
+            lump(M,c+o,V(r*.20,r*.13,r*.20),norm(V(o[0],r,o[2])),blossom if k%3 else WHITE*.95,wr,rng,7,4,.2,.5,.12)
+    for x,z,r,w_ in((-.30,-.18,.17,wr),(.30,-.30,.14,wc),(-.24,.50,.20,wr),(.20,.62,.16,wr),(.34,.10,.13,wr)):
+        lump(M,ground(x,z),V(r,r*.55,r),V(0,1,0),mix(crown,grass,.45),w_,rng,9,5,.2,.8)
     lump(M,ground(-.12,.06)+V(0,.005,0),V(.19,.028,.22),V(-.1,1,0),water,wr,rng,13,4,.08,.6,.25)
     zs=(.06,.20,.34,.44,.52); xs=(-.16,-.34,-.45,-.53,-.57)
     stream=[ground(-.14,.08)]+[s.surf(V(0,.66,z),norm(V(x,y,0)))+norm(V(x,y,0))*.012 for x,y,z in((-.35,.9,.16),(-.62,.78,.22),(-.86,.5,.26),(-1,.14,.30),(-1,-.25,.32))]
@@ -310,6 +316,10 @@ def orrowen(b,s,J,M,rng):
         p=ground(x,z); bloom(M,p,norm(V(x*.8,1,0)),.075,wr if z>-.2 else wc,pink if k%3 else WHITE*.92,hexc("#ffd24a"),rng)
     for i,(p,w_,L) in enumerate((((0,1.02,.72),wr,.22),((0,.80,1.0),_one(M,"tail1"),.18),((0,.66,1.38),_one(M,"tail2"),.15))):
         for q in(-1,1): leaf(M,V(*p)+V(q*.05,-.04,0),norm(V(q*.6,.75,.45)),V(0,0,-1),L,L*.3,w_,grass*.75,mix(grass,WHITE,.25),grass*.5,flut=.35,droop=.1)
+    for q in(-1,1):
+        for k,z in enumerate((-.42,-.18,.08,.34,.58)):
+            d=norm(V(q*1,.55,0)); p,n=on(s,V(0,.70,z),d)
+            leaf(M,p-n*.02,norm(V(q*.18,-1,.08)),n,.30+.07*(k%2),.105,wr if z>-.2 else wc,grass*.85,mix(grass,cream,.3),crown*.7,flut=.25,droop=-.04)
     # a mane of moss down the neck, leaf ears and two branching horns in flower
     for k in range(6):
         t=(k+.5)/6; c=mix(V(0,.80,-.72),V(0,1.86,-1.62),t); p,n=on(s,c,(0,.55,.85))
@@ -323,9 +333,20 @@ def orrowen(b,s,J,M,rng):
             lump(M,e,V(.070,.055,.070),V(0,1,0),grass,wh,rng,8,5,.16,.7)
         bloom(M,b_+V(0,.03,-.03),V(0,.3,-1),.085,wh,pink,hexc("#ffd24a"),rng)
         circle(M,skin,s,H+V(0,-.11,-.25),(q*.45,.22,-.85),.028,dk,"head",.008)
-    pts=face(M,s,skin,H,.150,mix(pink,hexc("#a03a70"),.3),"gentle",aim=(.62,.20,-.76),lidc=dk)
-    for p in pts: brow(M,skin,p,.150,dk,-.06,H,1.16)
-    faces.stroke(M,skin,[s.surf(H+V(0,-.11,-.25),norm(V(x,-.22+.6*x*x,-1))) for x in np.linspace(-.55,.55,9)],V(0,0,-1),.016,"head",dk,lift=.008)
+    eyes=[]
+    for q in(-1,1):
+        d=norm(V(q*.64,.10,-.76)); p=s.surf(H,d); nn=norm(s.grad(p[None])[0]*.6+d*.4); eyes.append(p)
+        faces.eye(M,skin,p,nn,.080,mix(hexc("#c8862a"),pink,.15),"eyes","sleepy",H,dk*.8,white=mix(cream,hexc("#e8c890"),.4))
+        faces.stroke(M,skin,[p+V(q*.01,-.085,0)+V(q*x,y,-.005) for x,y in((-.07,.0),(-.02,-.022),(.04,-.018),(.09,.008))],nn,.008,"head",dk,lift=.008)
+        side=norm(np.cross(V(0,1,0),nn))*q
+        if side[2]<0: side=-side
+        moss=mix(grass,hexc("#4a5a2a"),.45)
+        pipe(M,[p-side*.11+V(0,.050,0)+nn*.040,p+V(0,.072,0)+nn*.065,p+side*.09+V(0,.052,0)+nn*.040,p+side*.17+V(0,-.07,0)+nn*.012],[.022,.052,.042,.006],lambda p_:wh,(moss,mix(moss,cream,.3)),6,line=.8,rings=12)
+    s.bones["eyes"]=(np.mean(eyes,0),"head")
+    for x,L,w_ in((0,.40,.075),(-.10,.30,.055),(.10,.30,.055)):
+        o,n=on(s,H+V(0,-.20,-.16),(x*3,-1,-.2))
+        leaf(M,o,norm(V(x*.5,-1,-.10)),V(0,0,-1),L,w_,_one(M,"jaw"),grass*.9,cream,crown*.7,flut=.35,droop=-.02)
+    faces.stroke(M,skin,[s.surf(H+V(0,-.11,-.25),norm(V(x,-.22+.22*x*x,-1))) for x in np.linspace(-.55,.55,9)],V(0,0,-1),.016,"head",dk,lift=.008)
     finish(M,s,low=.3,stroke=.45)
 
 HAND=dict(rollek=rollek,tumbarok=tumbarok,obeliskar=obeliskar,hollopip=hollopip,morrayne=morrayne,orrowen=orrowen)

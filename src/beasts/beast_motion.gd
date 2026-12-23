@@ -344,6 +344,7 @@ func _legs(c: float, y: float, z: float, mv: float, fl: float, sl: float, dn: fl
 				var a := smoothstep(0.0, 0.16, air) * (1.0 - smoothstep(0.86, 1.0, air)) * mv; goal.y += y * a + sin(air * PI) * L * 0.22 * mv; goal.z += (-z) * a + (0.30 * cos(air * PI) * L * a if back else -0.25 * L * a)
 			if sl > 0.0: goal = goal.lerp(goal + (R.foot - R.hip) * Vector3(0.35, 0, 0) + Vector3(0, 0, -L * (0.05 if back else 0.62)), sl) if not splay else goal.lerp(R.foot + (R.foot - R.hip) * Vector3(0.22, 0, 0.22), sl)
 			if sit > 0.0 and back and not splay: goal += Vector3(signf(R.foot.x) * L * 0.08, 0, -L * 0.5) * sit   # hind paws come forward so the haunch can fold flat
+			if sit > 0.0 and back and m.id.begins_with("ign"): goal.y += L * 0.13 * sit     # their long hind foot lies along the ground, not through it
 			if scratch > 0.0 and back and i == 3: goal = goal.lerp(R.hip + Vector3(0, L * 0.1 + y, -L * (0.75 + 0.14 * sin(t * 32.0))), scratch)
 			if al > 0.0 and splay: goal += (R.foot - R.hip) * Vector3(0.08, 0, 0.08) * al
 			var s := _reach(q, R, goal, splay, 0.0 if bird or splay else -ft.y * 0.3 * mv); hipq = s[0]; kneeq = s[1]; solved = true
