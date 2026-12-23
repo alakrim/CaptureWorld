@@ -11,7 +11,8 @@ var _rest := {}
 var cam: Camera3D
 var cam_yaw := 0.0
 var cam_pitch := -0.15
-var cam_dist := 3.6
+var cam_dist := 3.4
+var _near := 0.0          # how much closer the lens has come for a run
 var _battle := 0.0
 var _duel := 0.0               # how far the lens has gone over to the duel: both beasts large in the middle, the Warden at the left
 var _duel_at := Vector3.INF    # what it looks at then
@@ -332,6 +333,9 @@ func _follow(dt: float) -> Vector3:
 	return _focus
 func _camera(dt: float) -> void:
 	var r := model.position.y; var focus := _follow(dt) + Vector3(0, 1.42 + r * 0.8, 0); var dist := cam_dist + (clampf((companion.model.size - 1.2) * 0.5, 0.0, 1.6) if is_instance_valid(companion) and not riding else 0.0) + ((1.0 + seat_back * 1.05 + clampf(r - 1.5, 0.0, 6.0) * 1.15 + clampf(companion.model.radius() - 1.2, 0.0, 4.0) * 0.5) if riding and companion else 0.0)     # tall, broad mounts need room, or their back fills the view
+	# at a run the lens hangs back and widens: it comes up by as much, so the Warden keeps their size
+	var quick := 0.0 if riding or gliding else clampf((speed_now - WALK) / (RUN - WALK), 0.0, 1.0) * 0.32 + clampf((speed_now - RUN) / 3.0, 0.0, 1.0) * 0.30
+	_near = lerpf(_near, quick, 1.0 - exp(-dt * 2.4)); dist -= _near
 	var duel := _duel_lens(dt); var solo := 1.0 - duel
 	if lock and not busy and not _dueling(): var d := lock.global_position - global_position; if d.length() > 1.0: cam_yaw = lerp_angle(cam_yaw, atan2(-d.x, -d.z), minf(1.0, dt * 1.7)); dist += clampf(lock.model.size * 1.3 - 1.0, 0.4, 8.0)
 	_battle = lerpf(_battle, 1.0 if lock and not busy and not riding else 0.0, minf(1.0, dt * 2.6)); dist += _battle * 0.7; focus.y += _battle * 0.40 # stand aside, so the Warden never hides the duel
@@ -347,7 +351,7 @@ func _camera(dt: float) -> void:
 	_room = lerpf(_room, room, 1.0 - exp(-dt * 22.0)) if room < _room else move_toward(_room, room, dt * 0.9)          # in at once, out again without a jolt
 	if _room < 1.0: want = focus.lerp(want, _room); want.y = maxf(want.y + (1.0 - _room) * 0.45, Game.world.height_at(want.x, want.z) + 0.4)
 	if Game.world.height_at(want.x, want.z) < 0.0: want.y = maxf(want.y, 0.55)   # stay above the water line
-	cam.global_position = want; var tr := FX.one.shake * FX.one.shake; cam.global_basis = q * Basis.from_euler(Vector3(sin(_t * 47.0) + sin(_t * 31.0), sin(_t * 41.0 + 1.0) + sin(_t * 27.0), sin(_t * 37.0 + 2.0)) * tr * 0.020); _keep_both(dt); cam.fov = lerpf(cam.fov, lerpf(lerpf(55.0, 63.0, clampf((speed_now - RUN) / 3.0, 0.0, 1.0)), DUEL_FOV, duel), 1.0 - exp(-dt * 3.5))
+	cam.global_position = want; var tr := FX.one.shake * FX.one.shake; cam.global_basis = q * Basis.from_euler(Vector3(sin(_t * 47.0) + sin(_t * 31.0), sin(_t * 41.0 + 1.0) + sin(_t * 27.0), sin(_t * 37.0 + 2.0)) * tr * 0.020); _keep_both(dt); cam.fov = lerpf(cam.fov, lerpf(lerpf(55.0, 61.5, clampf((speed_now - RUN) / 3.0, 0.0, 1.0)), DUEL_FOV, duel), 1.0 - exp(-dt * 3.5))
 	_talk_camera(dt)
 # ---- the duel: seen from fifty degrees beside the line from the Warden to the foe, so that the beasts do not stand one behind the other
 const DUEL_FOV := 40.0; const DUEL_TURN := 0.87; const DUEL_AIM := 0.70

@@ -48,11 +48,14 @@ func think() -> void:
 		_what = "talk"; pl.drive = Vector2.ZERO; _read += 1.0 / 30.0
 		if _read > 2.5: _read = 0.0; var b: Button = M.dialog._c.get_child(0); say("answers \"%s\" to: %s" % [b.text, M.dialog._l.text.left(70)]); b.pressed.emit()
 		await tick(); return
-	_read = 0.0
+	if not M.menu.visible: _read = 0.0
 	if pl.global_position.distance_to(_here) > 3.0: _here = pl.global_position; _since = sec
 	if sec - _since > 45.0: say("ERROR: 45 seconds on one spot at %.0f, %.0f doing %s" % [pl.global_position.x, pl.global_position.z, _what]); _since = sec; _side = PI; _side_t = 3.0; await snap()
+	if M.menu.visible:
+		_what = "journal"; pl.drive = Vector2.ZERO; _read += 1.0 / 30.0
+		if _read > 1.5: _read = 0.0; M.menu.close()
+		await tick(); return
 	if pl.busy: _what = "watch"; pl.drive = Vector2.ZERO; await tick(); return
-	if M.menu.visible: M.menu.close(); await tick(); return
 	if pl.companion == null and M._waiting() and sec > 9.0: once("call", "calls the companion"); M._call_out(); await tick(); return
 	if P.food < 40.0: for i in P.inv: if DB.items[i].kind == "food" and Game.count(i) > 0: Game.eat(i) if Game.has_method("eat") else null; break
 	if M.hud.bonding and is_instance_valid(M.hud.bonding):
