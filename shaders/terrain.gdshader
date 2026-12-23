@@ -18,6 +18,7 @@ varying vec3 wp; varying float cloud; varying float stony;
 #include "res://shaders/wind.gdshaderinc"
 #include "res://shaders/bank.gdshaderinc"
 #include "res://shaders/wetline.gdshaderinc"
+#include "res://shaders/wood.gdshaderinc"
 float hgt(ivec2 p) { vec2 c = texelFetch(height_tex, clamp(p, ivec2(0), ivec2(1600)), 0).rg; return (c.r * 255.0 + c.g * 65280.0) / 200.0 - 30.0; }
 float rnd(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 void vertex() {
@@ -139,6 +140,21 @@ void fragment() {
 	float r = 1.0 - smoothstep(0.69, 0.75, n.y + ledge * 0.7 + (s2.r - 0.5) * 0.10);
 	rock = mix(rock, g0 * 0.86, smoothstep(0.52, 0.74, n.y + ledge) * 0.55);
 	g *= 1.0 - 0.30 * smoothstep(0.90, 0.76, ny) * (1.0 - r);
+	float wood = textureLod(wood_tex, uv, 0.0).r;
+	if (wood > 0.02) {
+		g = wood_floor(g, wp.xz, noise_tex, wood * (1.0 - path * 0.55), TIME);
+		// last year's leaves lie in drifts: ochre, rust and pale gold
+		if (d < 34.0) {
+			vec2 lc = wp.xz * 3.6; vec2 id = floor(lc); float h1 = rnd(id + 3.1); float h2 = rnd(id + 9.4);
+			float heap = smoothstep(0.46, 0.66, texture(noise_tex, wp.xz * 0.083 + 0.9).r);
+			if (h1 < heap * 0.55 * wood) {
+				float an = h2 * 6.28; vec2 q = fract(lc) - 0.5 - (vec2(fract(h2 * 57.0), fract(h2 * 131.0)) - 0.5) * 0.4; q = vec2(q.x * cos(an) + q.y * sin(an), q.y * cos(an) - q.x * sin(an));
+				float leaf = smoothstep(0.30, 0.25, length(q * vec2(1.0, 2.1)) + abs(q.x) * 0.25) * (1.0 - smoothstep(20.0, 34.0, d)) * (1.0 - r);
+				vec3 lcol = h2 < 0.45 ? vec3(0.80, 0.56, 0.16) : (h2 < 0.75 ? vec3(0.62, 0.29, 0.13) : vec3(0.88, 0.76, 0.34));
+				g = mix(g, lcol * (1.0 - step(0.0, q.y) * 0.18), leaf);
+			}
+		}
+	}
 	// the storm heights (where rock_tex says the stone is wet) carry drifts of heather, mauve with a broken edge
 	float high = texture(rock_tex, uv).a * (1.0 - r) * (1.0 - path);
 	if (high > 0.02) { float hm = heather_at(wp.xz, noise_tex) * high; float fleck = texture(noise_tex, wp.xz * 0.9).r;

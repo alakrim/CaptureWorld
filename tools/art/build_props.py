@@ -112,6 +112,7 @@ JOBS.update(menhir=_PL.menhir,menhir_far=lambda M,rng: _PL.menhir(M,rng,True),mo
 import prop_frost as _PF
 JOBS.update(drift=_PF.drift,snowpole=_PF.snowpole,icespire=_PF.icespire,icespire_far=lambda M,rng: _PF.icespire(M,rng,True))
 LOD['drift']=lambda M,rng: _PF.drift(M,rng,True)
+JOBS['pathroot']=_PL.pathroot
 LOD['menhir']=lambda M,rng: _PL.menhir(M,rng,True); LOD['moorgrass']=lambda M,rng: _PL.moorgrass(M,rng,True)
 JOBS.update(bush_far=T.bush_horizon,rock_b_far=lambda M,rng: R.rock_b(M,rng,True))
 JOBS.update(vine_b=G.vine_pillar(False),vine_c=G.vine_pillar(True),great_crystal=I.GREAT,basalt_b=E.basalt_b,basalt_c=E.basalt_c,ember_vent=E.ember_vent,ember_crystal=E.EMBER_CRYSTAL,lilypads=N.lilypads,sandrock_b=D.sand_b,sandrock_c=D.sand_c,bush=T.bush,rock_a=R.rock_a,rock_b=R.rock_b,rock_c=R.rock_c,oreknob=R.oreknob,reeds=P.reeds,fern=P.fern,grass=P.grass,flowerpatch=P.flowerpatch,

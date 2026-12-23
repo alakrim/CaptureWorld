@@ -6,6 +6,7 @@ render_mode cull_disabled, specular_disabled;
 #include "res://shaders/wind.gdshaderinc"
 #include "res://shaders/heather.gdshaderinc"
 #include "res://shaders/bank.gdshaderinc"
+#include "res://shaders/wood.gdshaderinc"
 global uniform vec3 player_pos;
 uniform sampler2D height_tex : filter_nearest, repeat_disable;
 uniform sampler2D ground_tex : source_color, filter_linear, repeat_disable;
@@ -83,6 +84,7 @@ void vertex() {
 		col = COLOR.g > 0.75 ? mix(petal * 0.82, petal, COLOR.b) : vec3(0.93, 0.66, 0.16);
 	}
 	col *= mix(vec3(1.0), vec3(1.13, 1.12, 1.02), parted * h);
+	col = wood_floor(col, o, noise_tex, textureLod(wood_tex, uv, 0.0).r, TIME);
 	float dim = mix(0.62, 1.0, smoothstep(0.10, 0.85, pd));
 	for (int i = 0; i < 6; i++) { if (shade[i].w > 0.0) dim = min(dim, mix(0.50, 1.0, smoothstep(0.25, 1.0, distance(o, shade[i].xz) / shade[i].w))); }
 	col *= mix(vec3(dim * 0.94, dim, mix(dim, 1.0, 0.12)), vec3(1.0), smoothstep(0.35, 1.0, h) * 0.45);

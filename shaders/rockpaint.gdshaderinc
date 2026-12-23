@@ -13,6 +13,10 @@ vec3 rock_paint(vec3 at, vec3 nm, vec3 base, float dist, float lit, out vec2 bum
 	float hand = 1.0 - smoothstep(7.0, 28.0, dist);
 	vec4 fine = texture(rockp_tex, ux * 0.21 + 0.4) * w.x + texture(rockp_tex, uz * 0.21 + 0.4) * w.y;
 	val = val * (1.0 - 0.25 * hand) + (fine.r - 0.55) * 0.30 * hand;
+	// at arm's length: small painted planes and hairline breaks, so that the wall holds with the nose against it
+	float touch = 1.0 - smoothstep(3.0, 11.0, dist);
+	vec4 small = vec4(0.55, 1.0, 0.5, 0.5);
+	if (touch > 0.0) { small = texture(rockp_tex, ux * 0.71 + 0.17) * w.x + texture(rockp_tex, uz * 0.71 + 0.17) * w.y; val += (small.r - 0.55) * 0.34 * touch; }
 	// the pale stone of the green lands is a quiet grey, warm only where light and washes make it so
 	float chroma = max(base.r, max(base.g, base.b)) - min(base.r, min(base.g, base.b));
 	base = mix(base, vec3(dot(base, vec3(0.3, 0.55, 0.15))) * vec3(1.02, 1.0, 0.96), 0.65 * (1.0 - smoothstep(0.14, 0.28, chroma)));
@@ -48,11 +52,12 @@ vec3 rock_paint(vec3 at, vec3 nm, vec3 base, float dist, float lit, out vec2 bum
 	// the chunks are parted by short dark joints
 	float split = smoothstep(0.38, 0.62, texture(noise_tex, vec2(at.x + at.z, at.y) * 0.05 + 0.71).r);
 	s = mix(s, s * vec3(0.60, 0.56, 0.52), clamp((1.0 - fine.g) * 1.1, 0.0, 1.0) * hand * split * 0.8 * mix(1.0, 0.45, smoothstep(8.0, 13.0, dist)));
+	s *= mix(vec3(1.0), vec3(0.64, 0.60, 0.58), smoothstep(0.75, 0.30, small.g) * touch * 0.75);
 	s *= mix(vec3(0.84, 0.83, 0.81), vec3(1.05), smoothstep(0.15, 0.85, lit));      // hollows and feet fall cool
 	bump = (big.ba - 0.5) * 1.0 * (0.5 + 0.5 * quiet) + (mid.ba - 0.5) * 0.4 * quiet;
 	bump.y += (smoothstep(0.90, 0.98, course) * 0.35 - smoothstep(0.14, 0.02, course) * 0.55) * on;
 	bump *= 1.0 - 0.65 * hand;       // close by, the strokes are painted rather than lit, or the sun breaks them into blotches
-	bump += (fine.ba - 0.5) * 0.22 * hand;
+	bump += (fine.ba - 0.5) * 0.22 * hand + (small.ba - 0.5) * 0.35 * touch;
 	return s;
 }
 // warm where the sun strikes, blue-violet where it does not: multiply the diffuse light of stone with this

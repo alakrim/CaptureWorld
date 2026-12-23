@@ -200,7 +200,7 @@ func _ready() -> void:
 	solids.append_array(Landmarks.solids(self)); _index_cliffs()
 	if headless: return
 	var ht := Image.create_from_data(1601, 1601, false, Image.FORMAT_RG8, h_raw); _tex.height = ImageTexture.create_from_image(ht)
-	for n in ["ground", "normal", "aux", "rock", "shore"]:
+	for n in ["ground", "normal", "aux", "rock", "shore", "wood"]:
 		var im := Image.new(); im.load_png_from_buffer(FileAccess.get_file_as_bytes("res://assets/world/%s.bin" % n)); if n == "aux": _aux = im.duplicate()
 		if n == "shore": _shore = im.duplicate()
 		im.generate_mipmaps(); _tex[n] = ImageTexture.create_from_image(im)
@@ -393,7 +393,7 @@ func _make_props(cs: Array, far: bool) -> Dictionary:
 			if not far: _litter(q, by)
 			if not by.has(t): by[t] = []
 			by[t].append(q); all.append(q)
-		if not far: _lip(c, by); _poles(c, by)
+		if not far: _lip(c, by); _poles(c, by); _roots(c, by)
 	for t in by:
 		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = prop_mesh(t + "_far" if far else t); mm.instance_count = by[t].size()
 		for i in by[t].size(): var q: Dictionary = by[t][i]; q["mm"] = mm; q["mi"] = i; mm.set_instance_transform(i, _xf(q))
@@ -401,7 +401,7 @@ func _make_props(cs: Array, far: bool) -> Dictionary:
 	return {"node": node, "props": all}
 ## Stone and crystal never lean with the wind.
 func _stony(t: String) -> bool:
-	for k in ["crystal", "coral", "cactus", "oreknob", "vent", "rock", "basalt", "shells", "driftwood", "charred", "deadtree", "bones", "charstump", "slabs", "mossroot", "moonstone", "mossstump", "slate", "fulgurite", "snowmound", "cairn", "scree", "fancoral", "geode", "menhir", "drift", "icespire"]:
+	for k in ["crystal", "coral", "cactus", "oreknob", "vent", "rock", "basalt", "shells", "driftwood", "charred", "deadtree", "bones", "charstump", "slabs", "mossroot", "moonstone", "mossstump", "slate", "fulgurite", "snowmound", "cairn", "scree", "fancoral", "geode", "menhir", "drift", "icespire", "pathroot"]:
 		if k in t: return true
 	return false
 ## Poles with red cloth stand beside the roads over the snow, so that the way is never lost.
@@ -416,6 +416,24 @@ func _poles(c: int, by: Dictionary) -> void:
 				p.y = height_at(p.x, p.z)
 				if not by.has("snowpole"): by["snowpole"] = []
 				by["snowpole"].append({"i": -1, "type": "snowpole", "pos": p, "scale": rng.randf_range(0.9, 1.15), "rot": rng.randf_range(-0.3, 0.3)})
+				break
+## Mossy roots of the old trees lie across the ways through the wood.
+func _roots(c: int, by: Dictionary) -> void:
+	var x0 := (c % NC) * CHUNK - HALF; var z0 := (c / NC) * CHUNK - HALF
+	for j in 3:
+		for i in 3:
+			var rng := RandomNumberGenerator.new(); rng.seed = hash(Vector2i(int(x0) * 3 + i, int(z0) * 3 + j))
+			for k in 24:
+				var p := Vector3(x0 + (i + rng.randf()) * CHUNK / 3.0, 0, z0 + (j + rng.randf()) * CHUNK / 3.0)
+				if trodden(p.x, p.z) < 0.9 or biome_at(p.x, p.z) != "whisperwood": continue
+				var best := 0.0; var along := 0.0       # the way runs where the ground stays trodden
+				for a in 8:
+					var u := Vector2.from_angle(a * PI / 8.0) * 5.0; var s := trodden(p.x + u.x, p.z + u.y) + trodden(p.x - u.x, p.z - u.y)
+					if s > best: best = s; along = a * PI / 8.0
+				p.y = height_at(p.x, p.z); var across := Vector2.from_angle(along + PI * 0.5) * 2.8
+				if absf(height_at(p.x + across.x, p.z + across.y) - p.y) > 0.3 or absf(height_at(p.x - across.x, p.z - across.y) - p.y) > 0.3: continue     # only where the ground lies level under its whole length
+				if not by.has("pathroot"): by["pathroot"] = []
+				by["pathroot"].append({"i": -1, "type": "pathroot", "pos": p, "scale": rng.randf_range(0.85, 1.15), "rot": atan2(-cos(along), -sin(along))})
 				break
 ## Reeds and water-worn stones stand in groups at the lip of the lakes; scattered here, nothing to gather.
 func _lip(c: int, by: Dictionary) -> void:

@@ -15,11 +15,12 @@ uniform float far_limit = 4000.0;
 uniform float moss = 0.0;      // wet rocks by the falls
 uniform float boulder = 0.0;   // 1: vertex colour is only light, turf creeps over the top by itself
 #include "res://shaders/rockpaint.gdshaderinc"
-varying vec3 wp; varying vec3 wn; varying vec3 stone; varying vec3 grass; varying vec4 vc; varying float cloud; varying float stony; varying vec3 gn; varying float soaked;
+varying float ly; varying vec3 wp; varying vec3 wn; varying vec3 stone; varying vec3 grass; varying vec4 vc; varying float cloud; varying float stony; varying vec3 gn; varying float soaked;
 void vertex() {
 	vec3 o = MODEL_MATRIX[3].xyz; float d = distance(o.xz, player_pos.xz); VERTEX *= step(near_limit, d) * smoothstep(far_limit, far_limit * 0.92, d);
 	gn = normalize(mat3(MODELVIEW_MATRIX) * NORMAL); wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; wn = normalize(mat3(MODEL_MATRIX) * NORMAL); vc = COLOR;
 	vec2 uv = (wp.xz + 1600.0) / 3202.0 + 0.5 / 1601.0; grass = textureLod(ground_tex, uv, 0.0).rgb; stone = textureLod(rock_tex, uv, 0.0).rgb; soaked = textureLod(rock_tex, uv, 0.0).a;
+	ly = wp.y - o.y;     // height above the stone's own foot
 	cloud = mix(0.62, 1.0, smoothstep(0.40, 0.56, textureLod(noise_tex, wp.xz * 0.00115 - cloud_off, 0.0).r));
 }
 void fragment() {
@@ -32,20 +33,35 @@ void fragment() {
 	vec3 s; vec2 b;
 	if (boulder < 0.5) s = rock_paint(wp, n, stone, d, vc.r, b);
 	else {
-		float val = 0.55 + (a.r - 0.55) * 0.80 + (c.r - 0.55) * 0.45 * near; float crev = mix(1.0, a.g, 0.38) * mix(1.0, c.g, 0.18 * near);
-		s = stone * mix(0.70, 1.30, clamp(val, 0.0, 1.0)); s = mix(s * vec3(0.56, 0.52, 0.55), s, crev * smoothstep(0.20, 0.80, vc.r)); s *= mix(0.70, 1.12, vc.r) * mix(vec3(0.97, 0.98, 1.02), vec3(1.10, 1.05, 0.95), smoothstep(0.0, 0.8, n.y));
-		s = mix(s, s * mix(vec3(0.86, 0.90, 0.94), vec3(1.10, 1.02, 0.90), texture(noise_tex, uf * 0.017 + 0.2).r), 0.85);
-		s = mix(s, s * vec3(0.80, 0.92, 0.66), smoothstep(0.52, 0.72, texture(noise_tex, uf * vec2(0.055, 0.021)).r) * 0.45 * step(grass.b, grass.g)); // moss
-		b = (a.ba - 0.5) * 0.7 + (c.ba - 0.5) * 0.40 * near;
+		// a boulder is painted from three sides so that nothing is ever pulled long: planes a stride wide, smaller
+		// ones a hand wide within reach, a lit rim where the block turns up to the sky, a dark mossy foot and cracks
+		vec3 w3 = n * n; w3 *= w3; w3 /= w3.x + w3.y + w3.z;
+		float hand = 1.0 - smoothstep(6.0, 22.0, d);
+		vec4 A = texture(rockp_tex, wp.zy * 0.19) * w3.x + texture(rockp_tex, wp.xz * 0.19 + 0.31) * w3.y + texture(rockp_tex, wp.xy * 0.19 + 0.57) * w3.z;
+		vec4 C = texture(rockp_tex, wp.zy * 0.62 + 0.4) * w3.x + texture(rockp_tex, wp.xz * 0.62 + 0.13) * w3.y + texture(rockp_tex, wp.xy * 0.62 + 0.71) * w3.z;
+		float tone = (A.r - 0.55) * 0.70 + (C.r - 0.55) * 0.34 * hand;
+		float rag = texture(noise_tex, (wp.xz + wp.y * 0.7) * 0.31).r;
+		float warm = smoothstep(0.50, 0.58, texture(noise_tex, vec2(wp.x + wp.z, wp.y * 1.7) * 0.105 + 0.21).r + (A.r - 0.55) * 0.3);
+		s = stone * mix(vec3(0.95, 0.96, 1.00), vec3(1.09, 1.01, 0.90), warm) * clamp(0.98 + tone, 0.74, 1.20) * mix(0.80, 1.08, vc.r);
+		s *= mix(vec3(1.0), vec3(1.28, 1.22, 1.08), smoothstep(0.30, 0.46, n.y + (rag - 0.5) * 0.25) * (1.0 - smoothstep(0.62, 0.74, n.y)));     // the lit edge
+		float joint = max(smoothstep(0.80, 0.35, A.g), smoothstep(0.75, 0.30, C.g) * hand * 0.6);
+		float deep = smoothstep(0.70, 0.40, A.g) * smoothstep(0.62, 0.70, texture(noise_tex, (wp.xz - wp.y) * 0.11 + 0.8).r);     // one or two clear cracks
+		float wander = abs(texture(noise_tex, vec2(wp.x + wp.y * 0.6, wp.z - wp.y * 0.4) * 0.085 + 0.44).r - 0.5);
+		float crack = max(deep, (1.0 - smoothstep(0.006, 0.014 + 0.004 * smoothstep(8.0, 30.0, d), wander)) * smoothstep(0.56, 0.66, rag) );
+		s *= mix(vec3(1.0), vec3(0.62, 0.58, 0.60), joint * 0.3); s = mix(s, s * vec3(0.58, 0.54, 0.54), crack * (1.0 - smoothstep(40.0, 90.0, d)));
+		float foot = 1.0 - smoothstep(0.0, 0.60, ly + (rag - 0.5) * 0.9);
+		s *= mix(vec3(1.0), vec3(0.70, 0.68, 0.70), foot);
+		float green_ = smoothstep(0.0, 0.10, grass.g - max(grass.r, grass.b));
+		s = mix(s, grass * vec3(0.55, 0.66, 0.50) * (0.8 + C.r * 0.5), green_ * (1.0 - smoothstep(0.15, 0.75, ly + (C.r - 0.55) * 1.1 + (rag - 0.5) * 0.8)));
+		b = (A.ba - 0.5) * 0.55 + (C.ba - 0.5) * 0.35 * hand;
 	}
-	s = mix(s, vec3(0.36, 0.66, 0.95), smoothstep(0.82, 0.62, dot(s, vec3(0.3, 0.55, 0.15)) / max(dot(stone, vec3(0.3, 0.55, 0.15)), 0.05)) * smoothstep(0.50, 0.64, min(grass.r, grass.g)) * 0.65);     // old ice lies in the clefts of the frozen country
 	float tf = mix(vc.g, smoothstep(0.70, 0.98, n.y) * 0.50, boulder);
 	float g = smoothstep(0.35, 0.62, tf + ((c.r - 0.5) * 0.7 + (a.r - 0.5) * 0.5) * boulder) * step(0.01, tf);
 	float green0 = smoothstep(0.0, 0.10, grass.g - max(grass.r, grass.b));
 	g = max(g, smoothstep(0.74, 0.90, n.y + (c.r - 0.5) * 0.2) * green0 * (1.0 - boulder));     // and every flat top of a ledge is grown over
 	// turf on the cliffs is the meadow of that place: dark underneath, sunlit on top, as the blades are
 	float green = smoothstep(0.0, 0.10, grass.g - max(grass.r, grass.b));
-	vec3 turf = boulder > 0.5 ? grass * (0.92 + (c.r - 0.5) * 0.5) : soft_bright(grass) * (0.94 + (c.r - 0.5) * 0.22) * mix(mix(vec3(0.56), vec3(0.42, 0.58, 0.50), green), mix(vec3(1.06), vec3(1.10, 1.12, 1.0), green), smoothstep(0.20, 1.0, vc.r));
+	vec3 turf = boulder > 0.5 ? grass * (0.90 + (c.r - 0.5) * 0.6) * mix(vec3(0.76, 0.86, 0.72), vec3(1.14, 1.12, 0.90), smoothstep(0.46, 0.54, texture(noise_tex, wp.xz * 0.37 + 0.11).r + (texture(rockp_tex, wp.xz * 0.62).r - 0.55) * 0.5)) : soft_bright(grass) * (0.94 + (c.r - 0.5) * 0.22) * mix(mix(vec3(0.56), vec3(0.42, 0.58, 0.50), green), mix(vec3(1.06), vec3(1.10, 1.12, 1.0), green), smoothstep(0.20, 1.0, vc.r));
 	s = mix(s, vec3(0.42, 0.30, 0.19) * (0.65 + c.r * 0.65), (1.0 - smoothstep(0.12, 0.25, abs(vc.b - 0.5))) * (1.0 - boulder));   // soil and roots under the turf
 	s *= 1.0 + 0.07 * smoothstep(0.75, 1.0, vc.b) * (1.0 - boulder) * (0.6 + c.r);                                                   // the worn rims catch the light
 	if (boulder < 0.5) { vec2 along = vec2((wp.x + wp.z) * 0.85, wp.y * 0.22); turf *= 1.0 + (texture(noise_tex, along).r - 0.5) * 0.55 + (c.r - 0.55) * 0.35; }   // tufts hang in locks, lighter and darker

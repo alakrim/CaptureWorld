@@ -110,6 +110,15 @@ def mossroot(M,rng,far=False):
                 k=t*4; j=int(k); p=mix(pts[j],pts[j+1],k-j)-V(0,r*.8,0); l=rng.uniform(.3,.6)
                 ribbon(M,[p,p+V(.05,-l*.6,0),p+V(-.02,-l,0.04)],[s]*3,[.07,.05,.008],[hexc("#4c7a30"),hexc("#6e9a40"),hexc("#a8c868")],[s*0+V(0,.3,1)]*3,[0,.4,1.])
 
+def pathroot(M,rng,far=False):
+    """old roots that cross a path, half sunk, furred with moss on top; low enough to step over"""
+    def col(p,n):
+        q=ramp(["#2c1c16","#55382a","#8a6444"],np.clip(.45+n[1]*.35+n[0]*.2,0,1)); m=smooth(.55,.9,n[1]+.35*np.sin(p[0]*4.1+p[2]*7)*np.sin(p[0]*1.7))
+        return mix(q,hexc("#78a83c"),m)
+    for i,(z,r,x0,x1) in enumerate(((0,.17,-3.4,3.0),(.55,.11,-1.2,3.2),(-.5,.09,-3.0,.6))):
+        pts=[V(x0+(x1-x0)*t,(-.18 if t in(0,1) else r*.35+.03*np.sin(t*9+i)),z+.42*np.sin(t*8.3+i*2)) for t in (0,.14,.3,.45,.6,.76,.9,1)]
+        P=spline(pts,3); limb(M,P,np.linspace(r*1.25,r*.3,len(P))*(1+.3*np.sin(np.arange(len(P))*2.1+i)),col,6,ridge=.14,rng=rng,cap=False)
+
 # ---- Mirror Lakes: spires of blue flowers along the water, and pale stones that hold a little moonlight
 SPIRE=(["#3a3a9c","#5a62d0","#8a9af0","#d8e0ff"],["#5a2c8c","#8450c0","#b88ae8","#f0dcff"],["#8a94c0","#c4cce8","#eef2ff","#ffffff"])
 def lupine(M,rng,far=False):
