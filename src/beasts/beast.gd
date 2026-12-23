@@ -189,7 +189,7 @@ func _process(dt: float) -> void:
 	if kind == WILD and not dead:
 		_breathe(dt)
 		if digs() and under <= 0.0:
-			if state == "flee" and dive_t <= 0.0 and winded <= 0.0 and hunted() and can_act() and not status.has("root"): dive(target, 11.0)
+			if state == "flee" and dive_t <= 0.0 and breath > 0.3 and winded <= 0.0 and hunted() and can_act() and not status.has("root"): dive(target, 11.0)
 			else: _bury(dt)
 	stagger = maxf(0.0, stagger - dt); stagger_pool = maxf(0.0, stagger_pool - dt * max_hp() * 0.02); enraged = maxf(0.0, enraged - dt); bait_t = maxf(0.0, bait_t - dt)
 	if _tick > 1.0 and not dead:
@@ -268,6 +268,7 @@ func hunted() -> bool:
 ## The quick have more breath than the slow, but every flight ends: five to seven seconds with a hunter behind.
 func _breathe(dt: float) -> void:
 	_startled -= dt
+	if under > 0.0: return      # it holds its breath down there
 	if winded > 0.0:
 		winded -= dt; _pants(dt)
 		if winded <= 0.0: breath = 0.65; model.motion.pant = 0.0

@@ -538,6 +538,20 @@ func traits() -> void:
 	ok(JSON.parse_string(FileAccess.get_file_as_string(Game.SAVE)).caught.get("nubbin", 0) == 2, "and is saved at once")
 	# echoes come back, stronger, for another shard
 	Game.P.party = [Rules.new_beast("ignis", 40)]; Game.P["calmed"] = []; ok(Game.echo_level("sunken_coast") == 24, "the first echo is met at its chapter's strength (%d)" % Game.echo_level("sunken_coast")); Game.P.day = 10; Game.echo_rests("sunken_coast"); ok(not Game.echo_stirs("sunken_coast"), "a calmed echo rests"); Game.P.day = 13; ok(Game.echo_stirs("sunken_coast") and Game.echo_level("sunken_coast") == 43, "and stirs again after three days, to match the party")
+	# every echo has a last move of its own
+	for id in DB.order: if DB.beasts[id].rarity == "mythic": ok(DB.beasts[id].moves.any(func(m): return int(DB.moves[m.id].power) > 100 and not DB.order.any(func(o): return o != id and DB.beasts[o].moves.any(func(n): return n.id == m.id))), id + " ends on a move nobody else knows")
+	# diggers: one waits buried, one that is hunted goes under and comes up further on
+	Game.sky_test = "clear"; Game.P.clock = 0.5; await goto(40, 250); at = M.player.global_position; var bur: Beast = E.spawn("ashmaw", 12, at + Vector3(0, 0, 30)); bur.state = "idle"; bur._st = 60.0
+	for i in 60: bur.vel = Vector3.ZERO; bur.state = "idle"; await frames(1)
+	ok(bur.sunk > 0.95 and bur.model.position.y < -0.3, "a digger waits half buried (%.2f)" % bur.sunk); bur.hit(1.0, M.player); bur.state = "fight"; bur.target = M.player; await frames(15); ok(bur.sunk <= 0.0 and absf(bur.model.position.y) < 0.01, "and is out at once when it matters"); bur.queue_free()
+	var run: Beast = E.spawn("nubbin", 12, at + Vector3(5, 0, 0)); run.state = "flee"; run.target = M.player; run._st = 9.0; run._startled = 0.0; var went := 0.0; var from := run.global_position; var deep := false
+	for i in 60: await frames(1); deep = deep or run.under > 0.0; went = maxf(went, from.distance_to(run.global_position))
+	ok(deep and went > 5.0 and run.under <= 0.0, "a hunted one runs under the ground (%.1f m)" % went); run.queue_free()
+	# over the village wall, and in the saddle with moving legs
+	Game.P.party = [Rules.new_beast("flora_grazor", 30)]; Game.P.party[0].bond = 80.0; Game.P.active = 0; Game.P.inv["saddle"] = 1; var pl := M.player; await goto(33.5, 387.6); pl.cam_yaw = 1.134; pl.stick_test = Vector2(0, -1); Game.P.stamina = 100.0; var jumped := 0.0; from = pl.global_position
+	for i in 40: await frames(1); jumped = maxf(jumped, pl.vault)
+	pl.stick_test = Vector2.ZERO; ok(jumped > 0.5 and pl.vault <= 0.0 and pl.global_position.distance_to(from) > 4.0, "a low wall is no obstacle (%.1f m)" % pl.global_position.distance_to(from))
+	await goto(40, 250); M.summon(); await frames(4); pl.toggle_ride(); ok(pl.riding, "in the saddle"); var steps: float = pl.companion.data.walked; pl.stick_test = Vector2(0, -1); await frames(40); ok(pl.companion.model.speed > 2.0 and float(pl.companion.data.walked) > steps + 4.0, "the mount uses its own legs"); pl.stick_test = Vector2.ZERO; pl.dismount()
 	# old or broken saves are mended, not refused
 	var was: Dictionary = Game.P.duplicate(true); Game.P.stats.erase("throws"); Game.P.inv["no_such_thing"] = 3; Game.P.party = [{"id": "no_such_beast"}]; Game.P.box = []; Game.save(); ok(Game.load_save() and Game.P.stats.has("throws") and not Game.P.inv.has("no_such_thing") and Game.P.party.size() == 1, "a broken save is mended"); Game.P = was
 

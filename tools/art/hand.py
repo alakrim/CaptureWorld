@@ -607,6 +607,7 @@ import hand23
 import hand24
 import hand25
 import hand26
+import hand27
 HAND.update(hand19.HAND)
 HAND.update(hand20.HAND)
 HAND.update(hand21.HAND)
@@ -615,6 +616,7 @@ HAND.update(hand23.HAND)
 HAND.update(hand24.HAND)
 HAND.update(hand25.HAND)
 HAND.update(hand26.HAND)
+HAND.update(hand27.HAND)
 
 def wants(b): return b["id"] in HAND
 def build(b):
