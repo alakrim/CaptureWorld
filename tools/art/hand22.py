@@ -270,7 +270,7 @@ def vexulon(b,s,J,M,rng):
     s.ell(V(0,.20,.14),V(.36,.26,.34),"chest","body",.10); s.ell(V(0,.20,.46),V(.29,.21,.27),"root","body",.10)
     s.cone(V(0,.17,.64),J["tail2"],.16,.085,"tail1","body",.07); s.cone(J["tail2"],J["tail2"]+V(.10,-.04,.30),.085,.025,"tail2","body",.04)
     s.ell(V(0,.20,-.10),V(.34,.20,.18),"neck","body",.08)
-    for q in(-1,1): s.ell(V(q*.16,.38,-.10),V(.10,.09,.10),"head","body",.06)
+    for q in(-1,1): s.ell(V(q*.21,.45,-.08),V(.145,.15,.135),"head","body",.06)
     def colour(v,n,m):
         x,y,z=v[:,0],v[:,1],v[:,2]; c=cmap(m,swamp); c=paint_on(c,smooth(.55,.8,np.sin(x*19+z*5)*np.sin(z*23-y*7))*smooth(.1,.3,y),hide)
         return paint_on(c,smooth(.12,.06,y),tan)
@@ -281,8 +281,8 @@ def vexulon(b,s,J,M,rng):
         a=np.pi+2*np.pi*k/6; d=V(np.sin(a),0,np.cos(a)); side=V(np.cos(a),0,-np.sin(a)); bone="chest" if np.cos(a)>.3 else "head"; w=_one(M,bone)
         def at(t,u):
             wid=.36*np.interp(t,(0,.3,.6,.82,1.0),(.62,.92,1.0,.66,.03))
-            y=.10+.12*np.sin(np.pi*min(1,t*1.25))-.06*t+.09*u*u*np.sin(np.pi*t)+.10*max(0,t-.78)/.22
-            return O+d*(.22+.78*t)+side*wid*u+V(0,y+.004*(k%2),0)
+            y=.10+.10*np.sin(np.pi*min(1,t*1.25))+(.06+.26*max(0,.5+.5*d[2]))*t**2.2+.07*u*u*np.sin(np.pi*t)
+            return O+d*(.22+.72*t)+side*wid*u+V(0,y+.004*(k%2),0)
         grid=np.array([[at(t,u) for u in np.linspace(-1,1,nv)] for t in T])
         inner=[[ivory if i==nu-1 else tan if abs(u)>.8 else mix(mix(maw,tan,smooth(.35,.95,t)),deep,.25*(abs(u)<.1)) for u in np.linspace(-1,1,nv)] for i,t in enumerate(T)]
         outer=[[mix(swamp,hide,.6*(np.sin(t*13+u*7+k)>.4)) for u in np.linspace(-1,1,nv)] for t in T]
@@ -290,7 +290,7 @@ def vexulon(b,s,J,M,rng):
         for u in(-1,1): pipe(M,[at(t,u*.98)+V(0,.022,0) for t in np.linspace(.05,1,8)],[.020,.028,.030,.030,.028,.024,.018,.008],lambda p,w=w:w,(swamp,hide),5,line=.7,rings=10)
         for j,t in enumerate((.42,.68)):
             lump(M,at(t,.0)+V(0,.035,0),V(.045-.01*j,.022,.045-.01*j),V(0,1,0),acid,w,rng,8,4,.0,0.,.9)
-        for u in(-.55,.55): M.crystal(at(.62,u)+V(0,.02,0),norm(V(0,1,0)-d*.35),.11,.027,bone,ivory,WHITE*.95,.1,4)
+        for t_,u,L_ in((.56,-.72,.20),(.56,.72,.20),(.84,-.62,.17),(.84,.62,.17),(.98,0,.26)): M.crystal(at(t_,u)+V(0,.02,0),norm(V(0,1,0)-d*.75),L_,L_*.24,bone,ivory,WHITE*.95,.12,4)
     # the throat in the middle and its ring of teeth
     def disc(rs,cols,n=28):
         P=[O+V(np.sin(2*np.pi*i/n)*r,y,np.cos(2*np.pi*i/n)*r) for r,y in rs for i in range(n)]; C=[c for c in cols for i in range(n)]
@@ -301,13 +301,13 @@ def vexulon(b,s,J,M,rng):
     disc(((.001,.105),(.10,.11),(.20,.14),(.29,.19),(.34,.235),(.40,.21),(.44,.12)),(deep*.5,deep,deep,maw,tan,hide,swamp))
     ring(M,O+V(0,.235,0),.345,V(0,1,0),.040,wh,mix(maw,tan,.5),7,30)
     for i in range(18):
-        a=2*np.pi*i/18; d=V(np.sin(a),0,np.cos(a)); L=.19 if i%2==0 else .12
+        a=2*np.pi*i/18; d=V(np.sin(a),0,np.cos(a)); L=.25 if i%2==0 else .16
         M.crystal(O+d*.335+V(0,.245,0),norm(V(0,1,0)-d*.55),L,.038,"head",ivory,WHITE*.95,.12,4)
     # the lure: a pale bud on a long stalk that bends over the open mouth
     stalk=[V(0,.38,.20),V(.03,.82,.22),V(.02,1.10,-.04),V(0,1.04,-.34),V(0,.86,-.48)]
     wf=lambda p: wc if p[2]>.05 else wn if p[2]>-.3 else wh
-    pipe(M,stalk,[.070,.048,.036,.026,.022],wf,(swamp,hide),8,line=1.0,rings=18)
-    lump(M,stalk[-1]+V(0,-.08,-.02),V(.105,.125,.105),V(0,1,0),acid,wh,rng,12,9,.03,.8,.95)
+    pipe(M,stalk,[.095,.066,.050,.040,.032],wf,(swamp,hide),8,line=1.0,rings=18)
+    lump(M,stalk[-1]+V(0,-.08,-.02),V(.140,.165,.140),V(0,1,0),acid,wh,rng,12,9,.03,.8,.95)
     for k in range(5):
         a=2*np.pi*k/5; d=norm(V(np.sin(a)*.7,.5,np.cos(a)*.7)); leaf(M,stalk[-1]+V(0,.02,-.01),d,V(0,1,0),.15,.05,wh,swamp,acid,dk,flut=.45,droop=.14)
     for x,z,r in((-.20,.20,.15),(.17,.44,.13),(.0,.62,.09),(.22,.10,.09)):
@@ -316,8 +316,8 @@ def vexulon(b,s,J,M,rng):
         lump(M,V(x,y,z),V(r,r*.6,r),V(x*1.5,1,0),acid,w_,rng,8,4,.0,0.,.9)
     eyes=[]
     for q in(-1,1):
-        c=V(q*.16,.38,-.10); d=norm(V(q*.30,.35,-.90)); p=s.surf(c,d); eyes.append(p)
-        faces.eye(M,skin,p,d,.066,acid,"eyes","proud",V(0,.38,-.10),dk,white=hexc("#f2ffb0"),slit=True)
+        c=V(q*.21,.45,-.08); d=norm(V(q*.22,.34,-.92)); p=s.surf(c,d); eyes.append(p)
+        faces.eye(M,skin,p,d,.115,acid,"eyes","proud",V(0,.45,-.08),dk,white=hexc("#f2ffb0"),slit=True)
     s.bones["eyes"]=(np.mean(eyes,0),"head")
     finish(M,s,low=.3,stroke=.45)
 

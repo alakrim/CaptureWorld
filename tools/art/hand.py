@@ -516,7 +516,8 @@ def vaultail(b,s,J,M,rng):
             s.cone(kn+V(0,-.02,-.03),an,.064,.044,l,"leg",.025); s.cone(an,foot,.044,.050,l,"leg",.022)
         toe=foot+V(0,-.01,-.04); s.ell(toe,V(.088,.060,.110),l,"paw",.025)
         for x in(-.045,0,.045): s.ell(toe+V(x,-.012,-.078),V(.028,.030,.036),l,"paw",.010)
-    jt=[J["tail1"],J["tail2"],J["tail3"],V(0,1.28,1.66)]
+    for n_,p_ in(("tail2",V(0,1.22,.80)),("tail3",V(0,1.56,.86))): J[n_][:]=p_; s.bones[n_]=(p_,s.bones[n_][1])
+    jt=[J["tail1"],J["tail2"],J["tail3"],V(0,1.82,.70)]
     s.cone(V(0,1.04,.40),J["tail1"],.10,.070,"root","body",.07)
     def colour(v,n,m):
         x,y,z=v[:,0],v[:,1],v[:,2]; ax=np.abs(x)
@@ -548,13 +549,13 @@ def vaultail(b,s,J,M,rng):
         tuft(M,p+V(0,-.012,0),V(x*1.5,.55,1),V(0,1,-.4),L,.032,wh,(deep,rust,mix(rust,cream,.35)),flick=.3,arch=.35)
     # the tail, and at its end a wide fan it steers with
     wf=chain(M,jt,["tail1","tail2","tail3"])
-    pipe(M,[J["tail1"]+V(0,-.01,-.04),J["tail2"],J["tail3"],(0,1.24,1.60)],[.075,.050,.048,.055],wf,(lilac,lilac,deep),7,rings=14,line=.9)
-    base=V(0,1.22,1.57); w3=_one(M,"tail3")
-    for i,a in enumerate((-1.45,-1.08,-.72,-.36,0,.36,.72,1.08,1.45)):
-        d=norm(V(np.sin(a),np.cos(a)*.95+.12,np.cos(a)*.34)); L=.68-.10*abs(a)
-        up=norm(V(0,-.34,.94))
-        leaf(M,base+d*.02+up*.004*i,d,up,L,.105,w3,rust if i%2==0 else deep,cream if i%2==0 else lilac,mix(deep,rust,.4),flut=.3,droop=.02)
-        leaf(M,base+d*.02+up*.020,d,up,L*.52,.075,w3,deep,lilac,deep*.8,flut=.2,droop=.02)
+    pipe(M,[J["tail1"]+V(0,-.01,-.04),J["tail2"],J["tail3"],(0,1.74,.76)],[.085,.060,.055,.060],wf,(lilac,lilac,deep),7,rings=16,line=.9)
+    base=V(0,1.60,.80); w3=_one(M,"tail3")
+    for i,a in enumerate(np.linspace(-1.95,1.95,11)):
+        d=norm(V(np.sin(a),np.cos(a)*.96+.02,.10)); L=.98-.16*abs(a)+(.05 if i%2==0 else -.03)
+        up=V(0,.0,-1)
+        keep_=len(M.c); leaf(M,base+d*.04+V(0,0,.006*abs(i-5)),d,up,L,.165,w3,deep,cream if i%2==0 else rust,mix(deep,rust,.4),flut=.22,droop=-.02)
+        leaf(M,base+d*.04+V(0,0,-.022+.006*abs(i-5)),d,up,L*.50,.105,w3,deep,lilac if i%2==0 else mix(rust,cream,.3),deep*.8,flut=.15,droop=-.02)
     M.ball(tip+V(0,.022,-.026),V(.033,.024,.024),"head",hexc("#8a3450"),0,9,6,hexc("#4a1830"))
     pts=face(M,s,skin,H,.070,hexc("#f0a21e"),"proud",aim=(.62,.10,-.78),lidc=deep*.45)
     for p in pts: brow(M,skin,p,.070,deep*.6,.22,H,1.3)
@@ -610,6 +611,7 @@ import hand26
 import hand27
 import hand28
 import hand29
+import hand30
 HAND.update(hand19.HAND)
 HAND.update(hand20.HAND)
 HAND.update(hand21.HAND)
@@ -621,6 +623,7 @@ HAND.update(hand26.HAND)
 HAND.update(hand27.HAND)
 HAND.update(hand28.HAND)
 HAND.update(hand29.HAND)
+HAND.update(hand30.HAND)
 
 def wants(b): return b["id"] in HAND
 def build(b):

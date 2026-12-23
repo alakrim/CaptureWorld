@@ -262,10 +262,11 @@ def zallus(b,s,J,M,rng):
 def sandrel(b,s,J,M,rng):
     teal,sand,orange=cols_of(b); dk=mix(teal,hexc("#041412"),.6); deep=mix(teal,hexc("#0c3438"),.5); pale=mix(sand,WHITE,.25); red=mix(orange,hexc("#8a1c10"),.45); wood=mix(sand,hexc("#8a6438"),.55)
     wh=_one(M,"head"); wc=_one(M,"chest"); wr=_one(M,"root")
-    H=V(0,.34,-.55)
+    H=V(0,.47,-.57)
+    s.cone(V(0,.34,-.28),H+V(0,-.05,.05),.22,.19,"neck","body",.09)
     s.ell(V(0,.34,-.04),V(.33,.19,.50),"chest","body",.12); s.ell(V(0,.33,.22),V(.24,.16,.36),"root","body",.12)
-    s.ell(H,V(.45,.11,.30),"head","body",.10)
-    for q in(-1,1): s.ell(H+V(q*.20,.095,-.04),V(.11,.09,.11),"head","body",.05)
+    s.ell(H,V(.40,.17,.27),"head","body",.09)
+    for q in(-1,1): s.ell(H+V(q*.19,.15,-.02),V(.14,.13,.13),"head","body",.05)
     tail=[V(0,.33,.42),J["tail1"]+V(0,-.10,.10),V(0,.33,.95),V(0,.36,1.43),V(0,.42,1.80)]
     for a_,c_,r0,r1,bn in zip(tail,tail[1:],(.17,.12,.075,.040),(.12,.075,.040,.015),("root","tail1","tail2","tail3")): s.cone(a_,c_,r0,r1,bn,"body",.07)
     def colour(v,n,m):
@@ -277,10 +278,12 @@ def sandrel(b,s,J,M,rng):
     ribs=((-.24,.52,.46,-.34),(-.14,.52,.98,-.14),(.00,.52,1.30,.14),(.16,.51,1.26,.44),(.30,.49,1.00,.66),(.40,.47,.68,.76))
     g=[]
     for i,(z0,y0,y1,z1) in enumerate(ribs):
-        a=V(0,y0-.04,z0); c=V(0,y1,z1); g.append([a+(c-a)*t+V(0,0,.05*np.sin(np.pi*t)) for t in np.linspace(0,1,7)])
+        a=V(0,y0-.04,z0); c=V(0,.50+(y1-.50)*.74,z1*.95+.14); pts_=[a+(c-a)*t+V(0,0,.05*np.sin(np.pi*t)) for t in np.linspace(0,1,7)]
+        yaw=.95; piv=.50      # set to the wind: swung across the body, bellied forward
+        g.append([V((p[2]-piv)*np.sin(yaw)-.14*np.sin(np.pi*t)*np.cos(yaw),p[1],piv+(p[2]-piv)*np.cos(yaw)+.14*np.sin(np.pi*t)*np.sin(yaw)) for p,t in zip(pts_,np.linspace(0,1,7))])
     full=[g[0]]
     for i in range(len(g)-1):
-        mid=[(p+q_)*.5+V(.05*np.sin(np.pi*min(1,j/6)),-.07*(j/6)**2,0) for j,(p,q_) in enumerate(zip(g[i],g[i+1]))]; full+=[mid,g[i+1]]
+        mid=[(p+q_)*.5+V(.05*np.sin(np.pi*min(1,j/6)),-.07*(j/6)**2,0) for j,(p,q_) in enumerate(zip(g[i],g[i+1]))]; mid=[(p+q_)*.5+V(-.05*np.sin(np.pi*min(1,j/6)),-.07*(j/6)**2,.06*np.sin(np.pi*min(1,j/6))) for j,(p,q_) in enumerate(zip(g[i],g[i+1]))]; full+=[mid,g[i+1]]
     full=np.array(full); nr=len(full)
     colr=[[mix((orange,pale,orange,red,orange,pale,orange)[j],orange,.3 if i%2 else 0) for j in range(7)] for i in range(nr)]
     W=np.array([[wc if i<5 else wr for j in range(7)] for i in range(nr)])
@@ -288,7 +291,7 @@ def sandrel(b,s,J,M,rng):
     sheet(M,full,colr,W,.022,0.,fl,1.0)
     for i,r in enumerate(g):
         w=wc if i<3 else wr
-        pipe(M,[r[0],r[2],r[4],r[6]],[.040,.030,.022,.012],lambda p,w=w:w,(wood,deep),6,line=1.0,rings=10)
+        pipe(M,[r[0],r[2],r[4],r[6]],[.055,.040,.030,.016],lambda p,w=w:w,(wood,deep),6,line=1.0,rings=10)
         lump(M,r[6],V(.030,.030,.030),V(0,1,0),red,w,rng,8,5,.0,.8)
     # outriggers: two spars out to two long runners that rest on the sand
     for q in(-1,1):
@@ -296,8 +299,8 @@ def sandrel(b,s,J,M,rng):
         for z,y,bone in((-.20,.34,"chest"),(.24,.33,"root")):
             a=V(q*.24,y,z); w=_one(M,bone)
             pipe(M,[a,V(q*.62,.40,z*1.3),V(q*.98,.11,z*1.5+.08)],[.075,.046,.036],lambda p,w=w:w,(teal,deep),8,line=1.0,rings=10)
-        run=[V(q*.98,.24,-.66),V(q*.98,.09,-.52),V(q*.98,.055,-.20),V(q*.98,.055,.30),V(q*.98,.075,.66)]
-        pipe(M,run,[.012,.045,.058,.055,.020],lambda p:wr,(orange,red),9,line=1.0,rings=20)
+        run=[V(q*.98,.42,-.66),V(q*.98,.30,-.76),V(q*.98,.11,-.56),V(q*.98,.055,-.20),V(q*.98,.055,.30),V(q*.98,.075,.66)]
+        pipe(M,run,[.020,.075,.095,.090,.030],lambda p:wr,(orange,red),9,line=1.0,rings=20)
         g2=np.array([[V(q*(.98+.02*t),.09+t*(.24*np.sin(np.pi*min(1,u*.9+.08))),-.24+.86*u+.10*t) for u in np.linspace(0,1,6)] for t in np.linspace(0,1,3)])
         sheet(M,g2,[[teal]*6,[teal]*6,[orange]*6],np.tile(wr,(3,6,1)),.018,0.,0.,.9)
         for dx in(-.05,.05):   # the two lines it leaves in the sand
@@ -314,8 +317,8 @@ def sandrel(b,s,J,M,rng):
     faces.stroke(M,skin,mouth,V(0,0,-1),.013,"head",dk,lift=.009)
     eyes=[]
     for q in(-1,1):
-        c=H+V(q*.20,.095,-.04); d=norm(V(q*.34,.52,-.78)); p=s.surf(c,d); eyes.append(p)
-        faces.eye(M,skin,p,d,.072,orange,"eyes","proud",H,dk)
+        c=H+V(q*.19,.15,-.02); d=norm(V(q*.30,.32,-.90)); p=s.surf(c,d); eyes.append(p)
+        faces.eye(M,skin,p,d,.108,orange,"eyes","proud",H,dk)
     s.bones["eyes"]=(np.mean(eyes,0),"head")
     finish(M,s,low=.3,stroke=.4)
 

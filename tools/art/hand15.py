@@ -366,31 +366,19 @@ def sootick(b,s,J,M,rng):
 def pumiro(b,s,J,M,rng):
     main,belly,acc=cols_of(b); pumice=mix(main,hexc("#e8d8c0"),.35); brown=belly; ember=acc; shade=mix(pumice,brown,.45); dk=mix(brown,hexc("#14080c"),.55); hot=hexc("#ffd35a")
     wr=_one(M,"root"); wc=_one(M,"chest"); wh=_one(M,"head")
-    H=V(0,.58,-.62)
-    s.ell(H,V(.22,.20,.19),"head","body",.05); s.cone(V(0,.52,-.28),H,.14,.16,"chest","body",.08); s.ell(V(0,.46,.05),V(.26,.14,.44),"root","body",.07)
+    H=V(0,.56,-.62)
+    s.ell(H,V(.25,.22,.20),"head","body",.05); s.cone(V(0,.52,-.28),H,.14,.16,"chest","body",.08); s.ell(V(0,.46,.05),V(.26,.14,.44),"root","body",.07)
     def colour(v,n,m):
         c=cmap(m,brown); c=paint_on(c,smooth(.58,.70,v[:,1])*smooth(-.55,-.65,v[:,2]),pumice); return c
-    m=bake(M,s,800,.018,colour); skin=faces.Skin(s,m["v"],m["f"])
-    # the float: a hollow boat of pumice, prow and stern turned up, pitted right through
-    U=np.linspace(-1,1,13); V_=np.linspace(-1,1,7)
-    def hull(u,v,lift=0.):
-        w=.50*(1-abs(u)**2.6)+.03; top=.82+.34*u*u*u*u+.06*max(0,-u)**3; depth=.40*(1-u*u)**.55+.04
-        x=v*w; y=top-depth*(1-v*v)**.6+lift; z=.10+u*.80
-        return V(x,y,z)
-    out=np.array([[hull(u,v) for v in V_] for u in U])
-    C=np.array([[shade if abs(v)<.4 else pumice for v in V_] for u in U])
-    sheet(M,out,C,np.tile(wr,(len(U),len(V_),1)),.070,line=1.0)
-    for j in(0,len(V_)-1): pipe(M,[p for p in out[:,j]],[.060]*len(U),lambda p:wr,(pumice,pumice),6,line=1.0,rings=26)
-    deck=np.array([[V(v*(.46*(1-abs(u)**2.6)),.76+.20*u**4,.10+u*.72) for v in V_] for u in U])
-    sheet(M,deck,np.array([[dk if abs(v)<.7 else shade for v in V_] for u in U]),np.tile(wr,(len(U),len(V_),1)),.020,line=0.)
-    for i,(u,v,r) in enumerate(((-.55,.75,.085),(-.15,.62,.11),(.30,.80,.075),(.62,.58,.095),(-.35,.90,.06),(.05,.93,.055),(.48,.92,.05))):
-        for q in(-1,1):
-            p=hull(u,v*q); du=hull(u+.01,v*q)-p; dv=hull(u,(v+.01)*q)-p; nn=norm(np.cross(du,dv)); nn=nn if nn[0]*q>0 else -nn
-            p=p+nn*.040
-            lump(M,p,V(r,r*.28,r),nn,dk,wr,rng,8,3,.06,.5); lump(M,p+nn*.014,V(r*.6,r*.20,r*.6),nn,ember,wr,rng,7,3,.0,0.,.6); lump(M,p+nn*.024,V(r*.28,r*.14,r*.28),nn,hot,wr,rng,5,2,.0,0.,.9)
-    # a little heap of hot stones for cargo
-    for p,r,c in(((0,.84,.26),.13,shade),((.14,.80,.44),.09,pumice),((-.12,.80,.04),.095,ember)):
-        lump(M,V(*p),V(r,r*.8,r),V(0,1,0),c,wr,rng,9,6,.18,.9,.5 if c is ember else 0.)
+    m=bake(M,s,600,.02,colour); skin=faces.Skin(s,m["v"],m["f"])
+    # the float: one great lumpy stone, so full of holes that the fire shows through it
+    C=V(0,.90,.14); R=V(.50,.44,.54)
+    lump(M,C,R,V(0,1,0),pumice,wr,rng,15,10,.11,1.0)
+    for az,el,r in((3.14,.62,.17),(2.45,.20,.11),(-2.40,.25,.12),(-2.75,1.20,.09),(1.65,.55,.15),(-1.60,.45,.16),(1.35,-.10,.09),(.70,.40,.14),(-.75,.65,.12),(0.0,.30,.13),(0.0,1.45,.09)):
+        d=V(np.sin(az)*np.cos(el),np.sin(el),np.cos(az)*np.cos(el)); p=C+d*R*.985; nn=norm(d/R); a=norm(np.cross(nn,V(.2,1,.1))); b_=np.cross(nn,a)
+        pipe(M,[p+(a*np.cos(t)+b_*np.sin(t))*r*.92+nn*.012 for t in np.linspace(0,2*np.pi,9)],[r*.26]*9,lambda p:wr,(mix(pumice,WHITE,.35),pumice),4,line=.7,rings=9)
+        lump(M,p+nn*.004,V(r*.90,r*.20,r*.90),nn,dk,wr,rng,8,2,.0,0.)
+        lump(M,p+nn*.022,V(r*.52,r*.16,r*.52),nn,ember,wr,rng,7,2,.0,0.,.7); lump(M,p+nn*.034,V(r*.22,r*.12,r*.22),nn,hot,wr,rng,5,2,.0,0.,.9)
     # two thin walking pairs; the middle pair are broad oars
     feet=[V((-1 if i%2==0 else 1)*(.84,1.08,.84)[i//2],0,(-.58,.02,.62)[i//2]) for i in range(6)]
     _legs6(M,J,rng,feet,.052,brown,ember)
@@ -401,7 +389,7 @@ def pumiro(b,s,J,M,rng):
     for q in(-1,1):
         p=[H+V(q*.09,.15,-.05),H+V(q*.17,.34,-.12),H+V(q*.31,.40,-.10)]
         pipe(M,p,[.024,.018,.015],lambda x:wh,(dk,dk),5,line=.6,rings=9); lump(M,p[-1],V(.055,.055,.055),V(0,1,0),ember,wh,rng,8,5,.1,.8,.4)
-    pts=face(M,s,skin,H,.098,ember,"bright",aim=(.50,.16,-.85),lidc=dk)
+    pts=face(M,s,skin,H,.115,ember,"bright",aim=(.50,.16,-.85),lidc=dk)
     mouth(M,skin,on(s,H+V(0,-.07,0),norm(V(0,-.3,-1))),.038,.024,"head",dk,hexc("#4a1010"),hexc("#ff9a70"))
     finish(M,s,low=.35,stroke=.4)
 

@@ -1,7 +1,13 @@
 extends Node3D
 ## Contact sheet renderer for art review: godot --path . res://scenes/sheet.tscn -- out.png cols id id id ...
+const POSES := ["idle", "graze", "sleep", "fly", "swim", "down", "alert", "sit"]
+
 func _ready() -> void:
 	var a := OS.get_cmdline_user_args(); var cols := int(a[1]); var ids := a.slice(2); var rows := ceili(ids.size() / float(cols))
+	for id in ids:      # a mistyped argument must end the run, not leave it standing
+		var why := bad_arg(id)
+		if why != "":
+			printerr("SHEET ERROR: '%s': %s" % [id, why]); get_tree().quit(1); return
 	var env := WorldEnvironment.new(); env.environment = Environment.new(); add_child(env)
 	env.environment.background_mode = Environment.BG_COLOR; env.environment.background_color = Color("#a9cfe0")
 	env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; env.environment.ambient_light_color = Color("#a9c4e8"); env.environment.ambient_light_energy = 0.55
@@ -25,3 +31,13 @@ func _ready() -> void:
 		var l := Label3D.new(); l.text = ids[i]; l.position = n.position + Vector3(0, -0.15, 1); l.pixel_size = 0.005; add_child(l)
 	for i in 6: await get_tree().process_frame
 	get_viewport().get_texture().get_image().save_png(a[0]); get_tree().quit()
+
+func bad_arg(arg: String) -> String:
+	var at := arg.split("@")
+	if at.size() > 2 or (at.size() == 2 and not at[1].is_valid_float()): return "write degrees as @number"
+	if arg.begins_with("warden") or arg.begins_with("npc_"):
+		return "" if ResourceLoader.exists("res://assets/props/%s.glb" % at[0]) else "no person of that name in assets/props"
+	var q := at[0].split(":")
+	if not DB.beasts.has(q[0]) or not ResourceLoader.exists("res://assets/beasts/%s.glb" % q[0]): return "unknown beast id"
+	if q.size() == 1: return "" if at.size() == 1 else "degrees need a pose: id:pose@degrees"
+	return "" if q.size() == 2 and q[1] in POSES else "unknown pose, use one of " + " ".join(POSES)

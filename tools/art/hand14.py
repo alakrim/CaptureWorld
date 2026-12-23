@@ -30,15 +30,15 @@ def lathe(M,c,prof,colf,w,seg=28,gap=0.,thick=.05,inner=None,line=1.0,glow=0.,wa
         add(M,Q,F,NN,C.reshape(-1,3),w,glow,0.,line,geo=NN)
     return g,N
 
-def arm(M,pts,rads,wf,col,under,tip,rng,suck=True,sides=6,flut=0.):
+def arm(M,pts,rads,wf,col,under,tip,rng,suck=True,sides=6,flut=0.,rings=18):
     """a curling arm with a paler underside and a row of round suckers"""
-    pipe(M,pts,rads,wf,(col,col,tip),sides,flut=flut,line=1.0,rings=18)
+    pipe(M,pts,rads,wf,(col,col,tip),sides,flut=flut,line=1.0,rings=rings)
     if suck:
         S=locks.Spine([V(*p) for p in pts])
         for u in np.linspace(.22,.86,4):
             o=S.at(u); t=S.tan(u); a=norm(np.cross(t,V(0,1,0))); d=norm(np.cross(a,t)); d=-d if d[1]>0 else d
             r=np.interp(u,np.linspace(0,1,len(rads)),rads)
-            lump(M,o+d*r*.86,V(r*.40,r*.22,r*.40),d,under,wf(o),rng,6,3,.0,0.)
+            lump(M,o+d*r*.86,V(r*.40,r*.22,r*.40),d,under,wf(o),rng,6 if rings==18 else 5,3 if rings==18 else 2,.0,0.)
 
 def thalimar(b,s,J,M,rng):
     main,belly,acc=cols_of(b); deep=mix(main,hexc("#1c4a78"),.35); foam=belly; gold=acc; dk=mix(main,hexc("#01040c"),.5); bronze=hexc("#8a7a3e"); verd=hexc("#3f9a86"); brass=hexc("#d8b45a"); skin_=mix(main,hexc("#2a7aa0"),.45)
@@ -99,7 +99,7 @@ def amphorel(b,s,J,M,rng):
         x,y,z=v[:,0],v[:,1],v[:,2]; c=cmap(m,plum); c=paint_on(c,smooth(.20,.11,np.sqrt(x*x+((y-1.55)*1.3)**2))*smooth(-.2,-.28,z),sand)
         c=paint_on(c,smooth(.84,.97,np.sin(x*23+z*5)*np.sin(z*21-y*9))*smooth(1.66,1.76,y),aqua)
         return c
-    m=bake(M,s,750,.02,colour); skin=faces.Skin(s,m["v"],m["f"])
+    m=bake(M,s,640,.02,colour); skin=faces.Skin(s,m["v"],m["f"])
     # the jar it has become: a broad-bellied water jar with painted bands, a flared lip and two loop handles
     prof=((.10,.34),(.28,.40),(.45,.56),(.57,.80),(.58,.98),(.49,1.17),(.33,1.30),(.27,1.38),(.33,1.46),(.39,1.50))
     def col(t,u,p):
@@ -115,20 +115,20 @@ def amphorel(b,s,J,M,rng):
     lathe(M,V(0,0,0),prof,col,wc,20,0.,.05,lambda t,u,p:dk)
     pipe(M,[V(np.sin(a)*.39,1.50,np.cos(a)*.39) for a in np.linspace(0,2*np.pi,27)],[.040]*27,lambda p:wc,(aqua,aqua),5,line=1.0,rings=28)
     for q in(-1,1):
-        pipe(M,[V(q*.30,1.36,0),V(q*.60,1.42,0),V(q*.72,1.22,0),V(q*.66,1.02,0),V(q*.52,.94,0)],[.058,.062,.062,.058,.052],lambda p:wc,(sand,clay),6,line=1.0,rings=14)
+        pipe(M,[V(q*.30,1.36,0),V(q*.60,1.42,0),V(q*.72,1.22,0),V(q*.66,1.02,0),V(q*.52,.94,0)],[.058,.062,.062,.058,.052],lambda p:wc,(sand,clay),6,line=1.0,rings=10)
     lathe(M,V(0,0,0),((.02,1.36),(.30,1.42)),lambda t,u,p:water,wc,14,0.,.01,None,.3,.35)
     # water slopping over the lip, and drops it has called down
     for a,L in((-2.5,.30),(2.2,.22)):
         d=V(np.sin(a),0,np.cos(a)); p=d*.39+V(0,1.49,0)
-        pipe(M,[p,p+d*.07+V(0,-.06,0),p+d*.09+V(0,-L,0)],[.040,.034,.022],lambda x:wc,(water,cream),4,glow=.25,flut=.25,line=.6,rings=7); lump(M,p+d*.09+V(0,-L-.03,0),V(.036,.046,.036),V(0,1,0),water,wc,rng,8,6,.0,.8,.3)
-    for x,y,z,r in((-.54,1.86,0,.050),(.58,1.72,-.10,.040),(.40,2.02,.05,.032)): lump(M,V(x,y,z),V(r,r*1.35,r),V(0,1,0),water,wc,rng,9,6,.0,.9,.45)
+        pipe(M,[p,p+d*.07+V(0,-.06,0),p+d*.09+V(0,-L,0)],[.040,.034,.022],lambda x:wc,(water,cream),4,glow=.25,flut=.25,line=.6,rings=6); lump(M,p+d*.09+V(0,-L-.03,0),V(.036,.046,.036),V(0,1,0),water,wc,rng,7,4,.0,.8,.3)
+    for x,y,z,r in((-.54,1.86,0,.050),(.58,1.72,-.10,.040),(.40,2.02,.05,.032)): lump(M,V(x,y,z),V(r,r*1.35,r),V(0,1,0),water,wc,rng,7,4,.0,.9,.45)
     # a drum skin of its old clear shell, tipped back behind its head like a parasol
     c=V(0,1.92,.22); d=norm(V(0,.6,.8)); a=V(1,0,0); bb=norm(np.cross(d,a))
     ringp=[c+(a*np.cos(t)+bb*np.sin(t))*.34 for t in np.linspace(0,2*np.pi,23)]
     lump(M,c,V(.33,.12,.33),d,mix(aqua,WHITE,.45),wh,rng,14,6,.0,.8,.12)
-    pipe(M,ringp,[.036]*23,lambda p:wh,(plum,plum),4,line=1.0,rings=24)
+    pipe(M,ringp,[.036]*23,lambda p:wh,(plum,plum),4,line=1.0,rings=21)
     sp=[c+d*.125+(a*np.cos(t)+bb*np.sin(t))*r for t,r in zip(np.linspace(0,11.,26),np.linspace(.0,.24,26))]
-    pipe(M,sp,[.020]*26,lambda p:wh,(aqua,aqua),3,line=.4,rings=26)
+    pipe(M,sp,[.020]*26,lambda p:wh,(aqua,aqua),3,line=.4,rings=22)
     # eight arms from the base: six to walk on, two raised to drum its sides
     ANG=[(.083,-.166),(.2,-.069),(.2,.069),(.083,.166),(-.083,.166),(-.2,.069),(-.2,-.069),(-.083,-.166)]
     for i,(ax,az) in enumerate(ANG):
@@ -136,19 +136,19 @@ def amphorel(b,s,J,M,rng):
         if i in(0,7):
             q=1 if i==0 else -1
             pts=[V(q*.16,.44,-.16),V(q*.56,.50,-.42),V(q*.70,.84,-.50),V(q*.50,1.02,-.55),V(q*.36,.96,-.58)]
-            arm(M,pts,[.105,.085,.066,.050,.040],lambda p,u=u,l=l:u if p[1]<.62 else l,plum,sand,aqua,rng,True)
-            lump(M,pts[-1],V(.070,.070,.070),V(0,1,0),aqua,l,rng,9,6,.0,1.0)
+            arm(M,pts,[.105,.085,.066,.050,.040],lambda p,u=u,l=l:u if p[1]<.62 else l,plum,sand,aqua,rng,True,rings=13)
+            lump(M,pts[-1],V(.070,.070,.070),V(0,1,0),aqua,l,rng,7,5,.0,1.0)
             continue
         pts=[V(d[0]*.18,.46,d[2]*.18),d*.50+V(0,.34,0),d*.82+V(0,.08,0),d*1.02+side*.14+V(0,.055,0),d*1.02+side*.30+V(0,.14,0),d*.90+side*.26+V(0,.21,0)]
-        arm(M,pts,[.140,.112,.080,.052,.032,.016],lambda p,u=u,l=l,d=d:u if np.dot(p,d)<.5 else l,plum,sand,aqua,rng,i in(1,6,2,5))
+        arm(M,pts,[.140,.112,.080,.052,.032,.016],lambda p,u=u,l=l,d=d:u if np.dot(p,d)<.5 else l,plum,sand,aqua,rng,i in(1,6,2,5),rings=14)
     lump(M,V(0,.40,0),V(.30,.14,.30),V(0,1,0),plum,wr,rng,12,5,.0,.7)
     pts_=face(M,s,skin,H,.120,aqua,"bright",aim=(.46,.02,-.89),lidc=dk)
     mouth(M,skin,on(s,H+V(0,-.09,0),norm(V(0,-.12,-1))),.052,.040,"head",dk,hexc("#40061c"),hexc("#f07a8a"))
     for q in(-1,1):
-        c=s.surf(H,norm(V(q*.68,-.30,-.66))); lump(M,c+norm(c-H)*.002,V(.052,.030,.022),norm(c-H),coral,wh,rng,8,5,.0,0.)
+        c=s.surf(H,norm(V(q*.68,-.30,-.66))); lump(M,c+norm(c-H)*.002,V(.052,.030,.022),norm(c-H),coral,wh,rng,7,4,.0,0.)
     for q in(-1,1):
         p=[H+V(q*.12,.22,-.02),H+V(q*.24,.40,-.05),H+V(q*.36,.42,-.10)]
-        pipe(M,p,[.022,.016,.012],lambda x:wh,(plum,aqua),5,line=.8,rings=8); lump(M,p[-1],V(.042,.042,.042),V(0,1,0),coral,wh,rng,8,6,.0,1.0,.3)
+        pipe(M,p,[.022,.016,.012],lambda x:wh,(plum,aqua),4,line=.8,rings=7); lump(M,p[-1],V(.042,.042,.042),V(0,1,0),coral,wh,rng,7,4,.0,1.0,.3)
     finish(M,s,low=.3,stroke=.4)
 
 def lumivra(b,s,J,M,rng):

@@ -32,7 +32,7 @@ def glassvane(b,s,J,M,rng):
         c=paint_on(c,smooth(.05,-.35,n[:,1]),glass)
         c=paint_on(c,part(m,"tail")*smooth(.45,.75,np.sin(z*11.5)),glass); c=paint_on(c,part(m,"leg")*smooth(.40,.30,y),pink)
         return c
-    m=bake(M,s,1100,.018,colour); skin=faces.Skin(s,m["v"],m["f"])
+    m=bake(M,s,800,.02,colour); skin=faces.Skin(s,m["v"],m["f"])
     wh=_one(M,"head"); wc=_one(M,"chest")
     # four great wings held in an X: a heavy dark leading edge, a pale painted pane, a pink eye near the tip
     for q in(-1,1):
@@ -45,17 +45,19 @@ def glassvane(b,s,J,M,rng):
                 return mix(ink,glass,.25) if v>.82 else mix(glass,ink,.10+.5*max(0,.3-u))
             g,W=wing(M,q,.10,x1,ld,tr,yy,col,mix(glass,ink,.2),dk,rows=(),nu=9,nv=6,scal=.03,teeth=4,thick=.05,flut=.18,glow=.10,at=(.0,.16,.36,.62))
             pts=[g[i,0] for i in range(9)]
-            pipe(M,pts,[.058,.052,.040,.028,.012],lambda p,pts=pts,W=W:W[int(np.argmin([np.linalg.norm(p-a) for a in pts])),0],(dk,dk),6,line=1.0,rings=12)
+            pipe(M,pts,[.058,.052,.040,.028,.012],lambda p,pts=pts,W=W:W[int(np.argmin([np.linalg.norm(p-a) for a in pts])),0],(dk,dk),4,line=1.0,rings=9)
             for k in(2,4): edge(M,g[:7,k],W[:7,k],.011,ink,.1)
     # the waterspout its tail pulls up: a twisted funnel of foam standing out of the lake
-    w4=_one(M,"tail4"); base=V(0,0,1.98); n=14; rows=10
-    water=mix(glass,hexc("#3fb4d8"),.55); P=[];N=[];C=[]
+    w4=_one(M,"tail4"); base=V(0,0,2.22); n=12; rows=13
+    water=mix(glass,hexc("#2fa8d8"),.65); P=[];N=[];C=[]
+    def spine(t): return base+V(np.sin(t*4.6)*.11*t**.5,.02+t*1.50,-.14*np.sin(t*np.pi))
+    def width(t): return float(np.interp(t,(0,.06,.18,.34,.55,.75,.90,1.0),(.36,.19,.08,.09,.13,.21,.30,.36)))
     for i in range(rows):
-        t=i/(rows-1); r=float(np.interp(t,(0,.12,.30,.55,.80,1.0),(.34,.20,.085,.075,.15,.06)))
+        t=i/(rows-1); r=width(t)
         for k in range(n):
-            a=2*np.pi*k/n; tw=a+t*5.5; rr=r*(1+.22*np.sin(tw*3))
-            o=V(np.cos(a),0,np.sin(a)); P.append(base+o*rr+V(np.sin(t*4.5)*.05,.02+t*.64,-t*.10)); N.append(norm(o+V(0,.3,0)))
-            C.append(foam if np.sin(tw*3)>.35 or t<.06 else water if np.sin(tw*3)<-.3 else mix(water,glass,.6))
+            a=2*np.pi*k/n; tw=a+t*7.0; rr=r*(1+.17*np.sin(tw*3))
+            o=V(np.cos(a),0,np.sin(a)); P.append(spine(t)+o*rr); N.append(norm(o+V(0,.25,0)))
+            C.append(foam if np.sin(tw*3)>.30 or t<.05 or t>.96 else water if np.sin(tw*3)<-.25 else mix(water,glass,.6))
     F=[]
     for i in range(rows-1):
         for k in range(n): q_,r_=i*n+k,i*n+(k+1)%n; F+=[(q_,r_,q_+n),(r_,r_+n,q_+n)]
@@ -64,8 +66,12 @@ def glassvane(b,s,J,M,rng):
         F+=[(m_,i*n+k,i*n+(k+1)%n) if i else (m_,i*n+(k+1)%n,i*n+k) for k in range(n)]
     M.keep=getattr(M,"keep",[])+[len(M.c)]
     closed(M,P,F,N,np.array(C),w4,.25,.12,.7)
-    for k in range(8):
-        a=k*2.4; r=.34+.08*(k%3); lump(M,base+V(np.cos(a)*r,.05+.05*(k%2),np.sin(a)*r*.8),V(.050,.072,.050),V(np.cos(a)*.6,1,np.sin(a)*.4),foam,w4,rng,6,4,.0,.4,.25)
+    for k in range(6):
+        a=k*2.4; r=.44+.08*(k%3); lump(M,base+V(np.cos(a)*r,.05+.05*(k%2),np.sin(a)*r*.8),V(.060,.085,.060),V(np.cos(a)*.6,1,np.sin(a)*.4),foam,w4,rng,5,3,.0,.4,.25)
+    top=spine(1.0)
+    pipe(M,[top+V(np.cos(a)*(.38+.04*np.sin(a*5)),.02+.04*np.sin(a*5),np.sin(a)*(.38+.04*np.sin(a*5))) for a in np.linspace(0,2*np.pi,25)],[.055]*25,lambda p:w4,(foam,foam),4,line=.6,rings=18)
+    for k in range(6):     # water flung off the lip
+        a=k*2.39996; r=.46+.08*(k%3); lump(M,top+V(np.cos(a)*r,.10+.09*(k%4),np.sin(a)*r),V(.045,.065,.045),V(np.cos(a),.8,np.sin(a)),foam if k%2 else water,w4,rng,5,3,.0,.4,.3)
     # the face, a crown of three pink horns and two whiskers
     for q in(-1,1):
         pipe(M,[H+V(q*.14,-.08,-.19),H+V(q*.36,-.13,-.30),H+V(q*.50,-.34,-.16),H+V(q*.55,-.46,.02)],[.040,.026,.016,.007],lambda p:wh,(glass,pink),5,line=.6,rings=12)
@@ -205,18 +211,27 @@ def khazrun(b,s,J,M,rng):
         M.crystal(H+V(x,y_-.03,-.04),norm(V(x*1.5,1,-.1)),L,.070,"head",gold,mix(gold,WHITE,.55),.3,4)
     pipe(M,[H+V(np.sin(a)*.25,.18+.02*np.cos(a),-np.cos(a)*.20) for a in np.linspace(-2.2,2.2,7)],[.040]*7,lambda p:wh,(gold,gold),6,rings=16)
     # the tail: armour rings arching high, and in the curl of it the drop of the old sea
-    pts=[J["root"]+V(0,.04,.30),V(0,1.30,.92),V(0,2.00,1.10),V(0,2.62,.80),V(0,2.86,.28),V(0,2.72,-.10)]
+    TIP=V(.34,2.72,-.06); pts=[J["root"]+V(0,.04,.30),V(.44,1.34,.90),V(.92,1.98,.94),V(.98,2.62,.62),V(.68,2.90,.18),TIP]
     wf=chain(M,[J["root"],J["tail1"],J["tail2"],J["tail3"],J["tail4"]],["root","tail1","tail2","tail3","tail4"])
-    J2=[V(0,1.04,.40),V(0,1.55,.98),V(0,2.25,1.04),V(0,2.75,.60)]
+    J2=[V(0,1.04,.40),V(.60,1.55,.93),V(.98,2.28,.88),V(.80,2.80,.42)]
     for n,p in zip(("tail1","tail2","tail3","tail4"),J2): J[n][:]=p; s.bones[n]=(p,s.bones[n][1])
     wf=chain(M,[J["root"],J["tail1"],J["tail2"],J["tail3"],J["tail4"]],["root","tail1","tail2","tail3","tail4"])
     import locks
     S=locks.Spine(pts)
-    for k in range(9):   # overlapping segments, each swelling then pinched
-        u0,u1=k/9,min(1,(k+1.15)/9); r=np.interp(u0,(0,.5,1),(.22,.155,.085))
-        seg=[S.at(u0+(u1-u0)*t) for t in(0,.33,.66,1)]
-        pipe(M,seg,[r*.86,r*1.08,r,r*.80],wf,(wine,sand),10,line=1.0,rings=6)
-    B=V(0,2.32,-.22); w=wf(V(0,2.72,-.10))
+    path=[S.at(u) for u in np.linspace(0,1,12)]
+    pipe(M,path,[.19,.155,.12,.085,.055],wf,(sand,sand,mix(sand,glass,.6)),9,line=1.0,rings=26)
+    for k,u0 in enumerate((.04,.20,.36,.52,.68)):   # five plates, each lapping the next, ending in two back-swept points
+        u1=u0+.21; r=float(np.interp(u0,(0,.5,1),(.20,.13,.07)))
+        nu_,nv_=9,4; g_=np.zeros((nu_,nv_,3))
+        for i,a in enumerate(np.linspace(-2.1,2.1,nu_)):
+            for j,v in enumerate(np.linspace(0,1,nv_)):
+                u=u0+(u1-u0)*v*(1+.28*(abs(i-4)==3)*v); t=S.tan(u); side=norm(np.cross(t,V(1,0,0))); side=side if np.dot(side,S.at(u)-V(0,1.7,.1))>0 else -side
+                rr=r*(1.12+.38*v)+(.09*v**3 if abs(i-4)==3 else 0)
+                g_[i,j]=S.at(u)+(side*np.cos(a)+V(1,0,0)*np.sin(a))*rr
+        col_=np.array([[(dk,wine,wine,glass if abs(i-4)!=3 else gold)[j] for j in range(nv_)] for i in range(nu_)])
+        W_=np.array([[wf(S.at(u0+(u1-u0)*v)) for v in np.linspace(0,1,nv_)] for i in range(nu_)])
+        sheet(M,g_,col_,W_,.035,line=1.0,under=col_*.75)
+    B=V(.34,2.32,-.18); w=wf(TIP)
     # a great teardrop, point up, hung from the tip of the tail
     prof=((0,0),(.19,.035),(.27,.14),(.25,.25),(.17,.36),(.08,.46),(.012,.56)); n=16; P=[];N=[];Cc=[]
     for i,(r,h) in enumerate(prof):
@@ -229,7 +244,7 @@ def khazrun(b,s,J,M,rng):
     closed(M,P,F,N,np.array(Cc),w,.55,0.,1.0)
     top=B+V(0,.34,0)
     for d in(0,2.1,4.2):   # three gold claws of the tail's tip hold the drop
-        o=V(np.sin(d),0,np.cos(d)); pipe(M,[V(0,2.72,-.10),top+o*.08+V(0,.05,0),top+o*.17+V(0,-.11,0),top+o*.20+V(0,-.22,0)],[.050,.036,.024,.008],lambda p:w,(gold,gold),5,line=.8,rings=9)
+        o=V(np.sin(d),0,np.cos(d)); pipe(M,[TIP,top+o*.08+V(0,.05,0),top+o*.17+V(0,-.11,0),top+o*.20+V(0,-.22,0)],[.050,.036,.024,.008],lambda p:w,(gold,gold),5,line=.8,rings=9)
     lump(M,B+V(-.13,.02,-.24),V(.045,.085,.03),V(.3,1,0),WHITE,w,rng,8,6,.0,0.,.9)
     lump(M,B+V(-.19,-.11,-.20),V(.026,.026,.02),V(0,1,0),WHITE,w,rng,6,4,.0,0.,.9)
     pts_=face(M,s,skin,H,.130,bead,"proud",aim=(.52,.02,-.85),lidc=dk)
@@ -244,7 +259,7 @@ def veyla(b,s,J,M,rng):
     main,belly,acc=cols_of(b); silt=mix(main,hexc("#d9a45c"),.5); deep=mix(silt,hexc("#5a3560"),.55); vio=mix(acc,hexc("#9b4dff"),.3); cream=mix(belly,WHITE,.2)
     H=V(0,.74,-.46)
     s.ell(V(0,.44,.02),V(.42,.17,.50),"root","body",.14); s.ell(V(0,.47,-.24),V(.36,.19,.28),"chest","body",.12)
-    s.cone(V(0,.46,-.28),H+V(0,-.04,.02),.24,.20,"neck","body",.11); s.ell(H,V(.34,.26,.23),"head","body",.08)
+    s.cone(V(0,.46,-.28),H+V(0,-.04,.02),.24,.20,"neck","body",.11); s.ell(H,V(.40,.27,.23),"head","body",.08)
     s.cone(J["tail1"]+V(0,0,-.1),V(0,.47,.70),.13,.06,"tail1","body",.10)
     def colour(v,n,m):
         x,y,z=v[:,0],v[:,1],v[:,2]; c=cmap(m,silt)
@@ -257,7 +272,7 @@ def veyla(b,s,J,M,rng):
     for q in(-1,1):
         g=np.zeros((nu,nv,3)); C=np.zeros((nu,nv,3)); Cu=np.zeros((nu,nv,3)); W=np.zeros((nu,nv,len(M.names))); th=np.zeros((nu,nv)); fl=np.zeros((nu,nv))
         for i,u in enumerate(np.linspace(0,1,nu)):
-            x=.22+1.10*u-.16*smooth(.78,1,u); y=.46+.92*u**2.4
+            x=.22+1.24*u-.12*smooth(.78,1,u); y=.46+.46*u**2.2
             lead=np.interp(u,(0,.3,.62,.86,1),(-.42,-.48,-.32,-.04,.20)); trail=np.interp(u,(0,.25,.5,.75,.92,1),(.66,.66,.54,.44,.34,.26))
             for k,v in enumerate(np.linspace(0,1,nv)):
                 z=lead+(trail-lead)*v+.08*abs(np.sin(u*np.pi*4))*smooth(.6,1,v)*(1-u*.5)
@@ -271,11 +286,20 @@ def veyla(b,s,J,M,rng):
         pts=[g[i,0] for i in range(nu)]
         pipe(M,pts,[.085,.070,.052,.034,.014],lambda p,pts=pts,W=W:W[int(np.argmin([np.linalg.norm(p-a) for a in pts])),0],(silt,deep),7,line=1.0,rings=18)
     # the brow gem, held high on its stalk: a round pane of still water in a violet rim
-    G=H+V(0,.62,.02)
-    pipe(M,[H+V(0,.22,.02),H+V(0,.33,.12),G+V(0,-.22,.06)],[.085,.045,.040],lambda p:wh,(silt,vio),7,rings=9)
-    rad=((0,0),(.12,0),(.19,0),(.23,0)); n=20
+    G=H+V(0,.43,-.02)
+    # the veil: a scalloped hood of the same calm-water rings, standing wide around her face
+    mu,mv=25,5; hg=np.zeros((mu,mv,3)); hc=np.zeros((mu,mv,3))
+    for i,u in enumerate(np.linspace(-1,1,mu)):
+        a=u*2.15; sc=1-.07*abs(np.sin(u*np.pi*6))
+        for k,v in enumerate(np.linspace(0,1,mv)):
+            rx=.33+.40*v*sc; ry=.23+(.40-.10*abs(u))*v*sc
+            hg[i,k]=H+V(np.sin(a)*rx,np.cos(a)*ry-.03,.06+.26*v-.09*v*v+.05*v*np.sin(u*np.pi*6))
+            hc[i,k]=(deep,vio,mix(cream,vio,.15),vio,mix(cream,WHITE,.4))[k]
+    M.keep=getattr(M,"keep",[])+[len(M.c)]; sheet(M,hg,hc,np.tile(wh,(mu,mv,1)),.030,flut=np.array([[.0,.0,.06,.12,.18]]*mu),line=1.0,under=hc*.8)
+    pipe(M,[H+V(0,.20,.02),H+V(0,.27,.04),G+V(0,-.15,.05)],[.085,.045,.040],lambda p:wh,(silt,vio),7,rings=9)
+    rad=((0,0),(.09,0),(.14,0),(.17,0)); n=20
     for sg in(-1,1):
-        P=[G+V(np.cos(a)*r,np.sin(a)*r,sg*(.075*(1-(r/.25)**2)+.012)) for r,_ in rad for a in np.linspace(0,2*np.pi,n,endpoint=False)]
+        P=[G+V(np.cos(a)*r,np.sin(a)*r,sg*(.060*(1-(r/.19)**2)+.012)) for r,_ in rad for a in np.linspace(0,2*np.pi,n,endpoint=False)]
         N=[norm(V(np.cos(a)*r*2,np.sin(a)*r*2,sg)) for r,_ in rad for a in np.linspace(0,2*np.pi,n,endpoint=False)]
         cc=(mix(cream,WHITE,.6),mix(vio,WHITE,.65),mix(vio,hexc("#3ac8e8"),.6),vio)
         Cc=[cc[i] for i in range(4) for a in range(n)]
@@ -284,8 +308,8 @@ def veyla(b,s,J,M,rng):
             for k in range(n): q_,r_=i*n+k,i*n+(k+1)%n; F+=[(q_,r_,q_+n),(r_,r_+n,q_+n)]
         P=np.array(P); N=np.array(N); M.keep=getattr(M,"keep",[])+[len(M.c)]
         M.add(P,M._orient(P,np.array(F),N),N,np.array(Cc),np.tile((.75,0),(len(P),1)),w=np.tile(wh,(len(P),1)),line=0.)
-    pipe(M,[G+V(np.cos(a)*.24,np.sin(a)*.24,0) for a in np.linspace(0,2*np.pi,13)],[.050]*13,lambda p:wh,(vio,vio),7,rings=28)
-    for a in(.5,1.57,2.64): M.crystal(G+V(np.cos(a)*.26,np.sin(a)*.26,0),V(np.cos(a),np.sin(a),0),.13,.040,"head",vio,cream,.5,4)
+    pipe(M,[G+V(np.cos(a)*.18,np.sin(a)*.18,0) for a in np.linspace(0,2*np.pi,13)],[.040]*13,lambda p:wh,(vio,vio),7,rings=28)
+    for a in(.5,1.57,2.64): M.crystal(G+V(np.cos(a)*.20,np.sin(a)*.20,0),V(np.cos(a),np.sin(a),0),.11,.034,"head",vio,cream,.5,4)
     jt=[J["tail1"],J["tail2"],J["tail3"],V(0,.60,2.0)]; wf=chain(M,jt,["tail1","tail2","tail3"])
     pipe(M,[V(0,.47,.66),J["tail2"],J["tail3"],(0,.62,1.90),(0,.86,2.20)],[.066,.046,.032,.022,.014],wf,(silt,deep,vio),6,rings=16)
     M.crystal(V(0,.86,2.20),V(0,.65,1),.24,.065,"tail3",vio,mix(vio,WHITE,.6),.8,4)
