@@ -635,7 +635,7 @@
     "back_crystals"
    ],
    "glow": 0.15,
-   "hook": "Walks on knuckles of bare stone and knocks on rock to hear where the soft seams run."
+   "hook": "Knocks on rock with bare stone knuckles, listens with its two spade ears, and digs with them where the soft seams run."
   }
  },
  {
@@ -1670,7 +1670,7 @@
     "sparks"
    ],
    "glow": 1.0,
-   "hook": "Holds a small sun in a cage of horn at the end of its long neck, the only dawn the deep gets."
+   "hook": "Walks the lowest halls with a sunrise standing on its back and a morning star at the end of its neck, the only dawn the deep gets."
   }
  },
  {
@@ -1811,7 +1811,7 @@
     "whiskers"
    ],
    "glow": 0.3,
-   "hook": "Pinches out wicks with the wet pad at the tip of its very long tail, one lantern at a time."
+   "hook": "A shadow that has stood up off the floor, lit only at its edges; the wet pad at the end of its very long tail pinches out lanterns one at a time."
   }
  },
  {
@@ -1948,7 +1948,7 @@
     "sparks"
    ],
    "glow": 0.6,
-   "hook": "A hole in the dark ringed by drifting fragments, seen only by what it blots out."
+   "hook": "Wings cut out of the night sky, stars and all, with a small moon of its own that never stops going round."
   }
  }
 ]

@@ -33,24 +33,30 @@ def sluve(b,s,J,M,rng):
         c=paint_on(c,smooth(.7,.95,np.sin((z-y)*30)),wine); c=paint_on(c,smooth(.0,-.45,n[:,1]*.7+n[:,2]*.5),cream)
         return paint_on(c,smooth(.93,.99,y)*smooth(-.4,-.6,z),rose)
     m=bake(M,s,1300,.015,colour); skin=faces.Skin(s,m["v"],m["f"])
-    # the bead: a fat glass drop on its back, ruby up to the level it has drunk, clear and pale above
-    C=V(0,.62,.18); R=V(.36,.38,.36); w=_one(M,"root"); n=22; nr=14
+    # the flask on its back: tall and pear-shaped, a pinched neck and a cork, thin green glass with the drink standing in it
+    w=_one(M,"root"); n=22; C=V(0,.30,.20); lean=V(0,1,.16); lean=norm(lean); side=V(1,0,0); fwd=norm(np.cross(side,lean))
+    prof=((.00,.14),(.05,.26),(.16,.34),(.30,.345),(.44,.30),(.56,.225),(.68,.155),(.80,.105),(.90,.080),(.98,.078),(1.04,.105),(1.07,.088))
+    garnet=hexc("#8c0a3c"); plum_=hexc("#46042e"); glass=hexc("#b8e8c4"); pane=hexc("#e6fff0")
+    ys=np.interp(np.linspace(0,1,34),np.linspace(0,1,len(prof)),[p[0] for p in prof]); rs=np.interp(ys,[p[0] for p in prof],[p[1] for p in prof])
     P=[];N=[];Cc=[]
-    for i in range(nr+1):
-        th=np.pi*i/nr
+    for i,(y,r) in enumerate(zip(ys,rs)):
+        dr=(np.interp(y+.02,ys,rs)-np.interp(y-.02,ys,rs))/.04
         for k in range(n):
-            a=2*np.pi*k/n; o=V(np.sin(th)*np.sin(a),np.cos(th),np.sin(th)*np.cos(a)); P.append(C+o*R); N.append(o)
-            level=.30+.07*np.sin(a*3)
-            Cc.append(glass if o[1]>level+.07 else WHITE*.96 if o[1]>level-.05 else mix(ruby,wine,smooth(.1,-.9,o[1])))
+            a=2*np.pi*k/n; o=side*np.sin(a)+fwd*np.cos(a); p=C+lean*y+o*r; P.append(p); N.append(norm(o-lean*dr))
+            level=.63+.11*np.sin(a)-.04*np.cos(a)      # it stands slanted, as liquid does when the glass leans
+            c=mix(plum_,garnet,smooth(.05,.45,y)) if y<level else mix(glass,pane,smooth(.9,1.06,y))
+            if y<level and y>level-.035: c=mix(garnet,WHITE,.30)
+            if abs(((a-4.0+np.pi)%(2*np.pi))-np.pi)<.20 and .12<y<.88: c=mix(c,WHITE,.6)      # one upright streak of shine
+            Cc.append(c)
     F=[]
-    for i in range(nr):
-        for k in range(n): q,r=i*n+k,i*n+(k+1)%n; F+=[(q,r,q+n),(r,r+n,q+n)]
-    closed(M,P,F,N,Cc,w,.28,0.,1.0)
-    for p,r in((V(-.55,.55,-.45),.085),(V(-.35,.78,-.25),.040)):
-        d=norm(p); o=C+d*R*1.0; up=norm(V(0,1,0)-d*d[1]); right=np.cross(up,d); _oval(M,o,right,up,d,r,r*1.5,.012,w,WHITE,None,0,10,.7)
-    ring(M,C+V(0,-.27,0),.275,V(0,1,0),.045,w,lime,6,26)
-    ring(M,C+V(0,.355,0),.11,V(0,1,0),.036,w,lime,6,18)
-    lump(M,C+V(0,.40,0),V(.085,.065,.085),V(0,1,0),wine,w,rng,10,6,.04,.9)
+    for i in range(len(ys)-1):
+        for k in range(n): q,r_=i*n+k,i*n+(k+1)%n; F+=[(q,r_,q+n),(r_,r_+n,q+n)]
+    closed(M,P,F,N,Cc,w,.24,0.,1.0)
+    cork=hexc("#b88450"); top=C+lean*1.07
+    pipe(M,[top-lean*.02,top+lean*.07,top+lean*.14],[.062,.078,.082],lambda p:w,(mix(cork,dk,.35),cork),10,line=1.0,rings=5)
+    lump(M,top+lean*.14,V(.080,.030,.080),lean,mix(cork,WHITE,.25),w,rng,10,4,.06,.8)
+    for q in(-1,1):   # the folds of its own skin that hold the flask
+        pipe(M,[V(q*.14,.24,.02),V(q*.34,.46,.18),V(q*.16,.30,.46)],[.040,.026,.030],lambda p:w,(rose,wine),6,line=.9,rings=12)
     # the sucker it sips with, a lime-rimmed round mouth under its nose
     d=norm(V(0,-.35,-1)); O=H+d*.19+V(0,-.02,0)
     ring(M,O,.072,d,.030,wh,lime,7,18); _oval(M,O-d*.012,V(1,0,0),norm(np.cross(d,V(1,0,0))),d,.068,.068,.006,wh,wine,None,0,14)
@@ -214,7 +220,7 @@ def flickit(b,s,J,M,rng):
         w=_one(M,bn)
         for sg in(-1,1):
             leaf(M,V(0,.51,z0),norm(V(sg*.55,.12,1)),V(0,1,0),.40,.10,w,berry,cream,berry,flut=.35,droop=.02)
-    g=np.array([[V(0,.66,-.16+.40*t)+V(0,u*(.22*np.sin(np.pi*min(1,t*.85+.08))),u*.14) for u in(0,.6,1.0)] for t in np.linspace(0,1,6)])
+    g=np.array([[V(0,.66,-.16+.40*t)+V(0,u*(.60*np.sin(np.pi*min(1,t*.85+.08))),u*.20) for u in(0,.6,1.0)] for t in np.linspace(0,1,6)])
     sheet(M,g,[[deep,berry,cream] for i in range(6)],np.tile(wc,(6,3,1)),.022,0.,np.array([[0,.04,.16]]*6),1.0)
     for k,(z,r,y) in enumerate(((.98,.24,.20),(1.34,.17,.34),(1.62,.11,.22))):   # one ring for every bounce
         w=_one(M,"root"); ring(M,V(0,y,z),r,V(0,1,0),.030-.006*k,w,water,5,22,.55,0.,.9)
