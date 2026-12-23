@@ -1,5 +1,6 @@
 extends Node3D
 ## Contact sheet renderer for art review: godot --path . res://scenes/sheet.tscn -- out.png cols id id id ...
+## A closer look at people: SPAN=0.6 (metres of height in the picture) EYE=1.6 (height the lens looks at)
 const POSES := ["idle", "graze", "sleep", "fly", "swim", "down", "alert", "sit"]
 
 func _ready() -> void:
@@ -12,11 +13,12 @@ func _ready() -> void:
 	env.environment.background_mode = Environment.BG_COLOR; env.environment.background_color = Color("#a9cfe0")
 	env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; env.environment.ambient_light_color = Color("#a9c4e8"); env.environment.ambient_light_energy = 0.55
 	var sun := DirectionalLight3D.new(); sun.rotation_degrees = Vector3(-50, 150, 0); sun.light_color = Color("#fff2d8"); sun.light_energy = 1.0; add_child(sun)
-	var cam := Camera3D.new(); cam.projection = Camera3D.PROJECTION_ORTHOGONAL; cam.size = rows * 2.1; add_child(cam)
+	var cam := Camera3D.new(); cam.projection = Camera3D.PROJECTION_ORTHOGONAL; cam.size = rows * 2.1; add_child(cam); var near := float(OS.get_environment("SPAN")) / 2.1 if OS.has_environment("SPAN") else 1.0
 	cam.position = Vector3((cols - 1) * 1.15, -(rows - 1) * 1.05 + 1.6, 20); cam.look_at(Vector3((cols - 1) * 1.15, -(rows - 1) * 1.05 + 0.55, 0))
+	if near < 1.0: cam.size *= near; var up := float(OS.get_environment("EYE")) if OS.has_environment("EYE") else 0.85; cam.position = Vector3((cols - 1) * 1.15 * near, up - 0.25 - (rows - 1) * 1.05 * near, 20); cam.rotation = Vector3.ZERO
 	for i in ids.size():
 		if ids[i].begins_with("warden") or ids[i].begins_with("npc_"):      # people: name@degrees, 0 = seen from behind
-			var who := ids[i].split("@"); var h: Node3D = load("res://assets/props/%s.glb" % who[0]).instantiate(); add_child(h); h.position = Vector3((i % cols) * 2.3, -(i / cols) * 2.1 - 0.25, 0); h.rotation_degrees.y = float(who[1]) if who.size() > 1 else 0.0; h.scale = Vector3.ONE * 1.04
+			var who := ids[i].split("@"); var h: Node3D = load("res://assets/props/%s.glb" % who[0]).instantiate(); add_child(h); h.position = Vector3((i % cols) * 2.3 * near, -(i / cols) * 2.1 * near - 0.25, 0); h.rotation_degrees.y = float(who[1]) if who.size() > 1 else 0.0; h.scale = Vector3.ONE * 1.04
 			for mi in h.find_children("*", "MeshInstance3D", true, false): mi.material_override = Player.human_mat()
 			continue
 		if ":" in ids[i]:      # a beast at rest: id:pose@degrees, on a green floor line

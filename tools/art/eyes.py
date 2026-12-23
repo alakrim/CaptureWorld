@@ -8,6 +8,7 @@ EYES gives each beast its kind; faces.eye(), hand.brow() and hand6.stalk_eyes() 
   facet   tall coloured domes without lids: beetles, moths, spiders
   gold    metal iris with a bar or slit between thick folds of skin: frogs, lizards, crocodiles
   glow    light in a dark socket: stone, wood, lamps, spirits
+  person  a resting human eye: both lids touch the iris, the upper lash is drawn
   doll    a big bright eye that is nearly all iris: the young and the small
 """
 import numpy as np
@@ -22,6 +23,7 @@ KIND=dict(
     facet =dict(w=.80,h=1.08,k=1.0,dome=.55,lid=0.,low=0.,slant=.22,top=2.,bot=2.),
     gold  =dict(w=1.0,h=.86,k=.94,dome=.46,lid=.24,low=.17,slant=.04,top=2.2,bot=2.),
     glow  =dict(w=.80,h=.86,k=.86,dome=.10,lid=0.,low=0.,slant=0.,top=2.,bot=2.),
+    person=dict(w=1.04,h=.90,k=1.,dome=.10,lid=0.,low=0.,slant=.05,top=2.3,bot=2.0,under=.86),
     doll  =dict(w=.86,h=1.04,k=.90,dome=.30,lid=.09,low=0.,slant=.0,top=2.2,bot=2.1),
 )
 # how the upper lid and the slant follow the temper
@@ -53,6 +55,7 @@ def deep(c,k=.62):
 def draw(M,skin,c,n,r,iris,bone,mood,H,spec=None,bones="head"):
     s={**KIND[(spec or _now)["kind"]],**{k:v for k,v in (spec or _now).items() if v is not None}}; kind=s["kind"]
     mood=s.get("mood",mood); cut,sl=MOOD[mood]
+    if kind=="person": cut,sl={"calm":(.72,.0),"gentle":(.80,-.03),"sleepy":(.55,-.03)}.get(mood,(.76,.0))
     if kind in("bird","facet","glow","bead"): cut,sl=(cut if s.get("ridge") or kind=="glow" else .5+.5*cut),sl*(.6 if kind!="bead" else .3)
     if kind=="doll": cut=.35+.65*cut
     r=r*s["k"]*s.get("size",1.); iris=np.asarray(s["iris"] if s.get("iris") is not None else iris,float); iris=iris/max(iris.max(),1e-6)*max(iris.max(),.62)
@@ -116,7 +119,7 @@ def draw(M,skin,c,n,r,iris,bone,mood,H,spec=None,bones="head"):
     # light falls from the same side on both eyes
     def shine(px,py,q,lift=.10,g=.55,sq=1.): sx=px*out; disc(sx,py,q,q*sq,W1,lift,14,glow=g)
     # ---- the coat round the eye
-    if kind!="glow": stain(M,c,r*max(w,h)*.9,r*max(w,h)*1.9,deep(coat,.66),s.get("socket",.45))
+    if kind not in("glow","person"): stain(M,c,r*max(w,h)*.9,r*max(w,h)*1.9,deep(coat,.66),s.get("socket",.45))
     if s.get("ring"): stain(M,c,r*1.15,r*2.0,hexc(s["ring"]) if isinstance(s["ring"],str) else s["ring"],.85)
     if kind!="glow":      # the closed lid waits behind the eye: the motion code takes the eye away to blink or sleep
         lc=mix(coat,lidc,.45); keep=s["dome"]; s["dome"]=keep*.55; fill(lambda tx,ty,q: mix(lc,deep(coat,.62),float(smooth(.0,-.9,ty/h))*.6),-.030,b=bones)
@@ -198,6 +201,16 @@ def draw(M,skin,c,n,r,iris,bone,mood,H,spec=None,bones="head"):
         band(T,lambda t:.09+.13*(1-t*t)**.5+.05*max(0,t),ink,.10,.12)
         P=[at(w*.88,T(.88)+.12,.10),at(w*1.34,T(.88)+.30,.06),at(w*1.03,T(1.)-.04,.07)]; put(P,[n]*3,[ink]*3,[(0,1,2)])
         band(B,lambda t:.05*(1-t*t)**.5,deep(coat,.5),.04,.04,t0=-.8,t1=.95,up_=-1.)
+    elif kind=="person":
+        ink=s["lash"]; white=V(.95,.92,.91); her=s.get("her")
+        fill(lambda tx,ty,q: mix(white,white*V(.70,.68,.80),float(smooth(-.1,h*.55,ty))) if q<.99 else white*V(.80,.72,.76),.02)
+        disc(-.05,.02,.62,.82,lambda u,v: mix(mix(iris,pale,.70*float(smooth(.05,-.75,v))),deep(iris,.34),float(np.clip(smooth(-.10,.62,v)*.9+smooth(.80,.98,np.hypot(u,v))*.8,0,1))),.05,20,(.4,.68,.86,1.))
+        disc(-.03,.03,.24,.36,mix(INK*.6,deep(iris,.2),.25),.07,14)
+        shine(-.22,.27,.15,sq=1.15); shine(.18,-.40,.08,g=.3)
+        band(T,lambda t:(.13 if her else .10)+(.15 if her else .11)*(1-t*t)**.5+(.10 if her else .05)*max(0,t),ink,.10,.12)
+        P=[at(w*.88,T(.88)+.10,.10),at(w*(1.42 if her else 1.24),T(.88)+(.34 if her else .16),.06),at(w*1.03,T(1.)-.06,.07)]; put(P,[n]*3,[ink]*3,[(0,1,2)])
+        band(B,lambda t:.06*(1-t*t)**.5,mix(ink,deep(coat,.6),.35),.04,.04,t0=-.35,t1=.92,up_=-1.)
+        band(lambda t:T(t)+.40+.02*t,lambda t:.05*(1-t*t)**.5,deep(coat,.70),.03,.03,t0=-.75,t1=.95,b=bones)      # the crease over the lid
     if s.get("brow"):   # a tuft or ridge over the eye: only where the beast has one
         bt=s["brow"]; bc=s.get("browc",deep(coat,.6)); bc=hexc(bc) if isinstance(bc,str) else bc
         P=[at(t*w*1.05,h*1.12+.14+bt*t-.10*t*t,.10,0.) for t in np.linspace(-.9,1.1,7)]; M.tube(P,[r*q for q in(.05,.12,.15,.15,.13,.09,.03)],bones,bc,bc,6); M.a[-1]=M.a[-1]*.3

@@ -4,33 +4,15 @@ import sys
 from concurrent.futures import ProcessPoolExecutor
 from build_props import OUT, X
 from sculpt import *
-from locks import lock, add
+from locks import lock, add, catmull
 import faces, paint
-
-# joint places are shared by everyone: the motion code measures its steps from the legs
-BONES=dict(root=((0,.92,0),None),chest=((0,1.12,0),"root"),neck=((0,1.42,.01),"chest"),head=((0,1.5,0),"neck"),
-    leg0u=((-.1,.88,0),"root"),leg0l=((-.11,.48,-.01),"leg0u"),leg1u=((.1,.88,0),"root"),leg1l=((.11,.48,-.01),"leg1u"),
-    arm0=((-.178,1.37,0),"chest"),arm0b=((-.212,1.11,.012),"arm0"),arm1=((.178,1.37,0),"chest"),arm1b=((.212,1.11,.012),"arm1"),
-    eyes=((0,1.585,-.095),"head"),hand1=((.228,.83,-.02),"arm1b"),
-    foot0=((-.112,.095,.012),"leg0l"),foot1=((.112,.095,.012),"leg1l"))   # the ankles: a boot can stand flat and roll over its toes
-HC=V(0,1.602,-.004)
-
-def mul(c,k): return np.clip(np.asarray(c)*k,0,1)
-
-def rig():
-    s=Sculpt()
-    for k,(p,q) in BONES.items(): s.bone(k,V(*p),q)
-    return s
+from human_head import BONES, HC, mul, rig, piece, head, hairdo, beard
 
 def weights(s,pts):
     """the same soft-min skinning bake() uses, for hand-built pieces"""
     names=list(s.bones); D=np.stack([q.d(pts) for q in s.prims],1); W=np.exp(-(D-D.min(1,keepdims=True))/.028); B=np.zeros((len(pts),len(names)))
     for j,q in enumerate(s.prims): B[:,names.index(q.bone)]+=W[:,j]
     return B
-
-def piece(M,s,tris,cell,col):
-    """bake a sculpt and colour it: col(v, n, part) -> colours"""
-    m=s.bake(tris,cell); c=col(m["v"],m["n"],np.array(m["part"])); M.add(m["v"],m["f"],m["n"],c,(0,0),w=m["w"]); return m
 
 def solid(M,s,tris,cell,color,shade=.0):
     return piece(M,s,tris,cell,lambda v,n,P: np.clip(np.tile(color,(len(v),1))*(1+shade*n[:,1:2]),0,1))
@@ -78,170 +60,6 @@ def pad(M,c,half,col,bone,p=4.,seg=12,ring=8,col2=None,yaw=0.,pitch=0.):
             x,y=i*seg+k,i*seg+(k+1)%seg; F+=[(x,y,x+seg),(y,y+seg,x+seg)]
     P=np.array(P); M.add(P,M._orient(P,np.array(F),np.array(N)),N,C,(0,0),bone)
 
-# ------------------------------------------------------------------ head
-def head(M,o):
-    s=rig(); sk=o["skin"]; w=o.get("face",1.)
-    s.ell(HC+V(0,.006,0),V(.101*w,.111,.111),"head","skin",.02); s.ell(V(0,1.562,-.024),V(.074*w,.062,.080),"head","skin",.045)
-    s.cone(V(0,1.556,-.05),V(0,1.515,-.074),.032,.0145*w,"head","skin",.035)
-    s.cone(V(0,1.585,-.108),V(0,1.562,-.119),.005,.0085,"head","skin",.018)
-    for q in(-1,1): s.ell(V(q*.103*w,1.578,.008),V(.016,.031,.022),"head","ear",.012)
-    s.cone(V(0,1.40,.012),V(0,1.52,.004),.052,.045,"neck","neck",.022)
-    def col(v,n,P):
-        c=np.tile(sk,(len(v),1))
-        for q in(-1,1):
-            d=np.linalg.norm((v-V(q*.064*w,1.552,-.085))*V(1,1.5,.6),axis=1); c=mix(c,X("#f08878"),(smooth(.042,.004,d)*.42)[:,None])
-            d=np.linalg.norm(v-V(q*.112*w,1.578,.004),axis=1); c=mix(c,X("#d8836a"),(smooth(.024,.008,d)*.6)[:,None])
-        tip=np.linalg.norm(v-V(0,1.563,-.122),axis=1); c=mix(c,X("#f08878"),(smooth(.02,.004,tip)*.3)[:,None])
-        return mix(c,mul(sk,.8),(smooth(1.50,1.45,v[:,1])*.6)[:,None])
-    m=piece(M,s,900,.0075,col); M.a[-1]=M.a[-1]*(1-.8*smooth(.034,.012,np.linalg.norm(m["v"]-V(0,1.566,-.118),axis=1)))      # no ink round the nose
-    skin=faces.Skin(s,m["v"],m["f"]); hair=o["hair"]
-    mood="gentle" if o.get("old") or o.get("male",True) else "bright"
-    for q in(-1,1):
-        d=norm(V(q*.425,-.125,-1)); p=s.surf(HC,d); nn=norm(s.grad(p[None])[0]*.5+V(0,0,-1))
-        faces.eye(M,skin,p,nn,.0262 if not o.get("old") else .0205,o["iris"],"eyes",mood,V(0,p[1],0),mul(hair,.45),X("#fbf6f0"),person=True)
-        # brows
-        by=1.631 if not o.get("old") else 1.618
-        pts=[V(q*x,by+y,-.12) for x,y in((.018,-.004),(.036,.004),(.056,.004),(.072,-.006))]
-        faces.stroke(M,skin,pts,norm(V(q*.3,0,-1)),.0060 if o.get("male",True) else .0040,"head",mul(hair,.7) if not o.get("old") else mul(hair,.92),.004)
-    faces.stroke(M,skin,[V(x,1.532+abs(x)*.14,-.115) for x in np.linspace(-.022,.022,6)],V(0,0,-1),.0028,"head",mix(X("#8a3a34"),sk,.15),.003)
-    if not o.get("male",True): faces.stroke(M,skin,[V(x,1.526,-.11) for x in np.linspace(-.012,.012,4)],V(0,0,-1),.0036,"head",X("#d8706c"),.003)
-    return s
-
-# ------------------------------------------------------------------ hair
-def sph(d): return norm(np.asarray(d,float))
-
-def lockon(M,s,root,end,width,cols,lift=.028,flick=.02,end_pos=None,bend=0.,bone="head",off=.012):
-    """a lock lying over the skull from direction root to direction end"""
-    a,b=sph(root),sph(end); side=norm(np.cross(a,b)) if np.linalg.norm(np.cross(a,b))>.05 else V(1,0,0)
-    def at(t,o):
-        d=sph(a*(1-t)+b*t+side*bend*np.sin(np.pi*t)); p=s.surf(HC,d,.4); return p+d*o
-    p0=at(0,off*.6); p1=at(.36,off+lift); p2=at(.72,off+lift*.8); p3=at(1.,off+flick)
-    if end_pos is not None: e=np.asarray(end_pos,float); p2=mix(p2,e,.5)+sph(p2-HC)*.02; p3=e
-    lock(M,(p0,p1,p2,p3),width*1.08,sph(a+b),bone,cols,0,0,"flame",rings=5,th=.36,line=(0.,.4))
-
-def hairdo(M,s,o):
-    h=o["hair"]; style=o["style"]; rng=np.random.default_rng(o.get("seed",5))
-    def cols(k=1.):
-        if style=="tousled": k*=rng.uniform(.96,1.04); return (mul(h,.80*k),mul(h,.98*k),mul(h,1.22*k))
-        k*=rng.uniform(.9,1.1); return (mul(h,.74*k),mul(h,1.0*k),mul(h,1.34*k))
-    # the close cap under the locks
-    U=12; W=22; P=[];N=[];C=[];keep=[]
-    for i in range(U+1):
-        a=np.pi*i/U
-        for j in range(W):
-            b=2*np.pi*j/W; d=V(np.sin(a)*np.sin(b),np.cos(a),-np.sin(a)*np.cos(b))
-            front=smooth(-.2,-.75,d[2]); line=mix(-.56,.56,front)+(.16 if abs(d[0])>.86 and d[2]<.2 else 0)
-            if style=="bald": line=max(line,.74)
-            if style=="crop": line+=.22
-            if style=="tousled": line=mix(-.52,.56,front)+(.14 if abs(d[0])>.80 and d[2]<.28 else 0)
-            keep.append(d[1]>line and (style!="tonsure" or d[1]<.66)); p=s.surf(HC,d,.4); P.append(p+d*.009); N.append(d); C.append(mul(h,.82+.22*max(0,d[1])))
-    F=[]
-    for i in range(U):
-        for j in range(W):
-            x,y=i*W+j,i*W+(j+1)%W
-            for t in((x,y,x+W),(y,y+W,x+W)):
-                if all(keep[q] for q in t): F.append(t)
-    P=np.array(P);N=np.array(N);F=np.array(F); used=np.unique(F); idx=-np.ones(len(P),int); idx[used]=np.arange(len(used)); P,N,C,F=P[used],N[used],np.array(C)[used],idx[F]
-    M.add(P,M._orient(P,F,N),N,C,(0,0),"head")
-    if style in("bald","crop"): return
-    if style=="tonsure":   # a ring of soft hair round a bare crown
-        for k in range(14):
-            a=-2.45+4.9*k/13 ; end=(np.sin(a)*.93,-.05 if abs(a)<1.2 else -.42,-np.cos(a)*.9)
-            if abs(a)<.7: a_=np.pi+a*2.6; end=(np.sin(a_)*.85,-.45,-np.cos(a_)*.8); lockon(M,s,(np.sin(a_)*.7,.55,-np.cos(a_)*.6),end,.03,cols(),lift=.016,flick=.014)
-            else: a_=np.pi+(a-.2*np.sign(a))*.9; lockon(M,s,(np.sin(a_)*.7,.55,-np.cos(a_)*.6),(np.sin(a_)*.9,-.35,-np.cos(a_)*.85),.03,cols(),lift=.016,flick=.014)
-        return
-    if style=="tousled": return tousled(M,s,o,cols,rng)
-    whorl=(0,.93,.36)
-    # back and sides, two layers of thick locks
-    long=style=="long"
-    for k,x in enumerate(np.linspace(-1,1,9)):
-        a=x*2.45; end=(np.sin(a)*.9,-.02 if abs(x)>.6 else -.12,-np.cos(a)*.9)
-        lockon(M,s,(np.sin(a)*.18,.95,.2-np.cos(a)*.1),end,.036,cols(),lift=.02,flick=.022,bend=.05)
-    for k,x in enumerate(np.linspace(-1,1,8)):
-        a=np.pi+x*1.55
-        end=(np.sin(a)*.8,-.62,-np.cos(a)*.75)
-        ep=V(np.sin(a)*.125,1.29+.04*abs(x),.055-np.cos(a)*.075) if long else None
-        lockon(M,s,(np.sin(a)*.6,.55,-np.cos(a)*.6),end,.037,cols(.92),lift=.02,flick=.026,end_pos=ep,bend=.05)
-    if long:
-        for x in(-1,-.5,0,.5,1):
-            lockon(M,s,(x*.5,.3,.9),(x*.6,-.7,.7),.042,cols(.86),lift=.02,end_pos=V(x*.11,1.215+.03*abs(x),.115-.02*abs(x)))
-    # fringe swept across the brow
-    sweep=o.get("sweep",.22)
-    for x,y,wd in((-.78,.20,.026),(-.52,.38,.030),(-.24,.47,.032),(.06,.44,.033),(.36,.50,.030),(.64,.36,.029),(.85,.16,.025)):
-        if o.get("old"): y+=.34
-        lockon(M,s,(x*.35-sweep*.5,.93,-.22),(x+sweep*.35,y,-.82),wd,cols(1.06),lift=.026,flick=.016,bend=-.08,off=.012)
-    for q in(-1,1):   # locks in front of the ears
-        lockon(M,s,(q*.62,.68,-.3),(q*.93,-.30,-.34),.021,cols(),lift=.016,flick=.01,end_pos=V(q*.108,1.45 if long else 1.53,-.058) if long else None)
-    # crown, a little unruly
-    for k,a in enumerate((-2.6,-1.6,-.5,.7,1.8,2.9)):
-        lockon(M,s,whorl,(np.sin(a)*.8,.62,-np.cos(a)*.8),.038,cols(1.04),lift=.024,flick=.018 if k%2 else .026,bend=.12)
-    if style=="tail":
-        base=V(0,1.63,.115); pad(M,base,V(.028,.028,.024),o.get("trim",mul(h,.5)),"head",2.4,8,6)
-        for x in(-1,0,1): lock(M,(base,base+V(x*.03,.02,.085),base+V(x*.07,-.11,.13),base+V(x*.075,-.27,.09)),.042,V(x*.3,.3,1),"head",cols(),0,0,"flame",rings=7,th=.55)
-    if style=="bun":
-        pad(M,V(0,1.655,.108),V(.055,.05,.048),mul(h,1.05),"head",2.3,10,8,mul(h,.82))
-        for a in(-1.2,0,1.2): lockon(M,s,(np.sin(a)*.6,.5,.7),(np.sin(a)*.1,.55,1),.03,cols(),lift=.03)
-
-def tousled(M,s,o,cols,rng):
-    """short wind-blown hair: thick tufts that lift off the head and end in points, ears and nape free"""
-    def tuft(a,e0,e1,w,flick,k=1.,lift=.03,bend=0.):
-        """from elevation e0 to e1 (sine) at the angle a (0 = front, pi = back)"""
-        c0,c1=np.sqrt(max(0,1-e0*e0)),np.sqrt(max(0,1-e1*e1)); lockon(M,s,(np.sin(a)*c0,e0,-np.cos(a)*c0),(np.sin(a+bend*.6)*c1,e1,-np.cos(a+bend*.6)*c1),w,cols(k),lift=lift,flick=flick,bend=bend)
-    def fall(a,e0,y,rad,w,k=1.,lift=.02,bend=0.):
-        """a tuft that leaves the skull and hangs down to the height y"""
-        c0=np.sqrt(max(0,1-e0*e0)); lockon(M,s,(np.sin(a)*c0,e0,-np.cos(a)*c0),(np.sin(a),-.3,-np.cos(a)),w,cols(k),lift=lift,flick=.0,bend=bend,end_pos=V(np.sin(a)*rad,y,.006-np.cos(a)*rad))
-    for k,x in enumerate(np.linspace(-1,1,7)):            # broad points that fall over the nape down to the collar
-        fall(np.pi+x*1.05,.12,1.418-.020*(k%2)+.030*abs(x),.104,.060,.82,.020,.08*(-1)**k)
-    for k,x in enumerate(np.linspace(-1,1,8)):            # choppy layer over it, long and short in turn
-        fall(np.pi+x*1.75+.08*(-1)**k,.55,1.488-.034*(k%2)+.030*abs(x),.128+.010*(k%2),.056,.92,.026,.12*(-1)**k)
-    for k,x in enumerate(np.linspace(-1,1,7)):            # upper layer, its points between the lower ones
-        a=np.pi+x*2.1+.2; tuft(a,.93,.04+.20*(k%2),.050,.020+.018*((k+1)%2),1.0,.032,.22*(-1)**(k+1))
-    for k,a in enumerate((-2.7,-1.4,-.2,1.2,2.4)):        # crown
-        tuft(a+.2,.985,.52,.050,.026,1.08,.034,.26)
-    for x,y,z in((.030,1.772,.030),(-.045,1.758,.052)): lockon(M,s,(x*2,.98,.10),(x*5,.90,.30),.024,cols(1.12),lift=.030,flick=.02,end_pos=V(x*1.8,y,z))      # two tufts that never lie down
-    sweep=o.get("sweep",.22)
-    for x,y,wd in((-.78,.20,.026),(-.52,.38,.030),(-.24,.47,.032),(.06,.44,.033),(.36,.50,.030),(.64,.36,.029),(.85,.16,.025)):
-        if o.get("old"): y+=.34
-        lockon(M,s,(x*.35-sweep*.5,.93,-.22),(x+sweep*.35,y,-.82),wd,cols(1.06),lift=.026,flick=.016,bend=-.08,off=.012)
-    for q in(-1,1):   # locks in front of the ears
-        lockon(M,s,(q*.62,.68,-.3),(q*.93,-.30,-.34),.021,cols(),lift=.016,flick=.01,end_pos=V(q*.108,1.45 if long else 1.53,-.058) if long else None)
-    # crown, a little unruly
-    for k,a in enumerate((-2.6,-1.6,-.5,.7,1.8,2.9)):
-        lockon(M,s,whorl,(np.sin(a)*.8,.62,-np.cos(a)*.8),.038,cols(1.04),lift=.024,flick=.018 if k%2 else .026,bend=.12)
-    if style=="tail":
-        base=V(0,1.63,.115); pad(M,base,V(.028,.028,.024),o.get("trim",mul(h,.5)),"head",2.4,8,6)
-        for x in(-1,0,1): lock(M,(base,base+V(x*.03,.02,.085),base+V(x*.07,-.11,.13),base+V(x*.075,-.27,.09)),.042,V(x*.3,.3,1),"head",cols(),0,0,"flame",rings=7,th=.55)
-    if style=="bun":
-        pad(M,V(0,1.655,.108),V(.055,.05,.048),mul(h,1.05),"head",2.3,10,8,mul(h,.82))
-        for a in(-1.2,0,1.2): lockon(M,s,(np.sin(a)*.6,.5,.7),(np.sin(a)*.1,.55,1),.03,cols(),lift=.03)
-
-def tousled(M,s,o,cols,rng):
-    """short wind-blown hair: thick tufts that lift off the head and end in points, ears and nape free"""
-    def tuft(a,e0,e1,w,flick,k=1.,lift=.03,bend=0.):
-        """from elevation e0 to e1 (sine) at the angle a (0 = front, pi = back)"""
-        c0,c1=np.sqrt(max(0,1-e0*e0)),np.sqrt(max(0,1-e1*e1)); lockon(M,s,(np.sin(a)*c0,e0,-np.cos(a)*c0),(np.sin(a+bend*.6)*c1,e1,-np.cos(a+bend*.6)*c1),w,cols(k),lift=lift,flick=flick,bend=bend)
-    for k,x in enumerate(np.linspace(-1,1,5)):            # nape: close to the skull, three soft points
-        tuft(np.pi+x*1.15,.05,-.62+.16*abs(x)+.05*(k%2),.050,.004,.78,.010,.10*(-1)**k)
-    for k,x in enumerate(np.linspace(-1,1,6)):            # broad masses round the back of the head, ends kicked outwards
-        a=np.pi+x*1.85; tuft(a,.62,-.26+.14*(k%2)+.12*abs(x),.064,.034+.020*(k%2),.90,.024,.20*(-1)**k)
-    for k,x in enumerate(np.linspace(-1,1,6)):            # upper masses, between the lower ones
-        a=np.pi+x*2.1+.25; tuft(a,.93,.08+.16*(k%2),.068,.044+.022*((k+1)%2),1.0,.034,.24*(-1)**(k+1))
-    for k,a in enumerate((-2.7,-1.4,-.2,1.2,2.4)):        # crown, two cowlicks
-        tuft(a+.2,.985,.56,.062,.036+.030*(k in(1,4)),1.08,.036,.26)
-    sweep=o.get("sweep",.22)
-    for x,y,wd in((-.80,.22,.028),(-.54,.34,.032),(-.26,.42,.034),(.04,.40,.034),(.34,.48,.032),(.62,.36,.030),(.86,.20,.026)):   # fringe
-        lockon(M,s,(x*.35-sweep*.5,.93,-.22),(x+sweep*.35,y,-.82),wd,cols(1.06),lift=.034,flick=.022,bend=-.10,off=.012)
-    for q in(-1,1): lockon(M,s,(q*.66,.62,-.36),(q*.95,-.06,-.36),.021,cols(.95),lift=.016,flick=.014)
-
-def beard(M,s,o):
-    h=o["hair"]; big=o["beard"]
-    for x,y,L in((-.072,1.545,.7),(-.048,1.522,1.0),(-.018,1.512,1.15),(.018,1.512,1.15),(.048,1.522,1.0),(.072,1.545,.7)):
-        d=sph(V(x,y-o.get("bdrop",0),-.13)-HC); p=s.surf(HC,d,.4)
-        lock(M,(p-d*.006,p+V(x*.1,-.025,-.018),p+V(x*.05,-.075*L*big,-.012),p+V(-x*.15,-.125*L*big,.004)),.026,sph((x*5,0,-1)),"head",(mul(h,.88),h,mul(h,1.14)),0,0,"flame",rings=5,th=.5)
-    for q in(-1,1):
-        p=s.surf(HC,sph((q*.12,-.40,-1)),.4)
-        lock(M,(p+V(-q*.012,.004,-.004),p+V(q*.016,.008,-.012),p+V(q*.036,-.006,-.006),p+V(q*.052,-.028,.004)),.011,V(0,0,-1),"head",(h,h,mul(h,1.1)),0,0,"flame",rings=5,th=.5)
-
 # ------------------------------------------------------------------ body
 def hand(M,q,i,skin,glove,size=1.):
     k0=len(M.v); s=rig(); b=f"arm{i}b"; w=V(q*.224,.862,-.008)
@@ -256,11 +74,11 @@ def hand(M,q,i,skin,glove,size=1.):
 def arms(M,o):
     sk=o["skin"]; sh=o["shirt"]; under=o.get("under"); w=o.get("bulk",1.); glove=o.get("glove")
     for i,q in enumerate((-1,1)):
-        sho,elb,wri=V(q*.178,1.365,0),V(q*.212,1.11,.012),V(q*.224,.868,-.006)
+        sho,elb,wri=V(q*.178,1.345,0),V(q*.212,1.10,.012),V(q*.224,.868,-.006)
         short=o.get("short"); s=rig(); s.ell(sho+V(q*.004,-.014,0),V((.052 if short else .058)*w,.064,.058*w),f"arm{i}","sleeve",.03)
         if short: s.cone(sho+V(0,-.02,0),mix(sho,elb,.42),.049*w,.047*w,f"arm{i}","sleeve",.03)
         else: s.cone(sho+V(0,-.02,0),elb+V(0,.02,0),.052*w,.043*w,f"arm{i}","sleeve",.03)
-        s.ell(sho+V(-q*.032,-.004,0),V(.042,.04,.044),"chest","sleeve",.04)
+        s.ell(sho+V(-q*.034,.004,0),V(.044,.042,.048),"chest","sleeve",.04)
         solid(M,s,180,.011,sh)
         f=rig(); f.cone(elb,mix(elb,wri,.4),.0345*w,.040*w,f"arm{i}b","a",.02); f.cone(mix(elb,wri,.4),wri,.040*w,.024*w,f"arm{i}b","b",.02); f.cone(elb+V(0,.05,0),elb,.040*w,.036*w,f"arm{i}","c",.015)
         if short:
@@ -286,7 +104,7 @@ def legs(M,o):
     s.ell(V(0,.935,.004),V(.132*w,.105,.098*w),"root","p",.04); s.cone(V(0,.95,0),V(0,.99,0),.112*w,.106*w,"root","p",.04)
     for i,q in enumerate((-1,1)):
         hip,knee,low=V(q*.082*w,.89,.004),V(q*.107,.49,-.012),V(q*.112,.315,.002)
-        s.cone(hip,knee,.084*w,.054*w,f"leg{i}u","p",.035); s.cone(knee,low,.055*w,.066*w,f"leg{i}l","p",.03); s.ell(low+V(0,.02,0),V(.07*w,.042,.07*w),f"leg{i}l","p",.02)
+        s.cone(hip,knee,.084*w,.054*w,f"leg{i}u","p",.035); s.cone(knee,low,.055*w,(.066 if o.get("adventurer") else .056)*w,f"leg{i}l","p",.03); s.ell(low+V(0,.02,0),V(.07*w,.042,.07*w)*(1. if o.get("adventurer") else .84),f"leg{i}l","p",.02)
         if o.get("adventurer"):
             s.ell(mix(hip,knee,.34)+V(q*.012,0,-.004),V(.083*w,.15,.088*w),f"leg{i}u","p",.04); s.ell(knee+V(0,.012,-.018),V(.054*w,.05,.050*w),f"leg{i}l","p",.03)
             s.ell(low+V(0,.058,.004),V(.081*w,.030,.083*w),f"leg{i}l","p",.012); s.ell(low+V(0,.102,.006),V(.074*w,.026,.076*w),f"leg{i}l","p",.016)
@@ -321,9 +139,11 @@ def legs(M,o):
 def torso(M,o):
     sh=o["shirt"]; w=o.get("bulk",1.); male=o.get("male",True)
     s=rig()
-    s.ell(V(0,1.28,.002),V(.148*w,.135,.096*w**.6),"chest","s",.055); s.ell(V(0,1.11,.004),V((.105 if not male else .112)*w,.12,.078*w),"chest","s",.06)
-    s.cone(V(0,1.0,.004),V(0,1.1,.004),.108*w,.094*w,"root","s",.05); s.cone(V(-.135,1.352,.006),V(.135,1.352,.006),.056,.056,"chest","s",.05)
-    s.cone(V(0,1.37,.012),V(0,1.43,.012),.07,.053,"chest","s",.045)
+    s.ell(V(0,1.265,.004),V(.147*w,.145,.104*w**.6),"chest","s",.055); s.ell(V(0,1.10,.004),V((.104 if not male else .114)*w,.12,.084*w),"chest","s",.06)
+    s.cone(V(0,1.0,.004),V(0,1.1,.004),.110*w,.098*w,"root","s",.05)
+    for q in(-1,1): s.cone(V(q*.030,1.428,.016),V(q*.146,1.346,.010),.046,.056,"chest","s",.045)      # the shoulders slope down from the neck
+    if male:
+        for q in(-1,1): s.ell(V(q*.058*w,1.300,-.040*w**.6),V(.064,.050,.046),"chest","s",.05)
     if not male:
         for q in(-1,1): s.ell(V(q*.05,1.25,-.052),V(.052,.05,.05),"chest","s",.045)
     solid(M,s,480,.011,sh,.06)
@@ -332,14 +152,15 @@ def torso(M,o):
 def collar(M,s,o,col):
     """a soft folded collar or scarf"""
     def ring(y,rx,rz,dip,n=13): return [V(np.sin(a)*rx,y-dip*max(0,np.cos(a))**3,.012-np.cos(a)*rz) for a in np.linspace(-np.pi-.22,np.pi+.22,n)]      # the ends overlap at the nape, so no seam shows
+    fz=1.06*o.get("bulk",1.)**.75
     if o.get("scarf"): tube(M,s,ring(1.447,.058,.064,.028),[.023]*13,col,bone="chest",sides=5)
     else:      # a tall collar, folded over: high at the nape, open at the throat
         tube(M,s,ring(1.474,.062,.066,.052),[.022]*13,mul(col,.94),bone="chest",sides=6); tube(M,s,ring(1.446,.082,.086,.052),[.026]*13,col,bone="chest",sides=6)
     if o.get("scarf"):
         tube(M,s,ring(1.425,.078,.082,.045),[.027]*13,mul(col,.88),bone="chest",sides=5)
-        for dx,L in((-.02,.2),(.035,.15)): lock(M,(V(dx,1.385,-.082),V(dx*1.3,1.33,-.125),V(dx*1.8,1.33-L*.6,-.12),V(dx*2.6,1.33-L,-.118)),.032,V(0,0,-1),"chest",(mul(col,.82),col,mul(col,1.08)),0,.12,"fur",rings=6,th=.22)
+        for dx,L in(() if o.get("outfit") in("elder","healer") else ((-.02,.2),(.035,.15))): lock(M,(V(dx,1.385,-.086*fz),V(dx*1.3,1.33,-.129*fz),V(dx*1.8,1.33-L*.6,-.128*fz),V(dx*2.6,1.33-L,-.124*fz)),.032,V(0,0,-1),"chest",(mul(col,.82),col,mul(col,1.08)),0,.12,"fur",rings=6,th=.22)
     else:
-        for q in(-1,1): lock(M,(V(q*.035,1.437,-.052),V(q*.07,1.43,-.092),V(q*.082,1.395,-.11),V(q*.072,1.36,-.112)),.034,V(q*.2,.3,-1),"chest",(col,mul(col,1.03),mul(col,1.07)),0,0,"leaf",rings=6,th=.16)
+        for q in(-1,1): lock(M,(V(q*.030,1.436,-.056),V(q*.060,1.426,-.098),V(q*.070,1.392,-.118),V(q*.060,1.352,-.122)),.042,V(q*.2,.3,-1),"chest",(col,mul(col,1.02),mul(col,1.04)),0,0,"petal",rings=6,th=.10,line=(.25,.5))
 
 def vest(M,s,o):
     ve=o["vest"]; trim=o.get("vtrim",mul(ve,.6))
@@ -404,8 +225,14 @@ def backpack(M,s,o):
 
 def satchel(M,s,o):
     lt=o["pack"]; path=[V(.14,1.41,.0),V(.085,1.33,-.118),V(-.03,1.18,-.106),V(-.13,1.02,-.108),V(-.18,.94,-.03)]
-    fat=V(1,1,o.get("bulk",1.)**1.15); path=[p*fat for p in path]
-    tube(M,s,path,[.016]*5,mul(lt,.65),bone="chest"); tube(M,s,[p*fat for p in(V(.14,1.41,.0),V(.08,1.33,.125),V(-.04,1.18,.118),V(-.18,.94,.02))],[.016]*4,mul(lt,.65),bone="chest")
+    def laid(pts):
+        out=[]
+        for p in catmull(pts,4):
+            if p[1]>1.02 and p[1]<1.36: o_=V(0,p[1],.008); d=norm(V(p[0],0,p[2]-.008)); r=np.linalg.norm(p-o_); p=o_+d*max(r,np.dot(s.surf(o_,d,.45)-o_,d)+.034)
+            elif p[1]>=1.36: p=p+V(0,.020,0)
+            out.append(p)
+        return out
+    P=laid(path); tube(M,s,P,[.016]*len(P),mul(lt,.65),bone="chest"); P=laid([V(.14,1.41,.0),V(.08,1.33,.125),V(-.04,1.18,.118),V(-.18,.94,.02)]); tube(M,s,P,[.016]*len(P),mul(lt,.65),bone="chest")
     pad(M,V(-.19,.87,-.005),V(.045,.085,.095),lt,"root",3.6,14,8,mul(lt,.75)); pad(M,V(-.20,.92,-.005),V(.05,.038,.1),mul(lt,1.2),"root",3.6,14,6); pad(M,V(-.248,.895,-.005),V(.006,.013,.013),X("#d8b058"),"root",3,8,4)
 
 def robe(M,legs_s,o):
@@ -423,10 +250,10 @@ def robe(M,legs_s,o):
 
 def apron(M,s,o):
     ap=o["apron"]; na=9; ys=[1.27,1.16,1.03,.96,.8,.62,.5]; half=[.085,.10,.125,.14,.15,.155,.15]; P=[];N=[];C=[]
-    zs=[-.130,-.125,-.135,-.145,-.135,-.125,-.12]
+    zs=[-.134,-.130,-.138,-.142,-.126,-.112,-.106]
     for i,y in enumerate(ys):
         for k in range(na):
-            x=(k/(na-1)-.5)*2; P.append(V(x*half[i],y,zs[i]*o.get("bulk",1.)**.6+.05*x*x)); N.append(norm(V(x*.5,0,-1))); C.append(mul(ap,(1.1,1.02,.96,1.0,.96,.9,.72)[i]))
+            x=(k/(na-1)-.5)*2; P.append(V(x*half[i],y,zs[i]*o.get("bulk",1.)**.6+.075*x*x)); N.append(norm(V(x*.7,0,-1))); C.append(mul(ap,(1.1,1.02,.96,1.0,.96,.9,.72)[i]))
     P=np.array(P);F=[]
     for i in range(len(ys)-1):
         for k in range(na-1): q=i*na+k; F+=[(q,q+1,q+na),(q+1,q+na+1,q+na)]
@@ -442,7 +269,7 @@ def ring(M,c,R,r,col,bone,axis=(0,0,1),seg=12,sides=4,squash=1.):
 
 def mantle(M,col,trim,a0,a1,drop,wide,seg=20,fringe=False,back=0.):
     """a cape or shawl lying on the shoulders. a0..a1: angles covered, 0 = front; drop: how far it hangs"""
-    rows=((1.466,.07,.074),(1.44,.205,.118),(1.39,wide+.012,.142),(1.385-drop*.55,wide*1.08,.156),(1.385-drop,wide*.98,.158+back))
+    rows=((1.468,.07,.076),(1.437,.168,.116),(1.380,wide+.012,.142),(1.385-drop*.55,wide*1.08,.156),(1.385-drop,wide*.98,.158+back))
     P=[];N=[];C=[]; na=seg+1
     for i,(y,rx,rz) in enumerate(rows):
         for k,g in enumerate(np.linspace(a0,a1,na)):
@@ -477,10 +304,10 @@ def outfit_elder(M,o):
 def outfit_smith(M,o):
     lea=X("#6b4028"); iron=X("#59606c"); brass=X("#d8a850"); h=o["hair"]
     for q in(-1,1):   # thick sideburns cover the edge of the cropped hair
-        M.tube([V(q*.108,1.66,-.03),V(q*.122,1.60,-.028),V(q*.114,1.54,-.045),V(q*.085,1.50,-.072)],[.012,.019,.021,.012],"head",mul(h,.92),h,7,ridges=.3)
+        M.tube([V(q*.106,1.60,-.040),V(q*.110,1.565,-.040),V(q*.102,1.535,-.050),V(q*.080,1.51,-.068)],[.007,.011,.015,.010],"head",mul(h,.92),h,7,ridges=.3)
     for q in(-1,1):   # goggles pushed up on the brow
-        c=V(q*.042,1.678,-.098); ring(M,c,.026,.008,brass,"head",(q*.25,.55,-1),12,5); M.ball(c+V(0,.002,.002),V(.022,.022,.012),"head",X("#7fc8d8"),.25,8,5)
-    M.tube([V(np.sin(a)*.112,1.676-.02*(1-np.cos(a))*.5,.0-np.cos(a)*.112) for a in np.linspace(.6,2*np.pi-.6,15)],[.009]*15,"head",lea,lea,4)
+        c=V(q*.043,1.690,-.122); ring(M,c,.027,.009,brass,"head",(q*.25,.45,-1),12,5); M.ball(c+V(0,.000,-.002),V(.022,.022,.012),"head",X("#7fc8d8"),.25,8,5)
+    M.tube([V(np.sin(a)*.134,1.688-.03*(1-np.cos(a))*.5,.012-np.cos(a)*.136) for a in np.linspace(.5,2*np.pi-.5,19)],[.010]*19,"head",lea,lea,4)
     for q in(-1,1): M.tube([V(q*.03,1.47,-.12),V(q*.045,1.41,-.135),V(q*.038,1.36,-.142),V(q*.045,1.31,-.145)],[.026,.022,.017,.008],"head",h,mul(h,1.15),7,ridges=.45); ring(M,V(q*.04,1.385,-.14),.02,.006,brass,"head",(0,1,0),8,4)
     for k,(dy,r) in enumerate(((0,1.0),(-.04,.93),(-.076,.82))):   # a layered leather pauldron on the hammer shoulder's partner
         pad(M,V(-.232-.014*k,1.402+dy,.0),V(.072*r,.028,.095*r),mul(lea,1.15-.12*k),"arm0",2.6,14,8)
@@ -556,10 +383,43 @@ def outfit_carter(M,o):
 
 OUTFIT=dict(elder=outfit_elder,smith=outfit_smith,scout=outfit_scout,healer=outfit_healer,carter=outfit_carter)
 
+# how much fuller each part is than the plain figure the clothes are cut for; every person has a build of their own
+BUILD=dict(head=(1.11,1.14,1.11),drop=.012,out=.010,chest=1.05,depth=1.16,waist=1.01,belly=1.05,hips=1.05,arm=1.08,fore=1.16,hand=1.16,thigh=1.09,knee=1.14,calf=1.17,foot=1.16,neck=1.10)
+def build_up(M,o,bones):
+    """fills out the finished figure along its bones: clothes, straps and bags move with the body and keep their own size"""
+    b={**BUILD,**o.get("build",{})}; N=M.names; at={k:np.asarray(v[0],float) for k,v in BONES.items()}; hx,hy,hz=b["head"]; top=V(0,1.47,.006)
+    robed=o.get("robe") is not None
+    def radial(v,a,c,k0,k1,cap):
+        ab=c-a; t=(v-a)@ab/(ab@ab); q=v-(a+np.clip(t,-.3,1.2)[:,None]*ab); q=q-np.outer((q@ab)/(ab@ab),ab)*((t>-.3)&(t<1.2))[:,None]; r=np.linalg.norm(q,axis=1)+1e-6
+        return q*((mix(k0,k1,np.clip(t,0,1))-1)*np.minimum(1.,cap/r))[:,None]
+    def trunk(v):
+        y=v[:,1]; kx=np.interp(y,(.90,1.06,1.24,1.36,1.44),(b["hips"],b["waist"],b["chest"],b["chest"],b["neck"])); kz=np.interp(y,(.90,1.06,1.24,1.36,1.44),(b["hips"],b["belly"],b["depth"],mix(b["depth"],1.,.35),b["neck"]))
+        z=v[:,2]-.004; kb=np.interp(y,(.90,1.06,1.24),(b["hips"],1+(b["belly"]-1)*.25,b["depth"])); kz=np.where((z>0)&(y<1.24),kb,kz); return np.stack([(kx-1)*np.clip(v[:,0],-.17,.17),0*y,(kz-1)*np.clip(z,-.115,.115)],1)      # a belly grows to the front
+    def headed(v): return (v-top)*(V(hx,hy,hz)-1)-V(0,b["drop"],0)
+    def move(v,n):
+        if n in("root","chest"): return trunk(v)
+        if n=="neck": f=smooth(1.40,1.50,v[:,1])[:,None]; return trunk(v)*(1-f)+(headed(v)*V(.6,1,.6))*f
+        if n in("head","eyes","lids"): return headed(v)
+        i="0" if "0" in n else "1"; q=-1 if i=="0" else 1; side=V(q*((b["chest"]-1)*.17+b["out"]),0,0)
+        if n in("arm0","arm1"): return side+radial(v,at[n],at[n+"b"],b["arm"],mix(b["arm"],b["fore"],.5),.075)
+        if n in("arm0b","arm1b","hand1"):
+            w_=V(q*.224,.862,-.008); f=smooth(.875,.845,v[:,1])[:,None]; return side+radial(v,at["arm%sb"%i],w_,mix(b["arm"],b["fore"],.5),b["fore"],.06)*(1-f)+(v-w_)*(b["hand"]-1)*f
+        if n.startswith("foot"): c=at[n]; return (v-c)*V(b["foot"]-1,0,b["foot"]-1)
+        if robed: return trunk(v)*0+radial(v,at[n],at["leg%sl"%i] if n[4]=="u" else at["foot"+i],1.03,1.03,.1)
+        return radial(v,at[n],at["leg%sl"%i],b["thigh"],b["knee"],.105) if n[4]=="u" else radial(v,at[n],at["foot"+i],b["knee"],b["calf"],.13)
+    v=np.concatenate(M.v); j=np.concatenate(M.j); w=np.concatenate(M.w); d=np.zeros_like(v)
+    for k,n in enumerate(N):
+        x=(w*(j==k)).sum(1); hit=x>0
+        if hit.any(): d[hit]+=move(v[hit],n)*x[hit,None]
+    v=v+d; i=0
+    for k in range(len(M.v)): m=len(M.v[k]); M.v[k]=v[i:i+m]; i+=m
+    for n,(p,par) in list(bones.items()):
+        if n not in("root","chest") and not n.startswith(("leg","foot")): bones[n]=(p+move(p[None],n)[0],par)
+
 def human(name,o):
-    """1 unit = 1 m, height about 1.74, facing -Z"""
+    """1 unit = 1 m, height about 1.8, facing -Z"""
     o=dict(o); o={k:(X(v) if isinstance(v,str) and v.startswith("#") else v) for k,v in o.items()}
-    bones=rig().bones; M=Mesh(bones)
+    bones=dict(rig().bones); M=Mesh(bones)
     k0=len(M.v); hs=head(M,o); face_=(M.v[k0],M.f[k0]); hairdo(M,hs,o)
     if o.get("beard"): beard(M,hs,o)
     ts=torso(M,o)
@@ -572,6 +432,7 @@ def human(name,o):
         o["_skin"]=faces.Skin(hs,face_[0],face_[1]); OUTFIT[o["outfit"]](M,o)
     if o.get("apron") is not None: apron(M,ts,o)
     if o.get("pack") is not None: (satchel if o.get("satchel") else backpack)(M,ts,o)
+    build_up(M,o,bones)
     # the outline thins on small parts (straps, buckles, fingers of cloth), so they do not turn into ink
     for i,v in enumerate(M.v): M.a[i]=M.a[i]*np.clip(np.sort(np.ptp(v,axis=0))[1]/.2,.22,.8)
     paint.light(M,strength=.85,reach=.16,soften=o["skin"],low_shade=.7)
@@ -579,13 +440,13 @@ def human(name,o):
 
 BASE=dict(boot="#7e5e42",belt="#6c4d35",pants="#554a42",male=True)
 HUM=dict(
- warden=dict(adventurer=True,short=True,hair="#4e392e",skin="#f6cba6",iris="#5a7fae",style="tousled",shirt="#ece0c4",under="#6f6258",vest="#35536f",vtrim="#8a6442",glove="#544032",bracer="#806042",pack="#896646",pants="#5c4f45",collar="#ece0c4"),
- warden_b=dict(adventurer=True,short=True,hair="#2c2534",skin="#cd9069",iris="#4f9a6a",style="long",male=False,shirt="#e6e8da",under="#6c7080",vest="#76404c",vtrim="#c89a58",glove="#40302c",bracer="#785846",pack="#867258",pants="#3f4652",scarf=True,collar="#c8a058",bulk=.92),
- npc_elder=dict(outfit="elder",hair="#e8e2da",skin="#eabc98",iris="#6a7a6a",style="bun",old=True,male=False,shirt="#4f4a74",robe="#5e5a86",trim="#e4c070",cargo=False,collar="#d8c8a0",scarf=True,bulk=1.04,belt="#8a5a36",face=1.04),
- npc_smith=dict(outfit="smith",hair="#a8401c",skin="#d99c72",iris="#6a4a2a",style="crop",beard=.85,bdrop=.024,shirt="#8f9aa8",pants="#3c3a40",apron="#7a4a2e",bracer="#54382a",glove="#3c2a22",bulk=1.3,face=1.14,sweep=.05),
- npc_scout=dict(outfit="scout",hair="#e8a83c",skin="#f6d2b2",iris="#3f8a68",style="tail",male=False,shirt="#f0e9d8",under="#6a7a5a",vest="#8a5a3a",vtrim="#e0c078",bracer="#86603e",glove="#54402c",pants="#4a5648",scarf=True,collar="#c8663c",bulk=.88,trim="#c8663c",boot="#5c3a28"),
- npc_carter=dict(outfit="carter",adventurer=True,short=True,hair="#c9beaa",skin="#e2ab80",iris="#4a7a6a",style="crop",beard=0,scarf=True,shirt="#efe3c8",under="#9a8466",vest="#c08a34",vtrim="#7a4a2a",glove="#5a3c28",bracer="#7a4a2e",pants="#54503f",collar="#2f7a78",pack="#9a6438",satchel=True,bulk=1.26,face=1.12,belt="#5e3a24",boot="#6a4228"),
- npc_healer=dict(outfit="healer",hair="#6a4428",skin="#ac7452",iris="#5a6a3a",style="tonsure",old=False,beard=.45,bdrop=.022,scarf=True,shirt="#7f5a40",robe="#9a6a48",trim="#e8d8a8",cargo=False,collar="#d8c8a8",bulk=1.14,face=1.1,belt="#e8d8a8"),
+ warden=dict(adventurer=True,short=True,hair="#4e392e",skin="#f6cba6",iris="#5a7fae",style="tousled",shirt="#ece0c4",under="#6f6258",vest="#304960",vtrim="#8a6442",glove="#544032",bracer="#806042",pack="#896646",pants="#4a4039",collar="#ece0c4"),
+ warden_b=dict(build=dict(chest=1.03,depth=1.12,waist=.98,belly=1.0,hips=1.13,arm=1.08,fore=1.12,hand=1.08,thigh=1.16,knee=1.14,calf=1.16,foot=1.12,out=.004),adventurer=True,short=True,hair="#2c2534",skin="#cd9069",iris="#4f9a6a",style="long",male=False,shirt="#e6e8da",under="#6c7080",vest="#76404c",vtrim="#c89a58",glove="#40302c",bracer="#785846",pack="#867258",pants="#3f4652",scarf=True,collar="#c8a058",bulk=.92),
+ npc_elder=dict(build=dict(head=(1.12,1.12,1.12),drop=.026,chest=1.04,depth=1.18,waist=1.14,belly=1.42,hips=1.16,arm=1.10,fore=1.08,hand=1.08,foot=1.12,out=.0),outfit="elder",hair="#e8e2da",skin="#eabc98",iris="#6a7a6a",style="bun",old=True,male=False,shirt="#4f4a74",robe="#5e5a86",trim="#e4c070",cargo=False,collar="#d8c8a0",scarf=True,bulk=1.04,belt="#8a5a36",face=1.04),
+ npc_smith=dict(build=dict(head=(1.06,1.08,1.08),drop=.020,chest=1.12,depth=1.24,waist=1.06,belly=1.34,hips=1.03,arm=1.20,fore=1.30,hand=1.30,thigh=1.12,knee=1.14,calf=1.22,foot=1.24,neck=1.25,out=.026),outfit="smith",hair="#a8401c",skin="#d99c72",iris="#6a4a2a",style="short",beard=.85,bdrop=.024,shirt="#8f9aa8",pants="#3c3a40",apron="#7a4a2e",bracer="#54382a",glove="#3c2a22",bulk=1.3,face=1.14,sweep=.05),
+ npc_scout=dict(build=dict(chest=1.02,depth=1.10,waist=.98,belly=.98,hips=1.10,arm=1.06,fore=1.10,hand=1.06,thigh=1.14,knee=1.10,calf=1.12,foot=1.10,out=.002),outfit="scout",hair="#e8a83c",skin="#f6d2b2",iris="#3f8a68",style="tail",male=False,shirt="#f0e9d8",under="#6a7a5a",vest="#8a5a3a",vtrim="#e0c078",bracer="#86603e",glove="#54402c",pants="#4a5648",scarf=True,collar="#c8663c",bulk=.88,trim="#c8663c",boot="#5c3a28"),
+ npc_carter=dict(build=dict(head=(1.08,1.10,1.08),drop=.018,chest=1.05,depth=1.18,waist=1.20,belly=1.72,hips=1.16,arm=1.12,fore=1.14,hand=1.20,thigh=1.14,knee=1.14,calf=1.12,foot=1.18,out=.008),outfit="carter",adventurer=True,short=True,hair="#c9beaa",skin="#e2ab80",iris="#4a7a6a",style="crop",beard=0,scarf=True,shirt="#efe3c8",under="#9a8466",vest="#c08a34",vtrim="#7a4a2a",glove="#5a3c28",bracer="#7a4a2e",pants="#54503f",collar="#2f7a78",pack="#9a6438",satchel=True,bulk=1.26,face=1.12,belt="#5e3a24",boot="#6a4228"),
+ npc_healer=dict(build=dict(head=(1.10,1.12,1.10),drop=.010,chest=1.06,depth=1.16,waist=1.06,belly=1.14,hips=1.06,arm=1.10,fore=1.12,hand=1.18,foot=1.16,out=.014),outfit="healer",hair="#6a4428",skin="#ac7452",iris="#5a6a3a",style="tonsure",old=False,beard=.45,bdrop=.022,scarf=True,shirt="#7f5a40",robe="#9a6a48",trim="#e8d8a8",cargo=False,collar="#d8c8a8",bulk=1.14,face=1.1,belt="#e8d8a8"),
 )
 if __name__=="__main__":
     a=[n for n in sys.argv[1:] if n in HUM] or list(HUM)
