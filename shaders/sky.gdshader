@@ -69,10 +69,26 @@ void sky() {
 			float fi = float(i); float side; float hh = crag_h(a_, d.y, 1.7 + fi * 3.3, 11.0 + fi * 6.0, 0.085 - fi * 0.04, 0.20 - fi * 0.08, side);
 			float lit = smoothstep(-0.02, 0.02, (side + (hh - d.y) * 2.6) * sun_side + (texture(noise_tex, vec2(a_ * 31.0, d.y * 5.0)).r - 0.5) * 0.3);
 			vec3 rc = mix(vec3(0.10, 0.13, 0.27), vec3(0.25, 0.25, 0.38), lit);
-			float cap = smoothstep(hh - 0.050 - (texture(noise_tex, vec2(a_ * 47.0, d.y * 9.0)).r - 0.5) * 0.06, hh - 0.040, d.y) * step(0.10, hh) * snowy;
-			rc = mix(rc, mix(mix(vec3(0.62, 0.72, 0.92), vec3(1.0, 0.86, 0.80), lit), rc, (1.0 - cap) * (1.0 - snowy * 0.8)), max(cap, snowy * 0.85));
+			// snow peaks are painted in two clean values: cream where the sun takes them, blue in shade, bare rock low down
+			rc = mix(rc, mix(mix(vec3(0.42, 0.53, 0.80), vec3(1.0, 0.91, 0.84), lit), mix(vec3(0.24, 0.30, 0.50), vec3(0.45, 0.45, 0.62), lit), smoothstep(hh - 0.055, hh - 0.075 - (texture(noise_tex, vec2(a_ * 19.0, 0.7)).r - 0.5) * 0.05, d.y)), snowy);
 			rc = mix(rc, horizon.rgb, 0.38 - fi * 0.28); rc = mix(rc, horizon.rgb, smoothstep(0.075 - fi * 0.03, 0.0, d.y));
 			c = mix(c, rc * mix(0.25, 1.0, 1.0 - stars), smoothstep(hh + 0.0015, hh - 0.0015, d.y) * crags * (1.0 - grey * 0.7));
+		}
+	}
+	if (volcano > 0.01 && d.y < 0.5) {     // one great cone stands north of the burnt country: fire in its throat, smoke down the wind
+		float a_ = fract(atan(d.x, d.z) / 6.28318) - 0.5; float x = abs(a_);
+		float jag = (texture(noise_tex, vec2(a_ * 9.0, 0.33)).r - 0.5) * 0.022;
+		float hh = 0.265 * pow(max(1.0 - x / 0.20, 0.0), 1.55) + jag * step(x, 0.19) - 0.008 - smoothstep(0.016, 0.0, x) * 0.022;
+		float up = d.y - 0.20; float drift = a_ - up * 0.55; float wide = 0.012 + max(up, 0.0) * 0.30;
+		float smoke = smoothstep(wide, wide * 0.55, abs(drift + (texture(noise_tex, vec2(a_ * 7.0, d.y * 3.0 - TIME * 0.02)).r - 0.5) * 0.09)) * smoothstep(0.205, 0.235, d.y) * smoothstep(0.50, 0.36, d.y);
+		vec3 sc = mix(vec3(0.20, 0.14, 0.18), vec3(0.46, 0.34, 0.36), step(0.52, texture(noise_tex, vec2(a_ * 11.0, d.y * 5.0 - TIME * 0.035)).r)); sc = mix(sc, vec3(0.95, 0.36, 0.12), smoothstep(0.27, 0.215, d.y));
+		c = mix(c, sc, smoke * volcano * 0.92);
+		if (d.y < hh) {
+			vec3 rc = mix(vec3(0.115, 0.075, 0.11), vec3(0.22, 0.14, 0.17), step(0.0, a_ + (texture(noise_tex, vec2(a_ * 21.0, d.y * 4.0)).r - 0.5) * 0.07));
+			float run = 0.0;
+			for (int i = 0; i < 3; i++) { float fi = float(i); float at = (fi - 1.0) * (hh - d.y) * (0.34 + fi * 0.05) + (texture(noise_tex, vec2(d.y * 5.0 + fi * 0.37, fi * 0.21)).r - 0.5) * 0.022; run = max(run, smoothstep(0.0022, 0.0009, abs(a_ - at)) * smoothstep(0.03 + fi * 0.035, 0.12 + fi * 0.03, d.y)); }
+			rc = mix(rc, vec3(1.0, 0.50, 0.10), run); rc = mix(rc, vec3(1.0, 0.72, 0.28), smoothstep(hh - 0.010, hh, d.y) * step(x, 0.018));
+			c = mix(c, mix(rc, horizon.rgb, smoothstep(0.11, 0.0, d.y) * 0.7), volcano);
 		}
 	}
 	if (lava_haze > 0.01) { c = mix(c, sea.rgb, smoothstep(0.09, 0.0, d.y) * lava_haze); c += vec3(0.20, 0.06, 0.0) * exp(-pow((d.y - 0.045) / 0.032, 2.0)) * lava_haze; }

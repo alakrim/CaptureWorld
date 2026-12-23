@@ -38,6 +38,7 @@ void fragment() {
 		s = mix(s, s * vec3(0.80, 0.92, 0.66), smoothstep(0.52, 0.72, texture(noise_tex, uf * vec2(0.055, 0.021)).r) * 0.45 * step(grass.b, grass.g)); // moss
 		b = (a.ba - 0.5) * 0.7 + (c.ba - 0.5) * 0.40 * near;
 	}
+	s = mix(s, vec3(0.36, 0.66, 0.95), smoothstep(0.82, 0.62, dot(s, vec3(0.3, 0.55, 0.15)) / max(dot(stone, vec3(0.3, 0.55, 0.15)), 0.05)) * smoothstep(0.50, 0.64, min(grass.r, grass.g)) * 0.65);     // old ice lies in the clefts of the frozen country
 	float tf = mix(vc.g, smoothstep(0.70, 0.98, n.y) * 0.50, boulder);
 	float g = smoothstep(0.35, 0.62, tf + ((c.r - 0.5) * 0.7 + (a.r - 0.5) * 0.5) * boulder) * step(0.01, tf);
 	float green0 = smoothstep(0.0, 0.10, grass.g - max(grass.r, grass.b));

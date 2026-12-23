@@ -190,7 +190,7 @@ png((nrm*.5+.5)*255,"normal.bin")
 hx=lambda s:np.array([int(s[i:i+2],16) for i in(1,3,5)],float)
 #            ground A    ground B    rock       grass density, spare
 PAL=dict(verdant_vale=("#6b8b3a","#93a94c","#d8d3c6",1.),whisperwood=("#4f7a40","#6f9348","#b3b39c",.8),mirror_lakes=("#668f45","#8aa754","#cfcabd",.95),sunscar_dunes=("#cda566","#d9b87c","#c98e5e",.04),gloomfen=("#4c6440","#77804a","#7d7c6a",.62),
- stormcrest=("#85803e","#bda255","#7c84a0",.9),frostveil=("#dfe8f0","#c4d5e5","#a8bccd",.05),cinderlands=("#3f3638","#6a5049","#453a40",.05),sunken_coast=("#72a04a","#e4cb90","#d9caac",.6),hollow_deep=("#5a5590","#43808a","#4d4870",.72))
+ stormcrest=("#85803e","#bda255","#7c84a0",.9),frostveil=("#e9ebec","#cbdaf0","#a8bccd",.05),cinderlands=("#a69da0","#c9beb6","#2c262e",.05),sunken_coast=("#72a04a","#e4cb90","#d9caac",.6),hollow_deep=("#5a5590","#43808a","#4d4870",.72))
 col=np.zeros((N,N,3)); rock=np.zeros((N,N,3)); g=np.zeros((N,N)); mixn=np.clip(.5+1.1*n2+.5*fine,0,1)[...,None]
 coastal=ss(.42,.66,mixn[...,0]+.35*fine)[...,None]
 for k,b in enumerate(IDS): a,c,q,d=PAL[b]; w=W[k][...,None]; mx=coastal if b=="sunken_coast" else mixn; col+=w*(hx(a)*(1-mx)+hx(c)*mx); rock+=w*hx(q); g+=W[k]*d
@@ -209,7 +209,7 @@ trod*=h>.8; trod=np.maximum(trod,ss(1.55,1.15,wetm+.45*fine)*.82); g*=1-ss(1.75,
 lava=ss(.035,.0,np.abs(fbm(1/110,2,200))-.012)*ss(.45,.7,W[7])*ss(.86,.93,slope)*(cv>150)*ss(12,20,P); lava=np.maximum(lava,ss(44,36,cv)*ss(110,100,h)); h_l=lava[...,None]; col=col*(1-h_l)+hx("#ff7a1e")*h_l; g*=1-lava
 under=ss(0,-7,h)[...,None]; col=col*(1-under)+hx("#4d8f93")*under; g*=h>.5
 ao=np.clip((h-gaussian_filter(h,5))/7,-1,1)[...,None]; col*=1+.16*ao; shade=1+.05*fine[...,None]
-colm=col*(1-painted)+((hx("#b8935f")*(1-cold)+col*.8*cold)*(1-np.clip(W[9]+W[7],0,1)[...,None])+hx("#8d84c0")*W[9][...,None]+hx("#80685f")*W[7][...,None])*painted; cracks=.26*np.clip(gaussian_filter(lava,7)*5+ss(.02,.30,fbm(1/70,2,205))*.9,0,1)*ss(.5,.8,W[7])*ss(.80,.92,slope)*(1-trod*.6); g=g*(1-.15*W[5]); g=np.maximum(g,W[5]*.32*ss(.66,.76,slope)*(1-ss(.34,.62,trod))*(h>.5)); png(np.stack([g*255,np.maximum(lava,cracks)*255,trod*255,(1-cold[...,0])*255],-1),"aux.bin"); png(np.dstack([rock,W[5]*255])[::4,::4],"rock.bin"); bid[::4,::4].astype("u1").tofile(OUT/"biome.bin")
+colm=col*(1-painted)+((hx("#b8935f")*(1-cold)+col*.8*cold)*(1-np.clip(W[9]+W[7],0,1)[...,None])+hx("#8d84c0")*W[9][...,None]+hx("#554a50")*W[7][...,None])*painted; cracks=.26*np.clip(gaussian_filter(lava,7)*5+ss(.02,.30,fbm(1/70,2,205))*.9,0,1)*ss(.5,.8,W[7])*ss(.80,.92,slope)*(1-trod*.6); g=g*(1-.15*W[5]); g=np.maximum(g,W[5]*.32*ss(.66,.76,slope)*(1-ss(.34,.62,trod))*(h>.5)); png(np.stack([g*255,np.maximum(lava,cracks)*255,trod*255,(1-cold[...,0])*255],-1),"aux.bin"); png(np.dstack([rock,W[5]*255])[::4,::4],"rock.bin"); bid[::4,::4].astype("u1").tofile(OUT/"biome.bin")
 # ---- scatter:  type table must match src/world/props.gd
 TY=["oak","birch","pine","giant","mushtree","palm","cactus","deadtree","snowpine","charred","crystal","coral","stormpine","bush","rock_a","rock_b","rock_c","reeds","fern","berrybush","oreknob","flowerpatch"]
 MIXT=dict(verdant_vale=dict(oak=5,birch=2,bush=7,rock_a=2.2,rock_b=1.6,rock_c=.7,berrybush=1.4),whisperwood=dict(giant=4,oak=6,mushtree=3,fern=12,bush=4,rock_a=1.5,rock_b=1,berrybush=1),mirror_lakes=dict(birch=6,oak=1.5,bush=4,reeds=9,rock_a=2,rock_b=1,berrybush=1),
@@ -341,8 +341,8 @@ for t,x,z,sz,_ in recs:
         i,j=int((x+H)/S),int((z+H)/S); k=W[9][j,i]
         if k>.3: c=hx("#4fb4ff")*.9 if t==TY.index("crystal") else (hx("#b45cf0") if (int(x)+int(z))%2 else hx("#35c8b8"))*.75; a=glow[j-r_:j+r_+1,i-r_:i+r_+1]; np.maximum(a,f_[...,None]*c*min(sz,1.3)*k,out=a)
 # ash lies in pale wind-shaped drifts over black broken slab; the wood floor is mottled moss and needle litter
-ash_=ss(-.04,.22,fbm(1/34,3,611)+.25*fbm(1/9,2,612))*W[7]*(1-trod)*(lava<.05); col=col*(1-ash_[...,None]*.7)+hx("#8e8288")*ash_[...,None]*.7
-slab_=ss(.07,.0,np.abs(fbm(1/16,2,613)))*W[7]*(1-ash_)*(1-trod)*(lava<.05); col=col*(1-slab_[...,None]*.6)+hx("#161018")*slab_[...,None]*.6
+ash_=ss(-.04,.22,fbm(1/34,3,611)+.25*fbm(1/9,2,612))*W[7]*(1-trod)*(lava<.05); col=col*(1-ash_[...,None]*.7)+hx("#c4bcb8")*ash_[...,None]*.7
+slab_=np.maximum(ss(.09,.05,np.abs(fbm(1/16,2,613))),ss(.09,.13,fbm(1/13,3,614)+.3*fbm(1/5,2,615)))*W[7]*(1-trod)*(lava<.05); col=col*(1-slab_[...,None]*.85)+hx("#1c161e")*slab_[...,None]*.85
 col=col*(1-W[1][...,None]*(1-trod[...,None])*(1-np.array([.76,.93,.95])))     # the wood lives in a blue-green shade
 mot_=fbm(1/27,3,621)*W[1]*(1-trod); col=col*(1-ss(.02,.3,mot_)[...,None]*.55)+hx("#1f4a3c")*ss(.02,.3,mot_)[...,None]*.55; col=col*(1-ss(.04,.3,-mot_)[...,None]*.45)+hx("#8a7a3a")*ss(.04,.3,-mot_)[...,None]*.45
 col=col*(1-W[2][...,None]*(1-trod[...,None])*(1-np.array([.88,.98,.98])))     # by the lakes the green turns cool and silvery,

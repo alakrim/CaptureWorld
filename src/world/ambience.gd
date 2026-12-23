@@ -45,6 +45,14 @@ func _lay_mist(at: Vector3) -> void:
 			var x: float = 95.0 + 0.644 * d + 0.765 * u; var z: float = 262.0 - 0.765 * d + 0.644 * u
 			_mist.set_instance_transform(n, Transform3D(Basis(), Vector3(x, W.height_at(x, z) + 7.0, z))); _mist.set_instance_custom_data(n, Color(52.0, 12.0, 1.5, 0)); n += 1
 	_mist.visible_instance_count = n
+## When the wind gusts, loose snow lifts off the ridges about the Warden and trails away down it.
+func _spindrift(dt: float, at: Vector3) -> void:
+	_due[-1] = _due.get(-1, 0.0) + dt * 14.0
+	while _due[-1] >= 1.0:
+		_due[-1] -= 1.0; var W: World = Game.world; var p := at + Vector3(randf_range(-45, 45), 0, randf_range(-45, 45)); var air := Wind.at(p); if air.length() < 0.1: continue
+		var d := air.normalized() * 7.0; p.y = W.height_at(p.x, p.z)
+		if p.y - (W.height_at(p.x - d.x, p.z - d.z) + W.height_at(p.x + d.x, p.z + d.z)) * 0.5 < 0.9: continue      # only off a crest
+		for k in 3: FX.one.put(FX.PUFF, p + Vector3(randf_range(-1, 1), 0.2 + k * 0.15, randf_range(-1, 1)), air * randf_range(0.9, 1.4) + Vector3(0, randf_range(0.3, 1.0), 0), randf_range(1.0, 1.8), 0.25, randf_range(1.2, 2.4), Color(1.0, 0.98, 0.96, 0.55), 0.35, 0.0, 0.0, randf_range(-0.3, 0.3), 1.0, randf() * TAU)
 func _ready() -> void:
 	_build_mist()
 	var n: int = [6, 10, 16][Game.quality]; var pm := PlaneMesh.new(); pm.size = Vector2(0.26, 0.26); pm.subdivide_width = 1; _mm = MultiMesh.new(); _mm.transform_format = MultiMesh.TRANSFORM_3D; _mm.use_colors = true; _mm.use_custom_data = true; _mm.mesh = pm; _mm.instance_count = n + DRAGON
@@ -70,6 +78,7 @@ func _process(dt: float) -> void:
 				if q[0] in [FX.PETAL, FX.LEAF, FX.FLAKE, FX.DOT, FX.PUFF]:
 					var air := Wind.at(p); v = Vector3(0, v.y, 0) + air * {FX.PETAL: 0.55, FX.LEAF: 0.6, FX.FLAKE: 0.3, FX.DOT: 0.16, FX.PUFF: 0.08}[q[0]]
 				var sz: float = q[6] * randf_range(0.7, 1.3); F.put(q[0], p, v + Vector3(randf_range(-0.2, 0.2), randf_range(-0.08, 0.08), randf_range(-0.2, 0.2)), q[5] * randf_range(0.8, 1.2), sz * (0.3 if q[0] == FX.PUFF else 1.0), sz, q[7], q[8], 0.0, 0.0, q[9] * randf_range(-1, 1), 1.0, randf() * TAU)
+	if Game.biome == "frostveil": _spindrift(dt, at)
 	# butterflies wander from flower to flower and scatter when someone runs through them
 	var wings: Array = WINGS.get(Game.biome, []) if calm and not night else []; _mi.visible = calm and not night
 	if _mi.visible:

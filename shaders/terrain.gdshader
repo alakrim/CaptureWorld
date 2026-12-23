@@ -45,9 +45,9 @@ void fragment() {
 		g = mix(g, g * mix(vec3(0.84, 0.76, 0.68), vec3(1.10, 1.08, 1.04), step(0.0, band)), sand * abs(band) * 0.85);
 		if (sand > 0.3 && d < 34.0) { vec2 pc = wp.xz * 3.1; vec2 pi = floor(pc); float ph1 = fract(sin(dot(pi, vec2(41.3, 289.1))) * 43758.5453); vec2 pp = fract(pc) - 0.5 - (vec2(fract(ph1 * 57.0), fract(ph1 * 131.0)) - 0.5) * 0.6; float pr = 0.10 + 0.17 * fract(ph1 * 19.0); float dense = smoothstep(0.42, 0.70, texture(noise_tex, wp.xz * 0.06 + 0.2).r);
 			float pk = step(1.0 - 0.45 * dense, ph1) * smoothstep(pr, pr * 0.6, length(pp * vec2(1.0, 1.4))) * (1.0 - smoothstep(18.0, 34.0, d)) * sand; g = mix(g, mix(vec3(0.46, 0.27, 0.16), vec3(0.90, 0.70, 0.46), smoothstep(0.05, -0.06, pp.y)), pk); }
-		g *= 1.0 + sand * (big * 0.085 * rm) + snow * (big * 0.045 * rm + small * 0.012 * rn * calm);
+		g *= 1.0 + sand * (big * 0.085 * rm) + snow * (big * 0.045 * rm + small * 0.038 * rn * calm);
 		float pale = smoothstep(0.17, 0.25, g0.b / max(g0.r, 0.01) * 0.62); g = mix(g, mix(vec3(0.80, 0.56, 0.27), vec3(0.95, 0.83, 0.60), pale), sand * mix(0.42, 0.62, pale)); g = mix(g, g * mix(vec3(1.10, 0.93, 0.76), vec3(1.02, 0.95, 0.86), pale), sand * smoothstep(0.1, -0.9, big) * 0.5 * rm);
-		g = mix(g, vec3(0.80, 0.87, 0.95), snow * 0.55); g = mix(g, g * vec3(0.80, 0.90, 1.02), snow * smoothstep(0.0, -1.0, big) * 0.6 * rm);
+		g = mix(g, vec3(1.06, 1.02, 0.95), snow * 0.6); g = mix(g, g * vec3(0.80, 0.90, 1.02), snow * smoothstep(0.0, -1.0, big) * 0.6 * rm);
 		rip = wd * (cos(ph + 0.55 * sin(ph)) * (0.20 * sand + 0.04 * snow) * rn * calm + cos(pb + 0.6 * sin(pb)) * (0.16 * sand + 0.13 * snow) * rm);
 	}
 	float lush = smoothstep(0.02, 0.14, g0.g - max(g0.b, g0.r * 0.96)); g = mix(g, g * vec3(1.17, 1.08, 0.72), smoothstep(0.48, 0.80, s2.a) * 0.55 * lush); g = mix(g, g * mix(vec3(0.90, 0.94, 0.98), vec3(0.76, 0.93, 0.90), lush), smoothstep(0.50, 0.18, s2.a) * 0.55);
@@ -62,8 +62,13 @@ void fragment() {
 	vec3 e = mix(g0 * 0.80 + vec3(0.07, 0.06, 0.05), vec3(0.93, 0.82, 0.60), ax.a) * (1.0 + (s1.g - 0.5) * 0.42 * near + (s2.g - 0.5) * 0.46); 
 	float verge = smoothstep(0.12, 0.44, m) * (1.0 - path) * ax.a;     // beside the way the turf is worn down to the sand, with broken blades lying in it
 	g = mix(g, e * vec3(0.90, 0.93, 0.82), verge * clamp(0.35 + (s2.g - 0.5) * 1.4 + (s1.r - 0.5) * 0.9, 0.0, 0.9));
+	// on the snow a road is packed snow with two sled runs pressed into it, not grey gravel
+	float frost = smoothstep(0.50, 0.64, min(g0.r, g0.g)) * smoothstep(-0.02, 0.01, g0.b - g0.r);
+	float run = (1.0 - smoothstep(0.018, 0.050, abs(aux.b + (s2.g - 0.5) * 0.04 - 0.80))) * frost;
+	e = mix(e, mix(vec3(0.80, 0.84, 0.93), vec3(0.95, 0.93, 0.90), smoothstep(0.35, 0.65, s2.g + (s1.r - 0.5) * 0.5 * near)), frost);
 	g = mix(g, e, path); g *= 1.0 - 0.10 * smoothstep(0.30, 0.46, m) * smoothstep(0.62, 0.50, m);
-	float walk = 1.0 - smoothstep(22.0, 40.0, d);
+	g = mix(g, vec3(0.58, 0.69, 0.90), run * (1.0 - smoothstep(60.0, 160.0, d)) * 0.85); g = mix(g, vec3(1.0, 0.98, 0.95), (1.0 - smoothstep(0.015, 0.035, abs(aux.b + (s2.g - 0.5) * 0.04 - 0.735))) * frost * 0.7);
+	float walk = (1.0 - smoothstep(22.0, 40.0, d)) * (1.0 - frost);
 	if (walk > 0.0 && m > 0.12) {
 		float edge = smoothstep(0.95, 0.70, m) * smoothstep(0.24, 0.46, m);     // pebbles are kicked to the sides
 		for (int k = 0; k < 2; k++) {
@@ -128,6 +133,7 @@ void fragment() {
 		vec3 face = fn * (dot(fn, n) < 0.0 ? -1.0 : 1.0); face = normalize(mix(normalize(vec3(n.x, n.y, n.z)), face, 0.75 * (1.0 - smoothstep(140.0, 320.0, d))));
 		vec2 bump; vec3 plain = rock; rock = rock_paint(wp, face, plain, d, 0.88, bump);
 		nn = normalize(face + (w2.x > w2.y ? vec3(0.0, 0.0, bump.x) : vec3(bump.x, 0.0, 0.0)) + vec3(0.0, -bump.y * 0.7, 0.0));
+		float cleft = smoothstep(0.82, 0.62, dot(rock, vec3(0.3, 0.55, 0.15)) / max(dot(plain, vec3(0.3, 0.55, 0.15)), 0.05)) * smoothstep(0.50, 0.64, min(g0.r, g0.g)); rock = mix(rock, vec3(0.36, 0.66, 0.95), cleft * 0.65);
 		ledge = (dot(rock, vec3(0.3, 0.55, 0.15)) / max(dot(plain, vec3(0.3, 0.55, 0.15)), 0.05) - 0.9) * 0.14;
 	}
 	float r = 1.0 - smoothstep(0.69, 0.75, n.y + ledge * 0.7 + (s2.r - 0.5) * 0.10);

@@ -108,7 +108,7 @@
   "temp": -2,
   "fog": "#dcebf6",
   "sky": "#7ab4e0",
-  "ambient": "#c0d4f0",
+  "ambient": "#94aef0",
   "forage": [
    "frost_melon"
   ]
@@ -120,9 +120,9 @@
    "clear": 4
   },
   "temp": 2,
-  "fog": "#c4623e",
+  "fog": "#9a5a52",
   "sky": "#54303c",
-  "ambient": "#b89088",
+  "ambient": "#8c8298",
   "forage": [
    "ember_pepper"
   ]

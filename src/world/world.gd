@@ -9,17 +9,18 @@ var _super := []              # 13 x 13 merged far terrain tiles of 256 m
 var _super_mesh := []
 var _slod := PackedByteArray()
 var meadow: Meadow
-const RADII := {"oak": .36, "birch": .25, "pine": .5, "giant": 1.9, "mushtree": .6, "palm": .4, "cactus": .6, "deadtree": .5, "snowpine": .5, "charred": .5, "crystal": 1.1, "coral": .7, "stormpine": .45, "rock_a": 1.1, "rock_b": 1.3, "rock_c": 2.7, "oreknob": .9, "berrybush": .7}
+const RADII := {"icespire": 3.2, "oak": .36, "birch": .25, "pine": .5, "giant": 1.9, "mushtree": .6, "palm": .4, "cactus": .6, "deadtree": .5, "snowpine": .5, "charred": .5, "crystal": 1.1, "coral": .7, "stormpine": .45, "rock_a": 1.1, "rock_b": 1.3, "rock_c": 2.7, "oreknob": .9, "berrybush": .7}
 ## a region may dress a kind of thing its own way: same collision and harvest, another mesh (chosen by index)
 ## small things lying beside another, picture only: [mesh, every nth, distance, height (NAN = on the ground)]
-const LITTER := {"gloomfen": {"reeds": ["lilypads", 1, 0.0, 0.09]}, "mirror_lakes": {"reeds": ["lilypads", 1, 0.0, 0.11]}, "sunken_coast": {"coral": ["shells", 1, 1.5, NAN], "palm": ["driftwood", 2, 2.6, NAN], "rock_a": ["shells", 1, 2.0, NAN], "flowerpatch": ["shells", 4, 1.3, NAN], "bush": ["driftwood", 9, 2.4, NAN]}}
+const SPIRES := [["icespire", -534.0, -992.0, 1.3, 0.4], ["icespire", -503.0, -999.0, 0.6, 2.6]]
+const LITTER := {"frostveil": {"snowpine": ["drift", 2, 0.9, NAN], "rock_a": ["drift", 2, 0.8, NAN], "rock_b": ["drift", 1, 1.6, NAN], "rock_c": ["drift", 1, 2.8, NAN]}, "gloomfen": {"reeds": ["lilypads", 1, 0.0, 0.09]}, "mirror_lakes": {"reeds": ["lilypads", 1, 0.0, 0.11]}, "sunken_coast": {"coral": ["shells", 1, 1.5, NAN], "palm": ["driftwood", 2, 2.6, NAN], "rock_a": ["shells", 1, 2.0, NAN], "flowerpatch": ["shells", 4, 1.3, NAN], "bush": ["driftwood", 9, 2.4, NAN]}}
 const REGIONAL := {"rock_b": {"sunscar_dunes": ["sandrock_b"], "sunken_coast": ["rock_stack", "rock_b", "rock_b"], "cinderlands": ["basalt_b"], "hollow_deep": ["vine_b"], "mirror_lakes": ["moonstone", "rock_b", "rock_b"]}, "rock_c": {"stormcrest": ["menhir", "rock_c", "menhir"], "sunscar_dunes": ["sandrock_c"], "cinderlands": ["basalt_c"], "hollow_deep": ["vine_c"]}, "crystal": {"frostveil": ["ice_crystal"], "cinderlands": ["ember_crystal"], "hollow_deep": ["great_crystal", "crystal", "great_crystal"]}, "oreknob": {"cinderlands": ["ember_vent", "oreknob"]},
 	"deadtree": {"gloomfen": ["willow", "deadtree", "willow"]}, "mushtree": {"gloomfen": ["lantern_fungus", "lantern_fungus", "mushtree"], "hollow_deep": ["glowcap"]},
 	"bush": {"sunscar_dunes": ["drybush", "drybush", "bones"], "cinderlands": ["charstump", "slabs", "charstump"], "whisperwood": ["bush", "mossroot", "toadstool"], "mirror_lakes": ["lupine", "bush", "lupine"], "gloomfen": ["bogpod", "mossstump", "bogpod"], "stormcrest": ["heather", "slate", "heather", "slate", "fulgurite"], "frostveil": ["rimebush", "cairn", "snowmound", "rimebush", "cairn"], "sunken_coast": ["marram", "hibiscus", "marram", "fancoral"], "hollow_deep": ["glowfrond", "geode", "glowfrond", "sporepod"]}, "flowerpatch": {"sunken_coast": ["marram"], "sunscar_dunes": ["drytuft"], "stormcrest": ["moorgrass", "scree", "moorgrass"]}, "fern": {"hollow_deep": ["glowfrond", "fern", "glowfrond", "sporepod"], "whisperwood": ["fern", "fern", "toadstool", "fern"]},
 	"oak": {"mirror_lakes": ["silverwillow"], "whisperwood": ["mossoak"]}, "oak_b": {"mirror_lakes": ["silverwillow"], "whisperwood": ["mossoak"]}, "oak_c": {"mirror_lakes": ["silverwillow"], "whisperwood": ["mossoak"]}}
 const BUSHY := ["bush", "drybush", "bones", "charstump", "slabs", "toadstool", "mossroot", "lupine", "bogpod", "mossstump", "heather", "slate", "fulgurite", "rimebush", "snowmound", "cairn", "marram", "hibiscus", "fancoral", "glowfrond", "geode", "sporepod"]   # the low shapes of the middle distance
 const SMALL := ["moorgrass", "marram", "hibiscus", "fancoral", "glowfrond", "geode", "sporepod", "scree", "heather", "slate", "fulgurite", "rimebush", "snowmound", "cairn", "drytuft", "lupine", "bogpod", "mossstump", "drybush", "bones", "charstump", "slabs", "toadstool", "mossroot", "bush", "reeds", "fern", "berrybush", "flowerpatch", "coral", "oreknob", "rock_a"]
-const HAS_FAR := ["oak", "birch", "pine", "giant", "mushtree", "palm", "cactus", "deadtree", "snowpine", "charred", "stormpine"]
+const HAS_FAR := ["icespire", "oak", "birch", "pine", "giant", "mushtree", "palm", "cactus", "deadtree", "snowpine", "charred", "stormpine"]
 ## stones and low things that also dot the middle distance of these lands
 const DRESSED := ["verdant_vale", "mirror_lakes", "sunscar_dunes", "cinderlands", "whisperwood", "gloomfen", "stormcrest", "frostveil", "sunken_coast", "hollow_deep"]
 ## what a prop gives: [item, min, max, tool that doubles or unlocks, hits]
@@ -56,6 +57,7 @@ var _water: MeshInstance3D
 var _fx := {}
 var _t := 0.0
 var _last := Vector3(1e9, 0, 0)
+var _under := 0.0
 var _wet := 0.0
 var _flash := 0.0
 var _mix := {}
@@ -73,7 +75,7 @@ func height_at(x: float, z: float) -> float:
 	if fx + fz < 1.0: var a := _h(i, j); return a + (b - a) * fx + (c - a) * fz
 	var d := _h(i + 1, j + 1); return d + (c - d) * (1.0 - fx) + (b - d) * (1.0 - fz)
 ## skies of their own: cloud light and shade, how strongly, a low ceiling, stars by day, sight, colour of the sun
-const MOODS := {"verdant_vale": ["#ffffff", "#b4cfe8", 0.0, 0.0, 0.0, 470.0, "#ffffff"], "cinderlands": ["#e07c4c", "#3a2028", 0.94, 0.42, 0.0, 760.0, "#ffb48a"], "gloomfen": ["#d6dcae", "#5f7c74", 0.85, 0.40, 0.0, 420.0, "#eef0c0"], "hollow_deep": ["#6a66c4", "#1c1c48", 0.95, 0.0, 0.9, 520.0, "#b8c0ff"]}
+const MOODS := {"verdant_vale": ["#ffffff", "#b4cfe8", 0.0, 0.0, 0.0, 470.0, "#ffffff"], "cinderlands": ["#c8705a", "#2c1c28", 0.94, 0.42, 0.0, 760.0, "#ffe0d4"], "gloomfen": ["#d6dcae", "#5f7c74", 0.85, 0.40, 0.0, 420.0, "#eef0c0"], "hollow_deep": ["#6a66c4", "#1c1c48", 0.95, 0.0, 0.9, 520.0, "#b8c0ff"], "frostveil": ["#ffffff", "#b4cfe8", 0.0, 0.0, 0.0, 840.0, "#fff0d2"]}
 const DUST := {"verdant_vale": "#cfd6a4", "whisperwood": "#b9b98e", "mirror_lakes": "#d8dcc0", "sunscar_dunes": "#f0d8a0", "cinderlands": "#8a7470", "frostveil": "#f4faff", "hollow_deep": "#8f86a8", "stormcrest": "#c0c4c8"}
 func dust_color(p: Vector3) -> Color: return Color(DUST.get(biome_at(p.x, p.z), "#d6ccac"))
 var _aux: Image
@@ -111,6 +113,8 @@ func chunk_props(c: int) -> Array:
 			var home := site_pos("hearthwall")
 			if Vector2(x - home.x, z - home.z).length_squared() < 130.0 * 130.0: scale *= 0.45
 		out.append({"i": k, "type": type, "pos": Vector3(x, height_at(x, z), z), "scale": scale, "rot": props_raw[o + 6] / 255.0 * TAU})
+	for q in SPIRES:      # set pieces that are only shapes: something to walk towards
+		if int((q[1] + HALF) / CHUNK) + int((q[2] + HALF) / CHUNK) * NC == c: out.append({"i": -2, "type": q[0], "pos": Vector3(q[1], height_at(q[1], q[2]) - 1.0, q[2]), "scale": q[3], "rot": q[4]})
 	return out
 func props_around(p: Vector3, r: float) -> Array:
 	var out := []; var x0 := int((p.x - r + HALF) / CHUNK); var x1 := int((p.x + r + HALF) / CHUNK); var z0 := int((p.z - r + HALF) / CHUNK); var z1 := int((p.z + r + HALF) / CHUNK)
@@ -389,17 +393,30 @@ func _make_props(cs: Array, far: bool) -> Dictionary:
 			if not far: _litter(q, by)
 			if not by.has(t): by[t] = []
 			by[t].append(q); all.append(q)
-		if not far: _lip(c, by)
+		if not far: _lip(c, by); _poles(c, by)
 	for t in by:
 		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = prop_mesh(t + "_far" if far else t); mm.instance_count = by[t].size()
 		for i in by[t].size(): var q: Dictionary = by[t][i]; q["mm"] = mm; q["mi"] = i; mm.set_instance_transform(i, _xf(q))
-		var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.material_override = prop_mat("fbush" if far and t in BUSHY else (("rock" if t.begins_with("rock_") else "") + ("far" if far else ("small" if t in SMALL and not (t in BUSHY and biome_at(by[t][0].pos.x, by[t][0].pos.z) in DRESSED) else "near")) + ("_still" if not t.begins_with("rock_") and _stony(t) else ""))); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if far or t in ["fern", "reeds", "flowerpatch", "drytuft", "scree", "marram", "moorgrass", "glowfrond"] or (Game.quality == 0 and t in SMALL) else GeometryInstance3D.SHADOW_CASTING_SETTING_ON; node.add_child(mi)
+		var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.material_override = prop_mat("fbush" if far and t in BUSHY else (("rock" if t.begins_with("rock_") else "") + ("far" if far else ("small" if t in SMALL and not (t in BUSHY and biome_at(by[t][0].pos.x, by[t][0].pos.z) in DRESSED) else "near")) + ("_still" if not t.begins_with("rock_") and _stony(t) else ""))); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if far or t in ["fern", "reeds", "flowerpatch", "drytuft", "scree", "marram", "moorgrass", "glowfrond", "drift"] or (Game.quality == 0 and t in SMALL) else GeometryInstance3D.SHADOW_CASTING_SETTING_ON; node.add_child(mi)
 	return {"node": node, "props": all}
 ## Stone and crystal never lean with the wind.
 func _stony(t: String) -> bool:
-	for k in ["crystal", "coral", "cactus", "oreknob", "vent", "rock", "basalt", "shells", "driftwood", "charred", "deadtree", "bones", "charstump", "slabs", "mossroot", "moonstone", "mossstump", "slate", "fulgurite", "snowmound", "cairn", "scree", "fancoral", "geode", "menhir"]:
+	for k in ["crystal", "coral", "cactus", "oreknob", "vent", "rock", "basalt", "shells", "driftwood", "charred", "deadtree", "bones", "charstump", "slabs", "mossroot", "moonstone", "mossstump", "slate", "fulgurite", "snowmound", "cairn", "scree", "fancoral", "geode", "menhir", "drift", "icespire"]:
 		if k in t: return true
 	return false
+## Poles with red cloth stand beside the roads over the snow, so that the way is never lost.
+func _poles(c: int, by: Dictionary) -> void:
+	var x0 := (c % NC) * CHUNK - HALF; var z0 := (c / NC) * CHUNK - HALF
+	for j in 5:
+		for i in 5:
+			var rng := RandomNumberGenerator.new(); rng.seed = hash(Vector2i(int(x0) + i, int(z0) + j))
+			for k in 6:
+				var p := Vector3(x0 + (i + rng.randf()) * CHUNK / 5.0, 0, z0 + (j + rng.randf()) * CHUNK / 5.0); var t := trodden(p.x, p.z)
+				if t < 0.12 or t > 0.45 or biome_at(p.x, p.z) != "frostveil": continue
+				p.y = height_at(p.x, p.z)
+				if not by.has("snowpole"): by["snowpole"] = []
+				by["snowpole"].append({"i": -1, "type": "snowpole", "pos": p, "scale": rng.randf_range(0.9, 1.15), "rot": rng.randf_range(-0.3, 0.3)})
+				break
 ## Reeds and water-worn stones stand in groups at the lip of the lakes; scattered here, nothing to gather.
 func _lip(c: int, by: Dictionary) -> void:
 	var x0 := (c % NC) * CHUNK - HALF; var z0 := (c / NC) * CHUNK - HALF; var n := _shore.get_width()
@@ -421,6 +438,7 @@ func _litter(q: Dictionary, by: Dictionary) -> void:
 	if not here.has(q.type): return
 	var l: Array = here[q.type]; if q.i % int(l[1]) != 0: return
 	var d: Dictionary = q.duplicate(); d.pos += Vector3(cos(q.rot * 3.0), 0, sin(q.rot * 3.0)) * float(l[2])
+	if l[0] == "drift": d.pos = q.pos + Vector3(0.86, 0, 0.50) * float(l[2]) * q.scale; d.rot = -0.53     # snow lies in the lee, all one way
 	if is_nan(l[3]): d.pos.y = height_at(d.pos.x, d.pos.z)
 	else:      # pads float on open water: beside the reed, or a few strides out from it
 		var wet := false
@@ -465,7 +483,8 @@ func _process(dt: float) -> void:
 	var a2 := ang if up else ang + PI; var dir := Vector3(cos(a2) * 0.85, maxf(absf(sin(a2)), 0.22), 0.42 + 0.2 * sin(a2)).normalized(); sun.look_at_from_position(dir * 10.0, Vector3.ZERO, Vector3.UP); sky_mat.set_shader_parameter("sun_dir", dir); sky_mat.set_shader_parameter("sun_col", Color("#fff0c8") if up else Color("#c8d8ff") * 0.5)
 	sun.light_color = Color("#fff3dc").lerp(Color("#ffa257"), gold * 0.88) if up else Color("#8aa8f0"); sun.light_color *= _mix.sc; sun.light_energy = lerpf(0.74, 0.70 + gold * 0.10, day) * (1.0 - o * 0.45) * (1.0 - _mix.dark * 0.62) + _flash * 1.4
 	var amb: Color = (_mix.amb as Color).lerp(Color("#4a62b8"), 1.0 - day); var fill: float = lerpf(0.25, 0.45, day) * (1.0 - _mix.dark * 0.25) + o * 0.10 + _flash * 0.5; var gw := gold * day * (1.0 - o); var sf: Color = amb.lerp(Color("#b2c2e4"), 0.62).lerp(Color("#b79ac8"), gw * 0.70) * fill; var gf: Color = amb.lerp(Color("#d0b478"), 0.5).lerp(Color("#e0905c"), gw * 0.60) * fill * (0.62 + gw * 0.16)
-	RenderingServer.global_shader_parameter_set("moonlit", (1.0 - day) * (1.0 - _mix.dark * 0.5)); RenderingServer.global_shader_parameter_set("glow_far", clampf(maxf(1.0 - day, _mix.dark * 1.4), 0.12, 1.0)); RenderingServer.global_shader_parameter_set("sky_fill", Vector3(sf.r, sf.g, sf.b)); RenderingServer.global_shader_parameter_set("ground_fill", Vector3(gf.r, gf.g, gf.b))
+	RenderingServer.global_shader_parameter_set("moonlit", (1.0 - day) * (1.0 - _mix.dark * 0.5)); RenderingServer.global_shader_parameter_set("glow_far", clampf(maxf(1.0 - day, _mix.dark * 1.4), 0.12, 1.0)); RenderingServer.global_shader_parameter_set("sky_fill", Vector3(sf.r, sf.g, sf.b)); _under = move_toward(_under, 1.0 if Game.biome == "cinderlands" else 0.0, dt * 0.5 if _t > 0.3 else 1.0); gf = gf.lerp(Color(1.0, 0.34, 0.08) * 0.85, _under)     # the burnt country is lit warm from below
+	RenderingServer.global_shader_parameter_set("ground_fill", Vector3(gf.r, gf.g, gf.b))
 	env.ambient_light_color = amb; env.ambient_light_energy = 0.04; env.fog_light_color = hor.lerp(top, 0.44 * day * (1.0 - o) * (1.0 - gold * 0.6)) * (1.0 - 0.31 * day * (1.0 - o * 0.6)) * (1.0 - 0.24 * o); env.fog_light_energy = 1.0; env.fog_density = lerpf(0.86, 1.0, o); env.fog_depth_begin = _mix.fogd * 0.03; env.fog_depth_end = _mix.fogd; env.fog_depth_curve = 0.92; env.fog_sky_affect = 0.0
 	sky_mat.set_shader_parameter("ridges", move_toward(float(sky_mat.get_shader_parameter("ridges") if sky_mat.get_shader_parameter("ridges") != null else 0.0), 1.0 if Game.biome in ["verdant_vale", "whisperwood", "mirror_lakes"] else 0.0, k))
 	for q in [["crags", Game.biome in ["stormcrest", "frostveil"]], ["snowy", Game.biome == "frostveil"], ["volcano", Game.biome == "cinderlands"]]:

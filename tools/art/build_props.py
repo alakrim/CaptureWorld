@@ -76,7 +76,7 @@ def _box(M,c,h,col,bone):
     k=Mesh(["root"]); box(k,c,V(*h),col); v,n,cc,uv,_,_,f=k.arrays(); M.add(v,f,n,cc,uv,bone)
 JOBS={}
 # occlusion per prop: (strength, radius m, ground darkening height m)
-AO=dict(mossoak=(.10,1.0,.9,(.66,.76,.82)),oak=(.10,1.0,.9,(.70,.78,.80)),oak_b=(.10,1.0,.9,(.70,.78,.80)),oak_c=(.10,1.0,.9,(.70,.78,.80)),birch=(.08,1.0,0.,(.74,.80,.82)),giant=(.16,2.0,1.6,(.66,.72,.76)),pine=(.25,1.2,.8),snowpine=(.2,1.2,.6),stormpine=(.25,1.0,.7),palm=(.6,1.2,.8),mushtree=(.5,1.3,.8),glowcap=(.4,1.3,.8),vine_b=(.6,.9,.6),vine_c=(.6,1.5,1.),basalt_b=(.7,1.0,.6,(.6,.55,.62)),basalt_c=(.7,1.5,1.,(.6,.55,.62)),willow=(.35,1.4,.9),silverwillow=(.2,1.4,.9,(.70,.78,.84)),moonstone=(.5,1.2,.7,(.6,.62,.74)),mossstump=(.5,.8,.4),hibiscus=(.25,.5,.35),geode=(.4,.7,.4),slate=(.5,.9,.6,(.55,.58,.68)),cairn=(.5,.6,.4),lantern_fungus=(.3,.6,.4),cactus=(.45,.9,.7),deadtree=(.35,1.,.7),charred=(.35,1.,.7),sandrock_b=(.6,1.0,.6,(.62,.52,.55)),sandrock_c=(.6,1.6,1.,(.62,.52,.55)),bush=(.2,.4,.16),berrybush=(.2,.4,.16),
+AO=dict(mossoak=(.10,1.0,.9,(.66,.76,.82)),oak=(.10,1.0,.9,(.70,.78,.80)),oak_b=(.10,1.0,.9,(.70,.78,.80)),oak_c=(.10,1.0,.9,(.70,.78,.80)),birch=(.08,1.0,0.,(.74,.80,.82)),giant=(.16,2.0,1.6,(.66,.72,.76)),pine=(.25,1.2,.8),snowpine=(.2,1.2,.6),stormpine=(.25,1.0,.7),palm=(.6,1.2,.8),mushtree=(.5,1.3,.8),glowcap=(.4,1.3,.8),vine_b=(.6,.9,.6),vine_c=(.6,1.5,1.),basalt_b=(.85,1.0,.6,(.8,.7,.7)),basalt_c=(.85,1.5,1.,(.8,.7,.7)),willow=(.35,1.4,.9),silverwillow=(.2,1.4,.9,(.70,.78,.84)),moonstone=(.5,1.2,.7,(.6,.62,.74)),mossstump=(.5,.8,.4),hibiscus=(.25,.5,.35),geode=(.4,.7,.4),slate=(.5,.9,.6,(.55,.58,.68)),cairn=(.5,.6,.4),lantern_fungus=(.3,.6,.4),cactus=(.45,.9,.7),deadtree=(.35,1.,.7),charred=(.35,1.,.7),sandrock_b=(.6,1.0,.6,(.62,.52,.55)),sandrock_c=(.6,1.6,1.,(.62,.52,.55)),bush=(.2,.4,.16),berrybush=(.2,.4,.16),
         rock_a=(.8,.7,.3,(.55,.54,.52)),rock_b=(.85,1.1,.5,(.55,.54,.52)),rock_c=(.85,1.9,1.,(.55,.54,.52)),menhir=(.7,2.2,.8,(.55,.56,.68)),menhir_far=(.7,2.2,.8,(.55,.56,.68)),moorgrass=(.2,.4,.16),oreknob=(.7,.6,.35),fern=(.35,.4,.2),reeds=(.3,.5,.45),flowerpatch=(.2,.3,.12),
         **{n:(.55,.9,.6) for n in ("house","house_b","house_c")},**{n:(.6,.55,.35) for n in ("wall","gatepost","forge","well","woodpile","cart","haybale","barrels","crates","workbench","chest","tent","totem","planter","flowerpot","campfire","bench","fence","signpost","lantern_post","pen","laundry")})
 for n,mk in (TREES:=dict(mossoak=T.mossoak,oak=T.oak,oak_b=T.oak_b,oak_c=T.oak_c,birch=T.birch,giant=T.giant,pine=T.PINE,snowpine=I.snowpine,stormpine=T.STORMPINE,mushtree=T.mushtree,palm=T.palm,cactus=D.cactus,deadtree=D.snag("#6e5a48","#bca890"),charred=D.snag("#201a1c","#4c3c38",True),willow=N.willow,silverwillow=N.silverwillow,lantern_fungus=N.lantern_fungus)).items(): JOBS[n]=mk(False); JOBS[n+"_far"]=mk(True)
@@ -100,15 +100,18 @@ def far_stones(cols,parts):
         for c,r,sq in parts: K.octa(M,V(*c),r,lambda p,d: K.ramp(cols,.45+.5*d[1]),rng,.18,squash=sq)
     return f
 JOBS.update(sandrock_b_far=far_stones(["#8a4c2e","#bc7444","#dca266","#eebe84"],[((-.2,.5,0),.75,1.0),((-.1,1.9,0),1.3,.55),((1.05,.6,.45),.6,1.3)]),
-    basalt_b_far=far_stones(["#1c1a22","#3c3a46","#6a6674","#9a929a"],[((-.35,.7,-.15),.7,1.5),((.4,.35,.2),.75,.9)]))
+    basalt_b_far=far_stones(["#0e0c12","#1c1a22","#3c3846","#8a828c"],[((-.35,.7,-.15),.7,1.5),((.4,.35,.2),.75,.9)]))
 JOBS.update(sandrock_c_far=far_stones(["#8a4c2e","#bc7444","#dca266","#eebe84"],[((-.35,1.2,0),1.1,1.5),((0,4.4,.1),2.1,.6),((1.85,1.7,.55),.95,1.7)]),
-    basalt_c_far=far_stones(["#1c1a22","#3c3a46","#6a6674","#9a929a"],[((-.7,1.8,-.3),1.3,1.7),((.7,1.0,.3),1.4,1.0)]),
+    basalt_c_far=far_stones(["#0e0c12","#1c1a22","#3c3846","#8a828c"],[((-.7,1.8,-.3),1.3,1.7),((.7,1.0,.3),1.4,1.0)]),
     rock_c_far=far_stones(["#5a5a60","#86868a","#b4b0a8","#d0ccc0"],[((-.6,1.0,0),1.9,.9),((1.2,.7,.4),1.4,.8)]))
 JOBS.update(rock_stack_far=far_stones(["#6a6258","#9a8c74","#c8b898","#e8dcc0"],[((0,.9,0),1.0,1.5),((.1,2.4,0),.8,.9),((.9,.4,.4),.55,.8)]),
     vine_b_far=far_stones(["#221e40","#3c3868","#5c5890","#7cb4b8"],[((0,1.2,0),.85,1.9),((.6,.4,.3),.6,.9)]),
     vine_c_far=far_stones(["#221e40","#3c3868","#5c5890","#7cb4b8"],[((0,2.4,0),1.5,2.0),((1.1,.8,.5),1.0,1.0)]))
 import prop_lands as _PL
 JOBS.update(menhir=_PL.menhir,menhir_far=lambda M,rng: _PL.menhir(M,rng,True),moorgrass=_PL.moorgrass)
+import prop_frost as _PF
+JOBS.update(drift=_PF.drift,snowpole=_PF.snowpole,icespire=_PF.icespire,icespire_far=lambda M,rng: _PF.icespire(M,rng,True))
+LOD['drift']=lambda M,rng: _PF.drift(M,rng,True)
 LOD['menhir']=lambda M,rng: _PL.menhir(M,rng,True); LOD['moorgrass']=lambda M,rng: _PL.moorgrass(M,rng,True)
 JOBS.update(bush_far=T.bush_horizon,rock_b_far=lambda M,rng: R.rock_b(M,rng,True))
 JOBS.update(vine_b=G.vine_pillar(False),vine_c=G.vine_pillar(True),great_crystal=I.GREAT,basalt_b=E.basalt_b,basalt_c=E.basalt_c,ember_vent=E.ember_vent,ember_crystal=E.EMBER_CRYSTAL,lilypads=N.lilypads,sandrock_b=D.sand_b,sandrock_c=D.sand_c,bush=T.bush,rock_a=R.rock_a,rock_b=R.rock_b,rock_c=R.rock_c,oreknob=R.oreknob,reeds=P.reeds,fern=P.fern,grass=P.grass,flowerpatch=P.flowerpatch,

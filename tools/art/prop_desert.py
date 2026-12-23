@@ -128,13 +128,13 @@ def snag(c0,c1,ember=False):
             for i in range(2 if far else 5):
                 a=i*2*np.pi/5+.3; d=V(np.cos(a),0,np.sin(a)); limb(M,[d*.15+V(0,.45,0),d*.45+V(0,.08,0),d*.95-V(0,.12,0)],[.17,.1,.03],col,4,cap=False)
             M.paint=(0,0)
-            if ember and not far:   # jagged seams of fire splitting the bark
+            if ember:   # jagged seams of fire splitting the bark
                 L=np.array(first); n=len(L)
                 for k in range(5):
                     a=k*1.257+g.uniform(-.3,.3); i0=1+int(g.integers(0,3)); i1=min(n-1,i0+int(g.integers(4,8))); P=[];N=[];C=[]
                     for i in range(i0,i1+1):
                         q=a+(.28 if i%2 else -.28); o=V(np.cos(q),0,np.sin(q)); side=V(-o[2],0,o[0]); rr=np.interp(i/(n-1),[0,1],[.36,.144])*1.09
-                        wd=.045*np.sin(np.pi*(i-i0+.5)/(i1-i0+1))+.004; c=L[i]+o*rr
+                        wd=(.11 if far else .075)*np.sin(np.pi*(i-i0+.5)/(i1-i0+1))+.004; c=L[i]+o*rr
                         P+=[c-side*wd,c+side*wd]; N+=[o,o]; C+=[hexc("#e83a08"),hexc("#ff9a24")]
                     P=np.array(P); F=[]
                     for i in range(i1-i0): v=i*2; F+=[(v,v+1,v+3),(v,v+3,v+2)]

@@ -93,3 +93,39 @@ def cluster(cols,glow,foot=("#3c3a52","#6a6a8a"),snow=False,great=1.):
 CRYSTAL=cluster(["#2a1f6e","#4a44b8","#5c9ae0","#8ef0ff","#e8ffff"],.75)
 ICE=cluster(["#4a7ab8","#7ab4e0","#b4e0f4","#e4f8ff","#ffffff"],.22,("#8aa4c4","#b8cce4"),True)
 GREAT=cluster(["#1c1058","#3a2a9a","#5a6ae0","#6ae8f8","#e8ffff"],.85,("#28283e","#54547a"),False,1.7)
+
+def drift(M,rng,far=False):
+    """a long soft drift with one sharp lip, lying down the wind (the game turns them all one way)"""
+    nx,nz=(7,5) if far else (13,9); P=[];C=[]
+    for i in range(nx):
+        u=i/(nx-1)
+        for j in range(nz):
+            v=j/(nz-1)*2-1; wid=.85*np.sin(np.pi*min(.97,u*.8+.15)); h=.46*np.sin(np.pi*u**.65)*max(0,1-v*v)*(1.0 if v<.15 else .55)
+            P.append((u*3.2-.6,h-.07,v*wid+.18*u*u)); C.append(ramp(["#c3d2ee","#dfe7f4","#f6f2ea","#fffaf0"],np.clip(.62+.55*h-.55*max(0,v-.12),0,1)))
+    P=np.array(P); F=[]
+    for i in range(nx-1):
+        for j in range(nz-1):
+            a=i*nz+j; F+=[(a,a+1,a+nz+1),(a,a+nz+1,a+nz)]
+    F=np.array(F); N=np.zeros_like(P)
+    for f in F:
+        n=np.cross(P[f[1]]-P[f[0]],P[f[2]]-P[f[0]]); N[f]+=n if n[1]>0 else -n
+    N=np.array([norm(n+V(0,.02,0)) for n in N]); M.add(P,M._orient(P,F,N),N,C,(0,0),occ=0.)
+
+def snowpole(M,rng,far=False):
+    """a weathered pole with strips of red cloth that fly down the wind"""
+    limb(M,[V(0,-.2,0),V(.03,2.2,.01)],[.055,.038],lambda p,n: ramp(["#3c2a22","#6a4a34","#8c6848"],np.clip(.5+.5*n[0],0,1)),4 if far else 6,cap=True)
+    for dy,l,w in ((2.12,.85,.12),(1.82,.55,.09)):
+        ribbon(M,[V(.03,dy,0),V(.03+l*.5,dy-.05,.07),V(.03+l,dy-.16,0)],[V(0,1,0)]*3,[w,w*.75,.02],[hexc("#b81c2c"),hexc("#e0343c"),hexc("#ff6450")],[V(0,0,1)]*3,[0,.35,.85])
+    octa(M,V(.02,.04,0),.3,lambda p,d: ramp(["#c3d2ee","#fffaf0"],np.clip(.5+.6*d[1],0,1)),rng,.2,squash=.35)
+
+def icespire(M,rng,far=False):
+    """a cluster of old blue ice as tall as a tower: the thing the road climbs towards"""
+    for i,(x,z,h,r,lx,lz) in enumerate(((0,0,19.,1.9,.02,0),(1.9,.6,12.,1.35,.16,.05),(-1.7,.9,9.,1.2,-.2,.08),(.5,-1.8,7.,1.0,.06,-.2),(-1.2,-1.1,4.5,.8,-.25,-.2),(2.6,-.9,3.6,.7,.35,-.15))):
+        sides=5 if far else 6; a0=rng.uniform(0,6.3); base=V(x,-1.,z); tip=base+V(lx*h,h,lz*h); sh=base+(tip-base)*.74
+        ring=[base+V(np.cos(a0+k*2*np.pi/sides),0,np.sin(a0+k*2*np.pi/sides))*r for k in range(sides)]; up=[sh+(p-base)*.72 for p in ring]
+        for k in range(sides):
+            j=(k+1)%sides
+            for P,F in ((np.array([ring[k],ring[j],up[j],up[k]]),((0,1,2),(0,2,3))),(np.array([up[k],up[j],tip]),((0,1,2),))):
+                mid=P.mean(0); n=norm((mid-base-(tip-base)*np.clip((mid[1]-base[1])/(tip[1]-base[1]),0,1))*V(1,0,1)+V(0,.12 if len(P)==4 else .5,0))
+                face=np.clip(.5+.55*n[0]+.2*n[2],0,1); cols=[ramp(["#3a62b4","#5c9ce0","#9ad8f6","#eefcff"],np.clip(face*.75+.35*(p[1]/h)-.1,0,1)) for p in P]
+                N=np.tile(n,(len(P),1)); M.add(P,M._orient(P,np.array(F),N),N,cols,(.12,0),occ=0.)
