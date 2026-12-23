@@ -15,6 +15,8 @@ var look_yaw := 0.0
 var tilt := Vector2.ZERO     # ground slope under the beast: pitch, roll
 var mat: ShaderMaterial
 var outline: ShaderMaterial
+static var _soft: Shader      # the variants without discard
+static var _osoft: Shader
 var skel: Skeleton3D
 var motion: BeastMotion
 var on_step := Callable()    # called with 0..1 (walk..run) when feet land
@@ -54,8 +56,8 @@ func setup(beast_id: String) -> void:
 	id = beast_id; _wide = 0.0; var d: Dictionary = DB.beasts[id]; body = d.visual.body; size = float(d.visual.size); legs.clear(); wings.clear(); arms.clear(); tails = PackedInt32Array(); trunk = PackedInt32Array()
 	_inner = DB.model(id).instantiate(); add_child(_inner); _inner.scale = Vector3.ONE * size
 	skel = _inner.find_children("*", "Skeleton3D", true, false)[0]
-	if _sh == null: _sh = load("res://shaders/beast.gdshader"); _osh = load("res://shaders/outline.gdshader")
-	mat = ShaderMaterial.new(); mat.shader = _sh; outline = null
+	if _sh == null: _sh = load("res://shaders/beast.gdshader"); _osh = load("res://shaders/outline.gdshader"); _soft = load("res://shaders/beast_solid.gdshader"); _osoft = load("res://shaders/outline_solid.gdshader")
+	mat = ShaderMaterial.new(); mat.shader = _sh; outline = null     # _process picks the variant
 	dress_skin(mat, body, size if Game.quality > 0 else 0.0)
 	if Game.quality > 0: outline = ShaderMaterial.new(); outline.shader = _osh; outline.set_shader_parameter("scale_comp", size); mat.next_pass = outline
 	for m: MeshInstance3D in _inner.find_children("*", "MeshInstance3D", true, false): m.material_override = mat; m.visibility_range_end = 190.0; m.extra_cull_margin = size * 1.5
@@ -167,7 +169,23 @@ func windup(kind: String, secs: float) -> void: motion.windup(kind, secs)
 func strike(kind := "") -> void: motion.release(kind)
 func hurt(away := Vector3.ZERO, force := 0.5) -> void: motion.hurt(away, force)
 func habit(n: String) -> void: motion.habit(n)
+## Drawn without discard (a phone then skips hidden pixels) unless it must dither: thinning out, dissolving, or the
+## lens near enough to cut into it.
+func _cut(yes: bool) -> void:
+	var s: Shader = _sh if yes else _soft
+	if mat.shader != s: mat.shader = s
+	if outline:
+		var o: Shader = _osh if yes else _osoft
+		if outline.shader != o: outline.shader = o
+func _process(_dt: float) -> void:
+	if mat == null or not is_visible_in_tree(): return
+	var cam := get_viewport().get_camera_3d(); if cam == null: return
+	var v = mat.get_shader_parameter("veil"); var d = mat.get_shader_parameter("dissolve"); var f = mat.get_shader_parameter("near_fade")
+	var r := maxf(radius(), height())
+	_cut((v != null and v > 0.0) or (d != null and d > 0.0) or cam.global_position.distance_to(global_position + Vector3(0, height() * 0.5, 0)) - r < 2.6 * (1.0 if f == null else float(f)))
+
 func set_dissolve(v: float) -> void:
+	if v > 0.0: _cut(true)
 	mat.set_shader_parameter("dissolve", v)
 	if outline: outline.set_shader_parameter("fade", 0.0 if v > 0.02 else 1.0)
 func animate(dt: float) -> void:

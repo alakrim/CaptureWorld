@@ -196,7 +196,7 @@ np.array(cl,"<f4").tofile(OUT/"cliffs.bin"); print("cliffs",len(cl),np.bincount(
 np.round((h+30)*200).astype("<u2").tofile(OUT/"height.bin"); h=np.round((h+30)*200)/200-30
 gz,gx=np.gradient(h,S); nl=np.sqrt(gx**2+gz**2+1); nrm=np.stack([-gx/nl,1/nl,-gz/nl],-1); slope=1/nl
 def png(a,name): Image.fromarray(np.clip(np.round(a),0,255).astype("u1")).save(b:=io.BytesIO(),"PNG",compress_level=9); (OUT/name).write_bytes(b.getvalue())
-png((nrm*.5+.5)*255,"normal.bin")
+png((nrm[...,[0,2,1]]*.5+.5)*255,"normal.bin")      # flat directions first: the game keeps only those two and works out the upright one
 hx=lambda s:np.array([int(s[i:i+2],16) for i in(1,3,5)],float)
 #            ground A    ground B    rock       grass density, spare
 PAL=dict(verdant_vale=("#6b8b3a","#93a94c","#d8d3c6",1.),whisperwood=("#4f7a40","#6f9348","#b3b39c",.8),mirror_lakes=("#668f45","#8aa754","#cfcabd",.95),sunscar_dunes=("#cda566","#d9b87c","#c98e5e",.04),gloomfen=("#4c6440","#77804a","#7d7c6a",.62),
@@ -336,7 +336,7 @@ for gx in np.arange(-H+30,H-30,9.0):             # marram stands in thick clumps
         if mr.random()>(.45 if edge else .08): continue
         for k in range(int(mr.integers(3,7)) if edge else int(mr.integers(1,4))):
             px,pz=x+mr.normal(0,1.1),z+mr.normal(0,1.1); i,j=int((px+H)/S),int((pz+H)/S)
-            if h[j,i]>.7 and slope[j,i]>.85 and wetm[j,i]>1.2 and trod[j,i]<.15 and P[j,i]>4 and not any((px-s[0])**2+(pz-s[1])**2<s[2]**2 for s in SITES.values()): recs.append((TF,px,pz,mr.uniform(1.0,1.6),mr.random()))
+            if h[j,i]>.7 and slope[j,i]>.85 and wetm[j,i]>1.2 and trod[j,i]<.15 and P[j,i]>5.5 and not any((px-s[0])**2+(pz-s[1])**2<s[2]**2 for s in SITES.values()): recs.append((TF,px,pz,mr.uniform(1.0,1.6),mr.random()))
 rv=np.random.default_rng(812); PINE_=TY.index("pine")      # rows of small conifers along the sides of the valley view
 for d0 in np.arange(95,340,9.):
     for side in(-1,1):
@@ -354,7 +354,7 @@ recs=[r_ for r_ in recs if not(sea_fan(r_[1],r_[2]) and TY[r_[0]] in("palm","bus
 dr=np.random.default_rng(640)
 def lay(t,x,z,sc):
     i,j=int((x+H)/S),int((z+H)/S)
-    if h[j,i]>.25 and slope[j,i]>.8 and trod[j,i]<.3 and P[j,i]>3.2: recs.append((TY.index(t),x,z,sc,dr.random()))
+    if h[j,i]>.25 and slope[j,i]>.8 and trod[j,i]<.3 and P[j,i]>(5.8 if t=="marram" else 3.2): recs.append((TY.index(t),x,z,sc,dr.random()))
 for x in np.arange(22,205,2.6):                        # marram all along the dune's back, driftwood under it
     cz=1098+.0016*(x-112)**2
     for k in range(int(dr.integers(1,4))): lay("marram",x+dr.normal(0,1.2),cz+7*float(hat(x,cz,fbm(1/45,2,470)))+dr.normal(0,4.5),dr.uniform(1.0,1.7))
@@ -365,7 +365,14 @@ for z in np.arange(1176,1330,5.5):                     # the tide leaves its lin
         if dr.random()<.45: lay("driftwood",x,z,dr.uniform(.7,1.4))
         if dr.random()<.5: lay("marram",x+side*dr.uniform(2,6),z+dr.uniform(-2,2),dr.uniform(.9,1.5))
 for x,z,sz in((97,1114,1.5),(131,1122,1.15),(106,1150,1.0)): recs.append((TY.index("driftwood"),x,z,sz,dr.random()))
-for x,z in((84,1108),(78,1116),(146,1104),(153,1113),(90,1140)): recs.append((TY.index("palm"),x,z,dr.uniform(.9,1.25),dr.random()))
+def lowfoot(x,z): return TY[t_] not in("flowerpatch","marram","footgrass") or IDS[bid[int((z+H)/S),int((x+H)/S)]]!="sunken_coast" or P[int((z+H)/S),int((x+H)/S)]>5.8
+kept=[]
+for r_ in recs:
+    t_=r_[0]
+    if lowfoot(r_[1],r_[2]): kept.append(r_)
+recs=kept
+# palms frame the way to the sea on both hands, leaning in toward it
+for x,z in((96,1064),(90,1076),(94,1090),(127,1068),(134,1083),(130,1097),(88,1118),(83,1127),(141,1112),(145,1126),(92,1146),(148,1148)): recs.append((TY.index("palm"),x,z,dr.uniform(.9,1.25),dr.random()))
 rs=np.random.default_rng(77)
 for (ax_,az_),(bx2,bz2) in zip(TRACK[1:-1],TRACK[2:]):              # a few stones lie at the edges of the track
     d=np.array((bx2-ax_,bz2-az_)); n=np.array((-d[1],d[0]))/np.hypot(*d)

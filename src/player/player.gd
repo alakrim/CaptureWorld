@@ -481,7 +481,13 @@ func _free(from: Vector3, to: Vector3, side: Vector3) -> float:
 	for k in range(1, 13): var s := from.lerp(to, k / 12.0); if s.y < _wall(s, side) + 0.35 or Game.world.in_stone(s, 0.45): return maxf(0.16, (k - 1.0) / 12.0)
 	return 1.0
 func _wall(p: Vector3, side: Vector3) -> float: var s := side * 0.9; return maxf(Game.world.height_at(p.x, p.z), maxf(Game.world.height_at(p.x + s.x, p.z + s.z), Game.world.height_at(p.x - s.x, p.z - s.z)) - 0.9)
-func pose(dt: float) -> void: act = maxf(0.0, act - dt * 2.0); motion.step(dt); _gear()
+func pose(dt: float) -> void: act = maxf(0.0, act - dt * 2.0); motion.step(dt); _gear(); _solid()
+## People are drawn without discard as well, unless the lens is near enough to cut into them (see BeastModel._cut).
+func _solid() -> void:
+	var c := get_viewport().get_camera_3d(); if c == null or mat == null: return
+	var cut := c.global_position.distance_squared_to(global_position + Vector3(0, 1.0, 0)) < 8.4; var s: Shader = load("res://shaders/beast.gdshader" if cut else "res://shaders/beast_solid.gdshader")
+	if mat.shader == s: return
+	mat.shader = s; if mat.next_pass is ShaderMaterial: mat.next_pass.shader = load("res://shaders/outline.gdshader" if cut else "res://shaders/outline_solid.gdshader")
 ## Plays a gesture: throw, chop, pick, wave, point. `act` stays above zero while hands are busy.
 func _stroked(side: float) -> void:
 	if FX.one: FX.one.stroke(global_position, Vector3(-sin(yaw), 0, -cos(yaw)), side)

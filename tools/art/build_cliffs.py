@@ -275,6 +275,11 @@ def far_shell(M,r,h,kind):
         tri([(xs[i],-1.0,zs[i]+lean),(xs[i],top[i],zs[i]-lean*top[i]),(xs[i],top[i],-2.9),(xs[i]+s*.4,-1.0,-2.9)],[(0,1,2),(0,2,3)] if s>0 else [(0,2,1),(0,3,2)],.95 if s<0 else .65,0.)
 
 KIND={(4,0):"wall",(4,1):"terrace",(8,0):"buttress",(8,1):"wall",(13,0):"wall",(13,1):"buttress"}
+def weld(M):
+    """one vertex for corners that agree in everything (place, normal, colour, uv): the flat faces keep their own"""
+    v,n,c,uv,j,w,f=M.arrays(); a=np.concatenate(M.a)
+    _,first,back=np.unique(np.c_[v.astype("<f4"),n.astype("<f4"),(np.c_[c,a]*255).round(),uv.astype("<f4")],axis=0,return_index=True,return_inverse=True)
+    M.v,M.n,M.c,M.uv,M.j,M.w,M.a=[v[first]],[n[first]],[c[first]],[uv[first]],[j[first]],[w[first]],[a[first]]; M.f=[back.reshape(-1)[f]]; M.count=len(first)
 def build(h,v,far):
     r=np.random.default_rng(h*10+v+3); kind=KIND[(h,v)]; M=Mesh(["root"])
     if far: far_shell(M,r,h,kind)
@@ -310,7 +315,7 @@ def build(h,v,far):
         for i in range(4 if v==0 else 1):          # fallen stone here and there, not along every foot
             x=r.uniform(-4.3,4.3); front=max([m.front(x,.3) for m in masses if m.x0-.3<x<m.x1+.3] or [0.])
             scree(M,r,x,front+r.uniform(-.1,.5),r.uniform(.28,.6) if i>0 else r.uniform(.6,min(.95,.45+h*.06)))
-    write_glb(OUT/f"cliff_{h}_{v}{'_far' if far else ''}.glb",M); return sum(len(f) for f in M.f) if isinstance(M.f,list) else len(M.f)
+    weld(M); write_glb(OUT/f"cliff_{h}_{v}{'_far' if far else ''}.glb",M); return sum(len(f) for f in M.f) if isinstance(M.f,list) else len(M.f)
 XS=np.linspace(-4.8,4.8,17)
 def footprint(h,v):
     """how far out the stone reaches at walking height, across the face: world.gd stops people there"""

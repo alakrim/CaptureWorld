@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode specular_disabled;
 #include "res://shaders/heather.gdshaderinc"
 #include "res://shaders/toon.gdshaderinc"
+uniform vec4 fall_pools[3];      // the pools under the falls: x, z, radius, level
 uniform sampler2D height_tex : filter_nearest, repeat_disable;
 uniform sampler2D ground_tex : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D normal_tex : filter_linear_mipmap, repeat_disable;
@@ -14,13 +15,14 @@ uniform float wet = 0.0;
 uniform sampler2D shore_tex : filter_linear_mipmap, repeat_disable;   // metres to open water * 16
 uniform vec3 sky_col : source_color = vec3(0.6, 0.68, 0.74);
 varying vec3 wp; varying float cloud; varying float stony;
+#include "res://shaders/hash.gdshaderinc"
 #include "res://shaders/rockpaint.gdshaderinc"
 #include "res://shaders/wind.gdshaderinc"
 #include "res://shaders/bank.gdshaderinc"
 #include "res://shaders/wetline.gdshaderinc"
 #include "res://shaders/wood.gdshaderinc"
 float hgt(ivec2 p) { vec2 c = texelFetch(height_tex, clamp(p, ivec2(0), ivec2(1600)), 0).rg; return (c.r * 255.0 + c.g * 65280.0) / 200.0 - 30.0; }
-float rnd(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+float rnd(vec2 p) { return hash12(p); }
 void vertex() {
 	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	w.y = hgt(ivec2(round((w.xz + 1600.0) / 2.0))) - UV.y;
@@ -28,7 +30,7 @@ void vertex() {
 }
 void fragment() {
 	vec2 uv = (wp.xz + 1600.0) / 3202.0 + 0.5 / 1601.0;
-	vec3 n = normalize(texture(normal_tex, uv).rgb * 2.0 - 1.0);
+	vec2 nf = texture(normal_tex, uv).rg * 2.0 - 1.0; vec3 n = normalize(vec3(nf.x, sqrt(max(1.0 - dot(nf, nf), 0.0)), nf.y));
 	float d = distance(wp, CAMERA_POSITION_WORLD); float near = 1.0 - smoothstep(30.0, 170.0, d);
 	vec4 s1 = texture(groundp_tex, wp.xz * 0.27); vec4 s2 = texture(groundp_tex, wp.zx * 0.059 + 0.37); vec3 aux = vec3(0.0); vec4 ax = texture(aux_tex, uv); aux = ax.rgb;
 	// meadow: strokes near by, warm and cool patches further out
@@ -44,7 +46,7 @@ void fragment() {
 		// ripple bands: a thin pale crest and a broader shaded trough, plain to see underfoot
 		float band = (smoothstep(0.45, 0.95, small) * 0.75 - smoothstep(0.2, -0.9, small)) * mix(0.55, 1.0, calm) * (1.0 - smoothstep(22.0, 70.0, d));
 		g = mix(g, g * mix(vec3(0.84, 0.76, 0.68), vec3(1.10, 1.08, 1.04), step(0.0, band)), sand * abs(band) * 0.85);
-		if (sand > 0.3 && d < 34.0) { vec2 pc = wp.xz * 3.1; vec2 pi = floor(pc); float ph1 = fract(sin(dot(pi, vec2(41.3, 289.1))) * 43758.5453); vec2 pp = fract(pc) - 0.5 - (vec2(fract(ph1 * 57.0), fract(ph1 * 131.0)) - 0.5) * 0.6; float pr = 0.10 + 0.17 * fract(ph1 * 19.0); float dense = smoothstep(0.42, 0.70, texture(noise_tex, wp.xz * 0.06 + 0.2).r);
+		if (sand > 0.3 && d < 34.0) { vec2 pc = wp.xz * 3.1; vec2 pi = floor(pc); float ph1 = hash12(pi); vec2 pp = fract(pc) - 0.5 - (vec2(fract(ph1 * 57.0), fract(ph1 * 131.0)) - 0.5) * 0.6; float pr = 0.10 + 0.17 * fract(ph1 * 19.0); float dense = smoothstep(0.42, 0.70, texture(noise_tex, wp.xz * 0.06 + 0.2).r);
 			float pk = step(1.0 - 0.45 * dense, ph1) * smoothstep(pr, pr * 0.6, length(pp * vec2(1.0, 1.4))) * (1.0 - smoothstep(18.0, 34.0, d)) * sand; g = mix(g, mix(vec3(0.46, 0.27, 0.16), vec3(0.90, 0.70, 0.46), smoothstep(0.05, -0.06, pp.y)), pk); }
 		g *= 1.0 + sand * (big * 0.085 * rm) + snow * (big * 0.045 * rm + small * 0.038 * rn * calm);
 		float pale = smoothstep(0.17, 0.25, g0.b / max(g0.r, 0.01) * 0.62); g = mix(g, mix(vec3(0.80, 0.56, 0.27), vec3(0.95, 0.83, 0.60), pale), sand * mix(0.42, 0.62, pale)); g = mix(g, g * mix(vec3(1.10, 0.93, 0.76), vec3(1.02, 0.95, 0.86), pale), sand * smoothstep(0.1, -0.9, big) * 0.5 * rm);
@@ -129,7 +131,7 @@ void fragment() {
 	vec3 fn = normalize(cross(dFdx(wp), dFdy(wp))); float ny = n.y; vec3 normal_tex_n = abs(n); n.y = mix(n.y, min(n.y, abs(fn.y)), (1.0 - smoothstep(300.0, 500.0, d)) * smoothstep(0.64, 0.52, abs(fn.y))); // a steep facet is stone, whatever its corners say
 	float slope = 1.0 - smoothstep(0.60, 0.82, n.y);
 	vec3 tn = normalize(mix(normal_tex_n, abs(fn), 0.75 * (1.0 - smoothstep(120.0, 260.0, d)))); vec3 w3 = tn * tn; w3 *= w3; w3.y *= 1.6; w3 /= w3.x + w3.y + w3.z + 1e-5; vec2 w2 = w3.xz;
-	vec3 rock = texture(rock_tex, uv).rgb; vec3 nn = n; float ledge = 0.0;
+	vec4 rt = texture(rock_tex, uv); vec3 rock = rt.rgb; vec3 nn = n; float ledge = 0.0;
 	if (slope > 0.001) { // the same stone as the cliff pieces, turned in the same broad facets
 		vec3 face = fn * (dot(fn, n) < 0.0 ? -1.0 : 1.0); face = normalize(mix(normalize(vec3(n.x, n.y, n.z)), face, 0.75 * (1.0 - smoothstep(140.0, 320.0, d))));
 		vec2 bump; vec3 plain = rock; rock = rock_paint(wp, face, plain, d, 0.88, bump); if (d < 60.0) { vec2 out_ = wp.xz + face.xz * 1.6; rock = rock_foot(rock, wp, wp.y - hgt(ivec2(round((out_ + 1600.0) / 2.0))), g); }
@@ -156,9 +158,19 @@ void fragment() {
 		}
 	}
 	// the storm heights (where rock_tex says the stone is wet) carry drifts of heather, mauve with a broken edge
-	float high = texture(rock_tex, uv).a * (1.0 - r) * (1.0 - path);
+	float high = rt.a * (1.0 - r) * (1.0 - path);
 	if (high > 0.02) { float hm = heather_at(wp.xz, noise_tex) * high; float fleck = texture(noise_tex, wp.xz * 0.9).r;
 		g = mix(g, mix(vec3(0.30, 0.17, 0.27), vec3(0.55, 0.30, 0.46), smoothstep(0.42, 0.60, fleck)), hm * smoothstep(0.30, 0.52, texture(noise_tex, wp.xz * 0.23).r) * 0.75); }
+	// about the foot of a fall the bank is wet dark rock, with moss in cushions on it
+	for (int i = 0; i < 3; i++) {
+		vec4 f = fall_pools[i]; float far_ = length(wp.xz - f.xy) / max(f.z, 0.01) + (s2.r - 0.5) * 0.9;
+		float k = (1.0 - smoothstep(1.6, 2.3, far_)) * (1.0 - smoothstep(f.w + 1.2, f.w + 2.6, wp.y + (s2.g - 0.5) * 2.0));
+		if (k <= 0.0) continue;
+		vec2 pb; vec3 wetrock = rock_planes(wp.xz * 1.7 + wp.y, vec3(0.34, 0.38, 0.38), pb);
+		float moss_ = smoothstep(0.50, 0.57, texture(noise_tex, wp.xz * 0.17 + wp.y * 0.05).r + (s1.r - 0.5) * 0.18);
+		wetrock = mix(wetrock, vec3(0.27, 0.43, 0.12) * (1.0 + (s1.g - 0.5) * 0.8), moss_ * smoothstep(f.w - 0.3, f.w + 0.2, wp.y));
+		g = mix(g, wetrock, k); rock = mix(rock, mix(rock * vec3(0.66, 0.71, 0.73), wetrock, 0.35), k); path *= 1.0 - k;
+	}
 	stony = r;
 	ALBEDO = soft_bright(calm(mix(g, rock, r))) * mix(1.0, 0.72, wet * (1.0 - r * 0.5));
 	NORMAL = normalize((VIEW_MATRIX * vec4(mix(normalize(mix(n, vec3(0.0, 1.0, 0.0), 0.25) - vec3(rip.x, 0.0, rip.y)), nn, r), 0.0)).xyz);
@@ -171,13 +183,13 @@ void fragment() {
 		vec3 melt = mix(vec3(1.0, 0.24, 0.02), vec3(1.0, 0.74, 0.22), smoothstep(0.30, 0.85, 1.0 - pl.g * 0.7 + heat * 0.22 + bank * 0.25)); vec3 skin = mix(vec3(0.20, 0.035, 0.02), vec3(0.62, 0.10, 0.015), smoothstep(0.55, 0.15, pl.r * 0.6 + ps.r * 0.4) + heat * 0.12);
 		EMISSION = mix(melt * 1.25, skin, crust * 0.88) * lava;
 	}
-	EMISSION += ALBEDO * vec3(0.15, 0.14, 0.115) * r * (1.0 - moonlit) * (1.0 - texture(rock_tex, uv).a);
+	EMISSION += ALBEDO * vec3(0.15, 0.14, 0.115) * r * (1.0 - moonlit) * (1.0 - rt.a);
 	// frost and quartz catch the light, one grain at a time
-	if (snow + sand > 0.02 && d < 38.0) { vec2 gc = wp.xz * 9.0; vec2 gi = floor(gc); float gh = fract(sin(dot(gi, vec2(12.9898, 78.233))) * 43758.5453); vec2 gp = fract(gc) - 0.5 - (vec2(fract(gh * 57.0), fract(gh * 131.0)) - 0.5) * 0.6; float gl = step(0.90, gh) * smoothstep(0.16, 0.02, length(gp)) * pow(0.5 + 0.5 * sin(gh * 400.0 + dot(CAMERA_POSITION_WORLD.xz, vec2(2.1, 1.7)) + TIME * 0.9), 6.0); EMISSION += vec3(0.95, 1.0, 1.0) * gl * (snow * 0.9 + sand * 0.35) * (1.0 - r) * (1.0 - smoothstep(16.0, 38.0, d)); }
+	if (snow + sand > 0.02 && d < 38.0) { vec2 gc = wp.xz * 9.0; vec2 gi = floor(gc); float gh = hash12(gi); vec2 gp = fract(gc) - 0.5 - (vec2(fract(gh * 57.0), fract(gh * 131.0)) - 0.5) * 0.6; float gl = step(0.90, gh) * smoothstep(0.16, 0.02, length(gp)) * pow(0.5 + 0.5 * sin(gh * 400.0 + dot(CAMERA_POSITION_WORLD.xz, vec2(2.1, 1.7)) + TIME * 0.9), 6.0); EMISSION += vec3(0.95, 1.0, 1.0) * gl * (snow * 0.9 + sand * 0.35) * (1.0 - r) * (1.0 - smoothstep(16.0, 38.0, d)); }
 	EMISSION += vec3(0.030, 0.048, 0.080) * snow * (1.0 - r);
 	float cr = smoothstep(0.05, 0.22, aux.g) * (1.0 - r) * (1.0 - lava); // cooling crust: embers show in the cracks
 	if (cr > 0.01) { float gap = 1.0 - mix(texture(rockp_tex, wp.xz * 0.075).g, texture(rockp_tex, wp.zx * 0.021 + 0.4).g, 0.35); gap += (s1.r - 0.5) * 0.22 * near + (texture(rockp_tex, wp.xz * 0.31).r - 0.55) * 0.30 * near; float ember = smoothstep(0.24, 0.40, gap) * cr * (0.55 + 0.45 * sin(TIME * 0.7 + s2.r * 14.0)); EMISSION += mix(vec3(1.0, 0.26, 0.03), vec3(1.0, 0.72, 0.25), smoothstep(0.40, 0.85, gap)) * ember * 1.25; ALBEDO *= 1.0 - 0.35 * cr * smoothstep(0.15, 0.45, gap); }
-	float wk = texture(rock_tex, uv).a * r; if (wk > 0.01) { float run = smoothstep(0.52, 0.72, texture(noise_tex, vec2((wp.x + wp.z) * 0.047, wp.y * 0.006)).r); ALBEDO *= 1.0 - wk * run * 0.28; EMISSION += vec3(0.30, 0.40, 0.58) * wk * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0) * 0.30; }     // wet stone, as on the cliff pieces
+	float wk = rt.a * r; if (wk > 0.01) { float run = smoothstep(0.52, 0.72, texture(noise_tex, vec2((wp.x + wp.z) * 0.047, wp.y * 0.006)).r); ALBEDO *= 1.0 - wk * run * 0.28; EMISSION += vec3(0.30, 0.40, 0.58) * wk * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0) * 0.30; }     // wet stone, as on the cliff pieces
 	// rain lies on level ground as a film: in the hollows it takes the sky, and each drop rings it
 	if (wet > 0.01 && d < 90.0) {
 		float low = texture(noise_tex, wp.xz * 0.055).r + path * 0.12 + (s1.r - 0.5) * 0.10;
@@ -185,7 +197,7 @@ void fragment() {
 		if (film > 0.01) {
 			float up = clamp(normalize(CAMERA_POSITION_WORLD - wp).y, 0.0, 1.0);
 			float mirror = 0.12 + 0.34 * pow(1.0 - up, 3.0);
-			vec2 cq = wp.xz * 2.4; vec2 ci = floor(cq); float h = fract(sin(dot(ci, vec2(12.9898, 78.233))) * 43758.5453); float beat = TIME * 1.4 + h * 7.0; float age = fract(beat); float falls = step(fract(h * 13.0 + floor(beat) * 0.618), 0.42);   // not every cell, every time
+			vec2 cq = wp.xz * 2.4; vec2 ci = floor(cq); float h = hash12(ci); float beat = TIME * 1.4 + h * 7.0; float age = fract(beat); float falls = step(fract(h * 13.0 + floor(beat) * 0.618), 0.42);   // not every cell, every time
 			vec2 cp = fract(cq) - 0.5 - (vec2(fract(h * 57.0), fract(h * 131.0)) - 0.5) * 0.3;
 			float ring = smoothstep(0.055, 0.0, abs(length(cp) - age * 0.34)) * (1.0 - age) * (1.0 - smoothstep(10.0, 24.0, d)) * falls;
 			ALBEDO *= 1.0 - film * mix(0.45, 0.25, path);

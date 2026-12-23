@@ -237,8 +237,9 @@ func _ready() -> void:
 	if headless: return
 	var ht := Image.create_from_data(1601, 1601, false, Image.FORMAT_RG8, h_raw); _tex.height = ImageTexture.create_from_image(ht)
 	for n in ["ground", "normal", "aux", "rock", "shore", "wood"]:
-		var im := Image.new(); im.load_png_from_buffer(FileAccess.get_file_as_bytes("res://assets/world/%s.bin" % n)); if n == "aux": _aux = im.duplicate()
+		var im := Image.new(); im.load_png_from_buffer(FileAccess.get_file_as_bytes("res://assets/world/%s.bin" % n)); if n == "aux": _aux = im.duplicate(); _aux.convert(Image.FORMAT_RGB565)     # read for one value only: half the memory
 		if n == "shore": _shore = im.duplicate()
+		if n == "normal": im.convert(Image.FORMAT_RG8)
 		im.generate_mipmaps(); _tex[n] = ImageTexture.create_from_image(im)
 	for n in ["rockp", "groundp", "clouds"]:
 		var im2 := Image.new(); im2.load_png_from_buffer(FileAccess.get_file_as_bytes("res://assets/paint/%s.bin" % n)); im2.generate_mipmaps(); _tex[n] = ImageTexture.create_from_image(im2)
@@ -254,6 +255,8 @@ func _ready() -> void:
 		if hi < -16.0: _chunks.append(null); m.free(); continue
 		m.custom_aabb = AABB(Vector3(0, lo - 14, 0), Vector3(CHUNK, hi - lo + 24, CHUNK)); add_child(m); _chunks.append(m)
 	_merge_far()
+	var falls := PackedVector4Array(); for q in meta.pools: falls.append(Vector4(q.x, q.z, q.r, q.y))
+	_terrain_mat.set_shader_parameter("fall_pools", falls)
 	pool_mat = _water_mat.duplicate(); for k in [["tint_depth", 1.7], ["shore", 0.09], ["wave", 0.15], ["soft", 1.0], ["shallow", Color(0.34, 0.82, 0.82)], ["deep", Color(0.05, 0.34, 0.60)]]: pool_mat.set_shader_parameter(k[0], k[1])
 	_water = MeshInstance3D.new(); var pm := PlaneMesh.new(); pm.size = Vector2(2600, 2600); pm.subdivide_width = 60; pm.subdivide_depth = 60; _water.mesh = pm; _water.material_override = _water_mat; _water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(_water)
 	_build_cliffs(); meadow = Meadow.new(); add_child(meadow); meadow.build(self); _build_sky(); _build_weather(); _build_altars(); var marks := Landmarks.new(); add_child(marks); marks.build(self); add_child(Ambience.new()); add_child(WindLines.new())
@@ -299,6 +302,60 @@ func _prop_lod(m: Mesh) -> Mesh:
 	if not mid.is_empty(): lods[0.05] = mid
 	if not low.is_empty(): lods[0.2] = low
 	a[Mesh.ARRAY_INDEX] = full; var out := ArrayMesh.new(); out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], lods); return out
+# A shader with discard stops a phone's chip from rejecting hidden pixels, so rock and plain props are drawn by the
+# variant without it and swapped for the dithering one only while they may stand between the lens and the Warden.
+var _solid := {}             # dithering material -> the same without discard
+var _hiders: Array = []      # [instance, without, with, box in the world or null, is rock]
+var _cards := {}             # mesh -> does it carry leaf cut-outs
+var _hide_t := 0
+var _nearby: Array = []
+func watch(mi: GeometryInstance3D) -> void:
+	var m := mi.material_override as ShaderMaterial; if m == null or m.shader == null: return
+	var path := m.shader.resource_path; var rock := path == "res://shaders/rock.gdshader"
+	if not rock and path != "res://shaders/prop.gdshader": return
+	var mesh: Mesh = (mi as MultiMeshInstance3D).multimesh.mesh if mi is MultiMeshInstance3D else (mi as MeshInstance3D).mesh
+	if mesh == null or (not rock and _has_cards(mesh)): return
+	if not _solid.has(m):
+		var s := m.duplicate() as ShaderMaterial; s.shader = load(path.replace(".gdshader", "_solid.gdshader")); _solid[m] = s
+	mi.material_override = _solid[m]
+	var near_limit = m.get_shader_parameter("near_limit")
+	if mi.visibility_range_begin > 0.0 or (near_limit != null and near_limit > 0.0): return     # never near the lens
+	_hiders.append([mi, _solid[m], m, null, rock])
+func _has_cards(mesh: Mesh) -> bool:
+	if not _cards.has(mesh):
+		var found := false
+		for s in mesh.get_surface_count():
+			var uv2 = mesh.surface_get_arrays(s)[Mesh.ARRAY_TEX_UV2]
+			if uv2 != null:
+				for v in uv2: if v.x > 0.0: found = true; break
+		_cards[mesh] = found
+	return _cards[mesh]
+# Only what stands within 60 m is tested; that list is drawn up anew three times a second.
+func _unhide() -> void:
+	_hide_t += 1; var cam := get_viewport().get_camera_3d()
+	if _hide_t % 2 != 0 or cam == null or main.player == null: return
+	var eye := cam.global_position; var head: Vector3 = main.player.global_position + Vector3(0, 1.2, 0); var lock = main.player.lock
+	var reach := clampf(eye.distance_to(head) * 0.42, 1.6, 6.5) + 2.4
+	if _hide_t % 20 == 0 or _nearby.is_empty():
+		_nearby.clear(); _hiders = _hiders.filter(func(h): return is_instance_valid(h[0]) and (h[0].material_override == h[1] or h[0].material_override == h[2]))     # not repainted by its owner
+		for h in _hiders:
+			var mi: GeometryInstance3D = h[0]
+			if not mi.is_inside_tree(): continue
+			if h[3] == null: h[3] = mi.global_transform * mi.get_aabb()
+			var b: AABB = h[3]
+			if head.distance_squared_to(head.clamp(b.position, b.end)) < 3600.0: _nearby.append(h)
+			elif mi.material_override != h[1]: mi.material_override = h[1]
+	for h in _nearby:
+		if not is_instance_valid(h[0]): continue
+		var mi: GeometryInstance3D = h[0]
+		var box: AABB = (h[3] as AABB).grow(1.8)
+		var cut: bool = box.intersects_segment(eye, head) != null or box.has_point(eye)
+		if not cut and not h[4]:      # props also open round the lens itself, and towards a beast held in a fight
+			cut = eye.distance_squared_to(eye.clamp(box.position, box.end)) < reach * reach
+			if not cut and lock and is_instance_valid(lock): cut = (h[3] as AABB).grow(lock.model.radius() * 1.1 + 1.6).intersects_segment(eye, lock.mid()) != null
+		var want: ShaderMaterial = h[2] if cut else h[1]
+		if mi.material_override != want: mi.material_override = want
+
 func prop_mat(kind: String) -> ShaderMaterial:
 	if not _mats.has(kind):
 		if kind.begins_with("rock"):
@@ -331,7 +388,7 @@ func _build_cliffs() -> void:
 			var L: Array = set_[k]; var mid := Vector3.ZERO; for t in L: mid += t.origin
 			mid /= L.size(); var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = prop_mesh("cliff_%d_%d" % [[4, 8, 13][k.z / 2], k.z % 2] if set_ == near else "cliff_%d_0_far" % [4, 8, 13][k.z]); mm.instance_count = L.size()
 			for i in L.size(): mm.set_instance_transform(i, Transform3D(L[i].basis, L[i].origin - mid))
-			var m := MultiMeshInstance3D.new(); m.multimesh = mm; m.material_override = mat; m.position = mid; m.visibility_range_begin = 0.0 if set_ == near else reach; m.visibility_range_end = reach if set_ == near else [500.0, 800.0, 1200.0][Game.quality] * [0.38, 0.55, 1.0][k.z]; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if set_ == near else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(m)
+			var m := MultiMeshInstance3D.new(); m.multimesh = mm; m.material_override = mat; m.position = mid; m.visibility_range_begin = 0.0 if set_ == near else reach; m.visibility_range_end = reach if set_ == near else [500.0, 800.0, 1200.0][Game.quality] * [0.38, 0.55, 1.0][k.z]; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if set_ == near else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(m); watch(m)
 func _build_altars() -> void:
 	for s in meta.sites:
 		if s == "hearthwall": continue
@@ -363,9 +420,9 @@ func place_many(n: String, at: Array, shadows := true) -> void:
 	if headless: return
 	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = prop_mesh(n); mm.instance_count = at.size()
 	for i in at.size(): mm.set_instance_transform(i, at[i])
-	var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.material_override = prop_mat("solid"); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(mi)
+	var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.material_override = prop_mat("solid"); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(mi); watch(mi)
 func place_static(n: String, p: Vector3, rot: float, sc := 1.0, parent: Node = null) -> MeshInstance3D:
-	var m := MeshInstance3D.new(); m.mesh = prop_mesh(n) if not headless else null; m.material_override = prop_mat("solid") if not headless else null; m.position = p; m.rotation.y = rot; m.scale = Vector3.ONE * sc; (parent if parent else self).add_child(m); return m
+	var m := MeshInstance3D.new(); m.mesh = prop_mesh(n) if not headless else null; m.material_override = prop_mat("solid") if not headless else null; m.position = p; m.rotation.y = rot; m.scale = Vector3.ONE * sc; (parent if parent else self).add_child(m); watch(m); return m
 
 func _build_sky() -> void:
 	var we := WorldEnvironment.new(); env = Environment.new(); we.environment = env; add_child(we); sky_mat = ShaderMaterial.new(); sky_mat.shader = load("res://shaders/sky.gdshader"); sky_mat.set_shader_parameter("noise_tex", _tex.noise); sky_mat.set_shader_parameter("cloud_tex", _tex.clouds)
@@ -433,7 +490,7 @@ func _make_props(cs: Array, far: bool) -> Dictionary:
 	for t in by:
 		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = prop_mesh(t + "_far" if far else t); mm.instance_count = by[t].size()
 		for i in by[t].size(): var q: Dictionary = by[t][i]; q["mm"] = mm; q["mi"] = i; mm.set_instance_transform(i, _xf(q))
-		var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.material_override = prop_mat("fbush" if far and t in BUSHY else (("rock" if t.begins_with("rock_") else "") + ("far" if far else ("small" if t in SMALL and not (t in BUSHY and biome_at(by[t][0].pos.x, by[t][0].pos.z) in DRESSED) else "near")) + ("_still" if not t.begins_with("rock_") and _stony(t) else ""))); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if far or t in ["fern", "reeds", "flowerpatch", "drytuft", "scree", "marram", "moorgrass", "glowfrond", "drift"] or (Game.quality == 0 and t in SMALL) else GeometryInstance3D.SHADOW_CASTING_SETTING_ON; node.add_child(mi)
+		var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.material_override = prop_mat("fbush" if far and t in BUSHY else (("rock" if t.begins_with("rock_") else "") + ("far" if far else ("small" if t in SMALL and not (t in BUSHY and biome_at(by[t][0].pos.x, by[t][0].pos.z) in DRESSED) else "near")) + ("_still" if not t.begins_with("rock_") and _stony(t) else ""))); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if far or t in ["fern", "reeds", "flowerpatch", "drytuft", "scree", "marram", "moorgrass", "glowfrond", "drift"] or (Game.quality == 0 and t in SMALL) else GeometryInstance3D.SHADOW_CASTING_SETTING_ON; node.add_child(mi); watch(mi)
 	return {"node": node, "props": all}
 ## Stone and crystal never lean with the wind.
 func _stony(t: String) -> bool:
@@ -520,6 +577,7 @@ func shake_prop(q: Dictionary) -> void:
 var hour := -1.0               # a picture may be lit for another hour than the world is at
 func _process(dt: float) -> void:
 	if headless: return
+	if main: _unhide()
 	Game.adapt(dt)
 	_t += dt
 	var c: float = hour if hour >= 0.0 else Game.P.clock; var ang := (c - 0.25) * TAU; var alt := sin(ang); var day := smoothstep(-0.16, 0.10, alt); var gold := smoothstep(0.0, 0.75, 1.0 - absf(alt - 0.10) / 0.36)

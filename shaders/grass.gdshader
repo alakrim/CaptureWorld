@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled, specular_disabled;
 #include "res://shaders/toon.gdshaderinc"
+#include "res://shaders/hash.gdshaderinc"
 // One blade is a bent centre line; its width always turns to the lens, so a meadow never thins out to wires.
 // NORMAL: direction of growth. UV: signed half width, height along the blade. COLOR: tone, petal, which petal colour.
 #include "res://shaders/wind.gdshaderinc"
@@ -30,7 +31,7 @@ void vertex() {
 	vec2 o = MODEL_MATRIX[3].xz; vec2 fwd = -normalize(INV_VIEW_MATRIX[2].xz + vec2(1e-4)); vec2 ctr = player_pos.xz + fwd * area * mix(0.17, 0.30, smoothstep(28.0, 36.0, area));
 	o += floor((ctr - o) / area + 0.5) * area;
 	vec2 uv = (o + 1600.0) / 3202.0 + 0.5 / 1601.0;
-	float dens = textureLod(aux_tex, uv, 0.0).r; float r = fract(sin(dot(floor(o * 3.0), vec2(12.9898, 78.233))) * 43758.5453);
+	float dens = textureLod(aux_tex, uv, 0.0).r; float r = hash12(floor(o * 3.0));
 	float edge = smoothstep(area * 0.5, area * mix(0.26, 0.36, smoothstep(28.0, 36.0, area)), distance(o, ctr) * mix(0.86, 1.14, r)); float gy = ground(o);
 	float tall = textureLod(noise_tex, o * 0.021, 0.0).r;
 	float bank = bank_at(textureLod(ground_tex, uv, 0.0).rgb, gy, shore_dist(shore_tex, uv), r - 0.5) * (1.0 - smoothstep(3.5, 5.0, gy));
@@ -49,6 +50,7 @@ void vertex() {
 	vec2 eye = CAMERA_POSITION_WORLD.xz; vec2 line = player_pos.xz - eye; float s_ = clamp(dot(o - eye, line) / max(dot(line, line), 0.01), 0.0, 1.0); float lane = smoothstep(1.5, 0.6, distance(o, eye + line * s_)) * step(s_, 0.97);
 	float room = (mix(CAMERA_POSITION_WORLD.y, player_pos.y + 0.30, s_) - gy) / 0.80; k = mix(k, min(k, max(room, 0.16)), lane);
 	k = mix(k, min(k, max((CAMERA_POSITION_WORLD.y - 0.32 * cd - gy) / 0.80, 0.22)), smoothstep(5.0, 3.0, cd));
+	if (k <= 0.001) { VERTEX = vec3(0.0); col = vec3(0.0); glow = vec3(0.0); cloud = 0.0; } else {     // a blade that is not there costs no more than that
 	vec3 v = mat3(MODEL_MATRIX) * VERTEX * k; vec3 grow = normalize(mat3(MODEL_MATRIX) * NORMAL);
 	float gust = wind_gust(o) * min(wind, 1.6); float t = TIME * (1.6 + wind * 0.4);
 	float h = UV.y; float hh = clamp(VERTEX.y / 0.72, 0.0, 1.0); vec2 bend = (wind_dir * (0.08 * wind + gust * 0.62) + 0.05 * vec2(sin(t + o.x), cos(t * 1.2 + o.y)) * wind + wind_dir * sin(t * 2.6 - dot(o, wind_dir) * 1.4) * 0.07 * gust) * k;
@@ -65,7 +67,8 @@ void vertex() {
 	vec3 wpos = vec3(o.x, gy - 0.04, o.y) + v;
 	vec3 look = normalize(CAMERA_POSITION_WORLD - wpos); vec3 side = cross(grow, look); side = normalize(side + vec3(1e-4, 0.0, 0.0));
 	wpos += side * UV.x * k * wk * (1.0 + cd * 0.022);
-	VERTEX = (inverse(MODEL_MATRIX) * vec4(wpos, 1.0)).xyz; NORMAL = inverse(mat3(MODEL_MATRIX)) * vec3(0.0, 1.0, 0.0);
+	mat3 turn = mat3(MODEL_MATRIX); float sq = dot(turn[0], turn[0]);     // turned and evenly scaled: its inverse is its transpose
+	VERTEX = transpose(turn) * (wpos - MODEL_MATRIX[3].xyz) / sq; NORMAL = vec3(0.0, 1.0, 0.0);
 	vec3 g = soft_bright(textureLod(ground_tex, uv, 0.0).rgb);
 	g = mix(g, soft_bright(bank_green(textureLod(ground_tex, uv, 0.0).rgb)), bank * (1.0 - smoothstep(0.02, 0.35, dens - bank * 0.85)));
 	// a soft continuous meadow: dark at the foot, sun-caught tips, drifts of olive and of cool green
@@ -92,6 +95,7 @@ void vertex() {
 	float deep = smoothstep(0.03, 0.12, g.b - g.r) * smoothstep(0.55, 0.35, g.b); float pulse = 0.72 + 0.28 * sin(TIME * 0.8 + o.x * 0.21 + o.y * 0.17);
 	vec3 lamp = mix(vec3(0.10, 0.62, 0.70), vec3(0.46, 0.28, 0.86), smoothstep(0.42, 0.58, patchy)); glow = lamp * deep * pulse * (COLOR.g > 0.25 ? 0.75 : h * h * h * mix(0.22, 1.35, step(0.72, COLOR.r)));
 	cloud = mix(0.60, 1.0, smoothstep(0.40, 0.56, textureLod(noise_tex, o * 0.00115 - cloud_off, 0.0).r));
+	}
 }
 void fragment() { ALBEDO = calm(col); EMISSION = glow; ROUGHNESS = 1.0; NORMAL = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz); }
 void light() { toon_light(NORMAL, LIGHT, VIEW, ATTENUATION * cloud, LIGHT_COLOR, ALBEDO, LIGHT_IS_DIRECTIONAL, 0.0, DIFFUSE_LIGHT, SPECULAR_LIGHT); }
