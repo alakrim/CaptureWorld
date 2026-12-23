@@ -459,7 +459,7 @@ func _set_stage() -> void:
 		var b := Studio.bounds(m)
 		# as large as the card is wide, judged by what the lens sees: a tail that points away from it takes little room
 		var seen := b.size.x * cos(TURN[i]) + b.size.z * absf(sin(TURN[i])) * 0.8
-		var k := minf(1.42 / maxf(b.size.y, 0.1), 1.6 / maxf(seen, 0.1))
+		var k := minf(1.24 / maxf(b.size.y, 0.1), 1.6 / maxf(seen, 0.1))
 		m.scale = Vector3.ONE * k
 		for mt in [m.mat, m.outline]: if mt: mt.set_shader_parameter("near_fade", 0.3)
 		_beasts[id] = {"m": m, "home": Vector3.ZERO, "low": b.position.y * k, "forward": 1.0 if id == pick else 0.0}
