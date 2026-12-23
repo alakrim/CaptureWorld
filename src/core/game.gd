@@ -194,7 +194,8 @@ func capture(b: Dictionary) -> void:
 	for q in P.party: q["witnessed"] = int(q.get("witnessed", 0)) + 1
 	if P.party.size() < 5: P.party.append(b)
 	else: P.box.append(b)
-	var d: Dictionary = DB.beasts[b.id]; gain_xp(int(20 + d.capture.difficulty * 1.6 + b.level * 3) * (2 if int(P.caught[b.id]) == 1 else 1)); journal      # the first of its kind teaches the most.emit("capture", b.id, 1, {}); party_changed.emit(); save()
+	# the first of its kind teaches the most
+	var d: Dictionary = DB.beasts[b.id]; gain_xp(int(20 + d.capture.difficulty * 1.6 + b.level * 3) * (2 if int(P.caught[b.id]) == 1 else 1)); journal.emit("capture", b.id, 1, {}); party_changed.emit(); save()
 func feed(b: Dictionary, i: String) -> bool:
 	if DB.items[i].kind != "bait" or not take(i): return false
 	var d: Dictionary = DB.beasts[b.id]; var fav: bool = i in d.likes; b.fed += 1
