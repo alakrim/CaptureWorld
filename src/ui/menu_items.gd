@@ -22,14 +22,23 @@ static func _split(m: GameMenu) -> Array:
 	return [shelf, card]
 
 ## Big picture, name and a line, at the top of a card.
-static func _hero(card: Node, icon: String, name: String, under: String, desc: String) -> void:
+static func _hero(card: Node, icon: String, name: String, under: String, desc: String, big := false) -> void:
 	var a := Kit.art(card, Vector2(0, 108), func(c: Control):
 		var at := Vector2(c.size.x * 0.5, 54)
+		if big:
+			at = c.size * 0.5
+			var half := minf(c.size.x, c.size.y) * 0.5 - 2.0
+			UI.glow(c, at, half * 1.5, half * 1.3, Color(0.85, 0.95, 0.75, 0.32))
+			UI.diamond(c, at, half, Color(UI.DEEP, 0.7), Color(UI.BRASS, 0.75), 1.8)
+			UI.diamond(c, at, half - 9.0, Color(0, 0, 0, 0), Color(UI.BRASS, 0.3), 1.0)
+			UI.icon(c, icon, at, minf(half * 1.45, 176.0), Color.WHITE, false)
+			return
 		UI.glow(c, at, 80, 66, Color(0.85, 0.95, 0.75, 0.3))
 		UI.diamond(c, at, 53.0, Color(UI.DEEP, 0.8), Color(UI.BRASS, 0.75), 1.6)
 		UI.diamond(c, at, 45.0, Color(0, 0, 0, 0), Color(UI.BRASS, 0.3), 1.0)
 		UI.icon(c, icon, at, 72, Color.WHITE, false))
 	a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if big: a.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var n := Kit.label(card, name, 24, UI.CREAM, UI.display(), true)
 	n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	if under != "": Kit.label(card, under, 17, UI.BRASS.lightened(0.25), UI.bold(), true).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -41,35 +50,76 @@ static func _spring(card: Node) -> void:
 	s.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_child(s)
 
+const SHELF := ["Stones", "Food", "Cures", "Rare", "Gear", "Stuff"]     # short names for KINDS, in the grid
+const CARD := 330.0
+const GAP := 6
+
+## How the satchel's one grid is laid out in a space: {cols, cell, named, rows_fit}. Names go under the
+## tiles when everything still fits; rows are always whole.
+static func shelf_layout(space: Vector2, groups: Array) -> Dictionary:
+	var out := {}
+	for cell in [Vector2(96, 124), Vector2(86, 86)]:
+		var cols := int((space.x + GAP) / (cell.x + GAP))
+		var at := 0
+		for n in groups:
+			if at % cols == cols - 1: at += 1      # a label never ends a row
+			at += n + 1
+		var rows := ceili(at / float(cols))
+		out = {"cols": cols, "cell": cell, "named": cell.y > cell.x, "fits": rows * (cell.y + GAP) - GAP <= space.y, "rows": rows}
+		if out.fits: return out
+	var seen := maxi(1, int((space.y + GAP) / (out.cell.y + GAP)))
+	out.cell.y = floorf((space.y + GAP) / seen) - GAP
+	return out
+
 static func bag(m: GameMenu) -> void:
 	var inv: Dictionary = Game.P.inv
 	var hud: HUD = m.main.hud
 	m.note("%d kinds of thing" % inv.size())
-	var s := _split(m)
-	var shelf: VBoxContainer = s[0]
-	var card: VBoxContainer = s[1]
-	var first := ""
-	for g in KINDS:
-		var ids: Array = inv.keys().filter(func(i): return DB.items[i].kind in g[1])
-		if ids.is_empty(): continue
+	var split := Kit.hbox(m.body, 12)
+	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var left := Kit.sheet(split, 12)
+	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var shelf := Kit.scroll(left)
+	var right := Kit.sheet(split, 16)
+	right.custom_minimum_size.x = CARD
+	var card := Kit.vbox(right, 6)
+	var held := []
+	for k in KINDS.size():
+		var ids: Array = inv.keys().filter(func(i): return DB.items[i].kind in KINDS[k][1])
 		ids.sort()
-		if first == "": first = ids[0]
-		if not inv.has(m._item): m._item = first
-		Kit.heading(shelf, g[0])
-		var f := Kit.flow(shelf)
-		for i in ids:
-			Kit.item_tile(f, i, str(Game.count(i)), i == m._item, func():
-				m._item = i
-				m.again())
+		if not ids.is_empty(): held.append([SHELF[k], ids])
+	if not held.is_empty() and not inv.has(m._item): m._item = held[0][1][0]
+	var view := m.get_viewport_rect().size
+	var space := Vector2(view.x - GameMenu.RAIL - 24.0 - 12.0 - CARD - 34.0, view.y - 72.0 - 24.0)
+	var lay := shelf_layout(space, held.map(func(g): return g[1].size()))
+	var grid := GridContainer.new()
+	grid.columns = lay.cols
+	grid.add_theme_constant_override("h_separation", GAP)
+	grid.add_theme_constant_override("v_separation", GAP)
+	shelf.add_child(grid)
+	for g in held:
+		if grid.get_child_count() % int(lay.cols) == int(lay.cols) - 1: Kit.art(grid, lay.cell, Callable())
+		var word: String = g[0]
+		Kit.art(grid, lay.cell, func(c: Control):
+			var mid := Vector2(c.size.x * 0.5, minf(c.size.y, 86.0) * 0.5)
+			UI.diamond(c, mid + Vector2(0, -16), 5.0, UI.BRASS)
+			UI.text(c, mid + Vector2(0, 8), word, 19, UI.BRASS.lightened(0.3), 1, UI.display(), false)
+			c.draw_line(mid + Vector2(-26, 20), mid + Vector2(26, 20), Color(UI.BRASS, 0.55), 1.0))
+		for i: String in g[1]:
+			_thing(m, grid, i, lay)
+	# the shelf always comes to rest on a whole row
+	var view_box := shelf.get_parent() as ScrollContainer
+	view_box.scroll_ended.connect(func():
+		var step: float = lay.cell.y + GAP
+		view_box.create_tween().tween_property(view_box, "scroll_vertical", int(roundf(view_box.scroll_vertical / step) * step), 0.15))
 	m.keep_scroll("bag", shelf)
 	var id: String = m._item
 	if not inv.has(id):
 		Kit.label(card, "Your satchel is empty.", 17, UI.FADED, null, true)
 		return
 	var it: Dictionary = DB.items[id]
-	_hero(card, "item:" + id, it.name, "%s  ·  you carry %d" % [it.kind.capitalize(), Game.count(id)], it.desc)
+	_hero(card, "item:" + id, it.name, "%s  ·  you carry %d" % [it.kind.capitalize(), Game.count(id)], it.desc, true)
 	if USE.has(it.kind): Kit.label(card, USE[it.kind], 16, UI.FADED, null, true).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_spring(card)
 	if it.kind == "bondstone":
 		var on: bool = hud.stone == id
 		Kit.thumb(Kit.button(card, "Ready to throw" if on else "Throw these", func():
@@ -81,9 +131,27 @@ static func bag(m: GameMenu) -> void:
 			hud.bait_i = id
 			m.again(), true, not on, "bait"))
 	if it.kind in ["heal", "food"] or id == "sweet_berry":
-		Kit.thumb(Kit.button(card, "Use on yourself", func():
+		var eat := Kit.thumb(Kit.button(card, "Use on yourself", func():
 			Game.use_self(id)
 			m.again(), it.kind != "bait", true, "heart"))
+		eat.disabled = not Game.can_use_self(id)
+
+# A thing in the satchel: its picture, how many, and its name underneath when there is room.
+static func _thing(m: GameMenu, grid: Node, i: String, lay: Dictionary) -> void:
+	var t := Kit.tile(grid, lay.cell, func(c: Kit.Tile):
+		var side := minf(c.size.x, 86.0 if lay.named else c.size.y)
+		var r := Rect2(Vector2((c.size.x - side) * 0.5, 0), Vector2(side, side)).grow(-1)
+		UI.plate(c, r, Color("#35574a") if c.selected else Color(UI.DEEP, 0.72), UI.BRASS.lightened(0.2) if c.selected else Color(UI.BRASS, 0.3), 10.0)
+		UI.glow(c, r.get_center(), side * 0.44, side * 0.44, Color(0.8, 0.95, 0.85, 0.13))
+		UI.icon(c, "item:" + i, r.get_center() + Vector2(0, -3), side * 0.72, Color.WHITE, false)
+		UI.text(c, r.end - Vector2(7, 7), str(Game.count(i)), 18, UI.CREAM, 2, UI.bold())
+		if lay.named:
+			var lines := UI.wrap(DB.item_name(i), c.size.x, 16)
+			for k in mini(2, lines.size()): UI.text(c, Vector2(c.size.x * 0.5, side + 17.0 + k * 17.0), lines[k], 16, UI.CREAM if c.selected else UI.PARCH, 1, null, false),
+		func():
+			m._item = i
+			m.again())
+	t.selected = i == m._item
 
 static func _recipe(m: GameMenu, at: Node, i: String, near: bool) -> void:
 	var it: Dictionary = DB.items[i]

@@ -201,10 +201,19 @@ func use_on(b: Dictionary, i: String) -> bool:
 	elif it.kind == "revive" and b.hp <= 0 and take(i): b.hp = mx * it.power / 100.0
 	else: return false
 	Sfx.play("heal"); party_changed.emit(); return true
+## A companion that is wholly bonded and unhurt has nothing to gain from food,
+## unless it still counts its favourite meals towards growing.
+func wants_food(b: Dictionary, i: String) -> bool:
+	var ev: Variant = DB.beasts[b.id].evolution
+	if ev and str(ev.get("condition_id", "")) == "fed_favourite_15" and i in DB.beasts[b.id].likes and int(b.get("fed_fav", 0)) < 15: return true
+	return b.bond < 100.0 or (b.hp > 0 and b.hp < Rules.stat(b, "hp"))
+func can_use_self(i: String) -> bool:
+	var it: Dictionary = DB.items[i]
+	if it.kind == "heal": return P.hp < max_hp()
+	return (it.kind == "food" or i == "sweet_berry") and (P.food < 99.0 or P.hp < max_hp())
 func use_self(i: String) -> bool:
 	var it: Dictionary = DB.items[i]
-	if not it.kind in ["heal", "food"] and i != "sweet_berry": return false
-	if not take(i): return false
+	if not can_use_self(i) or not take(i): return false
 	if it.kind == "heal": P.hp = minf(max_hp(), P.hp + it.power)
 	else: P.food = minf(100.0, P.food + (it.power if it.kind == "food" else 8.0)); P.hp = minf(max_hp(), P.hp + it.power * 0.4)
 	Sfx.play("heal" if it.kind == "heal" else "eat", 1.0, -8); return true

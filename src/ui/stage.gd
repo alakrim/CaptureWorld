@@ -6,6 +6,25 @@ var id := ""
 var land := "verdant_vale"
 var shadow := false              # unknown beasts are a silhouette
 var framed := true
+var plate := false:              # the Bestiary's painted plate: a drag leafs through, and the size is shown
+	set(v):
+		plate = v
+		if _size: _size.visible = v
+		# what was laid on the plate goes with it: the page lays it afresh
+		if deco:
+			remove_child(deco)
+			deco.queue_free()
+			deco = null
+		if v:
+			deco = Control.new()
+			deco.mouse_filter = MOUSE_FILTER_IGNORE
+			deco.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+			add_child(deco)
+var deco: Control                 # the page's own lettering and arrows over the picture
+var turned := Callable()         # turned(step): leaf to the beast before (-1) or after (1)
+var _size: SizeChip
+var _sun: DirectionalLight3D
+var _env: Environment
 var _vp: SubViewport
 var _pivot: Node3D
 var _cam: Camera3D
@@ -13,6 +32,7 @@ var _m: BeastModel
 var _spin := 0.55
 var _drag := -1.0
 var _idle := 0.0
+var _from := 0.0
 var _moved := 0.0                # how far this press has travelled: little means a tap
 
 func _init() -> void:
@@ -49,6 +69,10 @@ func show_beast(beast_id: String, silhouette := false, biome := "") -> void:
 		black.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		black.albedo_color = Color("#10201c")
 		for q: MeshInstance3D in _m.find_children("*", "MeshInstance3D", true, false): q.material_override = black
+	if plate: _light_of(land, box)
+	elif _sun:
+		_sun.light_color = Color("#fff0d4")
+		_env.ambient_light_color = Color("#b8cdea")
 	_cam.position = Vector3(0, 1.55, 6.6)
 	_cam.look_at(Vector3(0, tall * k * 0.47, 0))
 	_spin = 0.55
@@ -63,6 +87,9 @@ func _setup() -> void:
 	_vp.msaa_3d = Viewport.MSAA_4X
 	add_child(_vp)
 	Studio.light(_vp)
+	for c in _vp.get_children():
+		if c is DirectionalLight3D: _sun = c
+		elif c is WorldEnvironment: _env = c.environment
 	_pivot = Node3D.new()
 	_vp.add_child(_pivot)
 	_cam = Camera3D.new()
@@ -90,16 +117,30 @@ func _process(dt: float) -> void:
 
 func _gui_input(e: InputEvent) -> void:
 	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
-		if e.pressed: _moved = 0.0
+		if e.pressed:
+			_moved = 0.0
+			_from = e.position.x
 		elif _drag >= 0.0 and _moved < 8.0 and _m and not shadow and _m.pose != "fly": _m.habit(["hop", "wag", "shake"].pick_random())
+		elif _drag >= 0.0 and plate and absf(e.position.x - _from) > 60.0 and turned.is_valid(): turned.call(-1 if e.position.x > _from else 1)
 		_drag = e.position.x if e.pressed else -1.0
 		accept_event()
 	elif e is InputEventMouseMotion and _drag >= 0.0:
-		_spin += (e.position.x - _drag) * 0.012
+		if not plate: _spin += (e.position.x - _drag) * 0.012
 		_moved += absf(e.position.x - _drag)
 		_drag = e.position.x
 		_idle = 5.0
 		accept_event()
+
+# The land's own light on it, and how it stands beside the Warden.
+func _light_of(biome: String, box: AABB) -> void:
+	var B: Dictionary = DB.biomes[biome]
+	_sun.light_color = Color("#fff0d4").lerp(Color(B.sky), 0.25 if B.get("dark", 0) > 0 else 0.1)
+	_env.ambient_light_color = Color("#b8cdea").lerp(Color(B.fog), 0.6)
+	if _size == null:
+		_size = SizeChip.new()
+		add_child(_size)
+	_size.visible = true
+	_size.show_beast(id, box)
 
 # ---- the painted view ----
 func _hills(y: float, rise: float, col: Color, seed_at: float) -> void:
@@ -133,6 +174,7 @@ func _draw() -> void:
 		PackedColorArray([ground, ground, ground.darkened(0.42), ground.darkened(0.42)]))
 	# where it stands
 	UI.glow(self, Vector2(W * 0.5, H * 0.815), W * 0.36, H * 0.075, Color(0, 0.05, 0.02, 0.62))
+	if plate: _dress_ground(ground, hz)
 	if _vp and _m: draw_texture_rect(_vp.get_texture(), Rect2(Vector2.ZERO, size), false)
 	draw_texture_rect(UI.VIGNETTE, Rect2(Vector2.ZERO, size), false, Color(0, 0.05, 0.04, 0.55))
 	if framed:
@@ -141,3 +183,83 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2(1, 1), size - Vector2(2, 2)), Color(UI.BRASS, 0.95), false, 2.0)
 		for p in [q.position, Vector2(q.end.x, q.position.y), q.end, Vector2(q.position.x, q.end.y)]:
 			UI.diamond(self, p, 6.0, UI.BRASS, UI.CREAM, 1.0)
+
+# Small things of its land scattered round the feet: blades where things grow, pebbles and drifts elsewhere.
+func _dress_ground(ground: Color, hz: float) -> void:
+	var r := RandomNumberGenerator.new()
+	r.seed = hash(land)
+	var grows := not land in ["sunscar_dunes", "frostveil", "cinderlands"]
+	for i in 90:
+		var at := Vector2(r.randf() * size.x, lerpf(hz + size.y * 0.1, size.y - 6.0, r.randf()))
+		var near := (at.y - hz) / (size.y - hz)
+		var shade := r.randf_range(-0.22, 0.2)
+		var col := ground.lightened(shade) if shade > 0.0 else ground.darkened(-shade)
+		if grows:
+			for k in 4: draw_line(at + Vector2(k * 3.0 - 5.0, 0), at + Vector2(k * 5.0 - 9.0 + r.randf() * 4.0, -(8.0 + 20.0 * near) * r.randf_range(0.6, 1.2)), col, 1.6 + near, true)
+		else:
+			draw_set_transform(at, 0.0, Vector2(1.0, 0.45))
+			draw_circle(Vector2.ZERO, (3.0 + 9.0 * near) * r.randf_range(0.4, 1.2), col)
+			draw_set_transform(Vector2.ZERO)
+
+## The beast and the Warden side by side as flat shapes, both to the same measure.
+class SizeChip extends Control:
+	var _vp: SubViewport
+	var _cam: Camera3D
+	var _flat: StandardMaterial3D
+	var _man: Node3D
+	var _beast: BeastModel
+
+	func _ready() -> void:
+		mouse_filter = MOUSE_FILTER_IGNORE
+		set_anchors_and_offsets_preset(PRESET_BOTTOM_LEFT)
+		offset_left = 12
+		offset_right = 222
+		offset_top = -134
+		offset_bottom = -12
+
+	func show_beast(id: String, box: AABB) -> void:
+		if _vp == null:
+			_vp = SubViewport.new()
+			_vp.transparent_bg = true
+			_vp.own_world_3d = true
+			_vp.msaa_3d = Viewport.MSAA_4X
+			_vp.size = Vector2i(400, 200)
+			add_child(_vp)
+			_cam = Camera3D.new()
+			_cam.projection = Camera3D.PROJECTION_ORTHOGONAL
+			_vp.add_child(_cam)
+			_flat = StandardMaterial3D.new()
+			_flat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			_flat.albedo_color = Color("#fff2cc")
+			_man = load("res://assets/props/warden.glb").instantiate()
+			_vp.add_child(_man)
+			for q: MeshInstance3D in _man.find_children("*", "MeshInstance3D", true, false): q.material_override = _flat
+		if _beast:
+			_vp.remove_child(_beast)
+			_beast.queue_free()
+		_beast = BeastModel.new()
+		_vp.add_child(_beast)
+		_beast.setup(id)
+		for k in 6: _beast.animate(0.05)
+		for q: MeshInstance3D in _beast.find_children("*", "MeshInstance3D", true, false): q.material_override = _flat
+		# side on: the beast's length runs across the picture, the Warden stands clear of its tail
+		var long := box.size.z
+		var man := 0.7
+		var wide := long + man + 0.25
+		var tall := maxf(box.end.y, 1.8)
+		var high := maxf(tall * 1.08, wide * 0.5)
+		_beast.rotation.y = 0.0
+		_beast.position = Vector3(0, 0, 0)
+		_man.rotation.y = -PI * 0.5
+		_man.position = Vector3(0, 0, box.end.z + 0.25 + man * 0.5)
+		_cam.size = high
+		_cam.position = Vector3(-20, high * 0.5 - 0.02, box.position.z + wide * 0.5)
+		_cam.rotation.y = -PI * 0.5
+		_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+		queue_redraw()
+
+	func _draw() -> void:
+		UI.plate(self, Rect2(Vector2.ZERO, size), Color(UI.INK, 0.72), Color(UI.BRASS, 0.6), 10.0)
+		if _vp: draw_texture_rect(_vp.get_texture(), Rect2(5, 3, size.x - 10, (size.x - 10) * 0.5), false)
+		draw_line(Vector2(8, 103), Vector2(size.x - 8, 103), Color(UI.BRASS, 0.7), 1.0)
+		UI.text(self, Vector2(size.x * 0.5, 119), "Beside you", 16, UI.PARCH, 1, null, false)

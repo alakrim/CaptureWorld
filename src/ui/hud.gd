@@ -19,6 +19,11 @@ var banner_t := 0.0
 var _flash_t := 0.0
 
 var _world: Control            # fades out while the ritual holds the screen
+var _rest: Control             # all of it but the compass and the task line: sinks back in quiet moments
+var _still := 0.0              # seconds since a finger, a key or a fight
+var _near := false             # something wild is close enough to take a stone or food
+const QUIET_AFTER := 4.0
+const QUIET := 0.25
 var _status: HudStatus
 var _quest: HudQuest
 var _compass: HudCompass
@@ -62,10 +67,13 @@ func _ready() -> void:
 	_world.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_world.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(_world)
+	_rest = Control.new()
+	_rest.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	_rest.mouse_filter = MOUSE_FILTER_IGNORE
 	_status = HudStatus.new()
 	_status.position = Vector2(14, 6)
 	_status.size = Vector2(340, 128)
-	_world.add_child(_status)
+	_rest.add_child(_status)
 	_quest = HudQuest.new()
 	_quest.position = Vector2(18, 132)
 	_quest.size = Vector2(HudQuest.W, 10)
@@ -74,27 +82,28 @@ func _ready() -> void:
 	_compass.set_anchors_and_offsets_preset(PRESET_TOP_WIDE)
 	_compass.offset_bottom = 90
 	_world.add_child(_compass)
+	_world.add_child(_rest)
 	_plate = HudPlate.new()
 	_plate.visible = false
-	_world.add_child(_plate)
+	_rest.add_child(_plate)
 	_fighting = HudFight.new()
 	_fighting.plate = _plate
-	_world.add_child(_fighting)
+	_rest.add_child(_fighting)
 	tree_exiting.connect(func(): if is_instance_valid(_marks): _marks.queue_free())
 	_strip = HudStrip.new()
 	_strip.visible = false
-	_world.add_child(_strip)
+	_rest.add_child(_strip)
 	_touchp = HudTouch.new()
 	_touchp.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	_world.add_child(_touchp)
+	_rest.add_child(_touchp)
 	for k in ["beast", "m0", "m1", "m2", "m3", "throw", "bait", "lock", "jump", "dodge", "crouch", "ride", "menu"]:
 		var b: HudButton = HudCompanion.new() if k == "beast" else HudButton.new()
 		b.visible = false
-		_world.add_child(b)
+		_rest.add_child(b)
 		_b[k] = b
 	_move_tip = Pane.new()
 	_move_tip.draw.connect(_draw_tip)
-	_world.add_child(_move_tip)
+	_rest.add_child(_move_tip)
 	hints = HintView.new()
 	hints.hud = self
 	hints.main = main
@@ -183,7 +192,9 @@ func _process(dt: float) -> void:
 		_toasts.single = paged
 	if pl == null: return
 	_layout()
-	if not is_visible_in_tree(): return
+	if not is_visible_in_tree():
+		_still = 0.0
+		return
 	var turn := Vector2(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X), Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y))
 	if turn.length() > 0.2 and not pl.busy: hints.device = "pad"; _look(turn * dt * 620.0)
 	var ritual := _ritual.refresh(bonding if is_instance_valid(bonding) else null, dt)
@@ -210,6 +221,7 @@ func _process(dt: float) -> void:
 	if is_instance_valid(_toasts): _toasts.lift = _strip.size.y + 4.0 if _strip.visible else 0.0
 	_feed_buttons(dt)
 	_make_way(dt)
+	_hush(dt)
 	_touchp.stick_on = stick_id != -1
 	_touchp.stick_o = stick_o
 	_touchp.stick_p = stick_p
@@ -225,6 +237,18 @@ func _process(dt: float) -> void:
 	_touchp.pressed = "use" in held.values()
 	_touchp.refresh(dt)
 	hints.refresh(dt)
+
+# Nobody fighting and nobody touching: the world gets the screen. The first touch brings it all back.
+func _hush(dt: float) -> void:
+	var busy := _war or _fight > 0.0 or stick_id != -1 or look_id != -1 or not held.is_empty() or Input.is_anything_pressed()
+	_still = 0.0 if busy else _still + dt
+	var quiet := _still >= QUIET_AFTER
+	_rest.modulate.a = move_toward(_rest.modulate.a, QUIET if quiet else 1.0, dt * (1.2 if quiet else 8.0))
+
+func _input(e: InputEvent) -> void:
+	if e is InputEventScreenTouch or e is InputEventScreenDrag or e is InputEventKey or e is InputEventJoypadButton or (e is InputEventMouseButton) \
+		or (e is InputEventJoypadMotion and absf(e.axis_value) > 0.4) or (e is InputEventMouseMotion and e.button_mask != 0):
+		_still = 0.0
 
 # Whatever of the HUD lies over a fighting beast turns sheer until it has moved out from under it.
 func _make_way(dt: float) -> void:
@@ -262,9 +286,11 @@ func _matchup(m: Dictionary) -> int:
 func _sense() -> void:
 	_war = pl.lock != null
 	_wild = false
+	_near = false
 	for b in Game.world.eco.near(pl.global_position, 30.0):
 		if not is_instance_valid(b) or b.kind == Beast.COMPANION or b.dead: continue
 		_wild = true
+		if b.global_position.distance_to(pl.global_position) < 21.0: _near = true
 		if b.state == "fight" and (b.target == pl or (pl.companion != null and b.target == pl.companion)): _war = true
 
 func _verb_icon() -> String:
@@ -324,10 +350,10 @@ func _feed_buttons(dt: float) -> void:
 				"on": queued, "dim": b.hp <= 0.0, "mark": _matchup(m)}, dt)
 			if key in held.values() or queued: _tip = [m.name, DB.el_color(m.element), btns[key].pos]
 	var stones := Game.count(stone)
-	_put("throw", {"icon": "item:" + stone, "tint": Color("#1d4a52"), "count": stones, "dim": stones == 0, "zoom": 1.3, "on": pl.lock != null and stones > 0,
+	_put("throw", {"icon": "item:" + stone, "tint": Color("#1d4a52"), "count": stones, "dim": stones == 0 or not (_near or pl.lock != null), "zoom": 1.3, "on": pl.lock != null and stones > 0,
 		"next": _beat() if stones > 0 and is_instance_valid(pl.lock) and not pl.lock.echo and pl.lock.hp_ratio() < 0.3 else -1.0}, dt)
 	var baits := Game.count(bait_i)
-	_put("bait", {"icon": "item:" + bait_i, "tint": UI.INK, "count": baits, "dim": baits == 0, "zoom": 1.25}, dt)
+	_put("bait", {"icon": "item:" + bait_i, "tint": UI.INK, "count": baits, "dim": baits == 0 or not (_wild or _war), "zoom": 1.25}, dt)
 	_put("lock", {"icon": "lock", "tint": UI.INK, "on": pl.lock != null}, dt, _wild or _war)
 	_put("jump", {"icon": "jump", "tint": UI.INK}, dt)
 	var danger := CombatMarks.attackers(pl).any(func(b): return b.target == pl and b._cast > 0.0)

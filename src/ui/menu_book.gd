@@ -47,59 +47,129 @@ static func bestiary(m: GameMenu) -> void:
 		t.tex = UI.head(id)
 	m.keep_scroll("dex" + m._land, col)
 
+## What a beast likes and shuns: [icon, short word]. Foods and goods carry their own picture and name.
+const TASTES := {"silence": ["st:sleep", "Quiet"], "shiny_things": ["star5", "Shiny things"], "warm_stones": ["el:stone", "Warm stones"], "music": ["talk", "Music"],
+	"darkness": ["wx:night", "The dark"], "high_places": ["jump", "Heights"], "sunlight": ["wx:clear", "Sun"], "wind": ["el:gale", "Wind"], "rain": ["wx:rain", "Rain"],
+	"shallow_water": ["el:tide", "Shallows"], "mud": ["el:stone", "Mud"], "moonlight": ["wx:night", "Moonlight"], "strong_smells": ["wx:fog", "Strong smells"],
+	"flowers": ["el:flora", "Flowers"], "fire": ["campfire", "Fire"], "snow": ["wx:snow", "Snow"], "thunder": ["wx:storm", "Thunder"], "fog": ["wx:fog", "Fog"],
+	"tall_grass": ["el:flora", "Tall grass"], "cold": ["el:frost", "Cold"], "smoke": ["wx:ashfall", "Smoke"], "crowds": ["coop", "Crowds"],
+	"loud_noise": ["kind:area", "Loud noise"], "sudden_movement": ["kind:dash", "Sudden moves"], "heat": ["st:burn", "Heat"]}
+
+static func taste(key: String) -> Array:
+	if TASTES.has(key): return TASTES[key]
+	if DB.items.has(key): return ["item:" + key, DB.item_name(key)]
+	return ["star5", key.replace("_", " ").capitalize()]
+
+# A row of small pictures with their words; what is not yet learned stays a dark shape.
+static func _tastes(col: Node, keys: Array, good: bool, known: bool) -> void:
+	var row := Kit.flow(col, 4)
+	for key: String in keys:
+		var t := taste(key)
+		var words := UI.wrap(t[1], 96.0, 16) if known else PackedStringArray(["?"])
+		Kit.art(row, Vector2(100, 84 if known else 52), func(c: Control):
+			var at := Vector2(c.size.x * 0.5, 24)
+			var tc := Color("#7fe0a0") if good else Color("#ff9079")
+			UI.diamond(c, at, 24.0, Color(tc.darkened(0.75), 0.95) if known else Color("#0b1714"), Color(tc, 0.85) if known else Color(UI.CREAM, 0.18), 1.4)
+			if known: UI.icon(c, t[0], at, 28, Color.WHITE if (t[0] as String).begins_with("item:") else tc.lightened(0.45), false)
+			else: UI.icon(c, t[0], at, 28, Color(0, 0.02, 0.02, 0.0), false)
+			if not known: UI.text(c, at + Vector2(0, 8), "?", 22, Color(UI.PARCH, 0.45), 1, UI.display(), false)
+			else: for i in mini(2, words.size()): UI.text(c, Vector2(at.x, 66 + i * 16.0), words[i], 16, UI.PARCH, 1, null, false))
+
+## The beasts that can be leafed through from here, in the order of the list left behind.
+static func leaves(land: String) -> Array:
+	return DB.order.filter(func(i): return Game.P.seen.has(i) and (land == "" or DB.beasts[i].habitat.biomes[0] == land))
+
+static func leaf(m: GameMenu, step: int) -> void:
+	var all := leaves(m._land)
+	if all.is_empty(): return
+	m._sel = all[posmod(all.find(m._sel) + step, all.size())]
+	Sfx.play("click")
+	m.again()
+
 static func _entry(m: GameMenu, id: String) -> void:
 	var d: Dictionary = DB.beasts[id]
 	var P: Dictionary = Game.P
 	var got: bool = P.caught.has(id)
 	var fam := int(P.fam.get(id, 0)) + (5 if got else 0)
-	m.note("No. %03d" % d.num)
+	var known := fam >= 2
+	var all := leaves(m._land)
+	m.note("No. %03d   ·   %d of %d" % [d.num, all.find(id) + 1, all.size()])
 	var split := Kit.hbox(m.body, 12)
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	# ---- the plate: the beast in its own land, its name upon it ----
 	m.stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	m.stage.size_flags_stretch_ratio = 0.82
+	m.stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	split.add_child(m.stage)
+	m.stage.plate = true
+	m.stage.turned = func(step: int): leaf(m, step)
 	m.stage.show_beast(id)
-	var sheet := Kit.sheet(split)
-	sheet.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var v := Kit.vbox(sheet, 8)
-	var top := Kit.hbox(v, 10)
-	var names := Kit.vbox(top, -2)
-	names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	Kit.label(names, d.name, 30, (Rules.RARITY_COLOR[d.rarity] as Color).lerp(UI.CREAM, 0.6), UI.display())
-	Kit.label(names, "%s  ·  %s%s" % [d.title, d.rarity.capitalize(), "  ·  Bonded" if got else ""], 15, UI.FADED)
-	Kit.button(top, "All", func():
+	var over := Kit.art(m.stage.deco, Vector2.ZERO, func(c: Control):
+		var rare: Color = (Rules.RARITY_COLOR[d.rarity] as Color).lerp(UI.CREAM, 0.65)
+		UI.glow(c, Vector2(150, 44), 260, 66, Color(0, 0.05, 0.03, 0.7))
+		UI.text(c, Vector2(20, 46), d.name, 38, rare, 0, UI.display())
+		UI.text(c, Vector2(22, 72), "%s  ·  %s%s" % [d.title, d.rarity.capitalize(), "  ·  Bonded" if got else ""], 17, UI.CREAM)
+		var x := 22.0
+		for e: String in d.elements:
+			var col := DB.el_color(e)
+			var w := UI.width(DB.elements.names[e], 17, UI.bold()) + 40.0
+			UI.plate(c, Rect2(x, 84, w, 30), Color(UI.DEEP, 0.85), Color(col, 0.85), 8.0)
+			UI.icon(c, "el:" + e, Vector2(x + 16, 99), 18, col.lightened(0.35), false)
+			UI.text(c, Vector2(x + 30, 105), DB.elements.names[e], 17, col.lightened(0.55), 0, UI.bold(), false)
+			x += w + 8.0)
+	over.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for side in [-1, 1]:
+		var t := Kit.tile(m.stage.deco, Vector2(64, 76), func(c: Kit.Tile):
+			UI.diamond(c, c.size * 0.5, 26.0, Color(UI.INK, 0.78), Color(UI.BRASS, 0.85), 1.4)
+			UI.icon(c, "back" if side < 0 else "next", c.size * 0.5, 22, UI.CREAM, false),
+			func(): leaf(m, side))
+		t.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT if side < 0 else Control.PRESET_CENTER_RIGHT)
+		t.offset_left = 6.0 if side < 0 else -70.0
+		t.offset_right = 70.0 if side < 0 else -6.0
+		t.offset_top = -38
+		t.offset_bottom = 38
+	# ---- what is known of it, and what is not yet ----
+	var sheet := Kit.sheet(split, 12)
+	sheet.custom_minimum_size.x = 340
+	var col := Kit.scroll(sheet)
+	col.add_theme_constant_override("separation", 6)
+	Kit.thumb(Kit.button(col, "All beasts", func():
 		m._sel = ""
-		m.again(), false, true, "back").custom_minimum_size.x = 100
-	var col := Kit.scroll(v)
-	var chips := Kit.flow(col, 6)
-	for e in d.elements: Kit.element_chip(chips, e)
-	Kit.label(col, d.lore, 16, UI.CREAM, null, true)
+		m.again(), false, true, "back"))
+	Kit.heading(col, "Likes")
+	_tastes(col, d.likes, true, known)
+	Kit.heading(col, "Shuns")
+	_tastes(col, d.dislikes, false, known)
+	Kit.heading(col, "Habits")
+	if known:
+		var h := Kit.flow(col, 6)
+		Kit.chip(h, d.ecology.temperament.capitalize(), "paw", Color("#c8b088"))
+		Kit.chip(h, DB.item_name(d.capture.preferred_bait), "item:" + d.capture.preferred_bait, Color("#e89ab0"))
+		Kit.label(col, d.capture.condition, 17, UI.GOOD, null, true)
+		var weak := Kit.flow(col, 6)
+		var lead := Kit.label(weak, "Weak to", 16, UI.FADED)
+		lead.custom_minimum_size = Vector2(68, 30)
+		lead.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		for e in DB.weak_to(id): Kit.element_chip(weak, e)
+	else: Kit.label(col, "Watch it, throw and try. It will show itself.", 16, UI.FADED, null, true)
 	Kit.heading(col, "Where it lives")
 	var lands := Kit.flow(col, 6)
 	for b in d.habitat.biomes: Kit.chip(lands, DB.biomes[b].name, "pin", Color("#8fc8a8"))
 	var hour: String = d.habitat.active
 	Kit.chip(lands, {"day": "By day", "night": "By night", "dawn_dusk": "Dawn and dusk"}.get(hour, "Any hour"), "wx:night" if hour == "night" else "wx:clear", Color("#e8c878"))
-	Kit.label(col, ", ".join(d.habitat.spots).capitalize(), 15, UI.FADED, null, true)
-	Kit.heading(col, "Habits")
-	if fam >= 2:
-		var h := Kit.flow(col, 6)
-		Kit.chip(h, d.ecology.temperament.capitalize(), "paw", Color("#c8b088"))
-		Kit.chip(h, DB.item_name(d.capture.preferred_bait), "item:" + d.capture.preferred_bait, Color("#e89ab0"))
-		Kit.label(col, d.capture.condition, 16, UI.GOOD, null, true)
-		var weak := Kit.flow(col, 6)
-		var lead := Kit.label(weak, "Weak to", 15, UI.FADED)
-		lead.custom_minimum_size = Vector2(62, 28)
-		lead.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		for e in DB.weak_to(id): Kit.element_chip(weak, e)
-	else:
-		Kit.label(col, "Keep watching, throwing and failing. Its habits will become clear.", 15, UI.FADED, null, true)
-	if got and d.evolution:
-		Kit.heading(col, "Growth")
-		var g := Kit.flow(col, 6)
-		Kit.chip(g, "Level %d" % d.evolution.level, "levelup", Color("#8fc8e8"))
-		Kit.chip(g, "Bond %d" % d.evolution.bond, "heart", Color("#e89ab0"))
-		if d.evolution.item: Kit.chip(g, DB.item_name(d.evolution.item), "item:" + d.evolution.item, Color("#e8c878"))
-		if d.evolution.condition: Kit.label(col, d.evolution.condition, 15, UI.PARCH, null, true)
+	Kit.label(col, ", ".join(d.habitat.spots).capitalize(), 16, UI.FADED, null, true)
+	if d.evolution:
+		var to: String = d.evolution.to
+		Kit.heading(col, "Grows into")
+		var seen: bool = P.seen.has(to)
+		var next := Kit.art(col, Vector2(0, 64), func(c: Control):
+			Kit.medal(c, Vector2(34, 32), 29, c.tex, DB.el_color(DB.beasts[to].elements[0]), Color(UI.BRASS, 0.7), seen, 1.6)
+			UI.text(c, Vector2(74, 30), DB.beasts[to].name if seen else "?", 20, UI.CREAM if seen else UI.FADED, 0, UI.display(), false)
+			if got: UI.text(c, Vector2(74, 52), "Level %d  ·  Bond %d" % [d.evolution.level, d.evolution.bond], 16, UI.PARCH, 0, null, false))
+		next.tex = UI.head(to)
+		next.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if got and d.evolution.condition: Kit.label(col, d.evolution.condition, 16, UI.PARCH, null, true)
+	Kit.heading(col, "Field notes")
+	Kit.label(col, d.lore, 17, UI.CREAM, null, true)
 	m.keep_scroll("entry" + id, col)
 
 # ---- tasks ----

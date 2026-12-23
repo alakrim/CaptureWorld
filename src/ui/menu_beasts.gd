@@ -38,6 +38,7 @@ static func build(m: GameMenu) -> void:
 	m.stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	m.stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	left.add_child(m.stage)
+	m.stage.plate = false
 	m.stage.show_beast(b.id)
 	var sheet := Kit.sheet(split)
 	sheet.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -308,7 +309,7 @@ static func _care(m: GameMenu, col: Node, b: Dictionary, d: Dictionary) -> void:
 		var it: Dictionary = DB.items[i]
 		if not it.kind in ["bait", "heal", "revive"]: continue
 		any = true
-		var usable: bool = it.kind == "bait" or (it.kind == "heal" and b.hp > 0 and b.hp < Rules.stat(b, "hp")) or (it.kind == "revive" and b.hp <= 0)
+		var usable: bool = (it.kind == "bait" and Game.wants_food(b, i)) or (it.kind == "heal" and b.hp > 0 and b.hp < Rules.stat(b, "hp")) or (it.kind == "revive" and b.hp <= 0)
 		var box := Kit.vbox(g, 2)
 		var t := Kit.item_tile(box, i, str(Game.count(i)), i in d.likes, func():
 			if it.kind == "bait": Game.feed(b, i)

@@ -47,6 +47,12 @@ func rules() -> void:
 	var worn := Rules.bond_reasons("nubbin", 5, {"hp": 0.1, "status": "sleep", "bait": "preferred", "condition": true, "stone": "stone_carved", "best": 1.0, "warden": 5}); ok(worn.slice(0, 3).all(func(r): return r.good), "a prepared throw shows green")
 	ok(Rules.bond_advice(worn, 0, 0.7).begins_with("Tap"), "a fumbled ritual is named")
 	for id in DB.order: for r in Rules.bond_reasons(id, 9, {"hp": 1.0, "warden": 1}): if not r.good: ok(r.help != "" and r.text.split(" ").size() <= 3, id + " short reason " + r.text)
+	var room := Vector2(690, 458)
+	for groups in [[2, 1, 1], [2, 5, 2, 1, 2, 5], [4, 12, 6, 4, 6, 18]]:
+		var lay := MenuItems.shelf_layout(room, groups)
+		var seen := floori((room.y + MenuItems.GAP) / (lay.cell.y + MenuItems.GAP))
+		ok(lay.fits or absf(seen * (lay.cell.y + MenuItems.GAP) - MenuItems.GAP - room.y) < float(seen), "the satchel shows whole rows: %s" % str(groups))
+	ok(MenuItems.shelf_layout(room, [2, 1]).named and MenuItems.shelf_layout(room, [2, 5, 2, 1, 2, 5]).fits, "names when there is room, one screen when there is not")
 	print("  bonding odds at equal level (careless throw / well prepared with a fitting stone / everything right with a runed stone)")
 	for r in ["common", "uncommon", "rare", "epic", "mythic"]:
 		var s := [0.0, 0.0, 0.0]; var n := 0
@@ -288,6 +294,8 @@ func guide() -> void:
 	await handling()
 	await big_moments()
 	await chart()
+	await leafing()
+	await quiet()
 	await pads()
 
 ## The big moments wait for quiet, take the lens, give it back on a tap; without a picture they are words.
@@ -516,3 +524,38 @@ func chart() -> void:
 	goto(float(P.way[0]), float(P.way[1])); await frames(12)
 	ok(not P.has("way"), "walking up to the mark takes it away")
 	MenuMap.whole = false
+
+# the Bestiary's plate: a swipe or an arrow leafs through what has been seen, in order and round again
+func leafing() -> void:
+	var m := M.menu; Game.P.seen = {"ignis": true, "sowkin": true, "nubbin": true}
+	m._land = ""; m.open("Bestiary"); m._sel = "sowkin"; m.again(); await frames(4)
+	var all := MenuBook.leaves("")
+	var drag := func(dx: float):
+		var down := InputEventMouseButton.new(); down.button_index = MOUSE_BUTTON_LEFT; down.pressed = true; down.position = Vector2(300, 200); m.stage._gui_input(down)
+		var move := InputEventMouseMotion.new(); move.position = Vector2(300 + dx, 200); m.stage._gui_input(move)
+		var up: InputEventMouseButton = down.duplicate(); up.pressed = false; up.position = move.position; m.stage._gui_input(up)
+	drag.call(-140.0); await frames(3); ok(m._sel == all[posmod(all.find("sowkin") + 1, 3)], "a swipe to the left turns to the next: %s" % m._sel)
+	drag.call(140.0); await frames(3); ok(m._sel == "sowkin", "and back to the right: %s" % m._sel)
+	drag.call(-20.0); await frames(3); ok(m._sel == "sowkin", "a small wobble turns nothing")
+	for i in 3: MenuBook.leaf(m, 1)
+	ok(m._sel == "sowkin", "round the whole shelf and home again")
+	m.toggle(); await frames(2)
+
+# in a quiet moment all but the compass and the task line sinks back, and a touch brings it back;
+# what cannot be used just now is dimmed
+func quiet() -> void:
+	var hud := M.hud
+	calm(); await frames(3)
+	for i in 8: hud._process(1.0)
+	ok(is_equal_approx(hud._rest.modulate.a, HUD.QUIET) and hud._compass.modulate.a == 1.0 and not hud._rest.is_ancestor_of(hud._quest), "a quiet moment: all but compass and task sinks back (%.2f)" % hud._rest.modulate.a)
+	var tap := InputEventScreenTouch.new(); tap.pressed = false; hud._input(tap); hud._process(0.2)
+	ok(is_equal_approx(hud._rest.modulate.a, 1.0), "the first touch brings it back (%.2f)" % hud._rest.modulate.a)
+	Game.P.inv["stone_rough"] = 3; hud.stone = "stone_rough"; hud._process(0.05)
+	var held_near: bool = Game.world.eco.near(M.player.global_position, 21.0).any(func(b): return b.kind != Beast.COMPANION and not b.dead)
+	ok(hud._b.throw.st.dim == not held_near, "stones are dimmed with nothing to hold")
+	var b: Dictionary = Game.P.party[0]; var bond: float = b.bond; var hp: float = b.hp
+	b.bond = 100.0; b.hp = Rules.stat(b, "hp")
+	ok(not Game.wants_food(b, "sweet_berry"), "a full companion takes no food")
+	b.bond = 40.0; ok(Game.wants_food(b, "sweet_berry"), "one still bonding does"); b.bond = bond; b.hp = hp
+	Game.P.hp = Game.max_hp(); Game.P.food = 100.0; Game.P.inv["sweet_berry"] = 2
+	ok(not Game.use_self("sweet_berry") and Game.count("sweet_berry") == 2, "nobody eats when full, and nothing is spent")
