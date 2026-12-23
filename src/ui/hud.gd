@@ -383,7 +383,8 @@ func _feed_buttons(dt: float) -> void:
 	_put("bait", {"icon": "item:" + bait_i, "tint": UI.INK, "count": baits, "dim": baits == 0 or not (_wild or _war), "zoom": 1.25}, dt)
 	# a remedy at hand, only in a fight and only while the companion ails
 	var ails := _war and not b.is_empty() and Game.count("clear_tonic") > 0 and Game.can_cure(b)
-	_put("tonic", {"icon": "item:clear_tonic", "tint": UI.INK, "count": Game.count("clear_tonic"), "zoom": 1.25, "on": true}, dt, ails)
+	_put("tonic", {"icon": "item:clear_tonic", "tint": UI.INK, "count": Game.count("clear_tonic"), "zoom": 1.25, "on": true,
+		"cap": "T" if hints.device == "keys" else ("X" if hints.device == "pad" and not btns.has("use") else "")}, dt, ails)
 	_put("lock", {"icon": "lock", "tint": UI.INK, "on": pl.lock != null}, dt, _wild or _war)
 	_put("jump", {"icon": "jump", "tint": UI.INK}, dt)
 	var danger := CombatMarks.attackers(pl).any(func(b): return b.target == pl and b._cast > 0.0)
@@ -451,7 +452,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		if held_now and not _pulled.get(e.axis, false): act("ride" if e.axis == JOY_AXIS_TRIGGER_LEFT else "info")
 		_pulled[e.axis] = held_now
 	elif e is InputEventKey and not e.echo:
-		var k: String = {KEY_SPACE: "jump", KEY_1: "m0", KEY_2: "m1", KEY_3: "m2", KEY_4: "m3", KEY_F: "throw", KEY_E: "use", KEY_Q: "lock", KEY_C: "crouch", KEY_R: "ride", KEY_TAB: "menu", KEY_M: "map", KEY_ESCAPE: "menu", KEY_X: "beast", KEY_B: "bait", KEY_CTRL: "dodge", KEY_ALT: "dodge"}.get(e.physical_keycode, "")
+		var k: String = {KEY_SPACE: "jump", KEY_1: "m0", KEY_2: "m1", KEY_3: "m2", KEY_4: "m3", KEY_F: "throw", KEY_E: "use", KEY_Q: "lock", KEY_C: "crouch", KEY_R: "ride", KEY_TAB: "menu", KEY_M: "map", KEY_ESCAPE: "menu", KEY_X: "beast", KEY_B: "bait", KEY_T: "tonic", KEY_CTRL: "dodge", KEY_ALT: "dodge"}.get(e.physical_keycode, "")
 		if k == "jump": pl.jump_held = e.pressed
 		if k != "" and e.pressed: act(k)
 func _touch(i: int, p: Vector2, down: bool) -> void:
@@ -523,10 +524,13 @@ func act(k: String) -> void:
 			if not main.menu.visible and Guide.TABS.has(hints.current): main.menu.open(Guide.TABS[hints.current])
 			else: main.menu.toggle()
 		"map": main.menu.open("Map")
-		"use": main.interact()
+		"use":
+			# amid a fight with nothing to use here, the same press gives the remedy (the pad has no button to spare)
+			if _b.tonic.visible and not btns.has("use"): act("tonic")
+			else: main.interact()
 		"throw": main.throw_stone(stone)
 		"bait": main.throw_bait(bait_i)
 		"tonic":
-			if Game.use_on(Game.active_beast(), "clear_tonic"): main.sync_companion()
+			if _b.tonic.visible and Game.use_on(Game.active_beast(), "clear_tonic"): main.sync_companion()
 		"beast": main.order_toggle()
 		"m0", "m1", "m2", "m3": main.order_move(int(k[1]))

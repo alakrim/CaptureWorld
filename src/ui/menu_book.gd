@@ -224,69 +224,111 @@ static func _entry(m: GameMenu, id: String) -> void:
 	m.keep_scroll("entry" + id, col)
 
 # ---- tasks ----
+## Where the step in hand is done: a country, the camp, the Hearthwall, or "" for anywhere.
+static func where(q: Dictionary, i: int) -> String:
+	if i < 0: return "Hearthwall"
+	var s: Dictionary = q.steps[i]
+	if s.type in ["build", "assign"]: return "Your camp"
+	var t: String = s.target
+	if t.begins_with("biome:"): t = t.substr(6)
+	if DB.biomes.has(t): return DB.biomes[t].name
+	if DB.beasts.has(t): return DB.biomes[DB.beasts[t].habitat.biomes[0]].name
+	if s.type == "offer":      # given at the altar the task leads to
+		for o: Dictionary in q.steps:
+			if o.type in ["reach", "echo"] and DB.biomes.has(o.target): return DB.biomes[o.target].name
+	return ""
+
+## The first step still open, or -1 when only the telling is left.
+static func open_step(q: Dictionary) -> int:
+	for i in q.steps.size():
+		if int(Game.P.quests[q.id].prog[i]) < int(q.steps[i].count): return i
+	return -1
+
+## Tasks in hand: ready ones first, then the story, then favours.
+static func in_hand() -> Array:
+	var rank := func(id: String) -> int: return 0 if Game.quest_complete(id) else (1 if DB.quest_by_id[id].main else 2)
+	var out: Array = Game.P.quests.keys()
+	out.sort_custom(func(a, b): return [rank.call(a), DB.quest_by_id[a].level] < [rank.call(b), DB.quest_by_id[b].level])
+	return out
+
 static func tasks(m: GameMenu) -> void:
 	var P: Dictionary = Game.P
 	m.note("%d finished" % P.done.size())
-	var split := Kit.hbox(m.body, 12)
-	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	var left := Kit.sheet(split, 10)
-	left.custom_minimum_size.x = 290
-	var list := Kit.scroll(left)
-	var right := Kit.sheet(split, 20)
-	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var page := Kit.scroll(right)
-	var active: Array = P.quests.keys()
-	var done: Array = P.done.duplicate()
-	done.reverse()
-	if not (m._item in active or m._item in done): m._item = active[0] if not active.is_empty() else (done[0] if not done.is_empty() else "")
-	for part in [["In hand", active], ["Finished", done]]:
-		if part[1].is_empty(): continue
-		Kit.heading(list, part[0])
-		for id in part[1]:
-			var q: Dictionary = DB.quest_by_id[id]
-			var fin: bool = id in done
-			var t := Kit.tile(list, Vector2(0, 52), func(c: Kit.Tile):
-				var on: bool = c.selected
-				if on: UI.plate(c, Rect2(Vector2.ZERO, c.size), Color("#33584a"), Color(UI.BRASS, 0.9), 12.0)
-				var at := Vector2(24, 26)
-				UI.diamond(c, at, 15.0, Color(UI.DEEP, 0.85), UI.BRASS if q.main else Color("#8fb4d8"), 1.4)
-				UI.icon(c, "check" if fin else ("star5" if q.main else "scroll"), at, 14, UI.GOOD if fin else UI.CREAM, false)
-				UI.text(c, Vector2(48, 32), q.name, 18, UI.CREAM if not fin else UI.FADED, 0, UI.display(), false),
-				func():
-					m._item = id
-					m.again())
-			t.selected = id == m._item
-	m.keep_scroll("tasks", list)
-	if m._item == "":
+	var sheet := Kit.sheet(m.body, 12)
+	sheet.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var page := Kit.scroll(sheet)
+	var active := in_hand()
+	if active.is_empty():
 		var who: String = m.main.next_giver()
 		Kit.label(page, "Nothing in hand", 26, UI.CREAM, UI.display())
 		Kit.label(page, "Speak with %s at the Hearthwall." % m.main.NPC_NAMES[who] if who != "" else "People at the Hearthwall always need something.", 17, UI.PARCH, null, true)
-		return
-	var q: Dictionary = DB.quest_by_id[m._item]
-	var fin: bool = m._item in done
-	Kit.label(page, "MAIN STORY" if q.main else "A FAVOUR", 14, UI.BRASS.lightened(0.2), UI.bold())
-	Kit.label(page, q.name, 30, UI.CREAM, UI.display(), true)
-	Kit.label(page, "“%s”  %s" % [q.intro, "— " + m.main.NPC_NAMES[q.giver]], 16, UI.FADED, null, true)
-	Kit.heading(page, "Steps")
-	var next_found := false
-	for i in q.steps.size():
-		var s: Dictionary = q.steps[i]
-		var v: float = s.count if fin else P.quests[m._item].prog[i]
-		var full: bool = v >= s.count
-		var next := not full and not next_found
-		if next: next_found = true
-		var a := Kit.art(page, Vector2(0, 46 if next else 34), func(c: Control):
-			if next: UI.plate(c, Rect2(Vector2.ZERO, c.size), Color("#2f5144"), Color(UI.BRASS, 0.9), 12.0)
-			var mid := c.size.y * 0.5
-			UI.diamond(c, Vector2(18, mid), 9.0, UI.GOOD if full else Color(UI.DEEP, 0.9), UI.GOOD if full else UI.BRASS, 1.4)
-			if full: UI.icon(c, "check", Vector2(18, mid), 11, UI.DEEP, false)
-			UI.text(c, Vector2(36, mid + 6), s.text, 17, UI.CREAM if not full else UI.FADED, 0, UI.bold() if next else null, false)
-			UI.text(c, Vector2(c.size.x - 12, mid + 6), "%d / %d" % [v, s.count], 16, UI.GOOD if full else UI.PARCH, 2, UI.bold(), false)
-			if s.count > 1 and not full: UI.bar(c, Rect2(c.size.x - 150, mid - 3, 80, 6), v / float(s.count), UI.BRASS))
-		a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	if not fin and Game.quest_complete(m._item):
-		Kit.label(page, "Return to %s." % m.main.NPC_NAMES[q.giver], 18, UI.GOOD, UI.display(), true)
-	Kit.heading(page, "Reward")
-	var r := Kit.flow(page, 8)
-	Kit.chip(r, "%d experience" % q.reward.xp, "levelup", Color("#8fc8e8"))
-	for k in q.reward.items: Kit.chip(r, "%d %s" % [q.reward.items[k], DB.item_name(k)], "item:" + k, Color("#e8c878"))
+	for n in active.size():
+		_task_card(m, page, DB.quest_by_id[active[n]], n == 0)
+	if not P.done.is_empty():
+		Kit.heading(page, "Finished")
+		var stamps := Kit.flow(page, 6)
+		var done: Array = P.done.duplicate()
+		done.reverse()
+		for n in done.size(): _stamp(m, stamps, DB.quest_by_id[done[n]], n)
+	m.keep_scroll("tasks", page)
+
+# A task in two lines: its name and who asks; what is to be done. A tap opens the chart.
+static func _task_card(m: GameMenu, at: Node, q: Dictionary, first: bool) -> void:
+	var i := open_step(q)
+	var tex := Faces.of(m, q.giver)
+	var who: String = m.main.NPC_NAMES[q.giver]
+	var t := Kit.tile(at, Vector2(0, 94), func(c: Kit.Tile):
+		var back := i < 0
+		UI.plate(c, Rect2(Vector2.ONE, c.size - Vector2(2, 2)), Color("#2f5144") if first else Color(UI.DEEP, 0.7), Color(UI.BRASS, 0.95 if first else 0.3), 14.0)
+		Faces.draw(c, tex, q.giver, Vector2(48, c.size.y * 0.5), 34.0)
+		if q.main:
+			UI.diamond(c, Vector2(76, 20), 10.0, UI.INK, UI.BRASS, 1.2)
+			UI.icon(c, "star5", Vector2(76, 20), 12, Color("#ffe08a"), false)
+		var x := 98.0
+		var w := UI.text(c, Vector2(x, 34), q.name, 21, UI.CREAM, 0, UI.display(), false)
+		UI.text(c, Vector2(x + w + 12, 34), who, 16, UI.FADED, 0, null, false)
+		if back: UI.text(c, Vector2(x, 62), "Go back and tell " + who, 17, UI.GOOD, 0, UI.bold(), false)
+		else:
+			var s: Dictionary = q.steps[i]
+			var said := UI.text(c, Vector2(x, 62), s.text, 17, UI.CREAM, 0, UI.bold(), false)
+			if int(s.count) > 1: UI.text(c, Vector2(x + said + 12, 62), "%d / %d" % [Game.P.quests[q.id].prog[i], s.count], 17, UI.BRASS.lightened(0.35), 0, UI.bold(), false)
+		# the road so far: a mark for each step
+		for k in q.steps.size():
+			var p := Vector2(x + 6 + k * 18.0, 79)
+			var got: bool = int(Game.P.quests[q.id].prog[k]) >= int(q.steps[k].count)
+			UI.diamond(c, p, 6.0 if k == i else 4.5, UI.GOOD if got else Color(UI.INK, 0.9), UI.GOOD if got else (UI.CREAM if k == i else Color(UI.BRASS, 0.6)), 1.6 if k == i else 1.0)
+		# where, and what it earns
+		var place := where(q, i)
+		var right := c.size.x - 16.0
+		if place != "":
+			var pw := UI.width(place, 16, UI.bold())
+			UI.text(c, Vector2(right, 34), place, 16, Color("#a8d8bc"), 2, UI.bold(), false)
+			UI.icon(c, "pin", Vector2(right - pw - 13, 28), 17, Color("#a8d8bc"), false)
+		var rx := right - 14.0
+		var keys: Array = q.reward.items.keys()
+		keys.reverse()
+		for k: String in keys:
+			UI.icon(c, "item:" + k, Vector2(rx, 66), 30, Color.WHITE, false)
+			if int(q.reward.items[k]) > 1: UI.text(c, Vector2(rx + 15, 84), str(int(q.reward.items[k])), 16, UI.CREAM, 2, UI.bold())
+			rx -= 40.0,
+		func(): m.show_tab("Map"))
+	t.tooltip_text = "%s asks. See the chart." % who
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if first: t.set_meta("first_focus", true)
+
+# A finished task, pressed into the page like a stamp.
+static func _stamp(m: GameMenu, at: Node, q: Dictionary, n: int) -> void:
+	var tex := Faces.of(m, q.giver)
+	var lean := [-0.09, 0.06, -0.03, 0.1, -0.06][n % 5] as float
+	Kit.art(at, Vector2(116, 128), func(c: Control):
+		var mid := Vector2(c.size.x * 0.5, 44)
+		c.draw_set_transform(mid, lean, Vector2.ONE)
+		var ink := Color(UI.BRASS if q.main else Color("#8fb4d8"), 0.9)
+		c.draw_arc(Vector2.ZERO, 40, 0, TAU, 56, ink, 2.0, true)
+		for k in 24: c.draw_circle(Vector2.from_angle(k * TAU / 24.0) * 35.0, 1.3, ink)
+		Faces.draw(c, tex, q.giver, Vector2.ZERO, 28.0)
+		UI.diamond(c, Vector2(27, 26), 11.0, Color("#2f6e48"), UI.CREAM, 1.2)
+		UI.icon(c, "check", Vector2(27, 26), 13, UI.CREAM, false)
+		c.draw_set_transform(Vector2.ZERO)
+		var lines := UI.wrap(q.name, c.size.x, 16)
+		for k in mini(2, lines.size()): UI.text(c, Vector2(mid.x, 103 + k * 17.0), lines[k], 16, UI.PARCH, 1, null, false))

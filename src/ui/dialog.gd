@@ -6,13 +6,12 @@ const LOOKS := {"Elder Maren": "npc_elder", "Tovik the smith": "npc_smith", "Ise
 
 var on_close: Callable
 var _l: Label
-var _c: HBoxContainer
+var _c: HFlowContainer
 var _gift: HFlowContainer
 var _panel: PanelContainer
 var _shade: TextureRect
 var _face: Control
-var _view: SubViewport
-var _model: Node3D
+var _face_tex: Texture2D
 var _who := ""
 var _icon := "talk"
 var _tw: Tween
@@ -58,9 +57,10 @@ func _ready() -> void:
 	_gift.add_theme_constant_override("v_separation", 6)
 	_gift.mouse_filter = MOUSE_FILTER_IGNORE
 	v.add_child(_gift)
-	_c = HBoxContainer.new()
-	_c.alignment = BoxContainer.ALIGNMENT_END
-	_c.add_theme_constant_override("separation", 12)
+	_c = HFlowContainer.new()      # many answers on a narrow screen take a second line
+	_c.alignment = FlowContainer.ALIGNMENT_END
+	_c.add_theme_constant_override("h_separation", 12)
+	_c.add_theme_constant_override("v_separation", 8)
 	_c.mouse_filter = MOUSE_FILTER_PASS
 	v.add_child(_c)
 	# name plate and portrait sit over the panel's top edge
@@ -69,6 +69,8 @@ func _ready() -> void:
 	_face.draw.connect(_draw_face)
 	add_child(_face)
 	resized.connect(_place)
+	# wrapped words and rows learn their height only once they have a width: the panel follows
+	_panel.minimum_size_changed.connect(func(): _place.call_deferred())
 
 func say(who: String, text: String, choices: Array, reward: Dictionary = {}) -> void:
 	var fresh := not visible
@@ -145,46 +147,8 @@ func _place() -> void:
 
 func _portrait(who: String) -> void:
 	_icon = "campfire" if who == "Camp" else ("altar" if who.begins_with("Altar") else "talk")
-	if _model:
-		_model.queue_free()
-		_model = null
-	if not LOOKS.has(who) or DisplayServer.get_name() == "headless": return
-	if _view == null:
-		_view = SubViewport.new()
-		_view.size = Vector2i(256, 256)
-		_view.transparent_bg = true
-		_view.own_world_3d = true
-		_view.msaa_3d = Viewport.MSAA_4X
-		add_child(_view)
-		var env := WorldEnvironment.new()
-		env.environment = Environment.new()
-		env.environment.background_mode = Environment.BG_CLEAR_COLOR
-		env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-		env.environment.ambient_light_color = Color("#b8c8d0")
-		env.environment.ambient_light_energy = 0.75
-		_view.add_child(env)
-		var sun := DirectionalLight3D.new()
-		sun.rotation = Vector3(-0.6, PI + 0.5, 0)
-		sun.light_color = Color("#fff0d8")
-		_view.add_child(sun)
-		var cam := Camera3D.new()
-		# the figures' shader thins them out close to a camera, so stand back and zoom in
-		cam.fov = 13.5
-		cam.position = Vector3(0.75, 1.68, -3.3)
-		_view.add_child(cam)
-		cam.look_at(Vector3(0, 1.46, 0))
-		cam.make_current()
-	_model = load("res://assets/props/%s.glb" % LOOKS[who]).instantiate()
-	_view.add_child(_model)
-	# a broad hat needs a little more room above and beside the face
-	var hat := who == Trade.NAME
-	var cam := _view.get_camera_3d()
-	cam.fov = 14.8 if hat else 13.5
-	cam.look_at_from_position(cam.position, Vector3(0, 1.53 if hat else 1.46, 0))
-	var mat := Player.human_mat()
-	for q: MeshInstance3D in _model.find_children("*", "MeshInstance3D", true, false):
-		q.material_override = mat
-	_view.render_target_update_mode = SubViewport.UPDATE_ONCE
+	if LOOKS.has(who): _face_tex = Faces.of(self, LOOKS[who])
+	else: _face_tex = null
 
 func _draw_face() -> void:
 	var c := Vector2(88, 66)
@@ -192,14 +156,14 @@ func _draw_face() -> void:
 	_face.draw_circle(c, 70, UI.DEEP)
 	_face.draw_circle(c, 66, Color("#35594a"))
 	UI.glow(_face, c + Vector2(0, 14), 66, 66, Color("#8fc0a0", 0.55))
-	if _model and _view:
+	if _face_tex:
 		var pts := PackedVector2Array()
 		var uvs := PackedVector2Array()
 		for i in 48:
 			var d := Vector2.from_angle(i * TAU / 48.0)
 			pts.append(c + d * 66.0)
 			uvs.append(Vector2(0.5, 0.5) + d * 0.5)
-		_face.draw_colored_polygon(pts, Color.WHITE, uvs, _view.get_texture())
+		_face.draw_colored_polygon(pts, Color.WHITE, uvs, _face_tex)
 	else:
 		UI.icon(_face, _icon, c, 70, UI.BRASS.lightened(0.35))
 	_face.draw_arc(c, 68, 0, TAU, 72, UI.BRASS, 2.2, true)

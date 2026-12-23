@@ -315,6 +315,7 @@ func guide() -> void:
 	await camp_grid()
 	await own_way()
 	await benches()
+	await journal()
 	await pads()
 
 ## The big moments wait for quiet, take the lens, give it back on a tap; without a picture they are words.
@@ -778,7 +779,7 @@ func camp_grid() -> void:
 	find.ride = false; find.el = "ember"; ok(MenuBeasts.camp_list(find).all(func(q): return "ember" in DB.beasts[q.id].elements), "only embers")
 	find.el = ""; find.name = "sowk"; ok(MenuBeasts.camp_list(find).all(func(q): return q.id == "sowkin") and not MenuBeasts.camp_list(find).is_empty(), "found by name")
 	M.menu.open("Beasts"); M.menu._box = true; M.menu.again(); await frames(4)
-	walk("the camp")
+	await walk("the camp")
 	M.menu.back(); await frames(3)
 	ok(M.menu.visible and not M.menu._box, "back leaves the camp, not the journal")
 	M.menu.toggle()
@@ -805,6 +806,17 @@ func own_way() -> void:
 	M.menu.toggle(); await frames(3)
 	Game.P.inv["clear_tonic"] = 1; c.status["poison"] = 8.0; M.hud._war = true; M.hud._feed_buttons(0.016)
 	ok(M.hud._b.tonic.visible, "in a fight the tonic is at hand")
+	ok(M.hud._b.tonic.visible, "shown")
+	# by keys and by controller: the press itself, through the HUD's own input
+	for way in ["keys", "pad"]:
+		Game.P.inv["clear_tonic"] = 1; c.status["poison"] = 8.0; M.hud._war = true; M.hud.hint = ""; M.hud.btns.erase("use"); M.player.busy = false
+		var e: InputEvent
+		if way == "keys": e = InputEventKey.new(); e.physical_keycode = KEY_T; e.pressed = true
+		else: e = InputEventJoypadButton.new(); e.button_index = JOY_BUTTON_X; e.pressed = true
+		M.hud._unhandled_input(e); M.hud._feed_buttons(0.016)
+		ok(c.status.is_empty() and Game.count("clear_tonic") == 0, "a tonic by %s" % way)
+		Game.P.inv["clear_tonic"] = 1; c.status["poison"] = 8.0; M.hud._war = true; M.hud.hints.device = way; M.hud._feed_buttons(0.016)
+		ok(M.hud._b.tonic.st.get("cap", "") == ("T" if way == "keys" else "X"), "its key is on the button for %s" % way)
 	c.status.clear(); M.hud._feed_buttons(0.016)
 	ok(not M.hud._b.tonic.visible, "and gone when nothing ails")
 	Game.P.inv.erase("clear_tonic")
@@ -817,6 +829,9 @@ func own_way() -> void:
 	var q: Dictionary = DB.quest_by_id["m01"]
 	M.dialog.say("Elder Maren", q.done, [["Thank you"]], q.reward); await frames(3)
 	ok(M.dialog._gift.visible and M.dialog._gift.get_child_count() == 1 + q.reward.items.size(), "what the task gives is shown with the thanks")
+	M.dialog.say("Altar of the " + DB.biomes.verdant_vale.name, "The stone is warm.", [["Wake the echo again (level 24)"], ["Call Orrowen (1 Firstborn Shard)"], ["Leave"]]); await frames(5)
+	var r := M.dialog._panel.get_global_rect()
+	ok(r.position.x >= 0.0 and r.end.x <= M.dialog.get_viewport_rect().size.x and r.end.y <= M.dialog.get_viewport_rect().size.y, "three long answers stay on the screen")
 	M.dialog.close()
 
 # craft and camp: large tiles, what is missing shown as have and need, one button in reach at the largest text
@@ -833,9 +848,29 @@ func benches() -> void:
 			for q: Button in big: low = maxf(low, q.get_global_rect().end.y)
 			if low > M.menu.get_viewport_rect().size.y - 12.0 or big.is_empty(): ok(false, "%s %s: the button is off the screen (%d)" % [tab, id, low])
 	ok(true, "every recipe and structure keeps its button on screen")
-	walk("the benches")
+	await walk("the benches")
 	Game.P.inv.clear(); M.menu.open("Craft"); M.menu._item = "salve"; M.menu.again(); await frames(2)
 	var tips := M.menu.body.find_children("*", "Control", true, false).filter(func(q): return (q as Control).tooltip_text.ends_with("of %d" % DB.items.salve.recipe.fibre))
 	ok(not tips.is_empty(), "what is missing is a tile with have and need")
 	M.menu.toggle()
 	Game.P.inv.assign(was); Game.P.settings.erase("ui"); Game.apply_ui()
+
+# tasks: who asks, where and what, the ready ones on top; finished ones as stamps
+func journal() -> void:
+	calm()
+	var was: Dictionary = Game.P.quests.duplicate(true)
+	var had: Array = Game.P.done.duplicate()
+	Game.P.quests.clear(); Game.P.done.assign(["s01", "s03", "s05"])
+	Game.quest_start("s02"); Game.quest_start("m06")
+	ok(MenuBook.in_hand()[0] == "m06", "the story stands above a favour")
+	for i in DB.quest_by_id.s02.steps.size(): Game.P.quests.s02.prog[i] = DB.quest_by_id.s02.steps[i].count
+	ok(MenuBook.in_hand()[0] == "s02" and MenuBook.open_step(DB.quest_by_id.s02) == -1 and MenuBook.where(DB.quest_by_id.s02, -1) == "Hearthwall", "a finished errand waits on top, to be told at the Hearthwall")
+	var q: Dictionary = DB.quest_by_id.m06
+	ok(MenuBook.where(q, 2) == DB.biomes.sunken_coast.name, "an offering is made where the task leads")
+	M.menu.open("Tasks"); await frames(3); await walk("the tasks")
+	var cards := M.menu.body.find_children("*", "Control", true, false).filter(func(c): return c is Kit.Tile and c.custom_minimum_size.y > 80)
+	ok(cards.size() == 2, "one card a task")
+	cards[0].pressed.emit(); await frames(3)
+	ok(M.menu.tab == "Map", "a card opens the chart")
+	M.menu.toggle()
+	Game.P.quests = was; Game.P.done.assign(had)

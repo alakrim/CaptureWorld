@@ -99,6 +99,12 @@ func _draw() -> void:
 		UI.ring(self, m, 9.0, mc, true)
 		var dy := -1.0 if mark > 0 else 1.0
 		draw_polyline(PackedVector2Array([m + Vector2(-4.5, -2 * dy), m + Vector2(0, 3 * dy), m + Vector2(4.5, -2 * dy)]), mc, 2.4, true)
+	var cap: String = st.get("cap", "")
+	if cap != "":        # the key that does the same, for hands on keys or a controller
+		var k := c + Vector2(r * 0.72, -r * 0.72)
+		UI.disc(self, k, 10.0, Color(UI.CREAM, 0.96))
+		UI.ring(self, k, 10.0, UI.BRASS, true)
+		UI.text(self, k + Vector2(0, 5), cap, 14, UI.DEEP, 1, UI.bold(), false)
 	if _flash > 0.0:
 		var k := 1.0 - _flash
 		draw_arc(c, r + k * 12.0, 0, TAU, 48, Color(1, 0.95, 0.75, _flash), 3.0 * _flash + 0.5, true)
