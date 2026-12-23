@@ -53,13 +53,17 @@ func _on_leveled(what: String) -> void:
 		var grown: Array = (Game.P.party + Game.P.box).filter(func(q): return _levels.has(q.uid) and int(q.level) > _levels[q.uid])
 		for q in grown: _levels[q.uid] = int(q.level)
 		if not grown.is_empty() and not grown.any(func(q): return q.uid == b.uid): return
-	var text := "Warden level %d" % Game.P.level if what == "warden" else "Level %d" % b.level
+	if what == "warden":
+		# the Warden's own level is words only: the lens on a beast would say it was the beast's
+		if main.hud: main.hud.announce("Warden level %d" % Game.P.level, "You have grown", "levelup")
+		return
+	var text := "Level %d" % b.level
 	# several levels at once are one moment
 	for q in queue:
 		if q.kind == "level" and q.what == what:
 			q.name = text
 			return
-	queue.append({"kind": "level", "what": what, "id": b.id, "name": text, "over": "You have grown" if what == "warden" else Game.bname(b) + " has grown", "from": "", "age": 0.0})
+	queue.append({"kind": "level", "what": what, "id": b.id, "name": text, "over": Game.bname(b) + " has grown", "from": "", "age": 0.0})
 
 ## Nothing else wants the screen or the Warden.
 func calm() -> bool:
@@ -85,7 +89,6 @@ func _words(q: Dictionary) -> void:
 	match q.kind:
 		"friend": main.hud.announce(q.name, "A bond is made", "bondstone", q.id)
 		"evolve": main.hud.announce(q.name, "A new shape", "levelup", q.id)
-		"level": if q.what == "warden": main.hud.announce(q.name, q.over, "levelup")
 
 func play(q: Dictionary) -> void:
 	# one takeover is enough: a level that came with a bigger moment is only said
@@ -296,7 +299,7 @@ class Scene extends Control:
 		main.hud.visible = true
 		var notes: HudToasts = main.hud._toasts
 		notes.visible = true
-		notes.process_mode = PROCESS_MODE_INHERIT
+		notes.process_mode = PROCESS_MODE_ALWAYS
 		if pl.companion and is_instance_valid(pl.companion): pl.companion.visible = true
 		m.queue_free()
 		if old: old.queue_free()

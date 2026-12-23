@@ -59,18 +59,21 @@ func _ready() -> void:
 	var a := OS.get_cmdline_user_args()
 	dir = a[0]
 	Game.quality = 1
+	if OS.has_environment("UI"): Game.P.settings["ui"] = float(OS.get_environment("UI")); Game.apply_ui()      # the title too, as on a phone
 	M = load("res://scenes/main.tscn").instantiate()
 	add_child(M)
-	await w(20)
+	await w(60)
 	var T: Title = M.title
 	await snap("title")
 	T.go("warden", false); await w(20)
+	await snap("choose_warden")
 	T.go("starter", false); await w(20)
+	await snap("choose_beast")
 	T.pick = "ignis"
 	T._begin()
 	await w(60)
 	# a phone draws the interface larger than a desktop window of the same size does
-	if get_window().size.y < 500: Game.P.settings["ui"] = 1.3; Game.apply_ui(); await w(5)
+	if get_window().size.y < 500: Game.P.settings["ui"] = float(OS.get_environment("UI")) if OS.has_environment("UI") else 1.3; Game.apply_ui(); await w(5)
 	await snap("arrival")
 	await tap(M.hud.size * 0.5)
 	await w(40)
@@ -162,8 +165,22 @@ func _ready() -> void:
 		M.menu.toggle()
 		M.build("campfire"); await w(60)
 		await snap("campfire_built")
+	# back to the elder with the first task done: the thanks, then the second task
+	if Game.P.quests.has("m01"):
+		for i in DB.quest_by_id.m01.steps.size(): Game.P.quests.m01.prog[i] = DB.quest_by_id.m01.steps[i].count
+		Game.quest_changed.emit()
+		var at: Vector3 = M.life.people.npc_elder.global_position
+		tp(at.x, at.z + 2.0, 0.0); await w(30); await snap("return_to_elder")
+		if M.hud.hint != "": await tap_btn("use"); await w(120); await snap("thanks")
+		if M.dialog.visible: (M.dialog.find_children("*", "Button", true, false)[0] as Button).pressed.emit(); await w(40); await snap("after_thanks")
+		if not M.dialog.visible and M.hud.hint != "": await tap_btn("use"); await w(120)
+		if M.dialog.visible:
+			await snap("second_offer"); (M.dialog.find_children("*", "Button", true, false)[0] as Button).pressed.emit(); await w(60)
+		await snap("second_task")
+		M.menu.open("Tasks"); await w(30); await snap("journal_tasks"); M.menu.toggle(); await w(10)
 	# craft at the village bench, with the second task in hand
-	Game.quest_start("m02"); Game.give("fibre", 6)
+	if not Game.P.quests.has("m02"): Game.quest_start("m02")
+	Game.give("fibre", 6)
 	tp(c.x + 4.0, c.z + 3.0, -0.6); await w(30)
 	await walk_to(c + Vector3(7, 0, -2.2), 1.2, false, 900, func(): return M.hud.hint == "Craft")
 	if await hint("craft"):

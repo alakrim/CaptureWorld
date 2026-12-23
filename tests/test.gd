@@ -320,6 +320,7 @@ func guide() -> void:
 	await own_way()
 	await benches()
 	await journal()
+	await held_news()
 	await pads()
 
 ## The big moments wait for quiet, take the lens, give it back on a tap; without a picture they are words.
@@ -878,3 +879,26 @@ func journal() -> void:
 	ok(M.menu.tab == "Map", "a card opens the chart")
 	M.menu.toggle()
 	Game.P.quests = was; Game.P.done.assign(had)
+
+# news never lands on a page, a talk or a picture: it waits, and several of a kind become one line
+func held_news() -> void:
+	calm()
+	var H: HudToasts = M.hud._toasts
+	H.kept.clear(); H.waiting.clear()
+	for n: Node in H.list: n.queue_free()
+	H.list.clear(); H.cover = 0
+	Game.toast.emit("New in the bestiary: Ignis", Color.WHITE)
+	M.menu.open("Tasks"); await frames(3)
+	ok(H.list.is_empty() and H.kept.size() == 1, "what was on screen waits while the journal is open")
+	Game.toast.emit("New in the bestiary: Sowkin", Color.WHITE); Game.toast.emit("New in the bestiary: Nubbin", Color.WHITE)
+	ok(H.list.is_empty() and H.kept[0][0] == "3 new in the bestiary", "three of a kind are one line: " + str(H.kept))
+	Game.toast.emit("Four moves at most", Color.WHITE); await frames(2)
+	ok(H.list.size() == 1 and H.top, "the answer to a tap still shows, up in the header")
+	M.menu.toggle(); await frames(3)
+	ok(H.kept.is_empty() and (H.list + H.waiting).size() >= 1, "and the news comes out after closing")
+	M.dialog.say("Elder Maren", "Sit.", [["Yes"]]); await frames(2)
+	Game.toast.emit("+2 Wood", Color.WHITE)
+	ok(H.list.is_empty(), "nothing over a talk")
+	M.dialog.close(); await frames(3)
+	ok(not H.list.is_empty(), "then it is said")
+	ok(HudToasts.merge("Ignis reached level 3", "Sowkin reached level 5") == "2 level-ups" and HudToasts.merge("2 new tasks", "New task: X") == "3 new tasks", "kinds gather")

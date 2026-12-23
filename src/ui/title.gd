@@ -524,6 +524,7 @@ func _process(dt: float) -> void:
 	if _fade > 0.0 and ready_world:
 		_fade = maxf(0.0, _fade - dt / 1.1)
 		_veil.queue_redraw()
+		_ui.modulate.a = clampf(1.0 - _fade * 2.0, 0.0, 1.0)      # the words come once the great logo has gone
 	if not ready_world: return
 	Game.P.clock = HOUR
 	if page == "warden" and _figure:

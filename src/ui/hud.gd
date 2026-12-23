@@ -124,6 +124,7 @@ func _ready() -> void:
 	add_child(_banner)
 	# notes live beside the HUD so that they also show over the menu
 	_toasts = HudToasts.new()
+	_toasts.main = main
 	get_parent().add_child.call_deferred(_toasts)
 	tree_exiting.connect(func(): if is_instance_valid(_toasts): _toasts.queue_free())
 	Game.toast.connect(_on_toast)
@@ -202,10 +203,6 @@ func _process(dt: float) -> void:
 	_hurt.offset_bottom = edge.w
 	_flash_t += dt
 	_watch_banners(dt)
-	if is_instance_valid(_toasts):
-		var paged: bool = main.menu != null and main.menu.visible
-		_toasts.top = paged or not visible      # the journal keeps its buttons at the foot, its header has room
-		_toasts.single = paged
 	if pl == null: return
 	_layout()
 	if not is_visible_in_tree():
@@ -218,7 +215,7 @@ func _process(dt: float) -> void:
 	_world.modulate.a = move_toward(_world.modulate.a, 0.0 if ritual else 1.0, dt * 6.0)
 	_world.visible = _world.modulate.a > 0.01
 	if is_instance_valid(_toasts): _toasts.visible = not ritual
-	_banner.refresh(dt, ritual or pl.lock != null)
+	_banner.refresh(dt, ritual or pl.lock != null or main.dialog.visible or main.menu.visible)
 	var low: bool = Game.P.hp < Game.max_hp() * 0.3
 	_hurt.visible = low
 	if low: _hurt.modulate = Color(0.75, 0.05, 0.02, 0.42 + 0.14 * sin(_flash_t * 5.0))
@@ -236,7 +233,7 @@ func _process(dt: float) -> void:
 	_sky.refresh(_status.calm and not _war)
 	_plate.refresh(pl, size, dt)
 	_strip.refresh(pl, stone, size, size.x - (230.0 if Game.lefty() else 318.0), 318.0 if Game.lefty() else 230.0, bonding != null and is_instance_valid(bonding))
-	if is_instance_valid(_toasts): _toasts.lift = _strip.size.y + 4.0 if _strip.visible else 0.0
+	if is_instance_valid(_toasts): _toasts.lift = _strip.size.y + (48.0 if hints.current == "bond" else 4.0) if _strip.visible else 0.0      # a throwing tag stands in between
 	_feed_buttons(dt)
 	_make_way(dt)
 	_hush(dt)

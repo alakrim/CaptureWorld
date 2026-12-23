@@ -49,25 +49,25 @@ func _draw() -> void:
 	var y := 4.0
 	var lines := []
 	for r in _shown():
-		var parts := UI.wrap(r[1], W - (64.0 if r[2] != "" and r[0] == "step" else 30.0), 15)
+		var parts := UI.wrap(r[1], W - (64.0 if r[2] != "" and r[0] == "step" else 30.0), 16)
 		for i in parts.size():
-			var h := 22.0 if r[0] == "title" else 19.0
+			var h := 23.0 if r[0] == "title" else 21.0
 			if r[0] == "title" and y > 8.0 and i == 0: y += 7.0
 			lines.append([r[0], parts[i], r[2] if i == 0 else "", y, i == 0])
 			y += h
-	UI.glow(self, Vector2(W * 0.34, y * 0.5 + 2.0), W * 0.62, y * 0.5 + 16.0, Color(0, 0.05, 0.04, 0.34))
+	UI.glow(self, Vector2(W * 0.34, y * 0.5 + 2.0), W * 0.72, y * 0.5 + 20.0, Color(0, 0.05, 0.04, 0.62))      # bright sky and pale paths lie behind
 	for l in lines:
 		var p := Vector2(2, l[3] + 14.0)
-		var text_w := UI.width(l[1], 15)
+		var text_w := UI.width(l[1], 16)
 		match l[0]:
 			"title": UI.text(self, p, l[1], 17, UI.BRASS.lightened(0.45), 0, UI.display())
 			"step":
 				if l[4]: UI.diamond(self, p + Vector2(5, -5), 4.0, Color(UI.DEEP, 0.7), UI.CREAM, 1.2)
-				UI.text(self, p + Vector2(15, 0), l[1], 15, UI.CREAM)
-				if l[2] != "": UI.text(self, p + Vector2(23.0 + text_w, 0), l[2], 14, UI.BRASS.lightened(0.4), 0, UI.bold())
+				UI.text(self, p + Vector2(15, 0), l[1], 16, UI.CREAM)
+				if l[2] != "": UI.text(self, p + Vector2(23.0 + text_w, 0), l[2], 16, UI.BRASS.lightened(0.4), 0, UI.bold())
 			"ready":
 				if l[4]: UI.icon(self, "check", p + Vector2(5, -5), 13, UI.GOOD)
-				UI.text(self, p + Vector2(15, 0), l[1], 15, UI.GOOD)
+				UI.text(self, p + Vector2(15, 0), l[1], 16, UI.GOOD)
 			"hint":
 				if l[4]: UI.icon(self, "talk", p + Vector2(6, -5), 15, UI.BRASS.lightened(0.35))
-				UI.text(self, p + Vector2(19, 0), l[1], 15, UI.CREAM)
+				UI.text(self, p + Vector2(19, 0), l[1], 16, UI.CREAM)

@@ -80,10 +80,10 @@ func _need() -> Dictionary:
 		"skill": hud._war and out and c.order_target != null,
 		"chase": locked and pl.lock.state == "flee" and pl.lock.hunted(),
 		"dodge": CombatMarks.attackers(pl).any(func(b): return b.target == pl and b._cast > 0.0),
-		"bond": locked and pl.lock.state != "flee" and (pl.lock.hp_ratio() < 0.45 or pl.lock.asleep()) and Game.count(hud.stone) > 0,
+		"bond": locked and pl.lock.state != "flee" and pl.lock.global_position.distance_to(pl.global_position) < 19.0 and (pl.lock.hp_ratio() < 0.45 or pl.lock.asleep()) and Game.count(hud.stone) > 0,
 		"camp": main.build_spot("campfire")[1] == "" and quests.has("m01") and quests.m01.prog[3] < 1 and Game.count("wood") >= int(DB.structures.campfire.cost.wood) and Game.count("stone") >= int(DB.structures.campfire.cost.get("stone", 0)),
 		"craft": hud.hint == "Craft" and quests.has("m02"),
-		"map": not Game.P.done.is_empty() or not quests.has("m01") and pl.global_position.distance_to(village) > 130.0,
+		"map": not quests.is_empty() and (not Game.P.done.is_empty() or not quests.has("m01") and pl.global_position.distance_to(village) > 130.0),      # not while someone waits to be spoken with
 	}
 
 func _ahead(b: Beast) -> bool:
@@ -172,6 +172,7 @@ func _draw() -> void:
 	elif current in ["move", "run"] and device == "touch":
 		var up := fmod(_t * 0.9, 1.0) * (78.0 if current == "run" else 46.0)
 		draw_circle(at - Vector2(0, up), 15.0, Color(UI.CREAM, 0.7 * a * (1.0 - fmod(_t * 0.9, 1.0) * 0.5)))
+	if wide: return      # the button already says it: the ring is enough
 	var words := Guide.words(current, _beast())
 	var key: String = "" if device == "touch" else row[3 if device == "keys" else 4]
 	if key != "" and current == "look": words = "Look around"
@@ -190,6 +191,8 @@ func _draw() -> void:
 	p.x = clampf(p.x, w * 0.5 + 10.0, size.x - w * 0.5 - 10.0)
 	p.y = clampf(p.y, h, size.y - h) + (1.0 - a) * 8.0
 	var box := Rect2(p - Vector2(w, h) * 0.5, Vector2(w, h))
+	# the reasons for a bonding are read at the same moment: the tag stands clear above them
+	if hud._strip.visible and box.intersects(Rect2(hud._strip.position, hud._strip.size)): box.position.y = hud._strip.position.y - h - 8.0; p.y = box.get_center().y
 	var from := Vector2(clampf(at.x, box.position.x, box.end.x), clampf(at.y, box.position.y, box.end.y))
 	if not free and from.distance_to(at) > ring + 8.0:
 		var to := at + (from - at).normalized() * (ring + 3.0)
