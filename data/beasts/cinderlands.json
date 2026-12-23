@@ -59,7 +59,7 @@
    },
    {
     "level": 1,
-    "id": "tackle"
+    "id": "lash"
    },
    {
     "level": 10,
@@ -196,7 +196,7 @@
    },
    {
     "level": 1,
-    "id": "tackle"
+    "id": "lash"
    },
    {
     "level": 20,
@@ -1013,7 +1013,7 @@
    },
    {
     "level": 1,
-    "id": "tackle"
+    "id": "pincer_snip"
    },
    {
     "level": 8,
@@ -1961,7 +1961,7 @@
    },
    {
     "level": 60,
-    "id": "last_coal"
+    "id": "white_coal"
    }
   ],
   "ability": {

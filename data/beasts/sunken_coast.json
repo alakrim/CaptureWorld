@@ -59,7 +59,7 @@
    },
    {
     "level": 1,
-    "id": "tackle"
+    "id": "pincer_snip"
    },
    {
     "level": 8,
@@ -473,7 +473,7 @@
    },
    {
     "level": 1,
-    "id": "tackle"
+    "id": "quick_nip"
    },
    {
     "level": 8,
@@ -739,7 +739,7 @@
    },
    {
     "level": 1,
-    "id": "tackle"
+    "id": "quick_nip"
    },
    {
     "level": 10,
@@ -1536,7 +1536,7 @@
    },
    {
     "level": 1,
-    "id": "tackle"
+    "id": "pincer_snip"
    },
    {
     "level": 30,
@@ -1977,7 +1977,7 @@
    },
    {
     "level": 58,
-    "id": "drowned_bell"
+    "id": "tower_bell"
    }
   ],
   "ability": {

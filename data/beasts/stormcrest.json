@@ -55,7 +55,7 @@
   "moves": [
    {
     "level": 1,
-    "id": "tackle"
+    "id": "stamp"
    },
    {
     "level": 1,
@@ -1159,7 +1159,7 @@
   "moves": [
    {
     "level": 1,
-    "id": "tackle"
+    "id": "body_slam"
    },
    {
     "level": 1,
@@ -1292,7 +1292,7 @@
    },
    {
     "level": 1,
-    "id": "tackle"
+    "id": "lash"
    },
    {
     "level": 8,
@@ -1694,7 +1694,7 @@
    },
    {
     "level": 1,
-    "id": "tackle"
+    "id": "lash"
    },
    {
     "level": 9,
@@ -1819,7 +1819,7 @@
    },
    {
     "level": 1,
-    "id": "tackle"
+    "id": "pincer_snip"
    },
    {
     "level": 12,
@@ -1976,7 +1976,7 @@
    },
    {
     "level": 58,
-    "id": "long_wing"
+    "id": "kite_storm"
    }
   ],
   "ability": {

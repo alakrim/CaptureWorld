@@ -59,7 +59,7 @@
   "moves": [
    {
     "level": 1,
-    "id": "tackle"
+    "id": "body_slam"
    },
    {
     "level": 1,
@@ -202,7 +202,7 @@
   "moves": [
    {
     "level": 1,
-    "id": "tackle"
+    "id": "lash"
    },
    {
     "level": 1,
@@ -485,7 +485,7 @@
   "moves": [
    {
     "level": 1,
-    "id": "tackle"
+    "id": "lash"
    },
    {
     "level": 1,
@@ -622,7 +622,7 @@
    },
    {
     "level": 1,
-    "id": "tackle"
+    "id": "lash"
    },
    {
     "level": 18,
@@ -752,7 +752,7 @@
   "moves": [
    {
     "level": 1,
-    "id": "tackle"
+    "id": "pincer_snip"
    },
    {
     "level": 1,
@@ -1032,7 +1032,7 @@
    },
    {
     "level": 1,
-    "id": "tackle"
+    "id": "lash"
    },
    {
     "level": 8,
@@ -1426,7 +1426,7 @@
   "moves": [
    {
     "level": 1,
-    "id": "tackle"
+    "id": "quick_nip"
    },
    {
     "level": 1,
@@ -1993,7 +1993,7 @@
    },
    {
     "level": 54,
-    "id": "still_eye"
+    "id": "last_word"
    }
   ],
   "ability": {

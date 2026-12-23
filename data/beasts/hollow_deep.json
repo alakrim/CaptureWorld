@@ -61,7 +61,7 @@
    },
    {
     "level": 1,
-    "id": "tackle"
+    "id": "body_slam"
    },
    {
     "level": 9,
@@ -593,7 +593,7 @@
    },
    {
     "level": 1,
-    "id": "tackle"
+    "id": "body_slam"
    },
    {
     "level": 9,
@@ -999,7 +999,7 @@
    },
    {
     "level": 1,
-    "id": "tackle"
+    "id": "lash"
    },
    {
     "level": 10,
@@ -1261,7 +1261,7 @@
    },
    {
     "level": 1,
-    "id": "tackle"
+    "id": "quick_nip"
    },
    {
     "level": 9,
@@ -1546,6 +1546,10 @@
    {
     "level": 52,
     "id": "nightmare_lance"
+   },
+   {
+    "id": "still_eye",
+    "level": 58
    }
   ],
   "ability": {
@@ -1965,7 +1969,7 @@
    },
    {
     "level": 60,
-    "id": "unseen"
+    "id": "fallen_night"
    }
   ],
   "ability": {

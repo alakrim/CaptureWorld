@@ -62,7 +62,7 @@
    },
    {
     "level": 1,
-    "id": "tackle"
+    "id": "lash"
    },
    {
     "level": 10,
@@ -200,7 +200,7 @@
    },
    {
     "level": 1,
-    "id": "tackle"
+    "id": "lash"
    },
    {
     "level": 12,
@@ -476,7 +476,7 @@
    },
    {
     "level": 1,
-    "id": "tackle"
+    "id": "lash"
    },
    {
     "level": 9,
@@ -743,7 +743,7 @@
    },
    {
     "level": 1,
-    "id": "tackle"
+    "id": "quick_nip"
    },
    {
     "level": 9,
@@ -1281,7 +1281,7 @@
    },
    {
     "level": 1,
-    "id": "tackle"
+    "id": "quick_nip"
    },
    {
     "level": 8,
@@ -1410,7 +1410,7 @@
    },
    {
     "level": 1,
-    "id": "tackle"
+    "id": "quick_nip"
    },
    {
     "level": 14,
@@ -1990,7 +1990,7 @@
    },
    {
     "level": 58,
-    "id": "slow_mouth"
+    "id": "closing_ring"
    }
   ],
   "ability": {

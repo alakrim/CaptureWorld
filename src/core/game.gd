@@ -150,6 +150,7 @@ func craft(i: String) -> bool:
 	var it: Dictionary = DB.items[i]
 	if it.recipe.is_empty() or not pay(it.recipe): return false
 	var n := 2 if it.kind == "bondstone" and i == "stone_rough" else 1
+	if it.station == "forge" and i == "ingot" and workers().any(func(b): return b.job == "kindling") and randf() < 0.35: n += 1; toast.emit("The fire ran hot: one more", Color("#ffd27a"))
 	give(i, n); journal.emit("craft", i, n, {}); gain_xp(4 + int(it.recipe.size()) * 3); Sfx.play("craft"); return true
 
 # ---- warden and beasts ----
@@ -261,8 +262,9 @@ func assign(b: Dictionary, job: String) -> bool:
 	if job != "": journal.emit("assign", b.id, 1, {})
 	return true
 func _camp(dt: float) -> void:
+	var bed := 1.8 if has_built("planter") else 0.7; var fire := 1.5 if has_built("forge") else 1.0; var bench := 1.5 if has_built("workbench") else 1.0      # what stands in camp helps those who work at it
 	for b in workers():
-		b["prog"] = float(b.get("prog", 0.0)) + dt * float(DB.beasts[b.id].work.get(b.job, 1)) * (1.5 if DB.beasts[b.id].get("ability", {}).get("id", "") == "diligent" else 1.0) / float(JOB_SECONDS[b.job])
+		b["prog"] = float(b.get("prog", 0.0)) + dt * float(DB.beasts[b.id].work.get(b.job, 1)) * {"planting": bed, "watering": bed, "kindling": fire, "crafting": bench}.get(b.job, 1.0) * (1.5 if DB.beasts[b.id].get("ability", {}).get("id", "") == "diligent" else 1.0) / float(JOB_SECONDS[b.job])
 		if b.prog >= 1.0: var n := int(b.prog); b.prog -= n; P["store"] = P.get("store", {}); P.store[JOB_YIELD[b.job]] = int(P.store.get(JOB_YIELD[b.job], 0)) + n; if has_built("totem"): add_bond(b, 0.05 * n)
 	P.camp_t = Time.get_unix_time_from_system()
 func _camp_catch_up() -> void: var away := clampf(Time.get_unix_time_from_system() - float(P.camp_t), 0.0, 8.0 * 3600.0); _camp(away)

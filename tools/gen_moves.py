@@ -43,9 +43,9 @@ dust_devil area 50 8.0 6 blind .4 A small hungry whirlwind.
 feather_storm projectile 76 10 22 bleed .35 Hundreds of keen feathers.
 updraft_mend heal 34 15 0 none 0 Warm air lifts the weary.
 long_wing area 115 23 10 daze .5 One beat, and the valley bends.""",
-"volt": """static_nip melee 31 2.0 2.5 stun .15 A bite that snaps.
-spark_shot projectile 28 1.9 18 stun .1 A crackling dart.
-bolt_rush dash 48 4.8 12 stun .2 Arrives before its own thunder.
+"volt": """static_nip melee 31 2.0 2.5 daze .2 A bite that snaps.
+spark_shot projectile 28 1.9 18 blind .15 A crackling dart.
+bolt_rush dash 48 4.8 12 daze .3 Arrives before its own thunder.
 charge_up buff 0 13 0 power 1 Fur stands, air hums.
 arc_field area 54 8.5 6 stun .3 Lightning walks the ground.
 thunder_spear projectile 86 11.5 24 stun .3 A thrown bolt.
@@ -98,12 +98,33 @@ headlong_charge dash 50 5.4 11 stun .15 No plan, full speed.
 war_cry buff 0 15 0 power 1 A roar that means it.
 ground_pound area 56 9.0 6 stun .25 Both fists, all in.
 lick_wounds heal 28 14 0 none 0 The oldest medicine.
-grazing_hill area 119 24 9 stun .4 A stampede of one."""}
+grazing_hill area 119 24 9 stun .4 A stampede of one, and the meadow heals behind it.
+quick_nip melee 22 1.4 2.4 bleed .1 Small, fast, and again.
+pincer_snip melee 30 2.0 2.5 bleed .2 Two halves that agree.
+lash melee 28 2.0 3.3 daze .12 A limb, a tail, a tongue. It hardly matters which.
+stamp melee 31 2.3 2.5 daze .15 The ground hears it as well.
+body_slam melee 35 2.8 2.4 stun .12 Everything it has, downward."""}
+# the ten echoes each have one last move that nobody else knows
+OWN = {
+"ember": "white_coal area 124 24 9 burn .8 The coal opens. Whatever it has left burns brighter for it.",
+"frost": "held_breath area 114 24 9 sleep .5 Every sound stops, and most of what made them.",
+"venom": "closing_ring area 116 24 8 poison .9 The mud draws in from all sides, and it is fed.",
+"shade": "fallen_night area 122 24 9 fear .75 The sky comes down, stars and all.",
+"mind": "open_eye area 114 24 9 blind .8 It looks back. Nothing gets through that look for a while.",
+"gale": "kite_storm area 118 24 10 daze .6 The string pulls tight and the whole storm follows it.",
+"tide": "tower_bell area 118 24 10 stun .45 One stroke of the drowned bell, and the water comes to it.",
+"stone": "spilled_sea area 126 24 9 soak .9 The bead it never spilled, spilled.",
+"flora": "last_word area 112 24 9 root .7 It says it in your voice, and the ground obeys."}
+for e, row in OWN.items(): T[e] += "\n" + row
+# what a move does besides harm: pulls foes in, or leaves something with the one who used it
+MORE = {"whirl_pool": {"pull": 3.0}, "tower_bell": {"pull": 4.0}, "closing_ring": {"pull": 3.5, "mend": 0.18}, "kite_storm": {"pull": 2.5, "boon": "haste"},
+    "white_coal": {"boon": "power"}, "held_breath": {"boon": "guard"}, "fallen_night": {"boon": "haste"}, "open_eye": {"boon": "guard"}, "spilled_sea": {"boon": "power"},
+    "last_word": {"mend": 0.15}, "grazing_hill": {"mend": 0.2}}
 out={}
 for el,rows in T.items():
     for r in rows.splitlines():
         i,k,p,cd,rng,st,ch,desc=r.split(" ",7)
         out[i]=dict(name=i.replace("_"," ").title(),element=el,kind=k,power=int(p),cooldown=float(cd),range=float(rng),
-                    status=None if st=="none" else st,chance=float(ch),windup=round(0.25+int(p)/160,2),desc=desc)
+                    status=None if st=="none" else st,chance=float(ch),windup=round(0.25+int(p)/160,2),desc=desc,**MORE.get(i,{}))
 p=pathlib.Path(__file__).parent.parent/"data/moves.json"
 p.write_text(json.dumps(out,indent=1)+"\n"); print(len(out),"moves")

@@ -59,7 +59,7 @@
    },
    {
     "level": 1,
-    "id": "tackle"
+    "id": "lash"
    },
    {
     "level": 7,
@@ -1303,7 +1303,7 @@
    },
    {
     "level": 1,
-    "id": "tackle"
+    "id": "quick_nip"
    },
    {
     "level": 6,
@@ -1428,7 +1428,7 @@
    },
    {
     "level": 1,
-    "id": "tackle"
+    "id": "quick_nip"
    },
    {
     "level": 10,
@@ -1978,7 +1978,7 @@
    },
    {
     "level": 56,
-    "id": "still_eye"
+    "id": "open_eye"
    }
   ],
   "ability": {

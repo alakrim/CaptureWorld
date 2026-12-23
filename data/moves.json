@@ -95,6 +95,19 @@
   "windup": 1.0,
   "desc": "Everything nearby burns."
  },
+ "white_coal": {
+  "name": "White Coal",
+  "element": "ember",
+  "kind": "area",
+  "power": 124,
+  "cooldown": 24.0,
+  "range": 9.0,
+  "status": "burn",
+  "chance": 0.8,
+  "windup": 1.02,
+  "desc": "The coal opens. Whatever it has left burns brighter for it.",
+  "boon": "power"
+ },
  "water_jab": {
   "name": "Water Jab",
   "element": "tide",
@@ -192,6 +205,19 @@
   "windup": 0.99,
   "desc": "A tolling wave crushes all."
  },
+ "tower_bell": {
+  "name": "Tower Bell",
+  "element": "tide",
+  "kind": "area",
+  "power": 118,
+  "cooldown": 24.0,
+  "range": 10.0,
+  "status": "stun",
+  "chance": 0.45,
+  "windup": 0.99,
+  "desc": "One stroke of the drowned bell, and the water comes to it.",
+  "pull": 4.0
+ },
  "leaf_flick": {
   "name": "Leaf Flick",
   "element": "flora",
@@ -287,6 +313,19 @@
   "chance": 0.6,
   "windup": 0.97,
   "desc": "The meadow itself rises."
+ },
+ "last_word": {
+  "name": "Last Word",
+  "element": "flora",
+  "kind": "area",
+  "power": 112,
+  "cooldown": 24.0,
+  "range": 9.0,
+  "status": "root",
+  "chance": 0.7,
+  "windup": 0.95,
+  "desc": "It says it in your voice, and the ground obeys.",
+  "mend": 0.15
  },
  "pebble_shot": {
   "name": "Pebble Shot",
@@ -384,6 +423,19 @@
   "windup": 1.02,
   "desc": "A mountain remembers how to fall."
  },
+ "spilled_sea": {
+  "name": "Spilled Sea",
+  "element": "stone",
+  "kind": "area",
+  "power": 126,
+  "cooldown": 24.0,
+  "range": 9.0,
+  "status": "soak",
+  "chance": 0.9,
+  "windup": 1.04,
+  "desc": "The bead it never spilled, spilled.",
+  "boon": "power"
+ },
  "gust_cut": {
   "name": "Gust Cut",
   "element": "gale",
@@ -480,6 +532,20 @@
   "windup": 0.97,
   "desc": "One beat, and the valley bends."
  },
+ "kite_storm": {
+  "name": "Kite Storm",
+  "element": "gale",
+  "kind": "area",
+  "power": 118,
+  "cooldown": 24.0,
+  "range": 10.0,
+  "status": "daze",
+  "chance": 0.6,
+  "windup": 0.99,
+  "desc": "The string pulls tight and the whole storm follows it.",
+  "pull": 2.5,
+  "boon": "haste"
+ },
  "static_nip": {
   "name": "Static Nip",
   "element": "volt",
@@ -487,8 +553,8 @@
   "power": 31,
   "cooldown": 2.0,
   "range": 2.5,
-  "status": "stun",
-  "chance": 0.15,
+  "status": "daze",
+  "chance": 0.2,
   "windup": 0.44,
   "desc": "A bite that snaps."
  },
@@ -499,8 +565,8 @@
   "power": 28,
   "cooldown": 1.9,
   "range": 18.0,
-  "status": "stun",
-  "chance": 0.1,
+  "status": "blind",
+  "chance": 0.15,
   "windup": 0.42,
   "desc": "A crackling dart."
  },
@@ -511,8 +577,8 @@
   "power": 48,
   "cooldown": 4.8,
   "range": 12.0,
-  "status": "stun",
-  "chance": 0.2,
+  "status": "daze",
+  "chance": 0.3,
   "windup": 0.55,
   "desc": "Arrives before its own thunder."
  },
@@ -672,6 +738,19 @@
   "windup": 0.99,
   "desc": "Nothing moves afterwards."
  },
+ "held_breath": {
+  "name": "Held Breath",
+  "element": "frost",
+  "kind": "area",
+  "power": 114,
+  "cooldown": 24.0,
+  "range": 9.0,
+  "status": "sleep",
+  "chance": 0.5,
+  "windup": 0.96,
+  "desc": "Every sound stops, and most of what made them.",
+  "boon": "guard"
+ },
  "toxic_sting": {
   "name": "Toxic Sting",
   "element": "venom",
@@ -768,6 +847,20 @@
   "windup": 0.95,
   "desc": "The bog swallows."
  },
+ "closing_ring": {
+  "name": "Closing Ring",
+  "element": "venom",
+  "kind": "area",
+  "power": 116,
+  "cooldown": 24.0,
+  "range": 8.0,
+  "status": "poison",
+  "chance": 0.9,
+  "windup": 0.97,
+  "desc": "The mud draws in from all sides, and it is fed.",
+  "pull": 3.5,
+  "mend": 0.18
+ },
  "dusk_claw": {
   "name": "Dusk Claw",
   "element": "shade",
@@ -863,6 +956,19 @@
   "chance": 0.7,
   "windup": 1.0,
   "desc": "The lights go out."
+ },
+ "fallen_night": {
+  "name": "Fallen Night",
+  "element": "shade",
+  "kind": "area",
+  "power": 122,
+  "cooldown": 24.0,
+  "range": 9.0,
+  "status": "fear",
+  "chance": 0.75,
+  "windup": 1.01,
+  "desc": "The sky comes down, stars and all.",
+  "boon": "haste"
  },
  "glint_peck": {
   "name": "Glint Peck",
@@ -1056,6 +1162,19 @@
   "windup": 0.97,
   "desc": "The world blinks first."
  },
+ "open_eye": {
+  "name": "Open Eye",
+  "element": "mind",
+  "kind": "area",
+  "power": 114,
+  "cooldown": 24.0,
+  "range": 9.0,
+  "status": "blind",
+  "chance": 0.8,
+  "windup": 0.96,
+  "desc": "It looks back. Nothing gets through that look for a while.",
+  "boon": "guard"
+ },
  "tackle": {
   "name": "Tackle",
   "element": "brawn",
@@ -1150,6 +1269,67 @@
   "status": "stun",
   "chance": 0.4,
   "windup": 0.99,
-  "desc": "A stampede of one."
+  "desc": "A stampede of one, and the meadow heals behind it.",
+  "mend": 0.2
+ },
+ "quick_nip": {
+  "name": "Quick Nip",
+  "element": "brawn",
+  "kind": "melee",
+  "power": 22,
+  "cooldown": 1.4,
+  "range": 2.4,
+  "status": "bleed",
+  "chance": 0.1,
+  "windup": 0.39,
+  "desc": "Small, fast, and again."
+ },
+ "pincer_snip": {
+  "name": "Pincer Snip",
+  "element": "brawn",
+  "kind": "melee",
+  "power": 30,
+  "cooldown": 2.0,
+  "range": 2.5,
+  "status": "bleed",
+  "chance": 0.2,
+  "windup": 0.44,
+  "desc": "Two halves that agree."
+ },
+ "lash": {
+  "name": "Lash",
+  "element": "brawn",
+  "kind": "melee",
+  "power": 28,
+  "cooldown": 2.0,
+  "range": 3.3,
+  "status": "daze",
+  "chance": 0.12,
+  "windup": 0.42,
+  "desc": "A limb, a tail, a tongue. It hardly matters which."
+ },
+ "stamp": {
+  "name": "Stamp",
+  "element": "brawn",
+  "kind": "melee",
+  "power": 31,
+  "cooldown": 2.3,
+  "range": 2.5,
+  "status": "daze",
+  "chance": 0.15,
+  "windup": 0.44,
+  "desc": "The ground hears it as well."
+ },
+ "body_slam": {
+  "name": "Body Slam",
+  "element": "brawn",
+  "kind": "melee",
+  "power": 35,
+  "cooldown": 2.8,
+  "range": 2.4,
+  "status": "stun",
+  "chance": 0.12,
+  "windup": 0.47,
+  "desc": "Everything it has, downward."
  }
 }

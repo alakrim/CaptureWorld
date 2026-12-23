@@ -40,7 +40,7 @@
    "temperament": "curious"
   },
   "likes": [
-   "honey_comb",
+   "frost_melon",
    "snow",
    "shiny_things"
   ],
@@ -84,7 +84,7 @@
   },
   "capture": {
    "difficulty": 26,
-   "preferred_bait": "honey_comb",
+   "preferred_bait": "frost_melon",
    "condition": "Too busy playing in falling snow to be careful.",
    "condition_id": "in_snow"
   },
@@ -178,7 +178,7 @@
    "temperament": "territorial"
   },
   "likes": [
-   "honey_comb",
+   "frost_melon",
    "snow",
    "darkness"
   ],
@@ -227,7 +227,7 @@
   },
   "capture": {
    "difficulty": 45,
-   "preferred_bait": "honey_comb",
+   "preferred_bait": "frost_melon",
    "condition": "Do not fight it awake. Creep into the den and set the comb by its nose.",
    "condition_id": "while_asleep"
   },
@@ -490,7 +490,7 @@
    },
    {
     "level": 1,
-    "id": "tackle"
+    "id": "pincer_snip"
    },
    {
     "level": 8,
@@ -736,7 +736,7 @@
    "temperament": "skittish"
   },
   "likes": [
-   "bitter_root",
+   "frost_melon",
    "silence",
    "tall_grass"
   ],
@@ -754,7 +754,7 @@
   "moves": [
    {
     "level": 1,
-    "id": "tackle"
+    "id": "lash"
    },
    {
     "level": 1,
@@ -780,7 +780,7 @@
   },
   "capture": {
    "difficulty": 18,
-   "preferred_bait": "bitter_root",
+   "preferred_bait": "frost_melon",
    "condition": "Believes it is invisible while frozen. Do not let it see you disagree.",
    "condition_id": "unseen"
   },
@@ -867,7 +867,7 @@
    "temperament": "territorial"
   },
   "likes": [
-   "bitter_root",
+   "frost_melon",
    "snow",
    "high_places"
   ],
@@ -885,7 +885,7 @@
   "moves": [
    {
     "level": 1,
-    "id": "tackle"
+    "id": "stamp"
    },
    {
     "level": 1,
@@ -915,7 +915,7 @@
   },
   "capture": {
    "difficulty": 40,
-   "preferred_bait": "bitter_root",
+   "preferred_bait": "frost_melon",
    "condition": "Kicks first. Get it off its big feet, then offer the root.",
    "condition_id": "staggered"
   },
@@ -1264,7 +1264,7 @@
    "temperament": "docile"
   },
   "likes": [
-   "bitter_root",
+   "frost_melon",
    "snow",
    "silence"
   ],
@@ -1282,7 +1282,7 @@
   "moves": [
    {
     "level": 1,
-    "id": "tackle"
+    "id": "lash"
    },
    {
     "level": 1,
@@ -1308,7 +1308,7 @@
   },
   "capture": {
    "difficulty": 22,
-   "preferred_bait": "bitter_root",
+   "preferred_bait": "frost_melon",
    "condition": "The herd closes ranks at any fighter. Arrive with yours at rest.",
    "condition_id": "companion_resting"
   },
@@ -1989,7 +1989,7 @@
    },
    {
     "level": 60,
-    "id": "white_breath"
+    "id": "held_breath"
    }
   ],
   "ability": {

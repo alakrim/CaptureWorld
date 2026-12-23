@@ -192,7 +192,7 @@
    },
    {
     "level": 1,
-    "id": "tackle"
+    "id": "stamp"
    },
    {
     "level": 18,
@@ -321,7 +321,7 @@
   "moves": [
    {
     "level": 1,
-    "id": "tackle"
+    "id": "pincer_snip"
    },
    {
     "level": 1,
@@ -743,7 +743,7 @@
    },
    {
     "level": 1,
-    "id": "tackle"
+    "id": "body_slam"
    },
    {
     "level": 8,
@@ -1429,7 +1429,7 @@
    },
    {
     "level": 1,
-    "id": "tackle"
+    "id": "lash"
    },
    {
     "level": 8,
@@ -1556,7 +1556,7 @@
   "moves": [
    {
     "level": 1,
-    "id": "tackle"
+    "id": "stamp"
    },
    {
     "level": 1,
@@ -1994,7 +1994,7 @@
    },
    {
     "level": 58,
-    "id": "last_coal"
+    "id": "spilled_sea"
    }
   ],
   "ability": {

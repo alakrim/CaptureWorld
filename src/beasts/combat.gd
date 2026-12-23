@@ -29,6 +29,9 @@ static func _go(a: Beast, id: String, M: Dictionary, t: Node3D) -> void:
 			var h := a.max_hp() * float(M.power) * 0.006 * mind(a); a.data.hp = minf(a.max_hp(), a.data.hp + h); F.number(a.mid(), "+%d" % h, Color("#8af0a0")); FXElements.boon(F, a, el, "heal"); Sfx.at("heal", a.global_position, 1.0, -9.0)
 		"area":
 			var r := float(M.range) + a.model.radius() * 0.5; FXElements.area(F, a.global_position, el, r); F.quake(a.global_position, 0.30 + strong * 0.45); Sfx.at("hit_" + el, a.global_position, 0.74, -3.0, 90.0)
+			# a last move may leave something with the one who used it
+			if M.has("boon"): a.buffs[M.boon] = 9.0; FXElements.boon(F, a, el, M.boon)
+			if M.has("mend"): var back := a.max_hp() * float(M.mend); a.data.hp = minf(a.max_hp(), a.data.hp + back); F.number(a.mid(), "+%d" % back, Color("#8af0a0")); FXElements.boon(F, a, el, "heal")
 			for q in foes(a, r):
 				strike(a, id, q)
 				if M.has("pull") and q is Beast and q.kind != Beast.PUPPET and not q.dead:      # drawn in, as far as the two bodies allow
