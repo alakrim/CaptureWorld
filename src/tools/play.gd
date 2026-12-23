@@ -76,6 +76,22 @@ func _ready() -> void:
 			# duel <foe> <x,z,yaw> [frames] : a fight with any foe at any place, after so many frames
 			var dp := Array(a[3].split(",")).map(func(x): return float(x)); tp(dp[0], dp[1], dp[2]); Game.P.party[0] = Rules.new_beast("ignis", 14); for id in DB.order: Game.P.seen[id] = true
 			M.summon(); await w(20); var df := foe(arg, 14, 8.0, 1.0); df.yaw = M.player.cam_yaw + PI * 0.8; await w(3); M.player.set_lock(df); M.order_toggle(); await w(int(a[4]) if a.size() > 4 else 90)
+		"dig":
+			# dig : those that lie buried, then what they do when somebody comes, then a digger that goes under when chased; eight pictures in a strip
+			M.hud.visible = false; var c0: Array = Game.world.meta.sites.shrine_cinderlands if Game.world.meta.sites.has("shrine_cinderlands") else [60, 0, 300]; if arg != "": var dv2 := Array(arg.split(",")).map(func(x): return float(x)); tp(dv2[0], dv2[1], dv2[2])
+			else: tp(c0[0] + 30.0, c0[2] + 30.0, 0.6)
+			await w(10); print("all at ", M.player.global_position); var ids := ["ashmaw", "lurrik", "quagclaw", "warrenok"]; var mine: Array[Beast] = []
+			for i in 4: var q := foe(ids[i], 12, 8.5 + i % 2 * 1.5, -4.5 + i * 3.0); q.yaw = 2.6; mine.append(q)
+			var strip: Array[Image] = []; var ps: Dictionary = Game.world.eco.persons.duplicate(); Game.world.eco.persons.clear(); Game.world.eco.set_process(false)
+			for q in mine: q.state = "idle"; q._st = 99.0
+			await w(75); strip.append(await grab()); Game.world.eco.persons.merge(ps); M.player.stick_test = Vector2(0, -1)
+			for i in 3: await w(14); strip.append(await grab()); print("all ", mine.map(func(q): return "%s %s sunk %.1f %.1fm y%.2f" % [q.data.id, q.state, q.sunk, q.global_position.distance_to(M.player.global_position), q.model.position.y] if is_instance_valid(q) else "gone"))
+			M.player.stick_test = Vector2.ZERO; for q in mine: if is_instance_valid(q): q.queue_free()
+			var nb := foe("nubbin", 12, 6.0); await w(2); nb.data.hp = nb.max_hp() * 0.7; nb.state = "flee"; nb.target = M.player; nb._st = 9.0
+			for i in 4: await w(16); strip.append(await grab())
+			var bw := strip[0].get_width(); var bh := strip[0].get_height(); var film2 := Image.create(bw * 4, bh * 2, false, Image.FORMAT_RGB8)
+			for i in strip.size(): strip[i].convert(Image.FORMAT_RGB8); film2.blit_rect(strip[i], Rect2i(0, 0, bw, bh), Vector2i((i % 4) * bw, (i / 4) * bh))
+			film2.save_jpg(a[0], 0.9); print("all under %.1f dive_t %.1f" % [nb.under, nb.dive_t]); get_tree().quit(); return
 		"chase":
 			# chase <foe> <x,z,yaw> [seconds] : a foe that runs, the Warden and the companion after it; prints who is where every second
 			var cp := Array(a[3].split(",")).map(func(x): return float(x)); tp(cp[0], cp[1], cp[2]); Game.P.party[0] = Rules.new_beast("ignis", 14); for id in DB.order: Game.P.seen[id] = true

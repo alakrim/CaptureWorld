@@ -71,7 +71,7 @@ func max_hp() -> float: return float(Rules.stat(data, "hp")) * (4.0 if echo else
 func hp_ratio() -> float: return clampf(data.hp / max_hp(), 0.0, 1.0)
 func mid() -> Vector3: return global_position + Vector3(0, model.height() * 0.55, 0)
 func run_speed() -> float: return (4.2 + Rules.stat(data, "spd") * 0.0 + float(def.stats.spd) / 24.0) * (1.35 if buffs.has("haste") else 1.0) * (0.55 if status.has("chill") else 1.0) * (0.8 if status.has("soak") else 1.0) * (0.5 if winded > 0.0 else 1.0)
-func can_act() -> bool: return not dead and not bonding and not status.has("stun") and not status.has("sleep") and stagger <= 0.0
+func can_act() -> bool: return not dead and not bonding and under <= 0.0 and not status.has("stun") and not status.has("sleep") and stagger <= 0.0
 func asleep() -> bool: return state == "sleep" or status.has("sleep")
 func facing() -> Vector3: return Vector3(-sin(yaw), 0, -cos(yaw))
 # ---- what its signature trait keeps count of (src/beasts/traits.gd)
@@ -83,16 +83,30 @@ var husk_t := 0.0             # until the next blow is shrugged off again
 var under := 0.0              # seconds left beneath the ground
 var dive_t := 0.0             # until it can dive again
 var ward := 0.0               # a tonic keeps ailments off this long
-## Slips under the ground and comes up some metres off, away from whoever pressed it.
-func dive(from: Node3D) -> void:
-	under = 1.5; dive_t = 24.0; vel = Vector3.ZERO; interrupt(); status.clear(); var F := FX.one; F.dust(global_position, ground_tint(), 10, model.radius() * 1.3, 2.0); Sfx.at("mine", global_position, 0.6, -8.0)
+## Slips under the ground and comes up some metres off, away from whoever pressed it. A running heap of earth shows the way it goes.
+func dive(from: Node3D, reach := 7.0) -> void:
+	under = 1.5; dive_t = 24.0; vel = Vector3.ZERO; interrupt(); status.clear(); sunk = 0.0; var F := FX.one; F.dust(global_position, ground_tint(), 10, model.radius() * 1.3, 2.0); Sfx.at("mine", global_position, 0.6, -8.0)
 	var away := (global_position - from.global_position) if is_instance_valid(from) else Vector3.FORWARD; away.y = 0.0; away = away.normalized().rotated(Vector3.UP, randf_range(-0.9, 0.9))
-	var W: World = Game.world; var to := global_position
-	for far in [7.0, 5.0, 3.0]: var q: Vector3 = global_position + away * far; if W.height_at(q.x, q.z) > 0.2 and W.normal_at(q.x, q.z).y > 0.8 and W.site_near(q, 0.0) == "": to = q; break
-	var tw := create_tween(); tw.tween_property(model, "position:y", -model.height() * 1.15, 0.28).set_ease(Tween.EASE_IN)
-	tw.tween_callback(func(): global_position = Vector3(to.x, W.height_at(to.x, to.z), to.z)); tw.tween_interval(0.85)
-	tw.tween_callback(func(): FX.one.dust(global_position, ground_tint(), 12, model.radius() * 1.4, 2.4)); tw.tween_property(model, "position:y", 0.0, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	var W: World = Game.world; var here := global_position; var to := here
+	for far in [reach, reach * 0.7, reach * 0.4]: var q: Vector3 = here + away * far; if W.height_at(q.x, q.z) > 0.2 and W.normal_at(q.x, q.z).y > 0.8 and W.site_near(q, 0.0) == "": to = q; break
+	var tw := create_tween(); tw.tween_property(model, "position:y", -model.height() * 1.15, 0.28).set_ease(Tween.EASE_IN); _heap = here
+	tw.tween_method(func(k: float): _tunnel(here.lerp(to, k)), 0.0, 1.0, maxf(0.6, here.distance_to(to) / 7.0)).set_trans(Tween.TRANS_SINE); tw.tween_interval(0.25)
+	tw.tween_callback(func(): FX.one.dust(global_position, ground_tint(), 12, model.radius() * 1.4, 2.4); Sfx.at("mine", global_position, 0.75, -10.0)); tw.tween_property(model, "position:y", 0.0, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.tween_callback(func(): under = 0.0; buffs["haste"] = 3.0)
+var _heap := Vector3.ZERO
+func _tunnel(at: Vector3) -> void:
+	at.y = Game.world.height_at(at.x, at.z); global_position = at
+	if at.distance_to(_heap) > 0.7: _heap = at; if FX.one.seen(at, 45.0): FX.one.dust(at + Vector3(0, 0.08, 0), ground_tint(), 4, clampf(model.radius() * 0.8, 0.25, 0.9), 0.9)
+## Those that dig wait for whoever comes along with only their back, their eyes or their sting above the ground.
+var sunk := 0.0
+func digs() -> bool: return def.ecology.locomotion == "burrow"
+func _bury(dt: float) -> void:
+	var low: bool = def.ecology.temperament in ["territorial", "aggressive"] and model.size < 2.0 and state in ["idle", "graze", "sleep"] and vel.length_squared() < 0.02 and bait_t <= 0.0 and not bonding and status.is_empty() and Game.world.height_at(global_position.x, global_position.z) > 0.15
+	var was := sunk; sunk = minf(1.0, sunk + dt * 0.8) if low else maxf(0.0, sunk - dt * 6.0)
+	if sunk == was: return
+	model.position.y = -model.height() * 0.56 * smoothstep(0.0, 1.0, sunk)
+	if not low and was > 0.8 and FX.one.seen(global_position, 45.0): FX.one.dust(global_position, ground_tint(), 12, model.radius() * 1.4, 2.2); Sfx.at("mine", global_position, 0.8, -9.0)
+	elif low and int(sunk * 5.0) != int(was * 5.0) and FX.one.seen(global_position, 45.0): FX.one.dust(global_position, ground_tint(), 4, model.radius() * 1.1, 0.6)
 ## Whatever it was about to do, it does not.
 func interrupt() -> void:
 	if _cast <= 0.0: return
@@ -150,7 +164,8 @@ var _startled := 0.0         # runs from a neighbour's trouble, not from a hunte
 var _struck_by: Node3D        # whose blow, or whose poison, it was
 func _fall(by: Node3D) -> void:
 	if dead: return
-	dead = true; status.clear(); model.pose = "down"; state = "down"; alt_goal = 0.0; fell.emit(self, by as Beast); FX.one.quake(global_position, clampf(model.size * 0.12, 0.05, 0.6)); FX.one.dust(global_position, ground_tint(), 6, model.radius(), 1.5)
+	dead = true; status.clear(); model.pose = "down"; state = "down"; if sunk > 0.0: sunk = 0.0; model.position.y = 0.0
+	alt_goal = 0.0; fell.emit(self, by as Beast); FX.one.quake(global_position, clampf(model.size * 0.12, 0.05, 0.6)); FX.one.dust(global_position, ground_tint(), 6, model.radius(), 1.5)
 	if kind == WILD:
 		var tw := create_tween(); tw.tween_interval(1.1); tw.tween_callback(func(): FXElements.depart(FX.one, self)); tw.tween_method(model.set_dissolve, 0.0, 1.0, 0.9); tw.tween_callback(queue_free)
 
@@ -171,7 +186,11 @@ func _process(dt: float) -> void:
 	_tick += dt
 	if kind == PUPPET: _puppet(dt); return
 	_run_down(dt)
-	if kind == WILD and not dead: _breathe(dt)
+	if kind == WILD and not dead:
+		_breathe(dt)
+		if digs() and under <= 0.0:
+			if state == "flee" and dive_t <= 0.0 and winded <= 0.0 and hunted() and can_act() and not status.has("root"): dive(target, 11.0)
+			else: _bury(dt)
 	stagger = maxf(0.0, stagger - dt); stagger_pool = maxf(0.0, stagger_pool - dt * max_hp() * 0.02); enraged = maxf(0.0, enraged - dt); bait_t = maxf(0.0, bait_t - dt)
 	if _tick > 1.0 and not dead:
 		_tick = 0.0; hunger = minf(1.0, hunger + 0.004); Traits.tick(self)
@@ -302,7 +321,7 @@ func _decide() -> void:
 		return
 	if state == "to_bait": state = "idle"
 	if pl:
-		var seen := senses(pl, pd)
+		var seen := senses(pl, pd) * (0.45 if sunk > 0.6 else 1.0)      # the buried let one come close
 		if seen > 0.0:
 			if T == "skittish" and winded <= 0.0 and pd < 13.0 * seen: state = "flee"; target = pl; _st = 5.0; return
 			if T in ["aggressive", "apex"] and pd < (17.0 if T == "aggressive" else 24.0) * seen and act: _engage(pl); return

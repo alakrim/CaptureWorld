@@ -65,6 +65,7 @@ func throw_at(b: Beast, id: String, from: Vector3) -> void:
 func _land() -> void:
 	if not is_instance_valid(beast) or beast.dead or beast.bonding: _finish(false, "The moment passed"); return
 	if beast.echo: _finish(false, "An echo cannot be held"); return
+	if beast.under > 0.0: _finish(false, "It had gone to ground"); return
 	if beast.speed_dodge(): beast._provoked(Game.world.main.player); FX.one.number(beast.mid() + Vector3(0, .6, 0), "dodged", Color("#c0c8d0"), true); _finish(false, ""); return
 	Net.hold(beast.nid, true); beast.bonding = true; beast.vel = Vector3.ZERO; beast.state = "alert"; beast.target = null; phase = "wait"; _t = 0.45; var c := Color("#8ff6ff"); FX.one.ring(beast.global_position, c, beast.model.radius() + 2.0, 0.8); Sfx.play("pulse", 0.7); _spd = 0.75 + float(beast.def.capture.difficulty) / 95.0
 	_tint = FXElements.COL[beast.def.elements[0]][0] if FXElements.COL.has(beast.def.elements[0]) else c; _tint = Color(_tint); var r := beast.model.radius()
