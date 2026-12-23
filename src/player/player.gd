@@ -85,7 +85,7 @@ func _carry_light(dt: float) -> void:
 	if _lantern == null:
 		if not dark or Game.world.headless: return
 		_lantern = OmniLight3D.new(); _lantern.light_color = Color("#ffcf8a"); _lantern.omni_range = 11.0; _lantern.omni_attenuation = 1.3; _lantern.light_energy = 0.0; _lantern.light_specular = 0.0; add_child(_lantern)
-	_lantern.light_energy = move_toward(_lantern.light_energy, (0.62 + 0.03 * sin(_t * 9.0) * sin(_t * 5.3)) if dark else 0.0, dt * 0.8); _lantern.visible = _lantern.light_energy > 0.01
+	_lantern.light_energy = move_toward(_lantern.light_energy, (0.85 + 0.04 * sin(_t * 9.0) * sin(_t * 5.3)) if dark else 0.0, dt * 0.8); _lantern.visible = _lantern.light_energy > 0.01
 	_lantern.position = Vector3(0.0, 1.5 + model.position.y, 0.0) + model.global_basis.orthonormalized() * Vector3(0.45, 0.0, -0.35)
 func _keys() -> void:
 	if busy: move_in = Vector2.ZERO; return
