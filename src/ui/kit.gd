@@ -125,6 +125,31 @@ static func sheet(p: Node, pad := 14) -> PanelContainer:
 	return c
 
 ## A scrolling column that fills what is left of `p`.
+## A phone's keyboard covers the lower half of the screen: while a line is typed in, its page slides up so
+## that the line sits at the very top. A tap anywhere else puts the page back.
+static func typed(f: LineEdit, page: Control, lift := Game.touch()) -> void:
+	if not lift: return
+	var up := [0.0, null]      # how far the page has gone, and what listens for the tap elsewhere
+	var down := func():
+		if is_instance_valid(page): page.position.y += up[0]
+		up[0] = 0.0
+		if is_instance_valid(up[1]): up[1].queue_free()
+		up[1] = null
+	f.editing_toggled.connect(func(on: bool):
+		if not on: down.call(); return
+		if up[0] != 0.0 or not is_instance_valid(page): return
+		up[0] = maxf(f.global_position.y - 10.0, 0.0)
+		page.position.y -= up[0]
+		up[1] = Elsewhere.new()
+		up[1].field = f
+		f.add_child(up[1]))
+	f.tree_exiting.connect(down)
+
+class Elsewhere extends Node:
+	var field: LineEdit
+	func _input(e: InputEvent) -> void:
+		if e is InputEventScreenTouch and not e.pressed and not field.get_global_rect().has_point(e.position): field.release_focus.call_deferred()
+
 static func scroll(p: Node) -> VBoxContainer:
 	var s := ScrollContainer.new()
 	s.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED

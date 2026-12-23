@@ -196,6 +196,15 @@ func _draw() -> void:
 		box.position.x = x
 		p.x = box.get_center().x
 		if current == "look": at.x = p.x
+	# the view gesture has no button of its own, so its tag keeps off the others' too
+	if current == "look":
+		for k in hud._b:
+			var other: Vector2 = hud.btns[k].pos
+			var r: float = hud.btns[k].r
+			if hud._b[k].visible and box.intersects(Rect2(other - Vector2(r, r), Vector2(r, r) * 2.0)):
+				box.position.y = other.y - r - h - 8.0
+				p.y = box.get_center().y
+				at.y = p.y + 56.0
 	tag_box = box
 	# the reasons for a bonding are read at the same moment: the tag stands clear above them
 	if hud._strip.visible and box.intersects(Rect2(hud._strip.position, hud._strip.size)): box.position.y = hud._strip.position.y - h - 8.0; p.y = box.get_center().y

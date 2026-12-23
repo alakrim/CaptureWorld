@@ -228,7 +228,9 @@ func _process(dt: float) -> void:
 	_status.refresh(main, pl, _war, dt)
 	_quest.refresh(main, _war, dt)
 	_quest.modulate.a = move_toward(_quest.modulate.a, 0.0 if _war else 1.0, dt * 6.0)      # tasks wait while a fight is on
-	_quest.position.y = move_toward(_quest.position.y, 82.0 if _status.calm else 132.0, dt * 500.0)
+	# left-handed, the thumb's cluster rises up the left edge: the tasks cross over, under the satchel and camera
+	_quest.position.x = size.x - HudQuest.W - 18.0 if Game.lefty() else 18.0
+	_quest.position.y = move_toward(_quest.position.y, 132.0 if Game.lefty() or not _status.calm else 82.0, dt * 500.0)
 	_compass.refresh(main, pl, dt)
 	_sky.refresh(_status.calm and not _war)
 	_plate.refresh(pl, size, dt)

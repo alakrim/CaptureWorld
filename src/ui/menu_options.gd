@@ -121,6 +121,7 @@ static func coop(m: GameMenu) -> void:
 	ne.custom_minimum_size = Vector2(260, 46)
 	ne.text_changed.connect(func(t): Game.P.name = t)
 	n.add_child(ne)
+	Kit.typed(ne, m)
 	if OS.has_feature("web"):
 		Kit.label(page, "Browsers cannot open this kind of connection. Playing together works in the Android and computer versions.", 17, UI.BAD, null, true).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		return
@@ -148,7 +149,9 @@ static func coop(m: GameMenu) -> void:
 	e.custom_minimum_size = Vector2(200, 46)
 	e.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	e.text_changed.connect(func(t): m._ip = t)
+	e.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_URL
 	r.add_child(e)
+	Kit.typed(e, m)
 	Kit.button(r, "Join", func():
 		Net.join(m._ip.strip_edges())
 		m.again(), true, true, "next").custom_minimum_size.x = 110

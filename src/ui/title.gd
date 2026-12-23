@@ -332,6 +332,7 @@ func _warden() -> void:
 	e.add_theme_font_size_override("font_size", 20)
 	e.text_changed.connect(func(t: String): warden_name = t)
 	v.add_child(e)
+	Kit.typed(e, _ui)
 	Kit.heading(v, "Look")
 	var row := Kit.hbox(v, 10)
 	for l in LOOKS:
@@ -412,7 +413,9 @@ func _join() -> void:
 		e.custom_minimum_size = Vector2(0, 48)
 		e.add_theme_font_size_override("font_size", 20)
 		e.text_changed.connect(func(t: String): _ip = t)
+		e.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_URL
 		v.add_child(e)
+		Kit.typed(e, _ui)
 		Kit.button(v, "Join", func():
 			var to := _ip.strip_edges()
 			_continue()

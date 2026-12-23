@@ -321,6 +321,7 @@ func guide() -> void:
 	await benches()
 	await journal()
 	await held_news()
+	typing()
 	await pads()
 
 ## The big moments wait for quiet, take the lens, give it back on a tap; without a picture they are words.
@@ -902,3 +903,17 @@ func held_news() -> void:
 	M.dialog.close(); await frames(3)
 	ok(not H.list.is_empty(), "then it is said")
 	ok(HudToasts.merge("Ignis reached level 3", "Sowkin reached level 5") == "2 level-ups" and HudToasts.merge("2 new tasks", "New task: X") == "3 new tasks", "kinds gather")
+
+## On a phone the line being typed in rises above the keyboard, and the page comes back after.
+func typing() -> void:
+	var page := Control.new()
+	M.add_child(page)
+	var f := LineEdit.new()
+	f.position = Vector2(40, 400)
+	page.add_child(f)
+	Kit.typed(f, page, true)
+	f.editing_toggled.emit(true)
+	ok(f.global_position.y <= 12.0, "the line rises above the keyboard")
+	f.editing_toggled.emit(false)
+	ok(page.position.y == 0.0, "and the page comes back")
+	page.queue_free()

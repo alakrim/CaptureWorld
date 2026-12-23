@@ -126,6 +126,7 @@ static func _name_field(m: GameMenu, at: Node, b: Dictionary) -> void:
 	f.add_theme_font_override("font", UI.display())
 	f.add_theme_font_size_override("font_size", 22)
 	row.add_child(f)
+	Kit.typed(f, m)
 	var done := func():
 		m._renaming = ""
 		Game.rename(b, m._draft)
@@ -204,6 +205,7 @@ static func _camp(m: GameMenu) -> void:
 	f.custom_minimum_size = Vector2(130, Kit.THUMB)
 	f.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(f)
+	Kit.typed(f, m)
 	var strip := Kit.strip(m.body, 56, 6)
 	for e: String in els:
 		var word: String = "All" if e == "" else DB.elements.names[e]
