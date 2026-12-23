@@ -33,6 +33,7 @@ var b_neck := -1
 var b_head := -1
 var b_jaw := -1
 var b_eyes := -1
+var b_lids := -1      # closed lids lie behind the eyes
 var b_orbit := -1
 var b_orbit2 := -1
 var rest_root := Vector3.ZERO
@@ -63,7 +64,7 @@ func setup(beast_id: String) -> void:
 	for m: MeshInstance3D in _inner.find_children("*", "MeshInstance3D", true, false): m.material_override = mat; m.visibility_range_end = 190.0; m.extra_cull_margin = size * 1.5
 	var b := {}
 	for i in skel.get_bone_count(): b[skel.get_bone_name(i)] = i
-	b_root = b.root; b_chest = b.get("chest", -1); b_neck = b.get("neck", -1); b_head = b.get("head", -1); b_jaw = b.get("jaw", -1); b_eyes = b.get("eyes", -1); b_orbit = b.get("orbit", -1); b_orbit2 = b.get("orbit2", -1)
+	b_root = b.root; b_chest = b.get("chest", -1); b_neck = b.get("neck", -1); b_head = b.get("head", -1); b_jaw = b.get("jaw", -1); b_eyes = b.get("eyes", -1); b_lids = b.get("lids", -1); b_orbit = b.get("orbit", -1); b_orbit2 = b.get("orbit2", -1)
 	rest_root = skel.get_bone_rest(b_root).origin; var co := skel.get_bone_rest(b_chest).origin if b_chest >= 0 else Vector3.ZERO; chest_off = Vector2(co.z, co.y)
 	for i in range(1, 9): if b.has("tail%d" % i): tails.append(b["tail%d" % i])
 	for i in range(1, 5): if b.has("trunk%d" % i): trunk.append(b["trunk%d" % i])

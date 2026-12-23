@@ -3,7 +3,7 @@ the body, a face with an expression, three colours and an accent. Joint names an
 (the joints of the plan each beast used before), so the animation code drives them unchanged."""
 import json, pathlib, zlib, numpy as np
 from sculpt import V, norm, mix, smooth, hexc, Sculpt, Mesh
-import faces, locks, paint
+import eyes, faces, locks, paint
 from hero import add, closed, leaf, tuft, ear, shape, bake, weigh, grad, _one
 
 RIGS=json.loads((pathlib.Path(__file__).parent/"hand_rigs.json").read_text())
@@ -32,6 +32,7 @@ def face(M,s,skin,H,r,iris,mood,aim=(.6,.15,-.8),lidc=None):
 
 def brow(M,skin,p,r,col,tilt,H,lift=1.35):
     """a short eyebrow stroke over an eye: tilt>0 frowns, <0 looks worried"""
+    if eyes.now(): return      # eyes.py gives a beast its lids; a brow only where the beast has one
     d=norm(p-H); up=norm(V(0,1,0)-d*d[1]); x=np.cross(up,d); x=x if x[0]*p[0]>0 else -x
     faces.stroke(M,skin,[p+x*r*t+up*r*(lift+t*tilt-.14*t*t) for t in np.linspace(-.75,.85,6)],d,r*.14,"head",col,lift=.01)
 

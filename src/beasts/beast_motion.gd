@@ -264,7 +264,9 @@ func step(dt: float) -> void:
 	_rot(m.b_head, _tip.x * 0.16 + (0.12 * si if long_sit else 0.0) - nd * 0.35 * gz - (0.0 if m.id in LOW_HEADS else 0.18) * sl + A[7] + steady * 0.4 + (0.08 * sl if m.id == "floestoke" else 0.0) - bob * 0.8 + sin(t * 0.7) * 0.03 + rc * 0.25 - si * G.sit * 0.25, _tip.y * 0.18 + m.look_yaw * 0.45 + hyaw * 0.6 + sin(t * 0.45 - 0.5) * 0.12 * calm + curl * 0.8, hroll + _lag.z * 0.4 + _recoil_side * rc * 0.3)
 	_rot(m.b_jaw, -clampf(A[8], -0.05, 1.0) * 0.62 - nib * 0.22 - al * 0.06 - rc * 0.35 - dn * 0.25 - run * mv * (0.16 + 0.08 * sin(c)))
 	blink -= dt; if blink < -0.13: blink = randf_range(1.4, 5.0) if randf() > 0.2 else 0.12
-	if m.b_eyes >= 0: m.skel.set_bone_pose_scale(m.b_eyes, Vector3(1, clampf((1.0 + al * 0.10 - 0.35 * clampf(_wind, 0.0, 1.0) - (1.0 if blink < 0.0 else 0.0) - clampf(rc * 2.2, 0.0, 0.85) - (0.85 * e if emote == "yawn" or emote == "shake" else 0.0)) * (1.0 - sl) * (1.0 - dn), 0.07, 1.12), 1))
+	if m.b_eyes >= 0:
+		var open := clampf((1.0 + al * 0.10 - 0.35 * clampf(_wind, 0.0, 1.0) - (1.0 if blink < 0.0 else 0.0) - clampf(rc * 2.2, 0.0, 0.85) - (0.85 * e if emote == "yawn" or emote == "shake" else 0.0)) * (1.0 - sl) * (1.0 - dn), 0.07, 1.12)
+		m.skel.set_bone_pose_scale(m.b_eyes, Vector3.ONE * 0.001 if m.b_lids >= 0 and open < 0.3 else Vector3(1, open, 1))
 	var white := minf(_flash, 1.0); var red := smoothstep(0.55, 0.75, tell) * (0.30 + 0.22 * sin(t * 30.0))
 	m.mat.set_shader_parameter("flash", Color(1.0, 0.96, 0.88, white * white * 0.5) if white * white * 0.5 >= red else Color(1.0, 0.22, 0.12, red))
 

@@ -1,6 +1,7 @@
 """Painted anime faces laid exactly on the sculpted skin: eyes with lids, nose, mouth, brows."""
 import numpy as np
 from sculpt import V, norm, mix
+import eyes
 
 class Skin:
     """ray casts against the finished body mesh so decals sit on it, never float"""
@@ -33,6 +34,7 @@ class EyeSpec:
         return min(top,.88+.08*x*out) if s.mood=="bright" else top
 
 def eye(M,skin,c,n,r,iris,bone,mood,head_centre,lidc=None,white=None,slit=False,person=False):
+    if eyes.now() and not person: return eyes.draw(M,skin,c,n,r,iris,bone,mood,head_centre)
     n=norm(n); up=V(0,1,0); up=norm(up-n*np.dot(up,n)) if abs(n[1])<.97 else norm(V(0,0,1)-n*n[2]); x=np.cross(up,n)
     dx=c[0]-head_centre[0]; away=V(np.sign(dx),0,.6) if abs(dx)>.02 else c-head_centre; out=1. if np.dot(x,away)>=0 else -1.   # the outer corner lies away from the nose and further back
     if mood=="proud": x,up=x*np.cos(.16)+up*np.sin(.16)*out,up*np.cos(.16)-x*np.sin(.16)*out      # a slanted almond

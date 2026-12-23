@@ -212,7 +212,7 @@ def face(b,s,M,A,m,main,belly,acc,G):
             continue
         eyes.append(faces.eye(M,skin,p,nn,er if len(E)<3 else er*(1 if abs(d[0])<.5 and d[1]<.25 else .72),iris,"eyes",md,H,lidc))
     # brow shadow: fierce beasts frown, gentle ones lift
-    if A.get("nose") and len(eyes)==2:
+    if A.get("nose") and len(eyes)==2 and not faces.eyes.now():
         for e in eyes:
             tilt={"fierce":.42,"proud":.34,"calm":.14}.get(md,-.06); hi={"fierce":1.02,"proud":1.05,"calm":1.2}.get(md,1.42)
             pts=[e["c"]+e["x"]*e["out"]*e["r"]*xx+e["up"]*e["r"]*e["tall"]*(hi+xx*tilt-.12*xx*xx) for xx in np.linspace(-.7,.95,6)]

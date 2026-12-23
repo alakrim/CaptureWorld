@@ -4,11 +4,12 @@ Usage: build_beasts.py [--force] [--check] [id ...]"""
 import sys, json, pathlib, hashlib, zlib, numpy as np
 from concurrent.futures import ProcessPoolExecutor
 sys.path.insert(0,str(pathlib.Path(__file__).parent))
-from sculpt import *; from bodies import BODY; import bodies2; import paint, coat, dress, drift, grove, kin, hero, hand, manes, wings as wing
+from sculpt import *; from bodies import BODY; import bodies2; import eyes, paint, coat, dress, drift, grove, kin, hero, hand, manes, wings as wing
 ROOT=pathlib.Path(__file__).parents[2]; OUT=ROOT/"assets/beasts"
 HORN0,HORN1=hexc("#3b2620"),hexc("#8a6a4c"); BONEC=hexc("#efe4cc"); DARK=hexc("#2a2024")
 
 def build(b,trim=0):
+    eyes.begin(b["id"])
     if hero.wants(b):   # the fire hounds and the leaf grazer are built by hand
         s,M=hero.build(b); write_glb_checked(b["id"],M,s.bones); return sum(len(q) for q in M.f)
     if hand.wants(b):   # rebuilt one by one
@@ -218,8 +219,10 @@ def shape_morph(b,M,s):
     ix=lambda S:[names.index(n) for n in S if n in names]; TH,TN,TT=ix(HEAD),ix({"neck"}),ix(kids("tail"))
     for i in range(len(M.v)): w=lambda S:(M.w[i]*np.isin(M.j[i],S)).sum(1,keepdims=True); M.v[i]=f(M.v[i],w(TH),w(TN),w(TT))
     for n,(p,par) in list(s.bones.items()): o=lambda c:np.full((1,1),float(c)); s.bones[n]=(f(p[None].copy(),o(n in HEAD),o(n=="neck"),o(n.startswith("tail")))[0],par)
-def write_glb_checked(i,M,bones): write_glb(OUT/f"{i}.glb",M,bones,i)
-SRC=hashlib.md5(b"".join((pathlib.Path(__file__).parent/f).read_bytes() for f in("sculpt.py","bodies.py","bodies2.py","build_beasts.py","paint.py","coat.py","dress.py","faces.py","locks.py","blaze.py","drift.py","grove.py","kin.py","wings.py","hero.py","hand.py","hand2.py","hand3.py","hand4.py","hand5.py","hand6.py","hand7.py","hand8.py","hand9.py","hand10.py","hand11.py","hand12.py","hand13.py","hand14.py","hand15.py","hand16.py","hand17.py","hand18.py","hand19.py","hand20.py","hand21.py","hand22.py","hand23.py","hand24.py","hand25.py","hand26.py","hand27.py","hand28.py","hand29.py","hand30.py","manes.py","hand_rigs.json"))).hexdigest()
+def write_glb_checked(i,M,bones):
+    if eyes.now(): bones["lids"]=bones["eyes"]      # tells the motion code that closed lids lie behind the eyes
+    write_glb(OUT/f"{i}.glb",M,bones,i)
+SRC=hashlib.md5(b"".join((pathlib.Path(__file__).parent/f).read_bytes() for f in("sculpt.py","bodies.py","bodies2.py","build_beasts.py","paint.py","coat.py","dress.py","faces.py","eyes.py","locks.py","blaze.py","drift.py","grove.py","kin.py","wings.py","hero.py","hand.py","hand2.py","hand3.py","hand4.py","hand5.py","hand6.py","hand7.py","hand8.py","hand9.py","hand10.py","hand11.py","hand12.py","hand13.py","hand14.py","hand15.py","hand16.py","hand17.py","hand18.py","hand19.py","hand20.py","hand21.py","hand22.py","hand23.py","hand24.py","hand25.py","hand26.py","hand27.py","hand28.py","hand29.py","hand30.py","manes.py","hand_rigs.json"))).hexdigest()
 def job(b):
     try: return b["id"],build(b),None
     except Exception as e:
@@ -232,7 +235,7 @@ if __name__=="__main__":
     key=lambda b:hashlib.md5((SRC+json.dumps([b["visual"],b["elements"],b["stage"],bool(b.get("evolution")),b["ecology"]["temperament"]],sort_keys=True)).encode()).hexdigest()
     todo=[b for b in B if (not ids or b["id"] in ids) and (force or ids or man.get(b["id"])!=key(b) or not (OUT/f"{b['id']}.glb").exists())]
     if "--check" in args: print("stale:",[b["id"] for b in todo]); sys.exit(bool(todo))
-    if len(B)==150:
+    if len(B)>=150:
         keep={b["id"] for b in B}
         for g in OUT.glob("*.glb"):
             if g.stem not in keep: g.unlink(); (OUT/(g.name+".import")).unlink(missing_ok=True); man.pop(g.stem,None)

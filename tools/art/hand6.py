@@ -1,7 +1,7 @@
 """Hand-rebuilt beasts, third batch: the two crab lines (clay plasterers and bell carriers)."""
 import numpy as np
 from sculpt import V, norm, mix, smooth, hexc
-import faces
+import eyes, faces
 from hero import leaf, shape, bake, _one
 from hand import INK, WHITE, cmap, paint_on, part, face, brow, pipe, lump, sheet, finish, cols_of
 from hand2 import wmix, edge
@@ -43,6 +43,10 @@ def stalk_eyes(M,s,J,rng,H,x,eye,col,dk,iris,lid,browc,tilt,T):
         pipe(M,[base,mix(base,top,.55)+V(q*.02,.02,-.03),top],[.060*T,.046*T,.052*T],lambda p:wh,(col,col),7,line=.9,rings=9)
         c=top+V(0,eye*.45,0); lump(M,c,V(eye,eye,eye*.9),V(0,1,0),col,wh,rng,13,9,.0,.9)
         n=norm(V(q*.30,.05,-1)); up=norm(V(0,1,0)-n*n[1]); xx=np.cross(up,n)
+        if eyes.now():      # the ball itself is the eye: an iris over most of it, and a hood of skin
+            import types
+            ball=types.SimpleNamespace(cast=lambda p,nn,reach,c=c: c+norm(np.asarray(p)-c+nn*eye*.55)*eye)
+            eyes.draw(M,ball,c+n*eye,n,eye*.92,iris,"eyes","calm" if tilt<.2 else "fierce",V(0,c[1],c[2])); pts.append(c+n*eye*.8); continue
         def disc(r,colr,off,dx=0.,dy=0.,sq=1.0,n=n,xx=xx,up=up,c=c):
             A=np.linspace(0,2*np.pi,13,endpoint=False); rings_=(1.0,.6,.0)
             P=[]; 
