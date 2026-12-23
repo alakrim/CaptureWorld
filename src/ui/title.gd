@@ -470,11 +470,12 @@ const TURN := [-0.85, 0.1, 0.45]
 func _near() -> float: return get_viewport_rect().size.y / ((_card_w() + 14.0) / 1.85 * 2.0 * tan(deg_to_rad(20.0)))
 
 func _place_beasts(dt: float) -> void:
-	# on a low wide screen the tallest would reach into the heading: all three shrink by what is missing
+	# on a low wide screen the tallest would reach into the heading: all three shrink by what is missing. Their heads
+	# stand nearer the lens than their middle and look a sixth taller than measured
 	var full := get_viewport_rect().size.y
 	var room := (_cards_top() + Game.safe_edges().y - full * 0.065 - 62.0) / (full * 0.5 / (_near() * tan(deg_to_rad(20.0)))); var most := 0.1
 	for q in _beasts.values(): most = maxf(most, q.tall)
-	var fit := clampf(room / most, 0.6, 1.0)
+	var fit := clampf(room / (most * 1.17), 0.6, 1.0)
 	for i in DB.starters.size():
 		var id: String = DB.starters[i]
 		if not _beasts.has(id): continue
