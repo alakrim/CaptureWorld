@@ -175,187 +175,254 @@ def tongue(M,root,flow,out,L,W,colour,w,sway=.16,glow=0.,flut=.3,line=1.0):
     P=np.array(P); T=np.array(T)
     closed(M,P,F,norm(np.array(N)+V(0,.55,0)),colour(P,T),w,glow*(.45+.55*T),flut*T*T,line*smooth(.1,.45,T))
 
-def swept(M,path,radius,paint,weights,rings=30,sides=20,glow=None,flut=.3,line=1.0):
-    """one smooth body along a spine; its columns run with the flow, so painted streaks stay crisp"""
-    P=[];N=[];UT=[];PH=[];ref=V(1,0,0)
-    for i in range(rings):
-        t=i/(rings-1); c=path.at(t); d=norm(path.tan(t)); ref=norm(ref-d*np.dot(ref,d)); b=np.cross(d,ref); r=radius(t)
-        for k in range(sides):
-            a=2*np.pi*k/sides; o=ref*np.cos(a)+b*np.sin(a); P.append(c+o*r); N.append(o); UT.append(t); PH.append(a)
-    P.append(path.at(1)+norm(path.tan(1))*.01); N.append(norm(path.tan(1))); UT.append(1.); PH.append(0.); F=[]
-    for i in range(rings-1):
-        for k in range(sides): q,q2=i*sides+k,i*sides+(k+1)%sides; F+=[(q,q2,q+sides),(q2,q2+sides,q+sides)]
-    for k in range(sides): F.append(((rings-1)*sides+k,(rings-1)*sides+(k+1)%sides,rings*sides))
-    P=np.array(P); N=np.array(N); UT=np.array(UT); w=np.array([weights(q) for q in P])
-    closed(M,P,F,N,paint(UT,np.array(PH),N),w,(glow or 0)*(.3+.7*smooth(.3,.95,UT)),flut*UT**2,line)
-
 # ======================================================================== fire hounds
+# ---------------------------------------------------------------- the fire hounds' mane and brush: whole masses of painted flame
+FIRE=[(0,"#da2a04"),(.20,"#f04004"),(.38,"#ff6806"),(.55,"#ff8c08"),(.74,"#ffb214"),(.88,"#ffd028"),(1,"#ffe866")]
+FIRE_OLD=[(0,"#8a2008"),(.20,"#c8450a"),(.38,"#ff7e12"),(.55,"#ffa42a"),(.74,"#ffca58"),(.88,"#ffe69c"),(1,"#fff8dc")]   # white-gold
+def fire(u,a,ramp=FIRE):
+    """the painting's flame colour at u (root..tip), a = angle round the mass: long S streaks of light and of red run along the flow"""
+    u=float(np.clip(u,0,1)); c=hexc(ramp[-1][1])
+    for (p,x),(q,y) in zip(ramp,ramp[1:]):
+        if u<=q: c=mix(hexc(x),hexc(y),(u-p)/(q-p)); break
+    s=np.sin(a*6+1.7*np.sin(u*6.5+a))
+    c=mix(c,hexc(ramp[-2][1]),float(smooth(.35,.95,s))*.85*float(smooth(.34,.60,u)))       # yellow only out in the tongues
+    return mix(c,hexc(ramp[1][1]),float(smooth(.35,.95,-s))*.62*float(smooth(.06,.30,u))*float(smooth(1.0,.8,u)))
+
+def painted(M,P,F,N,C,w,glow,flut,line):
+    """a mass whose colours are final: the baked shade would turn its yellows olive"""
+    M.keep=getattr(M,"keep",[])+[len(M.c)]
+    closed(M,P,F,N,C,w,glow,flut,line)
+
+# each cowl: three rings (y, z, half width, above, below) front to jagged edge, and how far its lower front is drawn back
+COWLS=((((1.270,-.615,.120,.130,.11),(1.258,-.565,.236,.232,.18),(1.232,-.485,.278,.272,.20)),.10),
+       (((1.215,-.530,.170,.180,.14),(1.172,-.430,.266,.262,.20),(1.122,-.310,.294,.278,.22)),.07),
+       (((1.135,-.380,.190,.195,.17),(1.078,-.260,.262,.240,.21),(1.015,-.110,.262,.228,.215)),.05),
+       (((1.055,-.230,.180,.170,.17),(1.012,-.130,.240,.212,.20),(.968,.010,.235,.195,.195)),.04))
+
+def cowl(M,rings,shear,nt,phase,lf,weights,ramp,G,seed):
+    """one tile of the mane: a thick sleeve whose rear edge is cut into short wide tongues, each bent in an S, up and back"""
+    n=nt*4; ang=phase+2*np.pi*np.arange(n)/n; X,Y=V(1,0,0),V(0,1,0)
+    P=[];N=[];C=[];U=[];Ln=[];Fl=[]
+    def put(p,out,u,a,line,flut=0.):
+        P.append(p); N.append(norm(out+V(0,.45,0))); C.append(fire(u,a,ramp)); U.append(u); Ln.append(line); Fl.append(flut); return len(P)-1
+    def ring(t,a):
+        l=(2*(t-.5)*(t-1),-4*t*(t-1),2*t*(t-.5)); y,z,w,up_,dn=[sum(k*r[i] for k,r in zip(l,rings)) for i in range(5)]
+        co=np.cos(a); c=V(0,y,z); p=c+X*np.sin(a)*w+Y*co*(up_ if co>0 else dn)
+        p=p+V(0,0,shear*max(0,.35-co)*(1-t*.6))
+        return p,norm(p-c),c
+    F=[]; grid=[]
+    for j,t in enumerate((0,.25,.5,.75,1.0)):
+        row=[]
+        for a in ang: p,out,_=ring(t,a); row.append(put(p,out,.40*t,a,.55 if j else 0))
+        grid.append(row)
+    for a_,b_ in zip(grid,grid[1:]):
+        for i in range(n): q,q2,s,s2=a_[i],a_[(i+1)%n],b_[i],b_[(i+1)%n]; F+=[(q,q2,s),(q2,s2,s)]
+    edge=[ring(1.0,a) for a in ang]; rng=np.random.default_rng(seed); thick=.064
+    for k in range(nt):
+        cols=[(4*k+i)%n for i in range(5)]; mid_p,mid_out,c=edge[cols[2]]; a=ang[cols[2]]
+        wd=np.linalg.norm(edge[cols[0]][0]-edge[cols[4]][0]); L=wd*rng.uniform(.72,1.00)*lf
+        if np.cos(a)<-.80: L*=.35        # nothing hangs under the throat
+        flow=norm(V(mid_out[0]*.30,.16+.22*np.cos(a),1.0)); tan=norm(np.cross(flow,mid_out))*(1 if np.sin(a)>=0 else -1)
+        out_=[[grid[-1][i] for i in cols]]; in_=[[put(edge[i][0]-edge[i][1]*thick*(1-((m-2)/2)**2),edge[i][1],.38,ang[i],0) for m,i in enumerate(cols)]]
+        for f in (.35,.66,.86,1.0):
+            ro=[];ri=[]
+            for m,i in enumerate(cols):
+                s=(m-2)/2; g=f**2.5                              # broad nearly to the end, then a quick point
+                p=mix(edge[i][0],mid_p,g)+flow*L*f+mid_out*L*(.30*f*f-.08*np.sin(np.pi*f))+tan*L*.16*np.sin(1.6*np.pi*f)+V(0,L*.46*f**3,0)
+                u=.40+.60*f+(.08 if m==2 and f<.9 else 0)
+                o=put(p,mid_out,u,ang[i],.5*(1-f),.2*f*f); ro.append(o)
+                ri.append(o if m in(0,4) or f==1 else put(p-mid_out*thick*(1-f)*(1-s*s),mid_out,u,ang[i],0,.2*f*f))
+            out_.append(ro); in_.append(ri)
+        in_[0][0],in_[0][4]=out_[0][0],out_[0][4]
+        for r in range(4):
+            for m in range(4):
+                q,q2,s,s2=out_[r][m],out_[r][m+1],out_[r+1][m],out_[r+1][m+1]; F+=[(q,q2,s),(q2,s2,s)]
+                q,q2,s,s2=in_[r][m],in_[r][m+1],in_[r+1][m],in_[r+1][m+1]; F+=[(q,s,q2),(q2,s,s2)]
+        if k==0: inner=[None]*n
+        for m,i in enumerate(cols):
+            if m%4==0: inner[i]=grid[-1][i]
+            else: inner[i]=in_[0][m]
+    # the wall goes back inside, so the whole tile is one closed skin
+    back=[put(mix(P[i],ring(.45,ang[m])[2],.72),N[i],.1,ang[m],0) for m,i in enumerate(inner)]
+    hub=put(ring(.4,0)[2],V(0,1,0),.1,0,0); front=put(ring(0,0)[2]+V(0,0,.01),V(0,0,-1),0,0,0)
+    inside=[i for i in inner if i not in grid[-1]]+back+[hub]
+    for i in inside: N[i]=V(0,1,0); C[i]=fire(.46,0,ramp)
+    for i in range(n):
+        j=(i+1)%n; q,q2,s,s2=inner[i],inner[j],back[i],back[j]
+        F+=[(q,q2,s),(q2,s2,s),(s,s2,hub),(grid[0][j],grid[0][i],front)]
+    P=np.array(P); F=[f for f in F if len(set(f))==3]; U=np.array(U); gl=.07+.19*smooth(.1,.45,U)+G*.24*smooth(.45,.9,U); gl[inside]=.30
+    painted(M,P,F,np.array(N),np.array(C),np.array([weights(p) for p in P]),gl,np.array(Fl),np.array(Ln))
+
+def mane(M,stage,wide,weights,ramp,G):
+    """roof tiles of flame: behind the ears, over the neck, to the withers (and one more for the eldest)"""
+    k=stage-1; size=(1.0,1.13,1.24)[k]; A0=V(0,1.20,-.60); X=V(1+(wide-1)*.7,1,1)
+    count,nt,lf=((3,8,1.0),(3,8,1.34),(4,8,1.30))[k]
+    for j,(rings,shear) in enumerate(COWLS[:count]):
+        rr=[(A0[1]+(y-A0[1])*size,A0[2]+(z-A0[2])*size,w*size*X[0],u*size,d*size) for y,z,w,u,d in rings]
+        cowl(M,rr,shear*size,nt,(j%2)*np.pi/nt,lf,weights,ramp,G,seed=7*stage+j)
+
+def brush_tail(M,path,weights,coat,G,fat=1.0,ramp=FIRE,root="#8c1604"):
+    n=16; rows=15
+    ry=lambda t: fat*float(np.interp(t,(0,.14,.30,.46,.62,.74,.86,.94,1.0),(.070,.072,.100,.150,.195,.205,.150,.080,.004)))
+    # tongues: (row, column, how far out, how far along); column 4 is the upper edge, 12 the lower
+    T={(5,4):(.55,.13),(8,4):(.70,.20),(11,4):(.75,.22),(7,12):(.55,.15),(10,12):(.70,.20),(9,1):(.45,.16),(9,7):(.45,.16),(12,11):(.60,.16),(12,4):(.20,.08)}
+    pull={}
+    for (i,q),(o,l) in T.items():
+        for di,dq,k in ((0,0,1.),(0,1,.30),(0,-1,.30),(-1,0,.34),(-1,1,.12),(-1,-1,.12)):
+            key=(i+di,(q+dq)%n)
+            if k>pull.get(key,(0,0,0))[2]: pull[key]=(o,l,k)
+    P=[];N=[];C=[];U=[]; X=V(1,0,0)
+    for i in range(rows):
+        t=i/(rows-1)*.99; c=path.at(t); d=norm(path.tan(t)); rx=norm(X-d*d[0]); up=norm(np.cross(d,rx)); r=ry(t)
+        for q in range(n):
+            a=2*np.pi*q/n; o=rx*np.cos(a)*.56+up*np.sin(a); p=c+o*r; u=t
+            if (i,q) in pull:
+                out,lng,k=pull[(i,q)]; e=norm(path.tan(min(1,t+.14))); p=p+(o*r*out+e*lng)*k; u=min(1,t+.25*k)
+            P.append(p); N.append(norm(rx*np.cos(a)+up*np.sin(a)*.6+V(0,.3,0)))
+            col=fire(np.clip((u-.10)/.86,0,1),a+t*1.5,ramp)
+            C.append(mix(mix(col,hexc(root),float(smooth(.34,.10,u))),coat,float(smooth(.16,.02,u)))); U.append(t)
+    F=[]
+    for i in range(rows-1):
+        for q in range(n): a_,a2=i*n+q,i*n+(q+1)%n; F+=[(a_,a2,a_+n),(a2,a2+n,a_+n)]
+    for q in range(n): F+=[((rows-1)*n+q,(rows-1)*n+(q+1)%n,rows*n),((q+1)%n,q,rows*n+1)]
+    d=norm(path.tan(1.))
+    for p,u,dr in ((path.at(1.)+d*.07+V(0,.03,0),1.,d),(path.at(0),0.,-norm(path.tan(0)))):
+        P.append(p); N.append(dr); C.append(fire(1.,0,ramp) if u else coat); U.append(u)
+    P=np.array(P); U=np.array(U)
+    painted(M,P,F,np.array(N),np.array(C),np.array([weights(p) for p in P]),.22+G*.22*smooth(.4,1,U),.22*U**2,.4*(1-.8*smooth(.6,1,U)))
+
 def hound(b):
     st=b.get("stage",1); vis=b["visual"]; rng=np.random.default_rng(40+st)
-    main,belly,acc=(hexc(vis["colors"][k]) for k in("main","belly","accent")); G=vis["glow"]
-    k=st-1; wide=(1.0,1.10,1.22)[k]; mz=(1.0,1.16,1.32)[k]; hz=(1.22,1.45,1.7)[k]; bold=(1.0,1.2,1.42)[k]; tz=(1.0,1.14,1.28)[k]
+    main=hexc(vis["colors"]["main"]); G=vis["glow"]; k=st-1
+    wide=(1.0,1.10,1.22)[k]; mz=(1.0,1.15,1.28)[k]; hz=(1.14,1.36,1.55)[k]
     dark=main.mean()<.25
+    R=lambda *h:[hexc(x) for x in h]
     if dark:   # the old hound: a charcoal coat under a white-gold mane
-        coat=mix(main,V(.36,.11,.08),.22); shade=mix(main,DARK,.5); mane=(hexc("#a8340c"),hexc("#ff8a14"),hexc("#ffc948"),hexc("#fff6cc")); cream=hexc("#b58c72"); glowc=hexc("#ffb02a")
+        coat=mix(main,V(.36,.11,.08),.22); shade=mix(main,DARK,.5); cream=hexc("#c49a80")
+        ramp=R("#7c1c08","#c8450c","#ff8a14","#ffbe36","#ffe28a","#fff8da")
     else:
-        coat=mix(hexc("#d2461a"),main,.25); shade=mix(coat,V(.36,.05,.02),.55); glowc=hexc("#ffa41c")
-        mane=(hexc("#d83806"),hexc("#ff6408"),hexc("#ffa012"),hexc("#ffe468")) if st==1 else (hexc("#b82408"),hexc("#f04a06"),hexc("#ff880c"),hexc("#ffd44a"))
-        cream=hexc("#ffd68a")
-    HR=.182*(1+.04*k); H=V(0,1.17,-.62)
-    front=((.135,.70,-.27),(.145,.43,-.235),(.14,.17,-.30),(.14,.055,-.33))
-    hind=((.13,.72,.30),(.155,.47,.20),(.145,.22,.40),(.145,.055,.33))
-    TAIL=[(0,.75,.45),(.08,.64,.64),(.22,.61,.82),(.37,.69,.97)]
-    s=Sculpt(); quad_bones(s,.75,.73,front,hind,(0,.82,-.36),H,HR,TAIL)
+        coat=mix(hexc("#d4481a"),main,.25); shade=mix(coat,V(.36,.05,.02),.55); cream=hexc("#ffdc98")
+        ramp=R("#8e1404","#c82c04","#f9580a","#ff8e10","#ffc324","#ffee8c") if st==1 else R("#6e0c04","#a81e04","#e24406","#fa720a","#ffa91a","#ffdc6a")
+    def rp(u):
+        u=np.clip(np.asarray(u,float),0,1)*(len(ramp)-1); i=np.minimum(u.astype(int),len(ramp)-2); R_=np.array(ramp); return R_[i]+(R_[i+1]-R_[i])*(u-i)[...,None]
+    HR=.193*(1+.03*k); H=V(0,1.275,-.69)
+    front=((.14,.72,-.27),(.15,.43,-.235),(.145,.17,-.29),(.145,.06,-.32))
+    hind=((.135,.72,.28),(.175,.45,.14),(.155,.22,.42),(.155,.06,.34))
+    TAIL=[(0,.76,.44),(.01,.68,.69),(.025,.66,.95),(.045,.69,1.20)]
+    s=Sculpt(); quad_bones(s,.76,.73,front,hind,(0,.86,-.36),H,HR,TAIL)
     X=V(wide,1,1)
-    # deep chest, narrow waist, round haunch
-    s.ell(V(0,.71,-.23)*1,V(.196,.240,.26)*X,"chest","body",.10); s.ell(V(0,.645,-.27),V(.13,.165,.165)*X,"chest","body",.09)
-    s.cone(V(0,.72,-.12),V(0,.755,.14),.180*wide,.132*wide,"chest","body",.11); s.cone(V(0,.755,.14),V(0,.735,.30),.132*wide,.168*wide,"root","body",.10)
-    s.ell(V(0,.735,.31),V(.172,.180,.19)*X,"root","body",.10)
-    s.cone(V(0,.78,-.34),V(0,1.08,-.55),.165*wide,.115*wide,"neck","body",.10)
-    s.ell(V(0,.84,-.27),V(.15,.15,.17)*X,"chest","body",.11)
-    s.ell(V(0,1.05,-.46),V(.135,.16,.13)*X,"neck","mane",.09,pitch=.5); s.ell(V(0,.93,-.33),V(.19,.175,.17)*X,"neck","mane",.09,pitch=.6); s.ell(V(0,.88,-.17),V(.185,.15,.17)*X*(1+.07*k),"chest","mane",.09)
+    # deep chest, tucked waist, strong haunch
+    s.ell(V(0,.72,-.22),V(.20,.245,.25)*X,"chest","body",.10); s.ell(V(0,.66,-.28),V(.14,.17,.16)*X,"chest","body",.09)
+    s.cone(V(0,.73,-.12),V(0,.77,.13),.180*wide,.128*wide,"chest","body",.11); s.cone(V(0,.77,.13),V(0,.74,.28),.128*wide,.165*wide,"root","body",.10)
+    s.ell(V(0,.74,.29),V(.168,.178,.19)*X,"root","body",.10)
+    s.cone(V(0,.82,-.34),V(0,1.185,-.63),.160*wide,.100*wide,"neck","body",.10)
+    s.ell(V(0,.91,-.375),V(.170,.21,.165)*X,"neck","body",.10,pitch=.55)
     # the head: a wedge skull and a slender muzzle
     s.ell(H,V(HR*.86,HR*.82,HR*1.02),"head","body",.05); s.ell(H+V(0,.035,-.02),V(HR*.70,HR*.55,HR*.85),"head","body",.04)
-    for q in(-1,1): s.ell(H+V(q*.062,-.052,-.028),V(.058,.062,.078),"head","body",.05)
-    tip=H+V(0,-.074,-.315)
-    s.cone(H+V(0,-.028,-.09),tip+V(0,.008,.035),.067,.038,"head","muzzle",.045); s.cone(tip+V(0,.008,.035),tip+V(0,.004,.004),.038,.027,"head","muzzle",.02)
-    s.cone(H+V(0,.035,-.11),tip+V(0,.035,.06),.030,.016,"head","body",.03)   # the straight nose bridge
-    s.cone(H+V(0,-.085,-.07),tip+V(0,-.040,.045),.046,.019,"jaw","muzzle",.022)
+    for q in(-1,1): s.ell(H+V(q*.064,-.052,-.028),V(.060,.064,.080),"head","body",.05)
+    tip=H+V(0,-.072,-.322)
+    s.cone(H+V(0,-.028,-.09),tip+V(0,.008,.035),.070,.040,"head","muzzle",.045); s.cone(tip+V(0,.008,.035),tip+V(0,.004,.004),.040,.028,"head","muzzle",.02)
+    s.cone(H+V(0,.035,-.11),tip+V(0,.035,.06),.030,.016,"head","body",.03)
+    s.cone(H+V(0,-.085,-.07),tip+V(0,-.040,.045),.048,.020,"jaw","muzzle",.022)
+    def legpts(q,c,j2): return [V(q*p[0]*(wide if j2 else 1+(wide-1)*.6),p[1],p[2]) for p in c]
+    f=.074*(1+.15*k); tk=1+.10*k
     for i,(q,c) in enumerate(((-1,front),(1,front),(-1,hind),(1,hind))):
-        u,l=f"leg{i}u",f"leg{i}l"; P=[V(q*p[0]*(wide if j<2 else 1+(wide-1)*.6),p[1],p[2]) for j,p in enumerate(c)]; up,kn,an,pw=P; t=1.18+.14*k
+        u,l=f"leg{i}u",f"leg{i}l"; up,kn,an,pw=legpts(q,c,i<2)
         if i<2:
-            s.ell(up+V(-q*.012,.015,.01),V(.062*t,.17,.092*t),u,"body",.07,pitch=.34)      # shoulder blade
-            s.cone(up+V(0,-.06,.01),kn,.078*t,.048*t,u,"body",.05); s.cone(kn+V(0,.02,.015),kn+V(0,.03,.062),.033*t,.012,u,"body",.028)
-            s.cone(kn,an,.050*t,.033*t,l,"leg",.028); s.cone(an,pw+V(0,.012,.012),.034*t,.040*t,l,"leg",.022)
+            s.ell(up+V(-q*.012,.0,.01),V(.072*tk,.18,.108*tk),u,"body",.07,pitch=.32)      # shoulder
+            s.cone(up+V(0,-.07,.01),kn,.088*tk,.060*tk,u,"body",.05)
+            s.cone(kn,an,.062*tk,.045*tk,l,"leg",.025); s.cone(an,pw+V(0,.016,.012),.045*tk,.052*tk,l,"leg",.02)
         else:
-            s.ell(up+V(q*.01,-.085,-.015),V(.075*t,.17,.125*t),u,"body",.075,pitch=-.42)  # thigh
-            s.cone(up+V(0,-.1,-.05),kn,.085*t,.050*t,u,"body",.05); s.cone(kn,an,.056*t,.030*t,l,"leg",.035)
-            s.cone(an+V(0,.0,.0),an+V(0,.035,.035),.030*t,.012,l,"leg",.02)               # point of the hock
-            s.cone(an,pw+V(0,.015,.015),.031*t,.039*t,l,"leg",.022)
-        f=.066*(1+.16*k); toe=pw+V(0,-.002,-.022)
-        s.ell(toe,V(f*.92,f*.70,f*1.08),l,"paw",.022)
-        for j,x in enumerate((-.62,0,.62)): s.ell(toe+V(x*f,-f*.16,-f*(.86-.22*abs(x))),V(f*.36,f*.42,f*.48),l,"paw",.010)
-    s.cone(V(*TAIL[0]),V(*TAIL[1]),.085*wide,.060,"tail1","body",.07)
+            s.ell(up+V(q*.022,-.085,-.030),V(.112,.215,.200)*(1+.08*k),u,"body",.055,pitch=-.5)  # the thigh: a full round haunch
+            s.cone(up+V(q*.01,-.12,-.07),kn,.100*tk,.066*tk,u,"body",.04)
+            s.cone(kn,an,.072*tk,.042*tk,l,"leg",.025)                                        # shin, running back to the hock
+            s.ell(an+V(0,.004,.008),V(.040,.050,.048)*tk,l,"leg",.018)                        # point of the hock
+            s.cone(an,pw+V(0,.018,.016),.041*tk,.050*tk,l,"leg",.018)
+        toe=pw+V(0,-.004,-.028)
+        s.ell(toe,V(f*.95,f*.72,f*1.12),l,"paw",.022)
+        if i>1: s.cone(toe+V(0,.004,0),pw+V(0,.012,.10),f*.70,f*.50,l,"paw",.02)
+        for x in(-.62,0,.62): s.ell(toe+V(x*f,-f*.14,-f*(.88-.22*abs(x))),V(f*.36,f*.44,f*.50),l,"paw",.010)
+    s.cone(V(0,.855,-.16),V(0,.80,.27),.105*wide,.115*wide,"root","body",.11)      # the back runs down smoothly to the rump
+    s.ell(V(0,.765,-.375),V(.150,.190,.150)*X,"chest","body",.10)                  # a full round breast
+    s.bone("mane",V(0,1.14,-.42),"chest")
     M=Mesh(s.bones)
 
     def colour(v,n,m):
-        W=m["w"]; names=list(s.bones); x,y,z=v[:,0],v[:,1],v[:,2]; ax=np.abs(x)
+        W=m["w"]; names=list(s.bones); x,y,z=v[:,0],v[:,1],v[:,2]; ax=np.abs(x); one=np.ones((len(v),3))
         headw=W[:,[names.index("head"),names.index("jaw")]].sum(1); legw=W[:,[i for i,q in enumerate(names) if q.startswith("leg")]].sum(1)
         c=np.tile(coat,(len(v),1))
-        c=mix(c,shade,(smooth(.3,.95,n[:,1])*(1-headw*.7)*.75)[:,None])
-        
-        jag=np.sin(x*61+z*23)*.011+np.sin(y*83+z*47)*.009
-        # cream throat, chest and belly: what faces forward or down along the middle
-        thr=smooth(-.10,-.52,n[:,2]+np.minimum(n[:,1],0)*.9+jag*9)*smooth(.135*wide,.075,ax+jag)*smooth(.42,.52,y)*smooth(1.14,1.07,y)*(1-headw*.9)
-        bel=smooth(-.30,-.66,n[:,1]+jag*8)*smooth(.15*wide,.08,ax)*smooth(.40,.50,y)*smooth(.92,.8,y)*(1-legw*.7)
-        # muzzle, chin and cheeks
-        d=-(z-H[2]); line=H[1]-.028-np.clip((d-.09)*.19,0,1)+smooth(.14,.02,d)*(-.012)+smooth(.02,.10,ax)*smooth(.2,.05,d)*.012
-        face=headw*smooth(line+.008,line-.008,y+jag*.6)*smooth(-.02,.05,d+np.maximum(0,H[1]-.06-y))
-        sock=legw*smooth(.355,.29,y+jag*2.2+np.abs(np.sin(x*40+z*37))*.035)   # cream socks
-        fz=np.where(z<0,-.33,.33)
-        toes=legw*smooth(.082,.060,y)*smooth(-.035,-.065,z-fz)
-        feet=sock
-        inner=legw*smooth(.0,-.5,n[:,0]*np.sign(x))*smooth(.62,.4,y)*.55
-        t=np.clip(np.maximum.reduce([thr,bel,face,feet,inner]),0,1)
-        c=mix(c,mix(cream,V(1,1,.96),.18)*np.ones((len(v),3)),t[:,None])
-        c=mix(c,mix(cream,coat,.32)*np.ones((len(v),3)),(smooth(.55,.2,t)*smooth(.02,.2,t)*.6)[:,None])   # a warm fringe at the border
-        c=mix(c,mix(shade,DARK,.6)*np.ones((len(v),3)),toes[:,None])
+        c=mix(c,shade,(smooth(.3,.95,n[:,1])*(1-headw*.7)*.7)[:,None])
+        jag=np.sin(x*61+z*23)*.009+np.sin(y*83+z*47)*.007
+        # the cream bib, all of it paint: chin, the whole front of neck and breast, down between the legs, with a toothed edge
+        tooth=np.abs(((y*6.4)%1)-.5)*2                                     # a few great points towards the back
+        edge_=np.interp(y,(.42,.56,.72,.88,1.05,1.20,1.30),(-.27,-.325,-.335,-.415,-.540,-.650,-.69))+(tooth-.55)*.070
+        half=np.interp(y,(.42,.55,.72,.86,1.0,1.12,1.24),(.060,.105,.175,.210,.160,.140,.160))*wide
+        thr=smooth(edge_+.016,edge_-.016,z)*smooth(half+.020,half-.020,ax)*smooth(.42,.47,y)*smooth(1.27,1.19,y)*(1-headw*.6)*(1-legw*smooth(.075,.11,ax))
+        bel=smooth(-.45,-.75,n[:,1]+jag*6)*smooth(.14*wide,.08,ax)*smooth(.40,.50,y)*smooth(.92,.8,y)*(1-legw*.8)
+        d=-(z-H[2]); line=H[1]-.028-np.clip((d-.09)*.19,0,1)+smooth(.14,.02,d)*(-.012)+smooth(.02,.10,ax)*smooth(.2,.05,d)*(.034 if st==1 else .012)
+        face=headw*smooth(line+.008,line-.008,y+jag*.6)*smooth(-.02 if st>1 else -.14,.05 if st>1 else -.02,d+np.maximum(0,H[1]-.06-y))
+        fr=(z<0)
+        sock=legw*smooth(.0,.022,np.where(fr,.34,.155)-y-jag*1.5-np.abs(np.sin(x*44+z*39))*.05)   # cream stockings, short behind
+        fz=np.where(fr,-.32,.34)
+        toes=legw*smooth(.086,.064,y)*smooth(-.042,-.072,z-fz)
+        pt=lambda c_: np.clip(1-np.abs(y-(H[1]+c_))/.034,0,1)
+        back_=H[2]+.035+.125*np.maximum(pt(-.038),pt(-.104))      # the cheek wedge and its two points towards the neck
+        cheek=headw*smooth(.040,.062,ax)*smooth(back_+.012,back_-.012,z)*smooth(H[1]-.150,H[1]-.130,y)*smooth(H[1]-.004,H[1]-.022,y)*smooth(H[2]-.17,H[2]-.10,z)
+        t=np.clip(np.maximum.reduce([thr,bel,face,sock,cheek]),0,1)
+        c=mix(c,mix(cream,V(1,1,.96),.15)*one,t[:,None])
+        c=mix(c,mix(cream,coat,.34)*one,(smooth(.55,.2,t)*smooth(.02,.2,t)*.55)[:,None])
+        c=mix(c,mix(shade,DARK,.6)*one,toes[:,None])
         brow=headw*smooth(.0,.05,y-H[1]-.045)*smooth(.02,.09,d)
-        c=mix(c,shade*np.ones((len(v),3)),(brow*.35)[:,None])
-        mn=smooth(.2,.55,m["pw"].get("mane",np.zeros(len(v))))*(1-thr)
-        c=mix(c,mane[1]*np.ones((len(v),3)),mn[:,None])
-        if dark: c=mix(c,hexc("#7a2410")*np.ones((len(v),3)),(smooth(.5,.15,y)*legw*(1-t)*.5)[:,None])
-        back=smooth(.15,.75,n[:,1])*smooth(-.20,.02,z)*smooth(.62,.76,y)*(1-headw)*(1-t)*(1-mn)
-        c=mix(c,(mix(main,DARK,.62) if dark else mix(coat,V(.42,.03,.015),.72))*np.ones((len(v),3)),(back*.92)[:,None])
+        c=mix(c,shade*one,(brow*.3)[:,None])
+        nape=smooth(-.02,.10,z-(-.66)-(y-1.0)*.3)*smooth(.86,.96,y)*smooth(-.02,-.14,z)*(1-t)   # the coat under the mane glows red
+        c=mix(c,ramp[2]*one,(nape*.8)[:,None])
+        if dark: c=mix(c,hexc("#7a2410")*one,(smooth(.5,.15,y)*legw*(1-t)*.5)[:,None])
         return c
-    m=bake(M,s,(1800,1800,1800)[k],.0165,colour); v,f=m["v"],m["f"]; skin=faces.Skin(s,v,f)
+    m=bake(M,s,(3600,3300,2500)[k],.0140,colour); v,fc=m["v"],m["f"]; skin=faces.Skin(s,v,fc)
     ws=lambda p: weigh(s,p)[0]
+    near=lambda p: m["w"][np.linalg.norm(v-p,axis=1).argmin()]
 
     # ---- flame stripes on shoulder, flank and thigh
-    core,edge=(hexc("#ffd45a"),hexc("#ff9416")) if not dark else (hexc("#ffe07a"),hexc("#ff6a10"))
+    core,edge=(hexc("#ffd85c"),hexc("#ff9416")) if not dark else (hexc("#ffe07a"),hexc("#ff6a10"))
+    bold=(1.0,1.2,1.4)[k]
     for side in(-1,1):
-        for pts,wd in((((-.34,.50),(-.37,.68),(-.22,.66),(-.14,.82)),.026),(((-.24,.52),(-.22,.62),(-.15,.60),(-.07,.70)),.015),
-                      (((.26,.48),(.19,.66),(.36,.67),(.40,.84)),.030),(((.33,.47),(.35,.58),(.43,.55),(.50,.66)),.016)):
+        for pts,wd in((((-.33,.50),(-.37,.70),(-.20,.66),(-.16,.84)),.030),(((-.20,.58),(-.17,.70),(-.09,.66),(.0,.76)),.018),
+                      (((.22,.46),(.14,.66),(.34,.66),(.42,.86)),.034),(((.31,.45),(.33,.56),(.42,.55),(.48,.66)),.018)):
             ribbon(M,s,skin,v,m["w"],pts,wd*bold,side,core,edge,G*.4)
 
-    # ---- the mane: one smooth painted mass, streaked along the flow, with slim locks lying on it
-    A0=V(0,1.06,-.52); mx=1+(mz-1)*.7; my=1+(mz-1)*.8
-    def grow(p): return V(p[0]*mx,A0[1]+(p[1]-A0[1])*my,A0[2]+(p[2]-A0[2])*mz)
-    mf=Sculpt(); mf.bones=dict(s.bones)
-    def blob(c,r,bone,pitch=0.,k_=.11): mf.ell(grow(V(*c)),V(r[0]*mx,r[1]*my,r[2]*mz),bone,"body",k_,pitch=pitch)
-    blob((0,1.09,-.46),(.195,.230,.165),"neck",.55)          # collar behind the jaw
-    blob((0,1.23,-.46),(.155,.162,.190),"neck",.3)           # nape, up to the crown
-    blob((0,1.02,-.30),(.240,.220,.230),"neck",.6)           # over the shoulders
-    blob((0,.85,-.465),(.190,.250,.180),"neck",-.25)          # chest ruff
-    blob((0,.96,-.12),(.170,.155,.190),"chest",.25)          # running out along the back
-    for q in(-1,1):
-        blob((q*.105,1.08,-.54),(.090,.145,.115),"head",.3,.07)   # cheek ruff, no gap behind the jaw
-        blob((q*.175,.95,-.33),(.115,.170,.185),"chest",.7,.09)
-    FC=grow(V(0,1.11,-.68))
-    ramp=np.array((hexc("#e03a06"),hexc("#f9580a"),hexc("#ff8410"),hexc("#ffb51e"),hexc("#ffdc62"),hexc("#fff0b4"))) if st==1 else np.array((hexc("#bc2606"),hexc("#e64206"),hexc("#fa6c0a"),hexc("#ff9a12"),hexc("#ffc83c"),hexc("#ffeaa0")))
-    if dark: ramp=np.array((mane[0],mix(mane[0],mane[1],.6),mane[1],mane[2],mix(mane[2],mane[3],.6),mane[3]))
-    cr=mix(cream,V(1,1,.95),.35)
-    def flow_u(P):
-        q=(P-FC)/V(mx,my,mz)
-        return smooth(.18,.80,np.sqrt((q[:,0]*.9)**2+np.maximum(q[:,1],0)**2*1.7+np.minimum(q[:,1],0)**2*.55+(q[:,2]*.95)**2))
-    def mpaint(P,N,add_=0.,streak=True):
-        u=flow_u(P)
-        if streak:
-            q=P-FC; phi=np.arctan2(q[:,0],q[:,1]+.12)
-            u=u+smooth(.25,1.0,np.sin(phi*13+np.sin(phi*5)*1.4+q[:,2]*5))*.12-smooth(.3,1.0,np.sin(phi*9+2.+q[:,2]*7))*.08
-        u=np.clip(u+add_,0,1)*(len(ramp)-1); i=np.minimum(u.astype(int),len(ramp)-2); C=mix(ramp[i],ramp[i+1],(u-i)[:,None])
-        under=smooth(-.20,-.65,N[:,2]+np.minimum(N[:,1],0)*.4)*smooth(1.08*my-.06,.92,P[:,1])*smooth(.17*mx,.085,np.abs(P[:,0]))
-        return mix(C,cr*np.ones((len(P),3)),under[:,None])
-    mm=mf.bake((1350,1340,1200)[k],.0145); mv,mf_=mm["v"],mm["f"]
-    M.add(mv,mf_,mm["n"],np.clip(mpaint(mv,mm["n"]),0,1),np.stack([G*.6*smooth(.3,1,flow_u(mv)),.12*flow_u(mv)**2],1),w=mm["w"],line=1.0)
-    mskin=faces.Skin(mf,mv,mf_); mweights=lambda q: mm["w"][np.linalg.norm(mv-q,axis=1).argmin()]
-    # streaks brow to nape to shoulder, jaw to chest
-    g3=lambda i:ramp[min(i,len(ramp)-1)]
-    for side in(-1,1):
-        for pts,wd,ci in((((-.55,1.25),(-.42,1.33),(-.28,1.20),(-.12,1.10)),.022,4),(((-.57,1.17),(-.44,1.18),(-.34,1.03),(-.16,.99)),.026,3),
-                         (((-.56,1.08),(-.46,1.06),(-.40,.92),(-.24,.90)),.022,3),):
-            B=[((A0[2]+(z-A0[2])*mz),A0[1]+(y-A0[1])*my) for z,y in pts]
-            ribbon(M,mf,mskin,mv,mm["w"],B,wd*bold,side,g3(ci),g3(ci-1),G*.5,.006,under=lambda q,g:mpaint(q[None],g[None])[0])
-    # the locks: three rows lying in one stream, back and down
-    def lflow(p):
-        low=float(np.clip((FC[1]-p[1])/.30,0,1))
-        return V(p[0]*.25,-.22-.55*low,1.0-.45*low)
-    def lpaint(off):
-        return lambda P,N,T: mpaint(P,N,off+.16*T**2,False)
-    wild=1+.10*k
-    rows=(((0,.30,1.14,-.52),(14,48,82,116,146),.23,.0),((0,.26,1.05,-.36),(0,34,66,98,130),.27,.04),((0,.20,.98,-.18),(18,52,86,122),.26,.08))
-    for j,(o,angs,L,off) in enumerate(rows):
-        for a0 in angs:
-            for q in((1,) if a0==0 else (-1,1)):
-                a=np.radians(a0+rng.uniform(-7,7))*q; org=grow(V(0,o[2],o[3]+rng.uniform(-.03,.03))); d=V(np.sin(a),np.cos(a),0)
-                root=mf.surf(org,d); ll=L*rng.uniform(.82,1.18)*mz*wild
-                lock(M,mf,mweights(root),root,lflow(root),ll,lpaint(off),lift=.10+.04*k,side=rng.uniform(-.25,.25),glow=G*.8,flut=.28+.08*j)
-    # ten broad flame tips: they break the outline at nape, shoulder and chest
-    tips=[(0,1.26,-.40, 0,.14,1.0, .25),(1,1.19,-.34, 45,.10,1.0, .24),(-1,1.19,-.34, 45,.10,1.0, .24),
-          (1,1.04,-.24, 82,-.04,1.0, .27),(-1,1.04,-.24, 82,-.04,1.0, .27),(1,.93,-.28, 112,-.18,1.0, .21),(-1,.93,-.28, 112,-.18,1.0, .21),
-          (1,.88,-.45, 128,-.55,.75, .14),(-1,.88,-.45, 128,-.55,.75, .14),(0,.84,-.49, 180,-.80,.55, .13)]
-    for i,(q,y,z,ang,dy,dz,L) in enumerate(tips):
-        a=np.radians(ang)*(q if q else 1); d=V(np.sin(a),np.cos(a),0); org=grow(V(0,y,z))
-        root=mf.surf(org,d); n_=mf.grad(root[None])[0]; flow=norm(V(q*.10,dy,dz)); ll=L*1.30*mz*wild*rng.uniform(.93,1.08)
-        tongue(M,root-n_*.012-flow*ll*.10,flow,n_,ll,ll/6.2,lambda P,T,o_=(-.14 if y<.90 else .04),org=org:mpaint(P,norm(P-org),o_+.26*T**2,False),mweights(root),
-               sway=.13*(1 if i%2 else -.6) if ang not in(0,180) else .12,glow=G*.8,flut=.3)
-    for i,(x,z,L) in enumerate(((-.05,-.52,.17),(.045,-.49,.21),(-.015,-.43,.24),(.065,-.40,.17))[:4]):   # a few on the crown stand a little
-        root=mf.surf(grow(V(0,1.10,z)),norm(V(x*3,1,0)))
-        lock(M,mf,mweights(root),root,V(x*.6,.25,1),L*mz*wild,lpaint(.06),lift=.62,glow=G*.8,side=.2*(-1)**i)
+    def nw(p):
+        a_=np.array(ws(p) if p[1]>1.05 and p[2]<-.50 else near(p),float); k_=float(smooth(-.44,-.08,p[2])); b_=a_*(1-k_); b_[M.names.index("mane")]+=k_; return b_
+    flames=FIRE_OLD if dark else FIRE
+    mane(M,st,wide,nw,flames,G)
+    # one row of small tufts along the lower edge of the breast, sunk at the root
+    paw=mix(cream,V(1,1,.96),.15)
+    for x,L in((-.095,.110),(-.049,.145),(0,.170),(.049,.145),(.095,.110)):
+        root=s.surf(V(x*.5,.675,-.33),norm(V(x*2.4,-.55,-1))); nn=norm(s.grad(root[None])[0]); p0=root-nn*.014+V(0,.030,0)
+        side=norm(np.cross(nn,V(0,1,0))); W_=.048*wide; tip_=p0+nn*.030+V(0,-L*.86,.012)
+        P=[p0+side*W_,p0+nn*.016,p0-side*W_,p0-nn*.024,tip_]; F=[(0,1,4),(1,2,4),(2,3,4),(3,0,4),(0,3,1),(1,3,2)]
+        closed(M,P,F,np.tile(norm(nn+V(0,.35,0)),(5,1)),np.tile(paw,(5,1)),near(root),line=np.array([0,0,0,0,.4]))
+    if st==3:   # a beard of white fire: it starts under the jaw and streams back along the throat
+        for q,L in((-1,.85),(1,.85),(0,1.1)):
+            p0=H+V(q*.045,-.092,-.035)
+            M.keep.append(len(M.c))
+            M.tube([p0,p0+V(q*.030,-.085*L,.050*L),p0+V(q*.050,-.150*L,.150*L),p0+V(q*.075,-.130*L,.260*L)],[.026,.030,.018,.002],"head",hexc("#ffa42a"),hexc("#ffe69c"),6,glow=G*.5,flut=.3)
 
-    # ---- ears, long and upright, behind the horns' roots
+    # ---- ears, standing out of the mane
     for q in(-1,1):
-        base=H+V(q*.100,.070,.022); d=norm(V(q*.62,1,.18))
-        ear(M,ws(H),base,d,norm(V(q*.45,0,-1)),.255*(1+.08*k),.070,mix(coat,shade,.25),mix(cream,V(.95,.6,.45),.2),shade*.7)
-    # ---- two dark ridged horns sweeping back and up
-    hd=hexc("#3a211d"); hm=hexc("#6a3524"); hot=hexc("#e8601c")
+        base=H+V(q*.108,.066,.0); d=norm(V(q*.66,1,.30))
+        ear(M,ws(H),base,d,norm(V(q*.55,0,-1)),.245*(1+.06*k),.080,mix(coat,shade,.3),mix(cream,V(.95,.55,.42),.25),shade*.55)
+    # ---- two ridged horns sweeping back over the mane
+    hd=hexc("#34201d"); hm=hexc("#6e3424"); hot=hexc("#ee6a1e") if not dark else hexc("#ffb13a")
+    def horn(ctrl,r0,n_=16,tipn=11):
+        sp=locks.Spine(ctrl); u_=np.linspace(0,1,n_); pts=[sp.at(t) for t in u_]
+        rad=np.interp(u_,(0,.3,.65,.88,1),(1,.84,.56,.28,.03))*r0*(1+.14*(np.arange(n_)%2*2-1)*(u_<.68))
+        M.tube(pts[:tipn+1],rad[:tipn+1],"head",hd,hm,7); M.tube(pts[tipn:],rad[tipn:],"head",hm,hot,7,glow=G*.6)
+        return sp
     for q in(-1,1):
-        root=s.surf(H,norm(V(q*.34,.9,-.22)))-V(q*.0,.015,0)
-        ctrl=[root+V(q*x,y,z)*hz for x,y,z in((0,-.02,0),(.022,.07,.008),(.056,.14,.045),(.092,.19,.11),(.118,.22,.19),(.132,.26,.265),(.134,.33,.31))]
-        sp=locks.Spine(ctrl); u=np.linspace(0,1,17); pts=[sp.at(t) for t in u]
-        rad=np.interp(u,(0,.3,.65,.86,1),(.047,.039,.027,.015,.002))*(1+.18*k)*(1+.15*(np.arange(17)%2*2-1)*(u<.7))
-        M.tube(pts[:12],rad[:12],"head",hd,hm,7)
-        M.tube(pts[11:],rad[11:],"head",hm,hot if not dark else hexc("#ffb13a"),7,glow=G*.6)
+        root=s.surf(H,norm(V(q*.42,.9,-.30)))-V(0,.02,0)
+        sp=horn([root+V(q*x,y,z)*hz for x,y,z in((0,-.01,0),(.024,.090,.015),(.060,.160,.08),(.095,.185,.18),(.116,.200,.28),(.122,.255,.355),(.114,.335,.385))],.045*(1+.16*k))
+        for u_,d_,L in ([(.45,(q*.5,1,.1),.13)] if st==2 else [(.36,(q*.5,1,-.1),.19),(.62,(q*.7,.7,.2),.15)] if st==3 else []):
+            a=sp.at(u_); d=norm(V(*d_)); horn([a,a+d*L*.5*hz+V(0,0,.01),a+d*L*hz*.8+V(0,.0,.05),a+d*L*hz+V(0,.01,.11)],.030*(1+.12*k),9,5)
 
     # ---- face: a narrowed amber eye under a dark lid, a dark nose, a calm mouth
     amber=hexc("#ffc12a") if not dark else hexc("#ffdb55"); ink=hexc("#2a0f0b")
@@ -363,9 +430,9 @@ def hound(b):
     for q in(-1,1):
         d=norm(V(q*.70,.12,-.70)); p=s.surf(H+V(0,.004,0),d); nn=norm(s.grad(p[None])[0]*.6+d*.4)
         eyes.append(p)
-        up=norm(V(0,1,0)-nn*nn[1]); x=np.cross(up,nn); x=x if x[2]>0 else -x      # +x runs from the nose towards the ear
+        up=norm(V(0,1,0)-nn*nn[1]); x=np.cross(up,nn); x=x if x[2]>0 else -x
         ca,sa=np.cos(.24),np.sin(.24); x,up=x*ca+up*sa,up*ca-x*sa
-        e=.047*(1-.04*k)
+        e=.050*(1-.05*k)
         al=lambda pts,sc=1.0:[(a*e*sc,bb*e*sc) for a,bb in pts]
         white=((-1.02,-.16),(-.55,.34),(0,.46),(.55,.42),(1.05,.22),(.55,-.28),(0,-.46),(-.55,-.42))
         shape(M,skin,p,x,up,nn,al(((-1.3,-.3),(-.7,.45),(0,.66),(.66,.60),(1.55,.46),(1.0,.0),(.5,-.46),(-.2,-.66),(-.8,-.52))),ink,"eyes",.004)
@@ -377,11 +444,10 @@ def hound(b):
         shape(M,skin,p,x,up,nn,al(((-1.28,-.2),(-.6,.34),(0,.50),(.6,.46),(1.6,.52),(.66,.74),(0,.80),(-.66,.60))),ink,"eyes",.0142)
         faces.stroke(M,skin,[p+x*e*a+up*e*bb for a,bb in((-1.35,.75),(-.6,1.12),(.2,1.34),(1.1,1.34),(1.8,1.12))],nn,e*.20,"head",mix(shade,ink,.45),lift=.008)
         faces.stroke(M,skin,[p+x*e*a+up*e*bb for a,bb in((-1.15,-.3),(-1.9,-.8),(-2.5,-1.05))],nn,e*.09,"head",mix(coat,ink,.45),lift=.006)
-    s_eyes=np.mean(eyes,0); s.bone("eyes",s_eyes,"head")
-    # the nose and mouth
+    s.bone("eyes",np.mean(eyes,0),"head")
     nb=tip+V(0,.016,-.020)
-    M.ball(nb,V(.031,.023,.025),"head",hexc("#3a1a14"),0,10,7,hexc("#1d0c0a"))
-    M.ball(nb+V(-.008,.012,-.017),V(.007,.005,.005),"head",hexc("#a8786a"),0,6,4)
+    M.ball(nb,V(.033,.024,.026),"head",hexc("#3a1a14"),0,10,7,hexc("#1d0c0a"))
+    M.ball(nb+V(-.008,.012,-.018),V(.007,.005,.005),"head",hexc("#a8786a"),0,6,4)
     faces.stroke(M,skin,[nb+V(0,-.020,.002),tip+V(0,-.020,.0)],V(0,0,-1),.004,"head",ink,lift=.004)
     for q in(-1,1):
         pts=[tip+V(q*.006,-.022,.004),tip+V(q*.028,-.027,.045),tip+V(q*.045,-.030,.10),H+V(q*.066,-.082,-.135),H+V(q*.085,-.068,-.105)]
@@ -389,56 +455,27 @@ def hound(b):
         if st>1: M.blade(tip+V(q*.026,-.022,.035),V(q*.05,-1,-.1),V(0,0,-1),.042*(1+.2*k),.011,"head",hexc("#fff6e0"),V(1,1,1),th=1.,curl=-.12,shape="spike",rings=3)
     # ---- dark claws
     for i,(q,c) in enumerate(((-1,front),(1,front),(-1,hind),(1,hind))):
-        pw=V(q*c[3][0]*(1+(wide-1)*.6),c[3][1],c[3][2]); f_=.066*(1+.16*k); toe=pw+V(0,-.002,-.022)
+        pw=legpts(q,c,False)[3]; toe=pw+V(0,-.004,-.028)
         for x in(-.62,0,.62):
-            p=toe+V(x*f_,-f_*.18,-f_*(1.18-.22*abs(x)))
-            M.tube([p+V(0,.006,.012),p+V(0,-.004,-.012),p+V(0,-.019,-.026)],[f_*.17,f_*.12,f_*.02],f"leg{i}l",hexc("#4a2418"),hexc("#24100c"),5)
+            p=toe+V(x*f,-f*.16,-f*(1.22-.22*abs(x)))
+            M.tube([p+V(0,.006,.012),p+V(0,-.004,-.012),p+V(0,-.019,-.026)],[f*.17,f*.12,f*.02],f"leg{i}l",hexc("#4a2418"),hexc("#24100c"),5)
 
-    # ---- the tail: a plume that swells in the middle and ends in flame tongues
+    # ---- the tail: a great brush of flame. Its broad part hangs on the last joint, so no pose can crumple it
     T=[V(*q) for q in TAIL]
-    path=locks.Spine(T+[V(.45,.80,1.12),V(.48,.93,1.24),V(.46,1.10,1.30),V(.41,1.24,1.28)])
+    tz=(1.0,1.12,1.24)[k]
+    path=locks.Spine(T[:3]+[T[2]+(V(*p)-T[2])*tz for p in((.06,.64,1.30),(.09,.69,1.55),(.11,.86,1.72),(.10,1.07,1.76),(.09,1.26,1.84))])
     chain=locks.chain_weights(T,["tail1","tail2","tail3"])
     def tw(p):
+        if p[2]>T[2][2]+.02 or p[1]>.90: return _one(M,"tail3")
         d=chain(p); w=np.zeros(len(M.names))
         if isinstance(d,str): w[M.names.index(d)]=1
         else:
             for kk,x in d.items(): w[M.names.index(kk)]+=x
         return w
-    thick=.158*tz
-    rad=lambda t: float(np.interp(t,(0,.12,.28,.42,.55,.68,.80,.90,1.0),(.052,.072,.112,.142,.158,.134,.086,.044,.004)))/.158*thick
-    pale=mix(mane[3],V(1,1,.9),.55)
-    tr=np.array((mix(coat,shade,.2),coat,mane[1],mane[2],mane[3],pale))
-    def tramp(u): u=np.clip(u,0,1)*(len(tr)-1); i=np.minimum(u.astype(int),len(tr)-2); return mix(tr[i],tr[i+1],(u-i)[:,None])
-    def tpaint(t,ph,N):
-        st_=smooth(.45,.95,np.sin(ph*5+t*5+np.sin(ph*2)*.8))*smooth(.20,.45,t)*smooth(.99,.85,t)
-        dk=smooth(.55,.95,np.sin(ph*4+2.3+t*3))*smooth(.3,.6,t)*smooth(.9,.7,t)
-        return tramp(np.clip((t-.22)/.74,0,1)**1.15+st_*.22-dk*.10)
-    swept(M,path,rad,tpaint,tw,27,18,glow=G*.7,flut=.3)
-    for i,(u,ang,L) in enumerate(((.70,0.,.27),(.76,2.4,.23),(.66,-2.2,.25))):
-        c=path.at(u); d=norm(path.tan(u)); x=norm(np.cross(d,V(1,0,0))); y=np.cross(d,x); o=x*np.cos(ang)+y*np.sin(ang); L*=tz
-        tongue(M,c+o*rad(u)*.55,norm(d+o*.12),o,L,L/6.2,lambda P,T,u=u:tramp(np.clip((u+T*.26-.22)/.74,0,1)**1.15+.06+.10*T),tw(c),
-               sway=.14*(1 if i%2 else -1),glow=G*.7,flut=.3)
-    # five slim licks along the axis, leaving the surface only towards the tip
-    for i,(u,ang,L) in enumerate(((.46,.3,.34),(.55,2.2,.30),(.60,-1.5,.32),(.70,1.2,.30),(.68,-2.8,.26))):
-        c=path.at(u); d=norm(path.tan(u)); x=norm(np.cross(d,V(1,0,0))); y=np.cross(d,x); o=x*np.cos(ang)+y*np.sin(ang)
-        root=c+o*rad(u)*.93; L*=tz
-        e=path.at(min(1,u+.22))+o*(rad(min(1,u+.22))+.035*tz)
-        B=(root-o*.012,root+d*L*.35+o*.015,e-norm(path.tan(min(1,u+.22)))*L*.2,e+o*.03+V(0,.02,0))
-        tuft_=[locks.bezier(B,t)[0] for t in np.linspace(0,1,7)]
-        P=[];N=[];TT=[];prof=(.55,1.0,.92,.74,.52,.30)
-        for j,c_ in enumerate(tuft_[:6]):
-            dv=norm(tuft_[j+1]-tuft_[max(j-1,0)]); oo=norm(o-dv*np.dot(o,dv)); xx=np.cross(dv,oo); wd=L*.12*prof[j]
-            for a,b in((-1,0),(0,.55),(1,0),(0,-.3)): P.append(c_+xx*a*wd+oo*b*wd); N.append(norm(oo*(b+.4)+xx*a*.6)); TT.append(j/6)
-        P.append(tuft_[6]); N.append(o); TT.append(1.); F=[]
-        for j in range(5):
-            for q_ in range(4): a_,a2=j*4+q_,j*4+(q_+1)%4; F+=[(a_,a2,a_+4),(a2,a2+4,a_+4)]
-        for q_ in range(4): F.append((20+q_,20+(q_+1)%4,24))
-        F+=[(0,2,1),(0,3,2)]
-        TT=np.array(TT); along=u+TT*.26
-        closed(M,P,F,N,tramp(np.clip((along-.22)/.74,0,1)**1.15+.08+.12*TT),tw(c),G*.7,.35*along**2,.25*smooth(.3,.8,TT))
+    brush_tail(M,path,tw,coat,G,fat=(1.0,1.10,1.20)[k],ramp=flames,root="#5a1206" if dark else "#8c1604")
     if "sparks" in vis["features"]:
         for i in range(10):
-            a=i*2.4; q=V(np.cos(a)*.34,.95+.35*abs(np.sin(a*1.7)),-.35+i*.12)
+            a=i*2.4; q=V(np.cos(a)*.40,1.0+.40*abs(np.sin(a*1.7)),-.35+i*.12)
             M.crystal(q,norm(V(rng.normal()*.4,1,rng.normal()*.4)),.05,.014,"chest" if i<5 else "root",hexc("#ffb030"),hexc("#fff0b0"),1.,4)
     return s,M
 
@@ -596,9 +633,12 @@ def grazer(b):
 
 def build(b):
     s,M=(hound if b["visual"]["body"]=="canine" else grazer)(b)
+    keep={i:M.c[i].copy() for i in getattr(M,"keep",[])}
     for i,v in enumerate(M.v): M.a[i]=M.a[i]*np.clip(np.sort(np.ptp(v,axis=0))[1]/.16,.35,1.)   # thin outline on small parts
     hb=b["visual"]["body"]=="canine"; paint.light(M,strength=.45 if hb else .6,reach=.2,low_shade=.2 if hb else .5)
+    for i,c in keep.items(): M.c[i]=c
     M.stroke_k=.18 if hb else .6
+    if hb: M.a=[a*.5 for a in M.a]; M.stroke_k=.08   # a finer line round the one that is always on screen
     return s,M
 
 def wants(b):

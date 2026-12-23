@@ -1346,7 +1346,7 @@
     "length": 0.8,
     "width": 1.2
    },
-   "size": 0.4,
+   "size": 0.55,
    "bulk": 1.15,
    "colors": {
     "main": "#6d5a86",
@@ -1593,7 +1593,7 @@
     "length": 0.8,
     "tail": 1.6
    },
-   "size": 0.3,
+   "size": 0.48,
    "bulk": 1.2,
    "colors": {
     "main": "#b9a4e8",
@@ -1718,7 +1718,7 @@
     "legs": 1.4,
     "width": 1.1
    },
-   "size": 0.5,
+   "size": 0.55,
    "bulk": 0.8,
    "colors": {
     "main": "#fff1c9",

@@ -513,7 +513,7 @@
     "length": 1.5,
     "width": 0.7
    },
-   "size": 0.3,
+   "size": 0.55,
    "bulk": 0.7,
    "colors": {
     "main": "#b0305c",
@@ -1279,7 +1279,7 @@
     "width": 0.7,
     "tail": 1.4
    },
-   "size": 0.3,
+   "size": 0.48,
    "bulk": 0.6,
    "colors": {
     "main": "#e0524f",

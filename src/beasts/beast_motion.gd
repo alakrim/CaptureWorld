@@ -238,7 +238,8 @@ func step(dt: float) -> void:
 	var inch := 0.0; var rock := 0.0; var keel := 0.0
 	if body == "snail": inch = sin(c) * mv; rock = sin(c - 1.4) * 0.11 * mv; keel = sin(c * 0.5) * 0.09 * mv
 	var grounded := not hover and not water
-	if si > 0.0: y = lerpf(y, G.sit_y, si); pitch = lerpf(pitch, G.sit, si) + A[0] * si
+	var long_sit := m.id.begins_with("ign")      # the hounds sit long and low, the head carried up and forward
+	if si > 0.0: y = lerpf(y, G.sit_y - (0.035 if long_sit else 0.0), si); pitch = lerpf(pitch, G.sit * (0.84 if long_sit else 1.0), si) + A[0] * si
 	if sl > 0.0 and grounded: y = lerpf(y, -maxf(0.0, float(G.belly) - (0.16 if m.id == "floestoke" else 0.03)), sl); pitch *= 1.0 - sl
 	elif sl > 0.0: y -= 0.06 * sl; pitch -= 0.10 * sl
 	if pose == "down": _fall += dt
@@ -251,13 +252,15 @@ func step(dt: float) -> void:
 	_back = Vector3(0, y - sq * float(G.root), -z)
 	var curl := sl * (0.42 if body in CURLERS else 0.0)
 	_rot(m.b_chest, chest + br * 0.010 + rock, chest_y + curl, keel)
+	var mane := m.skel.find_bone("mane")      # a great mane hangs back from its own joint: level when its owner sits, lifting at a run
+	if mane >= 0: _rot(mane, -(pitch + chest) * 0.20 * (1.0 - dn) - run * mv * 0.10 + sin(t * 2.3) * 0.025, sin(t * 1.7) * 0.02, 0.0)
 
 	# ---- neck and head keep the eyes level while the body works
 	var nd: float = GRAZE_DROP.get(body, -0.35 if up else -0.95); var nib := maxf(0.0, sin(t * 5.5)) * gz; var calm := (1.0 - mv) * (1.0 - gz) * (1.0 - sl) * (1.0 - al)
 	var steady := -(pitch * 0.55 + chest * 0.7) * (0.0 if up else 1.0) * (1.0 - sl) * (1.0 - dn) * (1.0 if _style == "" else 0.25)
 	var ny := m.look_yaw * 0.45 + clampf(yr * 0.14, -0.55, 0.55) + hyaw * 0.5 + sin(t * 0.45) * 0.10 * calm + curl * 1.5; var bob := sin(c * 2.0 + 0.5) * (0.14 if bird else 0.045) * mv * (1.0 - run * 0.5)
-	_rot(m.b_neck, nd * gz + nib * 0.10 - (-0.16 if m.id == "floestoke" else (0.0 if up else (0.12 if m.id in LOW_HEADS else 0.42))) * sl + al * 0.14 + br * 0.018 + A[6] + steady * 0.6 + bob - rc * 0.55 - dn * 0.3 - si * G.sit * 0.35 - rock - absf(inch) * 0.06 - cos(c) * 0.13 * mv * float(body == "snail"), ny, -keel)
-	_rot(m.b_head, _tip.x * 0.16 - nd * 0.35 * gz - (0.0 if m.id in LOW_HEADS else 0.18) * sl + A[7] + steady * 0.4 + (0.08 * sl if m.id == "floestoke" else 0.0) - bob * 0.8 + sin(t * 0.7) * 0.03 + rc * 0.25 - si * G.sit * 0.25, _tip.y * 0.18 + m.look_yaw * 0.45 + hyaw * 0.6 + sin(t * 0.45 - 0.5) * 0.12 * calm + curl * 0.8, hroll + _lag.z * 0.4 + _recoil_side * rc * 0.3)
+	_rot(m.b_neck, nd * gz + nib * 0.10 - (-0.16 if m.id == "floestoke" else (0.0 if up else (0.12 if m.id in LOW_HEADS else 0.42))) * sl + al * 0.14 + br * 0.018 + A[6] + steady * 0.6 + bob - rc * 0.55 - dn * 0.3 - si * G.sit * 0.35 - (0.16 * si if long_sit else 0.0) - rock - absf(inch) * 0.06 - cos(c) * 0.13 * mv * float(body == "snail"), ny, -keel)
+	_rot(m.b_head, _tip.x * 0.16 + (0.12 * si if long_sit else 0.0) - nd * 0.35 * gz - (0.0 if m.id in LOW_HEADS else 0.18) * sl + A[7] + steady * 0.4 + (0.08 * sl if m.id == "floestoke" else 0.0) - bob * 0.8 + sin(t * 0.7) * 0.03 + rc * 0.25 - si * G.sit * 0.25, _tip.y * 0.18 + m.look_yaw * 0.45 + hyaw * 0.6 + sin(t * 0.45 - 0.5) * 0.12 * calm + curl * 0.8, hroll + _lag.z * 0.4 + _recoil_side * rc * 0.3)
 	_rot(m.b_jaw, -clampf(A[8], -0.05, 1.0) * 0.62 - nib * 0.22 - al * 0.06 - rc * 0.35 - dn * 0.25 - run * mv * (0.16 + 0.08 * sin(c)))
 	blink -= dt; if blink < -0.13: blink = randf_range(1.4, 5.0) if randf() > 0.2 else 0.12
 	if m.b_eyes >= 0: m.skel.set_bone_pose_scale(m.b_eyes, Vector3(1, clampf((1.0 + al * 0.10 - 0.35 * clampf(_wind, 0.0, 1.0) - (1.0 if blink < 0.0 else 0.0) - clampf(rc * 2.2, 0.0, 0.85) - (0.85 * e if emote == "yawn" or emote == "shake" else 0.0)) * (1.0 - sl) * (1.0 - dn), 0.07, 1.12), 1))
@@ -272,10 +275,10 @@ func step(dt: float) -> void:
 	for i in n:
 		var k := float(i + 1) / n; var lx := lerpf(_lag.x, _tip.x, k); var ly := lerpf(_lag.y, _tip.y, k); var soft := 1.9 / n
 		var tx := A[12] * (1.0 if body == "scorpion" else soft * 0.55) + lx * soft * 0.8 + rc * 0.25 * soft - run * mv * 0.12 * soft + cos(c - k * 2.0) * 0.18 * run * mv * soft - gz * 0.05 - si * float(i == 0) * (0.30 if body == "canine" else float(G.sit) * 1.05 + 0.12)
-		var ts := si if body == "canine" and i < 3 else 0.0; tx -= [0.42, -0.06, 0.05][mini(i, 2)] * ts
+		var ts := si if body == "canine" and i < 3 else 0.0; tx -= ([0.42, 0.04, 0.06] if m.id.begins_with("ign") else [0.42, -0.06, 0.05])[mini(i, 2)] * ts
 		tx -= (0.34 if m.id == "grimharn" else 0.14) * si   # the tail lies along the ground, not through it
 		if body in ["jelly", "wisp"]: tx += 0.12 * sin(t * 2.0 - k * 2.0) - speed * 0.05
-		_rot(m.tails[i], tx, sin(t * tf - k * 2.4) * ta + ly * soft + (sin(t * 15.0 - k * 1.4) * 0.42 * wag * soft) + curl * 1.1 * soft + [0.55, 0.22, 0.10][mini(i, 2)] * ts, 0.0)
+		_rot(m.tails[i], tx, sin(t * tf - k * 2.4) * ta + ly * soft + (sin(t * 15.0 - k * 1.4) * 0.42 * wag * soft) + curl * 1.1 * soft + ([0.24, 0.10, 0.04] if m.id.begins_with("ign") else [0.55, 0.22, 0.10])[mini(i, 2)] * ts, 0.0)
 	for i in m.trunk.size(): _rot(m.trunk[i], sin(t * 1.2 - i * 0.7) * 0.10 - gz * (0.15 - nib * 0.2) + A[8] * 0.45 - A[0] * 0.2 + _lag.x * 0.5, sin(t * 0.8 - i * 0.5) * 0.08 + _tip.y * 0.35)
 	for q in m.wings: _wing(q, body, sz, speed, hover, fl, mv, s, c, dn, A[14] + e * 0.0, air)
 	for q in m.arms:

@@ -106,7 +106,7 @@
     "legs": 0.8,
     "width": 0.9
    },
-   "size": 0.35,
+   "size": 0.5,
    "bulk": 1.1,
    "colors": {
     "main": "#e4b343",
@@ -754,7 +754,7 @@
     "width": 0.7,
     "tail": 1.5
    },
-   "size": 0.3,
+   "size": 0.55,
    "bulk": 0.7,
    "colors": {
     "main": "#f2d14a",
