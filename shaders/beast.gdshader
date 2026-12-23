@@ -44,11 +44,12 @@ void fragment() {
 	ROUGHNESS = 1.0;
 	if (cd < 2.4 * near_fade) { vec2 p = mod(floor(FRAGCOORD.xy), 4.0); if (smoothstep(0.9, 2.4, cd / near_fade) < fract(52.98 * fract(dot(floor(FRAGCOORD.xy), vec2(0.06711056, 0.00583715))))) discard; }
 	if (veil > 0.0 && veil > fract(52.98 * fract(dot(floor(FRAGCOORD.xy), vec2(0.06711056, 0.00583715))))) discard;
-	EMISSION = c * glow * glow_mul * 0.75 + flash.rgb * flash.a * 0.4;
+	vec3 hot = c / max(max(c.r, max(c.g, c.b)), 1e-3);      // light from within deepens a colour, or fire in the sun turns pink
+	EMISSION = c * mix(vec3(1.0), hot * hot, 0.85) * glow * glow_mul * 0.75 + flash.rgb * flash.a * 0.4;
 	if (dissolve > 0.0) {
 		// it burns along soft edges in the colour of its element, feet last
 		float n = vnoise(lp * 5.0) * 0.45 + vnoise(lp * 13.0) * 0.20 + 0.35 * clamp(1.0 - lp.y * 0.62, 0.0, 1.0); float e = n - dissolve * 1.02; if (e < 0.0) discard;
 		float rim = smoothstep(0.16, 0.0, e); ALBEDO *= 1.0 - rim * 0.8; EMISSION = mix(EMISSION, dissolve_color.rgb * 1.1, max(rim * 0.9, min(dissolve, 0.55))) + vec3(1.0, 0.97, 0.88) * smoothstep(0.035, 0.0, e) * 0.55;
 	}
 }
-void light() { toon_light(NORMAL, LIGHT, VIEW, ATTENUATION, LIGHT_COLOR, ALBEDO, LIGHT_IS_DIRECTIONAL, 1.0, DIFFUSE_LIGHT, SPECULAR_LIGHT); }
+void light() { toon_light(NORMAL, LIGHT, VIEW, ATTENUATION, LIGHT_COLOR, ALBEDO, LIGHT_IS_DIRECTIONAL, clamp(1.0 - glow * 4.0, 0.0, 1.0), DIFFUSE_LIGHT, SPECULAR_LIGHT); }
