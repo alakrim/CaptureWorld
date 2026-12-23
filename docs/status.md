@@ -46,8 +46,8 @@ Both come from the owner playing the game and go before everything under "Still 
 - Try it on about eight very different beasts first and show the owner, before all 152 are done. Blinking and mood (`eyes` bone, lids) must keep working, and portraits, heads and shapes are made again after.
 
 ## Still open
-1. **World**: Gloomfen's paths, the viaduct, the icefall.
-2. **Beasts**: no beast of the first builder is left untouched; the next pass goes by a contact sheet of all 152. All three first beasts now have three stages (Cisternel and Granavel were added, 152 beasts).
+1. **World**: the border of Vale and Stormcrest at (-144,-128) draws 442k triangles at medium, over the limit of 420k; blue patches on Frostveil's cliffs; Gloomfen's paths, the viaduct's pillars, the icefall, the rock walls of the Cinderlands.
+2. **Beasts**: no beast of the first builder is left untouched; the next pass goes by a contact sheet of all 152. Lumlet half sunk has not been looked at. Beasts at your side crowd the buttons on the right. All three first beasts now have three stages (Cisternel and Granavel were added, 152 beasts).
 3. **Budget**: near-oak stands at 393k and the village at 385k of 420k triangles at medium (`tools/play.sh out.jpg budget`). `tools/phone_cost.sh` measures a phone's picture.
 4. **First steps**: `tools/newcomer.sh outdir 9` plays the first minutes with stick and buttons only and writes down where it gets stuck; a real stranger has not played yet.
 5. **Real devices**: frame rate, pinch and the on-screen keyboard have not been tried on a phone; no iOS build yet. Nobody has listened to the capture sounds, the panting or the hunting drums.
