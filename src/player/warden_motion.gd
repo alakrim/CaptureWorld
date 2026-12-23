@@ -11,6 +11,7 @@ var t := randf() * 30.0
 var routine := ""              # what a villager does when left alone: hammer tend gaze talk
 var look := Vector2.ZERO       # wanted head yaw and pitch towards something interesting
 var on_step := Callable()
+var on_stroke := Callable()
 var act := ""
 var act_t := 0.0
 var _w := {}
@@ -89,7 +90,9 @@ func step(dt: float) -> void:
 		for i in 2: ax[i] = lerpf(ax[i], 2.95, gl); ay[i] *= 1.0 - gl; az[i] = lerpf(az[i], (1.0 if i == 0 else -1.0) * 0.14, gl); ex[i] = lerpf(ex[i], 0.12, gl)
 	# ---- water: front crawl when moving, treading when still
 	if swim > 0.0:
-		var go := smoothstep(0.3, 1.6, v); _swim += dt * lerpf(2.2, 5.0, go); var w := _swim; pitch = lerpf(pitch, lerpf(-0.30, -1.38, go), swim); roll += sin(w) * 0.30 * go * swim; hip.y = lerpf(hip.y, lerpf(-0.42 + sin(t * 2.0) * 0.05, -0.18, go), swim); cx = lerpf(cx, 0.10 * go, swim); cy = 0.0
+		var go := smoothstep(0.3, 1.6, v); var past := _swim; _swim += dt * lerpf(2.2, 4.6 + 0.8 * clampf(v - 2.0, 0.0, 2.4), go); var w := _swim; pitch = lerpf(pitch, lerpf(-0.30, -1.27, go), swim); roll += sin(w) * 0.30 * go * swim; hip.y = lerpf(hip.y, lerpf(-0.42 + sin(t * 2.0) * 0.05, -0.18, go), swim); cx = lerpf(cx, 0.10 * go, swim); cy = 0.0
+		# a hand goes into the water each half turn, right and left in turns
+		var half := int(floor((w - PI * 0.5) / PI)); if go > 0.5 and on_stroke.is_valid() and half != int(floor((past - PI * 0.5) / PI)): on_stroke.call(1.0 if half % 2 == 0 else -1.0)
 		for i in 2: var sd := -1.0 if i == 0 else 1.0; var pw := w + (PI if i == 0 else 0.0); ax[i] = lerpf(ax[i], lerpf(0.9 + sin(w * 1.3) * 0.25, PI - fposmod(pw, TAU) + PI * 0.5, go), swim); az[i] = lerpf(az[i], lerpf(sd * (0.75 + cos(w * 1.3) * 0.35), sd * 0.12, go), swim); ex[i] = lerpf(ex[i], lerpf(0.5, 0.25 + 0.7 * maxf(0.0, sin(pw)), go), swim)
 	# ---- on the rock: holds in the stone that is seen, or hands reaching in turn on steep ground
 	_rock = climb > 0.0 and _grips(dt, p.climbing)

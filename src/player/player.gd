@@ -67,7 +67,7 @@ func make_human(n: String, into: Node3D) -> Node3D:
 	var m: Node3D = load("res://assets/props/%s.glb" % n).instantiate(); into.add_child(m); skel = m.find_children("*", "Skeleton3D", true, false)[0]; mat = human_mat(); for q: MeshInstance3D in m.find_children("*", "MeshInstance3D", true, false): q.material_override = mat
 	for i in skel.get_bone_count(): _b[skel.get_bone_name(i)] = i; _rest[skel.get_bone_name(i)] = skel.get_bone_rest(i).origin
 	skel.set_bone_pose_scale(_b.head, Vector3.ONE * 1.08)      # a slightly larger head reads better from afar
-	motion = WardenMotion.new(self); motion.on_step = _stepped; return m
+	motion = WardenMotion.new(self); motion.on_step = _stepped; motion.on_stroke = _stroked; return m
 static func human_mat() -> ShaderMaterial:
 	var a := ShaderMaterial.new(); a.shader = load("res://shaders/beast.gdshader"); BeastModel.dress_skin(a, "human", 1.0 if Game.quality > 0 else 0.0); if Game.quality > 0: var o := ShaderMaterial.new(); o.shader = load("res://shaders/outline.gdshader"); o.set_shader_parameter("width", 0.7); a.next_pass = o
 	return a
@@ -161,7 +161,7 @@ func _move(dt: float) -> void:
 	if mount: rk = companion.def.ride if companion.def.ride else ""; spd = mag * companion.run_speed() * (1.55 if sprint else 1.1)
 	elif riding: riding = false
 	swimming = g < -1.1 and p.y < 0.1 and not mount
-	if swimming: spd = mag * 2.6; P.stamina = maxf(0.0, P.stamina - dt * (4.0 if mag > 0 else 1.5)); if P.stamina <= 0.0: take_hit(dt * 9.0, null, true)
+	if swimming: spd = mag * (4.2 if sprint else 3.0); P.stamina = maxf(0.0, P.stamina - dt * ((8.0 if sprint else 4.0) if mag > 0 else 1.5)); if P.stamina <= 0.0: take_hit(dt * 9.0, null, true)
 	if roll > 0.0 and not mount: spd = lerpf(5.0, 12.5, roll); if dir == Vector3.ZERO: dir = Vector3(-sin(yaw), 0, -cos(yaw))
 	if gliding: spd = maxf(spd, 6.0) * 1.35; if mag < 0.1: dir = Vector3(-sin(yaw), 0, -cos(yaw))
 	var uphill := -(n.x * dir.x + n.z * dir.z) / maxf(0.2, n.y) / maxf(0.01, dir.length()) if grounded and not mount and not swimming else 0.0; grade = lerpf(grade, clampf(uphill, -1.0, 1.0), minf(1.0, dt * 6.0))
@@ -345,7 +345,7 @@ func _follow(dt: float) -> Vector3:
 func _camera(dt: float) -> void:
 	var r := model.position.y; var focus := _follow(dt) + Vector3(0, 1.42 + r * 0.8, 0); var dist := cam_dist + (clampf((companion.model.size - 1.2) * 0.5, 0.0, 1.6) if is_instance_valid(companion) and not riding else 0.0) + ((0.2 + seat_back * 0.8 + clampf(r - 1.5, 0.0, 6.0) * 0.7 + clampf(companion.model.radius() - 1.2, 0.0, 4.0) * 0.4) if riding and companion else 0.0)     # tall, broad mounts need room, or their back fills the view
 	# at a run the lens hangs back and widens: it comes up by as much, so the Warden keeps their size
-	var quick := 0.0 if riding or gliding else clampf((speed_now - WALK) / (RUN - WALK), 0.0, 1.0) * 0.32 + clampf((speed_now - RUN) / 3.0, 0.0, 1.0) * 0.30
+	var quick := 0.0 if riding or gliding else 0.45 if swimming else clampf((speed_now - WALK) / (RUN - WALK), 0.0, 1.0) * 0.32 + clampf((speed_now - RUN) / 3.0, 0.0, 1.0) * 0.30
 	_near = lerpf(_near, quick, 1.0 - exp(-dt * 2.4)); dist -= _near
 	var duel := _duel_lens(dt); var solo := 1.0 - duel
 	# on a cliff face the lens hangs behind the Warden's back, whatever is held
@@ -441,6 +441,8 @@ func _free(from: Vector3, to: Vector3, side: Vector3) -> float:
 func _wall(p: Vector3, side: Vector3) -> float: var s := side * 0.9; return maxf(Game.world.height_at(p.x, p.z), maxf(Game.world.height_at(p.x + s.x, p.z + s.z), Game.world.height_at(p.x - s.x, p.z - s.z)) - 0.9)
 func pose(dt: float) -> void: act = maxf(0.0, act - dt * 2.0); motion.step(dt); _gear()
 ## Plays a gesture: throw, chop, pick, wave, point. `act` stays above zero while hands are busy.
+func _stroked(side: float) -> void:
+	if FX.one: FX.one.stroke(global_position, Vector3(-sin(yaw), 0, -cos(yaw)), side)
 func _stepped(run: float) -> void:
 	var W: World = Game.world; if W == null or W.headless: return
 	Sfx.step(global_position, -23.0 + run * 5.0)

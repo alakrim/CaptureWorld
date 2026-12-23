@@ -268,6 +268,14 @@ func splash(p: Vector3, sz := 0.6) -> void:
 	if not seen(p, 70.0): return
 	var c := Color("#d8f2ff"); p.y = Game.world.pool_level(p.x, p.z) + 0.02; put(FLAT + SHOCK, p, Vector3.ZERO, 0.9, sz * 0.4, sz * 2.2, c, 0.3, 0, 0, 0.3); put(FLAT + SHOCK, p, Vector3.ZERO, 1.2, sz * 0.2, sz * 1.5, c, 0.3, 0, 0, -0.3, 1.0, 1.0, 0.12)
 	for i in count(8): var a := randf() * TAU; put(ALONG + DROP, p, Vector3(cos(a) * sz * 1.8, sz * randf_range(3.0, 5.5), sin(a) * sz * 1.8), 0.6, 0.07 * sqrt(sz), 0.03, c, 0.1, -11.0, 0.3, 0, 1.6)
+## A swimmer's hand going in ahead, and the feet beating behind.
+func stroke(p: Vector3, way: Vector3, side: float) -> void:
+	if not seen(p, 50.0): return
+	var c := Color("#e4f7ff"); p.y = Game.world.pool_level(p.x, p.z) + 0.03; var out := Vector3(way.z, 0, -way.x) * -side; var h := p + way * 0.95 + out * 0.24; var f := p - way * 0.95
+	put(FLAT + SHOCK, h, Vector3.ZERO, 0.6, 0.06, 0.34, c * 0.9, 0.25, 0, 0, 0.3, 0.6, randf() * TAU)
+	for i in count(5): put(ALONG + DROP, h, way * randf_range(0.4, 1.4) + out * randf_range(-0.5, 1.0) + Vector3(0, randf_range(0.9, 2.0), 0), 0.45, 0.035, 0.015, c, 0.1, -9.0, 0.3, 0, 1.6)
+	for i in count(2): put(FLAT + PUFF, f + Vector3(randf_range(-0.2, 0.2), 0.0, randf_range(-0.2, 0.2)), Vector3.ZERO, randf_range(0.9, 1.4), 0.16, 0.42, Color(0.80, 0.93, 0.98), 0.0, 0, 0, randf_range(-0.3, 0.3), 0.55, randf() * TAU)
+	for i in count(4): put(ALONG + DROP, f + out * randf_range(-0.2, 0.2), Vector3(randf_range(-0.6, 0.6), randf_range(1.0, 2.2), randf_range(-0.6, 0.6)) - way * 0.4, 0.5, 0.035, 0.015, c, 0.1, -9.0, 0.3, 0, 1.6)
 ## Chips and leaves when something is chopped, mined or picked.
 func chips(p: Vector3, kind: String, away: Vector3) -> void:
 	if not seen(p, 50.0): return

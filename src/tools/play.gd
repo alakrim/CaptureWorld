@@ -188,6 +188,13 @@ func _ready() -> void:
 			# ride <id> [turn] : in the saddle, seen from behind or turned by some radians
 			tp(40, 250, 0.4); Game.P.party[0] = Rules.new_beast(arg, 40); Game.P.party[0].bond = 80.0; Game.P.inv["saddle"] = 1; M.summon(); await w(3); M.player.toggle_ride(); M.player.stick_test = Vector2(0, -1); await w(16)
 			if a.size() > 3: M.hud.visible = false; M.player.stick_test = Vector2.ZERO; M.player.cam_yaw += float(a[3]); await w(6)
+		"saddles":
+			# saddles <id,id,...> [turn] : the Warden on each of these backs, from the side or turned from behind by some radians
+			M.hud.visible = false; tp(40, 250, 0.4); Game.P.inv["saddle"] = 1; var nr := 0
+			for id: String in arg.split(","):
+				if M.player.riding: M.player.toggle_ride()
+				Game.P.party[0] = Rules.new_beast(id, 40); Game.P.party[0].bond = 80.0; M.summon(); await w(3); M.player.toggle_ride(); await w(12); M.player.cam_yaw = M.player.yaw + (float(a[3]) if a.size() > 3 else 1.9); M.player.cam_pitch = -0.1; await w(14)
+				var im := await grab(); im.save_jpg(a[0].replace(".jpg", "_%s.jpg" % id), 0.9); print("seat ", id, " ", M.player.riding, " ", M.player.companion.model.seat()); nr += 1
 		"climb":
 			# climb <x,z> <frames> : up the nearest cliff, caught after so many frames
 			var cv := FileAccess.get_file_as_bytes("res://assets/world/cliffs.bin").to_float32_array(); var c2 := arg.split(","); var bi := 0; var bd := 1e9
@@ -213,6 +220,7 @@ func _ready() -> void:
 			if side: sc = Camera3D.new(); add_child(sc); sc.fov = 30; sc.top_level = true; sc.make_current()
 			var wake := pl.companion; if side and wake: wake.visible = false
 			if OS.has_environment("RIDE"): Game.P.party[0] = Rules.new_beast(OS.get_environment("RIDE"), 40); Game.P.party[0].bond = 80.0; Game.P.inv["saddle"] = 1; M.summon(); await w(3); pl.toggle_ride(); await w(20)
+			if OS.has_environment("WET"): pl.global_position.y = -0.9
 			if OS.has_environment("UP"): Game.P.inv["glider"] = 1; pl.global_position.y += float(OS.get_environment("UP")); pl.grounded = false
 			for part in a[3].split(" ", false):
 				var k: String = part[0]; var cnt := int(part.substr(1)); var way: Vector2 = {"f": Vector2(0, -1), "b": Vector2(0, 1), "l": Vector2(-1, 0), "r": Vector2(1, 0), "w": Vector2(0, -0.45), "h": Vector2(0, -1), "g": Vector2.ZERO}.get(k.to_lower(), Vector2.ZERO)
@@ -284,7 +292,7 @@ func _ready() -> void:
 			print("beasts ", E.beasts.size())
 		"swim":
 			tp(-560, 330, 0.9); var W3: World = Game.world; for r in range(0, 400, 6): for k in 16: var q := Vector3(-690 + cos(k * 0.39) * r, 0, 330 + sin(k * 0.39) * r); if W3.height_at(q.x, q.z) < -2.2 and M.player.stick_test == Vector2.ZERO: tp(q.x, q.z, 0.4); M.player.global_position.y = -0.9; M.player.stick_test = Vector2(0, -1)
-			await w(40)
+			print("all water at ", M.player.global_position); await w(40)
 		"echo": var P3: Vector3 = Game.world.site_pos(arg); tp(P3.x, P3.z + 9.0, 0.0); await w(4); Game.altar = arg; M._wake(DB.mythic_of[arg], true); await w(50)
 		"act":
 			# act <glide|chop|throw|ride id> : the Warden up close, eight moments
