@@ -42,11 +42,12 @@ def gauntle(b,s,J,M,rng):
         w0,w0b=_one(M,f"wing{0 if q<0 else 1}"),_one(M,f"wing{0 if q<0 else 1}b")
         sh=V(q*.12,1.06,-.08); el=V(q*.48,1.42,-.14); wr=V(q*.70,1.22,-.02); tip=V(q*1.06,1.52+.08*q,.02)
         limb(M,[sh,(sh+el)*.5+V(0,.02,0),el],[.085,.062,.055],w0,(bark,dk),7)
-        limb(M,[el,(el+wr)*.5+V(q*.03,0,0),wr],[.058,.048,.042],w0,(dk,bark),6)
+        limb(M,[el,(el+wr)*.5+V(q*.03,0,0),wr],[.058,.048,.042],w0b,(dk,bark),6)
+        lump(M,el,V(.066,.066,.066),V(0,1,0),dk,w0,rng,8,5,.08,.9)
         limb(M,[wr,(wr+tip)*.5+V(0,-.03,0),tip],[.046,.030,.006],w0b,(bark,bone),6)
-        for base,d,L,w in((el,V(q*.2,1,.1),.30,w0),(wr,V(q*1,-.35,.1),.30,w0b),((wr+tip)*.5,V(-q*.1,1,0),.24,w0b),(el*.45+sh*.55,V(-q*.3,1,.05),.18,w0),(tip*.82+wr*.18,V(q*.9,.1,.3),.22,w0b)):
+        for base,d,L,w in((el,V(q*.2,1,.1),.30,w0b),(wr,V(q*1,-.35,.1),.30,w0b),((wr+tip)*.5,V(-q*.1,1,0),.24,w0b),(el*.45+sh*.55,V(-q*.3,1,.05),.18,w0),(tip*.82+wr*.18,V(q*.9,.1,.3),.22,w0b)):
             mid=base+norm(d)*L*.55+V(q*.03,0,.02); limb(M,[base,mid,base+norm(d+V(q*.3,.1,0))*L],[.026,.017,.004],w,(dk,bone),5)
-        for k,(a_,c_,w,L) in enumerate(((sh,el,w0,.30),(sh,el,w0,.38),(el,wr,w0,.34),(el,wr,w0,.42),(wr,tip,w0b,.34),(wr,tip,w0b,.26),(wr,tip,w0b,.18))):
+        for k,(a_,c_,w,L) in enumerate(((sh,el,w0,.30),(sh,el,w0,.38),(el,wr,w0b,.34),(el,wr,w0b,.42),(wr,tip,w0b,.34),(wr,tip,w0b,.26),(wr,tip,w0b,.18))):
             t=(.45,.85,.35,.80,.15,.5,.82)[k]; p=a_+(c_-a_)*t
             keep(M); leaf(M,p,norm(V(q*(.15+.1*(k%2)),-1,.22)),V(0,0,-1),L,.070,w,mix(bark,bone,.12+.2*(k%2)),mix(bone,bark,.25),dk,flut=.35,droop=.02,line=1.0)
     for k in range(5):     # a ragged fan of a tail

@@ -23,6 +23,19 @@ static func _split(m: GameMenu) -> Array:
 
 ## Big picture, name and a line, at the top of a card.
 static func _hero(card: Node, icon: String, name: String, under: String, desc: String, big := false) -> void:
+	if big and (card as Control).get_viewport_rect().size.y < 560.0:
+		var row := Kit.hbox(card, 10)
+		Kit.art(row, Vector2(92, 92), func(c: Control):
+			UI.glow(c, c.size * 0.5, 60, 56, Color(0.85, 0.95, 0.75, 0.32))
+			UI.diamond(c, c.size * 0.5, 45.0, Color(UI.DEEP, 0.7), Color(UI.BRASS, 0.75), 1.6)
+			UI.icon(c, icon, c.size * 0.5, 74, Color.WHITE, false))
+		var words := Kit.vbox(row, 2)
+		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		words.alignment = BoxContainer.ALIGNMENT_CENTER
+		Kit.label(words, name, 22, UI.CREAM, UI.display(), true)
+		if under != "": Kit.label(words, under, 16, UI.BRASS.lightened(0.25), UI.bold(), true)
+		if desc != "": Kit.label(card, desc, 17, UI.PARCH, null, true).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		return
 	var a := Kit.art(card, Vector2(0, 58 if big else 108), func(c: Control):
 		var at := Vector2(c.size.x * 0.5, 54)
 		if big:
@@ -99,20 +112,10 @@ static func bag(m: GameMenu) -> void:
 	grid.add_theme_constant_override("v_separation", GAP)
 	shelf.add_child(grid)
 	for g in held:
-		if lay.cols > 1 and grid.get_child_count() % int(lay.cols) == int(lay.cols) - 1: Kit.art(grid, lay.cell, Callable())
-		var word: String = g[0]
-		Kit.art(grid, lay.cell, func(c: Control):
-			var mid := Vector2(c.size.x * 0.5, minf(c.size.y, 86.0) * 0.5)
-			UI.diamond(c, mid + Vector2(0, -16), 5.0, UI.BRASS)
-			UI.text(c, mid + Vector2(0, 8), word, 19, UI.BRASS.lightened(0.3), 1, UI.display(), false)
-			c.draw_line(mid + Vector2(-26, 20), mid + Vector2(26, 20), Color(UI.BRASS, 0.55), 1.0))
+		_word_cell(grid, lay, g[0])
 		for i: String in g[1]:
 			_thing(m, grid, i, lay)
-	# the shelf always comes to rest on a whole row
-	var view_box := shelf.get_parent() as ScrollContainer
-	view_box.scroll_ended.connect(func():
-		var step: float = lay.cell.y + GAP
-		view_box.create_tween().tween_property(view_box, "scroll_vertical", int(roundf(view_box.scroll_vertical / step) * step), 0.15))
+	_rest_on_rows(shelf, lay.cell.y)
 	m.keep_scroll("bag", shelf)
 	var id: String = m._item
 	if not inv.has(id):
@@ -137,6 +140,23 @@ static func bag(m: GameMenu) -> void:
 			m.again(), it.kind != "bait", true, "heart"))
 		eat.disabled = not Game.can_use_self(id)
 
+# A group's name takes a place in the grid, never the last of a row.
+static func _word_cell(grid: GridContainer, lay: Dictionary, word: String, mark := false) -> void:
+	if lay.cols > 1 and grid.get_child_count() % int(lay.cols) == int(lay.cols) - 1: Kit.art(grid, lay.cell, Callable())
+	Kit.art(grid, lay.cell, func(c: Control):
+		var mid := Vector2(c.size.x * 0.5, minf(c.size.y, 86.0) * 0.5)
+		if mark: UI.icon(c, "check", mid + Vector2(0, -18), 16, Color("#9be0a8"), false)      # beside you
+		else: UI.diamond(c, mid + Vector2(0, -16), 5.0, UI.BRASS)
+		UI.text(c, mid + Vector2(0, 8), word, 19, UI.BRASS.lightened(0.3), 1, UI.display(), false)
+		c.draw_line(mid + Vector2(-26, 20), mid + Vector2(26, 20), Color(UI.BRASS, 0.55), 1.0))
+
+# The shelf always comes to rest on a whole row.
+static func _rest_on_rows(shelf: VBoxContainer, tall: float) -> void:
+	var box := shelf.get_parent() as ScrollContainer
+	box.scroll_ended.connect(func():
+		var step := tall + GAP
+		box.create_tween().tween_property(box, "scroll_vertical", int(roundf(box.scroll_vertical / step) * step), 0.15))
+
 # A thing in the satchel: its picture, how many, and its name underneath when there is room.
 static func _thing(m: GameMenu, grid: Node, i: String, lay: Dictionary) -> void:
 	var t := Kit.tile(grid, lay.cell, func(c: Kit.Tile):
@@ -157,7 +177,9 @@ static func _thing(m: GameMenu, grid: Node, i: String, lay: Dictionary) -> void:
 const TILE := Vector2(96, 124)     # a picture to read at a glance, its name beneath
 
 ## A thing that can be made or raised: drawn large; dim while something is missing, ticked when it can be done now.
-static func _make_tile(m: GameMenu, at: Node, id: String, picture: String, name: String, short: bool, now: bool) -> Kit.Tile:
+static func _make_tile(m: GameMenu, at: Node, id: String, picture: String, name: String, cost: Dictionary, now: bool) -> Kit.Tile:
+	var lacks: Array = cost.keys().filter(func(k): return Game.count(k) < int(cost[k]))
+	var short := not lacks.is_empty()
 	var t := Kit.tile(at, TILE, func(c: Kit.Tile):
 		var r := Rect2(Vector2(5, 0), Vector2(86, 86)).grow(-1)
 		UI.plate(c, r, Color("#35574a") if c.selected else Color(UI.DEEP, 0.72), UI.BRASS.lightened(0.2) if c.selected else Color(UI.BRASS, 0.55 if now else 0.3), 10.0)
@@ -166,13 +188,18 @@ static func _make_tile(m: GameMenu, at: Node, id: String, picture: String, name:
 		if now:
 			UI.diamond(c, Vector2(18, 13), 10.0, Color("#2f6e48"), UI.CREAM, 1.2)
 			UI.icon(c, "check", Vector2(18, 13), 12, UI.CREAM, false)
+		for k in mini(3, lacks.size()):
+			var spot := Vector2(78.0 - k * 27.0, 72.0)
+			UI.disc(c, spot, 14.0, Color(UI.DEEP, 0.95))
+			UI.ring(c, spot, 14.0, Color("#ff9079"), true)
+			UI.icon(c, "item:" + lacks[k], spot, 21, Color.WHITE, false)
 		var lines := UI.wrap(name, c.size.x, 16)
 		for k in mini(2, lines.size()): UI.text(c, Vector2(c.size.x * 0.5, 103 + k * 17.0), lines[k], 16, UI.CREAM if c.selected else (UI.FADED if short else UI.PARCH), 1, null, false),
 		func():
 			m._item = id
 			m.again())
 	t.selected = id == m._item
-	t.tooltip_text = name
+	t.tooltip_text = name if not short else "%s: needs %s" % [name, ", ".join(lacks.map(func(k): return DB.item_name(k)))]
 	return t
 
 # The small gold diamond that means a task, in a tile's corner.
@@ -225,19 +252,32 @@ static func craft(m: GameMenu) -> void:
 	var asked := Game.wanted("craft")
 	if not asked in all: asked = ""
 	ready.erase(asked)
-	var groups := [["For your task", [asked] if asked != "" else []], ["Ready to make", ready]]
+	var groups := [["Task", [asked] if asked != "" else [], false], ["Ready", ready, false]]
 	for w in STATION:
-		var head: String = {"campfire": "At a campfire", "workbench": "At a workbench", "forge": "At a forge"}[w]
-		groups.append([head + ("  ·  beside you" if st.has(w) else ""), all.filter(func(i): return DB.items[i].station == w and i != asked and not i in ready and Game.can_pay(DB.items[i].recipe)) + all.filter(func(i): return DB.items[i].station == w and i != asked and not Game.can_pay(DB.items[i].recipe))])
+		var head: String = {"campfire": "Fire", "workbench": "Bench", "forge": "Forge"}[w]
+		groups.append([head, all.filter(func(i): return DB.items[i].station == w and i != asked and not i in ready and Game.can_pay(DB.items[i].recipe)) + all.filter(func(i): return DB.items[i].station == w and i != asked and not Game.can_pay(DB.items[i].recipe)), st.has(w)])
 	groups = groups.filter(func(g): return not g[1].is_empty())
 	if not m._item in all: m._item = groups[0][1][0]      # the task's, else the first that can be made
+	# one grid, group names in it, so that nothing is spent on headings and every row is whole
+	var edge := Game.safe_edges()
+	var view := m.get_viewport_rect().size - Vector2(edge.x + edge.z, edge.y + edge.w)
+	var tall := view.y - 72.0 - 24.0
+	var cell := Vector2(TILE.x, floorf((tall + GAP) / maxi(1, int((tall + GAP) / (TILE.y + GAP)))) - GAP)
+	var cols := maxi(1, int((view.x - GameMenu.RAIL - 24.0 - 12.0 - 320.0 - 34.0 + GAP) / (cell.x + GAP)))
+	var lay := {"cols": cols, "cell": cell}
+	var grid := GridContainer.new()
+	grid.columns = cols
+	grid.add_theme_constant_override("h_separation", GAP)
+	grid.add_theme_constant_override("v_separation", GAP)
+	shelf.add_child(grid)
 	for group in groups:
-		Kit.heading(shelf, group[0])
-		var f := Kit.flow(shelf, GAP)
+		_word_cell(grid, lay, group[0], group[2])
 		for i: String in group[1]:
 			var it: Dictionary = DB.items[i]
-			var t := _make_tile(m, f, i, "item:" + i, it.name, not Game.can_pay(it.recipe), st.has(it.station) and Game.can_pay(it.recipe))
+			var t := _make_tile(m, grid, i, "item:" + i, it.name, it.recipe, st.has(it.station) and Game.can_pay(it.recipe))
+			t.custom_minimum_size = cell
 			if i == asked: _task_mark(t)
+	_rest_on_rows(shelf, cell.y)
 	m.keep_scroll("craft", shelf)
 	var id: String = m._item
 	var it: Dictionary = DB.items[id]
@@ -262,7 +302,7 @@ static func build(m: GameMenu) -> void:
 	var f := Kit.flow(shelf, GAP)
 	for i: String in order:
 		var paid := Game.can_pay(DB.structures[i].cost)
-		var t := _make_tile(m, f, i, "build:" + i, DB.structures[i].name, not paid, paid)
+		var t := _make_tile(m, f, i, "build:" + i, DB.structures[i].name, DB.structures[i].cost, paid)
 		if i == asked: _task_mark(t)
 	Kit.thumb(Kit.button(shelf, "Pack up the nearest (returns half)", func():
 		m.main.pack_up()
