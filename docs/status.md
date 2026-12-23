@@ -31,19 +31,17 @@ The goal is the picture in `docs/art/style_reference.jpg`. Compare with `tools/p
 - Stone, props, beasts and people are drawn without discard unless they must dither, for phones that skip hidden pixels.
 - Picture mode, a camp grid with filters, likes that light up when they hold, tonic at hand in a fight, controller in the bonding.
 
-## First thing next session
-Both come from the owner playing the game and go before everything under "Still open".
+## First: the eyes of the beasts
+Asked for by the owner after playing; goes before everything under "Still open".
 
-**1. The people are still off, too thin above all.**
-- Every person is built by `tools/art/build_humans.py` on one skeleton: arms and hands from line 257, legs from 284, trunk from 322. Only `bulk` widens them, and only the smith uses it, so fix the shared body first and the looks after.
-- Compare the Warden with `docs/art/style_reference.jpg` side by side, from behind, from the side and from the front: shoulder and hip width, thickness of upper arm, forearm, thigh and calf, neck, size of the head against the body, fall of the cloth, stance.
-- Then give each villager a build of their own instead of the same body in other clothes.
-- Check that the hands still meet the holds (climb), the saddle (ride) and the pack straps afterwards.
+- `tools/art/eyes.py` holds the new eyes: eight kinds (bead, almond, bird, soft, facet, gold, glow, doll), set into the head on a smooth bowl, with lids in the colour of the coat. A closed lid lies behind each eye on the bone `lids`, so blinking and sleeping show a real shut eye.
+- Nine beasts wear them as a trial: Ewerlin, Nubbin, Vaultail, Skarne, Jerrakan, Thawbok, Gribble, Morrayne and Clangour. **The other 143 keep their old eyes until the owner has said yes to the trial.**
+- To go on: one line per beast in the table `EYES`, then `tools/art/build_beasts.py <ids>`, import, `tools/shapes.sh`, and the head icons (`src/tools/heads.gd`). Leave alone what already fits: the Ignis line, eyes that are always shut, and the one-eyed.
 
-**2. The eyes of the beasts do not fit them, on any of them.**
-- Nearly all share one kind: a large white disc, a big round iris and a heavy brow, laid on the head like a sticker. It comes from `tools/art/faces.py` `eye()` line 35, and from own versions in `sculpt.py`, `grove.py` `almond()`, `hand6.py` `stalk_eyes()` and `hand8.py` `eyes_flat()`.
-- Wanted: eyes that belong to the animal. Set into a socket with lids that follow the skull, sized and placed by kind (hunter forward, grazer at the side, small and dark for the burrowers, many or slit where it suits), less white, one clean light in them, a colour from the beast's own palette. Flora-Grazor and Ignis in the reference show the tone.
-- Try it on about eight very different beasts first and show the owner, before all 152 are done. Blinking and mood (`eyes` bone, lids) must keep working, and portraits, heads and shapes are made again after.
+## The people, rebuilt
+- `tools/art/build_humans.py` builds the body, `tools/art/human_head.py` the head, hair and beard. `BUILD` is the common figure and `build=dict(...)` gives each person their own; all numbers are factors on width, so making everybody stouter is one line.
+- The Warden now stands slightly broader than the figure in `docs/art/style_reference.jpg` at the same height.
+- Look at people with `SPAN=.62 EYE=1.58 tools/sheet.sh out.png 4 warden@180 ...`; `SHUT=1` closes their eyes.
 
 ## Still open
 1. **World**: the border of Vale and Stormcrest at (-144,-128) draws 442k triangles at medium, over the limit of 420k; blue patches on Frostveil's cliffs; Gloomfen's paths, the viaduct's pillars, the icefall, the rock walls of the Cinderlands.

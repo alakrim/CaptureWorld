@@ -1,6 +1,6 @@
 extends Node3D
 ## Contact sheet renderer for art review: godot --path . res://scenes/sheet.tscn -- out.png cols id id id ...
-## A closer look at people: SPAN=0.6 (metres of height in the picture) EYE=1.6 (height the lens looks at)
+## A closer look at people: SPAN=0.6 (metres of height in the picture) EYE=1.6 (height the lens looks at) SHUT=1 (eyes closed)
 const POSES := ["idle", "graze", "sleep", "fly", "swim", "down", "alert", "sit"]
 
 func _ready() -> void:
@@ -20,6 +20,8 @@ func _ready() -> void:
 		if ids[i].begins_with("warden") or ids[i].begins_with("npc_"):      # people: name@degrees, 0 = seen from behind
 			var who := ids[i].split("@"); var h: Node3D = load("res://assets/props/%s.glb" % who[0]).instantiate(); add_child(h); h.position = Vector3((i % cols) * 2.3 * near, -(i / cols) * 2.1 * near - 0.25, 0); h.rotation_degrees.y = float(who[1]) if who.size() > 1 else 0.0; h.scale = Vector3.ONE * 1.04
 			for mi in h.find_children("*", "MeshInstance3D", true, false): mi.material_override = Player.human_mat()
+			if OS.has_environment("SHUT"):
+				for sk: Skeleton3D in h.find_children("*", "Skeleton3D", true, false): sk.set_bone_pose_scale(sk.find_bone("eyes"), Vector3.ONE * 0.001)
 			continue
 		if ":" in ids[i]:      # a beast at rest: id:pose@degrees, on a green floor line
 			var w := ids[i].split("@"); var q := w[0].split(":"); var b := BeastModel.new(); add_child(b); b.setup(q[0]); b.position = Vector3((i % cols) * 2.3, -(i / cols) * 2.1, 0); b.rotation_degrees.y = float(w[1]) if w.size() > 1 else 132.0; b.scale = Vector3.ONE * 0.95 / b.size; b.pose = q[1]
