@@ -55,7 +55,7 @@ func shapes() -> void:
 	var stale := []
 	for id in DB.order:
 		var m := BeastModel.new(); add_child(m); m.setup(id); if BeastModel._baked.get(id, [""])[0] != m._print(): stale.append(id)
-		var st: Vector3 = m.seat(); if DB.beasts[id].ride != null: ok(st.x > 0.12 * m.size and st.x < m.crown() + 0.05 and absf(st.z) < 0.8 * m.size, id + " has a seat on its back")
+		var st: Vector3 = m.seat(); if DB.beasts[id].ride != null: ok(st.x > 0.12 * m.size and st.x < m.crown() + 0.05 and absf(st.z) < (1.3 if m.body == "sauropod" else 0.8) * m.size, id + " has a seat on its back")      # long necks may carry the rider at their root
 		m.queue_free()
 	ok(stale.is_empty(), "stored shapes match the models, else run tools/shapes.sh: " + ", ".join(stale))
 ## Something that runs from a hunter tires, stands, and is easier to bond while it pants; left alone it gets its breath back.
