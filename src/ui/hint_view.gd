@@ -14,6 +14,7 @@ var _pos := Vector3.INF
 var _show := 0.0
 var _t := 0.0
 var _sig := ""
+var tag_box := Rect2()         # where the tag was last drawn
 var _marks: Array = []         # [screen point, colour, metres] of where the first tasks are done
 
 func _ready() -> void:
@@ -155,24 +156,18 @@ func _draw() -> void:
 	var breath := 0.5 - 0.5 * cos(_t * 3.4)
 	var ring := _r + 6.0 + breath * 6.0
 	var wide: bool = current in ["talk", "berry", "craft", "rest"] and hud.btns.has("use")
+	tag_box = Rect2()
 	if wide:      # a long button is ringed along its own shape
 		var around: Rect2 = (hud.btns.use.rect as Rect2).grow(breath * 4.0)
 		var sb := StyleBoxFlat.new(); sb.draw_center = false; sb.set_corner_radius_all(int(around.size.y * 0.42)); sb.set_border_width_all(3); sb.border_color = Color(UI.BRASS.lightened(0.25), (0.95 - breath * 0.35) * a)
 		draw_style_box(sb, around)
 		ring = around.size.y * 0.5
-	elif not free:
+	elif not free and current != "look":
 		UI.glow(self, at, ring * 1.7, ring * 1.7, Color(UI.BRASS, 0.16 * a))
 		draw_arc(at, ring, 0, TAU, 56, Color(0, 0.05, 0.03, 0.55 * a), 5.0, true)
 		draw_arc(at, ring, 0, TAU, 56, Color(UI.BRASS.lightened(0.25), (0.95 - breath * 0.35) * a), 2.6, true)
-	# a finger's path for the two gestures that have no button
-	if current == "look" and device == "touch":
-		var x := sin(_t * 2.2) * 34.0
-		draw_line(at + Vector2(-34, 0), at + Vector2(34, 0), Color(UI.CREAM, 0.3 * a), 2.0, true)
-		draw_circle(at + Vector2(x, 0), 8.0, Color(UI.CREAM, 0.75 * a))
-	elif current in ["move", "run"] and device == "touch":
-		var up := fmod(_t * 0.9, 1.0) * (78.0 if current == "run" else 46.0)
-		draw_circle(at - Vector2(0, up), 15.0, Color(UI.CREAM, 0.7 * a * (1.0 - fmod(_t * 0.9, 1.0) * 0.5)))
-	if wide: return      # the button already says it: the ring is enough
+	if wide:      # the button already says it: the ring is enough
+		return
 	var words := Guide.words(current, _beast())
 	var key: String = "" if device == "touch" else row[3 if device == "keys" else 4]
 	if key != "" and current == "look": words = "Look around"
@@ -191,6 +186,17 @@ func _draw() -> void:
 	p.x = clampf(p.x, w * 0.5 + 10.0, size.x - w * 0.5 - 10.0)
 	p.y = clampf(p.y, h, size.y - h) + (1.0 - a) * 8.0
 	var box := Rect2(p - Vector2(w, h) * 0.5, Vector2(w, h))
+	# never over the Warden: the tag steps aside to the free side, and the finger's path goes with it
+	var me := warden_box()
+	if box.intersects(me):
+		var right := me.end.x + 14.0
+		var left := me.position.x - 14.0 - w
+		var x := left if Game.lefty() else right
+		if x < 10.0 or x + w > size.x - 10.0: x = right if Game.lefty() else left
+		box.position.x = x
+		p.x = box.get_center().x
+		if current == "look": at.x = p.x
+	tag_box = box
 	# the reasons for a bonding are read at the same moment: the tag stands clear above them
 	if hud._strip.visible and box.intersects(Rect2(hud._strip.position, hud._strip.size)): box.position.y = hud._strip.position.y - h - 8.0; p.y = box.get_center().y
 	var from := Vector2(clampf(at.x, box.position.x, box.end.x), clampf(at.y, box.position.y, box.end.y))
@@ -208,6 +214,32 @@ func _draw() -> void:
 		var chip := Rect2(box.end.x - kw - 6.0, p.y - 11.0, kw - 4.0, 22.0)
 		UI.plate(self, chip, Color(UI.INK, 0.92 * a), Color(UI.BRASS, a), 4.0)
 		UI.text(self, chip.get_center() + Vector2(0, 5), key, 14, Color(UI.CREAM, a), 1, UI.bold(), false)
+	_finger(a, ring, breath)
+
+## Where the Warden stands on the screen.
+func warden_box() -> Rect2:
+	var cam := get_viewport().get_camera_3d()
+	var feet: Vector3 = hud.pl.global_position
+	if cam == null or cam.is_position_behind(feet): return Rect2()
+	var inv := get_global_transform().affine_inverse()
+	var a := inv * cam.unproject_position(feet)
+	var b := inv * cam.unproject_position(feet + Vector3(0, 1.9, 0))
+	var tall := maxf(a.y - b.y, 40.0)
+	return Rect2(b.x - tall * 0.3, b.y, tall * 0.6, tall)
+
+## The ring, and the finger's path for the two gestures that have no button.
+func _finger(a: float, ring: float, breath: float) -> void:
+	if current == "look":
+		UI.glow(self, at, ring * 1.7, ring * 1.7, Color(UI.BRASS, 0.16 * a))
+		draw_arc(at, ring, 0, TAU, 56, Color(0, 0.05, 0.03, 0.55 * a), 5.0, true)
+		draw_arc(at, ring, 0, TAU, 56, Color(UI.BRASS.lightened(0.25), (0.95 - breath * 0.35) * a), 2.6, true)
+	if current == "look" and device == "touch":
+		var x := sin(_t * 2.2) * 34.0
+		draw_line(at + Vector2(-34, 0), at + Vector2(34, 0), Color(UI.CREAM, 0.3 * a), 2.0, true)
+		draw_circle(at + Vector2(x, 0), 8.0, Color(UI.CREAM, 0.75 * a))
+	elif current in ["move", "run"] and device == "touch":
+		var up := fmod(_t * 0.9, 1.0) * (78.0 if current == "run" else 46.0)
+		draw_circle(at - Vector2(0, up), 15.0, Color(UI.CREAM, 0.7 * a * (1.0 - fmod(_t * 0.9, 1.0) * 0.5)))
 
 func _beast() -> String:
 	var b := Game.active_beast()
