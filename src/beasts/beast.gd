@@ -167,6 +167,9 @@ func _puppet(dt: float) -> void:
 	if d.length() > 12.0: global_position = net_pos
 	else: global_position += d * minf(1.0, dt * 9.0)
 	yaw = lerp_angle(yaw, net_yaw, minf(1.0, dt * 9.0)); model.rotation.y = yaw; model.speed = lerpf(model.speed, d.length() * 9.0, 0.2); model.pose = "down" if dead else {"sleep": "sleep", "graze": "graze", "eat": "graze", "fly": "fly"}.get(state, "idle"); model.animate(dt)
+	if winded > 0.0:
+		winded -= dt; _pants(dt)
+		if winded <= 0.0: model.motion.pant = 0.0
 
 # ---- the chase ----
 ## Is somebody close behind? The Warden or a companion; hunters of the wild have their own rules.
@@ -180,17 +183,28 @@ func hunted() -> bool:
 ## The quick have more breath than the slow, but every flight ends: five to seven seconds with a hunter behind.
 func _breathe(dt: float) -> void:
 	if winded > 0.0:
-		winded -= dt; _pant -= dt
-		if _pant <= 0.0 and not dead: _pant = 0.62; Sfx.at("pant", global_position, clampf(1.25 / pow(maxf(model.size, 0.2), 0.3), 0.7, 1.5), -9.0, 30.0); var F := FX.one; if F.seen(global_position, 40.0): F.dust(mid() + facing() * model.radius() * 0.95, Color("#f2f6f4"), 1, 0.16 + 0.10 * minf(model.radius(), 1.5), 0.3)
+		winded -= dt; _pants(dt)
 		if winded <= 0.0: breath = 0.65; model.motion.pant = 0.0
 	elif hunted():
 		breath -= dt / (4.0 + float(def.stats.spd) / 42.0)
 		if breath <= 0.0: _spent()
 	else: breath = minf(1.0, breath + dt / 11.0)
-func _spent() -> void:
-	breath = 0.0; winded = 5.5; _pant = 0.2; model.motion.pant = 1.0; vel *= 0.4; Sfx.voice(self, -9.0, 0.85)
+func _pants(dt: float) -> void:
+	_pant -= dt
+	if _pant <= 0.0 and not dead: _pant = 0.62; Sfx.at("pant", global_position, clampf(1.25 / pow(maxf(model.size, 0.2), 0.3), 0.7, 1.5), -9.0, 30.0); var F := FX.one; if F.seen(global_position, 40.0): F.dust(mid() + facing() * model.radius() * 0.95, Color("#f2f6f4"), 1, 0.16 + 0.10 * minf(model.radius(), 1.5), 0.3)
+## For guests, one number per beast: the breath left in a flight, or below zero the seconds still winded.
+func hunt_number() -> float: return -winded if winded > 0.0 else (snappedf(breath, 0.01) if state == "flee" else 1.0)
+func hear_hunt(h: float) -> void:
+	if h < 0.0 and winded <= 0.0: _sink()
+	winded = maxf(0.0, -h); breath = maxf(0.0, h)
+# It stops, pants and says so.
+func _sink() -> void:
+	_pant = 0.2; model.motion.pant = 1.0; Sfx.voice(self, -9.0, 0.85)
 	var pl: Node3D = Game.world.eco.nearest_person(global_position)
 	if not (pl is Player and pl.lock == self): FX.one.number(_beside(1.0) + Vector3(0, 0.5, 0), "winded", Color("#cfe9ff"))      # the locked one says it on its plate
+func _spent() -> void:
+	breath = 0.0; winded = 5.5; vel *= 0.4; _sink()
+	var pl: Node3D = Game.world.eco.nearest_person(global_position)
 	var c: Beast = pl.companion if pl is Player and is_instance_valid(pl.companion) else null
 	target = c if c and not c.dead and c.global_position.distance_to(global_position) < 16.0 else pl; state = "fight"; enraged = 5.5; _think = 0.3
 

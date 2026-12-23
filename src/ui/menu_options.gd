@@ -76,49 +76,74 @@ static func settings(col: Node, again: Callable, journey := false) -> void:
 		for k in ["WASD move", "Shift run", "Space jump and glide", "C crouch", "Ctrl dodge", "Q lock on", "X send beast", "1–4 moves", "F bondstone", "B bait", "E use", "R ride", "Tab journal"]:
 			Kit.chip(keys, k, "", UI.BRASS_DIM, 14)
 
+## Your name, then the two ways of walking together side by side: open your island, or visit.
 static func coop(m: GameMenu) -> void:
-	var sheet := Kit.sheet(m.body, 26)
-	sheet.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	sheet.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	sheet.custom_minimum_size.x = 620
-	var col := Kit.scroll(sheet)
-	var a := Kit.art(col, Vector2(0, 84), func(c: Control):
-		var at := Vector2(c.size.x * 0.5, 42)
-		UI.glow(c, at, 90, 60, Color(0.7, 0.9, 0.8, 0.3))
-		UI.diamond(c, at, 40.0, Color(UI.DEEP, 0.85), UI.BRASS, 1.6)
-		UI.icon(c, "coop", at, 42, UI.CREAM, false))
-	a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	Kit.label(col, "Up to six Wardens share the host's island. Everyone keeps their own beasts, satchel and tasks.", 16, UI.PARCH, null, true).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var n := _row(col, "paw", "Your name")
+	var col := Kit.scroll(m.body)
+	col.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	var page := Kit.vbox(col, 12)
+	page.custom_minimum_size.x = 780
+	page.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	Kit.label(page, "Up to six Wardens share the host's island. Everyone keeps their own beasts, satchel and tasks.", 17, UI.PARCH, null, true).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var named := Kit.sheet(page, 12)
+	named.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var n := _row(named, "paw", "Your name")
+	n.custom_minimum_size.x = 460
 	var ne := LineEdit.new()
 	ne.text = Game.P.name
 	ne.max_length = 16
-	ne.custom_minimum_size = Vector2(280, 46)
+	ne.custom_minimum_size = Vector2(260, 46)
 	ne.text_changed.connect(func(t): Game.P.name = t)
 	n.add_child(ne)
 	if OS.has_feature("web"):
-		Kit.label(col, "Browsers cannot open this kind of connection. Playing together works in the Android and computer versions.", 17, UI.BAD, null, true)
+		Kit.label(page, "Browsers cannot open this kind of connection. Playing together works in the Android and computer versions.", 17, UI.BAD, null, true).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		return
 	if Net.online:
-		var who := "Hosting on " + ", ".join(Net.addresses()) if m.multiplayer.is_server() else "Visiting"
-		Kit.label(col, "%s. %d other Warden(s) here." % [who, m.multiplayer.get_peers().size()], 18, UI.GOOD, null, true)
-		Kit.button(col, "Leave", func():
+		var here := _way(page, "coop", "Hosting" if m.multiplayer.is_server() else "Visiting")
+		var who := "Friends join at " + ", ".join(Net.addresses()) if m.multiplayer.is_server() else "You are on a friend's island"
+		Kit.label(here, "%s. %d other Warden(s) here." % [who, m.multiplayer.get_peers().size()], 18, UI.GOOD, null, true).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		Kit.button(here, "Leave", func():
 			Net.leave()
 			m.again(), false, true, "cross")
-	else:
-		Kit.heading(col, "Open your island")
-		Kit.button(col, "Host my world", func():
-			Net.host()
-			m.again(), true, true, "campfire")
-		Kit.label(col, "Friends on the same network join by your address. Over the internet, port %d must be open." % Net.PORT, 14, UI.FADED, null, true)
-		Kit.heading(col, "Or visit a friend")
-		var r := Kit.hbox(col, 10)
-		var e := LineEdit.new()
-		e.text = m._ip
-		e.custom_minimum_size = Vector2(280, 46)
-		e.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		e.text_changed.connect(func(t): m._ip = t)
-		r.add_child(e)
-		Kit.button(r, "Join", func():
-			Net.join(m._ip.strip_edges())
-			m.again(), true, true, "next")
+		return
+	var ways := Kit.hbox(page, 12)
+	var open := _way(ways, "campfire", "Open your island")
+	Kit.label(open, "Friends on the same network join by your address. Over the internet, port %d must be open." % Net.PORT, 15, UI.FADED, null, true).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_spring(open)
+	Kit.button(open, "Host my world", func():
+		Net.host()
+		m.again(), true, true, "campfire")
+	var visit := _way(ways, "pin", "Visit a friend")
+	Kit.label(visit, "Ask your friend for the address their journal shows, and type it here.", 15, UI.FADED, null, true).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_spring(visit)
+	var r := Kit.hbox(visit, 10)
+	var e := LineEdit.new()
+	e.text = m._ip
+	e.custom_minimum_size = Vector2(200, 46)
+	e.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	e.text_changed.connect(func(t): m._ip = t)
+	r.add_child(e)
+	Kit.button(r, "Join", func():
+		Net.join(m._ip.strip_edges())
+		m.again(), true, true, "next").custom_minimum_size.x = 110
+
+static func _spring(p: Node) -> void:
+	var s := Control.new()
+	s.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	s.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.add_child(s)
+
+# A card for one way of playing: its sign, its name, what it asks of you.
+static func _way(p: Node, icon: String, title: String) -> VBoxContainer:
+	var sheet := Kit.sheet(p, 18)
+	sheet.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sheet.custom_minimum_size.y = 236
+	var v := Kit.vbox(sheet, 8)
+	var a := Kit.art(v, Vector2(0, 68), func(c: Control):
+		var at := Vector2(c.size.x * 0.5, 34)
+		UI.glow(c, at, 74, 46, Color(0.7, 0.9, 0.8, 0.26))
+		UI.diamond(c, at, 32.0, Color(UI.DEEP, 0.85), UI.BRASS, 1.5)
+		UI.icon(c, icon, at, 32, UI.CREAM, false))
+	a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	Kit.label(v, title, 22, UI.CREAM, UI.display()).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	return v

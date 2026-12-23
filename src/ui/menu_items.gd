@@ -85,6 +85,25 @@ static func bag(m: GameMenu) -> void:
 			Game.use_self(id)
 			m.again(), it.kind != "bait", true, "heart")
 
+static func _recipe(m: GameMenu, at: Node, i: String, near: bool) -> void:
+	var it: Dictionary = DB.items[i]
+	var short: Array = it.recipe.keys().filter(func(k): return Game.count(k) < int(it.recipe[k]))
+	var t := Kit.tile(at, Vector2(0, 60), func(c: Kit.Tile):
+		var on: bool = c.selected
+		var ok := near and short.is_empty()
+		UI.plate(c, Rect2(Vector2.ONE, c.size - Vector2(2, 2)), Color("#2b4b40") if on else Color(UI.DEEP, 0.7), UI.BRASS.lightened(0.2) if on else Color(UI.BRASS, 0.22), 12.0)
+		UI.icon(c, "item:" + i, Vector2(29, 30), 40, Color(1, 1, 1, 1.0 if short.is_empty() else 0.55), false)
+		var name: String = it.name
+		var sz := 17 if UI.width(name, 17, UI.display()) <= c.size.x - 60.0 else 14
+		UI.text(c, Vector2(56, 27), name, sz, UI.CREAM if short.is_empty() else UI.FADED, 0, UI.display(), false)
+		var under := "Ready" if ok else ("You have the makings" if short.is_empty() else "Needs " + DB.item_name(short[0]) + (" +%d" % (short.size() - 1) if short.size() > 1 else ""))
+		UI.text(c, Vector2(56, 47), under, 13, UI.GOOD if ok else (UI.PARCH if short.is_empty() else Color("#d8907c")), 0, null, false),
+		func():
+			m._item = i
+			m.again())
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	t.selected = i == m._item
+
 ## Ingredients as pictures, each with what you have against what is needed.
 static func _costs(card: Node, cost: Dictionary) -> void:
 	Kit.heading(card, "Needs")
@@ -102,6 +121,7 @@ static func _costs(card: Node, cost: Dictionary) -> void:
 	var names := cost.keys().map(func(k): return DB.item_name(k))
 	Kit.label(card, ",  ".join(names), 13, UI.FADED, null, true).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
+## Recipes as named rows: what can be made now first, then the rest by the station that makes them.
 static func craft(m: GameMenu) -> void:
 	var st: Dictionary = m.main.stations()
 	m.note("Beside you: " + (", ".join(st.keys()) if st.size() else "no campfire, workbench or forge"))
@@ -109,18 +129,23 @@ static func craft(m: GameMenu) -> void:
 	var shelf: VBoxContainer = s[0]
 	var card: VBoxContainer = s[1]
 	var all: Array = DB.items.keys().filter(func(i): return not DB.items[i].recipe.is_empty())
-	if not m._item in all:
-		var ready: Array = all.filter(func(i): return st.has(DB.items[i].station) and Game.can_pay(DB.items[i].recipe))
-		m._item = all[0] if ready.is_empty() else ready[0]
-	for group in [["Ready to make", true], ["Not yet", false]]:
-		var ids: Array = all.filter(func(i): return (st.has(DB.items[i].station) and Game.can_pay(DB.items[i].recipe)) == group[1])
-		if ids.is_empty(): continue
+	all.sort_custom(func(a, b): return [DB.items[a].kind, DB.items[a].name] < [DB.items[b].kind, DB.items[b].name])
+	var ready: Array = all.filter(func(i): return st.has(DB.items[i].station) and Game.can_pay(DB.items[i].recipe))
+	var groups := [["Ready to make", ready]]
+	for w in STATION:
+		var head: String = {"campfire": "At a campfire", "workbench": "At a workbench", "forge": "At a forge"}[w]
+		groups.append([head + ("  ·  beside you" if st.has(w) else ""), all.filter(func(i): return DB.items[i].station == w and not i in ready)])
+	groups = groups.filter(func(g): return not g[1].is_empty())
+	if not m._item in all: m._item = groups[0][1][0]
+	for group in groups:
 		Kit.heading(shelf, group[0])
-		var f := Kit.flow(shelf)
-		for i in ids:
-			Kit.item_tile(f, i, "", i == m._item, func():
-				m._item = i
-				m.again(), not group[1])
+		var f := GridContainer.new()
+		f.columns = 3
+		f.add_theme_constant_override("h_separation", 8)
+		f.add_theme_constant_override("v_separation", 8)
+		f.mouse_filter = Control.MOUSE_FILTER_PASS
+		shelf.add_child(f)
+		for i in group[1]: _recipe(m, f, i, st.has(DB.items[i].station))
 	m.keep_scroll("craft", shelf)
 	var id: String = m._item
 	var it: Dictionary = DB.items[id]

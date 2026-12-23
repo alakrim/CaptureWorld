@@ -21,8 +21,13 @@ static func build(m: GameMenu) -> void:
 	if b.is_empty(): b = Game.active_beast() if not Game.active_beast().is_empty() else P.party[0]
 	var d: Dictionary = DB.beasts[b.id]
 	m.note("%d of 5 with you   ·   %d in camp" % [P.party.size(), P.box.size()])
-	# ---- who ----
-	var row := Kit.strip(m.body, 76, 6)
+	# ---- who, and the chosen one on its stage; its particulars get the whole height beside them ----
+	var split := Kit.hbox(m.body, 12)
+	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var left := Kit.vbox(split, 6)
+	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left.size_flags_stretch_ratio = 0.82
+	var row := Kit.strip(left, 76, 6)
 	for q in P.party: _medal(m, row, q, b, P.party.find(q) == int(P.active))
 	if not P.box.is_empty():
 		Kit.art(row, Vector2(34, 74), func(c: Control):
@@ -30,12 +35,9 @@ static func build(m: GameMenu) -> void:
 			UI.icon(c, "campfire", Vector2(17, 37), 24, UI.BRASS))
 	for q in P.box: _medal(m, row, q, b, false)
 	m.keep_scroll("party", row)
-	# ---- the chosen one ----
-	var split := Kit.hbox(m.body, 12)
-	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	m.stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	m.stage.size_flags_stretch_ratio = 0.82
-	split.add_child(m.stage)
+	m.stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	left.add_child(m.stage)
 	m.stage.show_beast(b.id)
 	var sheet := Kit.sheet(split)
 	sheet.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -51,7 +53,7 @@ static func build(m: GameMenu) -> void:
 	else:
 		var line := Kit.hbox(names, 6)
 		Kit.label(line, Game.bname(b), 28, rare.lerp(UI.CREAM, 0.6), UI.display())
-		Kit.tile(line, Vector2(44, 40), func(c: Kit.Tile):
+		Kit.tile(line, Vector2(44, 44), func(c: Kit.Tile):
 			UI.diamond(c, c.size * 0.5, 14.0, Color(UI.DEEP, 0.85), Color(UI.BRASS, 0.8), 1.2)
 			var at := c.size * 0.5
 			c.draw_line(at + Vector2(-4, 5), at + Vector2(5, -4), UI.CREAM, 3.0, true)
@@ -61,18 +63,22 @@ static func build(m: GameMenu) -> void:
 				m._draft = Game.bname(b)
 				m.again()).tooltip_text = "Rename"
 	Kit.label(names, "%s  ·  %s" % [d.title, d.rarity.capitalize()], 15, UI.FADED)
-	Kit.hearts(top, b.bond).size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var chips := Kit.hbox(v, 6)
+	var side := Kit.vbox(top, 4)
+	side.alignment = BoxContainer.ALIGNMENT_CENTER
+	Kit.hearts(side, b.bond).size_flags_horizontal = Control.SIZE_SHRINK_END
+	var chips := Kit.hbox(side, 6)
+	chips.alignment = BoxContainer.ALIGNMENT_END
 	for e in d.elements: Kit.element_chip(chips, e)
-	var xp := Kit.art(chips, Vector2(80, 28), func(c: Control):
-		UI.text(c, Vector2(8, 12), "Experience", 13, UI.FADED, 0, null, false)
-		UI.text(c, Vector2(c.size.x, 12), "%d / %d" % [b.xp, Rules.xp_for(b.level)], 13, UI.FADED, 2, null, false)
-		UI.bar(c, Rect2(8, 19, c.size.x - 10, 5), float(b.xp) / Rules.xp_for(b.level), UI.AIR))
+	var xp := Kit.art(v, Vector2(0, 16), func(c: Control):
+		var lw := UI.text(c, Vector2(2, 12), "Experience", 13, UI.FADED, 0, null, false) + 14.0
+		var n := "%d / %d" % [b.xp, Rules.xp_for(b.level)]
+		UI.text(c, Vector2(c.size.x, 12), n, 13, UI.FADED, 2, null, false)
+		UI.bar(c, Rect2(lw, 6, c.size.x - lw - UI.width(n, 13) - 10.0, 5), float(b.xp) / Rules.xp_for(b.level), UI.AIR))
 	xp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	# section switch
 	var seg := Kit.hbox(v, 4)
 	for i in PARTS.size():
-		var t := Kit.tile(seg, Vector2(0, 40), func(c: Kit.Tile):
+		var t := Kit.tile(seg, Vector2(0, 44), func(c: Kit.Tile):
 			var on := m._part == i
 			if on: UI.plate(c, Rect2(Vector2(0, 2), c.size - Vector2(0, 4)), Color("#33584a"), Color(UI.BRASS, 0.9), 10.0)
 			UI.text(c, c.size * 0.5 + Vector2(0, 6), PARTS[i], 18, UI.CREAM if on else UI.FADED, 1, UI.display(), false)

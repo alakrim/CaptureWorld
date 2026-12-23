@@ -32,6 +32,11 @@ func _ready() -> void:
 			var fw: int = pics[0].get_width() / 4; var fh: int = pics[0].get_height() / 4; var sheet := Image.create(fw * 4, fh * 5, false, Image.FORMAT_RGB8)
 			for k in pics.size(): pics[k].resize(fw, fh); pics[k].convert(Image.FORMAT_RGB8); sheet.blit_rect(pics[k], Rect2i(0, 0, fw, fh), Vector2i((k % 4) * fw, (k / 4) * fh))
 			sheet.save_jpg(a[0], 0.9); print("beasts [0] least clearance ", low); get_tree().quit(); return
+		if arg == "all":
+			# title all : every page of the title, a picture each into the folder a[0]
+			T.flight.t = 4.0
+			for page in ["home", "warden", "starter", "join", "options"]: T.go(page, false); await w(24); (await grab()).save_png(a[0] + "/title_" + page + ".png")
+			get_tree().quit(); return
 		T.flight.t = float(a[3]) if a.size() > 3 else 4.0; await w(24); shot(a[0]); return
 	if OS.has_environment("UI"): Game.P.settings["ui"] = float(OS.get_environment("UI"))
 	M.set_script(load("res://src/main.gd")); add_child(M); M.start(a[1] == "arrival"); await w(2); Game.P.clock = 0.40
@@ -58,7 +63,7 @@ func _ready() -> void:
 				if el - log_t > 2000: log_t = el; print("beasts [%d] music=%s air=%s heat=%.1f voices=%d" % [el / 1000, Sfx._track, Sfx._air, Sfx._heat, Sfx._pool.filter(func(p): return p.playing).size()])
 			rec.set_recording_active(false); rec.get_recording().save_to_wav(a[0]); get_tree().quit(); return
 		"wild": Game.world.eco.set_process(false); for b in Game.world.eco.beasts: if b.kind == Beast.WILD: b.queue_free()
-		"menu": for id in DB.order.slice(0, 60): Game.see(id)
+		"menu", "pages": for id in DB.order.slice(0, 60): Game.see(id)
 	match a[1]:
 		"wild", "fight", "bond":
 			tp(95, 260, -0.7); var f := foe("flora_grazor", 14, 9.0, 1.0); f.yaw = M.player.cam_yaw + PI * 0.8; await w(3); M.player.set_lock(f)
@@ -83,12 +88,21 @@ func _ready() -> void:
 			M.player.drive = Vector2.ZERO; var fw := film[0].get_width(); var fh := film[0].get_height(); var all := Image.create(fw * 4, fh * ceili(film.size() / 4.0), false, Image.FORMAT_RGB8)
 			for i in film.size(): film[i].convert(Image.FORMAT_RGB8); all.blit_rect(film[i], Rect2i(0, 0, fw, fh), Vector2i((i % 4) * fw, (i / 4) * fh))
 			all.save_jpg(a[0].replace(".jpg", "_film.jpg"), 0.9)
-		"menu":
+		"menu", "pages":
 			for i in ["sowkin", "ewerlin", "orrowen"]: var b := Rules.new_beast(i, 22); Game.P.party.append(b)
 			Game.P.party[0].level = 17; Game.P.party[0].bond = 60.0; for i in ["wood", "stone", "fiber", "sweet_berry", "ember_heart"]: if DB.items.has(i): Game.P.inv[i] = 40
 			for q in DB.quests.slice(0, 2): Game.quest_start(q.id)
 			for i in ["stone_rough", "stone_carved", "salve", "wake_draught", "raw_meat", "ember_pepper", "honey_comb", "ingot", "cloth", "ember_tuft", "soft_fur", "cinder_core", "pick", "warm_cloak", "berry_mash", "resin", "beast_bone"]: Game.P.inv[i] = 3 + i.length() % 7
 			Game.P.box.append(Rules.new_beast("daisel", 9)); Game.P.done.append(DB.quests[5].id); Game.P.fam["flora_grazor"] = 3; Game.P.caught["sowkin"] = 1
+			if a[1] == "pages":
+				# pages : every journal page and the talk panel, a picture each into the folder a[0]
+				await w(150)
+				var one := func(n: String): await w(6); (await grab()).save_png(a[0] + "/" + n + ".png")
+				for t in GameMenu.TABS + ["Trade"]: M.menu._sel = ""; M.menu._item = ""; M.menu.open(t); await one.call(t.to_lower())
+				M.menu.open("Beasts"); for i in [1, 2, 3]: M.menu._part = i; M.menu.show_tab("Beasts"); await one.call("beasts_" + MenuBeasts.PARTS[i].to_lower())
+				M.menu._sel = "sowkin"; M.menu.show_tab("Bestiary"); await one.call("entry"); M.menu.toggle()
+				tp(2.6, 364.0, 0.0); await w(8); M.interact(); await w(80); await one.call("talk")
+				get_tree().quit(); return
 			M.menu.open(arg); if a.size() > 3 and a[3] != "-": M.menu._sel = Game.P.party[0].uid if arg == "Beasts" else a[3]; M.menu._item = a[3]
 			if a.size() > 4: M.menu._part = int(a[4])
 			M.menu.show_tab(arg)

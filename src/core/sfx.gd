@@ -97,7 +97,7 @@ func _choose() -> void:
 	elif _rest <= 0.0 and not _mus[_mi].playing and _mus[_mi].stream: _mus[_mi].volume_db = -40.0; _mus[_mi].play(); _mood_t = 0.0
 	if Game.world == null: return
 	var p: Variant = home.get("player") if home else null
-	_chase = p is Player and is_instance_valid(p) and Game.world.eco.near((p as Player).global_position, 32.0).any(func(b): return is_instance_valid(b) and b.kind == Beast.WILD and not b.dead and b.state == "flee" and b.hunted())
+	_chase = p is Player and is_instance_valid(p) and Game.world.eco.near((p as Player).global_position, 32.0).any(func(b): return is_instance_valid(b) and not b.dead and b.state == "flee" and (b.hunted() if b.kind == Beast.WILD else b.kind == Beast.PUPPET and b.owner_id == 0))
 	var w: String = Game.weather_in(Game.biome); var air := "rain" if w in ["rain", "storm"] else ("snow" if w == "snow" else ("wind" if w in ["sandstorm", "ashfall"] else String(AIR.get(Game.biome, "wind"))))
 	if air == "birds" and Game.is_night(): air = "night"
 	if air != _air: var sa := _get_stream("a_" + air); if sa: _air = air; _ai = 1 - _ai; _amb[_ai].stream = sa; _amb[_ai].volume_db = -40.0; _amb[_ai].play(randf() * 8.0)

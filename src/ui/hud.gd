@@ -181,7 +181,7 @@ func _process(dt: float) -> void:
 	_watch_banners(dt)
 	if is_instance_valid(_toasts):
 		var paged: bool = main.menu != null and main.menu.visible
-		_toasts.top = not visible and not paged
+		_toasts.top = paged or not visible      # the journal keeps its buttons at the foot, its header has room
 		_toasts.single = paged
 	if pl == null: return
 	_layout()

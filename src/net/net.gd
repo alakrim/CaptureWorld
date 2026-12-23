@@ -54,7 +54,7 @@ func _process(dt: float) -> void:
 		for id in multiplayer.get_peers():
 			if not Game.world.eco.persons.has(id): continue
 			var q: Vector3 = Game.world.eco.persons[id].global_position; var L := []
-			for b in Game.world.eco.beasts: if is_instance_valid(b) and b.kind == Beast.WILD and b.global_position.distance_to(q) < 130.0: L.append([b.nid, b.def.num, b.global_position, b.yaw, b.state, b.hp_ratio(), int(b.data.level), b.dead, b.status.keys(), b.bait if b.bait_t > 0 else "", b.stagger > 0 or b.winded > 0.0, b.bonding, b.echo])
+			for b in Game.world.eco.beasts: if is_instance_valid(b) and b.kind == Beast.WILD and b.global_position.distance_to(q) < 130.0: L.append([b.nid, b.def.num, b.global_position, b.yaw, b.state, b.hp_ratio(), int(b.data.level), b.dead, b.status.keys(), b.bait if b.bait_t > 0 else "", b.stagger > 0, b.bonding, b.echo, b.hunt_number()])
 			for i in range(0, maxi(1, L.size()), 7): wild.rpc_id(id, L.slice(i, i + 7), i == 0, L.map(func(x): return x[0]) if i == 0 else [])
 @rpc("any_peer", "unreliable_ordered") func me_state(pos: Vector3, yaw: float, cr: bool, dn: bool, cb: Array) -> void:
 	var id := multiplayer.get_remote_sender_id(); if Game.world == null or not Game.world.eco.persons.has(id): return
@@ -85,6 +85,7 @@ func _tag(c: Beast, n: String) -> void:
 			b = Beast.new(); b.nid = x[0]; b.echo = x[12]; E.add_child(b); b.setup(Rules.new_beast(DB.order[x[1] - 1], x[6]), Beast.PUPPET, x[2]); E.beasts.append(b)
 		b.net_pos = x[2]; b.net_yaw = x[3]; b.state = x[4]; b.data.hp = x[5] * b.max_hp(); b.dead = x[7]; b.status.clear(); for s in x[8]: b.status[s] = 1.0
 		b.bait = x[9]; b.bait_t = 1.0 if x[9] != "" else 0.0; b.stagger = 1.0 if x[10] else 0.0
+		if x.size() > 13: b.hear_hunt(float(x[13]))
 # a guest's companion hits a wild beast that lives on the host
 func send_hit(nid: int, amt: float, st: String, eff: float, crit: bool) -> void: hit.rpc_id(1, nid, amt, st, eff, crit)
 @rpc("any_peer", "reliable") func hit(nid: int, amt: float, st: String, eff: float, crit: bool) -> void:
