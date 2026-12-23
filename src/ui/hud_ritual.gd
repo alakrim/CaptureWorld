@@ -2,6 +2,7 @@ class_name HudRitual extends Control
 ## The bonding moment: a closing ring of light, the band where it should be caught, and three gems.
 
 var rit: Bonding
+var pad := false             # a controller is in hand
 var hud: Control
 var _seen := 0
 var _pop := 9.0              # seconds since the last tap
@@ -132,4 +133,4 @@ func _draw() -> void:
 		UI.text(self, Vector2(W * 0.5, gy - 30 + rise), word, 32, Color(col.lightened(0.2), a), 1, UI.display())
 	elif rit.phase != "hush":
 		UI.glow(self, Vector2(W * 0.5, H - 32), 230, 26, Color(0, 0.04, 0.06, 0.55))
-		UI.text(self, Vector2(W * 0.5, H - 25), "Tap as the ring crosses the gold band", 21, UI.CREAM, 1)
+		UI.text(self, Vector2(W * 0.5, H - 25), ("Press A" if pad else "Tap") + " as the ring crosses the gold band", 21, UI.CREAM, 1)

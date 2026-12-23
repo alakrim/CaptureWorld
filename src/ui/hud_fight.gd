@@ -22,17 +22,20 @@ func _draw() -> void:
 	var foes := CombatMarks.attackers(pl)
 	var seen := Rect2(Vector2(24, 40), size - Vector2(48, 80))
 	for b in foes:
-		var p := cam.unproject_position(b.mid())
+		var p := _on_screen(b.mid())
 		if cam.is_position_behind(b.mid()) or not seen.has_point(p): _arrow(b)
 		else: _cast(b, Color("#8c2a1e"), Color("#ff9a80"))
 	var c: Beast = pl.companion
 	if c != null and is_instance_valid(c) and not c.dead and (pl.lock != null or not foes.is_empty()):
 		if not cam.is_position_behind(c.mid()): _cast(c, UI.INK, Color("#b8f4e4"))
 
+## A place in the world, in this picture's own measure (the HUD stands clear of the notch).
+func _on_screen(at: Vector3) -> Vector2: return get_global_transform().affine_inverse() * pl.cam.unproject_position(at)
+
 func _cast(b: Beast, fill: Color, rim: Color) -> void:
 	if b._cast <= 0.0 or b.cast_move == "": return
 	var m: Dictionary = DB.moves[b.cast_move]
-	var at := pl.cam.unproject_position(b.global_position + Vector3(0, b.model.crown() + 0.25, 0))
+	var at := _on_screen(b.global_position + Vector3(0, b.model.crown() + 0.25, 0))
 	at.y -= 18.0
 	if plate.visible and b == pl.lock: at = Vector2(plate.position.x + plate.size.x * 0.5, plate.position.y - 17.0)
 	var px := 19 if b.kind == Beast.WILD else 16; var w := UI.width(m.name, px, UI.display()) + 44.0

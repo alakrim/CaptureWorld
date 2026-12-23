@@ -30,6 +30,7 @@ var _drums: AudioStreamPlayer   # the small drums of a chase, over the piece and
 var _chase := false
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS      # the music plays on while the world is held
 	if DisplayServer.get_name() == "headless": return
 	_on = true
 	var lim := AudioEffectHardLimiter.new(); lim.pre_gain_db = 6.5; lim.ceiling_db = -0.8; AudioServer.add_bus_effect(0, lim)   # loud enough for a phone, never harsh

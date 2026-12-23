@@ -7,6 +7,7 @@ var W: World
 var player: Player
 var hud: HUD
 var menu: GameMenu
+var photo: PhotoMode
 var dialog: Dialog
 var npcs := []                 # {node, id, pos}
 var built := []                # {node, data}
@@ -23,8 +24,8 @@ var title: Control
 var _biome_seen := ""
 
 func _ready() -> void:
-	get_tree().auto_accept_quit = true; ui = CanvasLayer.new(); add_child(ui); nav = FocusNav.new(); nav.main = self; add_child(nav)
-	if Game.load_save(): Game.quality = int(Game.P.settings.get("quality", Game.quality))
+	get_tree().auto_accept_quit = true; ui = CanvasLayer.new(); ui.process_mode = PROCESS_MODE_ALWAYS; add_child(ui); nav = FocusNav.new(); nav.main = self; nav.process_mode = PROCESS_MODE_ALWAYS; add_child(nav); var hold := SoloPause.new(); hold.main = self; add_child(hold)
+	Game.load_save(); Prefs.read(Game.P); Game.quality = int(Game.P.settings.get("quality", Game.quality)); Game.apply_ui()
 	if "--autoplay" in OS.get_cmdline_user_args(): Game.new_profile("Tester", "ignis"); start(); return
 	_title()
 func _title() -> void:
@@ -41,7 +42,7 @@ func start(arrive := false) -> void:
 		W.eco.beasts.clear(); W.eco.set_process(true); W.refresh_props()
 	make_world()
 	player = Player.new(); W.add_child(player); var p: Array = Game.P.pos; player.global_position = Vector3(p[0], W.height_at(p[0], p[2]), p[2]); W.eco.persons[1] = player; Game.biome = W.biome_at(p[0], p[2])
-	Game.apply_ui(); hud = HUD.new(); hud.main = self; hud.pl = player; ui.add_child(hud); menu = GameMenu.new(); menu.main = self; ui.add_child(menu); dialog = Dialog.new(); ui.add_child(dialog); moments = Moments.new(); moments.main = self; add_child(moments); dialog.on_close = func(): player.busy = false; player.talk_with = null; talking_to = ""; hud.visible = true
+	Game.apply_ui(); hud = HUD.new(); hud.main = self; hud.pl = player; hud.process_mode = PROCESS_MODE_PAUSABLE; ui.add_child(hud); menu = GameMenu.new(); menu.main = self; ui.add_child(menu); photo = PhotoMode.new(); photo.main = self; ui.add_child(photo); dialog = Dialog.new(); ui.add_child(dialog); moments = Moments.new(); moments.main = self; add_child(moments); dialog.on_close = func(): player.busy = false; player.talk_with = null; talking_to = ""; hud.visible = true
 	Game.leveled.connect(_on_leveled)
 	Game.journal.connect(func(e: String, _id: String, _n: float, _i: Dictionary): _crafted = _crafted or e == "craft")
 	for s in Game.P.built: _place_built(s)

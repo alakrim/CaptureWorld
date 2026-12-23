@@ -63,7 +63,7 @@ func _ready() -> void:
 				if el > 9000 and not fought: fought = true; var q := foe("flora_grazor", 14, 7.0, 1.0); M.player.set_lock(q); M.order_toggle()
 				if el - log_t > 2000: log_t = el; print("beasts [%d] music=%s air=%s heat=%.1f voices=%d" % [el / 1000, Sfx._track, Sfx._air, Sfx._heat, Sfx._pool.filter(func(p): return p.playing).size()])
 			rec.set_recording_active(false); rec.get_recording().save_to_wav(a[0]); get_tree().quit(); return
-		"wild": Game.world.eco.set_process(false); for b in Game.world.eco.beasts: if b.kind == Beast.WILD: b.queue_free()
+		"wild", "photo": Game.world.eco.set_process(false); for b in Game.world.eco.beasts: if b.kind == Beast.WILD: b.queue_free()
 		"menu", "pages": for id in DB.order.slice(0, 60): Game.see(id)
 	match a[1]:
 		"wild", "fight", "bond":
@@ -113,6 +113,17 @@ func _ready() -> void:
 			if a.size() > 4: M.menu._part = int(a[4])
 			M.menu.show_tab(arg)
 			await w(4)
+		"photo":
+			# photo <beast pose> <warden pose> <frame> [hour] [bare] : picture mode in the meadow
+			tp(95, 260, -0.7); for i in ["jump", "look", "move", "run"]: Game.P.hints[i] = true
+			await w(60); M.photo.open(); await w(4)
+			if a[2] != M.photo.beast_pose: M.photo.set_beast(a[2])
+			M.photo.set_warden(a[3]); for i in int(a[4]): M.photo.next_frame()
+			if a.size() > 5 and a[5] != "-": M.photo.set_hour(float(a[5]))
+			await w(50)
+			if a.size() > 6 and a[6] == "take": RenderingServer.render_loop_enabled = true; _beat = Time.get_ticks_msec(); await M.photo.take(); print("tris kept: ", M.photo.saved); var kept := Image.load_from_file(M.photo.saved.substr(7)); kept.save_jpg(a[0].replace(".jpg", "_kept.jpg"), 0.9)
+			elif a.size() > 6: M.photo._panel.visible = false
+			await w(2)
 		"at":
 			var s: Array = Game.world.meta.centers[arg]; Game.P.inv.merge({"warm_cloak": 1, "cool_wrap": 1, "fen_mask": 1}); if a.size() > 5: Game.P.clock = float(a[5])
 			tp(s[0] + float(a[4] if a.size() > 4 else 40), s[1] + 40, float(a[3]) if a.size() > 3 else 0.6)

@@ -67,7 +67,8 @@ func _draw() -> void:
 	var a := 0.38 if dim else 1.0
 	var s: float = r * st.get("zoom", 1.22)
 	var lift := -r * 0.12 if st.has("count") else 0.0
-	if ic.begins_with("item:"): UI.icon(self, ic, c + Vector2(0, lift), s, Color(1, 1, 1, a), false)
+	if ic == "camera": UI.camera(self, c, s, Color(UI.CREAM, a))
+	elif ic.begins_with("item:"): UI.icon(self, ic, c + Vector2(0, lift), s, Color(1, 1, 1, a), false)
 	else: UI.icon(self, ic, c + Vector2(0, lift), s, Color(UI.CREAM, a))
 	if st.has("count"):
 		UI.text(self, c + Vector2(0, r * 0.78), str(st.count), 14, Color(UI.CREAM, 0.95 if st.count > 0 else 0.5), 1, UI.bold())

@@ -5,6 +5,19 @@ class_name FocusNav extends CanvasLayer
 const DIRS := {JOY_BUTTON_DPAD_LEFT: Vector2.LEFT, JOY_BUTTON_DPAD_RIGHT: Vector2.RIGHT, JOY_BUTTON_DPAD_UP: Vector2.UP, JOY_BUTTON_DPAD_DOWN: Vector2.DOWN}
 const ARROWS := {KEY_LEFT: Vector2.LEFT, KEY_RIGHT: Vector2.RIGHT, KEY_UP: Vector2.UP, KEY_DOWN: Vector2.DOWN}
 
+static var joypad := 0         # the controller last touched, whichever number it was given
+
+## An axis of the controller in hand.
+static func axis(a: JoyAxis) -> float:
+	var all := Input.get_connected_joypads()
+	if not joypad in all and not all.is_empty(): joypad = all[0]
+	return Input.get_joy_axis(joypad, a)
+
+## Whether a stick or trigger is really being pushed: a trigger left alone may report -1.
+static func pushed(e: InputEventJoypadMotion, far: float) -> bool:
+	if e.axis in [JOY_AXIS_TRIGGER_LEFT, JOY_AXIS_TRIGGER_RIGHT]: return e.axis_value > far
+	return absf(e.axis_value) > far
+
 var main: Node
 var on := false               # a pad or the keys were used last
 var cur: Control              # what the frame is on; may have been freed by a page rebuild
@@ -181,6 +194,7 @@ func _input(e: InputEvent) -> void:
 		_art.queue_redraw()
 		return
 	var s := surface()
+	if e is InputEventJoypadButton or (e is InputEventJoypadMotion and pushed(e, 0.5)): joypad = e.device
 	if e is InputEventJoypadMotion:
 		if e.axis == JOY_AXIS_LEFT_X or e.axis == JOY_AXIS_LEFT_Y:
 			if e.axis == JOY_AXIS_LEFT_X: _stick.x = e.axis_value
@@ -191,7 +205,7 @@ func _input(e: InputEvent) -> void:
 				_held = d
 				_again = 0.4
 				if d != Vector2.ZERO and s and _show(): step(d)
-		elif absf(e.axis_value) > 0.5: on = true
+		elif pushed(e, 0.5): on = true
 		if s: get_viewport().set_input_as_handled()
 		return
 	if e is InputEventJoypadButton:
@@ -239,6 +253,9 @@ func _input(e: InputEvent) -> void:
 		if _show() or s is Arrival: accept()
 	elif k in [KEY_ESCAPE, KEY_BACKSPACE]: back()
 	elif k == KEY_TAB and s is GameMenu: s.toggle()
+	elif k == KEY_M and s is GameMenu:
+		if s.tab == "Map": s.toggle()
+		else: s.show_tab("Map")
 	elif k == KEY_PAGEUP: tab(-1)
 	elif k == KEY_PAGEDOWN: tab(1)
 	else: return
@@ -308,7 +325,7 @@ func tab(by: int) -> void:
 
 # The right stick scrolls what has no buttons to walk along, and turns the beast on its stage.
 func _look(s: Control, dt: float) -> void:
-	var v := Vector2(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X), Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y))
+	var v := Vector2(axis(JOY_AXIS_RIGHT_X), axis(JOY_AXIS_RIGHT_Y))
 	if v.length() < 0.25: return
 	if s is GameMenu and s.stage.is_inside_tree() and absf(v.x) > 0.25:
 		s.stage._spin += v.x * dt * 3.0

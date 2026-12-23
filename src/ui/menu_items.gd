@@ -59,10 +59,10 @@ const GAP := 6
 static func shelf_layout(space: Vector2, groups: Array) -> Dictionary:
 	var out := {}
 	for cell in [Vector2(96, 124), Vector2(86, 86)]:
-		var cols := int((space.x + GAP) / (cell.x + GAP))
+		var cols := maxi(1, int((space.x + GAP) / (cell.x + GAP)))      # even a sliver holds one
 		var at := 0
 		for n in groups:
-			if at % cols == cols - 1: at += 1      # a label never ends a row
+			if cols > 1 and at % cols == cols - 1: at += 1      # a label never ends a row
 			at += n + 1
 		var rows := ceili(at / float(cols))
 		out = {"cols": cols, "cell": cell, "named": cell.y > cell.x, "fits": rows * (cell.y + GAP) - GAP <= space.y, "rows": rows}
@@ -89,7 +89,8 @@ static func bag(m: GameMenu) -> void:
 		ids.sort()
 		if not ids.is_empty(): held.append([SHELF[k], ids])
 	if not held.is_empty() and not inv.has(m._item): m._item = held[0][1][0]
-	var view := m.get_viewport_rect().size
+	var edge := Game.safe_edges()
+	var view := m.get_viewport_rect().size - Vector2(edge.x + edge.z, edge.y + edge.w)
 	var space := Vector2(view.x - GameMenu.RAIL - 24.0 - 12.0 - CARD - 34.0, view.y - 72.0 - 24.0)
 	var lay := shelf_layout(space, held.map(func(g): return g[1].size()))
 	var grid := GridContainer.new()
@@ -98,7 +99,7 @@ static func bag(m: GameMenu) -> void:
 	grid.add_theme_constant_override("v_separation", GAP)
 	shelf.add_child(grid)
 	for g in held:
-		if grid.get_child_count() % int(lay.cols) == int(lay.cols) - 1: Kit.art(grid, lay.cell, Callable())
+		if lay.cols > 1 and grid.get_child_count() % int(lay.cols) == int(lay.cols) - 1: Kit.art(grid, lay.cell, Callable())
 		var word: String = g[0]
 		Kit.art(grid, lay.cell, func(c: Control):
 			var mid := Vector2(c.size.x * 0.5, minf(c.size.y, 86.0) * 0.5)

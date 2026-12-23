@@ -36,11 +36,16 @@ func lefty() -> bool: return bool(P.settings.get("lefty", false))
 func touch() -> bool: return DisplayServer.is_touchscreen_available() and DisplayServer.get_name() != "headless"
 func ui_scale() -> float: return float(P.settings.get("ui", 1.3 if touch() else 1.0))
 func apply_ui() -> void: get_window().content_scale_factor = ui_scale()
-func safe_pad() -> Vector2:
-	## Left and right margins, in interface units, that keep controls clear of notches.
-	if not OS.has_feature("mobile"): return Vector2.ZERO
+var test_edges := Vector4.ZERO      # a notch for the tests to play with
+## Margins, in interface units, that keep controls clear of notches and bars: left, top, right, bottom.
+func safe_edges() -> Vector4:
+	if not OS.has_feature("mobile"): return test_edges
 	var s := DisplayServer.get_display_safe_area(); var full := DisplayServer.screen_get_size(); var k := get_window().get_visible_rect().size.x / maxf(1.0, full.x)
-	return Vector2(maxf(0, s.position.x), maxf(0, full.x - s.end.x)) * k
+	return Vector4(maxf(0, s.position.x), maxf(0, s.position.y), maxf(0, full.x - s.end.x), maxf(0, full.y - s.end.y)) * k
+## The left and right of the same.
+func safe_pad() -> Vector2:
+	var e := safe_edges()
+	return Vector2(e.x, e.z)
 func adapt(dt: float) -> void:
 	## Holds the frame rate on slower devices by lowering 3D resolution first, then grass.
 	_fps_t += dt
@@ -89,7 +94,7 @@ func _notification(w: int) -> void:
 
 func _process(dt: float) -> void:
 	if world == null: return
-	if Net.is_authority(): advance_clock(dt / DAY_SECONDS)
+	if Net.is_authority() and not get_tree().paused: advance_clock(dt / DAY_SECONDS)
 	_save_t += dt
 	if _save_t > 45.0: _save_t = 0.0; save()
 	_camp(dt)

@@ -8,6 +8,7 @@ var on_close: Callable
 var _l: Label
 var _c: HBoxContainer
 var _panel: PanelContainer
+var _shade: TextureRect
 var _face: Control
 var _view: SubViewport
 var _model: Node3D
@@ -28,6 +29,7 @@ func _ready() -> void:
 	shade.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	shade.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(shade)
+	_shade = shade
 	_panel = PanelContainer.new()
 	var box := UI.box(Color(UI.INK, 0.94), Color(UI.BRASS, 0.7), 16, 18)
 	box.content_margin_left = 176
@@ -65,6 +67,7 @@ func _ready() -> void:
 func say(who: String, text: String, choices: Array) -> void:
 	var fresh := not visible
 	visible = true
+	Kit.inset(self, _shade)
 	_who = who
 	_l.text = text
 	_portrait(who)

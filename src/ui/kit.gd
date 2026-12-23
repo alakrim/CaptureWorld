@@ -213,3 +213,16 @@ static func stat(p: Node, name: String, value: String, v: float, col: Color) -> 
 		UI.bar(c, Rect2(84, 7, c.size.x - 84 - 54, 8), v, col)
 		UI.text(c, Vector2(c.size.x, 16), value, 16, UI.CREAM, 2, UI.bold(), false))
 	a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+## Keeps a full-screen page clear of notches, while what lies behind it still reaches the real edges.
+static func inset(page: Control, behind: Control = null) -> void:
+	var e := Game.safe_edges()
+	page.offset_left = e.x
+	page.offset_top = e.y
+	page.offset_right = -e.z
+	page.offset_bottom = -e.w
+	if behind:
+		behind.offset_left = -e.x
+		behind.offset_top = -e.y
+		behind.offset_right = e.z
+		behind.offset_bottom = e.w

@@ -95,6 +95,13 @@ static func icon(ci: CanvasItem, name: String, p: Vector2, s: float, c := CREAM,
 		ci.draw_texture_rect_region(ATLAS, Rect2(r.position + Vector2(0, maxf(1.0, s * 0.06)), r.size), src, Color(0, 0.03, 0.02, 0.45 * c.a))
 	ci.draw_texture_rect_region(ATLAS, r, src, c)
 
+## The camera has no picture in the atlas; it is a box, a hump and a round glass.
+static func camera(ci: CanvasItem, p: Vector2, s: float, c: Color) -> void:
+	var w := s * 0.5
+	ci.draw_rect(Rect2(p + Vector2(-w, -w * 0.55), Vector2(w * 2.0, w * 1.35)), c, false, maxf(1.6, s * 0.09))
+	ci.draw_rect(Rect2(p + Vector2(-w * 0.45, -w * 0.9), Vector2(w * 0.9, w * 0.35)), c)
+	ci.draw_arc(p + Vector2(0, w * 0.12), w * 0.4, 0, TAU, 24, c, maxf(1.6, s * 0.09), true)
+
 ## A picture as a texture of its own, for buttons and rich layouts.
 static func icon_texture(name: String) -> AtlasTexture:
 	var i: int = IconIndex.AT.get(name, IconIndex.AT["diamond"])

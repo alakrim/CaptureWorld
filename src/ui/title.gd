@@ -71,8 +71,13 @@ func _ready() -> void:
 	_ui.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(_ui)
 	_veil = _layer(_draw_veil)
+	_inset()
 	go("home", false)
 	_wake.call_deferred()
+	# a turned phone, a resized window, another text size: the page is laid again
+	resized.connect(func():
+		_inset()
+		_ui_show.call_deferred())
 
 ## Settings travel with the player, whichever profile is in hand.
 func _carry(from: Dictionary, to: Dictionary) -> void:
@@ -194,22 +199,36 @@ func _logo(y: float, w: float, centred := false) -> void:
 	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	t.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	t.size = Vector2(w, w * LOGO.get_height() / LOGO.get_width())
-	t.position = Vector2((size.x - w) * 0.5 if centred else 18.0 + Game.safe_pad().x, y)
+	t.position = Vector2((_view().x - w) * 0.5 if centred else 18.0, y)
 	var m := ShaderMaterial.new()
 	m.shader = load("res://src/ui/logo.gdshader")
 	t.material = m
 	t.mouse_filter = MOUSE_FILTER_IGNORE
 	_ui.add_child(t)
 
-func _view() -> Vector2: return get_viewport_rect().size
+## The words keep clear of notches; the same on both sides, so the cards stay under the three.
+func _inset() -> void:
+	var e := Game.safe_edges()
+	var side := maxf(e.x, e.z)
+	_ui.offset_left = side
+	_ui.offset_right = -side
+	_ui.offset_top = e.y
+	_ui.offset_bottom = -e.w
+
+func _view() -> Vector2:
+	var e := Game.safe_edges()
+	return get_viewport_rect().size - Vector2(maxf(e.x, e.z) * 2.0, e.y + e.w)
 
 func _home() -> void:
 	var view := _view()
-	var w := minf(560.0, view.x * 0.52)
+	# on a short screen the lettering gives way to the buttons, and then the last two share a line
+	var tall := 22.0 + (104.0 + 10.0 if has_journey else 0.0) + 3.0 * (THUMB + 10.0)
+	var w := clampf((view.y - tall - 52.0) / 0.236, 300.0, minf(560.0, view.x * 0.52))
 	_logo(14.0, w)
-	var x := 48.0 + Game.safe_pad().x
+	var x := 48.0
 	var top := 14.0 + w * 0.236
-	var v := _column(x, top + 26.0, 340)
+	var tight := top + 26.0 + tall + 12.0 > view.y
+	var v := _column(x, top + (8.0 if tight else 26.0), 340)
 	var line := Art.new()
 	line.custom_minimum_size = Vector2(340, 22)
 	line.paint = func(c: Control): UI.text(c, Vector2(2, 16), "The beasts of Verdance belong to no one.", 19, UI.CREAM)
@@ -217,11 +236,13 @@ func _home() -> void:
 	if not ready_world: return
 	if has_journey: _continue_card(v)
 	_big(Kit.button(v, "New journey", func(): go("warden"), not has_journey))
-	_big(Kit.button(v, "Join a friend", func(): go("join")))
-	_big(Kit.button(v, "Options", func(): go("options")))
+	var last: Node = v
+	if tight: last = Kit.hbox(v, 10)
+	for b in [_big(Kit.button(last, "Join a friend", func(): go("join"))), _big(Kit.button(last, "Options", func(): go("options")))]:
+		if tight: b.size_flags_horizontal = SIZE_EXPAND_FILL
 	var ver := Art.new()
 	ver.size = Vector2(120, 22)
-	ver.position = view - Vector2(130 + Game.safe_pad().y, 28)
+	ver.position = view - Vector2(130, 28)
 	ver.paint = func(c: Control): UI.text(c, Vector2(120, 16), "v" + str(ProjectSettings.get_setting("application/config/version")), 13, Color(UI.CREAM, 0.75), 2)
 	_ui.add_child(ver)
 
@@ -276,7 +297,7 @@ func _begin() -> void:
 
 func _back(to: String) -> void:
 	var b := _big(Kit.button(_ui, "Back", func(): go(to), false, true, "back"))
-	b.position = Vector2(20 + Game.safe_pad().x, 12)
+	b.position = Vector2(20, 12)
 	b.size = Vector2(130, THUMB)
 
 func _head_line(t: String) -> void:
@@ -293,10 +314,15 @@ func _head_line(t: String) -> void:
 func _warden() -> void:
 	var view := _view()
 	_back("home")
-	var sheet := Kit.sheet(_ui, 22)
-	sheet.position = Vector2(36 + Game.safe_pad().x, 84)
+	var sheet := Kit.sheet(_ui, 18)
+	sheet.position = Vector2(36, 84)
 	sheet.custom_minimum_size = Vector2(390, 0)
-	var v := Kit.vbox(sheet, 8)
+	var whole := Kit.vbox(sheet, 8)
+	# what does not fit scrolls; the way on is always in reach below it
+	var v := Kit.scroll(whole)
+	var window := v.get_parent() as ScrollContainer
+	var room := view.y - 84.0 - 12.0 - 36.0 - THUMB - 8.0
+	v.minimum_size_changed.connect(func(): window.custom_minimum_size = Vector2(350, minf(room, v.get_combined_minimum_size().y)))
 	Kit.label(v, "Who walks out today?", 30, UI.CREAM, UI.display())
 	Kit.heading(v, "Name")
 	var e := LineEdit.new()
@@ -317,7 +343,7 @@ func _warden() -> void:
 		b.size_flags_horizontal = SIZE_EXPAND_FILL
 	Kit.label(v, "Drag to turn around.", 16, UI.FADED)
 	if has_journey: Kit.label(v, "A new journey replaces the one you have.", 15, UI.BAD, null, true)
-	_big(Kit.button(v, "Meet your companion", func(): go("starter"), true, true, "next")).set_meta("first_focus", true)
+	_big(Kit.button(whole, "Meet your companion", func(): go("starter"), true, true, "next")).set_meta("first_focus", true)
 
 ## Width of one card, and where the row of cards begins.
 func _card_w() -> float: return minf(360.0, (_view().x - 40.0 - 28.0) / 3.0)
@@ -438,7 +464,7 @@ func _set_stage() -> void:
 	_place_beasts(1.0)
 
 ## The lens of the choosing: how far off, so that the three stand over their cards at any screen shape.
-func _near() -> float: return _view().y / ((_card_w() + 14.0) / 1.85 * 2.0 * tan(deg_to_rad(20.0)))
+func _near() -> float: return get_viewport_rect().size.y / ((_card_w() + 14.0) / 1.85 * 2.0 * tan(deg_to_rad(20.0)))
 
 func _place_beasts(dt: float) -> void:
 	for i in DB.starters.size():
@@ -468,9 +494,10 @@ func _frame() -> void:
 		# feet just above the cards, the lens near the height of their faces, tipped a little down
 		var at := _ground(stage_at.x, stage_at.y - 3.0)
 		var far := _near()
-		var f := view.y * 0.5 / tan(deg_to_rad(20.0))
+		var full := get_viewport_rect().size.y
+		var f := full * 0.5 / tan(deg_to_rad(20.0))
 		var tip := deg_to_rad(6.0)
-		var h := far * tan(tip + atan((_cards_top() - view.y * 0.065 - view.y * 0.5) / f))
+		var h := far * tan(tip + atan((_cards_top() + Game.safe_edges().y - full * 0.065 - full * 0.5) / f))
 		cam.fov = 40
 		cam.global_position = at + Vector3(0, h, far)
 		cam.rotation = Vector3(-tip, 0, 0)

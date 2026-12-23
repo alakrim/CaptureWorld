@@ -25,6 +25,7 @@ var _dirty := false
 var _head: Kit.Art
 var _note := ""
 var _page: MarginContainer
+var _bg: ColorRect
 var _scrolls := {}
 
 static func theme_make() -> Theme: return UI.theme()
@@ -33,6 +34,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	theme = UI.theme()
 	visible = false
+	resized.connect(func(): if visible: again())      # turned or resized: the page is laid again
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	var bg := ColorRect.new()
 	bg.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -40,6 +42,7 @@ func _ready() -> void:
 	m.shader = load("res://src/ui/blur.gdshader")
 	bg.material = m
 	add_child(bg)
+	_bg = bg
 	var rail := VBoxContainer.new()
 	rail.set_anchors_and_offsets_preset(PRESET_LEFT_WIDE)
 	rail.offset_right = RAIL
@@ -67,6 +70,16 @@ func _ready() -> void:
 	close.offset_top = 0
 	close.offset_right = -8
 	close.offset_bottom = 62
+	var picture := Kit.tile(self, Vector2(64, 62), func(c: Kit.Tile):
+		UI.diamond(c, c.size * 0.5, 23.0, Color(UI.DEEP, 0.85), Color(UI.BRASS, 0.55))
+		UI.camera(c, c.size * 0.5, 24, UI.CREAM), func():
+		if not main.photo.open(): Game.toast.emit("No pictures just now: stand still, out of a fight.", Color("#ffc0a0")))
+	picture.tooltip_text = "Picture"
+	picture.set_anchors_and_offsets_preset(PRESET_TOP_RIGHT)
+	picture.offset_left = -140
+	picture.offset_top = 0
+	picture.offset_right = -76
+	picture.offset_bottom = 62
 	_page = MarginContainer.new()
 	_page.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_page.offset_left = RAIL + 10
@@ -96,7 +109,7 @@ func _draw_head(c: Control) -> void:
 	var w := UI.text(c, Vector2(6, 40), TITLES[tab], 32, UI.CREAM, 0, UI.display(), false)
 	UI.diamond(c, Vector2(w + 24, 30), 4.0, UI.BRASS)
 	c.draw_polyline_colors(PackedVector2Array([Vector2(w + 32, 30), Vector2(w + 250, 30)]), PackedColorArray([Color(UI.BRASS, 0.8), Color(UI.BRASS, 0.0)]), 1.2)
-	if _note != "": UI.text(c, Vector2(c.size.x - 84, 37), _note, 16, UI.FADED, 2, null, false)
+	if _note != "": UI.text(c, Vector2(c.size.x - 152, 37), _note, 16, UI.FADED, 2, null, false)
 
 ## The words at the top right of the page.
 func note(t: String) -> void:
@@ -161,6 +174,7 @@ func show_tab(t: String) -> void:
 	body.add_theme_constant_override("separation", 10)
 	_page.add_child(body)
 	note("")
+	Kit.inset(self, _bg)
 	for k in _tabs:
 		_tabs[k].queue_redraw()
 	match t:

@@ -16,6 +16,7 @@ var _turn := 0
 
 func _ready() -> void:
 	set_anchors_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE
+	get_parent().move_child.call_deferred(self, 0)      # under everything else on the screen: banners, the ritual, the buttons
 
 func _process(dt: float) -> void:
 	if life.main == null or life.main.player == null: return
@@ -48,7 +49,7 @@ func _chat() -> void:
 
 func _draw() -> void:
 	var cam := get_viewport().get_camera_3d()
-	if cam == null or life.main.talking_to != "": return
+	if cam == null or life.main.talking_to != "" or (life.main.hud.bonding != null and is_instance_valid(life.main.hud.bonding)): return
 	var back := StyleBoxFlat.new(); back.bg_color = Color(UI.PARCH, 0.95); back.set_corner_radius_all(9); back.border_color = UI.BRASS_DIM; back.set_border_width_all(1)
 	for s in _said:
 		if s.t < 0.0 or not is_instance_valid(s.who): continue
@@ -61,4 +62,4 @@ func _draw() -> void:
 		back.bg_color.a = 0.95 * a; back.border_color.a = a
 		draw_style_box(back, r)
 		draw_colored_polygon(PackedVector2Array([Vector2(p.x - 6, r.end.y - 1), Vector2(p.x + 6, r.end.y - 1), Vector2(p.x, r.end.y + 7)]), Color(UI.PARCH, 0.95 * a))
-		UI.text(self, r.position + Vector2(w * 0.5, 5), s.text, 15, Color(UI.INK, a), 1, UI.body(), false)
+		UI.text(self, r.position + Vector2(w * 0.5, 19), s.text, 15, Color(UI.INK, a), 1, UI.body(), false)

@@ -50,10 +50,13 @@ static func options(m: GameMenu) -> void:
 ## The switches themselves, shared with the title screen. `again` redraws after a choice.
 static func settings(col: Node, again: Callable, journey := false) -> void:
 	var S: Dictionary = Game.P.settings
+	var keep := func(): Prefs.write(Game.P)      # every choice is kept the moment it is made
 	Kit.heading(col, "Feel")
 	for q in [["ride", "Camera speed", "sens", 0.3, 2.5], ["talk", "Volume", "vol", 0.0, 1.0], ["el:gale", "Music", "music", 0.0, 1.0]]:
 		var r := _row(col, q[0], q[1])
-		_slider(r, q[3], q[4], 0.05, S.get(q[2], 0.7)).value_changed.connect(func(v): S[q[2]] = v)
+		_slider(r, q[3], q[4], 0.05, S.get(q[2], 0.7)).value_changed.connect(func(v):
+			S[q[2]] = v
+			keep.call())
 	var far := _row(col, "lock", "Camera", "Near or far. Two fingers pinch it too.")
 	var near := Kit.label(far, "Near", 13, UI.FADED)
 	near.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -61,21 +64,32 @@ static func settings(col: Node, again: Callable, journey := false) -> void:
 	Kit.label(far, "Far", 13, UI.FADED).size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	zs.value_changed.connect(func(v):
 		S["zoom"] = v
+		keep.call()
 		if Game.world and Game.world.main.player: Game.world.main.player.cam_dist = v)
-	_switch(_row(col, "ride", "Left-handed", "Walk with the right thumb; the buttons move to the left."), Game.lefty(), func(v): S["lefty"] = v)
-	_switch(_row(col, "heart", "Gentle fighting", "Your beast holds back the last blow once the bond is 25."), Game.P.get("gentle", true), func(v): Game.P["gentle"] = v)
-	_switch(_row(col, "el:stone", "Camera shake", "A jolt when heavy blows land."), Game.P.get("shake", true), func(v): Game.P["shake"] = v)
-	_switch(_row(col, "talk", "Guidance", "Short hints beside the controls while you learn."), S.get("hints", true), func(v): S["hints"] = v)
+	_switch(_row(col, "ride", "Left-handed", "Walk with the right thumb; the buttons move to the left."), Game.lefty(), func(v):
+		S["lefty"] = v
+		keep.call())
+	_switch(_row(col, "heart", "Gentle fighting", "Your beast holds back the last blow once the bond is 25."), Game.P.get("gentle", true), func(v):
+		Game.P["gentle"] = v
+		keep.call())
+	_switch(_row(col, "el:stone", "Camera shake", "A jolt when heavy blows land."), Game.P.get("shake", true), func(v):
+		Game.P["shake"] = v
+		keep.call())
+	_switch(_row(col, "talk", "Guidance", "Short hints beside the controls while you learn."), S.get("hints", true), func(v):
+		S["hints"] = v
+		keep.call())
 	Kit.heading(col, "Picture")
 	var q := _row(col, "wx:clear", "Detail", "Takes effect the next time you start.")
 	for i in 3:
 		_choice(q, ["Low", "Medium", "High"][i], int(S.get("quality", Game.quality)) == i, func():
 			S["quality"] = i
+			keep.call()
 			again.call())
 	var u := _row(col, "satchel", "Text and button size")
 	for z in [["Small", 1.0], ["Normal", 1.15], ["Large", 1.3], ["Largest", 1.45]]:
 		_choice(u, z[0], absf(Game.ui_scale() - z[1]) <= 0.01, func():
 			S["ui"] = z[1]
+			keep.call()
 			Game.apply_ui()
 			again.call())
 	if journey:

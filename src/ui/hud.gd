@@ -21,6 +21,8 @@ var _flash_t := 0.0
 var _world: Control            # fades out while the ritual holds the screen
 var _rest: Control             # all of it but the compass and the task line: sinks back in quiet moments
 var _still := 0.0              # seconds since a finger, a key or a fight
+var _pulled := {}              # which triggers are squeezed
+var _stood := 0.0              # seconds the Warden has stood still and at peace
 var _near := false             # something wild is close enough to take a stone or food
 const QUIET_AFTER := 4.0
 const QUIET := 0.25
@@ -96,7 +98,7 @@ func _ready() -> void:
 	_touchp = HudTouch.new()
 	_touchp.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_rest.add_child(_touchp)
-	for k in ["beast", "m0", "m1", "m2", "m3", "throw", "bait", "lock", "jump", "dodge", "crouch", "ride", "menu"]:
+	for k in ["beast", "m0", "m1", "m2", "m3", "throw", "bait", "lock", "jump", "dodge", "crouch", "ride", "menu", "photo"]:
 		var b: HudButton = HudCompanion.new() if k == "beast" else HudButton.new()
 		b.visible = false
 		_rest.add_child(b)
@@ -168,10 +170,11 @@ func _layout() -> void:
 		btns["m%d" % i] = B.call(at.x, at.y, 30.0)
 	btns.merge({"throw": B.call(-258, -48, 40.0), "bait": B.call(-268, -140, 25.0), "lock": B.call(-220, -200, 25.0),
 		"jump": B.call(-42, -268, 27.0), "dodge": B.call(-108, -266, 23.0), "crouch": B.call(-176, -262, 21.0),
-		"ride": B.call(-42, -334, 22.0), "menu": {"pos": Vector2(size.x - 42, 38), "r": 24.0}})
+		"ride": B.call(-42, -334, 22.0), "menu": {"pos": Vector2(size.x - 42, 38), "r": 24.0},
+		"photo": {"pos": Vector2(size.x - 42, 94), "r": 21.0}})
 	# left-handed: the action cluster changes sides, the satchel stays in its corner
 	var flip := Game.lefty()
-	if flip: for k in btns: if k != "menu": btns[k].pos.x = size.x - btns[k].pos.x
+	if flip: for k in btns: if not k in ["menu", "photo"]: btns[k].pos.x = size.x - btns[k].pos.x
 	if _strip != null and _strip.visible and _strip.more.is_finite():
 		btns["info"] = {"pos": _strip.position + _strip.more, "r": 32.0}
 	if hint != "":
@@ -181,9 +184,15 @@ func _layout() -> void:
 		btns["use"] = {"pos": at, "r": 34.0, "rect": Rect2(at - Vector2(_touchp.pill_width() * 0.5, 30), Vector2(_touchp.pill_width(), 60))}
 
 func _process(dt: float) -> void:
-	var pad := Game.safe_pad()
-	offset_left = pad.x
-	offset_right = -pad.y
+	var edge := Game.safe_edges()
+	offset_left = edge.x
+	offset_top = edge.y
+	offset_right = -edge.z
+	offset_bottom = -edge.w
+	_hurt.offset_left = -edge.x      # the red at the edges goes to the real edges
+	_hurt.offset_top = -edge.y
+	_hurt.offset_right = edge.z
+	_hurt.offset_bottom = edge.w
 	_flash_t += dt
 	_watch_banners(dt)
 	if is_instance_valid(_toasts):
@@ -195,8 +204,9 @@ func _process(dt: float) -> void:
 	if not is_visible_in_tree():
 		_still = 0.0
 		return
-	var turn := Vector2(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X), Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y))
+	var turn := Vector2(FocusNav.axis(JOY_AXIS_RIGHT_X), FocusNav.axis(JOY_AXIS_RIGHT_Y))
 	if turn.length() > 0.2 and not pl.busy: hints.device = "pad"; _look(turn * dt * 620.0)
+	_ritual.pad = hints.device == "pad"
 	var ritual := _ritual.refresh(bonding if is_instance_valid(bonding) else null, dt)
 	_world.modulate.a = move_toward(_world.modulate.a, 0.0 if ritual else 1.0, dt * 6.0)
 	_world.visible = _world.modulate.a > 0.01
@@ -247,7 +257,7 @@ func _hush(dt: float) -> void:
 
 func _input(e: InputEvent) -> void:
 	if e is InputEventScreenTouch or e is InputEventScreenDrag or e is InputEventKey or e is InputEventJoypadButton or (e is InputEventMouseButton) \
-		or (e is InputEventJoypadMotion and absf(e.axis_value) > 0.4) or (e is InputEventMouseMotion and e.button_mask != 0):
+		or (e is InputEventJoypadMotion and FocusNav.pushed(e, 0.4)) or (e is InputEventMouseMotion and e.button_mask != 0):
 		_still = 0.0
 
 # Whatever of the HUD lies over a fighting beast turns sheer until it has moved out from under it.
@@ -360,6 +370,9 @@ func _feed_buttons(dt: float) -> void:
 	_put("dodge", {"icon": "dodge", "tint": UI.INK, "on": danger, "next": _beat() if danger else -1.0}, dt, _war)
 	_put("crouch", {"icon": "crouch", "tint": UI.INK, "on": pl.crouching}, dt, _wild or pl.crouching)
 	_put("menu", {"icon": "satchel", "tint": UI.INK}, dt)
+	# a small camera once the Warden has stood still a moment, out of any fight
+	_stood = _stood + dt if not _war and pl.grounded and not pl.riding and not pl.swimming and not pl.climbing and pl.speed_now < 0.1 else 0.0
+	_put("photo", {"icon": "camera", "tint": UI.INK}, dt, _stood > 1.2)
 	_put("ride", {"icon": "ride", "tint": UI.INK, "on": pl.riding}, dt, alive and c.def.ride)
 	# out of a fight the controls stand back; a fight or a finger brings them forward
 	_fight = 4.0 if pl.lock != null or P.hp < _last_hp - 0.5 else maxf(0.0, _fight - dt)
@@ -385,10 +398,13 @@ func _unhandled_input(e: InputEvent) -> void:
 	if pl == null or not visible: return
 	if e is InputEventScreenTouch or e is InputEventScreenDrag: hints.device = "touch"
 	elif e is InputEventKey or (e is InputEventMouseButton and e.device != InputEvent.DEVICE_ID_EMULATION): hints.device = "keys"
-	elif e is InputEventJoypadButton or (e is InputEventJoypadMotion and absf(e.axis_value) > 0.4): hints.device = "pad"
+	elif e is InputEventJoypadButton or (e is InputEventJoypadMotion and FocusNav.pushed(e, 0.4)): hints.device = "pad"
 	e = make_input_local(e)
 	if bonding and is_instance_valid(bonding) and bonding.phase in ["pulse", "wait", "hush"]:
-		if (e is InputEventScreenTouch and e.pressed) or (e is InputEventMouseButton and e.pressed and not DisplayServer.is_touchscreen_available()) or (e is InputEventKey and e.pressed and not e.echo and e.physical_keycode in [KEY_SPACE, KEY_F, KEY_E]): bonding.tap()
+		# a finger, a real click (not the one a finger pretends to make), a key, or A, X or the right shoulder
+		if (e is InputEventScreenTouch and e.pressed) or (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and e.device != InputEvent.DEVICE_ID_EMULATION) \
+			or (e is InputEventKey and e.pressed and not e.echo and e.physical_keycode in [KEY_SPACE, KEY_F, KEY_E]) \
+			or (e is InputEventJoypadButton and e.pressed and e.button_index in [JOY_BUTTON_A, JOY_BUTTON_X, JOY_BUTTON_RIGHT_SHOULDER]): bonding.tap()
 		return
 	if e is InputEventScreenTouch: _touch(e.index, e.position, e.pressed)
 	elif e is InputEventScreenDrag:
@@ -397,8 +413,8 @@ func _unhandled_input(e: InputEvent) -> void:
 		elif e.index == look_id: _looking = e.position; _look(e.relative)
 	elif e is InputEventMouseMotion and (e.button_mask & (MOUSE_BUTTON_MASK_RIGHT | MOUSE_BUTTON_MASK_MIDDLE) or look_id == -2): _look(e.relative)
 	elif e is InputEventMouseButton:
-		if e.button_index == MOUSE_BUTTON_WHEEL_UP: _zoom(pl.cam_dist - 0.4)
-		elif e.button_index == MOUSE_BUTTON_WHEEL_DOWN: _zoom(pl.cam_dist + 0.4)
+		if e.button_index == MOUSE_BUTTON_WHEEL_UP: _zoom(pl.cam_dist - 0.4); Prefs.write(Game.P)
+		elif e.button_index == MOUSE_BUTTON_WHEEL_DOWN: _zoom(pl.cam_dist + 0.4); Prefs.write(Game.P)
 		elif e.button_index == MOUSE_BUTTON_LEFT and e.device != InputEvent.DEVICE_ID_EMULATION:
 			if e.pressed: 
 				if not _press_at(e.position, -2): look_id = -2
@@ -409,6 +425,11 @@ func _unhandled_input(e: InputEvent) -> void:
 			JOY_BUTTON_START: "menu", JOY_BUTTON_BACK: "map"}.get(e.button_index, "")
 		if j == "jump": pl.jump_held = e.pressed
 		if j != "" and e.pressed: act(j)
+	elif e is InputEventJoypadMotion and e.axis in [JOY_AXIS_TRIGGER_LEFT, JOY_AXIS_TRIGGER_RIGHT]:
+		# the triggers: left mounts and dismounts, right opens what is known of the foe
+		var held_now: bool = e.axis_value > 0.5
+		if held_now and not _pulled.get(e.axis, false): act("ride" if e.axis == JOY_AXIS_TRIGGER_LEFT else "info")
+		_pulled[e.axis] = held_now
 	elif e is InputEventKey and not e.echo:
 		var k: String = {KEY_SPACE: "jump", KEY_1: "m0", KEY_2: "m1", KEY_3: "m2", KEY_4: "m3", KEY_F: "throw", KEY_E: "use", KEY_Q: "lock", KEY_C: "crouch", KEY_R: "ride", KEY_TAB: "menu", KEY_M: "map", KEY_ESCAPE: "menu", KEY_X: "beast", KEY_B: "bait", KEY_CTRL: "dodge", KEY_ALT: "dodge"}.get(e.physical_keycode, "")
 		if k == "jump": pl.jump_held = e.pressed
@@ -424,6 +445,7 @@ func _touch(i: int, p: Vector2, down: bool) -> void:
 		elif pinch_id == -1 and across > 0.5 and (1.0 - _looking.x / size.x if Game.lefty() else _looking.x / size.x) > 0.5: pinch_id = i; _pinching = p
 	else:
 		if i == stick_id: stick_id = -1; pl.move_in = Vector2.ZERO; pl.sprint = false
+		if i in [pinch_id, look_id] and pinch_id != -1: Prefs.write(Game.P)      # the pinch is over: keep the distance
 		if i == pinch_id: pinch_id = -1
 		elif i == look_id:
 			look_id = pinch_id      # the finger that stays goes on looking
@@ -470,6 +492,7 @@ func _look(r: Vector2) -> void:
 func act(k: String) -> void:
 	if pl.busy and k != "menu" or pl.downed: return
 	match k:
+		"photo": main.photo.open()
 		"info": _strip.open = not _strip.open
 		"jump": pl.jump()
 		"dodge": pl.dodge()

@@ -296,6 +296,10 @@ func guide() -> void:
 	await chart()
 	await leafing()
 	await quiet()
+	await picture()
+	await pad_and_bubbles()
+	await notch_and_prefs()
+	await holding()
 	await pads()
 
 ## The big moments wait for quiet, take the lens, give it back on a tap; without a picture they are words.
@@ -559,3 +563,93 @@ func quiet() -> void:
 	b.bond = 40.0; ok(Game.wants_food(b, "sweet_berry"), "one still bonding does"); b.bond = bond; b.hp = hp
 	Game.P.hp = Game.max_hp(); Game.P.food = 100.0; Game.P.inv["sweet_berry"] = 2
 	ok(not Game.use_self("sweet_berry") and Game.count("sweet_berry") == 2, "nobody eats when full, and nothing is spent")
+
+# picture mode: opens at peace, poses both, and gives back the lens, the clock and the HUD as they were
+func picture() -> void:
+	var photo: PhotoMode = M.photo
+	var pl: Player = M.player
+	calm(); await frames(30)
+	var cam := pl.get_viewport().get_camera_3d()
+	var c := pl.companion
+	var was := [pl.cam_yaw, pl.cam_pitch, pl.cam_dist, M.hud.visible, pl.busy, c.process_mode, c.model.pose]
+	var clock: float = Game.P.clock
+	for i in 4: M.hud._process(0.5)
+	ok(M.hud._b.photo.visible or M.hud._war, "standing still at peace brings a small camera")
+	pl.set_lock(c)
+	ok(not photo.open(), "no pictures with a foe held")
+	pl.set_lock(null)
+	ok(photo.open() and not M.hud.visible and pl.get_viewport().get_camera_3d() == photo.lens, "a picture: the HUD gone, a lens of its own")
+	var arm: int = pl._b.arm1
+	await frames(20)
+	var rest := pl.skel.get_bone_pose_rotation(arm)
+	for p in PhotoMode.WARDEN:
+		photo.set_warden(p[0]); await frames(12)
+		ok(photo.warden_pose == p[0], "the Warden can %s" % p[1])
+	photo.set_warden("wave"); await frames(30)
+	ok(pl.skel.get_bone_pose_rotation(arm).angle_to(rest) > 1.0, "a raised arm in the wave")
+	for p in PhotoMode.BEAST:
+		if photo.beast_pose != p[0]: photo.set_beast(p[0])
+		await frames(8)
+		ok(c.model.pose == {"look": "idle", "sit": "sit", "proud": "alert", "sleep": "sleep"}[p[0]], "the companion: %s" % p[1])
+	photo.set_hour(0.02)
+	ok(Game.world.hour == 0.02 and absf(Game.P.clock - clock) < 0.01, "the hour turns in the picture, not in the world")
+	for i in 3: photo.next_frame()
+	ok(photo.frame == 0, "three frames and round again")
+	photo.turn(1.0); photo.zoom(100.0); ok(photo.dist <= 16.0, "the zoom stays within bounds")
+	photo.close(); await frames(3)
+	ok(pl.get_viewport().get_camera_3d() == cam and [pl.cam_yaw, pl.cam_pitch, pl.cam_dist, M.hud.visible, pl.busy, c.process_mode] == was.slice(0, 6), "closing gives back lens, HUD and companion exactly")
+	ok(Game.world.hour < 0.0 and absf(Game.P.clock - clock) < 0.01, "and the clock")
+	var img := Image.create_empty(8, 8, false, Image.FORMAT_RGBA8)
+	var said := PhotoMode.keep(img)
+	ok(said.begins_with("Saved: ") and FileAccess.file_exists(said.substr(7)), "a picture is kept and its place told: %s" % said)
+
+# the ritual by controller and by a real click; a resting trigger; M shuts the map again
+func pad_and_bubbles() -> void:
+	calm(); await frames(5)
+	var hud := M.hud
+	var r := Bonding.new(); Game.world.add_child(r); r.set_process(false); r.beast = Game.world.eco.spawn("flora_grazor", 3, M.player.global_position + Vector3(6, 0, 0)); r.beast.set_process(false); r._m = MeshInstance3D.new(); r.add_child(r._m); hud.bonding = r
+	var press := func(e: InputEvent): r.phase = "pulse"; r.ring = 0.5; var was := r.hits.size(); hud._unhandled_input(e); return r.hits.size() > was
+	for b in [JOY_BUTTON_A, JOY_BUTTON_X, JOY_BUTTON_RIGHT_SHOULDER]:
+		var e := InputEventJoypadButton.new(); e.button_index = b; e.pressed = true; r.hits.clear(); r.pulses = 0
+		ok(press.call(e), "the ritual answers controller button %d" % b)
+	var click := InputEventMouseButton.new(); click.button_index = MOUSE_BUTTON_LEFT; click.pressed = true; r.hits.clear(); r.pulses = 0
+	ok(press.call(click), "and a real click, touchscreen or not")
+	var fake: InputEventMouseButton = click.duplicate(); fake.device = InputEvent.DEVICE_ID_EMULATION
+	ok(not press.call(fake), "but not the click a finger pretends to make")
+	hud.bonding = null; r.beast.queue_free(); r.queue_free()
+	var rest := InputEventJoypadMotion.new(); rest.axis = JOY_AXIS_TRIGGER_LEFT; rest.axis_value = -1.0
+	ok(not FocusNav.pushed(rest, 0.4), "a resting trigger pushes nothing")
+	var key := InputEventKey.new(); key.physical_keycode = KEY_M; key.pressed = true
+	M.menu.open("Map"); await frames(3); M.nav._input(key); await frames(2)
+	ok(not M.menu.visible, "M shuts the map again")
+
+# a notch is kept clear of, a narrow satchel still has a column, settings live in their own file
+func notch_and_prefs() -> void:
+	calm()
+	Game.test_edges = Vector4(60, 20, 30, 10); await frames(4)
+	ok(M.hud.position.is_equal_approx(Vector2(60, 20)), "the HUD stands clear of the notch: %s" % M.hud.position)
+	M.menu.open("Bag"); await frames(3)
+	ok(M.menu.position.is_equal_approx(Vector2(60, 20)), "and so does the journal")
+	M.menu.toggle(); Game.test_edges = Vector4.ZERO; await frames(3)
+	ok(MenuItems.shelf_layout(Vector2(10, 400), [3, 2]).cols == 1, "even a sliver of a shelf has a column")
+	var was: bool = Game.lefty()
+	Game.P.settings["lefty"] = true; Game.P["shake"] = false; Prefs.write(Game.P)
+	var fresh := {"settings": {"vol": 0.8}}; Prefs.read(fresh)
+	ok(fresh.settings.lefty == true and fresh.shake == false, "settings are kept without a journey")
+	Game.P.settings["lefty"] = was; Game.P["shake"] = true; Prefs.write(Game.P)
+
+# alone, the journal and a talk hold the world still; closing them lets it go
+func holding() -> void:
+	calm(); await frames(5)
+	var tree := M.get_tree()
+	ok(not tree.paused, "the world runs while you walk")
+	M.menu.open("Bag"); await frames(3)
+	var clock: float = Game.P.clock
+	await frames(20)
+	ok(tree.paused and Game.P.clock == clock and not Game.world.can_process() and M.menu.can_process() and Sfx.can_process(), "the journal holds the world, not itself or the music")
+	M.menu.toggle(); await frames(3)
+	ok(not tree.paused and Game.world.can_process(), "and lets go")
+	M.dialog.say("Camp", "A word.", [["Close", func(): pass]]); await frames(3)
+	ok(tree.paused and M.player.can_process() and M.dialog.can_process(), "a talk holds the world but not the Warden")
+	M.dialog.visible = false; M.player.busy = false; M.hud.visible = true; await frames(3)
+	ok(not tree.paused and M.player.process_mode == Node.PROCESS_MODE_INHERIT, "and all is as it was")

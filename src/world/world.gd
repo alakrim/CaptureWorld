@@ -517,11 +517,12 @@ func hide_prop(i: int) -> void:
 func shake_prop(q: Dictionary) -> void:
 	if q.has("mm"): var tw := create_tween(); tw.tween_method(func(a: float): q.mm.set_instance_transform(q.mi, _xf(q) * Transform3D(Basis(Vector3.FORWARD, sin(a * 30.0) * 0.05 * (1.0 - a)))), 0.0, 1.0, 0.35)
 
+var hour := -1.0               # a picture may be lit for another hour than the world is at
 func _process(dt: float) -> void:
 	if headless: return
 	Game.adapt(dt)
 	_t += dt
-	var c: float = Game.P.clock; var ang := (c - 0.25) * TAU; var alt := sin(ang); var day := smoothstep(-0.16, 0.10, alt); var gold := smoothstep(0.0, 0.75, 1.0 - absf(alt - 0.10) / 0.36)
+	var c: float = hour if hour >= 0.0 else Game.P.clock; var ang := (c - 0.25) * TAU; var alt := sin(ang); var day := smoothstep(-0.16, 0.10, alt); var gold := smoothstep(0.0, 0.75, 1.0 - absf(alt - 0.10) / 0.36)
 	var B: Dictionary = DB.biomes[Game.biome]; weather = Game.weather_in(Game.biome); var k := clampf(dt * 0.5, 0.0, 1.0) if _t > 0.3 else 1.0
 	var over: float = {"rain": .85, "storm": 1.0, "fog": .55, "snow": .7, "ashfall": .8, "sandstorm": .6}.get(weather, 0.0); var dark: float = B.get("dark", 0.0)
 	var T := {"fog": Color(B.fog), "sky": Color(B.sky), "amb": Color(B.ambient)}

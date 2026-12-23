@@ -43,12 +43,13 @@ func refresh(pl: Player, view: Vector2, dt: float) -> void:
 	var w: float = 44.0 + maxf(name_w + 6.0 + 20.0 * t.def.elements.size(), 120.0)
 	var h := H + (18.0 if not t.status.is_empty() or t.winded > 0.0 else 0.0)
 	state["w"] = w
-	var s := pl.cam.unproject_position(top)
+	var here := (get_parent() as Control).get_global_transform().affine_inverse()      # the HUD stands clear of the notch
+	var s := here * pl.cam.unproject_position(top)
 	var at := Vector2(s.x - w * 0.5, s.y - h - 6.0)
 	if at.y < 62.0:
 		# no room above: stand beside the beast, clear of its width on screen
-		var edge := pl.cam.unproject_position(t.mid() + pl.cam.global_basis.x * t.model.radius() * 1.15)
-		var reach := absf(edge.x - pl.cam.unproject_position(t.mid()).x) + 12.0
+		var edge := here * pl.cam.unproject_position(t.mid() + pl.cam.global_basis.x * t.model.radius() * 1.15)
+		var reach := absf(edge.x - (here * pl.cam.unproject_position(t.mid())).x) + 12.0
 		at = Vector2(s.x + reach if s.x + reach + w < view.x - 12.0 else s.x - reach - w, 62.0)
 	at.x = clampf(at.x, 8.0, view.x - w - 8.0)
 	at.y = clampf(at.y, 62.0, view.y - 230.0)
