@@ -75,6 +75,22 @@ static func _tastes(col: Node, keys: Array, good: bool, known: bool) -> void:
 			if not known: UI.text(c, at + Vector2(0, 8), "?", 22, Color(UI.PARCH, 0.45), 1, UI.display(), false)
 			else: for i in mini(2, words.size()): UI.text(c, Vector2(at.x, 66 + i * 16.0), words[i], 16, UI.PARCH, 1, null, false))
 
+const SKIES := {"clear": "Clear skies", "rain": "Rain", "storm": "Storm", "fog": "Fog", "snow": "Snow", "ashfall": "Falling ash", "sandstorm": "Sandstorm", "aurora": "Aurora"}
+const DIETS := {"carnivore": "Eats flesh", "herbivore": "Eats plants", "omnivore": "Eats anything", "mineral": "Feeds on stone", "energy": "Feeds on light and heat"}
+const LIVES := {"solitary": "lives alone", "pair": "lives in pairs", "pack": "hunts in packs", "herd": "keeps to herds", "flock": "flies in flocks", "swarm": "moves in swarms"}
+const RIDES := {"ground": "Carries you overland", "water": "Carries you on water", "flying": "Carries you through the air"}
+
+# Other beasts by name, or as a dark shape where none has been met.
+static func _kin(col: Node, lead: String, ids: Array) -> void:
+	if ids.is_empty(): return
+	var row := Kit.flow(col, 6)
+	var l := Kit.label(row, lead, 16, UI.FADED)
+	l.custom_minimum_size = Vector2(86, 30)
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	for i: String in ids:
+		var seen: bool = Game.P.seen.has(i)
+		Kit.chip(row, DB.beasts[i].name if seen else "Not yet met", "paw", Color("#c8b088") if seen else Color("#7a8a84"))
+
 ## The beasts that can be leafed through from here, in the order of the list left behind.
 static func leaves(land: String) -> Array:
 	return DB.order.filter(func(i): return Game.P.seen.has(i) and (land == "" or DB.beasts[i].habitat.biomes[0] == land))
@@ -145,6 +161,7 @@ static func _entry(m: GameMenu, id: String) -> void:
 		Kit.chip(h, d.ecology.temperament.capitalize(), "paw", Color("#c8b088"))
 		Kit.chip(h, DB.item_name(d.capture.preferred_bait), "item:" + d.capture.preferred_bait, Color("#e89ab0"))
 		Kit.label(col, d.capture.condition, 17, UI.GOOD, null, true)
+		Kit.label(col, "A %s. Offer %s first; a weakened, calm beast says yes more often." % [d.ecology.temperament + " one", DB.item_name(d.capture.preferred_bait)], 16, UI.PARCH, null, true)
 		var weak := Kit.flow(col, 6)
 		var lead := Kit.label(weak, "Weak to", 16, UI.FADED)
 		lead.custom_minimum_size = Vector2(68, 30)
@@ -157,17 +174,35 @@ static func _entry(m: GameMenu, id: String) -> void:
 	var hour: String = d.habitat.active
 	Kit.chip(lands, {"day": "By day", "night": "By night", "dawn_dusk": "Dawn and dusk"}.get(hour, "Any hour"), "wx:night" if hour == "night" else "wx:clear", Color("#e8c878"))
 	Kit.label(col, ", ".join(d.habitat.spots).capitalize(), 16, UI.FADED, null, true)
+	var skies := Kit.flow(col, 6)
+	for w: String in d.habitat.weather: Kit.chip(skies, SKIES.get(w, w.capitalize()), HudSky.icon_of(w, hour == "night"), Color("#b8d4ee"))
+	if known:
+		Kit.heading(col, "Food and foes")
+		Kit.label(col, "%s  ·  %s" % [DIETS.get(d.ecology.diet, d.ecology.diet.capitalize()), LIVES.get(d.ecology.social, "")], 16, UI.PARCH, null, true)
+		_kin(col, "Hunts", d.ecology.prey)
+		_kin(col, "Hunted by", DB.order.filter(func(i): return id in DB.beasts[i].ecology.prey))
+		Kit.heading(col, "Strengths")
+		for s in [["Health", "hp", UI.HP], ["Attack", "atk", Color("#f09a54")], ["Defence", "def", Color("#8fb4e0")], ["Speed", "spd", Color("#9fe0b0")], ["Focus", "focus", Color("#c8a0ee")]]:
+			Kit.stat(col, s[0], str(int(d.stats[s[1]])), minf(1.0, float(d.stats[s[1]]) / 140.0), s[2])
+		Kit.heading(col, "What it gives")
+		var gives := Kit.flow(col, 6)
+		for q in d.drops: Kit.chip(gives, DB.item_name(q.item), "item:" + q.item, Color("#e8c878"))
+		var works := Kit.flow(col, 6)
+		for j: String in d.work: Kit.chip(works, "%s %s" % [j.capitalize(), "I".repeat(int(d.work[j]))], "item:" + Game.JOB_YIELD[j], Color("#8fc8a8"))
+		Kit.chip(works, RIDES.get(str(d.ride), "Not ridden"), "ride" if d.ride else "cross", Color("#8fc8e8") if d.ride else Color("#8a9a90"))
 	if d.evolution:
 		var to: String = d.evolution.to
 		Kit.heading(col, "Grows into")
 		var seen: bool = P.seen.has(to)
 		var next := Kit.art(col, Vector2(0, 64), func(c: Control):
 			Kit.medal(c, Vector2(34, 32), 29, c.tex, DB.el_color(DB.beasts[to].elements[0]), Color(UI.BRASS, 0.7), seen, 1.6)
-			UI.text(c, Vector2(74, 30), DB.beasts[to].name if seen else "?", 20, UI.CREAM if seen else UI.FADED, 0, UI.display(), false)
-			if got: UI.text(c, Vector2(74, 52), "Level %d  ·  Bond %d" % [d.evolution.level, d.evolution.bond], 16, UI.PARCH, 0, null, false))
+			UI.text(c, Vector2(74, 30), DB.beasts[to].name if seen else "?", 20, UI.CREAM if seen else UI.FADED, 0, UI.display(), false))
 		next.tex = UI.head(to)
 		next.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		if got and d.evolution.condition: Kit.label(col, d.evolution.condition, 16, UI.PARCH, null, true)
+		if known:
+			var need := "Level %d, bond %d" % [d.evolution.level, d.evolution.bond]
+			if d.evolution.item: need += ", " + DB.item_name(d.evolution.item)
+			Kit.label(col, need + ("." if not d.evolution.condition else ". " + d.evolution.condition), 16, UI.PARCH, null, true)
 	Kit.heading(col, "Field notes")
 	Kit.label(col, d.lore, 17, UI.CREAM, null, true)
 	m.keep_scroll("entry" + id, col)

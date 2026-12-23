@@ -17,6 +17,9 @@ static func build(m: GameMenu) -> void:
 	if P.party.is_empty():
 		Kit.label(m.body, "No beast walks with you yet.", 20, UI.PARCH)
 		return
+	if m._box and not P.box.is_empty():
+		_camp(m)
+		return
 	var b := find(m._sel)
 	if b.is_empty(): b = Game.active_beast() if not Game.active_beast().is_empty() else P.party[0]
 	var d: Dictionary = DB.beasts[b.id]
@@ -30,10 +33,16 @@ static func build(m: GameMenu) -> void:
 	var row := Kit.strip(left, 76, 6)
 	for q in P.party: _medal(m, row, q, b, P.party.find(q) == int(P.active))
 	if not P.box.is_empty():
-		Kit.art(row, Vector2(34, 74), func(c: Control):
-			c.draw_line(Vector2(17, 10), Vector2(17, 64), Color(UI.BRASS, 0.55), 1.0)
-			UI.icon(c, "campfire", Vector2(17, 37), 24, UI.BRASS))
-	for q in P.box: _medal(m, row, q, b, false)
+		# the camp has its own page, however many wait there; the one being looked at stands beside its door
+		var door := Kit.tile(row, Vector2(96, 76), func(c: Kit.Tile):
+			UI.plate(c, Rect2(2, 4, c.size.x - 4, c.size.y - 8), Color(UI.DEEP, 0.75), Color(UI.BRASS, 0.7), 12.0)
+			UI.icon(c, "campfire", Vector2(c.size.x * 0.5, 28), 28, UI.BRASS.lightened(0.2))
+			UI.text(c, Vector2(c.size.x * 0.5, 60), "Camp  %d" % P.box.size(), 17, UI.CREAM, 1, UI.bold(), false),
+			func():
+				m._box = true
+				m.again())
+		door.tooltip_text = "Camp"
+		if b in P.box: _medal(m, row, b, b, false)
 	m.keep_scroll("party", row)
 	m.stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	m.stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -143,6 +152,96 @@ static func _medal(m: GameMenu, row: Node, q: Dictionary, sel: Dictionary, lead:
 			m.again())
 	t.tex = UI.head(q.id)
 	t.selected = q == sel
+
+# ---- the camp, all of it at once ----
+const SORTS := ["Newest", "Level", "Name", "Element"]
+
+## The camp's beasts that pass the filters, in the chosen order.
+static func camp_list(find: Dictionary) -> Array:
+	var out: Array = Game.P.box.filter(func(q):
+		var d: Dictionary = DB.beasts[q.id]
+		return (find.el == "" or find.el in d.elements) and (find.land == "" or find.land in d.habitat.biomes) \
+			and (not find.ride or d.ride) and (find.name == "" or Game.bname(q).to_lower().contains(find.name.to_lower()) or String(d.name).to_lower().contains(find.name.to_lower())))
+	out.reverse()
+	match int(find.sort):
+		1: out.sort_custom(func(a, b): return a.level > b.level)
+		2: out.sort_custom(func(a, b): return Game.bname(a).naturalnocasecmp_to(Game.bname(b)) < 0)
+		3: out.sort_custom(func(a, b): return [DB.beasts[a.id].elements[0], -a.level] < [DB.beasts[b.id].elements[0], -b.level])
+	return out
+
+static func _camp(m: GameMenu) -> void:
+	var find := m._find
+	var P: Dictionary = Game.P
+	var head := Kit.hbox(m.body, 8)
+	Kit.thumb(Kit.button(head, "With you", func():
+		m._box = false
+		m.again(), false, true, "back"))
+	# only what is to be found in camp is offered
+	var lands := [""]
+	var els := [""]
+	for q in P.box:
+		for l in DB.beasts[q.id].habitat.biomes: if not l in lands: lands.append(l)
+		for e in DB.beasts[q.id].elements: if not e in els: els.append(e)
+	Kit.thumb(Kit.button(head, "Sort: " + SORTS[int(find.sort)], func():
+		find.sort = (int(find.sort) + 1) % SORTS.size()
+		m.again()))
+	Kit.thumb(Kit.button(head, "Anywhere" if find.land == "" else DB.biomes[find.land].name, func():
+		find.land = lands[(lands.find(find.land) + 1) % lands.size()]
+		m.again(), find.land != "", true, "pin"))
+	Kit.thumb(Kit.button(head, "Rideable", func():
+		find.ride = not find.ride
+		m.again(), find.ride, true, "ride"))
+	var f := LineEdit.new()
+	f.text = find.name
+	f.placeholder_text = "Name"
+	f.max_length = Game.NAME_MAX
+	f.custom_minimum_size = Vector2(130, Kit.THUMB)
+	f.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(f)
+	var strip := Kit.strip(m.body, 56, 6)
+	for e: String in els:
+		var word: String = "All" if e == "" else DB.elements.names[e]
+		var col: Color = UI.BRASS if e == "" else DB.el_color(e)
+		var t := Kit.tile(strip, Vector2(UI.width(word, 17, UI.bold()) + 46.0, 52), func(c: Kit.Tile):
+			UI.plate(c, Rect2(1, 2, c.size.x - 2, c.size.y - 4), Color(col.darkened(0.6), 0.95) if c.selected else Color(UI.DEEP, 0.7), Color(col, 0.95 if c.selected else 0.4), 10.0)
+			UI.icon(c, "paw" if e == "" else "el:" + e, Vector2(19, c.size.y * 0.5), 20, col.lightened(0.35), false)
+			UI.text(c, Vector2(34, c.size.y * 0.5 + 6), word, 17, UI.CREAM, 0, UI.bold(), false),
+			func():
+				find.el = e
+				m.again())
+		t.selected = find.el == e
+	m.keep_scroll("campels", strip)
+	var sheet := Kit.sheet(m.body, 10)
+	sheet.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var col := Kit.scroll(sheet)
+	var g := Kit.flow(col, 6)
+	var fill := func():
+		for c in g.get_children():
+			g.remove_child(c)
+			c.queue_free()
+		var shown := camp_list(find)
+		m.note("%d of %d in camp" % [shown.size(), P.box.size()])
+		for q: Dictionary in shown:
+			var d: Dictionary = DB.beasts[q.id]
+			var t := Kit.tile(g, Vector2(100, 112), func(c: Kit.Tile):
+				var at := Vector2(c.size.x * 0.5, 44)
+				Kit.medal(c, at, 36, c.tex, DB.el_color(d.elements[0]), Color(UI.BRASS, 0.7), true, 1.6)
+				UI.diamond(c, at + Vector2(30, 24), 13.0, UI.INK, UI.BRASS)
+				UI.text(c, at + Vector2(30, 30), str(int(q.level)), 16, UI.CREAM, 1, UI.bold(), false)
+				if d.ride: UI.icon(c, "ride", at + Vector2(-32, -26), 17, UI.PARCH)
+				if q.job != "": UI.icon(c, "hammer", at + Vector2(-32, 24), 16, UI.PARCH)
+				UI.text(c, Vector2(at.x, 104), Game.bname(q), 16, UI.CREAM, 1, null, false),
+				func():
+					m._sel = q.uid
+					m._box = false
+					m.again())
+			t.tex = UI.head(q.id)
+		if shown.is_empty(): Kit.label(g, "Nobody in camp fits that.", 17, UI.FADED)
+	f.text_changed.connect(func(t: String):
+		find.name = t
+		fill.call())
+	fill.call()
+	m.keep_scroll("camp", col)
 
 static func _nature(m: GameMenu, col: Node, b: Dictionary, d: Dictionary) -> void:
 	var mx := float(Rules.stat(b, "hp"))

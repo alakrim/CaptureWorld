@@ -300,6 +300,8 @@ func guide() -> void:
 	await pad_and_bubbles()
 	await notch_and_prefs()
 	await holding()
+	await second_look()
+	await camp_grid()
 	await pads()
 
 ## The big moments wait for quiet, take the lens, give it back on a tap; without a picture they are words.
@@ -600,6 +602,11 @@ func leafing() -> void:
 	drag.call(-140.0); await frames(3); ok(m._sel == all[posmod(all.find("sowkin") + 1, 3)], "a swipe to the left turns to the next: %s" % m._sel)
 	drag.call(140.0); await frames(3); ok(m._sel == "sowkin", "and back to the right: %s" % m._sel)
 	drag.call(-20.0); await frames(3); ok(m._sel == "sowkin", "a small wobble turns nothing")
+	var spun: float = m.stage._spin
+	var down := InputEventMouseButton.new(); down.button_index = MOUSE_BUTTON_LEFT; down.pressed = true; down.position = Vector2(300, 200); m.stage._gui_input(down)
+	var move := InputEventMouseMotion.new(); move.position = Vector2(440, 200); m.stage._gui_input(move); m.stage._when -= 1000
+	var up: InputEventMouseButton = down.duplicate(); up.pressed = false; up.position = move.position; m.stage._gui_input(up); await frames(2)
+	ok(m._sel == "sowkin" and m.stage._spin != spun, "a slow drag turns the beast, not the leaf")
 	for i in 3: MenuBook.leaf(m, 1)
 	ok(m._sel == "sowkin", "round the whole shelf and home again")
 	m.toggle(); await frames(2)
@@ -712,3 +719,40 @@ func holding() -> void:
 	ok(tree.paused and M.player.can_process() and M.dialog.can_process(), "a talk holds the world but not the Warden")
 	M.dialog.visible = false; M.player.busy = false; M.hud.visible = true; await frames(3)
 	ok(not tree.paused and M.player.process_mode == Node.PROCESS_MODE_INHERIT, "and all is as it was")
+
+# left-handed things keep out of each other's way; a resting beast's level is not shown as the leader's;
+# the hour stays readable in the calm; dim words stay legible
+func second_look() -> void:
+	calm(); await frames(5)
+	var hud := M.hud
+	ok(hud._sky.visible == (hud._status.calm and not hud._war) and not hud._rest.is_ancestor_of(hud._sky), "a small clock and sky stay through the calm")
+	ok(UI.theme().get_color("font_disabled_color", "Button").a >= 0.58, "a button that cannot be pressed can still be read")
+	while Game.P.party.size() < 2: Game.P.party.append(Rules.new_beast("sowkin", 5))
+	Game.party_changed.emit(); M.moments.queue.clear()
+	Game.gain_beast_xp(Game.P.party[1 - int(Game.P.active)], 100000)
+	ok(M.moments.queue.filter(func(q): return q.kind == "level").is_empty(), "a resting beast's new level raises no scene")
+	Game.gain_beast_xp(Game.active_beast(), 100000)
+	ok(M.moments.queue.any(func(q): return q.kind == "level"), "the leader's does")
+	M.moments.queue.clear()
+	Game.P.settings["lefty"] = true; hud.hint = "Pick berries"; hud._layout()
+	ok(hud.btns.use.rect.position.x > HudQuest.W + 18, "left-handed, the action pill keeps clear of the task")
+	Game.P.settings["lefty"] = false; hud.hint = ""
+
+# ninety in camp: a grid with filters, and the way back
+func camp_grid() -> void:
+	calm()
+	var was: Array = Game.P.box.duplicate()
+	Game.P.box.clear()
+	for i in 90: Game.P.box.append(Rules.new_beast(DB.order[i % DB.order.size()], 1 + i % 30))
+	var find := {"el": "", "land": "", "ride": false, "name": "", "sort": 1}
+	var all := MenuBeasts.camp_list(find)
+	ok(all.size() == 90 and all[0].level >= all[-1].level, "all ninety, highest first")
+	find.ride = true; ok(MenuBeasts.camp_list(find).all(func(q): return DB.beasts[q.id].ride), "only those that carry you")
+	find.ride = false; find.el = "ember"; ok(MenuBeasts.camp_list(find).all(func(q): return "ember" in DB.beasts[q.id].elements), "only embers")
+	find.el = ""; find.name = "sowk"; ok(MenuBeasts.camp_list(find).all(func(q): return q.id == "sowkin") and not MenuBeasts.camp_list(find).is_empty(), "found by name")
+	M.menu.open("Beasts"); M.menu._box = true; M.menu.again(); await frames(4)
+	walk("the camp")
+	M.menu.back(); await frames(3)
+	ok(M.menu.visible and not M.menu._box, "back leaves the camp, not the journal")
+	M.menu.toggle()
+	Game.P.box.assign(was)

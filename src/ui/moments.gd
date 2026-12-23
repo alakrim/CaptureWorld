@@ -22,10 +22,12 @@ func _ready() -> void:
 
 # Forms are remembered, so that a change of shape can begin with the old one.
 var _forms := {}
+var _levels := {}
 func _note_forms() -> void:
 	for b in Game.P.party + Game.P.box:
 		if _forms.has(b.uid) and _forms[b.uid] != b.id: _was[b.id] = _forms[b.uid]
 		_forms[b.uid] = b.id
+		_levels[b.uid] = int(b.level)
 
 func _on_journal(ev: String, id: String, _n: float, _info: Dictionary) -> void:
 	if ev == "capture" and DB.beasts.has(id):
@@ -46,6 +48,11 @@ func _on_journal(ev: String, id: String, _n: float, _info: Dictionary) -> void:
 func _on_leveled(what: String) -> void:
 	var b := Game.active_beast()
 	if b.is_empty(): return
+	if what == "beast":
+		# whose level was it? one resting at your side or in camp is told in words (the toast), not on the stage
+		var grown: Array = (Game.P.party + Game.P.box).filter(func(q): return _levels.has(q.uid) and int(q.level) > _levels[q.uid])
+		for q in grown: _levels[q.uid] = int(q.level)
+		if not grown.is_empty() and not grown.any(func(q): return q.uid == b.uid): return
 	var text := "Warden level %d" % Game.P.level if what == "warden" else "Level %d" % b.level
 	# several levels at once are one moment
 	for q in queue:

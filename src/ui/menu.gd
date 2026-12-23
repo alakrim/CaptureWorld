@@ -19,6 +19,8 @@ var _renaming := ""           # uid of the beast whose name is being typed
 var _draft := ""
 var _part := 0                   # section of the beast page
 var _land := ""                  # bestiary filter
+var _box := false                # the camp's beasts, all at once
+var _find := {"el": "", "land": "", "ride": false, "name": "", "sort": 0}    # how the camp is being looked through
 var _confirm := ""
 var _ip := "192.168.1."
 var _dirty := false
@@ -55,6 +57,7 @@ func _ready() -> void:
 		var b := Kit.tile(rail, Vector2(RAIL, 46), func(c: Kit.Tile): _draw_tab(c, ICONS[i], t), func():
 			_sel = ""
 			_item = ""
+			_box = false
 			show_tab(t))
 		b.size_flags_vertical = SIZE_EXPAND_FILL
 		_tabs[t] = b
@@ -143,11 +146,13 @@ func back() -> void:
 	if _renaming != "": _renaming = ""; again()
 	elif _confirm != "": _confirm = ""; again()
 	elif tab == "Bestiary" and DB.beasts.has(_sel): _sel = ""; again()
+	elif tab == "Beasts" and _box: _box = false; again()
 	else: toggle()
 
 func open(t: String) -> void:
 	_sel = ""
 	_item = ""
+	_box = false
 	if visible: show_tab(t)
 	else:
 		tab = t

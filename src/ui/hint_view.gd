@@ -94,7 +94,7 @@ func _ahead(b: Beast) -> bool:
 func _anchor(id: String) -> Array:
 	var button := {"dodge": "dodge", "bond": "throw", "skill": "m0", "command": "beast", "call": "beast", "talk": "use", "crouch": "crouch",
 		"bait": "bait", "berry": "use", "camp": "menu", "craft": "use", "map": "menu", "rest": "use", "weary": "beast"}
-	if id == "look": return [Vector2(size.x * 0.66, size.y * 0.68), 24.0]      # low and small: the middle is for the land
+	if id == "look": return [Vector2(size.x * (0.34 if Game.lefty() else 0.66), size.y * 0.68), 24.0]      # low and small: the middle is for the land
 	if id in ["move", "run", "chase"]: return [Vector2(size.x - 136 if Game.lefty() else 136.0, size.y - 122), 62.0]
 	var k: String = button[id]
 	if not hud.btns.has(k): return []
@@ -182,7 +182,7 @@ func _draw() -> void:
 	var h := 36.0
 	var p: Vector2                 # middle of the tag
 	if free: p = Vector2(size.x * 0.5, size.y - 130.0)
-	elif current in ["move", "run"]: p = at + Vector2(minf(w * 0.5, 160.0) - 20.0, -128)
+	elif current in ["move", "run"]: p = at + Vector2((minf(w * 0.5, 160.0) - 20.0) * (-1.0 if Game.lefty() else 1.0), -128)
 	elif current == "look": p = at + Vector2(0, -56)
 	elif at.y < 110.0: p = Vector2(at.x - w * 0.5 - _r - 8.0, at.y + _r + 34.0)
 	elif current in ["talk", "berry", "craft", "rest"]: p = at + Vector2(0, -68)

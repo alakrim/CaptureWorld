@@ -70,18 +70,19 @@ beast's *primary* home. Run `python3 tools/validate_data.py` after every edit. T
 | | common | uncommon | rare | epic | mythic |
 |---|---|---|---|---|---|
 | stage 1 | 230-270 | 250-290 | 270-310 | 300-340 | n/a |
-| stage 2 | 320-360 | 340-380 | 360-400 | 390-430 | n/a |
+| stage 2 | 320-360 | 340-380 | 360-430 | 390-430 | n/a |
 | stage 3 | 420-460 | 440-480 | 460-510 | 490-540 | n/a |
 | single | 300-360 | 340-400 | 400-460 | 460-520 | 580-640 |
 
 Each stat 20..180.
 
 ## Capture difficulty
-common 10-35 · uncommon 25-50 · rare 45-70 · epic 65-88 · mythic 92-100. Later stages sit higher in the band than earlier ones.
+common 10-35 · uncommon 25-50 · rare 45-70 · epic 65-88 · mythic 92-100. A gentle giant may sit well below its band: size is not temper. Later stages sit higher in the band than earlier ones.
 
 ## Roster targets
 - 150 total, 15 per biome. Exactly 10 mythics, one per biome, each the echo of that biome's Firstborn.
-- Rarity overall about: 55 common, 45 uncommon, 28 rare, 12 epic, 10 mythic.
+- Rarity overall about: 50 common, 46 uncommon, 32 rare, 12 epic, 10 mythic.
+- Size is not strength. At least one beast per land is small and dangerous, and at least one is large and mild.
 - About 35-42 evolution lines (mix of 2 and 3 stages); the rest single. All stages of a line live in one file.
 - A line's stages share an idea, a palette family and a primary element, and escalate features and size. They may change body plan.
 - At least 24 `flying` or `hover` beasts, spread over at least 7 biomes. At least 14 `water` beasts.

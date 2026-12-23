@@ -6,7 +6,7 @@ var id := ""
 var land := "verdant_vale"
 var shadow := false              # unknown beasts are a silhouette
 var framed := true
-var plate := false:              # the Bestiary's painted plate: a drag leafs through, and the size is shown
+var plate := false:              # the Bestiary's painted plate: a flick leafs through, a drag turns, the size is shown
 	set(v):
 		plate = v
 		if _size: _size.visible = v
@@ -33,6 +33,8 @@ var _spin := 0.55
 var _drag := -1.0
 var _idle := 0.0
 var _from := 0.0
+var _when := 0
+const FLICK := 250             # ms: quicker than this is a flick, slower turns the beast round
 var _moved := 0.0                # how far this press has travelled: little means a tap
 
 func _init() -> void:
@@ -120,12 +122,13 @@ func _gui_input(e: InputEvent) -> void:
 		if e.pressed:
 			_moved = 0.0
 			_from = e.position.x
+			_when = Time.get_ticks_msec()
 		elif _drag >= 0.0 and _moved < 8.0 and _m and not shadow and _m.pose != "fly": _m.habit(["hop", "wag", "shake"].pick_random())
-		elif _drag >= 0.0 and plate and absf(e.position.x - _from) > 60.0 and turned.is_valid(): turned.call(-1 if e.position.x > _from else 1)
+		elif _drag >= 0.0 and plate and absf(e.position.x - _from) > 90.0 and Time.get_ticks_msec() - _when < FLICK and turned.is_valid(): turned.call(-1 if e.position.x > _from else 1)      # a quick flick turns the leaf
 		_drag = e.position.x if e.pressed else -1.0
 		accept_event()
 	elif e is InputEventMouseMotion and _drag >= 0.0:
-		if not plate: _spin += (e.position.x - _drag) * 0.012
+		_spin += (e.position.x - _drag) * 0.012
 		_moved += absf(e.position.x - _drag)
 		_drag = e.position.x
 		_idle = 5.0

@@ -28,6 +28,7 @@ const QUIET_AFTER := 4.0
 const QUIET := 0.25
 var _status: HudStatus
 var _quest: HudQuest
+var _sky: HudSky
 var _compass: HudCompass
 var _plate: HudPlate
 var _strip: HudStrip
@@ -52,6 +53,7 @@ var _tip := []
 var _fight := 0.0              # seconds the controls stay bright after danger
 var _last_hp := 0.0
 
+const BANNER_ICONS := {"Verdance": "pin", "Morning": "campfire", "Rested": "campfire", "You wake by the fire": "campfire", "You fall": "heart", "The echo rests": "altar"}
 const VERBS := {"npc": "talk", "altar": "altar", "pick": "hand", "prop": "gather"}
 
 func _ready() -> void:
@@ -80,6 +82,10 @@ func _ready() -> void:
 	_quest.position = Vector2(18, 132)
 	_quest.size = Vector2(HudQuest.W, 10)
 	_world.add_child(_quest)
+	_sky = HudSky.new()
+	_sky.position = Vector2(14, 58)
+	_sky.size = Vector2(110, 22)
+	_world.add_child(_sky)
 	_compass = HudCompass.new()
 	_compass.set_anchors_and_offsets_preset(PRESET_TOP_WIDE)
 	_compass.offset_bottom = 90
@@ -150,7 +156,8 @@ func _watch_banners(dt: float) -> void:
 		if banner.begins_with("Echo of"):
 			over = "The altar wakes"
 			icon = "altar"
-		if icon == "diamond": icon = "levelup"
+		if icon == "diamond":
+			icon = BANNER_ICONS.get(banner, "paw")
 		_banner.push(banner, over, icon)
 	banner_t = maxf(0.0, banner_t - dt)
 	_last_banner = banner_t
@@ -180,7 +187,7 @@ func _layout() -> void:
 	if hint != "":
 		# high on the right, clear of whoever stands in the middle of the screen
 		var at: Vector2 = R + Vector2(-_touchp.pill_width() * 0.5 - 70.0, -334)
-		if flip: at.x = size.x - at.x
+		if flip: at.x = 300.0 + _touchp.pill_width() * 0.5      # past the cluster, clear of the task above it
 		btns["use"] = {"pos": at, "r": 34.0, "rect": Rect2(at - Vector2(_touchp.pill_width() * 0.5, 30), Vector2(_touchp.pill_width(), 60))}
 
 func _process(dt: float) -> void:
@@ -224,10 +231,11 @@ func _process(dt: float) -> void:
 	_status.refresh(main, pl, _war, dt)
 	_quest.refresh(main, _war, dt)
 	_quest.modulate.a = move_toward(_quest.modulate.a, 0.0 if _war else 1.0, dt * 6.0)      # tasks wait while a fight is on
-	_quest.position.y = move_toward(_quest.position.y, 62.0 if _status.calm else 132.0, dt * 500.0)
+	_quest.position.y = move_toward(_quest.position.y, 82.0 if _status.calm else 132.0, dt * 500.0)
 	_compass.refresh(main, pl, dt)
+	_sky.refresh(_status.calm and not _war)
 	_plate.refresh(pl, size, dt)
-	_strip.refresh(pl, stone, size, size.x - 318.0, 318.0 if Game.lefty() else 8.0, bonding != null and is_instance_valid(bonding))
+	_strip.refresh(pl, stone, size, size.x - (230.0 if Game.lefty() else 318.0), 318.0 if Game.lefty() else 230.0, bonding != null and is_instance_valid(bonding))
 	if is_instance_valid(_toasts): _toasts.lift = _strip.size.y + 4.0 if _strip.visible else 0.0
 	_feed_buttons(dt)
 	_make_way(dt)

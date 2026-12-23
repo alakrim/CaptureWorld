@@ -30,20 +30,21 @@ func refresh(pl: Player, stone: String, view: Vector2, right: float, left: float
 	var habit: String = String(t.def.capture.condition) if known else "Its habits are still unknown to you."
 	var word := Rules.chance_word(ch)
 	var head := 110.0 + UI.width(word, 17, UI.bold())          # stone, five diamonds and the word
-	var room := minf(520.0, right - 300.0)
+	var room := minf(520.0, right - left)      # between the walking thumb and the buttons
 	# as many of the three weightiest reasons as fit
 	var tags := []
 	var tags_w := 0.0
 	for r in Rules.bond_reasons(t.data.id, t.data.level, ctx).slice(0, 3):
-		var tw := UI.width(r.text, 16, UI.bold()) + 34.0
+		var said: String = ("+ " if r.good else "– ") + r.text      # a sign, for eyes that do not part red from green
+		var tw := UI.width(said, 16, UI.bold()) + 34.0
 		if tags_w + tw > room - 16.0: break
-		tags.append([r.good, r.icon, r.text, tw])
+		tags.append([r.good, r.icon, said, tw])
 		tags_w += tw + 6.0
 	var w := maxf(head + 40.0, tags_w + 14.0)
 	var full := UI.wrap(habit, w - 40.0, 16)
 	var h := H + (LINE * full.size() + 4.0 if open else 0.0)
 	more = Vector2(w - 18.0, h - 17.0)
-	position = Vector2(clampf((view.x - w) * 0.5, left, (view.x - 8.0 if left > 8.0 else right) - w), view.y - h - 12.0).round()
+	position = Vector2(clampf((view.x - w) * 0.5, left, right - w), view.y - h - 12.0).round()
 	size = Vector2(w, h)
 	st = {"chance": snappedf(ch, 0.01), "word": word, "tags": tags, "full": full, "ready": ready, "open": open, "w": w, "h": h}
 	show_state([st])
