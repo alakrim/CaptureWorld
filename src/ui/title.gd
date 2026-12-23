@@ -462,7 +462,7 @@ func _set_stage() -> void:
 		var k := minf(1.24 / maxf(b.size.y, 0.1), 1.6 / maxf(seen, 0.1))
 		m.scale = Vector3.ONE * k
 		for mt in [m.mat, m.outline]: if mt: mt.set_shader_parameter("near_fade", 0.3)
-		_beasts[id] = {"m": m, "home": Vector3.ZERO, "low": b.position.y * k, "forward": 1.0 if id == pick else 0.0}
+		_beasts[id] = {"m": m, "k": k, "tall": b.size.y * k, "home": Vector3.ZERO, "low": b.position.y, "forward": 1.0 if id == pick else 0.0}
 	_place_beasts(1.0)
 
 const TURN := [-0.85, 0.1, 0.45]
@@ -470,6 +470,11 @@ const TURN := [-0.85, 0.1, 0.45]
 func _near() -> float: return get_viewport_rect().size.y / ((_card_w() + 14.0) / 1.85 * 2.0 * tan(deg_to_rad(20.0)))
 
 func _place_beasts(dt: float) -> void:
+	# on a low wide screen the tallest would reach into the heading: all three shrink by what is missing
+	var full := get_viewport_rect().size.y
+	var room := (_cards_top() + Game.safe_edges().y - full * 0.065 - 62.0) / (full * 0.5 / (_near() * tan(deg_to_rad(20.0)))); var most := 0.1
+	for q in _beasts.values(): most = maxf(most, q.tall)
+	var fit := clampf(room / most, 0.6, 1.0)
 	for i in DB.starters.size():
 		var id: String = DB.starters[i]
 		if not _beasts.has(id): continue
@@ -478,7 +483,8 @@ func _place_beasts(dt: float) -> void:
 		var f := smoothstep(0.0, 1.0, q.forward)
 		q.home = _ground(stage_at.x + (i - 1) * 1.85, stage_at.y - 3.0 + absf(i - 1) * 0.12)
 		var m: BeastModel = q.m
-		m.position = q.home + Vector3(0, -q.low, 0.3 * f)
+		m.scale = Vector3.ONE * q.k * fit
+		m.position = q.home + Vector3(0, -q.low * q.k * fit, 0.3 * f)
 		# facing the camera, a little turned so the shape reads
 		m.rotation.y = PI - TURN[i] * (1.0 - f * 0.35)
 
