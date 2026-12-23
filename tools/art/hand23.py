@@ -42,22 +42,23 @@ def paddon(b,s,J,M,rng):
         belly=smooth(.34,.46,y)*smooth(-.34,-.22,z)*smooth(.28,.18,np.abs(x)); c=paint_on(c,belly,cream)
         return paint_on(c,part(m,"muzzle"),mix(cream,tan,.2))
     m=bake(M,s,1500,.018,colour); skin=faces.Skin(s,m["v"],m["f"])
-    # the raft: a woven mat of grass, long blades trailing off its edge
+    # the raft: a woven mat of sun-dried grass, rust and amber, long blades trailing off its edge
+    rust=hexc("#a8381a"); amber=hexc("#f09a20"); burnt=hexc("#5e1c0c"); straw=hexc("#ffd060")
     n=26
     def mat(i,a):
         r=(.30,.62,.66)[i] if i<3 else .5; y=(.19,.16,.10,.06)[i]; q=1+.07*np.sin(a*7)
         return V(np.sin(a)*(.30,.56,.64,.50)[i]*q,y,.06+np.cos(a)*(.42,.74,.84,.68)[i]*q),V(np.sin(a)*i*.35,1 if i<3 else -1,np.cos(a)*i*.35)
-    _loft(M,4,n,mat,lambda i:wr,lambda i,k,a:(deep,green,mix(green,lime,.6),deep)[i] if (k+i)%3 else mix(green,deep,.4))
+    _loft(M,4,n,mat,lambda i:wr,lambda i,k,a:(burnt,rust,amber,burnt)[i] if (k+i)%3 else mix(rust,burnt,.4))
     for k in range(30):
         a=2*np.pi*(k+.3*rng.uniform(-1,1))/30; o=V(np.sin(a)*.54,.15,.06+np.cos(a)*.72); d=norm(V(np.sin(a),rng.uniform(.05,.5),np.cos(a)))
-        L=rng.uniform(.20,.38); col=(green,lime,deep)[k%3]
-        leaf(M,o,d,V(0,1,0),L,.050,wr,col,lime,deep,flut=.55,droop=.3)
+        L=rng.uniform(.20,.38); col=(rust,amber,burnt)[k%3]
+        leaf(M,o,d,V(0,1,0),L,.050,wr,col,straw,burnt,flut=.55,droop=.3)
     for x,z,a in((-.42,-.32,.5),(.46,.22,-.3),(-.38,.52,1.1),(.30,-.50,.2)):   # weed standing up, and sea pinks caught in it
         o=V(x,.16,z)
         for j in range(3):
-            d=V((j-1)*.08+x*.1,0,.05*j); pipe(M,[o,o+d*.6+V(0,.14+.04*j,0),o+d*1.6+V(0,.24+.05*j,0)],[.022,.018,.003],lambda p:wr,(deep,lime),4,flut=.6,line=.3,rings=7)
+            d=V((j-1)*.08+x*.1,0,.05*j); pipe(M,[o,o+d*.6+V(0,.14+.04*j,0),o+d*1.6+V(0,.24+.05*j,0)],[.022,.018,.003],lambda p:wr,(burnt,straw),4,flut=.6,line=.3,rings=7)
     for x,z in((.48,-.10),(-.48,.14),(.20,.70)):
-        lump(M,V(x,.19,z),V(.060,.040,.060),V(0,1,0),rose,wr,rng,9,5,.12,.9)
+        lump(M,V(x,.19,z),V(.060,.040,.060),V(0,1,0),mix(rose,WHITE,.3),wr,rng,9,5,.12,.9)
         lump(M,V(x,.225,z),V(.022,.016,.022),V(0,1,0),hexc("#ffe070"),wr,rng,6,4,.0,0.,.4)
     # a flat paddle of a tail, lifted out behind
     wt=_one(M,"tail2")
@@ -117,8 +118,8 @@ def squeel(b,s,J,M,rng):
         pipe(M,p,[.016,.009,.004],lambda x:wh,(horn,gold),4,flut=.45,line=.4,rings=10); lump(M,p[-1],V(.035,.035,.035),V(0,1,0),gold,wh,rng,8,5,.0,0.,.7)
     # the face on the top pleats: tiny eyes that barely see, and a round shrieking mouth
     for q in(-1,1):
-        c=V(q*.13,.765,-.27); d=norm(V(q*.34,.20,-1))
-        lump(M,c,V(.072,.072,.055),d,mix(night,ridge,.5),wh,rng,11,7,.0,1.0)
+        c=V(q*.095,.775,-.165); d=norm(V(q*.26,.18,-1))
+        lump(M,c,V(.070,.070,.055),d,mix(night,ridge,.5),wh,rng,11,7,.0,1.0)
         e=c+d*.050; up=norm(V(0,1,0)-d*d[1]); right=np.cross(up,d)
         _oval(M,e,right,up,d,.050,.056,.012,wh,WHITE*.95,WHITE*.8,.8,14)
         _oval(M,e+d*.016-up*.008-right*q*.006,right,up,d,.026,.032,.006,wh,INK,None,0,10)
@@ -140,12 +141,12 @@ def _wing(M,q,root,mid,tip,chord,w0,w1,cols,n=15,feathers=True):
         c=chord*np.interp(t,(0,.25,.6,.85,1.0),(.80,1.0,.80,.44,.03)); jag=(.80+.20*((int(round(t*(n-1))))%2==0)) if t>.2 else 1.
         trail.append(p+V(q*.10*c,-.04*c,c*jag))
     g=np.array([[lead[i]*(1-u)+trail[i]*u+V(0,.05*chord*np.sin(np.pi*u),0) for u in(0,.10,.62,.72,1.0)] for i in range(n)])
-    colr=[[edge,mix(slate,dk,.3),slate,pale if i%2 else mix(pale,slate,.4),mix(pale,WHITE,.3) if T[i]<.3 else dk] for i in range(n)]
+    colr=[[edge,dk,slate,pale if i%2 else mix(pale,slate,.5),pale if T[i]<.3 else dk] for i in range(n)]
     W=np.array([[w0 if T[i]<.45 else w0*.5+w1*.5 if T[i]<.6 else w1 for u in range(5)] for i in range(n)])
     fl=np.array([[.0,0,0,.05,.22] for i in range(n)])
-    th=np.array([[.05*(1-.6*t)]*5 for t in T])
-    sheet(M,g,[[edge,pale,mix(pale,slate,.4),pale if i%2 else slate,dk] for i in range(n)],W,th,0.,fl,1.0,colr)
-    pipe(M,[lead[0],lead[n//4],lead[n//2],lead[3*n//4],lead[-1]],[.085,.066,.044,.026,.006],lambda p: w0 if abs(p[0])<abs(mid[0]) else w1,(dk,edge),7,line=1.0,rings=18)
+    th=np.array([[.11*(1-.55*t)]*5 for t in T])
+    sheet(M,g,[[edge,mix(pale,slate,.55),slate,pale if i%2 else slate,dk] for i in range(n)],W,th,0.,fl,1.0,colr)
+    pipe(M,[lead[0],lead[n//4],lead[n//2],lead[3*n//4],lead[-1]],[.150,.125,.090,.052,.012],lambda p: w0 if abs(p[0])<abs(mid[0]) else w1,(dk,edge),7,line=1.0,rings=18)
 
 def vantorix(b,s,J,M,rng):
     slate,under,red=cols_of(b); dk=mix(slate,hexc("#05060c"),.7); slate=mix(slate,hexc("#10142a"),.45); under=mix(under,slate,.3); pale=mix(under,WHITE,.2); edge=hexc("#e4ecf8"); gold=hexc("#e8b450")
@@ -164,7 +165,7 @@ def vantorix(b,s,J,M,rng):
         c=paint_on(c,smooth(.6,.9,np.sin(y*40+np.abs(x)*20))*smooth(-.4,-.6,n[:,2])*smooth(1.2,1.05,y),pale)
         return paint_on(c,part(m,"shank"),gold)
     m=bake(M,s,1500,.02,colour); skin=faces.Skin(s,m["v"],m["f"])
-    cols=(slate,pale,edge,dk)
+    cols=(mix(slate,hexc("#070a1c"),.55),mix(pale,hexc("#3c6cd0"),.7),hexc("#8ec0ff"),dk)
     for i,q in enumerate((-1,1)):
         w0,w1=_one(M,f"wing{i}"),_one(M,f"wing{i}b")
         _wing(M,q,J[f"wing{i}"]+V(-q*.05,.02,-.04),V(q*1.00,1.72,-.56),V(q*1.92,1.62,.34),.86,w0,w1,cols,17)

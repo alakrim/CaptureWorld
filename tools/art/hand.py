@@ -604,11 +604,13 @@ import hand20
 import hand21
 import hand22
 import hand23
+import hand24
 HAND.update(hand19.HAND)
 HAND.update(hand20.HAND)
 HAND.update(hand21.HAND)
 HAND.update(hand22.HAND)
 HAND.update(hand23.HAND)
+HAND.update(hand24.HAND)
 
 def wants(b): return b["id"] in HAND
 def build(b):
