@@ -33,7 +33,7 @@ The goal is the picture in `docs/art/style_reference.jpg`. Compare with `tools/p
 
 ## Still open
 1. **World**: water in Hollow Deep (Palefin cannot live there yet), softer borders between lands, Gloomfen's paths, the viaduct, the icefall.
-2. **Beasts**: about twenty still come from the first builder and are being redrawn in groups. Ewerlin and Sowkin have two stages where Ignis has three.
+2. **Beasts**: a handful of weak spots are left (Sandrel, Vexulon, Vaultail, Pumiro). Ewerlin and Sowkin have two stages where Ignis has three.
 3. **Budget**: near-oak stands at 393k and the village at 385k of 420k triangles at medium (`tools/play.sh out.jpg budget`). `tools/phone_cost.sh` measures a phone's picture.
 4. **First steps**: `tools/newcomer.sh outdir 9` plays the first minutes with stick and buttons only and writes down where it gets stuck; a real stranger has not played yet.
 5. **Real devices**: frame rate, pinch and the on-screen keyboard have not been tried on a phone; no iOS build yet. Nobody has listened to the capture sounds, the panting or the hunting drums.

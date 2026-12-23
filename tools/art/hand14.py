@@ -91,7 +91,7 @@ def thalimar(b,s,J,M,rng):
     finish(M,s,low=.3,stroke=.45)
 
 def amphorel(b,s,J,M,rng):
-    main,belly,acc=cols_of(b); plum=main; sand=mix(belly,hexc("#e8a878"),.25); aqua=acc; dk=mix(plum,hexc("#1a0416"),.55); clay=hexc("#d8724a"); water=hexc("#7ae0ee"); cream=mix(belly,WHITE,.3)
+    main,belly,acc=cols_of(b); plum=main; sand=belly; coral=acc; aqua=hexc("#12647a"); dk=mix(plum,hexc("#032a2c"),.6); clay=hexc("#a8dde4"); water=hexc("#7ae0ee"); cream=mix(belly,WHITE,.3)
     wr=_one(M,"root"); wc=_one(M,"chest"); wh=_one(M,"head")
     H=V(0,1.62,-.06)
     s.ell(H,V(.30,.26,.27),"head","body",.05)
@@ -103,7 +103,7 @@ def amphorel(b,s,J,M,rng):
     # the jar it has become: a broad-bellied water jar with painted bands, a flared lip and two loop handles
     prof=((.10,.34),(.28,.40),(.45,.56),(.57,.80),(.58,.98),(.49,1.17),(.33,1.30),(.27,1.38),(.33,1.46),(.39,1.50))
     def col(t,u,p):
-        y=p[1]; a=np.arctan2(p[0],p[2]); c=clay
+        y=p[1]; a=np.arctan2(p[0],p[2]); c=mix(clay,WHITE,smooth(.7,1.3,y)*.3)
         if y<.46: c=plum
         if .60<y<.70: c=cream if ((a/(2*np.pi)*14+(y-.60)*10)%1)<.5 else plum
         if .70<=y<.74 or .56<y<=.60 or 1.06<y<1.12: c=dk
@@ -145,8 +145,10 @@ def amphorel(b,s,J,M,rng):
     pts_=face(M,s,skin,H,.120,aqua,"bright",aim=(.46,.02,-.89),lidc=dk)
     mouth(M,skin,on(s,H+V(0,-.09,0),norm(V(0,-.12,-1))),.052,.040,"head",dk,hexc("#40061c"),hexc("#f07a8a"))
     for q in(-1,1):
+        c=s.surf(H,norm(V(q*.68,-.30,-.66))); lump(M,c+norm(c-H)*.002,V(.052,.030,.022),norm(c-H),coral,wh,rng,8,5,.0,0.)
+    for q in(-1,1):
         p=[H+V(q*.12,.22,-.02),H+V(q*.24,.40,-.05),H+V(q*.36,.42,-.10)]
-        pipe(M,p,[.022,.016,.012],lambda x:wh,(plum,aqua),5,line=.8,rings=8); lump(M,p[-1],V(.042,.042,.042),V(0,1,0),aqua,wh,rng,8,6,.0,1.0,.3)
+        pipe(M,p,[.022,.016,.012],lambda x:wh,(plum,aqua),5,line=.8,rings=8); lump(M,p[-1],V(.042,.042,.042),V(0,1,0),coral,wh,rng,8,6,.0,1.0,.3)
     finish(M,s,low=.3,stroke=.4)
 
 def lumivra(b,s,J,M,rng):

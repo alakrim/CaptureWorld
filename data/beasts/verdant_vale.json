@@ -570,9 +570,9 @@
    "size": 0.6,
    "bulk": 1.1,
    "colors": {
-    "main": "#e8735a",
-    "belly": "#f9e1c8",
-    "accent": "#49d6c4"
+    "main": "#66c2a0",
+    "belly": "#f1f3e6",
+    "accent": "#f4826e"
    },
    "features": [
     "back_shell",
@@ -709,9 +709,9 @@
    "size": 1.5,
    "bulk": 1.2,
    "colors": {
-    "main": "#7b3b6e",
-    "belly": "#f4c3a8",
-    "accent": "#35cbb8"
+    "main": "#2f9e8a",
+    "belly": "#e6f2e6",
+    "accent": "#f4826e"
    },
    "features": [
     "back_shell",
@@ -850,9 +850,9 @@
    "size": 0.55,
    "bulk": 0.9,
    "colors": {
-    "main": "#b4472f",
-    "belly": "#f6dfb4",
-    "accent": "#c9e04a"
+    "main": "#6fae36",
+    "belly": "#f6efca",
+    "accent": "#f0c646"
    },
    "features": [
     "ears_long",
@@ -989,9 +989,9 @@
    "size": 1.4,
    "bulk": 0.95,
    "colors": {
-    "main": "#8f2f2a",
-    "belly": "#f3d9a4",
-    "accent": "#e6f060"
+    "main": "#4f9434",
+    "belly": "#f6efca",
+    "accent": "#eec248"
    },
    "features": [
     "mane_leaf",

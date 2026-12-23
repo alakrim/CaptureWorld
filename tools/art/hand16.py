@@ -33,19 +33,21 @@ def legs_jointed(M,J,rng,feet,r,col,knee,arch=1.0,band=None,tuft=None,puff=False
 
 # ------------------------------------------------------------------ ewerlin: a snail that carries a glass cupful of rain and pours it for you
 def ewerlin(b,s,J,M,rng):
-    coral,cream,aqua=cols_of(b); deep=mix(aqua,hexc("#10607a"),.55); glass=mix(aqua,WHITE,.55); dk=lids(coral)
+    sea,cream,coral=cols_of(b); aqua=hexc("#8fd6e4"); teal=hexc("#14706e"); deep=mix(aqua,hexc("#2a88a0"),.45); glass=mix(aqua,WHITE,.5); dk=lids(mix(sea,teal,.6))
     wr=_one(M,"chest"); wg=_one(M,"root"); wh=_one(M,"head")
     H=V(0,.56,-.42)
     s.ell(V(0,.13,.02),V(.27,.13,.46),"root","body",.08); s.cone(V(0,.14,.34),V(0,.05,.66),.11,.02,"root","body",.05)
     s.cone(V(0,.15,-.22),H,.17,.17,"neck","body",.09); s.ell(H,V(.27,.24,.23),"head","body",.07)
     def colour(v,n,m):
-        x,y,z=v[:,0],v[:,1],v[:,2]; c=cmap(m,coral); c=paint_on(c,smooth(.09,.05,y),cream)
+        x,y,z=v[:,0],v[:,1],v[:,2]; c=cmap(m,sea); c=paint_on(c,smooth(-.44,-.20,z)*smooth(.16,.30,y),teal)
+        c=paint_on(c,smooth(.60,.90,np.sin(z*34+np.sin(x*11)*1.5))*smooth(-.40,-.28,z)*smooth(.22,.34,y),mix(teal,sea,.45))
+        c=paint_on(c,smooth(.09,.05,y),cream)
         c=paint_on(c,smooth(1.0,.82,np.sqrt((x/.20)**2+((y-.50)/.17)**2))*smooth(-.52,-.58,z),cream); return c
     m=bake(M,s,1100,.018,colour); skin=faces.Skin(s,m["v"],m["f"])
     C=V(0,0,.20)
-    ring(M,C+V(0,.26,0),.15,V(0,1,0),.05,wr,coral,6,18)
+    ring(M,C+V(0,.26,0),.15,V(0,1,0),.05,wr,teal,6,18)
     body=((.10,.25),(.17,.30),(.31,.45),(.40,.66),(.42,.84),(.40,.94))
-    lathe(M,C,body,lambda t,u,p:WHITE*.94 if (int((u+t*.55)*14)%7)==0 else mix(aqua,glass,smooth(.5,1,t)),wr,28,0.,.035,lambda t,u,p:mix(deep,aqua,t),line=1.0,glow=.12)
+    lathe(M,C,body,lambda t,u,p:WHITE*.94 if (int((u+t*.55)*14)%7)==0 else mix(aqua,glass,smooth(.3,.9,t)),wr,28,0.,.035,lambda t,u,p:mix(deep,aqua,t),line=1.0,glow=.12)
     ring(M,C+V(0,.94,0),.40,V(0,1,0),.032,wr,WHITE*.93,6,30)
     lathe(M,C,((.385,.845),(.25,.86),(.12,.865),(.015,.87)),lambda t,u,p:mix(deep,glass,.5+.5*np.sin(t*9)),wr,24,0.,.004,line=0,glow=.3)
     for r in(.13,.26): ring(M,C+V(0,.875,0),r,V(0,1,0),.011,wr,WHITE*.95,3,18,.5,line=0)
@@ -60,8 +62,10 @@ def ewerlin(b,s,J,M,rng):
         a=np.linspace(0,3.2*np.pi,30); pipe(M,[C+V(q*(.43-.02*t/10),.62+.018*t*np.sin(t),.018*t*np.cos(t)) for t in a],[.013]*30,lambda p:wr,(WHITE*.95,glass),3,glow=.3,line=0,rings=34)
     for q in(-1,1):
         p=[H+V(q*.11,.17,-.03),H+V(q*.20,.34,-.08),H+V(q*.30,.38,-.14)]
-        pipe(M,p,[.040,.024,.018],lambda x:wh,(coral,coral),6,line=.9,rings=9); lump(M,p[-1],V(.052,.052,.052),V(0,1,0),aqua,wh,rng,8,6,.0,1.0,.3)
-    pts=face(M,s,skin,H+V(0,.02,0),.108,deep,"gentle",aim=(.46,.12,-.88),lidc=dk)
+        pipe(M,p,[.040,.024,.018],lambda x:wh,(teal,sea),6,line=.9,rings=9); lump(M,p[-1],V(.052,.052,.052),V(0,1,0),coral,wh,rng,8,6,.0,1.0,.3)
+    for q in(-1,1):
+        c=s.surf(H,norm(V(q*.70,-.28,-.64))); lump(M,c+norm(c-H)*.002,V(.046,.026,.020),norm(c-H),coral,wh,rng,8,5,.0,0.)
+    pts=face(M,s,skin,H+V(0,.02,0),.108,teal,"gentle",aim=(.46,.12,-.88),lidc=dk)
     shut(M,skin,s,H,[(x,-.40+.9*x*x) for x in np.linspace(-.24,.24,7)],dk,.014)
     finish(M,s,low=.3,stroke=.35)
 
@@ -182,7 +186,7 @@ def piffinch(b,s,J,M,rng):
 
 # ------------------------------------------------------------------ sowkin: a squat sprout-headed thumper with a seed pod for a mallet
 def sowkin(b,s,J,M,rng):
-    rust,cream,lime=cols_of(b); dk=lids(rust); green=mix(lime,hexc("#2f8a3a"),.45); wood=mix(rust,hexc("#6a3a14"),.5)
+    moss,cream,straw=cols_of(b); dk=lids(moss); spring=mix(moss,hexc("#b8e858"),.6); green=mix(moss,hexc("#2a7a30"),.35); wood=mix(straw,hexc("#7a4c10"),.55); clover=hexc("#f2709c")
     wr=_one(M,"root"); wh=_one(M,"head")
     H=V(0,.76,-.13)
     s.ell(V(0,.42,.06),V(.31,.29,.30),"root","body",.09); s.ell(V(0,.55,-.03),V(.23,.20,.22),"chest","body",.10); s.ell(H,V(.27,.22,.22),"head","body",.09)
@@ -194,14 +198,14 @@ def sowkin(b,s,J,M,rng):
         a,ab=f"arm{i}",f"arm{i}b"; s.cone(J[a],J[ab],.070,.055,a,"arm",.03); s.cone(J[ab],V(q*.11,.40,-.34),.055,.048,ab,"arm",.02)
         for d in(-.03,.01,.05): s.cone(V(q*.11,.40,-.34),V(q*(.11+d*.6),.34,-.39),.028,.012,ab,"arm",.012)
     def colour(v,n,m):
-        x,y,z=v[:,0],v[:,1],v[:,2]; c=cmap(m,rust)
+        x,y,z=v[:,0],v[:,1],v[:,2]; c=cmap(m,moss); c=paint_on(c,smooth(.30,.74,y)*smooth(.10,-.14,z),spring)
         c=paint_on(c,smooth(1.0,.8,np.sqrt((x/.21)**2+((y-.45)/.27)**2))*smooth(-.08,-.18,z),cream); c=paint_on(c,smooth(.76,.70,y)*smooth(-.24,-.30,z),cream)
-        c=paint_on(c,smooth(.7,.92,np.sin(y*30+z*6))*smooth(.02,.12,z)*smooth(.3,.4,y),mix(rust,dk,.4))
-        c=paint_on(c,smooth(.09,.04,y),wood); return c
+        c=paint_on(c,smooth(.7,.92,np.sin(y*30+z*6))*smooth(.02,.12,z)*smooth(.3,.4,y),mix(moss,dk,.4))
+        c=paint_on(c,smooth(.09,.04,y),green); return c
     m=bake(M,s,1700,.016,colour); skin=faces.Skin(s,m["v"],m["f"])
-    lump(M,V(0,.735,-.42),V(.045,.032,.030),V(0,0,-1),dk,_one(M,"jaw"),rng,8,5,.0,1.0)
+    lump(M,V(0,.735,-.42),V(.045,.032,.030),V(0,0,-1),clover,_one(M,"jaw"),rng,8,5,.0,1.0)
     # the husk it hatched from, still worn as a hood: thick, ribbed, split at the front, its tip curled like a shaving
-    husk=mix(lime,hexc("#e8b038"),.45); inner=mix(cream,husk,.35); rib=mix(husk,wood,.6)
+    husk=straw; inner=mix(cream,husk,.35); rib=mix(husk,wood,.55)
     C=H+V(0,.015,.015); PH=np.linspace(-np.pi,np.pi,29); g=[]; col=[]
     for i,v in enumerate(np.linspace(0,1,8)):
         row=[];cr=[]
@@ -211,7 +215,7 @@ def sowkin(b,s,J,M,rng):
             d=V(np.sin(th)*np.sin(ph)*.345,np.cos(th)*.285,np.sin(th)*np.cos(ph)*.31)
             p=C+d*ridge
             p[2]+=.10*(1-v)**2; p[1]+=.07*(1-v)**2
-            row.append(p); cr.append(rib if k%4==0 else mix(husk,lime,.5*(1-v)) if v<.99 else inner)
+            row.append(p); cr.append(rib if k%4==0 else mix(husk,hexc("#fbe27a"),.6*(1-v)) if v<.99 else inner)
         g.append(row); col.append(cr)
     g=np.array(g)
     sheet(M,g,np.array(col),np.tile(wh,(8,len(PH),1)),.050,line=1.0,under=None)
@@ -224,24 +228,26 @@ def sowkin(b,s,J,M,rng):
     # the mallet: a fat ribbed seed pod held high on a springy tail, ready to thump
     wf=chain(M,[J["root"],J["tail1"],J["tail2"],J["tail3"]],["root","tail1","tail2","tail3"])
     B=V(0,1.20,.62)
-    pipe(M,[V(0,.38,.28),V(0,.46,.62),V(0,.78,.78),B-V(0,.16,-.04)],[.085,.062,.052,.060],wf,(rust,green),8,line=1.0,rings=18)
+    pipe(M,[V(0,.38,.28),V(0,.46,.62),V(0,.78,.78),B-V(0,.16,-.04)],[.085,.062,.052,.060],wf,(moss,green),8,line=1.0,rings=18)
     wt=_one(M,"tail3")
-    lump(M,B,V(.24,.28,.24),V(0,.9,-.4),mix(lime,hexc("#d8a018"),.35),wt,rng,14,10,.03,1.0)
+    lump(M,B,V(.24,.28,.24),V(0,.9,-.4),mix(straw,hexc("#e8a818"),.25),wt,rng,14,10,.03,1.0)
     for k in range(7):
         a=k*2*np.pi/7; up=norm(V(0,.9,-.4)); e=V(1,0,0); f=norm(np.cross(up,e))
         pipe(M,[B+(e*np.cos(a)+f*np.sin(a))*r+up*h for r,h in((.08,-.27),(.245,-.08),(.25,.09),(.10,.265))],[.018,.024,.024,.012],lambda p:wt,(wood,wood),4,line=.5,rings=9)
-    for k,(d,L) in enumerate(((V(0,1,-.45),.22),(V(.5,.8,-.4),.17),(V(-.5,.8,-.4),.17))): leaf(M,B+norm(V(0,.9,-.4))*.25,norm(d),V(0,0,-1),L,.06,wt,green,lime,dk,flut=.3)
+    for k,(d,L) in enumerate(((V(0,1,-.45),.22),(V(.5,.8,-.4),.17),(V(-.5,.8,-.4),.17))): leaf(M,B+norm(V(0,.9,-.4))*.25,norm(d),V(0,0,-1),L,.06,wt,green,spring,dk,flut=.3)
     for k in range(3): 
-        a=k*2.1+.5; leaf(M,B-V(0,.25,-.08),norm(V(np.cos(a),-.35,np.sin(a))),V(0,1,0),.26,.09,wt,green,lime,mix(green,dk,.35),flut=.25)
+        a=k*2.1+.5; leaf(M,B-V(0,.25,-.08),norm(V(np.cos(a),-.35,np.sin(a))),V(0,1,0),.26,.09,wt,green,spring,mix(green,dk,.35),flut=.25)
     # the row it has planted: two sprouts at its heel
-    pts=face(M,s,skin,H+V(0,.0,0),.100,green,"bright",aim=(.50,.06,-.86),lidc=dk)
+    for q in(-1,1):
+        c=s.surf(H,norm(V(q*.68,-.30,-.66))); lump(M,c+norm(c-H)*.002,V(.046,.028,.022),norm(c-H),clover,wh,rng,8,5,.0,0.)
+    pts=face(M,s,skin,H+V(0,.0,0),.100,hexc("#7a4a1a"),"bright",aim=(.50,.06,-.86),lidc=dk)
     for p in pts: brow(M,skin,p,.100,dk,.10,H,1.2)
     for q in(-1,1): pipe(M,[V(q*.022,.665,-.40),V(q*.024,.625,-.405)],[.022,.016],lambda x:_one(M,"jaw"),(cream,WHITE*.94),4,line=.6,rings=4)
     finish(M,s,low=.35,stroke=.4)
 
 # ------------------------------------------------------------------ harrowell: a tall sower in a cloak of leaves, its tail a flail over its shoulder
 def harrowell(b,s,J,M,rng):
-    red,cream,lime=cols_of(b); dk=lids(red); green=hexc("#4f9a3c"); deep=mix(green,hexc("#12301c"),.45); wood=hexc("#8a5a2c"); petal=hexc("#fff0c8")
+    moss,cream,straw=cols_of(b); dk=lids(moss); green=hexc("#8cc63e"); deep=mix(moss,hexc("#12301c"),.45); wood=hexc("#8a6a22"); petal=hexc("#f6719e")
     wr=_one(M,"root"); wc=_one(M,"chest"); wh=_one(M,"head")
     H=V(0,1.18,-.03)
     s.ell(V(0,.62,.0),V(.19,.20,.16),"root","body",.08); s.cone(V(0,.66,0),V(0,.98,-.02),.17,.12,"chest","body",.08); s.ell(H,V(.20,.19,.18),"head","body",.05)
@@ -251,41 +257,41 @@ def harrowell(b,s,J,M,rng):
         a,ab=f"arm{i}",f"arm{i}b"; el=V(q*.40,.74,-.08); s.cone(J[a],el,.062,.046,a,"arm",.03); hd=V(q*.43,.58,-.22); s.cone(el,hd,.048,.044,ab,"arm",.02)
         for d in(-.04,.0,.04): s.cone(hd,hd+V(q*d,-.085,-.04),.026,.010,ab,"arm",.012)
     def colour(v,n,m):
-        x,y,z=v[:,0],v[:,1],v[:,2]; c=cmap(m,red)
+        x,y,z=v[:,0],v[:,1],v[:,2]; c=cmap(m,moss)
         c=paint_on(c,smooth(.11,.07,np.abs(x))*smooth(-.04,-.12,z)*smooth(1.08,.98,y),cream); c=paint_on(c,smooth(1.14,1.09,y)*smooth(-.12,-.19,z),cream)
-        c=paint_on(c,smooth(.22,.12,y),mix(red,dk,.55)); return c
+        c=paint_on(c,smooth(.22,.12,y),mix(moss,dk,.55)); return c
     m=bake(M,s,1600,.015,colour); skin=faces.Skin(s,m["v"],m["f"])
     lump(M,V(0,1.10,-.30),V(.040,.030,.028),V(0,0,-1),dk,_one(M,"jaw"),rng,8,5,.0,1.0)
     # the cloak: three tiers of leaves from the shoulders, open in front
-    for y,R,n,L,w,c0,c1 in((1.02,.15,7,.30,.095,green,lime),(.83,.19,8,.36,.11,deep,green),(.62,.21,9,.40,.12,green,lime)):
+    for y,R,n,L,w,c0,c1 in((1.02,.15,7,.30,.095,green,straw),(.83,.19,8,.36,.11,deep,green),(.62,.21,9,.40,.12,green,straw)):
         for k in range(n):
             a=(k/(n-1)-.5)*4.5; dr=V(np.sin(a),0,np.cos(a))
             leaf(M,V(0,y,0)+dr*R*.85,norm(dr*.55+V(0,-1,0)),dr+V(0,.3,0),L*(1.0 if k%2 else .84),w,wr if y<.7 else wc,c0,c1,deep,flut=.14,droop=-.05)
     ring(M,V(0,1.02,-.01),.15,V(0,1,0),.030,wc,wood,5,18)
     # a broad sower's hat of one great leaf pair, the long ears through it
     for q in(-1,1):
-        ear(M,wh,H+V(q*.10,.14,.02),V(q*.55,1,.14),V(0,0,-1),.56,.085,red,cream,dk)
+        ear(M,wh,H+V(q*.10,.14,.02),V(q*.55,1,.14),V(0,0,-1),.56,.085,moss,mix(petal,cream,.45),dk)
     for k in range(9):
         a=k*2*np.pi/9; dr=V(np.sin(a),0,np.cos(a)); front=np.cos(a)<-.5
-        leaf(M,H+V(0,.17,.01)+dr*.07,norm(dr+V(0,-.06 if not front else .22,0)),V(0,1,0),.36 if not front else .24,.11,wh,green,lime if k%2 else green,deep,flut=.08,droop=.16 if not front else 0)
+        leaf(M,H+V(0,.17,.01)+dr*.07,norm(dr+V(0,-.06 if not front else .22,0)),V(0,1,0),.36 if not front else .24,.11,wh,mix(straw,wood,.25),straw if k%2 else mix(straw,cream,.45),wood,flut=.08,droop=.16 if not front else 0)
     for k in range(5):
         a=(k-2)*.55; p=H+V(np.sin(a)*.17,.23,-np.cos(a)*.17)
         for j in range(5):
             t=j*2*np.pi/5; lump(M,p+V(np.cos(t)*.032,0,np.sin(t)*.032),V(.030,.014,.030),V(0,1,0),petal,wh,rng,6,3,.0,.5)
-        lump(M,p+V(0,.012,0),V(.022,.018,.022),V(0,1,0),hexc("#f8b420"),wh,rng,6,4,.0,.6,.2)
+        lump(M,p+V(0,.012,0),V(.022,.018,.022),V(0,1,0),cream,wh,rng,6,4,.0,.6,.2)
     # the flail: a jointed tail up over the shoulder, its drill of a seed head swinging at the end
     wf=chain(M,[J["root"],J["tail1"],J["tail2"],J["tail3"]],["root","tail1","tail2","tail3"])
     E=V(.58,1.66,-.02)
     pts=[V(0,.56,.14),V(.06,.66,.52),V(.20,1.18,.66),V(.40,1.72,.40),E+V(0,.06,.02)]
-    pipe(M,pts,[.075,.058,.047,.040,.032],wf,(red,green),7,line=1.0,rings=26)
+    pipe(M,pts,[.075,.058,.047,.040,.032],wf,(moss,green),7,line=1.0,rings=26)
     sp=locks.Spine(pts)
-    for u in(.3,.5,.7,.86): ring(M,sp.at(u),np.interp(u,(0,1),(.075,.032)),sp.tan(u),.016,wf(sp.at(u)),lime,3,10,line=.5)
+    for u in(.3,.5,.7,.86): ring(M,sp.at(u),np.interp(u,(0,1),(.075,.032)),sp.tan(u),.016,wf(sp.at(u)),straw,3,10,line=.5)
     wt=_one(M,"tail3"); D=E+V(.02,-.24,-.04)
     pipe(M,[E+V(0,.06,.02),E+V(.03,-.05,-.02),D],[.022,.016,.016],lambda p:wt,(wood,wood),5,rings=6)
-    lump(M,D-V(0,.07,0),V(.125,.165,.125),V(0,1,0),lime,wt,rng,12,8,.02,1.0,.12)
+    lump(M,D-V(0,.07,0),V(.125,.165,.125),V(0,1,0),straw,wt,rng,12,8,.02,1.0,.12)
     for k in range(10):
         a=k*2.39996; y=1-(k+.5)/6; y=max(-1,y); r=np.sqrt(max(0,1-y*y)); d=V(np.cos(a)*r,y,np.sin(a)*r); M.crystal(D+V(0,-.07,0)+d*V(.11,.15,.11),norm(d),.11,.034,"tail3",wood,petal,.1,4)
-    pts=face(M,s,skin,H,.078,lime,"gentle",aim=(.50,.10,-.86),lidc=dk)
+    pts=face(M,s,skin,H,.078,hexc("#7a4a1a"),"gentle",aim=(.50,.10,-.86),lidc=dk)
     for p in pts: brow(M,skin,p,.078,dk,-.10,H,1.25)
     finish(M,s,low=.35,stroke=.4)
 
