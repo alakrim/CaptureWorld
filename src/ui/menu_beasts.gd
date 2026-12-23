@@ -292,7 +292,8 @@ static func _growth(m: GameMenu, col: Node, b: Dictionary, d: Dictionary) -> voi
 		ok = ok and q[1]
 	Kit.thumb(Kit.button(col, "Evolve", func():
 		if Game.evolve(b):
-			m.main.summon()
+			if b in Game.P.box: m.main.camp_beasts()
+			else: m.main.summon()
 			m.toggle(), true, ok, "levelup"))     # the journal closes and the change is watched
 
 static func _care(m: GameMenu, col: Node, b: Dictionary, d: Dictionary) -> void:

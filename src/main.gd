@@ -66,7 +66,7 @@ func _village() -> void:
 	for i in 48:
 		if open.call(i): continue
 		var a := i * TAU / 48.0; var p := c + Vector3(cos(a), 0, sin(a)) * 40.0; put.call("wall", p, -a + PI / 2)
-		p.y = W.height_at(p.x, p.z); for k in [-1.6, 0.0, 1.6]: W.solids.append([p + Vector3(-sin(a), 0, cos(a)) * k, 0.9])
+		p.y = W.height_at(p.x, p.z); for k in [-2.0, -1.0, 0.0, 1.0, 2.0]: W.solids.append([p + Vector3(-sin(a), 0, cos(a)) * k, 0.72, 1.2])
 		for e in [-1, 1]:   # lantern posts flank every opening
 			if open.call(posmod(i + e, 48)): var b: float = a + e * TAU / 96.0; put.call("gatepost", c + Vector3(cos(b), 0, sin(b)) * 40.0, -b + PI / 2, 0.55)
 	for i in 6:
@@ -78,7 +78,7 @@ func _village() -> void:
 		if kind == "house_c": for z in [-0.8, 0.8]: var lean: Vector3 = at.call(3.15, z); lean.y = W.height_at(lean.x, lean.z); W.solids.append([lean, 0.75])   # the woodstore
 		put.call("flowerpot", at.call(1.15 if i % 2 else -1.15, -2.5), yaw)
 		for e in [-1, 1]:
-			if i != 3 or e < 0: put.call("fence", at.call(e * 2.75, -3.9), yaw); for k in [-0.9, 0.0, 0.9]: var f: Vector3 = at.call(e * 2.75 + k, -3.9); f.y = W.height_at(f.x, f.z); W.solids.append([f, 0.3])
+			if i != 3 or e < 0: put.call("fence", at.call(e * 2.75, -3.9), yaw); for k in [-0.9, 0.0, 0.9]: var f: Vector3 = at.call(e * 2.75 + k, -3.9); f.y = W.height_at(f.x, f.z); W.solids.append([f, 0.3, 1.0])
 			put.call("flowerpatch", at.call(e * 2.6, -3.3), e * 1.3 + i, 0.0, 0.75)
 		put.call("barrels" if i % 2 == 0 else "crates", at.call(-3.05, -0.5), yaw + 0.3 * i, 0.5)
 		if kind != "house_c": put.call("woodpile" if i % 2 == 0 else "barrels", at.call(3.05, 0.7), yaw + PI / 2, 0.5)
@@ -121,7 +121,7 @@ var talking_to := ""           # villager in conversation
 # ---- companion ----
 func summon() -> void:
 	if player == null: return
-	if player.riding: player.riding = false
+	player.dismount()
 	if player.companion and is_instance_valid(player.companion): player.companion.queue_free()
 	player.companion = null; var b := Game.active_beast(); if b.is_empty() or b.hp <= 0.0: return
 	var c := Beast.new(); c.owner_id = Net.me(); c.nid = -1000000; W.eco.add_child(c); var p := player.global_position + player.model.global_basis.x * (1.4 + float(DB.beasts[b.id].visual.size) * 0.62) - player.model.global_basis.z * (0.6 + maxf(0.0, float(DB.beasts[b.id].visual.size) - 1.6) * 1.1); p.y = W.height_at(p.x, p.z); c.setup(b, Beast.COMPANION, p); c.yaw = player.yaw; c.fell.connect(func(_a, _b): Game.toast.emit("%s cannot go on" % Game.bname(b), Color("#ffa090")); Game.add_bond(b, -2.0); _next_beast()); W.eco.beasts.append(c); player.companion = c; _arrive(c)
@@ -222,7 +222,10 @@ func interact() -> void:
 	match _use.get("k", ""):
 		"npc": _talk(_use.v)
 		"altar": _altar()
-		"pick": var q: Dictionary = _use.v; player.gesture("pick"); FX.one.after(0.3, _motes.bind(q.pos + Vector3(0, 0.2, 0), Color("#fff0b0"))); Game.give(q.item, 1); q.node.queue_free(); pickups.erase(q); Sfx.play("pick", 1.0, -8)
+		"pick":
+			var q: Dictionary = _use.v; _use = {}
+			if not q in pickups: return
+			player.gesture("pick"); FX.one.after(0.3, _motes.bind(q.pos + Vector3(0, 0.2, 0), Color("#fff0b0"))); Game.give(q.item, 1); q.node.queue_free(); pickups.erase(q); Sfx.play("pick", 1.0, -8)
 		"built":
 			match _use.v.data.id:
 				"campfire", "tent": player.busy = true; hud.visible = false; dialog.say("Camp", "Resting heals everyone and passes the night.", [["Rest", _rest.bind(_use.v.data)], ["Cook", func(): menu.open("Craft")], ["Leave"]])
@@ -329,18 +332,21 @@ func _wake(id: String, echo: bool) -> void:
 # ---- bonding, bait, rewards ----
 func throw_stone(id: String) -> void:
 	if hud.bonding and is_instance_valid(hud.bonding): return
-	if Game.count(id) < 1: for s in ["stone_firstborn", "stone_runed", "stone_carved", "stone_rough"]: if Game.count(s) > 0: id = s; hud.stone = s
+	if Game.count(id) < 1:      # out of the chosen kind: the plainest one there is, never quietly the best
+		for s in ["stone_rough", "stone_carved", "stone_runed", "stone_firstborn"]:
+			if Game.count(s) > 0: id = s; hud.stone = s; break
 	if Game.count(id) < 1: Game.toast.emit("No bondstones left. Craft some at a workbench.", Color("#ffc0a0")); return
 	if player.lock == null: player.cycle_lock()
 	var b := player.lock; if b == null: return
 	if b.global_position.distance_to(player.global_position) > 20.0 + (4.0 if player.riding else 0.0): Game.toast.emit("Too far to throw", Color("#ffc0a0")); return
+	if b.echo: Game.toast.emit("An echo cannot be held", Color("#ffc0a0")); return
 	if b.global_position.y - player.global_position.y > 9.0: Game.toast.emit("It is too high up", Color("#ffc0a0")); return
 	Guide.did("bond"); Game.take(id); player.tool_in_hand = id; player.gesture("throw"); var d := b.global_position - player.global_position; player.yaw = atan2(-d.x, -d.z); if player.companion and is_instance_valid(player.companion): player.companion.order_target = null
 	var r := Bonding.new(); W.add_child(r); hud.bonding = r; r.throw_at(b, id, player.global_position + Vector3(0, 1.6, 0))
 func throw_bait(i: String) -> void:
 	if Game.count(i) < 1: for k in Game.P.inv: if DB.items[k].kind == "bait": i = k; hud.bait_i = k; break
 	if not Game.take(i): Game.toast.emit("No bait left", Color("#ffc0a0")); return
-	player.tool_in_hand = "pickup"; player.gesture("throw"); Sfx.play("throw", 1.3); var to := player.global_position - player.cam.global_basis.z * Vector3(1, 0, 1).normalized() * 7.0; if player.lock: to = player.global_position.lerp(player.lock.global_position, 0.7) if player.lock.global_position.distance_to(player.global_position) < 16.0 else player.global_position + (player.lock.global_position - player.global_position).normalized() * 11.0
+	player.tool_in_hand = "pickup"; player.gesture("throw"); Sfx.play("throw", 1.3); var to := player.global_position - (player.cam.global_basis.z * Vector3(1, 0, 1)).normalized() * 7.0; if player.lock: to = player.global_position.lerp(player.lock.global_position, 0.7) if player.lock.global_position.distance_to(player.global_position) < 16.0 else player.global_position + (player.lock.global_position - player.global_position).normalized() * 11.0
 	Guide.did("bait"); Net.bait(i, to); Game.toast.emit("Left %s out" % DB.item_name(i), Color("#ffd0d8"))
 func beast_fell(b: Beast, by: Beast) -> void:
 	if b.kind != Beast.WILD: return
@@ -510,7 +516,10 @@ func build(id: String) -> void:
 	var s := {"id": id, "x": p.x, "z": p.z, "r": player.yaw}; Game.P.built.append(s); _place_built(s); Sfx.play("place", 1.0, -5); _raise(built[-1].node, p, 4.6 if id == "pen" else 2.6); if id == "tent": Game.P.home = [p.x, p.z]
 	Game.journal.emit("build", id, 1, {}); Game.gain_xp(20); camp_beasts(); Game.save()
 func _place_built(s: Dictionary) -> void:
-	var p := Vector3(s.x, W.height_at(s.x, s.z), s.z); var n := W.place_static(s.id, p, s.r); W.place_halos({s.id: [Transform3D()]}, n); var sol := [p, {"campfire": 0.7, "workbench": 0.9, "tent": 1.3, "chest": 0.6, "forge": 1.0, "totem": 0.4, "wall": 1.6, "planter": 0.9}.get(s.id, 0.0)]; if sol[1] > 0: W.solids.append(sol)
+	var p := Vector3(s.x, W.height_at(s.x, s.z), s.z); var n := W.place_static(s.id, p, s.r); W.place_halos({s.id: [Transform3D()]}, n); var sol := []
+	if s.id == "wall": for k in [-2.0, -1.0, 0.0, 1.0, 2.0]: sol.append([p + Vector3(cos(s.r), 0, -sin(s.r)) * k, 0.72, 1.2])
+	else: var wide: float = {"campfire": 0.7, "workbench": 0.9, "tent": 1.3, "chest": 0.6, "forge": 1.0, "totem": 0.4, "planter": 0.9}.get(s.id, 0.0); if wide > 0: sol.append([p, wide])
+	W.solids.append_array(sol)
 	if s.id == "campfire": _fire(Vector3.ZERO, n); W.eco.fires.pop_back(); W.eco.fires.append(p)
 	built.append({"node": n, "data": s, "solid": sol})
 # A new piece of camp goes up with a swing of the hammer, a ring of dust and a little bounce.
@@ -527,5 +536,8 @@ func _raise(n: Node3D, p: Vector3, reach: float) -> void:
 func pack_up() -> void:
 	var b := {}; var bd := 7.0; for s in built: if s.node: var d := Vector2(s.data.x - player.global_position.x, s.data.z - player.global_position.z).length(); if d < bd: bd = d; b = s
 	if b.is_empty(): Game.toast.emit("Nothing of yours nearby", Color("#ffc0a0")); return
-	built.erase(b); Game.P.built.erase(b.data); W.solids.erase(b.solid); W.eco.fires = W.eco.fires.filter(func(f): return f.distance_to(b.node.position) > 0.5); b.node.queue_free(); var c: Dictionary = DB.structures[b.data.id].cost; for k in c: if int(c[k]) / 2 > 0: Game.give(k, int(c[k]) / 2, true)
+	built.erase(b); Game.P.built.erase(b.data); for q in b.get("solid", []): W.solids.erase(q)
+	W.solids_moved(); W.eco.fires = W.eco.fires.filter(func(f): return f.distance_to(b.node.position) > 0.5); b.node.queue_free(); var c: Dictionary = DB.structures[b.data.id].cost; for k in c: if int(c[k]) / 2 > 0: Game.give(k, int(c[k]) / 2, true)
+	if b.data.id == "tent" and Vector2(Game.P.home[0] - b.data.x, Game.P.home[1] - b.data.z).length() < 1.0: Game.P.home = [0.0, 372.0]      # home is the village again
+	for w in Game.workers().slice(Game.camp_slots()): Game.assign(w, "")
 	camp_beasts(); Game.save()

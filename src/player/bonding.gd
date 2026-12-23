@@ -10,6 +10,7 @@ var ring := 1.0               # 1 -> 0, tap when it meets the inner mark
 var pulses := 0
 var hits: Array = []
 var chance := 0.0
+var _ctx := {}                # how things stood when the stone was thrown
 var why: Array = []           # the reasons for it, weightiest first (Rules.bond_reasons)
 var _spd := 1.0
 var _m: MeshInstance3D
@@ -37,7 +38,7 @@ static func condition(b: Beast) -> bool:
 	match b.def.capture.condition_id:
 		"near_fire": return W.eco.near_fire(b.global_position) or (c != null and not c.dead and "ember" in c.def.elements and c.global_position.distance_to(b.global_position) < 8.0)
 		"at_night": return Game.is_night()
-		"at_dawn_dusk": return Game.is_dusk()
+		"at_dawn_dusk": return Game.active_now("dawn_dusk")
 		"in_rain": return w in ["rain", "storm"]
 		"in_storm": return w in ["storm", "sandstorm"]
 		"in_fog": return w == "fog"
@@ -51,20 +52,20 @@ static func condition(b: Beast) -> bool:
 		"companion_same_element": return c != null and not c.dead and c.def.elements.any(func(e): return e in b.def.elements)
 		"companion_resting": return c == null or c.dead or (c.order_target == null and c.vel.length() < 0.5)
 		"high_ground": return pl.global_position.y > b.global_position.y + 2.5
-		"in_water": return W.height_at(b.global_position.x, b.global_position.z) < -0.1 or pl.swimming
+		"in_water": return W.height_at(b.global_position.x, b.global_position.z) < W.pool_level(b.global_position.x, b.global_position.z) - 0.05 or pl.swimming
 	return true
 
 func throw_at(b: Beast, id: String, from: Vector3) -> void:
 	beast = b; stone = id; phase = "fly"; Game.P.stats.throws += 1; Sfx.play("throw"); if not Game.world.headless: _m = Game.world.place_static(id, from, 0.0, 1.3, self); _m.global_position = from
 	else: _m = MeshInstance3D.new(); add_child(_m)
-	var ctx := context(b, id); chance = Rules.bond_chance(b.data.id, b.data.level, ctx); why = Rules.bond_reasons(b.data.id, b.data.level, ctx)
+	_ctx = context(b, id); chance = Rules.bond_chance(b.data.id, b.data.level, _ctx); why = Rules.bond_reasons(b.data.id, b.data.level, _ctx)
 	var T := maxf(0.25, from.distance_to(b.global_position) / 19.0); var tw := create_tween(); _m.visible = false; tw.tween_interval(0.17); tw.tween_callback(func(): _m.visible = true); tw.tween_method(func(k: float):
 		if is_instance_valid(b): _m.global_position = from.lerp(b.mid(), k) + Vector3(0, sin(k * PI) * from.distance_to(b.global_position) * 0.16, 0); _m.rotation += Vector3(0.3, 0.2, 0); FX.one.put(FX.GLOW, _m.global_position, FX.any_dir() * 0.3, 0.4, 0.22, 0.03, Color("#8ff6ff"), 0.75), 0.0, 1.0, T); tw.tween_callback(_land)
 func _land() -> void:
 	if not is_instance_valid(beast) or beast.dead or beast.bonding: _finish(false, "The moment passed"); return
 	if beast.echo: _finish(false, "An echo cannot be held"); return
 	if beast.speed_dodge(): beast._provoked(Game.world.main.player); FX.one.number(beast.mid() + Vector3(0, .6, 0), "dodged", Color("#c0c8d0"), true); _finish(false, ""); return
-	beast.bonding = true; beast.vel = Vector3.ZERO; phase = "wait"; _t = 0.45; var c := Color("#8ff6ff"); FX.one.ring(beast.global_position, c, beast.model.radius() + 2.0, 0.8); Sfx.play("pulse", 0.7); _spd = 0.75 + float(beast.def.capture.difficulty) / 95.0
+	beast.bonding = true; beast.vel = Vector3.ZERO; beast.state = "alert"; beast.target = null; phase = "wait"; _t = 0.45; var c := Color("#8ff6ff"); FX.one.ring(beast.global_position, c, beast.model.radius() + 2.0, 0.8); Sfx.play("pulse", 0.7); _spd = 0.75 + float(beast.def.capture.difficulty) / 95.0
 	_tint = FXElements.COL[beast.def.elements[0]][0] if FXElements.COL.has(beast.def.elements[0]) else c; _tint = Color(_tint); var r := beast.model.radius()
 	FX.one.quake(beast.global_position, 0.22); FX.one.light(beast.mid(), c, 3.0); FX.one.put(FX.STAR, beast.mid(), Vector3.ZERO, 0.4, r * 1.4, r * 2.6, c, 0.6, 0, 0, 2.0)
 # A stream of light runs from the Warden's hand to the stone, and a slow rune turns under the beast.
@@ -80,7 +81,7 @@ func _tether(dt: float) -> void:
 func _process(dt: float) -> void:
 	if phase in ["pulse", "wait", "hush"] and not is_instance_valid(beast): _finish(false, "The moment passed"); return
 	if phase in ["pulse", "wait", "hush"] and is_instance_valid(beast):
-		_m.global_position = beast.mid() + Vector3(0, beast.model.height() * 0.7, 0); _m.rotation.y += dt * 4.0; beast.model.set_dissolve(0.0); beast.model.speed = 0.0; beast.model.pose = "alert"; beast.model.animate(dt)
+		_m.global_position = beast.mid() + Vector3(0, beast.model.height() * 0.7, 0); _m.rotation.y += dt * 4.0; beast.model.set_dissolve(0.0)
 		_tether(dt)
 		# the heart quickens with every try; before the last one the land goes quiet, and before the answer everything does
 		if phase == "hush": Sfx.still(true)
@@ -109,7 +110,7 @@ func tap() -> void:
 	else: phase = "hush"; _t = 0.85
 func _resolve() -> void:
 	phase = "end"; var k := 1.0; for h in hits: k *= h
-	var c := clampf(chance * k, 0.0, 0.92)
+	_ctx["rhythm"] = k; var c := Rules.bond_chance(beast.data.id, beast.data.level, _ctx)      # the taps count like all the rest: towards the ceiling, never past it
 	if beast.kind == Beast.PUPPET: Net.ask_bond(beast.nid, c, self); return
 	settle(randf() < c, beast.data)
 func settle(ok: bool, data: Dictionary) -> void:
@@ -123,9 +124,7 @@ func settle(ok: bool, data: Dictionary) -> void:
 		if beast.kind == Beast.WILD: beast._provoked(Game.world.main.player); beast.enraged = 16.0; if beast.def.ecology.temperament == "docile" and beast.wary < 2: beast.state = "flee"; beast._st = 6.0
 		var k := 1.0
 		for h in hits: k *= h
-		# one line on what would help most, against the beast as it is now
-		var now := Rules.bond_reasons(beast.data.id, beast.data.level, context(beast, stone))
-		_finish(false, "Broke free. " + Rules.bond_advice(now, beast.wary, k))
+		_finish(false, "Broke free. " + Rules.bond_advice(why, beast.wary, k))      # what would have helped, as things stood at the throw
 # the beast comes apart into light and flies home into the Warden's hand
 func _homecoming(b: Beast) -> void:
 	var F := FX.one; if not F.on: return

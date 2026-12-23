@@ -16,7 +16,10 @@ static func _id(n: Variant) -> int: return n.get_instance_id() if is_instance_va
 static func _node(i: int) -> Node3D: return instance_from_id(i) as Node3D if is_instance_id_valid(i) else null
 static func _late(ai: int, ti: int, id: String) -> void:
 	var a := _node(ai); var t := _node(ti)
-	if a and t: strike(a, id, t)
+	if not a or not t or a.get("dead") or a.get("bonding"): return
+	# whoever rolled or ran clear of a rush was not there when it arrived
+	if DB.moves[id].kind == "dash" and Vector2(a.global_position.x - t.global_position.x, a.global_position.z - t.global_position.z).length() > (a as Beast).model.radius() + (t.model.radius() if t is Beast else 0.5) + 1.8: return
+	strike(a, id, t)
 static func _go(a: Beast, id: String, M: Dictionary, t: Node3D) -> void:
 	var el: String = M.element; var F := FX.one; var strong := clampf(float(M.power) / 110.0, 0.2, 1.0)
 	match M.kind:

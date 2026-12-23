@@ -25,9 +25,9 @@ static func blockers(at: Vector3, r: float) -> Array:
 			out.append([q.pos.x, q.pos.z, half * 0.72, y + h * 0.42, y + h])
 		else:
 			out.append([q.pos.x, q.pos.z, half * 0.75, y, y + h * 0.9])
-	for s in W.solids:
+	for s in W.solids_near(at, r):
 		if Vector2(s[0].x - at.x, s[0].z - at.z).length() < r + s[1]:
-			out.append([s[0].x, s[0].z, s[1] * 0.9, s[0].y, s[0].y + (4.2 if s[1] > 1.5 else 2.2)])
+			out.append([s[0].x, s[0].z, s[1] * 0.9, s[0].y, s[0].y + (s[2] if s.size() > 2 else (4.2 if s[1] > 1.5 else 2.2))])
 	return out
 
 static func hidden(eye: Vector3, to: Vector3, things: Array) -> bool:
@@ -59,7 +59,7 @@ static func eye(focus: Vector3, q: Basis, shift: float, dist: float, pull: float
 static func frame(from: Vector3, yaw: float, a: Vector3, b: Vector3, half_tan: float, middle := MIDDLE, centre := 0.45) -> Array:
 	var lim := atan(middle * half_tan)
 	var x := wrapf(atan2(from.x - a.x, from.z - a.z) - yaw, -PI, PI)
-	var y := wrapf(atan2(from.x - b.x, from.z - b.z) - yaw, -PI, PI)
+	var y := x + wrapf(atan2(from.x - b.x, from.z - b.z) - yaw - x, -PI, PI)
 	var lo := maxf(x, y) - lim
 	var hi := minf(x, y) + lim
 	if lo <= hi: return [lerpf(clampf(0.0, lo, hi), (x + y) * 0.5, centre), true]     # in bounds, leaning to centre both

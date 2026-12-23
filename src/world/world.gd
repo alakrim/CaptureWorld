@@ -130,10 +130,45 @@ func collide(p: Vector3, r: float) -> Vector3:
 		if R <= 0.0 or p.y > q.pos.y + R * 1.7 + 1.0 and q.type.begins_with("rock"): continue
 		var d := Vector2(p.x - q.pos.x, p.z - q.pos.z); var l := d.length()
 		if l < R + r and l > 0.001: d = d / l * (R + r); p.x = q.pos.x + d.x; p.z = q.pos.z + d.y
-	for s in solids:
+	low = []
+	for s in solids_near(p, r):
+		if s.size() > 2 and p.y > s[0].y + s[2] - 0.12: continue      # over the top of it
 		var d2 := Vector2(p.x - s[0].x, p.z - s[0].z); var l2 := d2.length()
-		if l2 < s[1] + r and l2 > 0.001: d2 = d2 / l2 * (s[1] + r); p.x = s[0].x + d2.x; p.z = s[0].z + d2.y
+		if l2 < s[1] + r and l2 > 0.001:
+			d2 = d2 / l2 * (s[1] + r); p.x = s[0].x + d2.x; p.z = s[0].z + d2.y
+			if s.size() > 2: low = s
 	return _stone(p, r)
+var low := []                 # the low wall or fence last run into, if any: something to vault over
+## Where a vault from p along `dir` comes down, or INF when something tall, a slope or water is in the way.
+func beyond(p: Vector3, dir: Vector3) -> Vector3:
+	var met := false
+	for i in range(2, 15):
+		var q := p + dir * (0.3 * i); q.y = height_at(q.x, q.z)
+		if absf(q.y - p.y) > 1.5 or q.y < pool_level(q.x, q.z) - 0.8 or in_stone(q, 0.35): return Vector3.INF
+		for t in props_around(q, 4.5): if Vector2(q.x - t.pos.x, q.z - t.pos.z).length() < float(RADII.get(t.type, 0.0)) * t.scale + 0.35 and RADII.has(t.type): return Vector3.INF
+		var here := false
+		for s in solids_near(q, 0.35):
+			if Vector2(q.x - s[0].x, q.z - s[0].z).length() < s[1] + 0.35:
+				if s.size() < 3: return Vector3.INF
+				here = true
+		if here: met = true
+		elif met: return q
+	return Vector3.INF
+## The solids that reach within r of p. The standing ones lie in 16 m squares; those who walk are few and always looked at.
+func solids_near(p: Vector3, r: float) -> Array:
+	if _shelved != solids.size():
+		_shelved = solids.size(); _shelf.clear(); _widest = 0.0
+		for s in solids:
+			var k := Vector2i(floori(s[0].x / 16.0), floori(s[0].z / 16.0)); _widest = maxf(_widest, s[1])
+			if not _shelf.has(k): _shelf[k] = []
+			_shelf[k].append(s)
+	var out := movers.duplicate(); var w := r + _widest
+	for x in range(floori((p.x - w) / 16.0), floori((p.x + w) / 16.0) + 1):
+		for z in range(floori((p.z - w) / 16.0), floori((p.z + w) / 16.0) + 1):
+			if _shelf.has(Vector2i(x, z)): out.append_array(_shelf[Vector2i(x, z)])
+	return out
+func solids_moved() -> void: _shelved = -1
+var _shelf := {}; var _shelved := -1; var _widest := 0.0
 var _faces := {}              # 16 m cell -> cliff pieces standing there: [foot, right, out, breadth, profile row, height of the brow, lean]
 var stone_out := Vector2.ZERO   # the way out of the face last touched, for climbers
 var _front := PackedFloat32Array(); var _relief := PackedFloat32Array(); var _tops := PackedFloat32Array()      # 6 kinds, 33 columns; the relief in 32 rows upwards, the tops in 20 rows outwards, half a metre apart
@@ -192,7 +227,8 @@ func stone_gap(p: Vector3, out: Vector2) -> float:
 		if all > 0.3: best = minf(best, d.dot(way) - sum / all * sxz)
 	return best
 var smoke: Array = []         # [where, how much] chimneys that are lit
-var solids: Array = []        # [pos, radius] from village and camp structures
+var solids: Array = []        # [pos, radius] from village and camp structures, and [pos, radius, height] where one can vault over
+var movers: Array = []        # the same for people and the trader's cart: these entries change place
 
 # ---- building the view ----
 func _ready() -> void:

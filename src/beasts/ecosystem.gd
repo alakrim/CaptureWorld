@@ -28,7 +28,7 @@ func leader_of(b: Beast) -> Beast:
 	return b
 func hunter_near(b: Beast, r: float) -> Beast:
 	for q in beasts: if is_instance_valid(q) and not q.dead and q.state == "hunt" and q.target == b and q.global_position.distance_to(b.global_position) < r: return q
-	for q in beasts: if is_instance_valid(q) and not q.dead and q.def.ecology.temperament == "apex" and q != b and q.global_position.distance_to(b.global_position) < r * 0.8 and q.herd != b.herd: return q
+	for q in beasts: if is_instance_valid(q) and not q.dead and q.kind == Beast.WILD and q.def.ecology.temperament == "apex" and q != b and q.global_position.distance_to(b.global_position) < r * 0.8 and (q.herd == 0 or q.herd != b.herd): return q
 	return null
 func prey_near(b: Beast, r: float) -> Beast:
 	var o := beasts.filter(func(q): return is_instance_valid(q) and not q.dead and q.kind == Beast.WILD and q.data.id in b.def.ecology.prey and not q.bonding and q.global_position.distance_to(b.global_position) < r and (q.loco != "water" or b.loco in ["water", "flying"]) and q.alt < 3.0); return o[0] if o.size() else null
@@ -69,6 +69,13 @@ func level_for(id: String, biome: String, p: Vector3) -> int:
 		v = clampi(v, lo, hi)
 	if biome == "verdant_vale": v = clampi(v, 1, 3 + int(p.distance_to(Vector3(0, p.y, 360)) / 26.0))   # gentle near the Hearthwall
 	return maxi(1, v)
+## The country about the Hearthwall is gentle for good: nothing within 140 m that attacks or has changed its shape, and
+## further out in the Vale a grown form is met only where the beasts are as strong as it should be.
+const GENTLE := 140.0
+func fits(id: String, level: int, p: Vector3) -> bool:
+	var d: Dictionary = DB.beasts[id]
+	if int(d.stage) > 1 and level < int(d.habitat.level_range[0]) and d.habitat.biomes[0] == "verdant_vale": return false
+	return p.distance_to(Game.world.site_pos("hearthwall")) > GENTLE or int(d.stage) == 1 and d.ecology.temperament in ["docile", "skittish", "curious"]
 func spawn(id: String, level: int, p: Vector3, herd := 0, echo := false) -> Beast:
 	var b := Beast.new(); b.echo = echo; b.nid = _next; _next += 1; b.herd = herd; add_child(b); p.y = Game.world.height_at(p.x, p.z); b.setup(Rules.new_beast(id, level, rng), Beast.WILD, p); if echo: b.data.hp = b.max_hp()
 	b.fell.connect(_on_fell); beasts.append(b); if b.loco == "flying" and rng.randf() < 0.6: b.alt = rng.randf_range(8, 18); b.alt_goal = b.alt; b.state = "wander"; b.goal = p + Vector3(rng.randf_range(-40, 40), 0, rng.randf_range(-40, 40)); b._st = 8.0
@@ -81,19 +88,19 @@ func try_spawn(around: Vector3, first := false) -> int:
 	if not water and (h < 0.3 or W.normal_at(p.x, p.z).y < 0.8) or W.site_near(p, 30.0) == "hearthwall": return 0
 	var bio := W.biome_at(p.x, p.z); var id := pick(bio, water); if id == "": return 0
 	var d: Dictionary = DB.beasts[id]
-	# nothing fierce about the village before a new Warden's first bond
-	if Game.P.get("tour", false) and Game.P.stats.captures == 0 and d.ecology.temperament in ["territorial", "apex"] and p.distance_to(W.site_pos("hearthwall")) < 130.0: return 0
 	var n := rng.randi_range(d.ecology.group_size[0], d.ecology.group_size[1]); n = mini(n, 6); _herd += 1; var lv := level_for(id, bio, p)
+	if not fits(id, lv, p): return 0
 	for i in n:
 		var q: Vector3 = p + Vector3(rng.randf_range(-1, 1), 0, rng.randf_range(-1, 1)) * (1.5 + d.visual.size * 1.6) * (1.0 if i else 0.0); var hh := W.height_at(q.x, q.z)
-		if (hh < -0.8) != water: continue
+		if (hh < -0.8) != water or W.site_near(q, 30.0) == "hearthwall": continue
 		spawn(id, maxi(1, lv - (rng.randi_range(0, 2) if i else 0)), q, _herd if n > 1 else 0)
 	return n
 func _process(dt: float) -> void:
 	_t -= dt
 	for q in baits.duplicate(): q.t -= dt; if q.t <= 0.0: eat_bait(q)
-	if _t > 0.0 or not Net.is_authority(): return
+	if _t > 0.0: return
 	_t = 0.6; beasts = beasts.filter(func(b): return is_instance_valid(b)); var ps := people()
+	if not Net.is_authority(): return
 	for b in beasts:
 		if b.kind != Beast.WILD or b.echo or b.bonding: continue
 		var q := nearest_person(b.global_position); if q == null or q.global_position.distance_to(b.global_position) > DESPAWN: b.queue_free()

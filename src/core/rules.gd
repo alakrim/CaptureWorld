@@ -21,13 +21,25 @@ static func learnset(id: String, level: int) -> Array:
 		if int(m.level) <= level: out.append(m.id)
 	return out
 
+## After a change of shape: what the new shape cannot do is let go, and its own newest moves take the empty places.
+static func settle_moves(b: Dictionary, fill := true) -> void:
+	var can := learnset(b.id, int(b.level)); var had: int = b.get("moves", []).size()
+	b.moves = b.get("moves", []).filter(func(m): return m in can)
+	if not fill and b.moves.size() == had and had > 0: return
+	var strikes := func(m): return int(DB.moves[m].power) > 0
+	if not b.moves.any(strikes): for m in can: if strikes.call(m): b.moves.append(m); break
+	can.reverse()
+	for m in can: if b.moves.size() < 4 and not m in b.moves: b.moves.append(m)
+
 static func stat(b: Dictionary, s: String) -> int:
 	var base: float = DB.beasts[b.id].stats[s]
 	var k := (0.30 + 0.70 * float(b.level) / 50.0) * (1.0 + float(b.gift.get(s, 0)) * 0.01) * (1.0 + float(b.get("bond", 0.0)) * 0.001)
 	return int(round((base * 1.7 + 45.0) * k)) if s == "hp" else int(round((base + 12.0) * k))
 
-static func xp_for(level: int) -> int: return int(18.0 * pow(level, 1.75)) + 20
-static func warden_xp_for(level: int) -> int: return int(55.0 * pow(level, 1.6)) + 40
+## A beast that does the fighting keeps pace with its Warden: about eight fights a level in the middle of the road.
+static func xp_for(level: int) -> int: return int(18.0 * pow(level, 1.48)) + 20
+## About 45 bonds and fights lie between one chapter of the story and the next, all the way (docs/DESIGN.md has the sums).
+static func warden_xp_for(level: int) -> int: return int(30.0 * pow(level, 1.18)) + 50
 
 static func xp_yield(id: String, level: int) -> int:
 	var t := 0.0

@@ -88,6 +88,7 @@ func _beside(way: float) -> Vector3:
 	return at
 func hit(amount: float, by: Node3D, eff := 1.0, crit := false) -> void:
 	if dead or bonding: return
+	if is_instance_valid(by): _struck_by = by
 	if status.has("sleep"): status.erase("sleep")
 	data.hp = maxf(0.0, data.hp - amount); model.hurt((global_position - by.global_position).normalized() if is_instance_valid(by) else Vector3.ZERO, clampf(amount / max_hp() * 6.0, 0.15, 1.0)); stagger_pool += amount * eff; if state == "sleep": state = "idle"
 	var ours := kind == COMPANION; var lens := get_viewport().get_camera_3d(); var way := 1.0
@@ -121,8 +122,10 @@ func _kin(by: Node3D) -> void:
 		elif timid: if b.state != "flee": b.state = "flee"; b.target = by; b._st = randf_range(2.6, 4.4); b._startled = b._st
 		else: b.state = "alert"; b.target = by; b._st = 2.5
 var _startled := 0.0         # runs from a neighbour's trouble, not from a hunter
+var _struck_by: Node3D        # whose blow, or whose poison, it was
 func _fall(by: Node3D) -> void:
-	dead = true; model.pose = "down"; state = "down"; alt_goal = 0.0; fell.emit(self, by as Beast); FX.one.quake(global_position, clampf(model.size * 0.12, 0.05, 0.6)); FX.one.dust(global_position, ground_tint(), 6, model.radius(), 1.5)
+	if dead: return
+	dead = true; status.clear(); model.pose = "down"; state = "down"; alt_goal = 0.0; fell.emit(self, by as Beast); FX.one.quake(global_position, clampf(model.size * 0.12, 0.05, 0.6)); FX.one.dust(global_position, ground_tint(), 6, model.radius(), 1.5)
 	if kind == WILD:
 		var tw := create_tween(); tw.tween_interval(1.1); tw.tween_callback(func(): FXElements.depart(FX.one, self)); tw.tween_method(model.set_dissolve, 0.0, 1.0, 0.9); tw.tween_callback(queue_free)
 
@@ -142,15 +145,14 @@ func _process(dt: float) -> void:
 	if data.is_empty(): return
 	_tick += dt
 	if kind == PUPPET: _puppet(dt); return
-	for k in cds.keys(): cds[k] -= dt; if cds[k] <= 0.0: cds.erase(k)
-	for d in [status, buffs]: for k in d.keys(): d[k] -= dt; if d[k] <= 0.0: d.erase(k)
+	_run_down(dt)
 	if kind == WILD and not dead: _breathe(dt)
 	stagger = maxf(0.0, stagger - dt); stagger_pool = maxf(0.0, stagger_pool - dt * max_hp() * 0.02); enraged = maxf(0.0, enraged - dt); bait_t = maxf(0.0, bait_t - dt)
 	if _tick > 1.0 and not dead:
 		_tick = 0.0; hunger = minf(1.0, hunger + 0.004)
 		_call_t -= 1.0
 		if _call_t <= 0.0: _call_t = randf_range(14.0, 50.0); if state not in ["sleep", "down"]: Sfx.voice(self, -17.0)
-		for s in ["burn", "poison", "bleed"]: if status.has(s): _dot(max_hp() * {"burn": 0.018, "poison": 0.022, "bleed": 0.015}[s] * (0.4 if echo else 1.0), s)
+		for s in ["burn", "poison", "bleed"]: if status.has(s) and not dead: _dot(max_hp() * {"burn": 0.018, "poison": 0.022, "bleed": 0.015}[s] * (0.4 if echo else 1.0), s)
 		if kind == WILD and state in ["graze", "sleep", "idle"] and data.hp > 0: data.hp = minf(max_hp(), data.hp + max_hp() * 0.006)
 	if not status.is_empty() and not dead:
 		_ail -= dt; if _ail < 0.0: _ail = 0.17; if FX.one.seen(global_position, 45.0): for s in status: FXElements.ailment(FX.one, self, s)
@@ -167,6 +169,18 @@ func _process(dt: float) -> void:
 		want = _steer()
 	if status.has("root"): want = Vector3.ZERO
 	_move(want, dt)
+func _run_down(dt: float) -> void:
+	if not cds.is_empty(): for k in cds.keys(): cds[k] -= dt; if cds[k] <= 0.0: cds.erase(k)
+	for d in [status, buffs]: if not d.is_empty(): for k in d.keys(): d[k] -= dt; if d[k] <= 0.0: d.erase(k)
+## In the saddle the Warden steers and places it; the rest of its life goes on: legs, breath, hillside, cooldowns, the road behind it.
+func carried(dt: float) -> void:
+	_dt = dt; _run_down(dt); order_target = null; order_move = ""; winded = 0.0; stagger = 0.0
+	data.walked = float(data.walked) + model.speed * dt; vel = facing() * model.speed
+	var p := global_position; var W: World = Game.world
+	if model.pose == "idle" and p.y < W.height_at(p.x, p.z) + 0.3: _slope(W, p)
+	else: model.tilt = Vector2.ZERO
+	model.look_yaw = lerpf(model.look_yaw, 0.0, minf(1.0, dt * 3.0)); model.motion.near = true; model.animate(dt)
+	if FX.one.on: FXElements.aura(FX.one, self, dt, 1.0)
 # Feet meet the ground: dust when running, rings in shallow water, a tremor under giants.
 func _stepped(run: float) -> void:
 	var F := FX.one; if not F.seen(global_position, 45.0): return
@@ -183,8 +197,11 @@ func _shout() -> void:
 	else: Sfx.voice(self, -8.0, 0.9)
 func ground_tint() -> Color: return Game.world.dust_color(global_position)
 func _dot(a: float, s: String) -> void:
-	if bonding: return
-	data.hp = maxf(0.0, data.hp - a); FX.one.number(mid(), str(int(ceil(a))), Color(STATUS_COL[s])); if data.hp <= 0.0: _fall(target)
+	if bonding or dead: return
+	# the slow hurts of a gentle Warden's companion stop short as well
+	if kind == WILD and not echo and Game.P.get("gentle", true) and is_instance_valid(_struck_by) and _struck_by is Beast and _struck_by.kind == COMPANION: a = minf(a, maxf(0.0, data.hp - max_hp() * 0.08))
+	if a < 0.5: return
+	data.hp = maxf(0.0, data.hp - a); FX.one.number(mid(), str(int(ceil(a))), Color(STATUS_COL[s])); if data.hp <= 0.0: _fall(_struck_by if is_instance_valid(_struck_by) else null)
 func _puppet(dt: float) -> void:
 	var d := net_pos - global_position
 	if d.length() > 12.0: global_position = net_pos
@@ -276,7 +293,7 @@ func _decide() -> void:
 		if state == "hunt": _hunt()
 		return
 	if not act:
-		if state != "sleep" and _st <= 0.0: state = "sleep"; _st = 6.0
+		if state != "sleep" and _st <= 0.0: state = "sleep"; _st = 6.0; alt_goal = rest_alt()
 		return
 	if state == "sleep": state = "idle"; _st = randf_range(1, 3)
 	if hunger > 0.62 and not def.ecology.prey.is_empty():
@@ -321,7 +338,8 @@ func _fight(t: Node3D) -> void:
 # ---- companion ----
 func _companion() -> void:
 	var W: World = Game.world; var pl := W.eco.person(owner_id)
-	if order_target and (not is_instance_valid(order_target) or order_target.dead or order_target.bonding): order_target = null
+	if not is_instance_valid(order_target) or order_target.dead or order_target.bonding: order_target = null
+	if order_target == null and order_move != "" and not DB.moves[order_move].kind in ["buff", "heal"]: order_move = ""
 	if order_move != "" and not cds.has(order_move):
 		var M: Dictionary = DB.moves[order_move]
 		if M.kind in ["buff", "heal"]: Combat.use(self, order_move, self); order_move = ""; return
@@ -331,10 +349,31 @@ func _companion() -> void:
 	if order_target and not hold_fire:
 		state = "fight"; target = order_target
 		if order_target.hp_ratio() > 0.0:
-			var basic := ""; for m in data.moves: if DB.moves[m].power > 0 and float(DB.moves[m].cooldown) < 3.0 and not cds.has(m): basic = m; break
+			var basic := _basic()
 			if basic != "" and global_position.distance_to(order_target.global_position) <= float(DB.moves[basic].range) + model.radius() + order_target.model.radius(): Combat.use(self, basic, order_target)
 		return
 	state = "follow"; target = pl
+
+## What it does unasked: its quick blows, or, if it knows none, the quickest of the others.
+func _basic() -> String:
+	var best := ""; var low := 99.0
+	for m in data.moves:
+		var M: Dictionary = DB.moves[m]
+		if M.power <= 0: continue
+		if float(M.cooldown) < 3.0 and not cds.has(m): return m
+		if float(M.cooldown) < low: low = M.cooldown; best = m
+	return "" if best == "" or low < 3.0 or cds.has(best) else best
+## How far off it stands in a fight. Those who fight with the mind keep their distance while something ready reaches that far,
+## and come in close for a bite or when told to.
+func _stand_off() -> float:
+	if order_move != "": return clampf(float(DB.moves[order_move].range) * 0.75 - 1.0, 0.0, 4.5)
+	if float(def.stats.focus) <= float(def.stats.atk): return 0.0
+	var near_ready := false
+	for m in known():
+		if DB.moves[m].power <= 0 or cds.has(m): continue
+		if float(DB.moves[m].range) >= 5.0: return 4.5
+		near_ready = true
+	return 0.0 if near_ready else 4.5
 
 # ---- steering and movement ----
 func _steer() -> Vector3:
@@ -354,7 +393,7 @@ func _steer() -> Vector3:
 		"alert": if is_instance_valid(target): _face(target.global_position - p, 0.1); return Vector3.ZERO
 		"fight":
 			if not is_instance_valid(target): return Vector3.ZERO
-			to = target.global_position - p; var keep: float = 1.0 + model.radius() + (target.model.radius() if target is Beast else 0.3); if float(def.stats.focus) > float(def.stats.atk): keep += 4.5
+			to = target.global_position - p; var keep: float = 1.0 + model.radius() + (target.model.radius() if target is Beast else 0.3); keep += _stand_off()
 			if loco == "flying": alt_goal = 1.6
 			var l := Vector2(to.x, to.z).length(); _face(to, 0.12)
 			if l > keep + 0.6: sp = rs * 0.85 if kind != COMPANION or l < keep + 2.5 else maxf(rs * 1.15, 9.4)      # a companion sets after what runs
@@ -450,7 +489,7 @@ func _move(want: Vector3, dt: float) -> void:
 		elif not flying and kind != COMPANION: ok = hp > -0.35 and hp - h0 < 2.6 * (1.0 + model.radius()) * 0.75
 		if ok or kind == COMPANION: p.x = n.x; p.z = n.z
 		else: vel = Vector3.ZERO; goal = home; _st = minf(_st, 0.4); if state == "flee": yaw += 1.4; vel = facing() * run_speed()
-		if not flying and model.size < 3.0 and kind == COMPANION: p = W.collide(p, model.radius() * 0.5)
+		if not flying and loco != "water" and (kind == COMPANION or not _far) and state != "down": var by_wall := W.collide(p, minf(model.radius() * 0.5, 1.4)); p.x = by_wall.x; p.z = by_wall.z
 	var g := W.height_at(p.x, p.z); if loco == "water" and g < 0.0: g = clampf(-0.35 - model.size * 0.35, g + 0.1, -0.15) if kind != COMPANION else maxf(g, -0.3)
 	var afloat: bool = not flying and loco != "water" and g < -model.draught()
 	if afloat: g = -model.draught() + sin(Time.get_ticks_msec() * 0.0022 + nid) * 0.04 * minf(model.size, 2.0)
@@ -474,7 +513,7 @@ func _move(want: Vector3, dt: float) -> void:
 	if model.outline: model.mat.next_pass = model.outline if cd < 2500.0 and _veiled < 0.25 else null
 	model.motion.near = cd < 1000.0
 	if cd < 900.0 and not dead and FX.one.on: FXElements.aura(FX.one, self, dt, 1.0 if kind == COMPANION else 0.5)
-	if cd < 4900.0 or (cd < 22500.0 and Engine.get_process_frames() % 3 == nid % 3): model.animate(dt if cd < 4900.0 else dt * 3.0)
+	if cd < 4900.0 or (cd < 22500.0 and Engine.get_process_frames() % 3 == posmod(nid, 3)): model.animate(dt if cd < 4900.0 else dt * 3.0)
 # Leans the body into the hillside, so all feet touch the ground. Upright bodies stay mostly upright.
 func _slope(W: World, p: Vector3) -> void:
 	var r := maxf(0.5, model.radius() * 0.9); var f := facing() * r; var sd := Vector3(-f.z, 0, f.x); var k := 0.25 if model.body in BeastMotion.UPRIGHT or model.legs.size() == 2 else 0.9

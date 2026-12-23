@@ -71,10 +71,16 @@ func load_save() -> bool:
 	if not v is Dictionary or not v.has("party"): return false
 	var fresh := P.duplicate(true); P = v
 	var old: bool = not P.has("hints") and (int(P.get("level", 1)) > 1 or not P.get("done", []).is_empty())
-	for k in fresh: if not P.has(k): P[k] = fresh[k]
-	var keep := func(b): return DB.beasts.has(b.id)
+	for k in fresh:
+		if not P.has(k): P[k] = fresh[k]
+		elif fresh[k] is Dictionary and k in ["stats", "settings"]: for q in fresh[k]: if not P[k].has(q): P[k][q] = fresh[k][q]
+	for i in P.inv.keys(): if not DB.items.has(i): P.inv.erase(i)
+	for q in P.quests.keys(): if not DB.quest_by_id.has(q): P.quests.erase(q)
+	var keep := func(b): return b is Dictionary and DB.beasts.has(b.get("id", ""))
 	P.party = P.party.filter(keep); P.box = P.box.filter(keep); P.active = clampi(int(P.active), 0, maxi(0, P.party.size() - 1))
-	for b in P.party + P.box: b["name"] = clean_name(str(b.get("name", "")))
+	if P.party.is_empty():      # nobody walks alone: the box, or a young Nubbin that followed
+		P.party.append(P.box.pop_front() if not P.box.is_empty() else Rules.new_beast("nubbin", 5))
+	for b in P.party + P.box: b["name"] = clean_name(str(b.get("name", ""))); Rules.settle_moves(b, false)
 	if old: Guide.did_all()      # someone well on their way needs no first steps
 	_camp_catch_up(); return true
 
@@ -188,7 +194,7 @@ func capture(b: Dictionary) -> void:
 	for q in P.party: q["witnessed"] = int(q.get("witnessed", 0)) + 1
 	if P.party.size() < 5: P.party.append(b)
 	else: P.box.append(b)
-	var d: Dictionary = DB.beasts[b.id]; gain_xp(int(20 + d.capture.difficulty * 1.6 + b.level * 3)); journal.emit("capture", b.id, 1, {}); party_changed.emit(); save()
+	var d: Dictionary = DB.beasts[b.id]; gain_xp(int(20 + d.capture.difficulty * 1.6 + b.level * 3) * (2 if int(P.caught[b.id]) == 1 else 1)); journal      # the first of its kind teaches the most.emit("capture", b.id, 1, {}); party_changed.emit(); save()
 func feed(b: Dictionary, i: String) -> bool:
 	if DB.items[i].kind != "bait" or not take(i): return false
 	var d: Dictionary = DB.beasts[b.id]; var fav: bool = i in d.likes; b.fed += 1
@@ -222,7 +228,7 @@ func evolve(b: Dictionary) -> bool:
 	if not ev: return false
 	for c in Rules.evolution_checks(b, world_state(), P.inv): if not c[1]: return false
 	if ev.item: take(ev.item)
-	var r: float = b.hp / float(Rules.stat(b, "hp")); var old := bname(b); b.id = ev.to; b.hp = maxf(0.3, r) * Rules.stat(b, "hp"); P.caught[b.id] = int(P.caught.get(b.id, 0)) + 1; see(b.id); gain_xp(80); toast.emit("%s became %s" % [old, DB.beasts[b.id].name], Color("#ffe08a"))
+	var r: float = b.hp / float(Rules.stat(b, "hp")); var old := bname(b); b.id = ev.to; b.hp = maxf(0.3, r) * Rules.stat(b, "hp"); Rules.settle_moves(b); P.caught[b.id] = int(P.caught.get(b.id, 0)) + 1; see(b.id); gain_xp(80); toast.emit("%s became %s" % [old, DB.beasts[b.id].name], Color("#ffe08a"))
 	journal.emit("evolve", b.id, 1, {}); party_changed.emit(); save(); return true
 func rest() -> void:
 	P.hp = max_hp(); P.stamina = 100.0
@@ -302,7 +308,7 @@ func matches(target: String, id: String) -> bool:
 	var d: Dictionary = DB.beasts[id]; var kv := target.split(":")
 	if kv.size() < 2: return false
 	match kv[0]:
-		"biome": return d.habitat.biomes[0] == kv[1]
+		"biome": return kv[1] in d.habitat.biomes
 		"element": return kv[1] in d.elements
 		"temper": return d.ecology.temperament == kv[1]
 		"loco": return d.ecology.locomotion == kv[1] or (kv[1] == "flying" and d.ecology.locomotion == "hover")

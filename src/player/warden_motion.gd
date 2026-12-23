@@ -145,6 +145,10 @@ func step(dt: float) -> void:
 	# ---- dodge roll and collapse
 	var tuck := 0.0
 	if p.roll > 0.0: var k := 1.0 - p.roll; tuck = _env(k, 0.0, 0.18, 0.78, 1.0); pitch = -TAU * smoothstep(0.02, 0.92, k); hip.y = -0.33 * tuck; cx = -0.65 * tuck; roll *= 1.0 - tuck; yaw *= 1.0 - tuck
+	# ---- over a wall: one hand on it, the hips swung up beside the hand, both legs passing over together
+	var over := 0.0
+	if p.vault > 0.0 and free: over = _env(p.vault, 0.0, 0.26, 0.72, 1.0); pitch = lerpf(pitch, -0.42, over); roll = lerpf(roll, 0.62 * vault_side, over); yaw = lerpf(yaw, 0.30 * vault_side, over); cx = lerpf(cx, -0.10, over); cy = lerpf(cy, -0.25 * vault_side, over); cz = lerpf(cz, 0.10 * vault_side, over); hip.y = lerpf(hip.y, 0.10, over); ax[0] = lerpf(ax[0], 0.5, over); az[0] = lerpf(az[0], -1.15, over); ex[0] = lerpf(ex[0], 0.5, over)
+	_over = over
 	if p.downed: _fall += dt
 	else: _fall = maxf(0.0, minf(_fall, 0.8) - dt * 1.4)
 	var dn := smoothstep(0.0, 0.7, _fall)
@@ -162,6 +166,7 @@ func step(dt: float) -> void:
 		_r("arm%d" % i, ax[i], ay[i], az[i]); _r("arm%db" % i, ex[i])
 	_legs(hip, pitch, yaw, roll, knee, stepf, mv, run, duty, cr, air, gl, swim, ride, climb, tuck, dn)
 	if _rock: for i in 2: _reach(i, _grab[i] + Vector3(0.0, -0.10, 0.075), climb)
+	if over > 0.0: _reach(1, p.skel.global_transform.affine_inverse() * (p.vault_hand + Vector3(0, 0.07, 0)), _env(p.vault, 0.0, 0.20, 0.58, 0.80))
 	p.skel.set_bone_pose_scale(p._b.eyes, Vector3(1, 0.1 if dn > 0.5 or fmod(t, 3.7) < 0.12 or _rec > 0.12 or (act == "stretch" and act_t > 0.6 and act_t < 1.7) else 1.0, 1))
 
 var _guard := 0.0; var _front := 0.0; var _back := 0.0; var _spr := 0.0; var _dt := 0.016; var _skid := 0.0; var _sink := 0.0; var _ease := 0.0
@@ -221,6 +226,7 @@ func _legs(hip: Vector3, pitch: float, yaw: float, roll: float, knee: float, ste
 		elif swim > 0.0 and swim >= ride: var go := smoothstep(0.3, 1.6, p.speed_now); fu = lerpf(0.55 + sin(_swim * 1.3 + PI * i) * 0.35, sin(_swim * 2.6 + PI * i) * 0.28, go); fl = lerpf(-0.9 + sin(_swim * 1.3 + PI * i + 1.0) * 0.4, -0.18 - 0.18 * maxf(0.0, sin(_swim * 2.6 + PI * i + 0.8)), go); fz2 = sd * 0.25 * (1.0 - go); ff = lerpf(-0.5, -0.95 + 0.25 * sin(_swim * 2.6 + PI * i + 1.4), go)
 		elif ride > 0.0: fu = 1.05; fl = -1.25; fz2 = sd * clampf(ride_width, 0.35, 1.05); ff = 0.20
 		elif gl >= air: fu = -0.35 + sin(t * 1.9 + i * 0.7) * 0.10; fl = -0.35 - 0.3 * i; ff = -0.7
+		elif _over > 0.0 and gl < 0.5: fu = lerpf(0.75, 1.25 + 0.15 * i, _over); fl = lerpf(-0.6, -1.15 + 0.35 * i, _over); fz2 = -0.55 * vault_side * _over; ff = -0.45
 		else: var up := clampf(_vy / 6.0, -1.0, 1.0); fu = lerpf(0.55 if i == 0 else 0.15, 1.15 if i == 0 else -0.35, clampf(up, 0.0, 1.0)); fl = lerpf(-0.65 if i == 0 else -0.25, -1.45 if i == 0 else -0.55, clampf(up, 0.0, 1.0)); ff = -0.25 - 0.35 * maxf(0.0, up)
 		p.skel.set_bone_pose_rotation(p._b["leg%du" % i], thigh.slerp(Quaternion.from_euler(Vector3(fu, 0.0, fz2)), loose)); _r("leg%dl" % i, lerpf(lo, fl, loose)); p.skel.set_bone_pose_rotation(p._b["foot%d" % i], foot.slerp(Quaternion(Vector3.RIGHT, ff), loose))
 ## A standing foot keeps its place in the world. When the body has turned or drifted away from it, it takes a small step,
@@ -242,6 +248,7 @@ var ride_width := 0.45
 # ---- climbing: two hands (0, 1) and two feet (2, 3) on holds that stay where they are in the stone while the body goes past.
 # When a hand and the opposite foot are left too far behind, they let go together and take the next hold ahead.
 const NEAR := [Vector3(-0.25, 1.52, 0.0), Vector3(0.25, 1.52, 0.0), Vector3(-0.19, 0.36, 0.0), Vector3(0.19, 0.36, 0.0)]
+var _over := 0.0; var vault_side := 1.0
 var _rock := false; var _hang := Vector3.ZERO; var _grab := [Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO]      # seen from the body
 var _hold := [Vector3.INF, Vector3.INF, Vector3.INF, Vector3.INF]; var _left := [Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO]; var _pull := [1.0, 1.0]; var _was_at := Vector3.INF; var _drift := Vector3.ZERO; var _turn := 0
 func _grips(dt: float, on: bool) -> bool:

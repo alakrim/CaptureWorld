@@ -56,6 +56,7 @@ var _hurt := 0.0
 var motion: WardenMotion
 var _regen := 0.0
 var _step := 0.0
+var _near_t := 0.0
 var stick_test := Vector2.ZERO # scripted input for tests
 var drive := Vector2.INF        # the same, but also able to say "let go"
 var busy := false              # bonding ritual or menu
@@ -73,9 +74,9 @@ static func human_mat() -> ShaderMaterial:
 	return a
 
 func _process(dt: float) -> void:
+	if not is_instance_valid(lock) or lock.dead or lock.global_position.distance_to(global_position) > 48.0: if lock != null: set_lock(null)
 	_t += dt; _keys(); if not downed: _survive(dt); _move(dt); _face_speaker(dt)
 	_camera(dt); _watch(); pose(dt); Game.world.update_focus(global_position); Game.P.pos = [global_position.x, global_position.y, global_position.z]
-	if lock and (not is_instance_valid(lock) or lock.dead or lock.global_position.distance_to(global_position) > 48.0): set_lock(null)
 func _keys() -> void:
 	if busy: move_in = Vector2.ZERO; return
 	var k := Vector2(float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)), float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W)))
@@ -109,7 +110,7 @@ func _toward(n: Node3D) -> Vector3:
 	return d.normalized() if d.length() > 0.05 else Vector3(-sin(yaw), 0, -cos(yaw))
 
 func _crowded(at: Vector3) -> bool:
-	return Game.world.solids.any(func(s): return Vector2(s[0].x - at.x, s[0].z - at.z).length() < s[1] + 0.3)
+	return Game.world.solids_near(at, 0.3).any(func(s): return Vector2(s[0].x - at.x, s[0].z - at.z).length() < s[1] + 0.3)
 
 # turns to the speaker, and steps back if standing on their toes
 func _face_speaker(dt: float) -> void:
@@ -155,11 +156,12 @@ func _move(dt: float) -> void:
 	var dir := Vector3(move_in.x, 0, move_in.y).rotated(Vector3.UP, cam_yaw); var mag := minf(1.0, move_in.length()); roll = maxf(0.0, roll - dt * 2.2)
 	# half a push walks, more runs: in between there is no gait, so the legs are never caught half way
 	var spd := (WALK * minf(1.0, mag / 0.5) if mag < 0.5 else lerpf(WALK, RUN, smoothstep(0.5, 0.68, mag))); if crouching: spd = minf(spd, SNEAK)
-	if sprint and mag > 0.5 and P.stamina > 1.0 and not crouching: spd = SPRINT; P.stamina = maxf(0.0, P.stamina - dt * 7.0)
+	var mount := riding and is_instance_valid(companion) and not companion.dead; var rk := ""
+	var hurry: bool = sprint and mag > 0.5 and P.stamina > 1.0 and not crouching
+	if hurry: spd = SPRINT; P.stamina = maxf(0.0, P.stamina - dt * (4.0 if mount else 7.0))
 	if P.food <= 0.0: spd *= 0.75
-	var mount := riding and is_instance_valid(companion); var rk := ""
-	if mount: rk = companion.def.ride if companion.def.ride else ""; spd = mag * companion.run_speed() * (1.55 if sprint else 1.1)
-	elif riding: riding = false
+	if mount: rk = companion.def.ride if companion.def.ride else ""; spd = mag * companion.run_speed() * (1.55 if hurry else 1.1)
+	elif riding: dismount()
 	swimming = g < -1.1 and p.y < 0.1 and not mount
 	if swimming: spd = mag * (4.2 if sprint else 3.0); P.stamina = maxf(0.0, P.stamina - dt * ((8.0 if sprint else 4.0) if mag > 0 else 1.5)); if P.stamina <= 0.0: take_hit(dt * 9.0, null, true)
 	if roll > 0.0 and not mount: spd = lerpf(5.0, 12.5, roll); if dir == Vector3.ZERO: dir = Vector3(-sin(yaw), 0, -cos(yaw))
@@ -180,9 +182,11 @@ func _move(dt: float) -> void:
 		if into < -0.3 and P.stamina > 0.5: climbing = true; vel *= 0.36; P.stamina -= dt * 10.0
 		elif into < 0.2: vel += Vector3(n.x, 0, n.z).normalized() * dt * 26.0
 	var np := p + vel * dt; np.x = clampf(np.x, -1590, 1590); np.z = clampf(np.z, -1590, 1590)
-	var gh := W.height_at(np.x, np.z); if mount and rk != "flying" and gh < -0.6 and rk != "water": np.x = p.x; np.z = p.z; gh = g
+	var gh := W.height_at(np.x, np.z); if mount and rk != "flying" and gh < -0.6 and rk != "water" and gh < g: np.x = p.x; np.z = p.z; gh = g
+	if vault > 0.0: _over(dt); return
 	if hung: np -= Vector3(_face.x, 0, _face.y) * 0.08      # keeps hold of a face that leans back
 	np = W.collide(np, 0.35 if not mount else companion.model.radius() * 0.6); gh = W.height_at(np.x, np.z)
+	if not W.low.is_empty() and mag > 0.5 and roll <= 0.0 and not climbing and not swimming and not gliding and _vault_from(p, dir.normalized(), W.low): return
 	if not mount and not swimming: var ledge := W.ledge_at(np); if ledge > gh + 0.02: gh = maxf(gh, minf(ledge, p.y + dt * 6.0)); _on_ledge = p.y < ledge + 0.3      # the turf and ledges of the cliffs carry the Warden, in short steps
 	# a cliff face: press on and the Warden goes up it, hand over hand, and swings over the brow
 	var face := W.stone_out; var press := -Vector2(want.x, want.z).dot(face) if face != Vector2.ZERO else 0.0; var cling := false; var rise := 0.0; _let = maxf(0.0, _let - dt)
@@ -194,7 +198,7 @@ func _move(dt: float) -> void:
 			var right := Vector2(-face.y, face.x); var along := Vector2(want.x, want.z).dot(right) / maxf(spd, 0.1); var aside := Vector3(right.x, 0, right.y) * signf(along)
 			var go := CLIMB * 0.75 * along if absf(along) > 0.35 and W.stone_gap(p + aside * 0.7 + Vector3(0, 1.0, 0), face) < 1.0 else 0.0
 			_edge_v = move_toward(_edge_v if hung else 0.0, go, dt * 9.0); vel = Vector3(right.x, 0, right.y) * _edge_v; P.stamina = maxf(0.0, P.stamina - dt * (7.0 if absf(rise) + absf(go) > 0.3 else 2.5))
-		elif face == Vector2.ZERO and hung and grounded and press >= 0.0 and Vector2(want.x, want.z).dot(_face) <= 0.0: vy = 4.4; grounded = false; vel = Vector3(-_face.x, 0, -_face.y) * 4.2; np.y += 0.36; _face = Vector2.ZERO; Sfx.play("flap", 1.0, -16)
+		elif face == Vector2.ZERO and hung and grounded and press >= 0.0 and Vector2(want.x, want.z).dot(_face) <= 0.0: vy = 4.4; grounded = false; vel = Vector3(-_face.x, 0, -_face.y) * 4.2; p.y += 0.36; _face = Vector2.ZERO; Sfx.play("flap", 1.0, -16)
 	if face == Vector2.ZERO and not climbing: _face = Vector2.ZERO
 	var floor_y := maxf(gh, -0.80 if swimming else -0.95) if not mount else maxf(gh, 0.0 if rk == "flying" else -0.4)
 	if mount and rk == "flying": var up := (1.0 if jump_held else 0.0) - (1.0 if crouching else 0.0); vy = lerpf(vy, up * 6.0 - (0.0 if mag > 0.2 or up != 0 else 2.0), dt * 3.0); np.y = maxf(floor_y, p.y + vy * dt); grounded = np.y <= floor_y + 0.1
@@ -224,7 +228,7 @@ func _move(dt: float) -> void:
 	elif cling: yaw = lerp_angle(yaw, atan2(face.x, face.y), minf(1.0, dt * 10.0))
 	elif lock and not swimming: var d := lock.global_position - np; yaw = lerp_angle(yaw, atan2(-d.x, -d.z), minf(1.0, dt * 10.0))
 	model.rotation.y = yaw
-	if mount: companion.global_position = np; companion.yaw = yaw; companion.model.rotation.y = yaw; companion.model.speed = speed_now; companion.alt = 0.0; companion.model.pose = "fly" if rk == "flying" and not grounded else ("swim" if rk == "water" and gh < 0 else "idle"); var st: Vector3 = companion.model.seat(); var bs := companion.model.motion.back_shift(); model.position.y = st.x - 0.72 + bs.y * 0.9; motion.ride_width = clampf(float(companion.model.geo.half) * companion.model.size * 1.1, 0.3, 1.0); model.position = Vector3(0, model.position.y, 0) + Basis(Vector3.UP, yaw) * Vector3(0, 0, st.z); seat_back = st.y - st.z
+	if mount: companion.global_position = np; companion.yaw = yaw; companion.model.rotation.y = yaw; companion.model.speed = speed_now; companion.alt = 0.0; companion.model.pose = "fly" if rk == "flying" and not grounded else ("swim" if rk == "water" and gh < 0 else "idle"); var st: Vector3 = companion.model.seat(); var bs := companion.model.motion.back_shift(); model.position.y = st.x - 0.72 + bs.y * 0.9; motion.ride_width = clampf(float(companion.model.geo.half) * companion.model.size * 1.1, 0.3, 1.0); model.position = Vector3(0, model.position.y, 0) + Basis(Vector3.UP, yaw) * Vector3(0, 0, st.z); seat_back = st.y - st.z; companion.carried(dt)
 	else: model.position = Vector3.ZERO
 const SNEAK := 2.0; const WALK := 1.9; const RUN := 5.4; const SPRINT := 8.6
 ## Heading and pace are steered apart: the body swings round to the new way while it keeps its pace, brakes hard and
@@ -261,9 +265,35 @@ func _take_off() -> void:
 func dodge() -> void:
 	if climbing and _face != Vector2.ZERO: _let = 0.5; climbing = false; grounded = false; vel = Vector3(_face.x, 0, _face.y) * 1.6; return      # lets go
 	if roll <= 0.0 and Game.P.stamina > 14.0 and grounded and not riding: roll = 1.0; Game.P.stamina -= 14.0; FX.one.skid(global_position, Vector3(sin(yaw), 0, cos(yaw)), 0.7); Sfx.play("roll", 1.0, -10)
+## Over a low wall or fence with one hand on it. `vault` runs from 0 to 1; the way is known before it begins.
+var vault := 0.0
+var _va := Vector3.ZERO; var _vb := Vector3.ZERO; var _vt := 0.5; var _vtop := 0.0
+var vault_hand := Vector3.ZERO      # where the hand rests on the wall
+func _vault_from(p: Vector3, dir: Vector3, over: Array) -> bool:
+	var to := Vector3(over[0].x - p.x, 0, over[0].z - p.z).normalized()
+	if dir.dot(to) < 0.45 or Game.P.stamina < 3.0: return false
+	var end: Vector3 = Game.world.beyond(p, dir); if end == Vector3.INF: return false
+	_va = p; _vb = end; _vtop = over[0].y + over[2]; vault = 0.001; vy = 0.0; grounded = false
+	var pace := maxf(Vector2(vel.x, vel.z).length(), 4.6); _vt = clampf(p.distance_to(end) / pace, 0.46, 0.80); vel = dir * maxf(pace, RUN * 0.9); yaw = atan2(-dir.x, -dir.z)
+	var mid := p.lerp(end, 0.46) + Vector3(-dir.z, 0, dir.x) * 0.30; vault_hand = Vector3(mid.x, _vtop, mid.z)
+	if not riding: Game.P.stamina = maxf(0.0, Game.P.stamina - 4.0); motion.vault_side = 1.0
+	if riding and is_instance_valid(companion): companion.model.motion.leap(_vt) if companion.model.motion.has_method("leap") else null
+	Sfx.play("flap", 1.05, -14); return true
+func _over(dt: float) -> void:
+	vault += dt / _vt; var k := clampf(vault, 0.0, 1.0); var mount := riding and is_instance_valid(companion)
+	var at := _va.lerp(_vb, k); at.y += 4.0 * k * (1.0 - k) * maxf(0.3, _vtop - lerpf(_va.y, _vb.y, 0.5) + (0.35 if mount else -0.30))
+	global_position = at; speed_now = _va.distance_to(_vb) / _vt; model.rotation.y = yaw
+	if mount: companion.global_position = at; companion.yaw = yaw; companion.model.rotation.y = yaw; companion.model.speed = speed_now; companion.carried(dt)
+	if vault >= 1.0: vault = 0.0; grounded = true; vy = 0.0; _air_t = 0.0; FX.one.land_puff(at, 5.0); Sfx.step(at, -16.0)
+## Off the saddle, for whatever reason: the companion takes over its own legs again.
+func dismount() -> void:
+	riding = false
+	if is_instance_valid(companion): companion.state = "follow"; companion.kind = Beast.COMPANION; companion.set_process(true)
 func toggle_ride() -> void:
-	if riding: riding = false; companion.state = "follow"; companion.kind = Beast.COMPANION; companion.set_process(true); return
+	if riding: dismount(); return
 	if companion == null or companion.dead: return
+	if companion.global_position.distance_to(global_position) > 14.0 + companion.model.radius(): Game.toast.emit("%s is too far away" % Game.bname(companion.data), Color("#ffc0a0")); return
+	if not grounded or climbing or swimming and companion.def.ride == "ground": return
 	if companion.def.ride == null: Game.toast.emit("%s cannot carry you" % Game.bname(companion.data), Color("#ffc0a0")); return
 	if Game.count("saddle") < 1: Game.toast.emit("You need a Beast Saddle to ride", Color("#ffc0a0")); return
 	if companion.data.bond < 30.0: Game.toast.emit("%s does not trust you enough yet (bond 30)" % Game.bname(companion.data), Color("#ffc0a0")); return
@@ -275,12 +305,14 @@ func _survive(dt: float) -> void:
 	if _regen > 7.0 and P.food > 10.0: P.hp = minf(Game.max_hp(), P.hp + dt * 1.6)
 	var need: String = Game.world.main.hazard(); exposure = clampf(exposure + dt * (0.05 if need != "" else -0.2), 0.0, 1.0)
 	if exposure >= 1.0: take_hit(dt * 3.2, null, true)
-	if companion and not companion.dead and not riding: companion.data.bond = minf(100.0, companion.data.bond + dt * 0.012)
+	_near_t += dt
+	if _near_t > 5.0:      # time spent together, on foot or in the saddle
+		_near_t = 0.0; if is_instance_valid(companion) and not companion.dead: Game.add_bond(companion.data, 0.06)
 func take_hit(a: float, by: Beast, env := false) -> void:
 	if downed or (roll > 0.35 and not env): return
 	Game.P.hp -= a; _regen = 0.0
 	if not env: _hurt = 1.0; FX.one.quake(global_position, 0.35); motion.hurt(sign(model.global_basis.x.dot(by.global_position - global_position)) if by else 0.0); Sfx.play("hit_brawn", 1.1, -9); FX.one.number(global_position + Vector3(0, 1.8, 0), str(int(ceil(a))), Color("#ff8a7a")); if by and companion and not companion.dead and companion.order_target == null and not companion.hold_fire: companion.order_target = by; if lock == null: set_lock(by)
-	if Game.P.hp <= 0.0: Game.P.hp = 0.0; downed = true; riding = false; Game.world.main.warden_down()
+	if Game.P.hp <= 0.0: Game.P.hp = 0.0; downed = true; vault = 0.0; dismount(); Game.world.main.warden_down()
 func nearest_prop() -> Dictionary:
 	var best := {}; var bd := 9.0
 	for q in Game.world.props_around(global_position, 5.0):

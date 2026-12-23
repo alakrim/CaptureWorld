@@ -25,7 +25,7 @@ func setup(m: Main, centre: Vector3, gate_angles: Array) -> void:
 	var W: World = Game.world
 	for id in NAMES:
 		var n := Villager.new(); n.look = id; W.add_child(n); people[id] = n
-		n.solid = [Vector3.ZERO, 0.35]; W.solids.append(n.solid)
+		n.solid = [Vector3.ZERO, 0.35]; W.movers.append(n.solid)
 		main.npcs.append({"node": n, "id": id, "pos": Vector3.ZERO})
 	if not W.headless:
 		for d in [["piffinch", HENS + Vector2(0.6, 0.3), "hen"], ["piffinch", HENS + Vector2(-0.9, 1.0), "hen"], ["piffinch", HENS + Vector2(1.2, -0.8), "hen"], ["piffinch", HENS + Vector2(-0.4, -1.1), "hen"], ["sonnel", Vector2(-5.0, -2.8), "snail"]]:
@@ -204,7 +204,7 @@ func _tend_carter(jump: bool, clock: float) -> void:
 		if n.walking(): _hitch(cart, n, true)
 		n.solid = [n.global_position, 0.35]
 		_carter = {"node": n, "cart": cart, "solid": [cart.position, 1.1], "leaving": false}
-		W.solids.append(n.solid); W.solids.append(_carter.solid)
+		W.movers.append(n.solid); W.movers.append(_carter.solid)
 		n.look = "npc_trader"
 		main.npcs.append({"node": n, "id": "npc_trader", "pos": n.global_position})
 		if main.player.global_position.distance_to(c) < 120.0:
@@ -258,7 +258,7 @@ func _rest_cart(cart: Node3D) -> void:
 
 func _drop_carter() -> void:
 	main.npcs = main.npcs.filter(func(e): return e.id != "npc_trader")
-	Game.world.solids.erase(_carter.solid); Game.world.solids.erase(_carter.node.solid)
+	Game.world.movers.erase(_carter.solid); Game.world.movers.erase(_carter.node.solid)
 	_carter.node.queue_free(); _carter.cart.queue_free(); _carter = {}
 
 # ---- tame beasts ----

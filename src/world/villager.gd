@@ -96,7 +96,7 @@ func _walk(dt: float) -> void:
 	var dir := flat / left
 	# step round what stands in the way rather than into it
 	var steer := dir
-	for s in Game.world.solids:
+	for s in Game.world.solids_near(global_position, 1.4):
 		if is_same(s, solid): continue
 		var rel := Vector2(s[0].x - global_position.x, s[0].z - global_position.z)
 		var gap: float = rel.length() - s[1]

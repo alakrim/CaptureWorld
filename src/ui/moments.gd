@@ -201,7 +201,7 @@ class Scene extends Control:
 				if r.type == "flowerpatch": continue
 				var o := Vector2(r.pos.x, r.pos.z)
 				if o.distance_to(Geometry2D.get_closest_point_to_segment(o, a, b)) < 0.8 * r.scale + 0.4: cost += 3.0
-			for s in W.solids:
+			for s in W.solids_near(Vector3(eye.x, 0, eye.z), 14.0):
 				var o := Vector2(s[0].x, s[0].z)
 				if o.distance_to(Geometry2D.get_closest_point_to_segment(o, a, b)) < s[1] + 0.3: cost += 5.0
 			var o := Vector2(pl.global_position.x, pl.global_position.z)
