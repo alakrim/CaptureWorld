@@ -18,7 +18,7 @@ static func _late(ai: int, ti: int, id: String) -> void:
 	var a := _node(ai); var t := _node(ti)
 	if not a or not t or a.get("dead") or a.get("bonding"): return
 	# whoever rolled or ran clear of a rush was not there when it arrived
-	if DB.moves[id].kind == "dash" and Vector2(a.global_position.x - t.global_position.x, a.global_position.z - t.global_position.z).length() > (a as Beast).model.radius() + (t.model.radius() if t is Beast else 0.5) + 1.8: return
+	if DB.moves[id].kind == "dash" and not (t is Beast and t.kind == Beast.PUPPET) and Vector2(a.global_position.x - t.global_position.x, a.global_position.z - t.global_position.z).length() > (a as Beast).model.radius() + (t.model.radius() if t is Beast else 0.5) + 1.8: return
 	strike(a, id, t)
 static func _go(a: Beast, id: String, M: Dictionary, t: Node3D) -> void:
 	var el: String = M.element; var F := FX.one; var strong := clampf(float(M.power) / 110.0, 0.2, 1.0)
@@ -26,10 +26,14 @@ static func _go(a: Beast, id: String, M: Dictionary, t: Node3D) -> void:
 		"buff":
 			var b: String = {"power": "power", "guard": "guard", "haste": "haste"}.get(M.status, "power"); a.buffs[b] = 9.0; FXElements.boon(F, a, el, b); Sfx.at("heal", a.global_position, 0.8, -10.0)
 		"heal":
-			var h := a.max_hp() * float(M.power) * 0.006; a.data.hp = minf(a.max_hp(), a.data.hp + h); F.number(a.mid(), "+%d" % h, Color("#8af0a0")); FXElements.boon(F, a, el, "heal"); Sfx.at("heal", a.global_position, 1.0, -9.0)
+			var h := a.max_hp() * float(M.power) * 0.006 * mind(a); a.data.hp = minf(a.max_hp(), a.data.hp + h); F.number(a.mid(), "+%d" % h, Color("#8af0a0")); FXElements.boon(F, a, el, "heal"); Sfx.at("heal", a.global_position, 1.0, -9.0)
 		"area":
 			var r := float(M.range) + a.model.radius() * 0.5; FXElements.area(F, a.global_position, el, r); F.quake(a.global_position, 0.30 + strong * 0.45); Sfx.at("hit_" + el, a.global_position, 0.74, -3.0, 90.0)
-			for q in foes(a, r): strike(a, id, q)
+			for q in foes(a, r):
+				strike(a, id, q)
+				if M.has("pull") and q is Beast and q.kind != Beast.PUPPET and not q.dead:      # drawn in, as far as the two bodies allow
+					var way: Vector3 = a.global_position - q.global_position; way.y = 0.0; var far := minf(float(M.pull), way.length() - a.model.radius() - q.model.radius())
+					if far > 0.2: var tp: Vector3 = q.global_position + way.normalized() * far; q.create_tween().set_trans(Tween.TRANS_CUBIC).tween_property(q, "global_position", Vector3(tp.x, q.global_position.y, tp.z), 0.3)
 		"projectile", "status":
 			if not is_instance_valid(t): return
 			Sfx.at("throw", a.global_position, 1.1, -14.0); var from := a.mid() + a.facing() * a.model.radius() + Vector3(0, a.model.height() * 0.12, 0); F.bolt(from, t, t.global_position + Vector3(0, 0.8, 0), el, clampf(0.75 + float(M.power) / 75.0 + a.model.size * 0.08, 0.8, 2.6), _late.bind(_id(a), _id(t), id))
@@ -69,14 +73,26 @@ static func strike(a: Beast, id: String, t: Node3D) -> void:
 	if (a.status.has("blind") or a.status.has("daze")) and randf() < 0.4: FX.one.number(t.global_position + Vector3(0, 1.6, 0), "miss", Color("#a0a8b0")); return
 	if not t is Beast: _feel(a, M, t, clampf(float(M.power) / 100.0, 0.2, 1.0)); t.call("take_hit", float(M.power) * 0.36 * (float(Rules.stat(a.data, "atk")) + 14.0) / (34.0 + float(Game.P.level) * 1.4) * 0.9, a); return
 	var b: Beast = t; if b.dead or b.bonding: return
+	if Traits.dodges(b):
+		FX.one.number(b.mid(), "miss", Color("#a0a8b0"))
+		if b.kind == Beast.WILD: b._provoked(a)
+		return
 	var r := Rules.damage(a.data, b.data, id, randf(), (1.3 if a.buffs.has("power") else 1.0) * (wild_edge(int(Game.P.level)) if a.kind == Beast.WILD and not a.echo else (1.45 if a.kind == Beast.WILD else 1.0)) * (1.0 + clampf((a.fight_t - 20.0) / 30.0, 0.0, 1.0)), (1.4 if b.buffs.has("guard") else 1.0)); var amt: float = r.amount if M.power > 0 else 0.0
+	if not r.crit and randf() < Traits.crit(a): r.crit = true; amt *= 1.5
+	amt *= Traits.dealt(a, b) * Traits.taken(b, M.kind)
 	if b.status.has("soak") and M.element == "volt": amt *= 1.25
 	if a.echo: amt *= 1.25
 	# a bonded companion learns to stop short of a kill when told to be gentle
 	if a.kind == Beast.COMPANION and b.kind != Beast.COMPANION and Game.P.get("gentle", true) and b.hp_ratio() * b.max_hp() - amt < b.max_hp() * 0.08 and not b.echo and float(a.data.bond) >= 25.0: amt = maxf(0.0, b.data.hp - b.max_hp() * 0.08)
-	var st := ""; if M.status and not M.status in ["power", "guard", "haste"] and randf() < float(M.chance): st = M.status
+	var st := ""; if M.status and not M.status in ["power", "guard", "haste"] and randf() < float(M.chance) * Traits.ail_chance(a, b) * clampf(sqrt(mind(a) / mind(b)), 0.7, 1.4): st = M.status
 	_feel(a, M, b, clampf(amt / b.max_hp() * 3.0 + (0.25 if r.effect > 1.1 else 0.0) + (0.2 if r.crit else 0.0), 0.1, 1.0))
-	if b.kind == Beast.PUPPET: Net.send_hit(b.nid, amt, st, r.effect, r.crit); return
+	if b.kind == Beast.PUPPET and Net.is_authority():      # a guest's companion: struck here, hurt where it lives
+		if b.owner_id > 1: Net.hurt_beast(b.owner_id, amt, st, {"sleep": 6.0, "stun": 1.6, "root": 4.0, "fear": 4.0}.get(st, 6.0), r.effect, r.crit, a.nid)
+		return
+	if b.kind == Beast.PUPPET: Net.send_hit(b.nid, amt, st, r.effect, r.crit); Traits.struck(a, b, M, amt); return
 	if amt > 0.0: b.hit(amt, a, r.effect, r.crit)
 	elif b.kind == Beast.WILD: b._provoked(a)
-	if st != "" and not b.dead: b.add_status(st, {"sleep": 6.0, "stun": 1.6, "root": 4.0, "fear": 4.0}.get(st, 6.0))
+	if st != "" and not b.dead: b.add_status(st, {"sleep": 6.0, "stun": 1.6, "root": 4.0, "fear": 4.0}.get(st, 6.0) * Traits.ail_time(a, b))
+	if not b.dead: Traits.struck(a, b, M, amt)
+## How well a beast's focus carries what it does with the mind: healing, and making an ailment take hold.
+static func mind(a: Beast) -> float: return clampf(0.62 + float(a.def.stats.focus) / 190.0, 0.7, 1.45)

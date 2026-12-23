@@ -39,7 +39,8 @@
   "weather": {
    "clear": 5,
    "rain": 3,
-   "fog": 2
+   "fog": 2,
+   "storm": 1
   },
   "temp": 0,
   "fog": "#c4e4ec",
@@ -132,7 +133,8 @@
   "weather": {
    "clear": 6,
    "rain": 2,
-   "storm": 1.5
+   "storm": 1.5,
+   "fog": 1.5
   },
   "temp": 0,
   "fog": "#c8ecf2",

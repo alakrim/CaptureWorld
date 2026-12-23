@@ -8,6 +8,8 @@ var online := false
 var names := {}
 var _t := 0.0
 var _pending: Bonding
+var _own_time := []      # a guest's own hour and day: the host's rule while they visit, never in the guest's save
+var _held := {}          # host: beast nid -> [guest, until when]: a guest's stone is on it and it stands still
 
 func _ready() -> void:
 	multiplayer.peer_connected.connect(_joined); multiplayer.peer_disconnected.connect(_left)
@@ -21,7 +23,12 @@ func host() -> bool:
 func join(ip: String) -> bool:
 	var p := ENetMultiplayerPeer.new(); if p.create_client(ip, port) != OK: status_changed.emit("Bad address"); return false
 	multiplayer.multiplayer_peer = p; status_changed.emit("Connecting..."); return true
+## The hour and day that belong in this Warden's own save.
+func own_time() -> Array: return _own_time if not _own_time.is_empty() else [Game.P.clock, Game.P.day]
 func leave() -> void:
+	if is_instance_valid(_pending): _pending.settle(false, {})      # an answer that will never come is a no
+	_pending = null; _held.clear()
+	if not _own_time.is_empty(): Game.P.clock = _own_time[0]; Game.P.day = _own_time[1]; _own_time = []
 	if multiplayer.multiplayer_peer: multiplayer.multiplayer_peer.close()
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new(); online = false
 	if Game.world: var E: Ecosystem = Game.world.eco; for k in E.persons.keys(): if E.persons[k] is RemotePlayer: _drop(k)
@@ -30,6 +37,7 @@ func leave() -> void:
 func addresses() -> Array:
 	return Array(IP.get_local_addresses()).filter(func(a): return a.count(".") == 3 and not a.begins_with("127.") and not a.begins_with("169."))
 func _enter_as_guest() -> void:
+	_own_time = [Game.P.clock, Game.P.day]
 	var E: Ecosystem = Game.world.eco; for b in E.beasts: if is_instance_valid(b) and b.kind == Beast.WILD: b.queue_free()
 	Game.world.main.rekey_self()
 func _joined(id: int) -> void:
@@ -41,7 +49,8 @@ func _drop(id: int) -> void:
 	var E: Ecosystem = Game.world.eco; if E.persons.has(id): E.persons[id].queue_free(); E.persons.erase(id)
 	for b in E.beasts: if is_instance_valid(b) and b.owner_id == id and id != me(): b.queue_free()
 @rpc("any_peer", "reliable") func hello(n: String) -> void:
-	var id := multiplayer.get_remote_sender_id(); names[id] = n.left(16); var r := RemotePlayer.new(); r.peer = id; r.nick = names[id]; Game.world.add_child(r); Game.world.eco.persons[id] = r; r.global_position = Game.world.main.player.global_position; r.net_p = r.global_position; Game.toast.emit("%s joined" % names[id], Color("#a8f0ff"))
+	var id := multiplayer.get_remote_sender_id(); if Game.world == null or Game.world.eco.persons.has(id): return
+	n = Game.clean_name(n); names[id] = n if n != "" else "Warden"; var r := RemotePlayer.new(); r.peer = id; r.nick = names[id]; Game.world.add_child(r); Game.world.eco.persons[id] = r; r.global_position = Game.world.main.player.global_position; r.net_p = r.global_position; Game.toast.emit("%s joined" % names[id], Color("#a8f0ff"))
 @rpc("authority", "reliable") func clock(c: float, d: int) -> void: Game.P.clock = c; Game.P.day = d
 
 func _process(dt: float) -> void:
@@ -51,6 +60,9 @@ func _process(dt: float) -> void:
 	me_state.rpc(p.global_position, p.yaw, p.crouching, p.downed, cb)
 	if multiplayer.is_server():
 		clock.rpc(Game.P.clock, Game.P.day)
+		for k in _held.keys():
+			if Time.get_ticks_msec() < _held[k][1] and _held[k][0] in multiplayer.get_peers(): continue
+			var h: Beast = Game.world.eco.by_nid(k); _held.erase(k); if h: h.bonding = false
 		for id in multiplayer.get_peers():
 			if not Game.world.eco.persons.has(id): continue
 			var q: Vector3 = Game.world.eco.persons[id].global_position; var L := []
@@ -90,20 +102,36 @@ func _tag(c: Beast, n: String) -> void:
 func send_hit(nid: int, amt: float, st: String, eff: float, crit: bool) -> void: hit.rpc_id(1, nid, amt, st, eff, crit)
 @rpc("any_peer", "reliable") func hit(nid: int, amt: float, st: String, eff: float, crit: bool) -> void:
 	if not multiplayer.is_server(): return
-	var id := multiplayer.get_remote_sender_id(); var b: Beast = Game.world.eco.by_nid(nid); var r: Variant = Game.world.eco.persons.get(id); if b == null or b.kind != Beast.WILD or r == null or r.global_position.distance_to(b.global_position) > 60.0: return
+	var id := multiplayer.get_remote_sender_id(); var b: Beast = Game.world.eco.by_nid(nid); var r: Variant = Game.world.eco.persons.get(id); if b == null or b.dead or b.bonding or b.kind != Beast.WILD or r == null or r.global_position.distance_to(b.global_position) > 60.0: return
 	var by: Node3D = r.companion if r.companion and is_instance_valid(r.companion) else r; b.hit(clampf(amt, 0.0, b.max_hp()), by, eff, crit); if st in Beast.STATUS_COL and not b.dead: b.add_status(st, 5.0)
 	if b.dead: spoils.rpc_id(id, b.def.num, int(b.data.level), b.echo)
 @rpc("authority", "reliable") func spoils(num: int, level: int, echo: bool) -> void: Game.world.main.reward(DB.order[num - 1], level, echo)
 func hurt_player(id: int, a: float, nid: int) -> void: if online and multiplayer.is_server(): hurt.rpc_id(id, a, nid)
 @rpc("authority", "reliable") func hurt(a: float, nid: int) -> void: Game.world.main.player.take_hit(a, Game.world.eco.by_nid(nid))
+# a wild beast of the host strikes a guest's companion: the blow is counted where the companion lives
+func hurt_beast(id: int, amt: float, st: String, t: float, eff: float, crit: bool, nid: int) -> void: if online and multiplayer.is_server() and id in multiplayer.get_peers(): hurt_mine.rpc_id(id, amt, st, t, eff, crit, nid)
+@rpc("authority", "reliable") func hurt_mine(amt: float, st: String, t: float, eff: float, crit: bool, nid: int) -> void:
+	var c: Beast = Game.world.main.player.companion if Game.world else null
+	if not is_instance_valid(c) or c.dead: return
+	if amt > 0.0: c.hit(amt, Game.world.eco.by_nid(nid), eff, crit)
+	if st in Beast.STATUS_COL and not c.dead: c.add_status(st, t)
+## A guest's stone has landed: the host's beast stands still for it, for as long as a ritual can take.
+func hold(nid: int, on: bool) -> void: if online and not multiplayer.is_server(): held.rpc_id(1, nid, on)
+@rpc("any_peer", "reliable") func held(nid: int, on: bool) -> void:
+	if not multiplayer.is_server() or Game.world == null: return
+	var id := multiplayer.get_remote_sender_id(); var b: Beast = Game.world.eco.by_nid(nid)
+	if on and b and b.kind == Beast.WILD and not b.dead and not b.bonding and not b.echo: b.bonding = true; b.vel = Vector3.ZERO; b.state = "alert"; b.target = null; _held[nid] = [id, Time.get_ticks_msec() + 14000]
+	elif not on and _held.has(nid) and _held[nid][0] == id: _held.erase(nid); if b: b.bonding = false
 func ask_bond(nid: int, c: float, who: Bonding) -> void: _pending = who; bond.rpc_id(1, nid, c)
 @rpc("any_peer", "reliable") func bond(nid: int, c: float) -> void:
 	if not multiplayer.is_server(): return
-	var id := multiplayer.get_remote_sender_id(); var b: Beast = Game.world.eco.by_nid(nid); if b == null or b.dead or b.bonding or b.echo or b.kind != Beast.WILD: bonded.rpc_id(id, false, {}); return
+	var id := multiplayer.get_remote_sender_id(); var b: Beast = Game.world.eco.by_nid(nid)
+	if b and _held.has(nid) and _held[nid][0] == id: _held.erase(nid); b.bonding = false
+	if b == null or b.dead or b.bonding or b.echo or b.kind != Beast.WILD: bonded.rpc_id(id, false, {}); return
 	var ok := randf() < clampf(c, 0.0, 0.92)
 	if ok: var d: Dictionary = b.data.duplicate(true); b.dead = true; Game.world.eco.shift_abundance(d.id, -0.06); b.queue_free(); bonded.rpc_id(id, true, d)
 	else: b.wary += 1; b.settled = 0.0; b._provoked(Game.world.eco.persons.get(id)); b.enraged = 16.0; bonded.rpc_id(id, false, {})
-@rpc("authority", "reliable") func bonded(ok: bool, d: Dictionary) -> void: if _pending and is_instance_valid(_pending): _pending.settle(ok, d)
+@rpc("authority", "reliable") func bonded(ok: bool, d: Dictionary) -> void: if is_instance_valid(_pending): var who := _pending; _pending = null; who.settle(ok and DB.beasts.has(d.get("id", "")), d)
 func bait(item: String, p: Vector3) -> void:
 	if is_authority(): Game.world.eco.drop_bait(item, p)
 	else: drop.rpc_id(1, item, p)

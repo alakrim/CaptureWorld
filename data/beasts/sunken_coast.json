@@ -63,17 +63,22 @@
    },
    {
     "level": 8,
-    "id": "bubble_ward"
-   },
-   {
-    "level": 14,
     "id": "fin_slash"
    },
    {
+    "level": 14,
+    "id": "bubble_ward"
+   },
+   {
     "level": 22,
-    "id": "riptide_rush"
+    "id": "whirl_pool"
    }
   ],
+  "ability": {
+   "id": "husk",
+   "name": "The Cup That Fits",
+   "text": "The first blow of every fight, and one every twelve seconds, barely touches it."
+  },
   "capture": {
    "difficulty": 14,
    "preferred_bait": "pearl_clam",
@@ -204,6 +209,11 @@
     "id": "ground_pound"
    }
   ],
+  "ability": {
+   "id": "patience",
+   "name": "Green Bronze",
+   "text": "Cannot be staggered, and every blow is blunted a little."
+  },
   "capture": {
    "difficulty": 40,
    "preferred_bait": "pearl_clam",
@@ -346,6 +356,11 @@
     "id": "drowned_bell"
    }
   ],
+  "ability": {
+   "id": "toll",
+   "name": "Tolled Before Storms",
+   "text": "Every third blow breaks what its foe was about to do."
+  },
   "capture": {
    "difficulty": 66,
    "preferred_bait": "pearl_clam",
@@ -473,6 +488,11 @@
     "id": "war_cry"
    }
   ],
+  "ability": {
+   "id": "forager",
+   "name": "Out of Your Hands",
+   "text": "Beside you, it often turns up one more of whatever you gather."
+  },
   "capture": {
    "difficulty": 15,
    "preferred_bait": "river_minnow",
@@ -606,6 +626,11 @@
     "id": "dust_devil"
    }
   ],
+  "ability": {
+   "id": "cruel",
+   "name": "Drops the Catch",
+   "text": "Hits harder when its foe is ailing or out of breath."
+  },
   "capture": {
    "difficulty": 38,
    "preferred_bait": "raw_meat",
@@ -662,7 +687,7 @@
   "elements": [
    "tide"
   ],
-  "rarity": "common",
+  "rarity": "uncommon",
   "stage": 1,
   "lore": "Flickit leave the water at the first shadow and skim in long rows of splashes across the drowned streets.",
   "habitat": {
@@ -701,11 +726,11 @@
    "darkness"
   ],
   "stats": {
-   "hp": 64,
-   "atk": 62,
-   "def": 59,
-   "spd": 99,
-   "focus": 46
+   "hp": 60,
+   "atk": 96,
+   "def": 46,
+   "spd": 118,
+   "focus": 50
   },
   "moves": [
    {
@@ -718,19 +743,24 @@
    },
    {
     "level": 10,
-    "id": "bubble_ward"
-   },
-   {
-    "level": 16,
     "id": "fin_slash"
    },
    {
-    "level": 26,
+    "level": 16,
     "id": "riptide_rush"
+   },
+   {
+    "level": 26,
+    "id": "geyser_burst"
    }
   ],
+  "ability": {
+   "id": "mirage",
+   "name": "Counts Its Bounces",
+   "text": "One blow in five passes through where it seemed to be."
+  },
   "capture": {
-   "difficulty": 11,
+   "difficulty": 36,
    "preferred_bait": "bitter_root",
    "condition": "Swim with them and you count as part of the shape.",
    "condition_id": "in_water"
@@ -846,6 +876,11 @@
     "id": "soothing_rain"
    }
   ],
+  "ability": {
+   "id": "charm",
+   "name": "Rent Free",
+   "text": "With it beside you, wild beasts bond more readily."
+  },
   "capture": {
    "difficulty": 23,
    "preferred_bait": "frost_melon",
@@ -987,8 +1022,13 @@
     "id": "thorn_volley"
    }
   ],
+  "ability": {
+   "id": "mend",
+   "name": "Garden on Its Belly",
+   "text": "Slowly closes its own wounds, and its Warden’s when close by."
+  },
   "capture": {
-   "difficulty": 42,
+   "difficulty": 30,
    "preferred_bait": "frost_melon",
    "condition": "An island does not entertain fighters. Rest your companion.",
    "condition_id": "companion_resting"
@@ -1114,6 +1154,11 @@
     "id": "arc_field"
    }
   ],
+  "ability": {
+   "id": "thorns",
+   "name": "Where Two Touch",
+   "text": "Whoever bites or charges it is hurt in return."
+  },
   "capture": {
    "difficulty": 19,
    "preferred_bait": "storm_nectar",
@@ -1192,8 +1237,8 @@
    "diet": "carnivore",
    "prey": [
     "flickit",
-    "cobblet",
-    "medupe"
+    "medupe",
+    "paddon"
    ],
    "social": "solitary",
    "group_size": [
@@ -1245,6 +1290,11 @@
     "id": "thunder_spear"
    }
   ],
+  "ability": {
+   "id": "arc",
+   "name": "One Lamp After Another",
+   "text": "Every third blow leaps on to the foes standing near."
+  },
   "capture": {
    "difficulty": 44,
    "preferred_bait": "storm_nectar",
@@ -1374,6 +1424,11 @@
     "id": "dust_devil"
    }
   ],
+  "ability": {
+   "id": "fleet",
+   "name": "A Bowshot of Air",
+   "text": "Carries its rider faster and on less breath."
+  },
   "capture": {
    "difficulty": 53,
    "preferred_bait": "pearl_clam",
@@ -1496,6 +1551,11 @@
     "id": "headlong_charge"
    }
   ],
+  "ability": {
+   "id": "keen",
+   "name": "Boiling Punch",
+   "text": "Finds the weak spot four times as often."
+  },
   "capture": {
    "difficulty": 34,
    "preferred_bait": "raw_meat",
@@ -1576,8 +1636,8 @@
   "ecology": {
    "diet": "carnivore",
    "prey": [
-    "cobblet",
-    "clangour"
+    "clangour",
+    "paddon"
    ],
    "social": "solitary",
    "group_size": [
@@ -1633,6 +1693,11 @@
     "id": "unseen"
    }
   ],
+  "ability": {
+   "id": "reflect",
+   "name": "Pearl Plates",
+   "text": "Blunts what is thrown at it and sends part of it back."
+  },
   "capture": {
    "difficulty": 76,
    "preferred_bait": "pearl_clam",
@@ -1771,6 +1836,11 @@
     "id": "mountain_fall"
    }
   ],
+  "ability": {
+   "id": "mend",
+   "name": "Its Own Lagoon",
+   "text": "Slowly closes its own wounds, and its Warden’s when close by."
+  },
   "capture": {
    "difficulty": 78,
    "preferred_bait": "crystal_sugar",
@@ -1910,6 +1980,11 @@
     "id": "drowned_bell"
    }
   ],
+  "ability": {
+   "id": "toll",
+   "name": "The Bell Inside",
+   "text": "Every third blow breaks what its foe was about to do."
+  },
   "capture": {
    "difficulty": 95,
    "preferred_bait": "pearl_clam",

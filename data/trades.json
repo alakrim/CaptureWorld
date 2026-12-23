@@ -10,7 +10,7 @@
   {"id": "cordage", "give": {"fibre": 9}, "get": {"resin": 3}, "line": "Fibre for resin. Sticky business, both ways."},
   {"id": "jam", "give": {"sweet_berry": 8}, "get": {"honey_comb": 2}, "line": "The bees did the hard part. I did the running away."},
   {"id": "butcher", "give": {"raw_meat": 4}, "get": {"leaf_fibre": 3}, "line": "I ask no questions about the meat. Extend me the same courtesy."},
-  {"id": "remedy", "give": {"stone": 3, "wood": 3}, "get": {"clear_tonic": 1}, "line": "Cures what ails you, unless what ails you is me."},
+  {"id": "remedy", "give": {"stone": 5, "wood": 5}, "get": {"clear_tonic": 1}, "line": "Cures what ails you, unless what ails you is me."},
   {"id": "silk", "biome": "whisperwood", "give": {"fibre": 14}, "get": {"shadow_silk": 2}, "line": "Spun in the dark. So are most of my prices."},
   {"id": "catch", "biome": "mirror_lakes", "give": {"salve": 2}, "get": {"river_minnow": 4}, "line": "Caught this morning. Which morning is between me and the fish."},
   {"id": "dates", "biome": "sunscar_dunes", "give": {"cloth": 2}, "get": {"sun_dates": 3}, "line": "Dry country. Dry fruit. I fit right in."},
@@ -21,6 +21,10 @@
   {"id": "plate", "biome": "sunken_coast", "give": {"wood": 15}, "get": {"shell_plate": 3}, "line": "Shore folk have no trees. I try not to look pleased."},
   {"id": "lamp", "biome": "hollow_deep", "give": {"crystal": 8}, "get": {"light_dust": 3}, "line": "Swept from the deep. I did not sweep it. I have knees."},
   {"id": "seed", "level": 8, "give": {"tough_hide": 6, "beast_bone": 4}, "get": {"elder_seed": 1}, "line": "Old seed, older story. The story is free and too long."},
-  {"id": "plume", "level": 12, "give": {"ingot": 4, "cloth": 2}, "get": {"sky_plume": 1}, "line": "It fell from very high up. I was standing in the right place, for once."}
+  {"id": "plume", "level": 12, "give": {"ingot": 4, "cloth": 2}, "get": {"sky_plume": 1}, "line": "It fell from very high up. I was standing in the right place, for once."},
+  {"id": "chips", "give": {"stone_chip": 9}, "get": {"crystal_shard": 2}, "line": "Chips of beasts that were half hill. A cutter in the peaks buys them by the sack."},
+  {"id": "nuggets", "give": {"ore_nugget": 6}, "get": {"ingot": 1}, "line": "Ore a beast has carried is half smelted already. The smith knows. He just will not say so."},
+  {"id": "plates", "give": {"shell_plate": 3}, "get": {"tough_hide": 3}, "line": "Shell for hide. Someone is building a very quiet boat."},
+  {"id": "scales", "give": {"scale": 6}, "get": {"cloth": 2}, "line": "Scales, sewn on cloth. The coast calls it a fashion. I call it a living."}
  ]
 }

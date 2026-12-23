@@ -37,7 +37,7 @@ func by_nid(n: int) -> Beast:
 	return null
 
 func bait_near(b: Beast, r: float) -> Dictionary:
-	for q in baits: if q.item in b.def.likes and q.pos.distance_to(b.global_position) < r: return q
+	for q in baits: if q.item in b.def.likes and q.pos.distance_to(b.global_position) < r * (0.75 + 0.25 * float(DB.items[q.item].power)): return q      # a rare bait is smelt from further off
 	return {}
 func drop_bait(item: String, p: Vector3) -> void:
 	p.y = Game.world.height_at(p.x, p.z); baits.append({"item": item, "pos": p, "t": 90.0, "node": Game.world.place_static("pickup", p, 0.0, 0.9)})
@@ -88,7 +88,15 @@ func try_spawn(around: Vector3, first := false) -> int:
 	if not water and (h < 0.3 or W.normal_at(p.x, p.z).y < 0.8) or W.site_near(p, 30.0) == "hearthwall": return 0
 	var bio := W.biome_at(p.x, p.z); var id := pick(bio, water); if id == "": return 0
 	var d: Dictionary = DB.beasts[id]
-	var n := rng.randi_range(d.ecology.group_size[0], d.ecology.group_size[1]); n = mini(n, 6); _herd += 1; var lv := level_for(id, bio, p)
+	var n := rng.randi_range(d.ecology.group_size[0], d.ecology.group_size[1]); n = mini(n, 6); _herd += 1
+	# of a few spots about there, the one its page describes: ledges for the climbers, reeds for the waders
+	var here := Nature.suits(id, p)
+	for i in 4:
+		if here >= 1.0: break
+		var o: Vector3 = p + Vector3(rng.randf_range(-22, 22), 0, rng.randf_range(-22, 22)); var oh := W.height_at(o.x, o.z)
+		if (oh < -1.0) != water or not water and (oh < 0.3 or W.normal_at(o.x, o.z).y < 0.72) or W.biome_at(o.x, o.z) != bio or not (first or unseen) and o.distance_to(around) < SPAWN_MIN: continue
+		var s := Nature.suits(id, o); if s > here: here = s; p = o
+	var lv := level_for(id, bio, p)
 	if not fits(id, lv, p): return 0
 	for i in n:
 		var q: Vector3 = p + Vector3(rng.randf_range(-1, 1), 0, rng.randf_range(-1, 1)) * (1.5 + d.visual.size * 1.6) * (1.0 if i else 0.0); var hh := W.height_at(q.x, q.z)

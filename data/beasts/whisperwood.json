@@ -82,6 +82,11 @@
     "id": "shed_skin"
    }
   ],
+  "ability": {
+   "id": "lingering",
+   "name": "Magenta Trail",
+   "text": "The ailments it gives take hold more often and last longer."
+  },
   "capture": {
    "difficulty": 24,
    "preferred_bait": "glow_mushroom",
@@ -224,6 +229,11 @@
     "id": "blight_bomb"
    }
   ],
+  "ability": {
+   "id": "drain",
+   "name": "Ringed Mouth",
+   "text": "Heals by part of the harm it does."
+  },
   "capture": {
    "difficulty": 42,
    "preferred_bait": "glow_mushroom",
@@ -362,6 +372,11 @@
     "id": "overgrowth"
    }
   ],
+  "ability": {
+   "id": "lingering",
+   "name": "Sleep Rain",
+   "text": "The ailments it gives take hold more often and last longer."
+  },
   "capture": {
    "difficulty": 68,
    "preferred_bait": "glow_mushroom",
@@ -489,6 +504,11 @@
     "id": "bramble_charge"
    }
   ],
+  "ability": {
+   "id": "kinship",
+   "name": "Passed Along",
+   "text": "Stronger for every companion of its own element in your party."
+  },
   "capture": {
    "difficulty": 15,
    "preferred_bait": "honey_comb",
@@ -621,6 +641,11 @@
     "id": "thorn_volley"
    }
   ],
+  "ability": {
+   "id": "patience",
+   "name": "Never Lets Go",
+   "text": "Cannot be staggered, and every blow is blunted a little."
+  },
   "capture": {
    "difficulty": 40,
    "preferred_bait": "honey_comb",
@@ -681,7 +706,8 @@
   "lore": "Hushling practise stalking on anything that moves, including Wardens' bootlaces. Caught at it, they pretend to be a knot of old web.",
   "habitat": {
    "biomes": [
-    "whisperwood"
+    "whisperwood",
+    "verdant_vale"
    ],
    "spots": [
     "root tangles",
@@ -749,6 +775,11 @@
     "id": "dread_howl"
    }
   ],
+  "ability": {
+   "id": "forager",
+   "name": "Thread Home",
+   "text": "Beside you, it often turns up one more of whatever you gather."
+  },
   "capture": {
    "difficulty": 38,
    "preferred_bait": "raw_meat",
@@ -813,7 +844,8 @@
   "lore": "Vashqar hunt inside the silence they weave. The forest going quiet a few breaths early is the only warning.",
   "habitat": {
    "biomes": [
-    "whisperwood"
+    "whisperwood",
+    "stormcrest"
    ],
    "spots": [
     "root halls",
@@ -885,6 +917,11 @@
     "id": "umbral_lance"
    }
   ],
+  "ability": {
+   "id": "hush",
+   "name": "Swallowed Sound",
+   "text": "With it beside you, the wild notices you later."
+  },
   "capture": {
    "difficulty": 62,
    "preferred_bait": "raw_meat",
@@ -1014,6 +1051,11 @@
     "id": "thought_wave"
    }
   ],
+  "ability": {
+   "id": "charm",
+   "name": "One Low Note",
+   "text": "With it beside you, wild beasts bond more readily."
+  },
   "capture": {
    "difficulty": 38,
    "preferred_bait": "dream_petal",
@@ -1148,6 +1190,11 @@
     "id": "nightmare_lance"
    }
   ],
+  "ability": {
+   "id": "fleet",
+   "name": "Slumber Porch",
+   "text": "Carries its rider faster and on less breath."
+  },
   "capture": {
    "difficulty": 60,
    "preferred_bait": "dream_petal",
@@ -1205,13 +1252,14 @@
   "elements": [
    "lumen"
   ],
-  "rarity": "common",
+  "rarity": "uncommon",
   "stage": 1,
   "lore": "Wispen gather over ripe fungus and blink in slow patterns. Foragers follow them to food, and hunters follow the foragers.",
   "habitat": {
    "biomes": [
     "whisperwood",
-    "hollow_deep"
+    "hollow_deep",
+    "verdant_vale"
    ],
    "spots": [
     "mushroom rings",
@@ -1245,11 +1293,11 @@
    "rain"
   ],
   "stats": {
-   "hp": 54,
-   "atk": 36,
-   "def": 46,
-   "spd": 70,
-   "focus": 100
+   "hp": 60,
+   "atk": 44,
+   "def": 56,
+   "spd": 84,
+   "focus": 142
   },
   "moves": [
    {
@@ -1273,8 +1321,13 @@
     "id": "prism_burst"
    }
   ],
+  "ability": {
+   "id": "forager",
+   "name": "Ripe Signal",
+   "text": "Beside you, it often turns up one more of whatever you gather."
+  },
   "capture": {
-   "difficulty": 22,
+   "difficulty": 44,
    "preferred_bait": "glow_mushroom",
    "condition": "Visible and approachable only after sunset. Hold the mushroom out and stay still while it inspects it.",
    "condition_id": "at_night"
@@ -1392,6 +1445,11 @@
     "id": "crunch"
    }
   ],
+  "ability": {
+   "id": "forager",
+   "name": "Someone Else's Nuts",
+   "text": "Beside you, it often turns up one more of whatever you gather."
+  },
   "capture": {
    "difficulty": 16,
    "preferred_bait": "sweet_berry",
@@ -1521,6 +1579,11 @@
     "id": "spore_burst"
    }
   ],
+  "ability": {
+   "id": "ambush",
+   "name": "False Berry",
+   "text": "Its first blow against each foe lands far harder."
+  },
   "capture": {
    "difficulty": 30,
    "preferred_bait": "raw_meat",
@@ -1581,7 +1644,9 @@
   "lore": "Umbrel hang from high boughs and watch a Warden for an hour without blinking. Their wingbeats make no sound at all.",
   "habitat": {
    "biomes": [
-    "whisperwood"
+    "whisperwood",
+    "verdant_vale",
+    "sunscar_dunes"
    ],
    "spots": [
     "high boughs",
@@ -1650,6 +1715,11 @@
     "id": "dread_howl"
    }
   ],
+  "ability": {
+   "id": "ambush",
+   "name": "Opening Snap",
+   "text": "Its first blow against each foe lands far harder."
+  },
   "capture": {
    "difficulty": 44,
    "preferred_bait": "raw_meat",
@@ -1783,8 +1853,13 @@
     "id": "overgrowth"
    }
   ],
+  "ability": {
+   "id": "last_stand",
+   "name": "Heart of Stone",
+   "text": "When little is left of it, it takes far less harm and gives more."
+  },
   "capture": {
-   "difficulty": 74,
+   "difficulty": 66,
    "preferred_bait": "crystal_sugar",
    "condition": "Drinks through its feet in rain and cannot uproot. That is the only time it will listen.",
    "condition_id": "in_rain"
@@ -1921,6 +1996,11 @@
     "id": "still_eye"
    }
   ],
+  "ability": {
+   "id": "reflect",
+   "name": "Your Own Voice",
+   "text": "Blunts what is thrown at it and sends part of it back."
+  },
   "capture": {
    "difficulty": 96,
    "preferred_bait": "dream_petal",

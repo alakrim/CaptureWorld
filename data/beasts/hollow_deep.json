@@ -12,7 +12,8 @@
   "lore": "Squeel cling in clumps and map the cavern by shrieking in turn. When one clump goes quiet, the others already know why.",
   "habitat": {
    "biomes": [
-    "hollow_deep"
+    "hollow_deep",
+    "stormcrest"
    ],
    "spots": [
     "stalactite halls"
@@ -75,6 +76,11 @@
     "id": "shadow_step"
    }
   ],
+  "ability": {
+   "id": "keen",
+   "name": "Feels the Echo",
+   "text": "Finds the weak spot four times as often."
+  },
   "capture": {
    "difficulty": 22,
    "preferred_bait": "sun_dates",
@@ -210,6 +216,12 @@
     "id": "shadow_step"
    }
   ],
+  "ability": {
+   "id": "haunt",
+   "at": "darkness",
+   "name": "One Note Down",
+   "text": "In the dark it strikes harder and is hurt less."
+  },
   "capture": {
    "difficulty": 44,
    "preferred_bait": "raw_meat",
@@ -331,6 +343,11 @@
     "id": "dawn_dash"
    }
   ],
+  "ability": {
+   "id": "reflect",
+   "name": "Spent as Flashes",
+   "text": "Blunts what is thrown at it and sends part of it back."
+  },
   "capture": {
    "difficulty": 23,
    "preferred_bait": "crystal_sugar",
@@ -463,6 +480,11 @@
     "id": "sun_ray"
    }
   ],
+  "ability": {
+   "id": "arc",
+   "name": "The Gallery Answers",
+   "text": "Every third blow leaps on to the foes standing near."
+  },
   "capture": {
    "difficulty": 46,
    "preferred_bait": "crystal_sugar",
@@ -586,6 +608,11 @@
     "id": "rock_ram"
    }
   ],
+  "ability": {
+   "id": "diligent",
+   "name": "Soft Seams",
+   "text": "Works half as fast again in camp."
+  },
   "capture": {
    "difficulty": 17,
    "preferred_bait": "crystal_sugar",
@@ -713,6 +740,11 @@
     "id": "quake_stomp"
    }
   ],
+  "ability": {
+   "id": "quick",
+   "name": "Drummed in Time",
+   "text": "Every blow it lands makes it faster for a moment."
+  },
   "capture": {
    "difficulty": 40,
    "preferred_bait": "crystal_sugar",
@@ -849,6 +881,11 @@
     "id": "mountain_fall"
    }
   ],
+  "ability": {
+   "id": "last_stand",
+   "name": "Props the Roof",
+   "text": "When little is left of it, it takes far less harm and gives more."
+  },
   "capture": {
    "difficulty": 69,
    "preferred_bait": "crystal_sugar",
@@ -977,6 +1014,11 @@
     "id": "mending_glow"
    }
   ],
+  "ability": {
+   "id": "dive",
+   "name": "Up the Thread",
+   "text": "Badly hurt, it slips under the ground and comes up somewhere else."
+  },
   "capture": {
    "difficulty": 12,
    "preferred_bait": "honey_comb",
@@ -1106,8 +1148,13 @@
     "id": "sun_ray"
    }
   ],
+  "ability": {
+   "id": "charm",
+   "name": "Waits for the Lost",
+   "text": "With it beside you, wild beasts bond more readily."
+  },
   "capture": {
-   "difficulty": 38,
+   "difficulty": 30,
    "preferred_bait": "honey_comb",
    "condition": "Wade into its river in the dark. It guides only those already in the current.",
    "condition_id": "in_water"
@@ -1163,7 +1210,7 @@
   "elements": [
    "mind"
   ],
-  "rarity": "common",
+  "rarity": "rare",
   "stage": 1,
   "lore": "Palefin have no eyes and borrow what nearby minds are seeing. Looking into a pool of them, you may briefly see yourself from below.",
   "habitat": {
@@ -1181,10 +1228,8 @@
    ]
   },
   "ecology": {
-   "diet": "carnivore",
-   "prey": [
-    "lumlet"
-   ],
+   "diet": "omnivore",
+   "prey": [],
    "social": "swarm",
    "group_size": [
     4,
@@ -1203,11 +1248,11 @@
    "loud_noise"
   ],
   "stats": {
-   "hp": 68,
-   "atk": 47,
-   "def": 54,
-   "spd": 66,
-   "focus": 94
+   "hp": 78,
+   "atk": 48,
+   "def": 58,
+   "spd": 96,
+   "focus": 140
   },
   "moves": [
    {
@@ -1231,8 +1276,13 @@
     "id": "phase_drift"
    }
   ],
+  "ability": {
+   "id": "mirage",
+   "name": "Sees It Coming",
+   "text": "One blow in five passes through where it seemed to be."
+  },
   "capture": {
-   "difficulty": 24,
+   "difficulty": 58,
    "preferred_bait": "glow_mushroom",
    "condition": "Wakes when the surface world sleeps.",
    "condition_id": "at_night"
@@ -1364,6 +1414,11 @@
     "id": "umbral_lance"
    }
   ],
+  "ability": {
+   "id": "reflect",
+   "name": "Borrowed Face",
+   "text": "Blunts what is thrown at it and sends part of it back."
+  },
   "capture": {
    "difficulty": 60,
    "preferred_bait": "raw_meat",
@@ -1493,6 +1548,11 @@
     "id": "nightmare_lance"
    }
   ],
+  "ability": {
+   "id": "drain",
+   "name": "A Memory Taken",
+   "text": "Heals by part of the harm it does."
+  },
   "capture": {
    "difficulty": 64,
    "preferred_bait": "dream_petal",
@@ -1624,6 +1684,12 @@
     "id": "first_dawn"
    }
   ],
+  "ability": {
+   "id": "haunt",
+   "at": "darkness",
+   "name": "The Only Dawn",
+   "text": "In the dark it strikes harder and is hurt less."
+  },
   "capture": {
    "difficulty": 80,
    "preferred_bait": "crystal_sugar",
@@ -1761,6 +1827,11 @@
     "id": "unseen"
    }
   ],
+  "ability": {
+   "id": "ambush",
+   "name": "Pinched Lantern",
+   "text": "Its first blow against each foe lands far harder."
+  },
   "capture": {
    "difficulty": 83,
    "preferred_bait": "raw_meat",
@@ -1897,6 +1968,12 @@
     "id": "unseen"
    }
   ],
+  "ability": {
+   "id": "haunt",
+   "at": "darkness",
+   "name": "Its Own Moon",
+   "text": "In the dark it strikes harder and is hurt less."
+  },
   "capture": {
    "difficulty": 100,
    "preferred_bait": "glow_mushroom",

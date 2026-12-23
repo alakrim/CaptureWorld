@@ -32,6 +32,9 @@ beast's *primary* home. Run `python3 tools/validate_data.py` after every edit. T
   "dislikes": ["rain","loud_noise"],            // 2-3
   "stats": {"hp":60,"atk":62,"def":44,"spd":70,"focus":50},  // base stats, see budget
   "moves": [{"level":1,"id":"ember_bite"}, ...],             // 5-7, ids from data/moves.json, 2 at level 1
+  "ability": {"id": "haunt", "at": "rain", "name": "Full Jar", "text": "In rain it strikes harder and is hurt less."},
+                                 // the signature trait: a kind from "ability id", a name of its own, one line for the player.
+                                 // `at` only for haunt (one of the extra tags) and shelter (cold | heat). Numbers: src/beasts/traits.gd
   "capture": {
     "difficulty": 45,            // 1 (easy) .. 100 (nearly impossible), see table
     "preferred_bait": "ember_pepper",
@@ -110,6 +113,8 @@ bitter_root sun_dates pearl_clam crystal_sugar dream_petal
 
 **likes/dislikes extra tags**: warm_stones shallow_water tall_grass moonlight sunlight rain thunder snow fog fire darkness music
 loud_noise crowds shiny_things high_places flowers mud wind silence smoke strong_smells sudden_movement cold heat
+
+**ability id**: haunt shelter thorns patience last_stand fury ambush cruel lingering clean mend quick arc toll drain dive mirage kinship forager fleet hush charm keen diligent husk reflect
 
 **capture condition_id**: near_fire at_night at_dawn_dusk in_rain in_storm in_fog in_snow while_asleep while_eating unseen
 staggered statused low_hp companion_same_element companion_resting high_ground in_water none

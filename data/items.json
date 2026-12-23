@@ -273,10 +273,10 @@
   "power": 0.0,
   "station": "workbench",
   "recipe": {
-   "bitter_root": 1,
-   "sweet_berry": 1
+   "venom_sac": 1,
+   "sweet_berry": 2
   },
-  "desc": "Clears burns, poison and worse."
+  "desc": "Venom, made kind. Clears every ailment and keeps the next ones off for a while."
  },
  "berry_mash": {
   "name": "Berry Mash",
@@ -356,7 +356,7 @@
    "ingot": 1,
    "light_dust": 2
   },
-  "desc": "Lights the dark. Night eyes stop following you."
+  "desc": "Lights the dark. Night hunters keep their distance, and those who love bright things come closer."
  },
  "warm_cloak": {
   "name": "Warm Cloak",
@@ -376,7 +376,7 @@
   "station": "workbench",
   "recipe": {
    "cloth": 4,
-   "ice_shard": 3
+   "scale": 4
   },
   "desc": "Holds off desert and volcano heat."
  },

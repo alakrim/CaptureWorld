@@ -74,6 +74,11 @@
     "id": "crunch"
    }
   ],
+  "ability": {
+   "id": "fury",
+   "name": "Clonking Heads",
+   "text": "The more it is hurt, the harder it hits."
+  },
   "capture": {
    "difficulty": 20,
    "preferred_bait": "sun_dates",
@@ -84,7 +89,7 @@
    "to": "jerrakan",
    "level": 28,
    "bond": 45,
-   "item": null,
+   "item": "war_totem",
    "condition": "Travel 20 km together.",
    "condition_id": "distance_travelled_20km"
   },
@@ -206,6 +211,11 @@
     "id": "ground_pound"
    }
   ],
+  "ability": {
+   "id": "toll",
+   "name": "Bow and Batter",
+   "text": "Every third blow breaks what its foe was about to do."
+  },
   "capture": {
    "difficulty": 40,
    "preferred_bait": "sun_dates",
@@ -330,6 +340,11 @@
     "id": "boulder_roll"
    }
   ],
+  "ability": {
+   "id": "diligent",
+   "name": "Baked by Noon",
+   "text": "Works half as fast again in camp."
+  },
   "capture": {
    "difficulty": 18,
    "preferred_bait": "crystal_sugar",
@@ -461,6 +476,11 @@
     "id": "boulder_roll"
    }
   ],
+  "ability": {
+   "id": "husk",
+   "name": "Fresh Mortar",
+   "text": "The first blow of every fight, and one every twelve seconds, barely touches it."
+  },
   "capture": {
    "difficulty": 39,
    "preferred_bait": "crystal_sugar",
@@ -601,6 +621,11 @@
     "id": "mountain_fall"
    }
   ],
+  "ability": {
+   "id": "patience",
+   "name": "Walking Tower",
+   "text": "Cannot be staggered, and every blow is blunted a little."
+  },
   "capture": {
    "difficulty": 66,
    "preferred_bait": "crystal_sugar",
@@ -737,6 +762,11 @@
     "id": "thought_wave"
    }
   ],
+  "ability": {
+   "id": "mirage",
+   "name": "Two Places",
+   "text": "One blow in five passes through where it seemed to be."
+  },
   "capture": {
    "difficulty": 43,
    "preferred_bait": "sun_dates",
@@ -822,7 +852,7 @@
    "prey": [
     "jerrik",
     "lurrik",
-    "humra"
+    "rollek"
    ],
    "social": "solitary",
    "group_size": [
@@ -878,6 +908,12 @@
     "id": "nightmare_lance"
    }
   ],
+  "ability": {
+   "id": "haunt",
+   "at": "sunlight",
+   "name": "Great Lens",
+   "text": "In sunlight it strikes harder and is hurt less."
+  },
   "capture": {
    "difficulty": 64,
    "preferred_bait": "sun_dates",
@@ -1002,6 +1038,11 @@
     "id": "flame_dash"
    }
   ],
+  "ability": {
+   "id": "ambush",
+   "name": "Dropped Ember",
+   "text": "Its first blow against each foe lands far harder."
+  },
   "capture": {
    "difficulty": 29,
    "preferred_bait": "raw_meat",
@@ -1138,6 +1179,11 @@
     "id": "blight_bomb"
    }
   ],
+  "ability": {
+   "id": "lingering",
+   "name": "Kiln Breath",
+   "text": "The ailments it gives take hold more often and last longer."
+  },
   "capture": {
    "difficulty": 47,
    "preferred_bait": "raw_meat",
@@ -1220,7 +1266,7 @@
    "diet": "carnivore",
    "prey": [
     "jerrik",
-    "humra"
+    "rollek"
    ],
    "social": "flock",
    "group_size": [
@@ -1272,6 +1318,11 @@
     "id": "dread_howl"
    }
   ],
+  "ability": {
+   "id": "cruel",
+   "name": "Counts the Wounded",
+   "text": "Hits harder when its foe is ailing or out of breath."
+  },
   "capture": {
    "difficulty": 33,
    "preferred_bait": "raw_meat",
@@ -1397,6 +1448,11 @@
     "id": "thorn_volley"
    }
   ],
+  "ability": {
+   "id": "thorns",
+   "name": "Thorn Pipes",
+   "text": "Whoever bites or charges it is hurt in return."
+  },
   "capture": {
    "difficulty": 15,
    "preferred_bait": "sun_dates",
@@ -1519,8 +1575,14 @@
     "id": "dust_veil"
    }
   ],
+  "ability": {
+   "id": "shelter",
+   "at": "heat",
+   "name": "Wells Left Behind",
+   "text": "Keeps its Warden cool: no wrap is needed beside it."
+  },
   "capture": {
-   "difficulty": 30,
+   "difficulty": 22,
    "preferred_bait": "sun_dates",
    "condition": "Will walk with people who travel in peace. Recall or rest your companion.",
    "condition_id": "companion_resting"
@@ -1540,7 +1602,7 @@
     "chance": 0.2
    }
   ],
-  "ride": null,
+  "ride": "ground",
   "visual": {
    "body": "elephant",
    "shape": {
@@ -1657,6 +1719,11 @@
     "id": "crystal_spike"
    }
   ],
+  "ability": {
+   "id": "dive",
+   "name": "Under the Dune",
+   "text": "Badly hurt, it slips under the ground and comes up somewhere else."
+  },
   "capture": {
    "difficulty": 61,
    "preferred_bait": "raw_meat",
@@ -1787,6 +1854,11 @@
     "id": "sun_ray"
    }
   ],
+  "ability": {
+   "id": "last_stand",
+   "name": "Closed Door",
+   "text": "When little is left of it, it takes far less harm and gives more."
+  },
   "capture": {
    "difficulty": 77,
    "preferred_bait": "crystal_sugar",
@@ -1925,6 +1997,12 @@
     "id": "last_coal"
    }
   ],
+  "ability": {
+   "id": "haunt",
+   "at": "heat",
+   "name": "The Last Drop",
+   "text": "In the heat it strikes harder and is hurt less."
+  },
   "capture": {
    "difficulty": 96,
    "preferred_bait": "sun_dates",

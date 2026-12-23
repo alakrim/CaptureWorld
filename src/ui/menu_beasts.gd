@@ -308,9 +308,9 @@ static func _care(m: GameMenu, col: Node, b: Dictionary, d: Dictionary) -> void:
 	var any := false
 	for i in Game.P.inv:
 		var it: Dictionary = DB.items[i]
-		if not it.kind in ["bait", "heal", "revive"]: continue
+		if not it.kind in ["bait", "heal", "revive", "cure"]: continue
 		any = true
-		var usable: bool = (it.kind == "bait" and Game.wants_food(b, i)) or (it.kind == "heal" and b.hp > 0 and b.hp < Rules.stat(b, "hp")) or (it.kind == "revive" and b.hp <= 0)
+		var usable: bool = (it.kind == "bait" and Game.wants_food(b, i)) or (it.kind == "heal" and b.hp > 0 and b.hp < Rules.stat(b, "hp")) or (it.kind == "revive" and b.hp <= 0) or (it.kind == "cure" and Game.can_cure(b))
 		var box := Kit.vbox(g, 2)
 		var t := Kit.item_tile(box, i, str(Game.count(i)), i in d.likes, func():
 			if it.kind == "bait": Game.feed(b, i)

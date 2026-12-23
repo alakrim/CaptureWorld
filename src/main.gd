@@ -226,7 +226,7 @@ func interact() -> void:
 		"pick":
 			var q: Dictionary = _use.v; _use = {}
 			if not q in pickups: return
-			player.gesture("pick"); FX.one.after(0.3, _motes.bind(q.pos + Vector3(0, 0.2, 0), Color("#fff0b0"))); Game.give(q.item, 1); q.node.queue_free(); pickups.erase(q); Sfx.play("pick", 1.0, -8)
+			player.gesture("pick"); FX.one.after(0.3, _motes.bind(q.pos + Vector3(0, 0.2, 0), Color("#fff0b0"))); Game.give(q.item, 1 + Traits.forage()); q.node.queue_free(); pickups.erase(q); Sfx.play("pick", 1.0, -8)
 		"built":
 			match _use.v.data.id:
 				"campfire", "tent": player.busy = true; hud.visible = false; dialog.say("Camp", "Resting heals everyone and passes the night.", [["Rest", _rest.bind(_use.v.data)], ["Cook", func(): menu.open("Craft")], ["Leave"]])
@@ -239,7 +239,7 @@ func _gather(q: Dictionary) -> void:
 	var h: Array = World.HARVEST[q.type]; var tool: String = h[3].trim_suffix("!"); if h[3].ends_with("!") and Game.count(tool) < 1: Game.toast.emit("You need a %s" % DB.item_name(tool), Color("#ffc0a0")); return
 	player.tool_in_hand = "tool_pick" if tool.contains("pick") else "tool_axe"; player.gesture("chop" if tool != "" else "pick"); Game.P.stamina = maxf(0.0, Game.P.stamina - 3.0); var d: Vector3 = q.pos - player.global_position; player.yaw = atan2(-d.x, -d.z); Sfx.play("throw", 1.3, -20); FX.one.after(0.27 if tool != "" else 0.12, _chip.bind(q, h[0], q.pos - d.normalized() * minf(0.45 * q.scale, 1.0) + Vector3(0, 0.95, 0), -d.normalized()))
 	var better: bool = tool != "" and Game.count(tool) > 0; _hits[q.i] = int(_hits.get(q.i, 0)) + (2 if better else 1); if _hits[q.i] < h[4]: return
-	_hits.erase(q.i); FX.one.after(0.5, _motes.bind(q.pos + Vector3(0, 0.6, 0), Color("#d8f4a0") if h[0] in ["wood", "fibre", "sweet_berry"] else Color("#cfe8ff"))); Game.give(h[0], int(randi_range(h[1], h[2]) * (2 if better and not h[3].ends_with("!") else 1))); Game.gain_xp(3); W.hide_prop(q.i)
+	_hits.erase(q.i); FX.one.after(0.5, _motes.bind(q.pos + Vector3(0, 0.6, 0), Color("#d8f4a0") if h[0] in ["wood", "fibre", "sweet_berry"] else Color("#cfe8ff"))); Game.give(h[0], int(randi_range(h[1], h[2]) * (2 if better and not h[3].ends_with("!") else 1)) + Traits.forage()); Game.gain_xp(3); W.hide_prop(q.i)
 	if randf() < 0.12 and h[0] in ["wood", "stone"]: Game.give("resin" if h[0] == "wood" else "stone_chip", 1)
 	var e: Array = EVO_NODE.get(Game.biome, ["", ""]); if q.type == e[0] and randf() < 0.05: Game.give(e[1], 1)
 # The blow lands a moment after the swing starts.
@@ -317,9 +317,10 @@ func _altar() -> void:
 	var id2: String = DB.mythic_of[s]; var nm: String = DB.beasts[id2].name; var ch := []
 	if W.eco.beasts.any(func(b): return is_instance_valid(b) and not b.dead and b.data.id == id2): Game.toast.emit("It is already here", Color("#a0fff0")); return
 	if not Net.is_authority(): Game.toast.emit("Only the host can wake an altar", Color("#ffc0a0")); return
-	if boss: ch.append(["Wake the echo", func(): _wake(id2, true)])
+	if boss: ch.append(["Wake the echo (level %d)" % Game.echo_level(s), func(): _wake(id2, true)])
+	elif Game.echo_stirs(s): ch.append(["Wake the echo again (level %d)" % Game.echo_level(s), func(): _wake(id2, true)])
 	if s in Game.P.get("calmed", []) or (s in ["verdant_vale", "whisperwood", "mirror_lakes"] and Game.P.level >= 18): ch.append(["Call %s (1 Firstborn Shard)" % nm, _call_mythic.bind(id2)])
-	ch.append(["Leave"]); player.busy = true; hud.visible = false; dialog.say("Altar of the " + DB.biomes[s].name, "The stone is warm. Something very large is remembering being alive.", ch)
+	ch.append(["Leave"]); player.busy = true; hud.visible = false; dialog.say("Altar of the " + DB.biomes[s].name, "The stone is cool. What slept here is asleep again, and will be for a day or two." if Game.echo_calmed(s) and not Game.echo_stirs(s) else "The stone is warm. Something very large is remembering being alive.", ch)
 func _call_mythic(id: String) -> void:
 	if Game.take("firstborn_shard"): _wake(id, false)
 	else: Game.toast.emit("The altar wants a Firstborn Shard", Color("#ffc0a0"))
@@ -328,7 +329,7 @@ func _rest(s: Dictionary) -> void:
 		Guide.did("rest"); Guide.did("weary"); Game.rest(); summon(); banner("Morning" if Game.P.clock < 0.4 else "Rested")
 		if s.id == "tent": Game.P.home = [s.x, s.z], 0.6)
 func _wake(id: String, echo: bool) -> void:
-	var p := player.global_position - player.model.global_basis.z * 9.0; var lv := clampi(int(DB.beasts[id].habitat.level_range[0]) if echo else DB.beasts[id].habitat.level_range[1], 12, 70); var b := W.eco.spawn(id, lv, p, 0, echo); FX.one.ring(p, Color("#a0fff0"), 10.0, 1.4); Sfx.play("thunder"); banner(("Echo of " if echo else "") + DB.beasts[id].name); player.set_lock(b); if echo: b.target = player; b.state = "fight"; b.enraged = 60.0
+	var p := player.global_position - player.model.global_basis.z * 9.0; var lv := Game.echo_level(DB.beasts[id].habitat.biomes[0]) if echo else clampi(DB.beasts[id].habitat.level_range[1], 12, 70); var b := W.eco.spawn(id, lv, p, 0, echo); FX.one.ring(p, Color("#a0fff0"), 10.0, 1.4); Sfx.play("thunder"); banner(("Echo of " if echo else "") + DB.beasts[id].name); player.set_lock(b); if echo: b.target = player; b.state = "fight"; b.enraged = 60.0
 
 # ---- bonding, bait, rewards ----
 func throw_stone(id: String) -> void:
@@ -366,7 +367,7 @@ func reward(id: String, level: int, echo: bool) -> void:
 	var line := PackedStringArray(["%s yields" % d.name, "%d XP" % x])
 	for i in loot: Game.give(i, loot[i], true); line.append("%d %s" % [loot[i], DB.item_name(i)])
 	Game.toast.emit("  ·  ".join(line), Color("#ffe6a0")); Sfx.play("good", 1.0, -8.0)
-	if echo: var s: String = d.habitat.biomes[0]; Game.P["calmed"] = Game.P.get("calmed", []) + [s]; Game.journal.emit("echo", s, 1, {}); banner("The echo rests")
+	if echo: var s: String = d.habitat.biomes[0]; Game.echo_rests(s); Game.journal.emit("echo", s, 1, {}); banner("The echo rests")
 func warden_down() -> void:
 	banner("You fall"); player.set_lock(null); Sfx.play("fail"); await get_tree().create_timer(2.2).timeout
 	dip(_wake_at_home, 0.5)
@@ -377,8 +378,8 @@ func _wake_at_home() -> void:
 	summon(); banner("You wake by the fire"); if lost.size(): Game.toast.emit("A fifth of your materials were lost on the way", Color("#ffc0a0"))
 func hazard() -> String:
 	var B: Dictionary = DB.biomes[Game.biome]; if player.global_position.distance_to(W.site_pos("hearthwall")) < 45 or W.eco.near_fire(player.global_position): return ""
-	if B.temp <= -2 and Game.count("warm_cloak") < 1: return "Freezing: craft a Warm Cloak"
-	if B.temp >= 2 and Game.count("cool_wrap") < 1 and not (Game.biome == "sunscar_dunes" and Game.is_night()): return "Burning heat: craft a Cool Wrap"
+	if B.temp <= -2 and Game.count("warm_cloak") < 1 and not Traits.shelters("cold"): return "Freezing: craft a Warm Cloak"
+	if B.temp >= 2 and Game.count("cool_wrap") < 1 and not Traits.shelters("heat") and not (Game.biome == "sunscar_dunes" and Game.is_night()): return "Burning heat: craft a Cool Wrap"
 	if B.get("hazard", "") == "poison_fog" and Game.weather_in(Game.biome) == "fog" and Game.count("fen_mask") < 1: return "Poison fog: craft a Fen Mask"
 	return ""
 ## Who to see next: someone waiting for a finished task, or, with nothing to do, the next person with one.

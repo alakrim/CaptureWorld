@@ -97,6 +97,7 @@ func style(kind: String) -> String:
 ## Starts gathering for a move that lands after `secs`.
 func windup(kind: String, secs: float) -> void: _style = style(kind); _wind_len = maxf(0.12, secs); _wind = 0.001; _rel = -1.0; emote = ""
 ## The blow itself. Without a wind-up it plays a quick one on its own.
+func calm_down() -> void: _wind = 0.0; _rel = -1.0
 func release(kind := "") -> void:
 	if kind != "" or _style == "": _style = style(kind if kind != "" else "melee")
 	_rel = 0.0; _wind = maxf(_wind, 0.35); emote = ""

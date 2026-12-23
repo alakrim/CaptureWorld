@@ -153,7 +153,8 @@
   "status": "soak",
   "chance": 0.6,
   "windup": 0.57,
-  "desc": "A spinning pool drags foes in."
+  "desc": "A spinning pool drags foes in.",
+  "pull": 3.0
  },
  "soothing_rain": {
   "name": "Soothing Rain",

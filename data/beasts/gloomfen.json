@@ -77,6 +77,11 @@
     "id": "spore_burst"
    }
   ],
+  "ability": {
+   "id": "forager",
+   "name": "Nose for Rot",
+   "text": "Beside you, it often turns up one more of whatever you gather."
+  },
   "capture": {
    "difficulty": 14,
    "preferred_bait": "glow_mushroom",
@@ -162,8 +167,7 @@
   "ecology": {
    "diet": "carnivore",
    "prey": [
-    "whindle",
-    "mudpin"
+    "sluve"
    ],
    "social": "solitary",
    "group_size": [
@@ -215,6 +219,11 @@
     "id": "blight_bomb"
    }
   ],
+  "ability": {
+   "id": "toll",
+   "name": "Causeway Bellow",
+   "text": "Every third blow breaks what its foe was about to do."
+  },
   "capture": {
    "difficulty": 38,
    "preferred_bait": "raw_meat",
@@ -299,8 +308,6 @@
   "ecology": {
    "diet": "carnivore",
    "prey": [
-    "mudpin",
-    "gauntle",
     "sluve"
    ],
    "social": "solitary",
@@ -353,6 +360,12 @@
     "id": "slow_mouth"
    }
   ],
+  "ability": {
+   "id": "haunt",
+   "at": "fog",
+   "name": "Breathes the Fog",
+   "text": "In fog it strikes harder and is hurt less."
+  },
   "capture": {
    "difficulty": 68,
    "preferred_bait": "glow_mushroom",
@@ -467,7 +480,7 @@
    },
    {
     "level": 9,
-    "id": "slime_slide"
+    "id": "acid_spit"
    },
    {
     "level": 17,
@@ -475,9 +488,14 @@
    },
    {
     "level": 24,
-    "id": "paralytic_mist"
+    "id": "slime_slide"
    }
   ],
+  "ability": {
+   "id": "drain",
+   "name": "Red Flask",
+   "text": "Heals by part of the harm it does."
+  },
   "capture": {
    "difficulty": 16,
    "preferred_bait": "raw_meat",
@@ -559,7 +577,7 @@
    "diet": "carnivore",
    "prey": [
     "bellurk",
-    "grimharn"
+    "blorp"
    ],
    "social": "solitary",
    "group_size": [
@@ -611,6 +629,11 @@
     "id": "blight_bomb"
    }
   ],
+  "ability": {
+   "id": "cruel",
+   "name": "Sips from Sleepers",
+   "text": "Hits harder when its foe is ailing or out of breath."
+  },
   "capture": {
    "difficulty": 42,
    "preferred_bait": "raw_meat",
@@ -739,6 +762,11 @@
     "id": "dread_howl"
    }
   ],
+  "ability": {
+   "id": "charm",
+   "name": "Borrowed Voice",
+   "text": "With it beside you, wild beasts bond more readily."
+  },
   "capture": {
    "difficulty": 35,
    "preferred_bait": "dream_petal",
@@ -814,7 +842,7 @@
    "active": "night",
    "weather": [
     "fog",
-    "storm"
+    "rain"
    ],
    "level_range": [
     36,
@@ -874,6 +902,11 @@
     "id": "umbral_lance"
    }
   ],
+  "ability": {
+   "id": "reflect",
+   "name": "Stolen Chorus",
+   "text": "Blunts what is thrown at it and sends part of it back."
+  },
   "capture": {
    "difficulty": 60,
    "preferred_bait": "dream_petal",
@@ -998,6 +1031,11 @@
     "id": "rock_ram"
    }
   ],
+  "ability": {
+   "id": "husk",
+   "name": "Suit of Clay",
+   "text": "The first blow of every fight, and one every twelve seconds, barely touches it."
+  },
   "capture": {
    "difficulty": 19,
    "preferred_bait": "bitter_root",
@@ -1130,6 +1168,11 @@
     "id": "quake_stomp"
    }
   ],
+  "ability": {
+   "id": "dive",
+   "name": "Buried to the Eyes",
+   "text": "Badly hurt, it slips under the ground and comes up somewhere else."
+  },
   "capture": {
    "difficulty": 41,
    "preferred_bait": "bitter_root",
@@ -1242,17 +1285,22 @@
    },
    {
     "level": 8,
-    "id": "slime_slide"
-   },
-   {
-    "level": 14,
     "id": "paralytic_mist"
    },
    {
-    "level": 22,
+    "level": 14,
     "id": "shed_skin"
+   },
+   {
+    "level": 22,
+    "id": "spore_burst"
    }
   ],
+  "ability": {
+   "id": "keen",
+   "name": "Finds Warm Skin",
+   "text": "Finds the weak spot four times as often."
+  },
   "capture": {
    "difficulty": 12,
    "preferred_bait": "honey_comb",
@@ -1381,6 +1429,11 @@
     "id": "umbral_lance"
    }
   ],
+  "ability": {
+   "id": "hush",
+   "name": "Dead Branch",
+   "text": "With it beside you, the wild notices you later."
+  },
   "capture": {
    "difficulty": 45,
    "preferred_bait": "river_minnow",
@@ -1509,6 +1562,11 @@
     "id": "hunger_bind"
    }
   ],
+  "ability": {
+   "id": "kinship",
+   "name": "Wants to Join In",
+   "text": "Stronger for every companion of its own element in your party."
+  },
   "capture": {
    "difficulty": 34,
    "preferred_bait": "crystal_sugar",
@@ -1593,8 +1651,8 @@
    "diet": "carnivore",
    "prey": [
     "bellurk",
-    "mudpin",
-    "gauntle"
+    "sluve",
+    "blorp"
    ],
    "social": "solitary",
    "group_size": [
@@ -1646,6 +1704,11 @@
     "id": "blight_bomb"
    }
   ],
+  "ability": {
+   "id": "ambush",
+   "name": "Someone Steps on It",
+   "text": "Its first blow against each foe lands far harder."
+  },
   "capture": {
    "difficulty": 63,
    "preferred_bait": "raw_meat",
@@ -1783,6 +1846,11 @@
     "id": "overgrowth"
    }
   ],
+  "ability": {
+   "id": "clean",
+   "name": "Harmless Bloom",
+   "text": "Ailments seldom take hold of it and soon pass."
+  },
   "capture": {
    "difficulty": 72,
    "preferred_bait": "bitter_root",
@@ -1925,6 +1993,11 @@
     "id": "slow_mouth"
    }
   ],
+  "ability": {
+   "id": "drain",
+   "name": "Once a Night",
+   "text": "Heals by part of the harm it does."
+  },
   "capture": {
    "difficulty": 95,
    "preferred_bait": "raw_meat",

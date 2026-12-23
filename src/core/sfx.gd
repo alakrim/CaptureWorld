@@ -6,11 +6,12 @@ const TRACK := {"verdant_vale": "vale", "mirror_lakes": "vale", "sunken_coast": 
 const AIR := {"verdant_vale": "birds", "whisperwood": "birds", "mirror_lakes": "birds", "sunken_coast": "sea", "sunscar_dunes": "wind", "gloomfen": "marsh", "hollow_deep": "cave", "stormcrest": "wind", "frostveil": "snow", "cinderlands": "ember"}
 const GROUND := {"verdant_vale": "grass", "whisperwood": "grass", "mirror_lakes": "grass", "sunken_coast": "sand", "sunscar_dunes": "sand", "gloomfen": "grass", "hollow_deep": "stone", "stormcrest": "grass", "frostveil": "snow", "cinderlands": "dirt"}
 const BPM := {"title": 74.0, "vale": 80.0, "wood": 66.0, "dunes": 84.0, "deep": 56.0, "heights": 68.0, "ember": 76.0, "night": 58.0, "battle": 132.0}
-const VOICE := {"canine": "hound", "feline": "hound", "ursine": "big", "cervine": "deer", "bovine": "big", "elephant": "big", "sauropod": "whale", "avian": "bird", "raptor": "raptor", "bat": "bird", "moth": "insect", "beetle": "insect", "mantis": "insect", "dragonfly": "insect", "spider": "insect", "scorpion": "insect", "centipede": "insect", "crab": "insect", "strider": "insect",
-	"frog": "frog", "worm": "worm", "snail": "worm", "blob": "worm", "serpent": "worm", "octopus": "worm", "jelly": "wisp", "wisp": "wisp", "eyeling": "wisp", "cluster": "wisp", "ray": "whale", "fish": "whale", "seal": "whale", "seahorse": "whale", "golem": "stone", "treant": "stone", "turtle": "stone", "ape": "big", "lizard": "raptor", "biped": "raptor"}
+const VOICE := {"canine": "hound", "feline": "hound", "ursine": "big", "cervine": "deer", "bovine": "big", "elephant": "big", "sauropod": "whale", "avian": "bird", "raptor": "raptor", "bat": "bird", "moth": "insect", "beetle": "insect", "mantis": "insect", "dragonfly": "insect", "spider": "insect", "scorpion": "insect", "centipede": "insect", "crab": "insect", "strider": "bird",
+	"frog": "frog", "worm": "worm", "snail": "worm", "blob": "worm", "serpent": "worm", "octopus": "worm", "jelly": "wisp", "wisp": "wisp", "eyeling": "wisp", "cluster": "wisp", "ray": "whale", "fish": "whale", "seal": "whale", "seahorse": "whale", "golem": "stone", "treant": "stone", "turtle": "stone", "ape": "big", "lizard": "raptor", "biped": "deer", "hopper": "deer", "rodent": "small", "hedgehog": "small"}
 const CAST := {"ember": "ember", "tide": "tide", "stone": "stone", "gale": "gale", "volt": "volt", "mind": "mind", "flora": "gale", "frost": "gale", "venom": "tide", "shade": "mind", "lumen": "mind", "brawn": "stone"}
 var _s := {}
 var _pool: Array[AudioStreamPlayer] = []
+var _around: Array[AudioStreamPlayer3D] = []      # for what happens somewhere: from the left, the right or behind
 var _mus: Array[AudioStreamPlayer] = []
 var _amb: Array[AudioStreamPlayer] = []
 var _mi := 0
@@ -21,6 +22,7 @@ var _mood_t := 0.0          # seconds this piece has played, then seconds of res
 var _rest := 0.0
 var _heat := 0.0            # how long ago the last blow fell on our side
 var _tick := 0.0
+var _heard := {}            # the same for sounds with a place: name -> [time, loudness]
 var _last := {}             # name -> time, so that a swarm does not become a wall of noise
 var _on := false
 var _quiet := 0.0           # while above zero the land holds its breath
@@ -34,7 +36,8 @@ func _ready() -> void:
 	if DisplayServer.get_name() == "headless": return
 	_on = true
 	var lim := AudioEffectHardLimiter.new(); lim.pre_gain_db = 6.5; lim.ceiling_db = -0.8; AudioServer.add_bus_effect(0, lim)   # loud enough for a phone, never harsh
-	for i in 14: _pool.append(_new(-7.0))
+	for i in 8: _pool.append(_new(-7.0))
+	for i in 10: var q := AudioStreamPlayer3D.new(); q.attenuation_model = AudioStreamPlayer3D.ATTENUATION_DISABLED; q.panning_strength = 0.7; q.max_db = 6.0; q.attenuation_filter_cutoff_hz = 20500.0; q.top_level = true; add_child(q); _around.append(q)
 	for i in 2: _mus.append(_new(-80.0)); _amb.append(_new(-80.0))
 	_rise = _new(-12.0)
 	_drums = _new(-80.0)
@@ -86,6 +89,7 @@ func _drum(dt: float) -> void:
 	if _drums.playing and _drums.volume_db < -55.0 and want <= -60.0: _drums.stop()
 ## The piece follows the place, the hour and the danger. A quiet piece is heard two or three times, then the land speaks alone for a while.
 func _choose() -> void:
+	if _vol("vol", 0.8) + _vol("music", 0.7) < -60.0: for m in _mus: m.stop()      # turned off means off: nothing is started only to fade away again
 	var home: Node = Game.world.get_parent() if Game.world else null; var at_title: bool = home != null and is_instance_valid(home.get("title")); var want := ""
 	if at_title or Game.world == null: want = "title"
 	elif _heat > 0.0: want = "battle"
@@ -95,7 +99,7 @@ func _choose() -> void:
 		var st := _get_stream("m_" + want)
 		if st: _track = want; _mi = 1 - _mi; _mus[_mi].stream = st; _mus[_mi].volume_db = -40.0; _mus[_mi].play(); _mood_t = 0.0; _rest = 0.0
 	elif want not in ["title", "battle"] and _rest <= 0.0 and _mus[_mi].stream and _mood_t > _mus[_mi].stream.get_length() * 2.0 - 5.0: _rest = randf_range(45.0, 90.0); _mood_t = -_rest
-	elif _rest <= 0.0 and not _mus[_mi].playing and _mus[_mi].stream: _mus[_mi].volume_db = -40.0; _mus[_mi].play(); _mood_t = 0.0
+	elif _rest <= 0.0 and not _mus[_mi].playing and _mus[_mi].stream and _vol("vol", 0.8) + _vol("music", 0.7) >= -60.0: _mus[_mi].volume_db = -40.0; _mus[_mi].play(); _mood_t = 0.0
 	if Game.world == null: return
 	var p: Variant = home.get("player") if home else null
 	_chase = p is Player and is_instance_valid(p) and Game.world.eco.near((p as Player).global_position, 32.0).any(func(b): return is_instance_valid(b) and not b.dead and b.state == "flee" and (b.hunted() if b.kind == Beast.WILD else b.kind == Beast.PUPPET and b.owner_id == 0))
@@ -116,7 +120,13 @@ func play(n: String, pitch := 1.0, db := -7.0) -> void:
 func at(n: String, p: Vector3, pitch := 1.0, db := -7.0, far := 60.0) -> void:
 	if not _on: return
 	var c := get_viewport().get_camera_3d(); if c == null: return
-	var d := c.global_position.distance_to(p); if d < far: play(n, pitch, db - 20.0 * log(1.0 + maxf(0.0, d - 5.0) / 11.0) / log(10.0))
+	var d := c.global_position.distance_to(p); if d >= far: return
+	db -= 20.0 * log(1.0 + maxf(0.0, d - 5.0) / 11.0) / log(10.0); var st := _get_stream("hit_brawn" if n == "hit" else n); if st == null: return
+	# of the same sound twice within a blink only the louder is wanted
+	var now := Time.get_ticks_msec(); var was: Array = _heard.get(n, [-999, -99.0]); if now - int(was[0]) < 45 and db <= float(was[1]) + 1.0: return
+	_heard[n] = [now, db]
+	for q in _around:
+		if not q.playing: q.global_position = p; q.stream = st; q.pitch_scale = maxf(0.05, pitch * randf_range(0.96, 1.04)); q.volume_db = db + _vol("vol", 0.8); q.play(); return
 func voice(b: Beast, db := -11.0, pitch := 1.0) -> void:
 	if _on: at("v_" + String(VOICE.get(b.model.body, "small")), b.global_position, pitch * clampf(1.15 / pow(maxf(b.model.size, 0.2), 0.38), 0.55, 1.7), db, 45.0)
 func step(p: Vector3, db := -21.0, pitch := 1.0) -> void:

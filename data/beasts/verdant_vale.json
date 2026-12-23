@@ -89,6 +89,12 @@
     "id": "scorch_ring"
    }
   ],
+  "ability": {
+   "id": "shelter",
+   "at": "cold",
+   "name": "Kept Coal",
+   "text": "Keeps its Warden warm: no cloak is needed beside it."
+  },
   "capture": {
    "difficulty": 40,
    "preferred_bait": "ember_pepper",
@@ -227,6 +233,11 @@
     "id": "magma_lance"
    }
   ],
+  "ability": {
+   "id": "lingering",
+   "name": "Burning Tail",
+   "text": "The ailments it gives take hold more often and last longer."
+  },
   "capture": {
    "difficulty": 58,
    "preferred_bait": "ember_pepper",
@@ -334,11 +345,11 @@
    "crowds"
   ],
   "stats": {
-   "hp": 112,
-   "atk": 138,
-   "def": 98,
-   "spd": 108,
-   "focus": 70
+   "hp": 106,
+   "atk": 130,
+   "def": 94,
+   "spd": 102,
+   "focus": 64
   },
   "moves": [
    {
@@ -370,6 +381,11 @@
     "id": "last_coal"
    }
   ],
+  "ability": {
+   "id": "fury",
+   "name": "Crown Raised",
+   "text": "The more it is hurt, the harder it hits."
+  },
   "capture": {
    "difficulty": 80,
    "preferred_bait": "ember_pepper",
@@ -509,6 +525,12 @@
     "id": "whirl_pool"
    }
   ],
+  "ability": {
+   "id": "shelter",
+   "at": "heat",
+   "name": "Shared Rain",
+   "text": "Keeps its Warden cool: no wrap is needed beside it."
+  },
   "capture": {
    "difficulty": 36,
    "preferred_bait": "river_minnow",
@@ -614,11 +636,11 @@
    "loud_noise"
   ],
   "stats": {
-   "hp": 106,
-   "atk": 68,
-   "def": 84,
-   "spd": 56,
-   "focus": 86
+   "hp": 114,
+   "atk": 74,
+   "def": 88,
+   "spd": 62,
+   "focus": 92
   },
   "moves": [
    {
@@ -650,6 +672,11 @@
     "id": "geyser_burst"
    }
   ],
+  "ability": {
+   "id": "toll",
+   "name": "Jar Drum",
+   "text": "Every third blow breaks what its foe was about to do."
+  },
   "capture": {
    "difficulty": 56,
    "preferred_bait": "river_minnow",
@@ -716,7 +743,7 @@
     "clover fields",
     "sunlit banks"
    ],
-   "active": "day",
+   "active": "dawn_dusk",
    "weather": [
     "clear"
    ],
@@ -778,6 +805,11 @@
     "id": "dawn_dash"
    }
   ],
+  "ability": {
+   "id": "diligent",
+   "name": "Sown Row",
+   "text": "Works half as fast again in camp."
+  },
   "capture": {
    "difficulty": 34,
    "preferred_bait": "sweet_berry",
@@ -882,11 +914,11 @@
    "darkness"
   ],
   "stats": {
-   "hp": 80,
-   "atk": 68,
-   "def": 70,
-   "spd": 82,
-   "focus": 90
+   "hp": 88,
+   "atk": 78,
+   "def": 74,
+   "spd": 92,
+   "focus": 98
   },
   "moves": [
    {
@@ -918,6 +950,12 @@
     "id": "sun_ray"
    }
   ],
+  "ability": {
+   "id": "haunt",
+   "at": "sunlight",
+   "name": "Dawn Field",
+   "text": "In sunlight it strikes harder and is hurt less."
+  },
   "capture": {
    "difficulty": 55,
    "preferred_bait": "sweet_berry",
@@ -1045,6 +1083,11 @@
     "id": "sap_mend"
    }
   ],
+  "ability": {
+   "id": "husk",
+   "name": "Only a Shrub",
+   "text": "The first blow of every fight, and one every twelve seconds, barely touches it."
+  },
   "capture": {
    "difficulty": 28,
    "preferred_bait": "sweet_berry",
@@ -1186,8 +1229,13 @@
     "id": "thorn_volley"
    }
   ],
+  "ability": {
+   "id": "mend",
+   "name": "Green Wake",
+   "text": "Slowly closes its own wounds, and its Warden’s when close by."
+  },
   "capture": {
-   "difficulty": 66,
+   "difficulty": 46,
    "preferred_bait": "sweet_berry",
    "condition": "Will only consider a bond with its head down mid-graze. Any fight nearby ends the meal and the chance.",
    "condition_id": "while_eating"
@@ -1309,6 +1357,11 @@
     "id": "headlong_charge"
    }
   ],
+  "ability": {
+   "id": "dive",
+   "name": "Haystack Bolt",
+   "text": "Badly hurt, it slips under the ground and comes up somewhere else."
+  },
   "capture": {
    "difficulty": 14,
    "preferred_bait": "sweet_berry",
@@ -1442,6 +1495,11 @@
     "id": "ground_pound"
    }
   ],
+  "ability": {
+   "id": "thorns",
+   "name": "Flint Quills",
+   "text": "Whoever bites or charges it is hurt in return."
+  },
   "capture": {
    "difficulty": 38,
    "preferred_bait": "bitter_root",
@@ -1567,8 +1625,13 @@
     "id": "dive_strike"
    }
   ],
+  "ability": {
+   "id": "mirage",
+   "name": "Burst of Floss",
+   "text": "One blow in five passes through where it seemed to be."
+  },
   "capture": {
-   "difficulty": 18,
+   "difficulty": 30,
    "preferred_bait": "sweet_berry",
    "condition": "Scatter berries and back away. It forgets you once it starts pecking.",
    "condition_id": "while_eating"
@@ -1689,6 +1752,11 @@
     "id": "prism_burst"
    }
   ],
+  "ability": {
+   "id": "mend",
+   "name": "Pollen Thread",
+   "text": "Slowly closes its own wounds, and its Warden’s when close by."
+  },
   "capture": {
    "difficulty": 20,
    "preferred_bait": "honey_comb",
@@ -1820,6 +1888,12 @@
     "id": "dust_devil"
    }
   ],
+  "ability": {
+   "id": "haunt",
+   "at": "high_places",
+   "name": "Above the Trees",
+   "text": "On high ground it strikes harder and is hurt less."
+  },
   "capture": {
    "difficulty": 46,
    "preferred_bait": "raw_meat",
@@ -1953,6 +2027,11 @@
     "id": "grazing_hill"
    }
   ],
+  "ability": {
+   "id": "mend",
+   "name": "Room for the Herd",
+   "text": "Slowly closes its own wounds, and its Warden’s when close by."
+  },
   "capture": {
    "difficulty": 94,
    "preferred_bait": "sweet_berry",

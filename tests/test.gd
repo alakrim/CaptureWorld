@@ -444,6 +444,7 @@ func wind() -> void:
 
 func story() -> void:
 	await boot(); calm(); var P: Dictionary = Game.P; var guard := 0
+	var walks := []
 	while P.done.size() < DB.quests.size() and guard < 60:
 		guard += 1
 		for q in DB.quests:
@@ -461,7 +462,13 @@ func story() -> void:
 				if s.type == "build": ok(DB.structures.has(s.target) or s.target == "any", q.id + " structure")
 				if s.type in ["reach", "echo"]: ok(Game.world.meta.sites.has(s.target), q.id + " site")
 			ok(Game.quest_complete(q.id), q.id + " can be completed"); if Game.quest_complete(q.id): Game.quest_turn_in(q.id)
-		if not DB.quests.any(Game.quest_available): Game.gain_xp(60000)
+		# between chapters a Warden earns the rest honestly: bonds and won fights against beasts of their own strength
+		var met := 0
+		while not DB.quests.any(Game.quest_available) and P.done.size() < DB.quests.size() and met < 400:
+			met += 1; var lv: int = P.level; var about := DB.order.filter(func(k): var r: Array = DB.beasts[k].habitat.level_range; return lv + 2 >= int(r[0]) and lv <= int(r[1]) + 4 and DB.beasts[k].rarity != "mythic"); var id2: String = about.pick_random() if not about.is_empty() else "nubbin"
+			Game.gain_xp(int(Rules.xp_yield(id2, lv) * 0.3) if met % 3 else int(20 + DB.beasts[id2].capture.difficulty * 1.6 + lv * 3))
+		if met > 0: walks.append(met)
+	print("   bonds and fights between chapters: ", walks); ok(walks.all(func(n): return n <= 75), "no chapter waits behind a wall of levels")
 	ok(P.done.size() == DB.quests.size(), "all quests finish (%d of %d)" % [P.done.size(), DB.quests.size()]); print("   story ends at warden level ", P.level)
 	# building, camp, saving
 	for k in DB.items: P.inv[k] = 200
@@ -479,6 +486,58 @@ func story() -> void:
 	print("   evolutions reachable ", ev); P.party = [Rules.new_beast("ignis", 12)]; P.active = 0; Game.save(); var copy := JSON.stringify(P); ok(Game.load_save(), "save loads"); ok(JSON.parse_string(copy).inv == Game.P.inv and Game.P.done.size() == DB.quests.size() and Game.P.built.size() == JSON.parse_string(copy).built.size(), "save round trip")
 	for t in GameMenu.TABS: M.menu.open(t); await frames(2)
 	M.menu._sel = P.party[0].uid; M.menu.open("Beasts"); await frames(2); M.menu._sel = "ignis"; M.menu.show_tab("Bestiary"); await frames(2); ok(true, "menus open")
+
+## Every kind of signature trait does what its line says, and the places in the pages are places in the world.
+func traits() -> void:
+	await boot(); calm(); await goto(40, 250); var E: Ecosystem = Game.world.eco; Game.P["gentle"] = false; Game.sky_test = "clear"
+	for id in DB.order: var a: Dictionary = DB.beasts[id].ability; ok(a.id in Traits.KINDS, id + " has a known trait")
+	for k in Traits.KINDS: ok(DB.order.any(func(id): return DB.beasts[id].ability.id == k), "somebody has " + k)
+	for id in DB.order: for t in DB.beasts[id].likes + DB.beasts[id].dislikes: ok(DB.items.has(t) or Nature.SAY.has(t) and Rules.LIKE_WORDS.has(t), id + " likes a thing the world knows: " + t)
+	var at: Vector3 = M.player.global_position
+	var one := func(id: String, off := Vector3(4, 0, 0)) -> Beast: var b: Beast = E.spawn(id, 20, at + off); b.set_process(false); return b
+	var foe: Beast = one.call("prickwin", Vector3(6, 0, 0)); var dealt := func(b: Beast) -> float: return Traits.dealt(b, foe)
+	var ign: Beast = one.call("ignavarr"); ok(is_equal_approx(dealt.call(ign), 1.0), "unhurt, fury adds nothing"); ign.data.hp = ign.max_hp() * 0.2; ok(dealt.call(ign) > 1.3, "badly hurt, it hits harder")
+	var amb: Beast = one.call("raskjaw"); ok(dealt.call(amb) > 1.5, "the first blow of an ambusher"); Traits.struck(amb, foe, DB.moves.tackle, 5.0); ok(is_equal_approx(dealt.call(amb), 1.0), "is only the first")
+	var cruel: Beast = one.call("carrog"); ok(is_equal_approx(dealt.call(cruel), 1.0), "cruel needs a wound"); foe.add_status("bleed", 5.0); ok(dealt.call(cruel) > 1.2, "and finds it"); foe.status.clear()
+	var hk: Beast = one.call("gelipeep"); ok(Traits.taken(hk, "melee") < 0.5, "a husk shrugs off one blow"); Traits.struck(ign, hk, DB.moves.tackle, 5.0); ok(is_equal_approx(Traits.taken(hk, "melee"), 1.0), "and only one"); hk._run_down(13.0); ok(Traits.taken(hk, "melee") < 0.5, "until it has closed again")
+	var th: Beast = one.call("warrenok"); var h0: float = ign.data.hp; Traits.struck(ign, th, DB.moves.tackle, 40.0); ok(ign.data.hp < h0, "thorns answer a bite"); h0 = ign.data.hp; Traits.struck(ign, th, DB.moves.gust_cut, 40.0); ok(ign.data.hp == h0, "but not a throw")
+	var rf: Beast = one.call("oculmere"); h0 = ign.data.hp; Traits.struck(ign, rf, DB.moves.gust_cut, 40.0); ok(ign.data.hp < h0, "a mirror answers a throw"); ign.data.hp = 2.0; Traits.struck(ign, rf, DB.moves.gust_cut, 900.0); ok(ign.data.hp >= 1.0, "a blow given back never fells")
+	var dr: Beast = one.call("sluve"); dr.data.hp = dr.max_hp() * 0.5; h0 = dr.data.hp; Traits.struck(dr, foe, DB.moves.acid_spit, 40.0); ok(dr.data.hp > h0, "a drinker heals by its bite")
+	var qk: Beast = one.call("skirl"); Traits.struck(qk, foe, DB.moves.tackle, 5.0); ok(qk.buffs.has("haste"), "a landed blow quickens it")
+	var tl: Beast = one.call("bellurk"); foe._cast = 1.0; foe.cast_move = "tackle"; for i in 3: Traits.struck(tl, foe, DB.moves.tackle, 5.0)
+	ok(foe._cast <= 0.0 and foe.status.has("daze"), "the third blow breaks a wind-up"); foe.status.clear()
+	var st: Beast = one.call("morrayne"); st.hit(st.max_hp() * 0.5, foe); ok(st.stagger <= 0.0, "the patient do not stagger"); foe.data.hp = foe.max_hp(); foe.hit(foe.max_hp() * 0.5, st); ok(foe.stagger > 0.0, "others do")
+	var cl: Beast = one.call("salvine"); ok(Traits.ail_time(foe, cl) < 0.6 and Traits.ail_chance(one.call("thawbok"), foe) > 1.4, "some shed ailments and some spread them")
+	var dv: Beast = one.call("nubbin"); dv.set_process(true); dv.data.hp = dv.max_hp() * 0.3; var p0 := dv.global_position; Traits.struck(ign, dv, DB.moves.tackle, 1.0); ok(dv.under > 0.0 and Traits.dodges(dv), "a digger goes under and cannot be struck"); await frames(60); ok(dv.under <= 0.0 and dv.global_position.distance_to(p0) > 1.5 and absf(dv.model.position.y) < 0.05, "and comes up elsewhere (%.1f m)" % dv.global_position.distance_to(p0))
+	Game.P.clock = 0.5; var ha: Beast = one.call("harrowell"); Traits.tick(ha); ok(ha.at_home and dealt.call(ha) > 1.2, "sunlight is where it shines"); Game.P.clock = 0.95; Traits.tick(ha); ok(not ha.at_home, "and not at night")
+	# at the Warden's side
+	var side := func(id: String) -> void: Game.P.party = [Rules.new_beast(id, 20)]; Game.P.active = 0; M.summon(); await frames(1)
+	await side.call("ignis"); ok(Traits.shelters("cold") and not Traits.shelters("heat"), "Ignis keeps the Warden warm"); await side.call("ewerlin"); ok(Traits.shelters("heat"), "Ewerlin keeps them cool")
+	await side.call("sonnel"); ok(Traits.bonding_help() > 1.0, "a hummer puts others at ease"); await side.call("vashqar"); ok(Traits.hush() < 1.0, "a hush weaver is quiet")
+	await side.call("orrowen"); Game.P.hp = 40.0; Traits.tick(M.player.companion); ok(Game.P.hp > 40.0, "a mender closes the Warden's wounds")
+	# a tonic: cures, and keeps the next ailment off
+	var c := M.player.companion; c.add_status("poison", 9.0); Game.P.inv["clear_tonic"] = 1; ok(Game.use_on(c.data, "clear_tonic") and c.status.is_empty(), "a tonic clears poison"); c.add_status("burn", 9.0); ok(c.status.is_empty(), "and wards for a while"); Game.P.inv["clear_tonic"] = 1; ok(not Game.use_on(c.data, "clear_tonic"), "none is wasted on the hale")
+	# likes and dislikes
+	Game.P.clock = 0.5; ok(Nature.holds("sunlight", at) and not Nature.holds("moonlight", at), "noon is noon"); Game.sky_test = "storm"; ok(Nature.holds("thunder", at) and Nature.holds("loud_noise", at) and not Nature.holds("sunlight", at), "a storm is a storm"); Game.sky_test = "clear"
+	var base := {"hp": 0.4, "stone": "stone_rough", "warden": 20}; var plain := Rules.bond_chance("nubbin", 5, base); base["good"] = ["sunlight"]; var fond := Rules.bond_chance("nubbin", 5, base); base["good"] = []; base["bad"] = ["rain", "crowds"]; ok(fond > plain and Rules.bond_chance("nubbin", 5, base) < plain, "a liked place helps and a hated one hinders")
+	# where the pages say
+	var sum := {true: [0, 0.0], false: [0, 0.0]}; var r := RandomNumberGenerator.new(); r.seed = 3
+	for i in 1500:
+		var q := Vector3(r.randf_range(-700, 700), 0, r.randf_range(-700, 700)); if Game.world.height_at(q.x, q.z) < 0.3: continue
+		var by: Array = sum[Nature.near_water(q, 7.0)]; by[0] += 1; by[1] += Nature.suits("dabble", q)
+	var shore: float = sum[true][1] / maxf(1.0, sum[true][0]); var inland: float = sum[false][1] / maxf(1.0, sum[false][0]); ok(sum[true][0] > 5 and shore > inland + 0.5, "a mason of dams is at home by water (%.2f on %d shores, %.2f inland)" % [shore, sum[true][0], inland]); Game.sky_test = ""
+	# growing up: nothing the new shape cannot do stays in its four
+	for id in DB.order:
+		var ev: Variant = DB.beasts[id].evolution; if not ev: continue
+		var y := Rules.new_beast(id, int(ev.level)); y.id = ev.to; Rules.settle_moves(y); var can := Rules.learnset(ev.to, int(ev.level))
+		ok(y.moves.size() == mini(4, can.size()) and y.moves.all(func(m): return m in can) and y.moves.any(func(m): return int(DB.moves[m].power) > 0), id + " grows into its new moves")
+	# a capture is written down, pays double the first time and is on the disk
+	Game.P.quests = {"m02": {"prog": [1, 5, 0]}}; Game.P.caught = {}; Game.P.xp = 0; Game.P.level = 60; Game.capture(Rules.new_beast("nubbin", 5)); var first: int = Game.P.xp; Game.capture(Rules.new_beast("nubbin", 5)); ok(first == 2 * (int(Game.P.xp) - first), "the first of a kind teaches double"); ok(Game.P.quests.m02.prog[2] >= 1, "a capture counts for the task")
+	ok(JSON.parse_string(FileAccess.get_file_as_string(Game.SAVE)).caught.get("nubbin", 0) == 2, "and is saved at once")
+	# echoes come back, stronger, for another shard
+	Game.P.party = [Rules.new_beast("ignis", 40)]; Game.P["calmed"] = []; ok(Game.echo_level("sunken_coast") == 24, "the first echo is met at its chapter's strength (%d)" % Game.echo_level("sunken_coast")); Game.P.day = 10; Game.echo_rests("sunken_coast"); ok(not Game.echo_stirs("sunken_coast"), "a calmed echo rests"); Game.P.day = 13; ok(Game.echo_stirs("sunken_coast") and Game.echo_level("sunken_coast") == 43, "and stirs again after three days, to match the party")
+	# old or broken saves are mended, not refused
+	var was: Dictionary = Game.P.duplicate(true); Game.P.stats.erase("throws"); Game.P.inv["no_such_thing"] = 3; Game.P.party = [{"id": "no_such_beast"}]; Game.P.box = []; Game.save(); ok(Game.load_save() and Game.P.stats.has("throws") and not Game.P.inv.has("no_such_thing") and Game.P.party.size() == 1, "a broken save is mended"); Game.P = was
 
 func bond() -> void:
 	await boot(); calm(); await goto(40, 250); var won := 0; var broke := 0; var pred := 0.0; Game.P.level = 12

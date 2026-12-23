@@ -74,7 +74,31 @@ func run_speed() -> float: return (4.2 + Rules.stat(data, "spd") * 0.0 + float(d
 func can_act() -> bool: return not dead and not bonding and not status.has("stun") and not status.has("sleep") and stagger <= 0.0
 func asleep() -> bool: return state == "sleep" or status.has("sleep")
 func facing() -> Vector3: return Vector3(-sin(yaw), 0, -cos(yaw))
+# ---- what its signature trait keeps count of (src/beasts/traits.gd)
+var at_home := false         # where, or when, it is at its best
+var kin_near := 0
+var beats := 0                # blows landed towards the third
+var sprung := {}              # whom it has already struck once
+var husk_t := 0.0             # until the next blow is shrugged off again
+var under := 0.0              # seconds left beneath the ground
+var dive_t := 0.0             # until it can dive again
+var ward := 0.0               # a tonic keeps ailments off this long
+## Slips under the ground and comes up some metres off, away from whoever pressed it.
+func dive(from: Node3D) -> void:
+	under = 1.5; dive_t = 24.0; vel = Vector3.ZERO; interrupt(); status.clear(); var F := FX.one; F.dust(global_position, ground_tint(), 10, model.radius() * 1.3, 2.0); Sfx.at("mine", global_position, 0.6, -8.0)
+	var away := (global_position - from.global_position) if is_instance_valid(from) else Vector3.FORWARD; away.y = 0.0; away = away.normalized().rotated(Vector3.UP, randf_range(-0.9, 0.9))
+	var W: World = Game.world; var to := global_position
+	for far in [7.0, 5.0, 3.0]: var q: Vector3 = global_position + away * far; if W.height_at(q.x, q.z) > 0.2 and W.normal_at(q.x, q.z).y > 0.8 and W.site_near(q, 0.0) == "": to = q; break
+	var tw := create_tween(); tw.tween_property(model, "position:y", -model.height() * 1.15, 0.28).set_ease(Tween.EASE_IN)
+	tw.tween_callback(func(): global_position = Vector3(to.x, W.height_at(to.x, to.z), to.z)); tw.tween_interval(0.85)
+	tw.tween_callback(func(): FX.one.dust(global_position, ground_tint(), 12, model.radius() * 1.4, 2.4)); tw.tween_property(model, "position:y", 0.0, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_callback(func(): under = 0.0; buffs["haste"] = 3.0)
+## Whatever it was about to do, it does not.
+func interrupt() -> void:
+	if _cast <= 0.0: return
+	_cast = 0.0; _cast_cb = Callable(); model.motion.tell = 0.0; model.motion.calm_down()
 func add_status(s: String, t := 5.0) -> void:
+	if ward > 0.0: return
 	if echo and s in ["sleep", "stun", "fear"]: t *= 0.35
 	status[s] = maxf(status.get(s, 0.0), t); FX.one.number(_beside(1.0) + Vector3(0, 0.5, 0), s.to_upper(), Color(STATUS_COL[s]))
 
@@ -95,6 +119,7 @@ func hit(amount: float, by: Node3D, eff := 1.0, crit := false) -> void:
 	if lens and is_instance_valid(by) and lens.unproject_position(mid()).x < lens.unproject_position((by as Node3D).global_position).x: way = -1.0
 	FX.one.number(_beside(way) + Vector3(0, 0.25, 0), str(int(ceil(amount))) + ("!" if crit else ""), Color("#ff8a7a") if ours else (Color("#ffd24a") if eff > 1.1 else (Color("#a8b0b8") if eff < 0.9 else Color.WHITE)), crit or eff > 1.1)
 	if randf() < 0.35: Sfx.voice(self, -13.0, 1.12)
+	if stagger_pool > max_hp() * 0.34 and Traits.id(self) == "patience": stagger_pool = 0.0
 	if stagger_pool > max_hp() * 0.34: stagger_pool = 0.0; stagger = 2.2; FX.one.number(_beside(way) + Vector3(0, 0.9, 0), "STAGGERED", Color("#ffe08a"), true)
 	if kind == WILD and by: _provoked(by)
 	if data.hp <= 0.0: _fall(by)
@@ -149,7 +174,7 @@ func _process(dt: float) -> void:
 	if kind == WILD and not dead: _breathe(dt)
 	stagger = maxf(0.0, stagger - dt); stagger_pool = maxf(0.0, stagger_pool - dt * max_hp() * 0.02); enraged = maxf(0.0, enraged - dt); bait_t = maxf(0.0, bait_t - dt)
 	if _tick > 1.0 and not dead:
-		_tick = 0.0; hunger = minf(1.0, hunger + 0.004)
+		_tick = 0.0; hunger = minf(1.0, hunger + 0.004); Traits.tick(self)
 		_call_t -= 1.0
 		if _call_t <= 0.0: _call_t = randf_range(14.0, 50.0); if state not in ["sleep", "down"]: Sfx.voice(self, -17.0)
 		for s in ["burn", "poison", "bleed"]: if status.has(s) and not dead: _dot(max_hp() * {"burn": 0.018, "poison": 0.022, "bleed": 0.015}[s] * (0.4 if echo else 1.0), s)
@@ -170,6 +195,7 @@ func _process(dt: float) -> void:
 	if status.has("root"): want = Vector3.ZERO
 	_move(want, dt)
 func _run_down(dt: float) -> void:
+	husk_t -= dt; dive_t -= dt; ward -= dt
 	if not cds.is_empty(): for k in cds.keys(): cds[k] -= dt; if cds[k] <= 0.0: cds.erase(k)
 	for d in [status, buffs]: if not d.is_empty(): for k in d.keys(): d[k] -= dt; if d[k] <= 0.0: d.erase(k)
 ## In the saddle the Warden steers and places it; the rest of its life goes on: legs, breath, hillside, cooldowns, the road behind it.
@@ -304,8 +330,17 @@ func _decide() -> void:
 	if hunger > 0.45 and def.ecology.diet in ["herbivore", "omnivore", "mineral"] and r < 0.6: state = "graze"; _st = randf_range(5, 11); hunger = maxf(0.0, hunger - 0.35)
 	elif r < 0.35: state = "idle"; _st = randf_range(2, 5)
 	else:
-		state = "wander"; _st = randf_range(4, 9); var L := W.eco.leader_of(self); var c := L.global_position if L and L != self else home; var rad := 9.0 if L and L != self else (26.0 if loco != "flying" else 55.0); goal = c + Vector3(randf_range(-rad, rad), 0, randf_range(-rad, rad)); if L == self or L == null: home = home.lerp(goal, 0.35)
+		state = "wander"; _st = randf_range(4, 9); var L := W.eco.leader_of(self); var c := L.global_position if L and L != self else home; var rad := 9.0 if L and L != self else (26.0 if loco != "flying" else 55.0); goal = _somewhere(c, rad); if L == self or L == null: home = home.lerp(goal, 0.35)
 		if loco == "flying": alt_goal = randf_range(7.0, 20.0) if randf() < 0.7 else rest_alt()
+## Where to wander next: of three places the one it likes best, by the fire, the water's edge or the high rock.
+func _somewhere(c: Vector3, rad: float) -> Vector3:
+	var best := c + Vector3(randf_range(-rad, rad), 0, randf_range(-rad, rad))
+	if not (def.likes + def.dislikes).any(func(x): return x in ["fire", "warm_stones", "shallow_water", "high_places"]): return best
+	var bs := Nature.pull(def, best)
+	for i in 2:
+		var q := c + Vector3(randf_range(-rad, rad), 0, randf_range(-rad, rad)); var s := Nature.pull(def, q)
+		if s > bs: bs = s; best = q
+	return best
 func senses(pl: Node3D, d: float) -> float:
 	## 0 = unaware, 1 = normal. Crouching, night, rain, grass and coming from behind all help the Warden.
 	if not pl is Player: return 1.0
@@ -317,6 +352,10 @@ func senses(pl: Node3D, d: float) -> float:
 	if facing().dot((pl.global_position - global_position).normalized()) < -0.2: k *= 0.6
 	if pl.riding: k *= 1.2
 	var w: String = Game.weather_in(Game.biome); if w in ["rain", "fog", "storm", "sandstorm"]: k *= 0.8
+	k *= Traits.hush()
+	if pl.speed_now > 7.0 and ("loud_noise" in def.dislikes or "sudden_movement" in def.dislikes): k *= 1.2
+	if pl.crouching and "silence" in def.likes: k *= 0.85
+	if Game.is_night() and def.habitat.active == "night" and def.ecology.temperament in ["aggressive", "territorial"] and Game.count("lantern") > 0: k *= 0.7      # night eyes keep off the light
 	return k if d < 26.0 * k else 0.0
 func _engage(t: Node3D) -> void: target = t; state = "fight"; enraged = 12.0; Sfx.play("roar", clampf(1.4 / sqrt(model.size), 0.5, 1.6))
 func _hunt() -> void:

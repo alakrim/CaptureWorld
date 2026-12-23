@@ -69,15 +69,17 @@ func save() -> void:
 	if P.party.is_empty(): return
 	var t := SAVE + ".tmp"; var f := FileAccess.open(t, FileAccess.WRITE)
 	if f == null: push_warning("cannot write save"); return
-	f.store_string(JSON.stringify(P)); f.close()
+	var t0 := [P.clock, P.day]; var own := Net.own_time(); P.clock = own[0]; P.day = own[1]
+	f.store_string(JSON.stringify(P)); f.close(); P.clock = t0[0]; P.day = t0[1]
 	DirAccess.rename_absolute(ProjectSettings.globalize_path(t), ProjectSettings.globalize_path(SAVE)); dirty = false
 func load_save() -> bool:
 	var v: Variant = JSON.parse_string(FileAccess.get_file_as_string(SAVE)) if has_save() else null
 	if not v is Dictionary or not v.has("party"): return false
-	var fresh := P.duplicate(true); P = v
+	new_profile(str(v.get("name", "Warden")), ""); var fresh := P; P = v
 	var old: bool = not P.has("hints") and (int(P.get("level", 1)) > 1 or not P.get("done", []).is_empty())
 	for k in fresh:
-		if not P.has(k): P[k] = fresh[k]
+		var number := func(x): return x is float or x is int
+		if not P.has(k) or typeof(P[k]) != typeof(fresh[k]) and not (number.call(P[k]) and number.call(fresh[k])): P[k] = fresh[k]      # missing, or of a kind nothing here could read
 		elif fresh[k] is Dictionary and k in ["stats", "settings"]: for q in fresh[k]: if not P[k].has(q): P[k][q] = fresh[k][q]
 	for i in P.inv.keys(): if not DB.items.has(i): P.inv.erase(i)
 	for q in P.quests.keys(): if not DB.quest_by_id.has(q): P.quests.erase(q)
@@ -211,8 +213,11 @@ func use_on(b: Dictionary, i: String) -> bool:
 	var it: Dictionary = DB.items[i]; var mx := float(Rules.stat(b, "hp"))
 	if it.kind == "heal" and b.hp > 0 and b.hp < mx and take(i): b.hp = minf(mx, b.hp + it.power)
 	elif it.kind == "revive" and b.hp <= 0 and take(i): b.hp = mx * it.power / 100.0
+	elif it.kind == "cure" and can_cure(b) and take(i): var c := Traits.beside(); c.status.clear(); c.ward = 45.0; FXElements.boon(FX.one, c, "lumen", "heal")
 	else: return false
 	Sfx.play("heal"); party_changed.emit(); return true
+## Only the companion that is out can ail, and only while it does is a tonic worth its bottle.
+func can_cure(b: Dictionary) -> bool: var c := Traits.beside(); return c != null and c.data.uid == b.uid and c.status.keys().any(func(s): return s != "power")
 ## A companion that is wholly bonded and unhurt has nothing to gain from food,
 ## unless it still counts its favourite meals towards growing.
 func wants_food(b: Dictionary, i: String) -> bool:
@@ -257,7 +262,7 @@ func assign(b: Dictionary, job: String) -> bool:
 	return true
 func _camp(dt: float) -> void:
 	for b in workers():
-		b["prog"] = float(b.get("prog", 0.0)) + dt * float(DB.beasts[b.id].work.get(b.job, 1)) / float(JOB_SECONDS[b.job])
+		b["prog"] = float(b.get("prog", 0.0)) + dt * float(DB.beasts[b.id].work.get(b.job, 1)) * (1.5 if DB.beasts[b.id].get("ability", {}).get("id", "") == "diligent" else 1.0) / float(JOB_SECONDS[b.job])
 		if b.prog >= 1.0: var n := int(b.prog); b.prog -= n; P["store"] = P.get("store", {}); P.store[JOB_YIELD[b.job]] = int(P.store.get(JOB_YIELD[b.job], 0)) + n; if has_built("totem"): add_bond(b, 0.05 * n)
 	P.camp_t = Time.get_unix_time_from_system()
 func _camp_catch_up() -> void: var away := clampf(Time.get_unix_time_from_system() - float(P.camp_t), 0.0, 8.0 * 3600.0); _camp(away)
@@ -267,7 +272,7 @@ func collect_store() -> int:
 	P["store"] = {}; return n
 func has_built(id: String) -> bool: return P.built.any(func(s): return s.id == id)
 func _regrow() -> void:
-	for k in P.harvest.keys(): if int(P.day) - int(P.harvest[k]) >= 2: P.harvest.erase(k)
+	for k in P.harvest.keys(): var gone := int(P.day) - int(P.harvest[k]); if gone >= 2 or gone < 0: P.harvest.erase(k)      # below zero: felled in a friend's world, on a friend's calendar
 	if world: world.refresh_props()
 
 # ---- quests ----
@@ -329,6 +334,20 @@ func _quest_event(ev: String, target: String, amount: float, info: Dictionary) -
 			pr[i] = minf(s.count, maxf(pr[i], info.get("bond", 0.0)) if ev == "bond" else pr[i] + amount); ch = true
 			if pr[i] >= s.count: toast.emit("Done: " + s.text, Color("#c8f0a0"))
 	if ch: quest_changed.emit()
+# ---- echoes ----
+const ECHO_REST := 3      # days before a calmed echo stirs again
+func echo_calmed(site: String) -> bool: return site in P.get("calmed", [])
+func echo_stirs(site: String) -> bool: return echo_calmed(site) and int(P.day) - int(P.get("echo_day", {}).get(site, -99)) >= ECHO_REST
+## The first time it is met at the strength of its chapter; woken again it matches the strongest of the party.
+func echo_level(site: String) -> int:
+	var lv := 24
+	for q in quests_of("echo", site): lv = int(q.level) + 4
+	if echo_calmed(site): for b in P.party: lv = maxi(lv, int(b.level) + 3)
+	return clampi(lv, 12, Rules.MAX_LEVEL)
+func quests_of(kind: String, target: String) -> Array: return DB.quests.filter(func(q): return q.steps.any(func(s): return s.type == kind and s.target == target))
+func echo_rests(site: String) -> void:
+	if not echo_calmed(site): P["calmed"] = P.get("calmed", []) + [site]
+	var d: Dictionary = P.get("echo_day", {}); d[site] = int(P.day); P["echo_day"] = d
 func offer_at_altar(site: String) -> bool:
 	for id in P.quests:
 		var q: Dictionary = DB.quest_by_id[id]; var here: bool = q.steps.any(func(s): return s.type == "reach" and s.target == site)

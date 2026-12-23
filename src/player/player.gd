@@ -76,7 +76,17 @@ static func human_mat() -> ShaderMaterial:
 func _process(dt: float) -> void:
 	if not is_instance_valid(lock) or lock.dead or lock.global_position.distance_to(global_position) > 48.0: if lock != null: set_lock(null)
 	_t += dt; _keys(); if not downed: _survive(dt); _move(dt); _face_speaker(dt)
+	_carry_light(dt)
 	_camera(dt); _watch(); pose(dt); Game.world.update_focus(global_position); Game.P.pos = [global_position.x, global_position.y, global_position.z]
+## A lantern in the pack lights itself when it grows dark: one small warm light at the hip, no shadows.
+var _lantern: OmniLight3D
+func _carry_light(dt: float) -> void:
+	var dark := Game.count("lantern") > 0 and (Game.is_night() or int(DB.biomes[Game.biome].get("dark", 0)) > 0)
+	if _lantern == null:
+		if not dark or Game.world.headless: return
+		_lantern = OmniLight3D.new(); _lantern.light_color = Color("#ffcf8a"); _lantern.omni_range = 11.0; _lantern.omni_attenuation = 1.3; _lantern.light_energy = 0.0; _lantern.light_specular = 0.0; add_child(_lantern)
+	_lantern.light_energy = move_toward(_lantern.light_energy, (0.62 + 0.03 * sin(_t * 9.0) * sin(_t * 5.3)) if dark else 0.0, dt * 0.8); _lantern.visible = _lantern.light_energy > 0.01
+	_lantern.position = Vector3(0.0, 1.5 + model.position.y, 0.0) + model.global_basis.orthonormalized() * Vector3(0.45, 0.0, -0.35)
 func _keys() -> void:
 	if busy: move_in = Vector2.ZERO; return
 	var k := Vector2(float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)), float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W)))
@@ -158,9 +168,9 @@ func _move(dt: float) -> void:
 	var spd := (WALK * minf(1.0, mag / 0.5) if mag < 0.5 else lerpf(WALK, RUN, smoothstep(0.5, 0.68, mag))); if crouching: spd = minf(spd, SNEAK)
 	var mount := riding and is_instance_valid(companion) and not companion.dead; var rk := ""
 	var hurry: bool = sprint and mag > 0.5 and P.stamina > 1.0 and not crouching
-	if hurry: spd = SPRINT; P.stamina = maxf(0.0, P.stamina - dt * (4.0 if mount else 7.0))
+	if hurry: spd = SPRINT; P.stamina = maxf(0.0, P.stamina - dt * ((2.4 if Traits.id(companion) == "fleet" else 4.0) if mount else 7.0))
 	if P.food <= 0.0: spd *= 0.75
-	if mount: rk = companion.def.ride if companion.def.ride else ""; spd = mag * companion.run_speed() * (1.55 if hurry else 1.1)
+	if mount: rk = companion.def.ride if companion.def.ride else ""; spd = mag * companion.run_speed() * (1.55 if hurry else 1.1) * (1.12 if Traits.id(companion) == "fleet" else 1.0)
 	elif riding: dismount()
 	swimming = g < -1.1 and p.y < 0.1 and not mount
 	if swimming: spd = mag * (4.2 if sprint else 3.0); P.stamina = maxf(0.0, P.stamina - dt * ((8.0 if sprint else 4.0) if mag > 0 else 1.5)); if P.stamina <= 0.0: take_hit(dt * 9.0, null, true)

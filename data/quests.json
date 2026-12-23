@@ -40,7 +40,7 @@
   "after": null,
   "main": true,
   "level": 1,
-  "done": ""
+  "done": "A fire of your own. That is the whole trick, you know. Everything after this is learning who else wants to sit at it."
  },
  {
   "id": "m02",
@@ -77,7 +77,7 @@
   "after": "m01",
   "main": true,
   "level": 2,
-  "done": ""
+  "done": "So it said yes. Remember the ones that said no as well. They were not wrong, they were just not asked properly."
  },
  {
   "id": "m03",
@@ -120,7 +120,7 @@
   "after": "m02",
   "main": true,
   "level": 5,
-  "done": ""
+  "done": "Did you feel it lean closer? Orrun remembers grass. He will remember you."
  },
  {
   "id": "m04",
@@ -164,7 +164,7 @@
   "after": "m03",
   "main": true,
   "level": 10,
-  "done": ""
+  "done": "You came back quieter than you went. Good. The Root keeps what it hears, and now it has heard you."
  },
  {
   "id": "m05",
@@ -208,7 +208,7 @@
   "after": "m04",
   "main": true,
   "level": 14,
-  "done": ""
+  "done": "It showed you your own face, and you did not look away. Most people come back and talk about the fish."
  },
  {
   "id": "m06",
@@ -252,7 +252,7 @@
   "after": "m05",
   "main": true,
   "level": 20,
-  "done": ""
+  "done": "It rang for you, and then it stopped. Eleven years I have waited for it to stop."
  },
  {
   "id": "m07",
@@ -302,7 +302,7 @@
   "after": "m06",
   "main": true,
   "level": 26,
-  "done": ""
+  "done": "You crossed the whole of a sea without wetting your boots. Khassar would have liked that. He would not have said so."
  },
  {
   "id": "m08",
@@ -352,7 +352,7 @@
   "after": "m07",
   "main": true,
   "level": 32,
-  "done": ""
+  "done": "You walked on its tongue and it let you go. I shall write that down as a cure, though I am not sure for what."
  },
  {
   "id": "m09",
@@ -403,7 +403,7 @@
   "after": "m08",
   "main": true,
   "level": 38,
-  "done": ""
+  "done": "You saw the shadow with nothing above it. Now you know why I never look up for long."
  },
  {
   "id": "m10",
@@ -453,7 +453,7 @@
   "after": "m09",
   "main": true,
   "level": 44,
-  "done": ""
+  "done": "You are cold and you are alive. I have waited a long time to say both of those about the same person."
  },
  {
   "id": "m11",
@@ -497,7 +497,7 @@
   "after": "m10",
   "main": true,
   "level": 50,
-  "done": ""
+  "done": "My grandmother swore the coal hummed when she carried it. I called her old. I owe her an apology, and you a drink."
  },
  {
   "id": "m12",
@@ -570,7 +570,7 @@
   "after": null,
   "main": false,
   "level": 1,
-  "done": ""
+  "done": "There. That one says what it means."
  },
  {
   "id": "s02",
@@ -613,7 +613,7 @@
   "after": "s01",
   "main": false,
   "level": 8,
-  "done": ""
+  "done": "Hear that ring? That is iron admitting you were right."
  },
  {
   "id": "s03",
@@ -650,7 +650,7 @@
   "after": null,
   "main": false,
   "level": 4,
-  "done": ""
+  "done": "They will not thank you for it. They will simply stay, which is how they say it."
  },
  {
   "id": "s04",
@@ -681,7 +681,7 @@
   "after": null,
   "main": false,
   "level": 5,
-  "done": ""
+  "done": "Three frightened things that are not frightened any more. I have had worse years."
  },
  {
   "id": "s05",
@@ -712,7 +712,7 @@
   "after": null,
   "main": false,
   "level": 3,
-  "done": ""
+  "done": "Six kilometres and nothing broken. You will do."
  },
  {
   "id": "s06",
@@ -743,7 +743,7 @@
   "after": "s05",
   "main": false,
   "level": 12,
-  "done": ""
+  "done": "So something up there looks down for you now. It changes how you walk, does it not?"
  },
  {
   "id": "s07",
@@ -774,7 +774,7 @@
   "after": null,
   "main": false,
   "level": 15,
-  "done": ""
+  "done": "My mother would have argued with half your drawings and kept every one."
  },
  {
   "id": "s08",
@@ -805,6 +805,6 @@
   "after": null,
   "main": false,
   "level": 10,
-  "done": ""
+  "done": "It did not win for you. It won with you. There is a difference, and you know it now."
  }
 ]

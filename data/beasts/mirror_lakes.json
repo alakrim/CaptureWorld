@@ -74,6 +74,11 @@
     "id": "riptide_rush"
    }
   ],
+  "ability": {
+   "id": "husk",
+   "name": "Shell Tube",
+   "text": "The first blow of every fight, and one every twelve seconds, barely touches it."
+  },
   "capture": {
    "difficulty": 12,
    "preferred_bait": "river_minnow",
@@ -203,6 +208,11 @@
     "id": "whirl_pool"
    }
   ],
+  "ability": {
+   "id": "ambush",
+   "name": "Folded Jaw",
+   "text": "Its first blow against each foe lands far harder."
+  },
   "capture": {
    "difficulty": 40,
    "preferred_bait": "river_minnow",
@@ -347,6 +357,11 @@
     "id": "drowned_bell"
    }
   ],
+  "ability": {
+   "id": "arc",
+   "name": "Drawn Waterspout",
+   "text": "Every third blow leaps on to the foes standing near."
+  },
   "capture": {
    "difficulty": 69,
    "preferred_bait": "raw_meat",
@@ -470,6 +485,11 @@
     "id": "rock_ram"
    }
   ],
+  "ability": {
+   "id": "patience",
+   "name": "Stepping Stone",
+   "text": "Cannot be staggered, and every blow is blunted a little."
+  },
   "capture": {
    "difficulty": 20,
    "preferred_bait": "pearl_clam",
@@ -607,6 +627,11 @@
     "id": "crystal_spike"
    }
   ],
+  "ability": {
+   "id": "patience",
+   "name": "Seated Weir",
+   "text": "Cannot be staggered, and every blow is blunted a little."
+  },
   "capture": {
    "difficulty": 44,
    "preferred_bait": "pearl_clam",
@@ -735,6 +760,11 @@
     "id": "dive_strike"
    }
   ],
+  "ability": {
+   "id": "mirage",
+   "name": "Reads the Ripple",
+   "text": "One blow in five passes through where it seemed to be."
+  },
   "capture": {
    "difficulty": 14,
    "preferred_bait": "sweet_berry",
@@ -878,6 +908,11 @@
     "id": "soothing_rain"
    }
   ],
+  "ability": {
+   "id": "fleet",
+   "name": "Broad Silk Sail",
+   "text": "Carries its rider faster and on less breath."
+  },
   "capture": {
    "difficulty": 36,
    "preferred_bait": "river_minnow",
@@ -957,7 +992,7 @@
   "ecology": {
    "diet": "carnivore",
    "prey": [
-    "zimmer"
+    "silgrit"
    ],
    "social": "pair",
    "group_size": [
@@ -1009,6 +1044,11 @@
     "id": "whirl_pool"
    }
   ],
+  "ability": {
+   "id": "clean",
+   "name": "Golden Tint",
+   "text": "Ailments seldom take hold of it and soon pass."
+  },
   "capture": {
    "difficulty": 37,
    "preferred_bait": "pearl_clam",
@@ -1148,6 +1188,11 @@
     "id": "sun_ray"
    }
   ],
+  "ability": {
+   "id": "mend",
+   "name": "Lamp Above Water",
+   "text": "Slowly closes its own wounds, and its Warden’s when close by."
+  },
   "capture": {
    "difficulty": 58,
    "preferred_bait": "pearl_clam",
@@ -1203,7 +1248,7 @@
   "elements": [
    "volt"
   ],
-  "rarity": "common",
+  "rarity": "uncommon",
   "stage": 1,
   "lore": "Zimmer charge by spinning over still water. Hundreds rising at once make the air smell sharp and your hair stand up.",
   "habitat": {
@@ -1246,10 +1291,10 @@
   ],
   "stats": {
    "hp": 52,
-   "atk": 61,
+   "atk": 78,
    "def": 40,
-   "spd": 130,
-   "focus": 47
+   "spd": 146,
+   "focus": 64
   },
   "moves": [
    {
@@ -1273,8 +1318,13 @@
     "id": "bolt_rush"
    }
   ],
+  "ability": {
+   "id": "kinship",
+   "name": "Linked Beads",
+   "text": "Stronger for every companion of its own element in your party."
+  },
   "capture": {
-   "difficulty": 17,
+   "difficulty": 40,
    "preferred_bait": "honey_comb",
    "condition": "Stops to feed for a few seconds at a time. Be ready before it dips.",
    "condition_id": "while_eating"
@@ -1393,6 +1443,11 @@
     "id": "headlong_charge"
    }
   ],
+  "ability": {
+   "id": "diligent",
+   "name": "Dam Mason",
+   "text": "Works half as fast again in camp."
+  },
   "capture": {
    "difficulty": 22,
    "preferred_bait": "bitter_root",
@@ -1527,6 +1582,11 @@
     "id": "nightmare_lance"
    }
   ],
+  "ability": {
+   "id": "mirage",
+   "name": "Picture of Calm Water",
+   "text": "One blow in five passes through where it seemed to be."
+  },
   "capture": {
    "difficulty": 59,
    "preferred_bait": "dream_petal",
@@ -1651,6 +1711,11 @@
     "id": "bubble_ward"
    }
   ],
+  "ability": {
+   "id": "husk",
+   "name": "Closed Petals",
+   "text": "The first blow of every fight, and one every twelve seconds, barely touches it."
+  },
   "capture": {
    "difficulty": 13,
    "preferred_bait": "honey_comb",
@@ -1778,6 +1843,11 @@
     "id": "feather_storm"
    }
   ],
+  "ability": {
+   "id": "quick",
+   "name": "Through the Falls",
+   "text": "Every blow it lands makes it faster for a moment."
+  },
   "capture": {
    "difficulty": 57,
    "preferred_bait": "river_minnow",
@@ -1911,6 +1981,11 @@
     "id": "still_eye"
    }
   ],
+  "ability": {
+   "id": "reflect",
+   "name": "Still Water",
+   "text": "Blunts what is thrown at it and sends part of it back."
+  },
   "capture": {
    "difficulty": 97,
    "preferred_bait": "dream_petal",

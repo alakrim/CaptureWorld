@@ -74,6 +74,11 @@
     "id": "flame_dash"
    }
   ],
+  "ability": {
+   "id": "clean",
+   "name": "Never Long Enough",
+   "text": "Ailments seldom take hold of it and soon pass."
+  },
   "capture": {
    "difficulty": 25,
    "preferred_bait": "ember_pepper",
@@ -206,6 +211,11 @@
     "id": "ashen_shroud"
    }
   ],
+  "ability": {
+   "id": "arc",
+   "name": "Drops Them All",
+   "text": "Every third blow leaps on to the foes standing near."
+  },
   "capture": {
    "difficulty": 44,
    "preferred_bait": "ember_pepper",
@@ -292,8 +302,8 @@
    "diet": "carnivore",
    "prey": [
     "braidarm",
-    "porpyre",
-    "pumiro"
+    "pumiro",
+    "slagor"
    ],
    "social": "solitary",
    "group_size": [
@@ -349,6 +359,11 @@
     "id": "last_coal"
    }
   ],
+  "ability": {
+   "id": "fury",
+   "name": "Tips When Angry",
+   "text": "The more it is hurt, the harder it hits."
+  },
   "capture": {
    "difficulty": 69,
    "preferred_bait": "ember_pepper",
@@ -478,6 +493,11 @@
     "id": "boulder_roll"
    }
   ],
+  "ability": {
+   "id": "patience",
+   "name": "Floats on Fire",
+   "text": "Cannot be staggered, and every blow is blunted a little."
+  },
   "capture": {
    "difficulty": 22,
    "preferred_bait": "crystal_sugar",
@@ -610,8 +630,13 @@
     "id": "magma_lance"
    }
   ],
+  "ability": {
+   "id": "reflect",
+   "name": "Black Glass",
+   "text": "Blunts what is thrown at it and sends part of it back."
+  },
   "capture": {
-   "difficulty": 45,
+   "difficulty": 32,
    "preferred_bait": "crystal_sugar",
    "condition": "Will not stick its neck out while another beast stands ready.",
    "condition_id": "companion_resting"
@@ -734,6 +759,12 @@
     "id": "tail_wind"
    }
   ],
+  "ability": {
+   "id": "haunt",
+   "at": "fire",
+   "name": "Hot Air",
+   "text": "Near a fire it strikes harder and is hurt less."
+  },
   "capture": {
    "difficulty": 30,
    "preferred_bait": "ember_pepper",
@@ -869,6 +900,11 @@
     "id": "magma_lance"
    }
   ],
+  "ability": {
+   "id": "quick",
+   "name": "Ring Dance",
+   "text": "Every blow it lands makes it faster for a moment."
+  },
   "capture": {
    "difficulty": 62,
    "preferred_bait": "ember_pepper",
@@ -992,6 +1028,11 @@
     "id": "ashen_shroud"
    }
   ],
+  "ability": {
+   "id": "clean",
+   "name": "Clean Trail",
+   "text": "Ailments seldom take hold of it and soon pass."
+  },
   "capture": {
    "difficulty": 12,
    "preferred_bait": "crystal_sugar",
@@ -1047,12 +1088,13 @@
    "shade",
    "ember"
   ],
-  "rarity": "common",
+  "rarity": "rare",
   "stage": 1,
   "lore": "Fumara settle on anything still and layer it like old paper. Sleepers in the Cinderlands wake looking half archived.",
   "habitat": {
    "biomes": [
-    "cinderlands"
+    "cinderlands",
+    "sunscar_dunes"
    ],
    "spots": [
     "ash forest",
@@ -1060,8 +1102,7 @@
    ],
    "active": "night",
    "weather": [
-    "ashfall",
-    "fog"
+    "ashfall"
    ],
    "level_range": [
     36,
@@ -1089,11 +1130,11 @@
    "wind"
   ],
   "stats": {
-   "hp": 61,
-   "atk": 54,
-   "def": 51,
-   "spd": 88,
-   "focus": 76
+   "hp": 70,
+   "atk": 74,
+   "def": 52,
+   "spd": 112,
+   "focus": 116
   },
   "moves": [
    {
@@ -1117,8 +1158,13 @@
     "id": "shadow_step"
    }
   ],
+  "ability": {
+   "id": "lingering",
+   "name": "Scorched Edge",
+   "text": "The ailments it gives take hold more often and last longer."
+  },
   "capture": {
-   "difficulty": 24,
+   "difficulty": 56,
    "preferred_bait": "dream_petal",
    "condition": "Out only after dark, drawn to anyone who keeps very still.",
    "condition_id": "at_night"
@@ -1189,10 +1235,8 @@
    ]
   },
   "ecology": {
-   "diet": "carnivore",
-   "prey": [
-    "sootick"
-   ],
+   "diet": "omnivore",
+   "prey": [],
    "social": "solitary",
    "group_size": [
     1,
@@ -1239,6 +1283,11 @@
     "id": "magma_lance"
    }
   ],
+  "ability": {
+   "id": "thorns",
+   "name": "Wave of Lava",
+   "text": "Whoever bites or charges it is hurt in return."
+  },
   "capture": {
    "difficulty": 43,
    "preferred_bait": "raw_meat",
@@ -1360,6 +1409,11 @@
     "id": "quake_stomp"
    }
   ],
+  "ability": {
+   "id": "forager",
+   "name": "Including Your Buckles",
+   "text": "Beside you, it often turns up one more of whatever you gather."
+  },
   "capture": {
    "difficulty": 32,
    "preferred_bait": "crystal_sugar",
@@ -1497,6 +1551,11 @@
     "id": "unseen"
    }
   ],
+  "ability": {
+   "id": "mirage",
+   "name": "Never the One Behind",
+   "text": "One blow in five passes through where it seemed to be."
+  },
   "capture": {
    "difficulty": 78,
    "preferred_bait": "raw_meat",
@@ -1630,6 +1689,11 @@
     "id": "ground_pound"
    }
   ],
+  "ability": {
+   "id": "lingering",
+   "name": "Kiln Hug",
+   "text": "The ailments it gives take hold more often and last longer."
+  },
   "capture": {
    "difficulty": 79,
    "preferred_bait": "ember_pepper",
@@ -1704,7 +1768,6 @@
    ],
    "active": "any",
    "weather": [
-    "fog",
     "ashfall"
    ],
    "level_range": [
@@ -1764,6 +1827,11 @@
     "id": "paralytic_mist"
    }
   ],
+  "ability": {
+   "id": "ambush",
+   "name": "Part of the Crust",
+   "text": "Its first blow against each foe lands far harder."
+  },
   "capture": {
    "difficulty": 33,
    "preferred_bait": "raw_meat",
@@ -1896,6 +1964,11 @@
     "id": "last_coal"
    }
   ],
+  "ability": {
+   "id": "last_stand",
+   "name": "One White Coal",
+   "text": "When little is left of it, it takes far less harm and gives more."
+  },
   "capture": {
    "difficulty": 99,
    "preferred_bait": "ember_pepper",

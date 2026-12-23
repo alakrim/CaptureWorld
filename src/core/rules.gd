@@ -70,6 +70,8 @@ static func bond_chance(id: String, level: int, ctx: Dictionary) -> float:
 	if d.capture.condition_id != "none": c *= 2.2 if ctx.get("condition", false) else 0.7
 	if ctx.get("unseen", false): c *= 1.25
 	if ctx.get("staggered", false): c *= 1.3
+	# what it likes and dislikes about the place and the moment, and a companion that puts it at ease
+	c *= pow(1.15, mini(2, ctx.get("good", []).size())) * pow(0.88, mini(2, ctx.get("bad", []).size())) * float(ctx.get("charm", 1.0))
 	c *= clampf(1.0 - float(level - int(ctx.get("warden", 1))) * 0.03, 0.35, 1.1)
 	c *= 1.0 + minf(0.9, float(ctx.get("familiarity", 0)) * 0.025)
 	c *= pow(0.85, float(ctx.get("wary", 0))) * float(ctx.get("rhythm", 1.0))
@@ -83,6 +85,12 @@ const HABIT_WORDS := {"near_fire": ["By a fire", "No fire", "Light a fire near i
 	"while_asleep": ["Asleep", "Wants sleep", "Catch it asleep."], "while_eating": ["Eating", "Not eating", "Catch it while it eats."], "unseen": ["Unseen", "It sees you", "Crouch and stay unseen."],
 	"staggered": ["Off balance", "Steady", "Knock it off balance first."], "statused": ["Ailing", "Hale", "Give it an ailment first."], "low_hp": ["Nearly spent", "Too hale", "Wear it down much more."],
 	"companion_same_element": ["Likes your beast", "Wants its kin", "Bring a beast of its element."], "companion_resting": ["Calm company", "Your beast stirs", "Call your beast off."], "high_ground": ["From above", "You stand low", "Throw from higher ground."], "in_water": ["In water", "On dry land", "Throw while in water."]}
+
+const LIKE_WORDS := {"silence": "quiet", "shiny_things": "bright things", "warm_stones": "warm stone", "music": "music", "darkness": "darkness", "high_places": "heights", "sunlight": "sunlight", "wind": "wind", "rain": "rain",
+	"shallow_water": "water", "moonlight": "moonlight", "mud": "mud", "fire": "fire", "strong_smells": "strong smells", "flowers": "flowers", "snow": "snow", "thunder": "thunder", "fog": "fog", "tall_grass": "tall grass",
+	"smoke": "smoke", "cold": "cold", "heat": "heat", "crowds": "crowds", "loud_noise": "noise", "sudden_movement": "sudden moves"}
+const LIKE_HELP := {"loud_noise": "Be quieter: no running, no fights near by.", "sudden_movement": "Walk, do not run or roll.", "crowds": "Find one that stands alone.", "fire": "Lead it away from the fire.", "smoke": "Lead it out of the smoke.",
+	"rain": "Wait for the rain to pass.", "thunder": "Wait for the storm to pass.", "fog": "Wait for the fog to lift.", "wind": "Wait for the wind to drop.", "sunlight": "Come back when the sun is down.", "darkness": "Come back by day.", "shallow_water": "Draw it away from the water."}
 
 ## Why the odds stand as they do, the weightiest first: {good, icon, text, help (what to do, only when bad), w}.
 static func bond_reasons(id: String, level: int, ctx: Dictionary) -> Array:
@@ -116,6 +124,12 @@ static func bond_reasons(id: String, level: int, ctx: Dictionary) -> Array:
 			if ctx.get("condition", false): say.call(true, icon, h[0], log(2.2))
 			else: say.call(false, icon, h[1], log(2.2 / 0.7), h[2])
 	if ctx.get("unseen", false) and cond != "unseen": say.call(true, "crouch", "Unaware", log(1.25))
+	# its page has to be known before the likes can be read off the land
+	if known:
+		var ways := {"near_fire": ["fire"], "at_night": ["moonlight", "darkness"], "in_rain": ["rain"], "in_storm": ["thunder", "rain", "wind"], "in_fog": ["fog"], "in_snow": ["snow", "cold"], "high_ground": ["high_places"], "in_water": ["shallow_water"], "unseen": ["silence"]}
+		for t in ctx.get("good", []): if not t in ways.get(cond, []): say.call(true, "heart", "Likes " + LIKE_WORDS[t], log(1.15) + 0.02); break
+		for t in ctx.get("bad", []): say.call(false, "dodge", "Hates " + LIKE_WORDS[t], -log(0.88), LIKE_HELP.get(t, "Lead it somewhere else.")); break
+	if float(ctx.get("charm", 1.0)) > 1.0: say.call(true, "heart", "At ease", log(1.12))
 	var mine: float = DB.items[ctx.get("stone", "stone_rough")].power
 	var best: float = ctx.get("best", mine)
 	if best > mine + 0.01: say.call(false, "bondstone", "Weak stone", log(best / mine), "Throw your better stone.")

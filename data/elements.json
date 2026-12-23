@@ -4,14 +4,14 @@
   "colors": {"ember":"#f2622e","tide":"#3a8fd9","flora":"#5fae3a","stone":"#9a8a72","gale":"#8fd3c8","volt":"#f3cf3a","frost":"#a5dcf2","venom":"#9a55b8","shade":"#4b4263","lumen":"#ffe9a3","mind":"#e07fb4","brawn":"#c26a45"},
   "chart": {
     "ember": {"flora":1.6,"frost":1.6,"venom":1.25,"tide":0.6,"stone":0.6,"ember":0.6},
-    "tide":  {"ember":1.6,"stone":1.6,"flora":0.6,"volt":0.6,"tide":0.6},
-    "flora": {"tide":1.6,"stone":1.6,"ember":0.6,"venom":0.6,"gale":0.6,"flora":0.6},
+    "tide":  {"ember":1.6,"stone":1.6,"frost":0.6,"flora":0.6,"volt":0.6,"tide":0.6},
+    "flora": {"tide":1.6,"stone":1.6,"volt":1.25,"ember":0.6,"venom":0.6,"gale":0.6,"flora":0.6},
     "stone": {"ember":1.25,"gale":1.6,"volt":1.6,"frost":1.25,"flora":0.6,"brawn":0.6},
     "gale":  {"flora":1.6,"venom":1.6,"brawn":1.25,"stone":0.6,"volt":0.6},
-    "volt":  {"tide":1.6,"gale":1.6,"stone":0.4,"flora":0.6,"volt":0.6},
+    "volt":  {"tide":1.6,"gale":1.6,"mind":1.25,"stone":0.4,"flora":0.6,"volt":0.6},
     "frost": {"flora":1.25,"gale":1.6,"tide":1.25,"ember":0.6,"frost":0.6,"brawn":0.6},
     "venom": {"flora":1.6,"brawn":1.6,"lumen":1.25,"stone":0.6,"venom":0.6,"shade":0.6},
-    "shade": {"mind":1.6,"lumen":1.25,"shade":0.6,"brawn":0.6},
+    "shade": {"mind":1.6,"lumen":1.6,"shade":0.6,"brawn":0.6},
     "lumen": {"shade":1.6,"venom":1.25,"frost":1.25,"lumen":0.6,"ember":0.6},
     "mind":  {"brawn":1.6,"venom":1.25,"mind":0.6,"shade":0.4},
     "brawn": {"stone":1.6,"frost":1.6,"shade":1.25,"mind":0.6,"gale":0.6}

@@ -23,7 +23,8 @@ const MARK := 0.32
 
 static func context(b: Beast, stone_id: String) -> Dictionary:
 	var pl: Player = Game.world.main.player
-	return {"hp": b.hp_ratio(), "status": top_status(b), "bait": b.bait if b.bait_t > 0.0 else "", "condition": condition(b), "unseen": b.state in ["graze", "eat", "idle", "wander", "sleep"] and b.senses(pl, b.global_position.distance_to(pl.global_position)) < 0.65, "staggered": b.stagger > 0.0 or b.winded > 0.0, "stone": stone_id, "warden": int(Game.P.level), "wary": b.wary, "familiarity": int(Game.P.fam.get(b.data.id, 0)), "winded": b.winded > 0.0, "running": b.state == "flee" and b.winded <= 0.0, "known": int(Game.P.fam.get(b.data.id, 0)) >= 2 or Game.P.caught.has(b.data.id), "best": best_stone(stone_id)}
+	var at := b.global_position; var good := Nature.liked(b.data.id, at, false, b); var bad := Nature.liked(b.data.id, at, true, b)
+	return {"good": good, "bad": bad, "charm": Traits.bonding_help(), "hp": b.hp_ratio(), "status": top_status(b), "bait": b.bait if b.bait_t > 0.0 else "", "condition": condition(b), "unseen": b.state in ["graze", "eat", "idle", "wander", "sleep"] and b.senses(pl, b.global_position.distance_to(pl.global_position)) < 0.65, "staggered": b.stagger > 0.0 or b.winded > 0.0, "stone": stone_id, "warden": int(Game.P.level), "wary": b.wary, "familiarity": int(Game.P.fam.get(b.data.id, 0)), "winded": b.winded > 0.0, "running": b.state == "flee" and b.winded <= 0.0, "known": int(Game.P.fam.get(b.data.id, 0)) >= 2 or Game.P.caught.has(b.data.id), "best": best_stone(stone_id)}
 ## The strongest stone to hand, counting the one in question.
 static func best_stone(held: String) -> float:
 	var p: float = DB.items[held].power
@@ -65,7 +66,7 @@ func _land() -> void:
 	if not is_instance_valid(beast) or beast.dead or beast.bonding: _finish(false, "The moment passed"); return
 	if beast.echo: _finish(false, "An echo cannot be held"); return
 	if beast.speed_dodge(): beast._provoked(Game.world.main.player); FX.one.number(beast.mid() + Vector3(0, .6, 0), "dodged", Color("#c0c8d0"), true); _finish(false, ""); return
-	beast.bonding = true; beast.vel = Vector3.ZERO; beast.state = "alert"; beast.target = null; phase = "wait"; _t = 0.45; var c := Color("#8ff6ff"); FX.one.ring(beast.global_position, c, beast.model.radius() + 2.0, 0.8); Sfx.play("pulse", 0.7); _spd = 0.75 + float(beast.def.capture.difficulty) / 95.0
+	Net.hold(beast.nid, true); beast.bonding = true; beast.vel = Vector3.ZERO; beast.state = "alert"; beast.target = null; phase = "wait"; _t = 0.45; var c := Color("#8ff6ff"); FX.one.ring(beast.global_position, c, beast.model.radius() + 2.0, 0.8); Sfx.play("pulse", 0.7); _spd = 0.75 + float(beast.def.capture.difficulty) / 95.0
 	_tint = FXElements.COL[beast.def.elements[0]][0] if FXElements.COL.has(beast.def.elements[0]) else c; _tint = Color(_tint); var r := beast.model.radius()
 	FX.one.quake(beast.global_position, 0.22); FX.one.light(beast.mid(), c, 3.0); FX.one.put(FX.STAR, beast.mid(), Vector3.ZERO, 0.4, r * 1.4, r * 2.6, c, 0.6, 0, 0, 2.0)
 # A stream of light runs from the Warden's hand to the stone, and a slow rune turns under the beast.
