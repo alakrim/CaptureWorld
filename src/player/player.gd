@@ -291,7 +291,7 @@ func _vault_from(p: Vector3, dir: Vector3, over: Array) -> bool:
 	Sfx.play("flap", 1.05, -14); return true
 func _over(dt: float) -> void:
 	vault += dt / _vt; var k := clampf(vault, 0.0, 1.0); var mount := riding and is_instance_valid(companion)
-	var at := _va.lerp(_vb, k); at.y += 4.0 * k * (1.0 - k) * maxf(0.3, _vtop - lerpf(_va.y, _vb.y, 0.5) + (0.35 if mount else -0.30))
+	var at := _va.lerp(_vb, k); at.y += 4.0 * k * (1.0 - k) * maxf(0.3, _vtop - lerpf(_va.y, _vb.y, 0.5) + (0.35 if mount else -0.46))
 	global_position = at; speed_now = _va.distance_to(_vb) / _vt; model.rotation.y = yaw
 	if mount: companion.global_position = at; companion.yaw = yaw; companion.model.rotation.y = yaw; companion.model.speed = speed_now; companion.carried(dt)
 	if vault >= 1.0: vault = 0.0; grounded = true; vy = 0.0; _air_t = 0.0; FX.one.land_puff(at, 5.0); Sfx.step(at, -16.0)

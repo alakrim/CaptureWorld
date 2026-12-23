@@ -2,9 +2,10 @@ class_name RemotePlayer extends Player
 ## Another Warden seen over the network.
 var net_p := Vector3.ZERO
 var net_yaw := 0.0
+var look := "warden"
 var nick := ""
 func _ready() -> void:
-	model = make_human("warden_b" if peer % 2 == 0 else "warden", self); var l := Label3D.new(); l.text = nick; l.position.y = 2.15; l.billboard = BaseMaterial3D.BILLBOARD_ENABLED; l.font = UI.display(); l.font_size = 44; l.pixel_size = 0.0045; l.modulate = UI.CREAM; l.outline_modulate = Color(UI.INK, 0.95); l.outline_size = 14; l.name = "Tag"; add_child(l)
+	model = make_human(look, self); var l := Label3D.new(); l.text = nick; l.position.y = 2.15; l.billboard = BaseMaterial3D.BILLBOARD_ENABLED; l.font = UI.display(); l.font_size = 44; l.pixel_size = 0.0045; l.modulate = UI.CREAM; l.outline_modulate = Color(UI.INK, 0.95); l.outline_size = 14; l.name = "Tag"; add_child(l)
 func _process(dt: float) -> void:
 	_t += dt; var d := net_p - global_position
 	if d.length() > 15.0: global_position = net_p

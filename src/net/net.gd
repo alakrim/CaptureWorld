@@ -41,16 +41,16 @@ func _enter_as_guest() -> void:
 	var E: Ecosystem = Game.world.eco; for b in E.beasts: if is_instance_valid(b) and b.kind == Beast.WILD: b.queue_free()
 	Game.world.main.rekey_self()
 func _joined(id: int) -> void:
-	hello.rpc_id(id, Game.P.name)
+	hello.rpc_id(id, Game.P.name, str(Game.P.get("look", "warden")))
 	if multiplayer.is_server(): clock.rpc_id(id, Game.P.clock, Game.P.day)
 func _left(id: int) -> void: _drop(id)
 func _drop(id: int) -> void:
 	if Game.world == null: return
 	var E: Ecosystem = Game.world.eco; if E.persons.has(id): E.persons[id].queue_free(); E.persons.erase(id)
 	for b in E.beasts: if is_instance_valid(b) and b.owner_id == id and id != me(): b.queue_free()
-@rpc("any_peer", "reliable") func hello(n: String) -> void:
+@rpc("any_peer", "reliable") func hello(n: String, look := "warden") -> void:
 	var id := multiplayer.get_remote_sender_id(); if Game.world == null or Game.world.eco.persons.has(id): return
-	n = Game.clean_name(n); names[id] = n if n != "" else "Warden"; var r := RemotePlayer.new(); r.peer = id; r.nick = names[id]; Game.world.add_child(r); Game.world.eco.persons[id] = r; r.global_position = Game.world.main.player.global_position; r.net_p = r.global_position; Game.toast.emit("%s joined" % names[id], Color("#a8f0ff"))
+	n = Game.clean_name(n); names[id] = n if n != "" else "Warden"; var r := RemotePlayer.new(); r.peer = id; r.look = look if look in ["warden", "warden_b"] else "warden"; r.nick = names[id]; Game.world.add_child(r); Game.world.eco.persons[id] = r; r.global_position = Game.world.main.player.global_position; r.net_p = r.global_position; Game.toast.emit("%s joined" % names[id], Color("#a8f0ff"))
 @rpc("authority", "reliable") func clock(c: float, d: int) -> void: Game.P.clock = c; Game.P.day = d
 
 func _process(dt: float) -> void:
@@ -128,7 +128,7 @@ func ask_bond(nid: int, c: float, who: Bonding) -> void: _pending = who; bond.rp
 	var id := multiplayer.get_remote_sender_id(); var b: Beast = Game.world.eco.by_nid(nid)
 	if b and _held.has(nid) and _held[nid][0] == id: _held.erase(nid); b.bonding = false
 	if b == null or b.dead or b.bonding or b.echo or b.kind != Beast.WILD: bonded.rpc_id(id, false, {}); return
-	var ok := randf() < clampf(c, 0.0, 0.92)
+	var ok := randf() < clampf(c, 0.0, 0.92) and b.global_position.distance_to(Game.world.eco.persons[id].global_position if Game.world.eco.persons.has(id) else b.global_position) < 45.0
 	if ok: var d: Dictionary = b.data.duplicate(true); b.dead = true; Game.world.eco.shift_abundance(d.id, -0.06); b.queue_free(); bonded.rpc_id(id, true, d)
 	else: b.wary += 1; b.settled = 0.0; b._provoked(Game.world.eco.persons.get(id)); b.enraged = 16.0; bonded.rpc_id(id, false, {})
 @rpc("authority", "reliable") func bonded(ok: bool, d: Dictionary) -> void: if is_instance_valid(_pending): var who := _pending; _pending = null; who.settle(ok and DB.beasts.has(d.get("id", "")), d)

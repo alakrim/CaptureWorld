@@ -147,7 +147,7 @@ func step(dt: float) -> void:
 	if p.roll > 0.0: var k := 1.0 - p.roll; tuck = _env(k, 0.0, 0.18, 0.78, 1.0); pitch = -TAU * smoothstep(0.02, 0.92, k); hip.y = -0.33 * tuck; cx = -0.65 * tuck; roll *= 1.0 - tuck; yaw *= 1.0 - tuck
 	# ---- over a wall: one hand on it, the hips swung up beside the hand, both legs passing over together
 	var over := 0.0
-	if p.vault > 0.0 and free: over = _env(p.vault, 0.0, 0.26, 0.72, 1.0); pitch = lerpf(pitch, -0.42, over); roll = lerpf(roll, 0.62 * vault_side, over); yaw = lerpf(yaw, 0.30 * vault_side, over); cx = lerpf(cx, -0.10, over); cy = lerpf(cy, -0.25 * vault_side, over); cz = lerpf(cz, 0.10 * vault_side, over); hip.y = lerpf(hip.y, 0.10, over); ax[0] = lerpf(ax[0], 0.5, over); az[0] = lerpf(az[0], -1.15, over); ex[0] = lerpf(ex[0], 0.5, over)
+	if p.vault > 0.0 and free: over = _env(p.vault, 0.0, 0.24, 0.66, 1.0); pitch = lerpf(pitch, -0.62, over); roll = lerpf(roll, 0.80 * vault_side, over); yaw = lerpf(yaw, 0.30 * vault_side, over); cx = lerpf(cx, -0.10, over); cy = lerpf(cy, -0.25 * vault_side, over); cz = lerpf(cz, 0.10 * vault_side, over); hip.y = lerpf(hip.y, 0.10, over); ax[0] = lerpf(ax[0], 0.5, over); az[0] = lerpf(az[0], -1.15, over); ex[0] = lerpf(ex[0], 0.5, over)
 	_over = over
 	if p.downed: _fall += dt
 	else: _fall = maxf(0.0, minf(_fall, 0.8) - dt * 1.4)
@@ -226,7 +226,7 @@ func _legs(hip: Vector3, pitch: float, yaw: float, roll: float, knee: float, ste
 		elif swim > 0.0 and swim >= ride: var go := smoothstep(0.3, 1.6, p.speed_now); fu = lerpf(0.55 + sin(_swim * 1.3 + PI * i) * 0.35, sin(_swim * 2.6 + PI * i) * 0.28, go); fl = lerpf(-0.9 + sin(_swim * 1.3 + PI * i + 1.0) * 0.4, -0.18 - 0.18 * maxf(0.0, sin(_swim * 2.6 + PI * i + 0.8)), go); fz2 = sd * 0.25 * (1.0 - go); ff = lerpf(-0.5, -0.95 + 0.25 * sin(_swim * 2.6 + PI * i + 1.4), go)
 		elif ride > 0.0: fu = 1.05; fl = -1.25; fz2 = sd * clampf(ride_width, 0.35, 1.05); ff = 0.20
 		elif gl >= air: fu = -0.35 + sin(t * 1.9 + i * 0.7) * 0.10; fl = -0.35 - 0.3 * i; ff = -0.7
-		elif _over > 0.0 and gl < 0.5: fu = lerpf(0.75, 1.25 + 0.15 * i, _over); fl = lerpf(-0.6, -1.15 + 0.35 * i, _over); fz2 = -0.55 * vault_side * _over; ff = -0.45
+		elif _over > 0.0 and gl < 0.5: fu = lerpf(0.75, 1.95 + 0.30 * i, _over); fl = lerpf(-0.6, -1.75 + 0.55 * i, _over); fz2 = -0.60 * vault_side * _over; ff = -0.45
 		else: var up := clampf(_vy / 6.0, -1.0, 1.0); fu = lerpf(0.55 if i == 0 else 0.15, 1.15 if i == 0 else -0.35, clampf(up, 0.0, 1.0)); fl = lerpf(-0.65 if i == 0 else -0.25, -1.45 if i == 0 else -0.55, clampf(up, 0.0, 1.0)); ff = -0.25 - 0.35 * maxf(0.0, up)
 		p.skel.set_bone_pose_rotation(p._b["leg%du" % i], thigh.slerp(Quaternion.from_euler(Vector3(fu, 0.0, fz2)), loose)); _r("leg%dl" % i, lerpf(lo, fl, loose)); p.skel.set_bone_pose_rotation(p._b["foot%d" % i], foot.slerp(Quaternion(Vector3.RIGHT, ff), loose))
 ## A standing foot keeps its place in the world. When the body has turned or drifted away from it, it takes a small step,

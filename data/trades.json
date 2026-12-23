@@ -25,6 +25,7 @@
   {"id": "chips", "give": {"stone_chip": 9}, "get": {"crystal_shard": 2}, "line": "Chips of beasts that were half hill. A cutter in the peaks buys them by the sack."},
   {"id": "nuggets", "give": {"ore_nugget": 6}, "get": {"ingot": 1}, "line": "Ore a beast has carried is half smelted already. The smith knows. He just will not say so."},
   {"id": "plates", "give": {"shell_plate": 3}, "get": {"tough_hide": 3}, "line": "Shell for hide. Someone is building a very quiet boat."},
-  {"id": "scales", "give": {"scale": 6}, "get": {"cloth": 2}, "line": "Scales, sewn on cloth. The coast calls it a fashion. I call it a living."}
+  {"id": "scales", "give": {"scale": 6}, "get": {"cloth": 2}, "line": "Scales, sewn on cloth. The coast calls it a fashion. I call it a living."},
+  {"id": "ice", "give": {"ice_shard": 5}, "get": {"honey_comb": 5}, "line": "Ice that will not melt. A fishwife I know would marry it."}
  ]
 }

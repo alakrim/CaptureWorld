@@ -100,6 +100,37 @@ for b in BAND:
     X=[x for x in B if x["_f"]==b]; 
     if not X or (only and b not in only): continue
     here={x["id"] for x in X}; pr=[x for x in X if set(x["ecology"]["prey"])&here]; chk(2<=len(pr)<=6,b,f"{len(pr)} local predators, want 2-6")
+# ---- the other files: what they name has to exist, everything has a use, and the story has to add up
+if not only:
+    J=lambda n:json.loads((R/f"data/{n}.json").read_text()); I,Q,SS,TR=J("items"),J("quests"),J("structures"),J("trades")
+    for k,v in I.items():
+        w=f"items/{k}"; chk(all(q in I and n>0 for q,n in v["recipe"].items()),w,"recipe names an unknown thing"); chk(bool(v["recipe"])==bool(v["station"]),w,"recipe and station go together"); chk(k not in v["recipe"],w,"made of itself"); chk(len(v["desc"])>8,w,"desc")
+    use=collections.Counter(q for v in I.values() for q in v["recipe"]); use.update(q for v in SS.values() for q in v["cost"]); use.update(q for o in TR["offers"] for q in o["give"]); use.update(x["evolution"]["item"] for x in B if x["evolution"] and x["evolution"]["item"]); use.update(s["target"] for q in Q for s in q["steps"] if s["type"] in("gather","craft","offer"))
+    for k,v in I.items(): chk(use[k] or v["kind"] not in("resource","material","evolution"),f"items/{k}","nothing in the game wants it")
+    got=set(q["item"] for x in B for q in x["drops"])|{q for v in WX.values() for q in v["forage"]}|{k for k,v in I.items() if v["recipe"]}|{q for o in TR["offers"] for q in o["get"]}|{q for x in Q for q in x["reward"]["items"]}|set("wood stone fibre ore crystal raw_meat cinder_core geode_heart sky_plume storm_shard rime_crystal tide_pearl venom_gland night_ink dream_shell dawn_glass elder_seed".split())
+    for k in I: chk(k in got,f"items/{k}","there is no way to come by it")
+    for k,v in SS.items(): chk(all(q in I for q in v["cost"]) and (v["work"] is None or v["work"] in WORK),f"structures/{k}","cost or work")
+    for o in TR["offers"]: chk(all(q in I for q in list(o["give"])+list(o["get"])) and o["line"],f"trades/{o['id']}","unknown thing or no line")
+    for k,v in MV.items(): chk(v["element"] in EL and v["kind"] in("melee","dash","projectile","area","status","buff","heal") and v["cooldown"]>0 and 0<=v["chance"]<=1 and v["windup"]>0,f"moves/{k}","fields"); chk(any(q["id"]==k for x in B for q in x["moves"]),f"moves/{k}","nobody knows it")
+    for k,v in WX.items(): chk(set(v["weather"])<=WEA and v["forage"] and all(q in I for q in v["forage"]),f"biomes/{k}","weather or forage")
+    seen=set(); level=0
+    for x in Q:
+        w=f"quests/{x['id']}"; chk(x["after"] is None or x["after"] in seen,w,"follows something that comes later"); seen.add(x["id"]); chk(x["intro"] and x["done"],w,"needs words at both ends"); chk(all(q in I for q in x["reward"]["items"]),w,"reward")
+        if x["main"]: chk(x["level"]>level,w,"the story goes up in level"); level=x["level"]
+        for s in x["steps"]:
+            t=s["target"]; chk(s["count"]>0 and s["text"],w,"step"); 
+            if s["type"] in("gather","craft","offer"): chk(t in I,w,f"unknown thing {t}")
+            if s["type"]=="build": chk(t in SS,w,f"unknown structure {t}")
+            if s["type"] in("reach","echo"): chk(t in WX,w,f"unknown place {t}")
+            if t.startswith("biome:"): chk(sum(t[6:] in q["habitat"]["biomes"] and q["rarity"]!="mythic" for q in B)>=5,w,"too few kinds there")
+    # Firstborn shards: the story must hand out what the last chapter asks for before it asks
+    have=0
+    for x in Q:
+        if not x["main"]: continue
+        for s in x["steps"]:
+            if s["type"]=="offer" and s["target"]=="firstborn_shard": chk(have>=s["count"],"quests",f"{x['id']} asks for {s['count']} shards, the story has given {have}")
+            if s["type"]=="echo": have+=1
+        have+=x["reward"]["items"].get("firstborn_shard",0)
 print("\n".join(errs[:80])); print(f"{len(B)} beasts, {len(errs)} errors")
 if B: print("elements",dict(count(lambda x:x["elements"][0])),"\nrarity",dict(count(lambda x:x["rarity"])),"\nbody",dict(count(lambda x:x["visual"]["body"])))
 sys.exit(bool(errs))
