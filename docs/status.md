@@ -18,14 +18,19 @@ The goal is the picture in `docs/art/style_reference.jpg`. Compare with `tools/p
 - The capture has a quickening heart, a tone that climbs with the ring, and a held breath before it is decided.
 - Water has a pale strand, clear shallows, a lip of foam and painted sky; rain leaves puddles.
 - Score, sounds and ambience; over-the-shoulder talks; a calm HUD that shows moves only in a fight.
-- A new Warden is led by one hint at a time (`src/core/guide.gd`, `src/ui/hint_view.gd`), kept in the save and switchable; markers lead the way until the first task is done. Controller sticks and in-game buttons work, menus do not yet.
+- The hunt: what flees has five to seven seconds of breath, then stands winded and is easier to hold. The plate shows the breath, guests of a shared world see the same.
+- Herds behave like their kind (`_kin` in `src/beasts/beast.gd`): the mild and shy scatter when one is hit, packs send one helper at first and more as the Warden grows. The wild hits softer until Warden level ten (`Combat.wild_edge`). All three first beasts win most first fights (`tests/run.sh first`).
+- When no beast can stand, a marker leads to the nearest fire and the portrait sleeps.
+- The big moments (a new shape, a new friend, a new level) take the lens for two to four seconds (`src/ui/moments.gd`); a tap skips them.
+- The lens stays out of rock and looks for a freer side when a wall is at the back (`tests/run.sh lens` looks four ways from forty cliff feet, with and without a foe). Its distance is a setting, a pinch or the mouse wheel; left-handed play mirrors buttons and fights.
+- A new Warden is led by one hint at a time (`src/core/guide.gd`, `src/ui/hint_view.gd`), kept in the save and switchable; markers lead the way through the first two tasks: missing goods, flat ground, the bench, the first beast. Controllers and arrow keys work everywhere, menus included.
 
 ## Still open
-1. **World**: the lake shores and the coast's grass lag behind the meadow; the strand is painted by height and so shows up away from water; steep shores end abruptly.
-2. **Beasts**: fifteen are still weak or too alike and are being redrawn in groups of five: gelipeep, gustle, ashmaw, blorp, atollar, skulkrab, zappeg, prickwin, grimharn, vexulon, paddon, squeel, vantorix, zallus, sandrel.
-3. **Budget**: `tools/play.sh out.jpg budget` reads the world alone (repeatable) and with beasts; near-oak stands at 410k and the village at 405k of 420k. `tools/phone_cost.sh` measures a phone's picture.
-4. **First steps** were checked in staged scenes, not in ten real minutes of play by a stranger.
-5. **Real devices**: frame rate and the on-screen keyboard have not been tried on a phone; no iOS build yet. Nobody has listened to the capture sounds on a phone speaker.
+1. **World**: Stormcrest, Frostveil and Cinderlands have been redone; next are the Vale's boulders and cliff feet seen from close by, Whisperwood's floor, the coast's arrival, Gloomfen's paths and the viaduct.
+2. **Beasts**: twenty-five of the weakest have been redrawn, each with one idea. Ignis, always on screen, is getting a mane and tail of one piece after the reference. The smallest beasts vanish in the grass and will grow a little.
+3. **Budget**: near-oak stands at 393k and the village at 385k of 420k triangles at medium (`tools/play.sh out.jpg budget`). `tools/phone_cost.sh` measures a phone's picture.
+4. **First steps**: `tools/newcomer.sh outdir 9` plays the first minutes with stick and buttons only and writes down where it gets stuck; a real stranger has not played yet.
+5. **Real devices**: frame rate, pinch and the on-screen keyboard have not been tried on a phone; no iOS build yet. Nobody has listened to the capture sounds, the panting or the hunting drums.
 6. Windows and Linux builds are old; rebuild them before anyone plays on a computer or handheld.
 
 ## Things to know

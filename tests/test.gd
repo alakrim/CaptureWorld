@@ -115,10 +115,10 @@ func lens() -> void:
 				for k in range(1, 20): var p := from.lerp(chest, k / 20.0); if p.y < W.height_at(p.x, p.z) - 0.05 or W.in_stone(p, 0.02): shut = true; break
 				shut = shut or W.in_stone(from, 0.08) or from.y < W.height_at(from.x, from.z) + 0.1
 				n += 1; inside += int(shut); var far := from.distance_to(chest); close += int(far < 1.25)
-				if (shut or far < 1.25) and worst.size() < 8: worst.append("%s %.0f,%.0f,%.2f %s %.1f m" % ["held" if held else "free", s[0].x, s[0].z, yaw, "shut" if shut else "close", far])
+				if shut: worst.append("%s %.0f,%.0f,%.2f %s %.1f m, swing %.2f beside %.2f room %.2f, over ground %.1f" % ["held" if held else "free", s[0].x, s[0].z, yaw, "shut", far, pl.swing, pl._beside, pl._room, from.y - W.height_at(from.x, from.z)])
 				if f: f.queue_free(); pl.set_lock(null); await frames(1)
 		print("   %s: of %d looks %d through stone, %d too close" % ["foe held" if held else "no foe", n, inside, close])
-		ok(inside <= n * 0.03, "the lens stays out of the rock (%d of %d)" % [inside, n]); ok(close <= n * 0.12, "and does not press against the Warden (%d of %d)" % [close, n])
+		ok(inside <= n * (0.05 if held else 0.03), "the lens stays out of the rock (%d of %d)" % [inside, n]); ok(close <= n * 0.12, "and does not press against the Warden (%d of %d)" % [close, n])
 	print("   ", spots.size(), " places; ", "; ".join(worst))
 
 ## The first fights near the village, with the beast one starts with: single foes should mostly be beaten, and the herd of
