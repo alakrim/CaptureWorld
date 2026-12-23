@@ -67,7 +67,7 @@ class Hair:
         P=[h.at(a0,e0,-.004),h.at(a0+(a1-a0)*.35,e0+(e1-e0)*.35,lift),h.at(a0+(a1-a0)*.72,e0+(e1-e0)*.72,lift*.9),h.at(a1,e1,end)]
         if to is not None: P[3]=np.asarray(to,float); P[2]=mix(h.at(a1,e1,lift),P[3],.45)
         h.path(P,(r*.86,r,r*.62,tip),tone=tone)
-    def grow(h,M,tris=1900,cell=.0056):
+    def grow(h,M,tris=1250,cell=.0056):
         S=h.S; col=h.col; T=h.T
         def paint(v,n,P):
             D=np.full((len(v),len(T)),9.); 
@@ -88,18 +88,18 @@ def hairdo(M,s,o):
         h.cap((0,1.650,.018),(.110,.082,.112)); h.cap((0,1.600,.040),(.104,.080,.080),.03,.88)
         for a in(-34,-12,12,34): h.tuft(a*.6,74,a,40,.026,.004,.008)
         for q in(-1,1): h.tuft(q*88,44,q*78,-6,.018,.001,.006,tone=.9)
-        return h.grow(M,900)
+        return h.grow(M,650)
     if style=="short":       # swept back from the brow, short at the sides and the nape
         h.cap((0,1.652,.022),(.104,.082,.102)); h.cap((0,1.606,.044),(.092,.064,.072),.03,.84)
         for k,a in enumerate((180,154,206,130,230)): h.tuft(180+(a-180)*.8,30,a,(-22,-14,-18,-6,-8)[k],.030,.014,.010,tone=.88)
         for q in(-1,1): h.tuft(q*70,50,q*104,8,.026,.012,.012,tone=.94); h.tuft(q*62,40,q*84,2,.017,.004,.008,tone=.90)
         for a0,a1,e1,r in((-34,-70,58,.026),(-12,-30,80,.028),(12,34,80,.028),(34,72,58,.026),(-50,-96,40,.026),(50,98,40,.026)): h.tuft(a0,38,a1,e1,r,.018,.022,tone=1.06)
         for a in(150,180,210): h.tuft(a,76,a,24,.034,.016,.016)
-        return h.grow(M,1300)
+        return h.grow(M,900)
     if style=="tonsure":     # soft hair round a bare crown
         for k in range(11): a=70+22*k; h.tuft(a,22,a+4,-24-7*(k%2),.018+.006*np.sin(np.pi*k/10),.003,.004,tone=.95+.08*(k%2))
         for q in(-1,1): h.tuft(q*72,20,q*66,-10,.012,.002,.004)
-        return h.grow(M,1000)
+        return h.grow(M,700)
     h.cap((0,1.648,.024),(.106,.088,.104)); h.cap((0,1.594,.040),(.094,.080,.074),.03,.80)
     if style=="tousled":
         for k,(a,e) in enumerate(((180,-46),(150,-38),(210,-42),(122,-26),(238,-30))): h.tuft(180+(a-180)*.8,22,a,e,.036,.026,.012,tone=.84)                # nape: points that kick out over the collar
@@ -134,4 +134,4 @@ def beard(M,s,o):
     for x,y,L in((-.074,1.552,.55),(-.050,1.528,.85),(-.020,1.516,1.1),(.020,1.516,1.1),(.050,1.528,.85),(.074,1.552,.55)):
         p=s.surf(HC,norm(V(x,y-HC[1]-o.get("bdrop",0)*.4,-.12)),.4); h.path((p+V(0,.012,.006),p+V(x*.10,-.020,-.012),p+V(x*.05,-.060*L*big,-.012),p+V(-x*.15,-.115*L*big,.0)),(.020,.026,.020,.004))
     for q in(-1,1): h.path((V(q*.003,1.5455,-.119),V(q*.020,1.546,-.129),V(q*.040,1.536,-.118),V(q*.056,1.518,-.102)),(.007,.009,.0075,.003)); h.tuft(q*72,-16,q*54,-34,.015,.004,.006)      # moustache, and the join to the ears
-    h.grow(M,900,.0058)
+    h.grow(M,650,.0058)
