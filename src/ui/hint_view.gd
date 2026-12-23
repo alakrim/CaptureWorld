@@ -66,8 +66,8 @@ func _need() -> Dictionary:
 	var calm: bool = near != null and not hud._war and int(Game.P.stats.captures) == 0 and not (quests.is_empty() and Game.P.done.is_empty())      # the first friendship, once there is a task
 	return {
 		"look": true,
-		"rest": main.worn_out() and hud.hint == "Rest or cook",
-		"weary": main.worn_out() and hud.hint != "Rest or cook",
+		"rest": main.worn_out() and hud.hint in ["Rest or cook", "Rest"],
+		"weary": main.worn_out() and hud.hint != "Rest or cook" and pl.global_position.distance_to(main.nearest_fire()) > 6.0,      # beside it, the fire speaks for itself
 		"move": Guide.done("look"),
 		"call": Guide.done("move") and not out and not Game.active_beast().is_empty(),
 		"talk": quests.is_empty() and Game.P.done.is_empty() and main._use.get("k", "") == "npc" and main._use.v.id == "npc_elder",
@@ -95,7 +95,7 @@ func _anchor(id: String) -> Array:
 	var button := {"dodge": "dodge", "bond": "throw", "skill": "m0", "command": "beast", "call": "beast", "talk": "use", "crouch": "crouch",
 		"bait": "bait", "berry": "use", "camp": "menu", "craft": "use", "map": "menu", "rest": "use", "weary": "beast"}
 	if id == "look": return [Vector2(size.x * 0.66, size.y * 0.68), 24.0]      # low and small: the middle is for the land
-	if id in ["move", "run", "chase"]: return [Vector2(136, size.y - 122), 62.0]
+	if id in ["move", "run", "chase"]: return [Vector2(size.x - 136 if Game.lefty() else 136.0, size.y - 122), 62.0]
 	var k: String = button[id]
 	if not hud.btns.has(k): return []
 	if hud._b.has(k) and not hud._b[k].visible: return []
@@ -186,7 +186,7 @@ func _draw() -> void:
 	elif current == "look": p = at + Vector2(0, -56)
 	elif at.y < 110.0: p = Vector2(at.x - w * 0.5 - _r - 8.0, at.y + _r + 34.0)
 	elif current in ["talk", "berry", "craft", "rest"]: p = at + Vector2(0, -68)
-	else: p = Vector2(size.x - 356.0 - w * 0.5, at.y)      # left of the thumb's cluster, clear of its buttons
+	else: p = Vector2(356.0 + w * 0.5 if Game.lefty() else size.x - 356.0 - w * 0.5, at.y)      # inward of the thumb's cluster, clear of its buttons
 	p.x = clampf(p.x, w * 0.5 + 10.0, size.x - w * 0.5 - 10.0)
 	p.y = clampf(p.y, h, size.y - h) + (1.0 - a) * 8.0
 	var box := Rect2(p - Vector2(w, h) * 0.5, Vector2(w, h))

@@ -6,6 +6,7 @@ var stick_o := Vector2.ZERO
 var stick_p := Vector2.ZERO
 var run := false
 var hint_stick := false
+var lefty := false
 var verb := ""
 var icon := "hand"
 var at := Vector2.ZERO       # middle of the action pill
@@ -29,7 +30,7 @@ func refresh(dt: float) -> void:
 	if verb != "":
 		_verb = verb
 		_icon = icon
-	var h := hash([stick_on, stick_o, stick_p, run, hint_stick, _verb, _icon, at, pressed, _a, _u, size])
+	var h := hash([lefty, stick_on, stick_o, stick_p, run, hint_stick, _verb, _icon, at, pressed, _a, _u, size])
 	if h != _sig:
 		_sig = h
 		queue_redraw()
@@ -51,7 +52,7 @@ func _draw() -> void:
 		if run: UI.icon(self, "sprint", n, 30, Color(UI.DEEP, _a), false)
 		else: UI.diamond(self, n, 7.0, Color(UI.INK, 0.35 * _a))
 	elif hint_stick:
-		var o := Vector2(136, size.y - 122)
+		var o := Vector2(size.x - 136 if lefty else 136.0, size.y - 122)
 		draw_arc(o, 54, 0, TAU, 56, Color(UI.CREAM, 0.16), 1.2, true)
 		UI.diamond(self, o, 6.0, Color(UI.CREAM, 0.16))
 		for i in 4:

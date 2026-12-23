@@ -38,6 +38,7 @@ func _ready() -> void:
 			for page in ["home", "warden", "starter", "join", "options"]: T.go(page, false); await w(24); (await grab()).save_png(a[0] + "/title_" + page + ".png")
 			get_tree().quit(); return
 		T.flight.t = float(a[3]) if a.size() > 3 else 4.0; await w(24); shot(a[0]); return
+	if OS.has_environment("LEFTY"): Game.P.settings["lefty"] = true
 	if OS.has_environment("UI"): Game.P.settings["ui"] = float(OS.get_environment("UI"))
 	M.set_script(load("res://src/main.gd")); add_child(M); M.start(a[1] == "arrival"); await w(2); Game.P.clock = 0.40
 	match a[1]:
@@ -170,6 +171,14 @@ func _ready() -> void:
 			var fw: int = pics[0].get_width() / 2; var fh: int = pics[0].get_height() / 2; var sheet := Image.create(fw * 3, fh * ceili(pics.size() / 3.0), false, Image.FORMAT_RGB8)
 			for k in pics.size(): pics[k].resize(fw, fh); pics[k].convert(Image.FORMAT_RGB8); sheet.blit_rect(pics[k], Rect2i(0, 0, fw, fh), Vector2i((k % 3) * fw, (k / 3) * fh))
 			sheet.save_jpg(a[0], 0.9); print("beasts moment [%d] pictures" % pics.size()); get_tree().quit(); return
+		"worn":
+			# worn <near|far> : every beast fainted, beside the village fire or out in the meadow
+			M.player.global_position = Vector3(0, Game.world.height_at(0, 360), 360)
+			if arg == "near": var f := M.nearest_fire(); tp(f.x + 0.3, f.z + 2.0, 0.0)
+			else: tp(95, 260, -0.7)
+			for q in Game.P.party: q.hp = 0.0
+			if M.player.companion: M.player.companion.queue_free(); M.player.companion = null
+			await w(60)
 		"ride":
 			# ride <id> [turn] : in the saddle, seen from behind or turned by some radians
 			tp(40, 250, 0.4); Game.P.party[0] = Rules.new_beast(arg, 40); Game.P.party[0].bond = 80.0; Game.P.inv["saddle"] = 1; M.summon(); await w(3); M.player.toggle_ride(); M.player.stick_test = Vector2(0, -1); await w(16)

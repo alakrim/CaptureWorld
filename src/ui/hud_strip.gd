@@ -9,7 +9,7 @@ var open := false
 var more := Vector2.INF       # where the "i" is, in strip space, when there is more to read
 var _who := 0
 
-func refresh(pl: Player, stone: String, view: Vector2, right: float, bonding: bool) -> void:
+func refresh(pl: Player, stone: String, view: Vector2, right: float, left: float, bonding: bool) -> void:
 	var t: Beast = pl.lock if is_instance_valid(pl.lock) else null
 	var near := 20.0 + (4.0 if pl.riding else 0.0)
 	if t == null or t.echo or bonding or Game.count(stone) < 1 or t.global_position.distance_to(pl.global_position) > near or t.global_position.y - pl.global_position.y > 9.0:
@@ -41,7 +41,7 @@ func refresh(pl: Player, stone: String, view: Vector2, right: float, bonding: bo
 	var full := UI.wrap(tip, w - 40.0, 14)
 	var h := H + (LINE * full.size() + 4.0 if open else 0.0)
 	more = Vector2(w - 16.0, h - 17.0) if lines.size() > 1 else Vector2.INF
-	position = Vector2(clampf((view.x - w) * 0.5, 8.0, right - w), view.y - h - 12.0).round()
+	position = Vector2(clampf((view.x - w) * 0.5, left, (view.x - 8.0 if left > 8.0 else right) - w), view.y - h - 12.0).round()
 	size = Vector2(w, h)
 	st = {"chance": snappedf(ch, 0.01), "word": word, "head": head, "line": lines[0] + ("…" if lines.size() > 1 else ""), "full": full, "ready": ready, "open": open, "w": w, "h": h}
 	show_state([st])

@@ -31,6 +31,8 @@ var _cap := 1.0
 var _slow := 0
 var _fast := 0
 var _fps_t := 0.0
+func zoom() -> float: return clampf(float(P.settings.get("zoom", 3.4)), 2.6, 5.0)      # how far the lens stands from the Warden
+func lefty() -> bool: return bool(P.settings.get("lefty", false))
 func touch() -> bool: return DisplayServer.is_touchscreen_available() and DisplayServer.get_name() != "headless"
 func ui_scale() -> float: return float(P.settings.get("ui", 1.3 if touch() else 1.0))
 func apply_ui() -> void: get_window().content_scale_factor = ui_scale()

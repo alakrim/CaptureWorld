@@ -209,6 +209,8 @@ func _process(dt: float) -> void:
 	for q in W.eco.near(p, 24.0): if q.kind != Beast.COMPANION and not Game.P.seen.has(q.data.id): Game.see(q.data.id)
 func _find_use(p: Vector3) -> void:
 	_use = {}; hud.hint = ""; if player.busy or player.riding: return
+	if worn_out():      # beside a fire with nobody standing, the fire comes before conversation
+		for s in built: if s.data.id in ["campfire", "tent"] and Vector2(s.data.x - p.x, s.data.z - p.z).length() < 2.9: _use = {"k": "built", "v": s}; hud.hint = "Rest or cook" if s.data.id == "campfire" else "Rest"; return
 	for n in npcs: if n.pos.distance_to(p) < 2.8: _use = {"k": "npc", "v": n}; hud.hint = "Knock" if life != null and life.indoors(n.id) else "Talk"; return
 	if Game.altar != "": _use = {"k": "altar"}; hud.hint = "Kneel at the altar"; return
 	for q in pickups: if q.pos.distance_to(p) < 2.0: _use = {"k": "pick", "v": q}; hud.hint = "Take " + DB.item_name(q.item); return

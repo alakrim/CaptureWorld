@@ -278,6 +278,8 @@ func guide() -> void:
 	M.menu.open("Map"); await frames(2); ok(Guide.done("map"), "opening the map teaches map"); M.menu.toggle()
 	M.player.roll = 0.3; await frames(1); ok(Guide.done("dodge"), "rolling teaches dodge")
 	await openings()
+	await worn()
+	await handling()
 	await big_moments()
 	await pads()
 
@@ -303,6 +305,32 @@ func big_moments() -> void:
 		await frames(1)
 	ok(mo.scene == null and not pl.busy, "and ends by itself")
 	mo.live = false
+
+## With nobody left standing the fire is offered before anyone who wants to talk, and the portrait's ring fills after.
+func worn() -> void:
+	var P: Dictionary = Game.P; var hps: Array = P.party.map(func(b): return b.hp); var f := M.nearest_fire()
+	for b in P.party: b.hp = 0.0
+	await goto(f.x + 0.5, f.z + 1.8); await frames(12); ok(M.worn_out() and M.hud.hint == "Rest or cook", "the fire is offered: " + M.hud.hint)
+	var face := M.hud._b.beast as HudCompanion; face.refresh({"name": "x", "tint": Color.WHITE, "bond": 0.0, "level": 1, "on": false, "hp": 0.0}, 0.05); face.refresh({"name": "x", "tint": Color.WHITE, "bond": 0.0, "level": 1, "on": false, "hp": 1.0}, 0.05); face.refresh({"name": "x", "tint": Color.WHITE, "bond": 0.0, "level": 1, "on": false, "hp": 1.0}, 0.7); face.refresh({"name": "x", "tint": Color.WHITE, "bond": 0.0, "level": 1, "on": false, "hp": 1.0}, 0.7)
+	ok(face.st.hp > 0.3 and face.st.hp < 0.8, "a rested beast's ring fills, not jumps: %.2f" % face.st.hp)
+	for i in P.party.size(): P.party[i].hp = hps[i]
+
+## The lens keeps the distance chosen, two fingers pinch it, and a left hand gets the controls mirrored.
+func handling() -> void:
+	var P: Dictionary = Game.P; var hud := M.hud; var pl := M.player; M.hud.visible = true
+	await frames(3)
+	var t := func(i: int, p: Vector2, down: bool): hud._touch(i, p, down)
+	var w := hud.size.x; var h := hud.size.y; var yaw := pl.cam_yaw; var far := pl.cam_dist
+	t.call(1, Vector2(w * 0.62, h * 0.4), true); t.call(2, Vector2(w * 0.72, h * 0.4), true); ok(hud.pinch_id == 2, "a second finger on the looking half pinches")
+	hud._pinch(2, Vector2(w * 0.82, h * 0.4)); ok(pl.cam_dist < far and pl.cam_yaw == yaw and P.settings.zoom == snappedf(pl.cam_dist, 0.01), "apart draws the lens in without turning it: %.2f" % pl.cam_dist)
+	t.call(1, Vector2(w * 0.62, h * 0.4), false); ok(hud.look_id == 2 and hud.pinch_id == -1, "the finger that stays goes on looking"); t.call(2, Vector2(w * 0.82, h * 0.4), false)
+	for i in 30: hud._zoom(pl.cam_dist + 0.5)
+	ok(is_equal_approx(pl.cam_dist, 5.0), "and no further than the settings allow")
+	var right: Vector2 = hud.btns.throw.pos
+	P.settings["lefty"] = true; await frames(3)
+	ok(is_equal_approx(hud.btns.throw.pos.x, w - right.x) and hud.btns.menu.pos.x > w * 0.5, "left-handed: the buttons cross over, the satchel stays")
+	t.call(1, Vector2(w * 0.8, h * 0.5), true); ok(hud.stick_id == 1, "and the right thumb walks"); t.call(1, Vector2(w * 0.8, h * 0.5), false)
+	P.settings.erase("lefty"); P.settings.erase("zoom"); pl.cam_dist = far; await frames(2)
 
 ## The bench and the camp open on what is asked for, else on what can be made now.
 func openings() -> void:

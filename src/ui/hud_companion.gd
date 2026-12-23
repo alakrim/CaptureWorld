@@ -3,6 +3,24 @@ class_name HudCompanion extends HudButton
 
 const R := 46.0
 var tex: Texture2D           # held here, a texture dropped after drawing renders white
+var _was := 1.0              # health last seen
+var _fill := -1.0            # a rested beast's ring fills up again; below zero when not filling
+var _wait := 0.0
+
+# A beast that cannot go on sleeps: dimmed, small marks drifting up. Rest brings the ring round again.
+func refresh(state: Dictionary, dt: float) -> void:
+	var hp: float = state.get("hp", _was)
+	if _was <= 0.0 and hp > 0.0:
+		_fill = 0.0
+		_wait = 0.6      # the screen is still dark from the night by the fire
+	_was = hp
+	if _fill >= 0.0:
+		if _wait > 0.0: _wait -= dt
+		else: _fill += dt / 1.4
+		if _fill >= hp: _fill = -1.0
+		else: state["hp"] = snappedf(maxf(_fill, 0.01), 0.01)
+	if hp <= 0.0: state["doze"] = int(Time.get_ticks_msec() / 90) % 32
+	super(state, dt)
 
 func _draw() -> void:
 	var c := size * 0.5
@@ -23,7 +41,7 @@ func _draw() -> void:
 			var d := Vector2.from_angle(i * TAU / 40.0)
 			pts.append(c + d * (R - 4.0))
 			uvs.append(Vector2(0.5, 0.5) + d * 0.47)
-		draw_colored_polygon(pts, Color.WHITE if hp > 0.0 else Color(0.35, 0.38, 0.36), uvs, tex)
+		draw_colored_polygon(pts, Color.WHITE if hp > 0.0 else Color(0.28, 0.33, 0.38), uvs, tex)
 	UI.ring(self, c, R - 3.5, Color(UI.DEEP, 0.55))
 	UI.ring(self, c, R + 0.5, Color(UI.DEEP, 0.75), true)
 	# the ribbon under it: two half diamonds and a bar, edged above and below
@@ -48,4 +66,13 @@ func _draw() -> void:
 	UI.icon(self, "heart", at + Vector2(-32, 18), 10.0, UI.BOND)
 	UI.text(self, at + Vector2(0, 6), st.name, 17, UI.CREAM, 1, UI.display())
 	UI.text(self, lv + Vector2(0, 5), str(st.level), 13, UI.CREAM, 1, UI.bold(), false)
-	if hp <= 0.0: UI.text(self, c + Vector2(0, 5), "resting", 15, UI.BAD, 1, UI.bold())
+	if hp <= 0.0:
+		# three small z's, one after another, up and away from its head
+		for i in 3:
+			var u := fposmod(float(st.get("doze", 0)) / 32.0 + i / 3.0, 1.0)
+			var at_z := c + Vector2(2.0 + u * 26.0 + sin(u * TAU) * 3.0, 4.0 - u * 46.0)
+			var s := 4.0 + u * 5.0
+			var q := PackedVector2Array([at_z + Vector2(-s, -s) * 0.6, at_z + Vector2(s, -s) * 0.6, at_z + Vector2(-s, s) * 0.6, at_z + Vector2(s, s) * 0.6])
+			var fade := smoothstep(0.0, 0.2, u) * (1.0 - smoothstep(0.7, 1.0, u))
+			draw_polyline(q, Color(0, 0.03, 0.05, 0.7 * fade), 4.5, true)
+			draw_polyline(q, Color(0.85, 0.94, 1.0, fade), 2.0, true)

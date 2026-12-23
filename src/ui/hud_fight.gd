@@ -56,8 +56,9 @@ func _arrow(b: Beast) -> void:
 	var k := minf(half.x / maxf(absf(d.x), 0.001), half.y / maxf(absf(d.y), 0.001))
 	var at := size * 0.5 + d * k
 	# clear of the buttons in the lower right corner and of the Warden's bars
-	if at.x > size.x - 330.0 and at.y > size.y - 320.0:
-		if d.y > 0.7: at.x = size.x - 330.0
+	var lefty := Game.lefty()
+	if (at.x < 330.0 if lefty else at.x > size.x - 330.0) and at.y > size.y - 320.0:
+		if d.y > 0.7: at.x = 330.0 if lefty else size.x - 330.0
 		else: at.y = size.y - 320.0
 	var casting: bool = b._cast > 0.0
 	var pulse := 1.0 + (0.14 * sin(_t * 14.0) if casting else 0.0)

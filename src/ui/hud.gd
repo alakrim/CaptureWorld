@@ -160,11 +160,15 @@ func _layout() -> void:
 	btns.merge({"throw": B.call(-258, -48, 40.0), "bait": B.call(-268, -140, 25.0), "lock": B.call(-220, -200, 25.0),
 		"jump": B.call(-42, -268, 27.0), "dodge": B.call(-108, -266, 23.0), "crouch": B.call(-176, -262, 21.0),
 		"ride": B.call(-42, -334, 22.0), "menu": {"pos": Vector2(size.x - 42, 38), "r": 24.0}})
+	# left-handed: the action cluster changes sides, the satchel stays in its corner
+	var flip := Game.lefty()
+	if flip: for k in btns: if k != "menu": btns[k].pos.x = size.x - btns[k].pos.x
 	if _strip != null and _strip.visible and _strip.more.is_finite():
 		btns["info"] = {"pos": _strip.position + _strip.more, "r": 32.0}
 	if hint != "":
 		# high on the right, clear of whoever stands in the middle of the screen
 		var at: Vector2 = R + Vector2(-_touchp.pill_width() * 0.5 - 70.0, -334)
+		if flip: at.x = size.x - at.x
 		btns["use"] = {"pos": at, "r": 34.0, "rect": Rect2(at - Vector2(_touchp.pill_width() * 0.5, 30), Vector2(_touchp.pill_width(), 60))}
 
 func _process(dt: float) -> void:
@@ -202,7 +206,7 @@ func _process(dt: float) -> void:
 	_quest.position.y = move_toward(_quest.position.y, 62.0 if _status.calm else 132.0, dt * 500.0)
 	_compass.refresh(main, pl, dt)
 	_plate.refresh(pl, size, dt)
-	_strip.refresh(pl, stone, size, size.x - 318.0, bonding != null and is_instance_valid(bonding))
+	_strip.refresh(pl, stone, size, size.x - 318.0, 318.0 if Game.lefty() else 8.0, bonding != null and is_instance_valid(bonding))
 	if is_instance_valid(_toasts): _toasts.lift = _strip.size.y + 4.0 if _strip.visible else 0.0
 	_feed_buttons(dt)
 	_make_way(dt)
@@ -211,6 +215,7 @@ func _process(dt: float) -> void:
 	_touchp.stick_p = stick_p
 	_touchp.run = pl.sprint
 	_touchp.hint_stick = DisplayServer.is_touchscreen_available()
+	_touchp.lefty = Game.lefty()
 	if _war and main._use.get("k", "") in ["prop", "pick"]:           # no gathering prompt amid a fight
 		_touchp.verb = ""
 		btns.erase("use")
@@ -345,7 +350,7 @@ func _draw_tip() -> void:
 	var col: Color = _tip[1]
 	var at: Vector2 = _tip[2] + Vector2(0, -48)
 	var w := UI.width(t, 16, UI.display())
-	at.x = minf(at.x, size.x - w * 0.5 - 22)
+	at.x = clampf(at.x, w * 0.5 + 22, size.x - w * 0.5 - 22)
 	UI.ribbon(_move_tip, at, w + 8, 24, Color(UI.INK, 0.94), col)
 	UI.text(_move_tip, at + Vector2(0, 5), t, 16, UI.CREAM, 1, UI.display(), false)
 
@@ -362,11 +367,12 @@ func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventScreenTouch: _touch(e.index, e.position, e.pressed)
 	elif e is InputEventScreenDrag:
 		if e.index == stick_id: _stick(e.position)
-		elif e.index == look_id: _look(e.relative)
+		elif pinch_id != -1 and e.index in [look_id, pinch_id]: _pinch(e.index, e.position)
+		elif e.index == look_id: _looking = e.position; _look(e.relative)
 	elif e is InputEventMouseMotion and (e.button_mask & (MOUSE_BUTTON_MASK_RIGHT | MOUSE_BUTTON_MASK_MIDDLE) or look_id == -2): _look(e.relative)
 	elif e is InputEventMouseButton:
-		if e.button_index == MOUSE_BUTTON_WHEEL_UP: pl.cam_dist = maxf(2.2, pl.cam_dist - 0.4)
-		elif e.button_index == MOUSE_BUTTON_WHEEL_DOWN: pl.cam_dist = minf(7.5, pl.cam_dist + 0.4)
+		if e.button_index == MOUSE_BUTTON_WHEEL_UP: _zoom(pl.cam_dist - 0.4)
+		elif e.button_index == MOUSE_BUTTON_WHEEL_DOWN: _zoom(pl.cam_dist + 0.4)
 		elif e.button_index == MOUSE_BUTTON_LEFT and e.device != InputEvent.DEVICE_ID_EMULATION:
 			if e.pressed: 
 				if not _press_at(e.position, -2): look_id = -2
@@ -384,12 +390,32 @@ func _unhandled_input(e: InputEvent) -> void:
 func _touch(i: int, p: Vector2, down: bool) -> void:
 	if down:
 		if _press_at(p, i): return
-		if p.x < size.x * 0.42 and stick_id == -1: stick_id = i; stick_o = p; stick_p = p
-		elif look_id == -1: look_id = i
+		# how far across from the walking side the finger came down
+		var across := 1.0 - p.x / size.x if Game.lefty() else p.x / size.x
+		if across < 0.42 and stick_id == -1: stick_id = i; stick_o = p; stick_p = p
+		elif look_id == -1: look_id = i; _looking = p
+		# a second finger on the looking half, with the first there too: the two pinch the lens
+		elif pinch_id == -1 and across > 0.5 and (1.0 - _looking.x / size.x if Game.lefty() else _looking.x / size.x) > 0.5: pinch_id = i; _pinching = p
 	else:
 		if i == stick_id: stick_id = -1; pl.move_in = Vector2.ZERO; pl.sprint = false
-		if i == look_id: look_id = -1
+		if i == pinch_id: pinch_id = -1
+		elif i == look_id:
+			look_id = pinch_id      # the finger that stays goes on looking
+			_looking = _pinching
+			pinch_id = -1
 		_release(i)
+var pinch_id := -1
+var _looking := Vector2.ZERO
+var _pinching := Vector2.ZERO
+func _pinch(i: int, p: Vector2) -> void:
+	var was := _looking.distance_to(_pinching)
+	if i == look_id: _looking = p
+	else: _pinching = p
+	var now := _looking.distance_to(_pinching)
+	if was > 20.0 and now > 20.0: _zoom(pl.cam_dist * was / now)      # fingers apart, lens nearer
+func _zoom(d: float) -> void:
+	pl.cam_dist = clampf(d, 2.6, 5.0)
+	Game.P.settings["zoom"] = snappedf(pl.cam_dist, 0.01)
 func _press_at(p: Vector2, i: int) -> bool:
 	# the nearest control whose touch circle holds the finger
 	var best := ""

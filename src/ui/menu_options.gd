@@ -18,6 +18,19 @@ static func _choice(p: Node, t: String, on: bool, f: Callable) -> void:
 	b.custom_minimum_size.x = 82
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
+static func _slider(p: Node, lo: float, hi: float, step: float, value: float, wide := 320) -> HSlider:
+	var sl := HSlider.new()
+	sl.min_value = lo
+	sl.max_value = hi
+	sl.step = step
+	sl.value = value
+	sl.custom_minimum_size = Vector2(wide, 44)
+	sl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	sl.add_theme_icon_override("grabber", UI.icon_texture_sized("diamond", 30))
+	sl.add_theme_icon_override("grabber_highlight", UI.icon_texture_sized("diamond", 34))
+	p.add_child(sl)
+	return sl
+
 static func _switch(p: Node, value: bool, f: Callable) -> void:
 	var s := Switch.new(value)
 	s.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -40,17 +53,16 @@ static func settings(col: Node, again: Callable, journey := false) -> void:
 	Kit.heading(col, "Feel")
 	for q in [["ride", "Camera speed", "sens", 0.3, 2.5], ["talk", "Volume", "vol", 0.0, 1.0], ["el:gale", "Music", "music", 0.0, 1.0]]:
 		var r := _row(col, q[0], q[1])
-		var sl := HSlider.new()
-		sl.min_value = q[3]
-		sl.max_value = q[4]
-		sl.step = 0.05
-		sl.value = S.get(q[2], 0.7)
-		sl.custom_minimum_size = Vector2(320, 44)
-		sl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		sl.add_theme_icon_override("grabber", UI.icon_texture_sized("diamond", 30))
-		sl.add_theme_icon_override("grabber_highlight", UI.icon_texture_sized("diamond", 34))
-		sl.value_changed.connect(func(v): S[q[2]] = v)
-		r.add_child(sl)
+		_slider(r, q[3], q[4], 0.05, S.get(q[2], 0.7)).value_changed.connect(func(v): S[q[2]] = v)
+	var far := _row(col, "lock", "Camera", "Near or far. Two fingers pinch it too.")
+	var near := Kit.label(far, "Near", 13, UI.FADED)
+	near.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var zs := _slider(far, 2.6, 5.0, 0.1, Game.zoom(), 250)
+	Kit.label(far, "Far", 13, UI.FADED).size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	zs.value_changed.connect(func(v):
+		S["zoom"] = v
+		if Game.world and Game.world.main.player: Game.world.main.player.cam_dist = v)
+	_switch(_row(col, "ride", "Left-handed", "Walk with the right thumb; the buttons move to the left."), Game.lefty(), func(v): S["lefty"] = v)
 	_switch(_row(col, "heart", "Gentle fighting", "Your beast holds back the last blow once the bond is 25."), Game.P.get("gentle", true), func(v): Game.P["gentle"] = v)
 	_switch(_row(col, "el:stone", "Camera shake", "A jolt when heavy blows land."), Game.P.get("shake", true), func(v): Game.P["shake"] = v)
 	_switch(_row(col, "talk", "Guidance", "Short hints beside the controls while you learn."), S.get("hints", true), func(v): S["hints"] = v)
