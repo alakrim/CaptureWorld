@@ -457,12 +457,15 @@ func _set_stage() -> void:
 		m.setup(id)
 		for k in 10: m.animate(0.05)
 		var b := Studio.bounds(m)
-		var k := minf(1.3 / maxf(b.size.y, 0.1), 1.5 / maxf(maxf(b.size.x, b.size.z), 0.1))
+		# as large as the card is wide, judged by what the lens sees: a tail that points away from it takes little room
+		var seen := b.size.x * cos(TURN[i]) + b.size.z * absf(sin(TURN[i])) * 0.8
+		var k := minf(1.42 / maxf(b.size.y, 0.1), 1.6 / maxf(seen, 0.1))
 		m.scale = Vector3.ONE * k
 		for mt in [m.mat, m.outline]: if mt: mt.set_shader_parameter("near_fade", 0.3)
 		_beasts[id] = {"m": m, "home": Vector3.ZERO, "low": b.position.y * k, "forward": 1.0 if id == pick else 0.0}
 	_place_beasts(1.0)
 
+const TURN := [-0.85, 0.1, 0.45]
 ## The lens of the choosing: how far off, so that the three stand over their cards at any screen shape.
 func _near() -> float: return get_viewport_rect().size.y / ((_card_w() + 14.0) / 1.85 * 2.0 * tan(deg_to_rad(20.0)))
 
@@ -477,7 +480,7 @@ func _place_beasts(dt: float) -> void:
 		var m: BeastModel = q.m
 		m.position = q.home + Vector3(0, -q.low, 0.3 * f)
 		# facing the camera, a little turned so the shape reads
-		m.rotation.y = PI - [-0.45, 0.1, 0.45][i] * (1.0 - f * 0.6)
+		m.rotation.y = PI - TURN[i] * (1.0 - f * 0.35)
 
 ## Where the meadow camera stands, by page.
 func _frame() -> void:

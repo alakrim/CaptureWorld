@@ -25,9 +25,15 @@ The goal is the picture in `docs/art/style_reference.jpg`. Compare with `tools/p
 - The lens stays out of rock and looks for a freer side when a wall is at the back (`tests/run.sh lens` looks four ways from forty cliff feet, with and without a foe). Its distance is a setting, a pinch or the mouse wheel; left-handed play mirrors buttons and fights.
 - A new Warden is led by one hint at a time (`src/core/guide.gd`, `src/ui/hint_view.gd`), kept in the save and switchable; markers lead the way through the first two tasks: missing goods, flat ground, the bench, the first beast. Controllers and arrow keys work everywhere, menus included.
 
+- Every beast has a signature trait (`src/beasts/traits.gd`), and what the pages say it likes, hates and where it lives is asked of the world (`src/beasts/nature.gd`). Diggers wait half buried or run under the ground. The ten echoes have a last move of their own. The sums are in `docs/DESIGN.md`.
+- Echoes return after three days, so Firstborn shards never run out; levels between chapters are earned in about 45 bonds and fights.
+- The Warden vaults low walls with one hand; a mount moves its own legs under the rider; a lantern lights itself at night.
+- Stone, props, beasts and people are drawn without discard unless they must dither, for phones that skip hidden pixels.
+- Picture mode, a camp grid with filters, likes that light up when they hold, tonic at hand in a fight, controller in the bonding.
+
 ## Still open
-1. **World**: Stormcrest, Frostveil and Cinderlands have been redone; next are the Vale's boulders and cliff feet seen from close by, Whisperwood's floor, the coast's arrival, Gloomfen's paths and the viaduct.
-2. **Beasts**: twenty-five of the weakest have been redrawn, each with one idea. Ignis, always on screen, is getting a mane and tail of one piece after the reference. The smallest beasts vanish in the grass and will grow a little.
+1. **World**: water in Hollow Deep (Palefin cannot live there yet), softer borders between lands, Gloomfen's paths, the viaduct, the icefall.
+2. **Beasts**: about twenty still come from the first builder and are being redrawn in groups. Ewerlin and Sowkin have two stages where Ignis has three.
 3. **Budget**: near-oak stands at 393k and the village at 385k of 420k triangles at medium (`tools/play.sh out.jpg budget`). `tools/phone_cost.sh` measures a phone's picture.
 4. **First steps**: `tools/newcomer.sh outdir 9` plays the first minutes with stick and buttons only and writes down where it gets stuck; a real stranger has not played yet.
 5. **Real devices**: frame rate, pinch and the on-screen keyboard have not been tried on a phone; no iOS build yet. Nobody has listened to the capture sounds, the panting or the hunting drums.
@@ -35,4 +41,5 @@ The goal is the picture in `docs/art/style_reference.jpg`. Compare with `tools/p
 
 ## Things to know
 - After beasts were rebuilt and imported, run `tools/shapes.sh`; a test fails otherwise.
+- `tools/validate_data.py` reads every data file, not only the beasts, and `tests/run.sh` ends with an error when any group failed. After `tools/check.sh` has passed, `COMPILED=1 tests/run.sh ...` saves its twenty seconds.
 - The fight test draws moves at random. The true odds against foes three levels weaker are about 60%, so a poor first round is followed by two more and all 21 bouts are judged together.
