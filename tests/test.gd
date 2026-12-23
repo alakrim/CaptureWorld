@@ -79,7 +79,10 @@ func chase() -> void:
 		while is_instance_valid(f) and f.winded <= 0.0 and k < 20 * 14:
 			var to := f.global_position - pl.global_position; to.y = 0.0; pl.global_position += to.normalized() * minf(0.42, maxf(0.0, to.length() - 5.0)); pl.global_position.y = Game.world.height_at(pl.global_position.x, pl.global_position.z); top = maxf(top, f.vel.length()); k += 1; await frames(1)
 		ok(f.winded > 0.0 and k > 20 * 3 and k < 20 * 12, "%s is out of breath after a chase (%.1f s, %.1f m/s)" % [id, k / 20.0, top])
-		ok(Bonding.context(f, "stone_rough").staggered, "and easier to bond"); var at := f.global_position; await frames(30); ok(is_instance_valid(f) and at.distance_to(f.global_position) < 4.0, "it stands")
+		ok(Bonding.context(f, "stone_rough").staggered, "and easier to bond"); var at := f.global_position; var fled := false
+		for q in 30: await frames(1); fled = fled or not is_instance_valid(f) or f.state == "flee"
+		var way := at.distance_to(f.global_position) if is_instance_valid(f) else 99.0      # at bay it turns on its hunters, at half its speed
+		ok(not fled and way < top * 0.5 * 1.5 + 0.6, "%s runs no more, it turns at bay (%.1f m on, top %.1f m/s)" % [id, way, top])
 		if M.player.companion: M.player.companion.hold_fire = true
 		pl.set_lock(null); f.state = "idle"; f.target = null; f.enraged = 0.0; f.data.hp = f.max_hp(); pl.global_position += Vector3(60, 0, 0); await frames(20 * 7); ok(is_instance_valid(f) and f.winded <= 0.0 and f.breath > 0.6, "left alone it gets its breath back"); if is_instance_valid(f): f.queue_free()
 

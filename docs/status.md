@@ -18,7 +18,7 @@ The goal is the picture in `docs/art/style_reference.jpg`. Compare with `tools/p
 - The capture has a quickening heart, a tone that climbs with the ring, and a held breath before it is decided.
 - Water has a pale strand, clear shallows, a lip of foam and painted sky; rain leaves puddles.
 - Score, sounds and ambience; over-the-shoulder talks; a calm HUD that shows moves only in a fight.
-- The hunt: what flees has five to seven seconds of breath, then stands winded and is easier to hold. The plate shows the breath, guests of a shared world see the same.
+- The hunt: what flees has five to seven seconds of breath, then turns at bay, winded and at half its speed, and is easier to hold. The plate shows the breath, guests of a shared world see the same.
 - Herds behave like their kind (`_kin` in `src/beasts/beast.gd`): the mild and shy scatter when one is hit, packs send one helper at first and more as the Warden grows. The wild hits softer until Warden level ten (`Combat.wild_edge`). All three first beasts win most first fights (`tests/run.sh first`).
 - When no beast can stand, a marker leads to the nearest fire and the portrait sleeps.
 - The big moments (a new shape, a new friend, a new level) take the lens for two to four seconds (`src/ui/moments.gd`); a tap skips them.
