@@ -3,7 +3,7 @@
 World: 3200 m square centred on 0,0; x east, z south; sea level y=0. Grid N=1601 at 2 m."""
 import numpy as np, json, io, pathlib, sys, tempfile
 from PIL import Image
-from scipy.ndimage import gaussian_filter, distance_transform_edt, zoom, maximum_filter,grey_opening
+from scipy.ndimage import gaussian_filter, distance_transform_edt, zoom, maximum_filter,grey_opening, label as cc_label, find_objects, binary_erosion, binary_dilation
 OUT=pathlib.Path(__file__).parents[2]/"assets/world"; OUT.mkdir(parents=True,exist_ok=True)
 N=1601; S=2.0; H=1600.0; ax=np.arange(N)*S-H; X,Z=np.meshgrid(ax,ax)   # arrays indexed [z,x]
 CACHE=pathlib.Path(tempfile.gettempdir())/"cw_noise"; CACHE.mkdir(exist_ok=True)
@@ -203,6 +203,47 @@ h=np.round((up+30)*200)/200-30
 uncut=h.copy(); h=np.round((h-np.maximum(h-prof,0)*ss(170,152,hh)+30)*200)/200-30
 np.array(cl,"<f4").tofile(OUT/"cliffs.bin"); print("cliffs",len(cl),np.bincount([int(c[6]) for c in cl]))
 np.round((h+30)*200).astype("<u2").tofile(OUT/"height.bin"); h=np.round((h+30)*200)/200-30
+# ---- the borders one sees. The ground was shaped by straight-sided regions (W above) and stays as it is; what grows
+# and how it is painted and lit follows borders that wander: warped broadly, reaching along the ridges (the cold and
+# stony lands) or up the hollows (the wet ones), and fingering into each other. Nothing that is told where it stands moves.
+W_h,bid_h=W,bid
+AFF=dict(verdant_vale=0,whisperwood=-.4,mirror_lakes=-1,sunscar_dunes=-.3,gloomfen=-1,stormcrest=.6,frostveil=.8,cinderlands=.3,sunken_coast=-.7,hollow_deep=0)
+ux=X+400*fbm(1/300,2,901)+105*fbm(1/110,2,903); uz=Z+400*fbm(1/300,2,902)+105*fbm(1/110,2,904)
+print("border warp m: std %.0f max %.0f"%((ux-X).std(),np.abs(ux-X).max()))
+ridge=np.clip((h-gaussian_filter(h,26))/7,-1,1)
+D0=np.stack([np.hypot(wx-c[0],wz-c[1])/s_ for _,c,s_ in B])
+D1=np.stack([np.hypot(ux-c[0],uz-c[1])/s_-AFF[n_]*80*ridge for n_,c,s_ in B])
+D1[9]=D0[9]+2.5*np.clip(hh-190,0,None)                                  # the deep's own light does not stray past its wall
+keep_=ss(190,270,hh)                                                  # the Hollow Deep ends at its wall
+for x_,z_,in_,out_ in [(v[0],v[2],45,135) for v in sites.values()]+[(l["x"],l["z"],18,75) for l in json.loads((pathlib.Path(__file__).resolve().parents[2]/"data/landmarks.json").read_text())["landmarks"]]+[(0,372,160,270),(0,150,200,330),(170,170,110,230),(119,1180,150,250),(VIEW[0],VIEW[1],100,190)]:
+    keep_=keep_*ss(in_,out_,np.hypot(X-x_,Z-z_))
+D_=D0+(D1+np.stack([17*fbm(1/37,2,910+k) for k in range(len(B))])-D0)*keep_
+D_[3]+=110*ss(340,250,hh)*ss(-210,-150,Z)*ss(700,620,X)                  # no tongue of sand hooked round the south of the Deep
+# no islands: a patch cut off from the body of its land (or hanging on by less than 30 m) and under 220 m across goes
+# back to the land around it
+for turn_ in range(9):
+    L_=D_[:,::4,::4].argmin(0); found_=0
+    for k in range(len(B)):
+        m=L_==k; lab,n=cc_label(binary_erosion(m,iterations=4,border_value=1))
+        if not n: continue
+        main=np.argmax(np.bincount(lab.ravel())[1:])+1
+        big=[c+1 for c,sl in enumerate(find_objects(lab)) if c+1==main or np.hypot(sl[0].stop-sl[0].start,sl[1].stop-sl[1].start)*8>220]
+        lost=m&~binary_dilation(np.isin(lab,big),iterations=6)
+        if lost.sum()<3: continue
+        found_+=int(lost.sum()); D_[k]+=np.clip(gaussian_filter(zoom(binary_dilation(lost,iterations=3).astype("f4"),4,order=1)[:N,:N],9)*1.6,0,1)*150*keep_          # never over a place that is told where it stands
+    print("borders: cells in islands",found_)
+    if not found_: break
+W=np.exp(-(D_-D_.min(0))/32); W/=W.sum(0); bid=D_.argmin(0)
+# where two lands cannot touch, a strip of bare country lies between them (painted further down)
+def between(i,j,wide=130,full=55): d_=(D_[i]-D_.min(0))+(D_[j]-D_.min(0)); return ss(wide,full,d_), np.clip((D_[j]-D_[i])/wide,-1,1)     # how much, and how far toward the first
+pn_=fbm(1/27,3,960)+.55*fbm(1/8,2,961)
+FC,fc_side=between(6,7); FS,fs_side=between(6,5,170,60); CD,cd_side=between(7,3,190,85); FG,fg_side=between(6,4,210,95)
+patch_=lambda side,bias=0: ss(-.06,.06,pn_*.9+side*1.1+bias)        # lying snow, ragged, thinning away from the Frostveil
+snowy=np.clip(W[6]*(1-FC-FS-FG)+FC*patch_(fc_side)+FS*patch_(fs_side)+FG*patch_(fg_side),0,1)
+noglow=(1-between(6,7,230,130)[0])*(1-between(7,3,230,130)[0])*(1-ss(.12,.4,W[3]))*(1-ss(.3,.6,W[6]))
+D_bid=bid
+bid_mix=(D_+np.stack([30*fbm(1/23,2,930+k) for k in range(len(B))])*keep_).argmin(0)      # plants of both lands stand in patches across a border
+del D0,D1,D_
 gz,gx=np.gradient(h,S); nl=np.sqrt(gx**2+gz**2+1); nrm=np.stack([-gx/nl,1/nl,-gz/nl],-1); slope=1/nl
 def png(a,name): Image.fromarray(np.clip(np.round(a),0,255).astype("u1")).save(b:=io.BytesIO(),"PNG",compress_level=9); (OUT/name).write_bytes(b.getvalue())
 png((nrm[...,[0,2,1]]*.5+.5)*255,"normal.bin")      # flat directions first: the game keeps only those two and works out the upright one
@@ -226,169 +267,186 @@ for k,(x,z,R) in SITES.items():
 damp=ss(1.75,1.15,wetm+.5*fine); mud=ss(1.45,1.05,wetm+.35*fine)          # pool and stream banks: mud, pebbles, no grass
 col=col*(1-damp[...,None]*.45)+hx("#5f5a3e")*damp[...,None]*.45; col=col*(1-mud[...,None])+(hx("#6d5c40")*(1+.14*fine[...,None]))*mud[...,None]; cold=np.maximum(cold,mud[...,None]*.95)
 trod*=h>.8; trod=np.maximum(trod,ss(1.55,1.15,wetm+.45*fine)*.82); g*=1-ss(1.75,1.35,wetm+.2*fine); g*=1-ss(.34,.62,trod); g*=1-.45*ss(40,34,vd); painted=trod[...,None]*.85
-lava=ss(.035,.0,np.abs(fbm(1/110,2,200))-.012)*ss(.45,.7,W[7])*ss(.86,.93,slope)*(cv>150)*ss(12,20,P); lava=np.maximum(lava,ss(44,36,cv)*ss(110,100,h)); h_l=lava[...,None]; col=col*(1-h_l)+hx("#ff7a1e")*h_l; g*=1-lava
+lava=ss(.035,.0,np.abs(fbm(1/110,2,200))-.012)*ss(.45,.7,W_h[7])*ss(.86,.93,slope)*(cv>150)*ss(12,20,P); lava=lava*noglow; lava=np.maximum(lava,ss(44,36,cv)*ss(110,100,h)); h_l=lava[...,None]; col=col*(1-h_l)+hx("#ff7a1e")*h_l; g*=1-lava
 under=ss(0,-7,h)[...,None]; col=col*(1-under)+hx("#4d8f93")*under; g*=h>.5
 ao=np.clip((h-gaussian_filter(h,5))/7,-1,1)[...,None]; col*=1+.16*ao; shade=1+.05*fine[...,None]
-cracks=.26*np.clip(gaussian_filter(lava,7)*5+ss(.02,.30,fbm(1/70,2,205))*.9,0,1)*ss(.5,.8,W[7])*ss(.80,.92,slope)*(1-trod*.6); g=g*(1-.15*W[5]); g=np.maximum(g,W[5]*.32*ss(.66,.76,slope)*(1-ss(.34,.62,trod))*(h>.5)); png(np.stack([g*255,np.maximum(lava,cracks)*255,trod*255,(1-cold[...,0])*255],-1),"aux.bin"); png(np.dstack([rock,W[5]*255])[::4,::4],"rock.bin"); png(W[1][::8,::8]*255,"wood.bin"); bid[::4,::4].astype("u1").tofile(OUT/"biome.bin")
+cracks=.26*np.clip(gaussian_filter(lava,7)*5+ss(.02,.30,fbm(1/70,2,205))*.9,0,1)*ss(.5,.8,W[7])*ss(.80,.92,slope)*(1-trod*.6)*noglow; g=np.maximum(g,.42*FG*(1-patch_(fg_side))*(h>.5)*(1-trod)*(slope>.85)); g=g*(1-.15*W[5]); g=np.maximum(g,W[5]*.32*ss(.66,.76,slope)*(1-ss(.34,.62,trod))*(h>.5)); png(np.stack([g*255,np.maximum(lava,cracks)*255,trod*255,(1-cold[...,0])*255],-1),"aux.bin"); png(np.dstack([rock,W[5]*255])[::4,::4],"rock.bin"); png(W[1][::8,::8]*255,"wood.bin"); bid[::4,::4].astype("u1").tofile(OUT/"biome.bin")
 # ---- scatter:  type table must match src/world/props.gd
 true_=(h,slope); gz_u,gx_u=np.gradient(uncut,S); h,slope=uncut,1/np.sqrt(gx_u**2+gz_u**2+1)
 TY=["oak","birch","pine","giant","mushtree","palm","cactus","deadtree","snowpine","charred","crystal","coral","stormpine","bush","rock_a","rock_b","rock_c","reeds","fern","berrybush","oreknob","flowerpatch","driftwood","marram","footgrass"]
 MIXT=dict(verdant_vale=dict(oak=5,birch=2,bush=7,rock_a=2.2,rock_b=1.6,rock_c=.7,berrybush=1.4),whisperwood=dict(giant=4,oak=6,mushtree=3,fern=12,bush=4,rock_a=1.5,rock_b=1,berrybush=1),mirror_lakes=dict(birch=6,oak=1.5,bush=4,reeds=9,rock_a=2,rock_b=1,berrybush=1),
  sunscar_dunes=dict(cactus=3.2,palm=.7,rock_b=2,rock_c=1.3,deadtree=.6,oreknob=.7),gloomfen=dict(deadtree=6,mushtree=3,reeds=9,fern=5,rock_a=1.5,bush=2),stormcrest=dict(stormpine=5,rock_a=3,rock_b=2.6,rock_c=1.6,bush=2,oreknob=.9),
  frostveil=dict(snowpine=6,rock_b=2,rock_c=1.4,crystal=.6,oreknob=.6),cinderlands=dict(charred=4,rock_b=3,rock_c=2,oreknob=1.2,crystal=.25),sunken_coast=dict(palm=5,coral=3,rock_a=2,rock_b=1,bush=2,reeds=2),hollow_deep=dict(crystal=7,mushtree=5,rock_c=2,rock_b=2,oreknob=1.6,fern=4))
-rng=np.random.default_rng(777); recs=[]; clump=fbm(1/95,2,301); drift=fbm(1/34,2,311); grove=ss(.0,.24,fbm(1/62,2,321)); occ=np.zeros((N,N),bool)
-M=230000; gx_=rng.uniform(-H+20,H-20,M); gz_=rng.uniform(-H+20,H-20,M); ii=((gx_+H)/S).astype(int); jj=((gz_+H)/S).astype(int); b_=bid[jj,ii]
-SMALL={"fern","flowerpatch","reeds","bush"}
-for x,z,i,j,b in zip(gx_,gz_,ii,jj,b_):
-    mx=MIXT[IDS[b]]; ks=list(mx); tot=sum(mx.values()); 
-    if rng.random()>tot/24*(1+2.2*clump[j,i]): continue
-    t=ks[np.searchsorted(np.cumsum([mx[k] for k in ks]),rng.random()*tot)]; hh_=h[j,i]; sl=slope[j,i]
-    if t in("oak","birch") and IDS[b]!="whisperwood" and rng.random()>.13+.95*grove[j,i]: continue      # groves with open meadow between them
-    if t=="reeds":
-        if not -.5<hh_<1.6: continue
-    elif t=="coral":
-        if not -14<hh_<.6: continue
-    elif hh_<1.3 and not(t in("deadtree","palm") and hh_>.4): continue
-    if wetm[j,i]<(1.9 if t in SMALL else 2.6): continue
-    if sl<(.72 if t.startswith("rock") else .86) or P[j,i]<(3 if t in SMALL else 6) or lava[j,i]>.05: continue
-    if any((x-s[0])**2+(z-s[1])**2<(s[2]*(1.12 if k=="hearthwall" else .8))**2 for k,s in SITES.items()): continue
-    rad=0 if t in SMALL else(2 if t not in("giant","rock_c") else 4)
-    if rad and occ[max(0,j-rad):j+rad+1,max(0,i-rad):i+rad+1].any(): continue
-    if rad: occ[j,i]=True
-    recs.append((TY.index(t),x,z,rng.uniform(.78,1.3)*(1.15 if clump[j,i]>.2 else 1),rng.random()))
-bush_=TY.index("bush"); rb=np.random.default_rng(31)          # bushes at the foot of the faces, in the green lands
-for x,y,z,a,sxz,sy,t in cl:
-    if rb.random()>.1: continue
-    d=rb.uniform(1.8,3.0)*sxz; u=rb.uniform(-3,3)*sxz; bx,bz=x+np.sin(a)*d+np.cos(a)*u,z+np.cos(a)*d-np.sin(a)*u; i,j=int((bx+H)/S),int((bz+H)/S)
-    if IDS[bid[j,i]] in("verdant_vale","whisperwood","mirror_lakes","stormcrest") and h[j,i]>1.3 and slope[j,i]>.8 and P[j,i]>3 and wetm[j,i]>2: recs.append((bush_,bx,bz,rb.uniform(.9,1.6),rb.random()))
-rk=np.random.default_rng(47)          # grass stands right against the faces, and fallen blocks lie half sunk before them
-for x,y,z,a,sxz,sy,t in cl:
-    for u in np.arange(-2.4,2.5,1.6):
-        for d in np.arange(.2,3.6,.3):                 # walk out until the ground levels: that is the foot
-            d_=d*sxz if d<1 else d+sxz-1; bx,bz=x+np.sin(a)*d_+np.cos(a)*u*sxz,z+np.cos(a)*d_-np.sin(a)*u*sxz; i,j=int((bx+H)/S+.5),int((bz+H)/S+.5)
-            if slope[j,i]>.86: break
-        else: continue
-        if IDS[bid[j,i]] not in("verdant_vale","whisperwood","mirror_lakes","stormcrest") or h[j,i]<1.3 or P[j,i]<4 or wetm[j,i]<1.3: continue
-        for k in range(int(rk.integers(1,3)) if min(np.hypot(bx,bz-372),np.hypot(bx+10,bz-452))>190 else 0): recs.append((TY.index("footgrass"),bx+rk.normal(0,.45),bz+rk.normal(0,.45),rk.uniform(1.2,1.9),rk.random()))
-        if rk.random()<.14 and min(np.hypot(bx,bz-372),np.hypot(bx+10,bz-452))>190: recs.append((TY.index("rock_a"),bx+np.sin(a)*rk.uniform(.3,1.6),bz+np.cos(a)*rk.uniform(.3,1.6),rk.uniform(.35,.75),rk.random()))
-for x,y,z,a,sxz,sy,t in cl:                      # green on the ledges: where the old slope still rises above a brow
-    if rb.random()>.3: continue
-    top=y+(4,8,13)[t//2]*sy; u=rb.uniform(-2.5,2.5)*sxz
-    for d in(1.2,2.0,2.8):
-        bx,bz=x-np.sin(a)*d*sxz+np.cos(a)*u,z-np.cos(a)*d*sxz-np.sin(a)*u; i,j=int((bx+H)/S+.5),int((bz+H)/S+.5)
-        if h[j,i]>top+.3 and IDS[bid[j,i]] in("verdant_vale","whisperwood","mirror_lakes","stormcrest") and P[j,i]>6 and wetm[j,i]>2:
-            tree=rb.random()<.25; recs.append((TY.index("oak") if tree else bush_,bx,bz,rb.uniform(.4,.55) if tree else rb.uniform(1.0,1.8),rb.random())); break
-# the middle distance of the open lands: something small every twenty paces or so, in groups with calm between
-rd=np.random.default_rng(555); G_=23.0; occd=occ.copy()
-# what stands together in each land. bush, fern and rock_b are swapped for the land's own shapes by world.gd (REGIONAL)
-#        stones, low things, lone tree, drift of small ones; the rest of the lot is calm
-DRESS=dict(verdant_vale=((.17,"rock_b"),(.17,"bush"),(.09,("oak","oak","oak","birch")),(.19,"flowerpatch")),
-    mirror_lakes=((.17,"rock_b"),(.28,"bush"),(.09,("oak","birch","birch")),(.19,"flowerpatch")),
-    sunscar_dunes=((.14,"rock_b"),(.26,"bush"),(.16,("cactus","rock_c","rock_c","deadtree")),(.30,"flowerpatch")),
-    cinderlands=((.16,"rock_b"),(.34,"bush"),(.10,("charred",)),(.05,"oreknob")),
-    whisperwood=((.08,"rock_b"),(.34,"bush"),(.05,("mushtree",)),(.14,"fern")),
-    gloomfen=((.04,"rock_b"),(.40,"bush"),(.09,("deadtree",)),(.16,"reeds")),
-    stormcrest=((.06,"rock_b"),(.38,"bush"),(.08,("stormpine","rock_c")),(.14,"bush")),
-    frostveil=((.06,"rock_b"),(.34,"bush"),(.07,("snowpine",)),(.05,"crystal")),
-    sunken_coast=((.07,"rock_b"),(.40,"bush"),(.05,("palm",)),(.12,"flowerpatch")),
-    hollow_deep=((.05,"rock_b"),(.38,"bush"),(.04,("mushtree",)),(.12,"fern")))
-def room(x,z,rad=2):
-    i,j=int((x+H)/S),int((z+H)/S)
-    if not(3<i<N-4 and 3<j<N-4) or IDS[bid[j,i]] not in DRESS: return None
-    if h[j,i]<(.55 if IDS[bid[j,i]]=="sunken_coast" else 1.3) or slope[j,i]<(.76 if IDS[bid[j,i]]=="stormcrest" else .9) or wetm[j,i]<(1. if IDS[bid[j,i]] in("gloomfen","sunken_coast") else 2.8) or P[j,i]<5.5 or trod[j,i]>.15 or vd[j,i]<46 or lava[j,i]>.05: return None
-    if any((x-s[0])**2+(z-s[1])**2<s[2]**2 for s in SITES.values()) or occd[j-rad:j+rad+1,i-rad:i+rad+1].any(): return None
-    occd[j,i]=True; return i,j
-def put(t,x,z,s): recs.append((TY.index(t),x,z,s,rd.random()))
-lots=[]
-for gx in np.arange(-H+30,H-30,G_):
-    for gz in np.arange(-H+30,H-30,G_):
-        x,z=gx+rd.uniform(2,G_-2),gz+rd.uniform(2,G_-2); what=rd.random()
-        at=room(x,z)
-        if at is not None and IDS[bid[at[1],at[0]]] in("sunscar_dunes","cinderlands","whisperwood","gloomfen","mirror_lakes","stormcrest","frostveil","sunken_coast","hollow_deep"):     # bare lands take a second lot in the same square
-            x2,z2=gx+rd.uniform(2,G_-2),gz+rd.uniform(2,G_-2); w2=rd.random(); a2=room(x2,z2)
-            if a2 is not None: lots.append((x2,z2,w2,a2))
-        if at is not None and IDS[bid[at[1],at[0]]] in("stormcrest","frostveil","sunken_coast","hollow_deep"):     # the wide uplands, the shore and the deep a third and a fourth
-            for _ in range(4 if IDS[bid[at[1],at[0]]]=="stormcrest" else 2):
-                x3,z3=gx+rd.uniform(2,G_-2),gz+rd.uniform(2,G_-2); w3=rd.random()*.55; a3=room(x3,z3,1)
-                if a3 is not None: lots.append((x3,z3,w3,a3))
-        lots.append((x,z,what,at))
-for x,z,what,at in lots:
-    if at is None: continue
-    ang=rd.uniform(0,6.3); land=IDS[bid[at[1],at[0]]]; (ps,st),(pl,low),(pt,tree),(pd,dr)=DRESS[land]
-    def near(d): a=ang+rd.uniform(-1.2,1.2); return x+np.cos(a)*d,z+np.sin(a)*d
-    if what<ps:                                    # stones half sunk in the ground
-        put(st,x,z,rd.uniform(.45,.8))
-        for _ in range(rd.integers(1,3)): put(st,*near(rd.uniform(1.2,2.6)),rd.uniform(.22,.4))
-    elif what<ps+pl:                               # the low shapes of this land
-        for k in range(rd.integers(2,5)): put(low,*(near(rd.uniform(1.4,3.4)) if k else (x,z)),rd.uniform(.6,1.3))
-    elif what<ps+pl+pt:                            # one tall thing on its own
-        put(tree[int(rd.integers(len(tree)))],x,z,rd.uniform(.9,1.3))
-        if rd.random()<.5: put(low,*near(rd.uniform(2.0,3.2)),rd.uniform(.6,.9))
-    elif what<ps+pl+pt+pd:                         # a drift of small ones
-        for _ in range(rd.integers(14,26) if dr=="flowerpatch" and land not in("sunscar_dunes","stormcrest") else rd.integers(3,7)): u,v=rd.normal(0,3.6),rd.normal(0,1.5); put(dr,x+u*np.cos(ang)-v*np.sin(ang),z+u*np.sin(ang)+v*np.cos(ang),rd.uniform(.8,1.3))
-FL=dict(verdant_vale=.60,mirror_lakes=.45,whisperwood=.16)   # flowers grow in drifts
-M=420000; fx_=rng.uniform(-H+20,H-20,M); fz_=rng.uniform(-H+20,H-20,M); ii=((fx_+H)/S).astype(int); jj=((fz_+H)/S).astype(int); lot=rng.random(M)
-for x,z,i,j,b,l in zip(fx_,fz_,ii,jj,bid[jj,ii],lot):
-    if drift[j,i]>.08 and l<FL.get(IDS[b],0)*(.5+2*drift[j,i]) and h[j,i]>1.3 and slope[j,i]>.9 and wetm[j,i]>1.7 and trod[j,i]<.2 and np.hypot(x,z-360)>16: recs.append((TY.index("flowerpatch"),x,z,rng.uniform(.8,1.35),rng.random()))
-rf=np.random.default_rng(909); FAN={TY.index("rock_a"):.9,TY.index("rock_b"):1.3,TY.index("rock_c"):2.6}
-for t,x,z,sz,_ in list(recs):                    # on the storm heights broken slate fans out below the rocks (flowerpatch is scree there)
-    if t not in FAN or IDS[bid[int((z+H)/S),int((x+H)/S)]]!="stormcrest" or rf.random()>.6: continue
-    n=nrm[int((z+H)/S),int((x+H)/S)]; a=np.arctan2(n[2],n[0]) if np.hypot(n[0],n[2])>.08 else rf.uniform(0,6.3)
-    for k,d in enumerate((.5,1.6,2.5)[:int(rf.integers(1,4))]):
-        b=a+rf.uniform(-.35,.35)*k; px,pz=x+np.cos(b)*(FAN[t]*sz+d),z+np.sin(b)*(FAN[t]*sz+d); i,j=int((px+H)/S),int((pz+H)/S)
-        if h[j,i]>1.3 and slope[j,i]>.76 and wetm[j,i]>2 and trod[j,i]<.2: recs.append((TY.index("flowerpatch"),px,pz,max(.5,1.0-.18*k),rf.random()))
-mr=np.random.default_rng(311); TF=TY.index("flowerpatch"); cz_=coastal[...,0]
-for gx in np.arange(-H+30,H-30,9.0):             # marram stands in thick clumps along the dune edge, where the sand meets the grass
-    for gz in np.arange(-H+30,H-30,9.0):
-        x,z=gx+mr.uniform(1,8),gz+mr.uniform(1,8); i,j=int((x+H)/S),int((z+H)/S)
-        if IDS[bid[j,i]]!="sunken_coast": continue
-        nb=cz_[j-4:j+5:2,i-4:i+5:2]; edge=nb.max()>.6 and nb.min()<.4                # else a lone tuft now and then out on the open sand
-        if mr.random()>(.45 if edge else .08): continue
-        for k in range(int(mr.integers(3,7)) if edge else int(mr.integers(1,4))):
-            px,pz=x+mr.normal(0,1.1),z+mr.normal(0,1.1); i,j=int((px+H)/S),int((pz+H)/S)
-            if h[j,i]>.7 and slope[j,i]>.85 and wetm[j,i]>1.2 and trod[j,i]<.15 and P[j,i]>5.5 and not any((px-s[0])**2+(pz-s[1])**2<s[2]**2 for s in SITES.values()): recs.append((TF,px,pz,mr.uniform(1.0,1.6),mr.random()))
-rv=np.random.default_rng(812); PINE_=TY.index("pine")      # rows of small conifers along the sides of the valley view
-for d0 in np.arange(95,340,9.):
-    for side in(-1,1):
-        if rv.random()<.35: continue
-        base=side*np.radians(rv.uniform(20,33))
-        for k in range(int(rv.integers(2,7))):
-            d=d0+rv.normal(0,3); a=base+rv.normal(0,3.2/d0)
-            x=VIEW[0]+(VIEW[2]*np.cos(a)-VIEW[3]*np.sin(a))*d; z=VIEW[1]+(VIEW[3]*np.cos(a)+VIEW[2]*np.sin(a))*d; i,j=int((x+H)/S),int((z+H)/S)
-            if h[j,i]>1.3 and slope[j,i]>.82 and P[j,i]>6 and wetm[j,i]>2 and trod[j,i]<.2 and not any((x-s_[0])**2+(z-s_[1])**2<s_[2]**2 for s_ in SITES.values()): recs.append((PINE_,x,z,rv.uniform(.42,.7),rv.random()))
-CLEAR={TY.index(n) for n in ("oak","birch","pine","rock_a","rock_b","rock_c","bush","berrybush","oreknob")}     # nothing stands in the poster's foreground
-def fore_(x,z): u=(x-VIEW[0])*VIEW[2]+(z-VIEW[1])*VIEW[3]; v=(x-VIEW[0])*-VIEW[3]+(z-VIEW[1])*VIEW[2]; return -4<u<24 and abs(v)<5+u*.6
-recs=[r_ for r_ in recs if not(r_[0] in CLEAR and fore_(r_[1],r_[2]))]
-def sea_fan(x,z): return 1096<z<1345 and abs(x-119)<22+.3*max(z-1100,0)      # nothing tall between the dune and the sea
-recs=[r_ for r_ in recs if not(sea_fan(r_[1],r_[2]) and TY[r_[0]] in("palm","bush","rock_a","rock_b","rock_c","oreknob","dead","deadtree"))]
-dr=np.random.default_rng(640)
-def lay(t,x,z,sc):
-    i,j=int((x+H)/S),int((z+H)/S)
-    if h[j,i]>.25 and slope[j,i]>.8 and trod[j,i]<.3 and P[j,i]>(5.8 if t=="marram" else 3.2): recs.append((TY.index(t),x,z,sc,dr.random()))
-for x in np.arange(22,205,2.6):                        # marram all along the dune's back, driftwood under it
-    cz=1098+.0016*(x-112)**2
-    for k in range(int(dr.integers(1,4))): lay("marram",x+dr.normal(0,1.2),cz+7*float(hat(x,cz,fbm(1/45,2,470)))+dr.normal(0,4.5),dr.uniform(1.0,1.7))
-    if dr.random()<.16: lay("driftwood",x,cz+dr.uniform(9,20),dr.uniform(.8,1.3))
-for z in np.arange(1176,1330,5.5):                     # the tide leaves its line along both banks
-    for side in(-1,1):
-        w_=10+52*float(ss(1165,1330,z)); x=128+9*np.sin((z-1170)/38)+side*w_*dr.uniform(1.08,1.3)
-        if dr.random()<.45: lay("driftwood",x,z,dr.uniform(.7,1.4))
-        if dr.random()<.5: lay("marram",x+side*dr.uniform(2,6),z+dr.uniform(-2,2),dr.uniform(.9,1.5))
-for x,z,sz in((97,1114,1.5),(131,1122,1.15),(106,1150,1.0)): recs.append((TY.index("driftwood"),x,z,sz,dr.random()))
-def lowfoot(x,z): return TY[t_] not in("flowerpatch","marram","footgrass") or IDS[bid[int((z+H)/S),int((x+H)/S)]]!="sunken_coast" or P[int((z+H)/S),int((x+H)/S)]>5.8
-kept=[]
+passes=[]
+for bid_ in (bid_h,bid_mix):
+    bid=bid_
+    rng=np.random.default_rng(777); recs=[]; clump=fbm(1/95,2,301); drift=fbm(1/34,2,311); grove=ss(.0,.24,fbm(1/62,2,321)); occ=np.zeros((N,N),bool)
+    M=230000; gx_=rng.uniform(-H+20,H-20,M); gz_=rng.uniform(-H+20,H-20,M); ii=((gx_+H)/S).astype(int); jj=((gz_+H)/S).astype(int); b_=bid[jj,ii]
+    SMALL={"fern","flowerpatch","reeds","bush"}
+    for x,z,i,j,b in zip(gx_,gz_,ii,jj,b_):
+        mx=MIXT[IDS[b]]; ks=list(mx); tot=sum(mx.values()); 
+        if rng.random()>tot/24*(1+2.2*clump[j,i]): continue
+        t=ks[np.searchsorted(np.cumsum([mx[k] for k in ks]),rng.random()*tot)]; hh_=h[j,i]; sl=slope[j,i]
+        if t in("oak","birch") and IDS[b]!="whisperwood" and rng.random()>.13+.95*grove[j,i]: continue      # groves with open meadow between them
+        if t=="reeds":
+            if not -.5<hh_<1.6: continue
+        elif t=="coral":
+            if not -14<hh_<.6: continue
+        elif hh_<1.3 and not(t in("deadtree","palm") and hh_>.4): continue
+        if wetm[j,i]<(1.9 if t in SMALL else 2.6): continue
+        if sl<(.72 if t.startswith("rock") else .86) or P[j,i]<(3 if t in SMALL else 6) or lava[j,i]>.05: continue
+        if any((x-s[0])**2+(z-s[1])**2<(s[2]*(1.12 if k=="hearthwall" else .8))**2 for k,s in SITES.items()): continue
+        rad=0 if t in SMALL else(2 if t not in("giant","rock_c") else 4)
+        if rad and occ[max(0,j-rad):j+rad+1,max(0,i-rad):i+rad+1].any(): continue
+        if rad: occ[j,i]=True
+        recs.append((TY.index(t),x,z,rng.uniform(.78,1.3)*(1.15 if clump[j,i]>.2 else 1),rng.random()))
+    bush_=TY.index("bush"); rb=np.random.default_rng(31)          # bushes at the foot of the faces, in the green lands
+    for x,y,z,a,sxz,sy,t in cl:
+        if rb.random()>.1: continue
+        d=rb.uniform(1.8,3.0)*sxz; u=rb.uniform(-3,3)*sxz; bx,bz=x+np.sin(a)*d+np.cos(a)*u,z+np.cos(a)*d-np.sin(a)*u; i,j=int((bx+H)/S),int((bz+H)/S)
+        if IDS[bid[j,i]] in("verdant_vale","whisperwood","mirror_lakes","stormcrest") and h[j,i]>1.3 and slope[j,i]>.8 and P[j,i]>3 and wetm[j,i]>2: recs.append((bush_,bx,bz,rb.uniform(.9,1.6),rb.random()))
+    rk=np.random.default_rng(47)          # grass stands right against the faces, and fallen blocks lie half sunk before them
+    for x,y,z,a,sxz,sy,t in cl:
+        for u in np.arange(-2.4,2.5,1.6):
+            for d in np.arange(.2,3.6,.3):                 # walk out until the ground levels: that is the foot
+                d_=d*sxz if d<1 else d+sxz-1; bx,bz=x+np.sin(a)*d_+np.cos(a)*u*sxz,z+np.cos(a)*d_-np.sin(a)*u*sxz; i,j=int((bx+H)/S+.5),int((bz+H)/S+.5)
+                if slope[j,i]>.86: break
+            else: continue
+            if IDS[bid[j,i]] not in("verdant_vale","whisperwood","mirror_lakes","stormcrest") or h[j,i]<1.3 or P[j,i]<4 or wetm[j,i]<1.3: continue
+            for k in range(int(rk.integers(1,3)) if min(np.hypot(bx,bz-372),np.hypot(bx+10,bz-452))>190 else 0): recs.append((TY.index("footgrass"),bx+rk.normal(0,.45),bz+rk.normal(0,.45),rk.uniform(1.2,1.9),rk.random()))
+            if rk.random()<.14 and min(np.hypot(bx,bz-372),np.hypot(bx+10,bz-452))>190: recs.append((TY.index("rock_a"),bx+np.sin(a)*rk.uniform(.3,1.6),bz+np.cos(a)*rk.uniform(.3,1.6),rk.uniform(.35,.75),rk.random()))
+    for x,y,z,a,sxz,sy,t in cl:                      # green on the ledges: where the old slope still rises above a brow
+        if rb.random()>.3: continue
+        top=y+(4,8,13)[t//2]*sy; u=rb.uniform(-2.5,2.5)*sxz
+        for d in(1.2,2.0,2.8):
+            bx,bz=x-np.sin(a)*d*sxz+np.cos(a)*u,z-np.cos(a)*d*sxz-np.sin(a)*u; i,j=int((bx+H)/S+.5),int((bz+H)/S+.5)
+            if h[j,i]>top+.3 and IDS[bid[j,i]] in("verdant_vale","whisperwood","mirror_lakes","stormcrest") and P[j,i]>6 and wetm[j,i]>2:
+                tree=rb.random()<.25; recs.append((TY.index("oak") if tree else bush_,bx,bz,rb.uniform(.4,.55) if tree else rb.uniform(1.0,1.8),rb.random())); break
+    # the middle distance of the open lands: something small every twenty paces or so, in groups with calm between
+    rd=np.random.default_rng(555); G_=23.0; occd=occ.copy()
+    # what stands together in each land. bush, fern and rock_b are swapped for the land's own shapes by world.gd (REGIONAL)
+    #        stones, low things, lone tree, drift of small ones; the rest of the lot is calm
+    DRESS=dict(verdant_vale=((.17,"rock_b"),(.17,"bush"),(.09,("oak","oak","oak","birch")),(.19,"flowerpatch")),
+        mirror_lakes=((.17,"rock_b"),(.28,"bush"),(.09,("oak","birch","birch")),(.19,"flowerpatch")),
+        sunscar_dunes=((.14,"rock_b"),(.26,"bush"),(.16,("cactus","rock_c","rock_c","deadtree")),(.30,"flowerpatch")),
+        cinderlands=((.16,"rock_b"),(.34,"bush"),(.10,("charred",)),(.05,"oreknob")),
+        whisperwood=((.08,"rock_b"),(.34,"bush"),(.05,("mushtree",)),(.14,"fern")),
+        gloomfen=((.04,"rock_b"),(.40,"bush"),(.09,("deadtree",)),(.16,"reeds")),
+        stormcrest=((.06,"rock_b"),(.38,"bush"),(.08,("stormpine","rock_c")),(.14,"bush")),
+        frostveil=((.06,"rock_b"),(.34,"bush"),(.07,("snowpine",)),(.05,"crystal")),
+        sunken_coast=((.07,"rock_b"),(.40,"bush"),(.05,("palm",)),(.12,"flowerpatch")),
+        hollow_deep=((.05,"rock_b"),(.38,"bush"),(.04,("mushtree",)),(.12,"fern")))
+    def room(x,z,rad=2):
+        i,j=int((x+H)/S),int((z+H)/S)
+        if not(3<i<N-4 and 3<j<N-4) or IDS[bid[j,i]] not in DRESS: return None
+        if h[j,i]<(.55 if IDS[bid[j,i]]=="sunken_coast" else 1.3) or slope[j,i]<(.76 if IDS[bid[j,i]]=="stormcrest" else .9) or wetm[j,i]<(1. if IDS[bid[j,i]] in("gloomfen","sunken_coast") else 2.8) or P[j,i]<5.5 or trod[j,i]>.15 or vd[j,i]<46 or lava[j,i]>.05: return None
+        if any((x-s[0])**2+(z-s[1])**2<s[2]**2 for s in SITES.values()) or occd[j-rad:j+rad+1,i-rad:i+rad+1].any(): return None
+        occd[j,i]=True; return i,j
+    def put(t,x,z,s): recs.append((TY.index(t),x,z,s,rd.random()))
+    lots=[]
+    for gx in np.arange(-H+30,H-30,G_):
+        for gz in np.arange(-H+30,H-30,G_):
+            x,z=gx+rd.uniform(2,G_-2),gz+rd.uniform(2,G_-2); what=rd.random()
+            at=room(x,z)
+            if at is not None and IDS[bid[at[1],at[0]]] in("sunscar_dunes","cinderlands","whisperwood","gloomfen","mirror_lakes","stormcrest","frostveil","sunken_coast","hollow_deep"):     # bare lands take a second lot in the same square
+                x2,z2=gx+rd.uniform(2,G_-2),gz+rd.uniform(2,G_-2); w2=rd.random(); a2=room(x2,z2)
+                if a2 is not None: lots.append((x2,z2,w2,a2))
+            if at is not None and IDS[bid[at[1],at[0]]] in("stormcrest","frostveil","sunken_coast","hollow_deep"):     # the wide uplands, the shore and the deep a third and a fourth
+                for _ in range(4 if IDS[bid[at[1],at[0]]]=="stormcrest" else 2):
+                    x3,z3=gx+rd.uniform(2,G_-2),gz+rd.uniform(2,G_-2); w3=rd.random()*.55; a3=room(x3,z3,1)
+                    if a3 is not None: lots.append((x3,z3,w3,a3))
+            lots.append((x,z,what,at))
+    for x,z,what,at in lots:
+        if at is None: continue
+        ang=rd.uniform(0,6.3); land=IDS[bid[at[1],at[0]]]; (ps,st),(pl,low),(pt,tree),(pd,dr)=DRESS[land]
+        def near(d): a=ang+rd.uniform(-1.2,1.2); return x+np.cos(a)*d,z+np.sin(a)*d
+        if what<ps:                                    # stones half sunk in the ground
+            put(st,x,z,rd.uniform(.45,.8))
+            for _ in range(rd.integers(1,3)): put(st,*near(rd.uniform(1.2,2.6)),rd.uniform(.22,.4))
+        elif what<ps+pl:                               # the low shapes of this land
+            for k in range(rd.integers(2,5)): put(low,*(near(rd.uniform(1.4,3.4)) if k else (x,z)),rd.uniform(.6,1.3))
+        elif what<ps+pl+pt:                            # one tall thing on its own
+            put(tree[int(rd.integers(len(tree)))],x,z,rd.uniform(.9,1.3))
+            if rd.random()<.5: put(low,*near(rd.uniform(2.0,3.2)),rd.uniform(.6,.9))
+        elif what<ps+pl+pt+pd:                         # a drift of small ones
+            for _ in range(rd.integers(14,26) if dr=="flowerpatch" and land not in("sunscar_dunes","stormcrest") else rd.integers(3,7)): u,v=rd.normal(0,3.6),rd.normal(0,1.5); put(dr,x+u*np.cos(ang)-v*np.sin(ang),z+u*np.sin(ang)+v*np.cos(ang),rd.uniform(.8,1.3))
+    FL=dict(verdant_vale=.60,mirror_lakes=.45,whisperwood=.16)   # flowers grow in drifts
+    M=420000; fx_=rng.uniform(-H+20,H-20,M); fz_=rng.uniform(-H+20,H-20,M); ii=((fx_+H)/S).astype(int); jj=((fz_+H)/S).astype(int); lot=rng.random(M)
+    for x,z,i,j,b,l in zip(fx_,fz_,ii,jj,bid[jj,ii],lot):
+        if drift[j,i]>.08 and l<FL.get(IDS[b],0)*(.5+2*drift[j,i]) and h[j,i]>1.3 and slope[j,i]>.9 and wetm[j,i]>1.7 and trod[j,i]<.2 and np.hypot(x,z-360)>16: recs.append((TY.index("flowerpatch"),x,z,rng.uniform(.8,1.35),rng.random()))
+    rf=np.random.default_rng(909); FAN={TY.index("rock_a"):.9,TY.index("rock_b"):1.3,TY.index("rock_c"):2.6}
+    for t,x,z,sz,_ in list(recs):                    # on the storm heights broken slate fans out below the rocks (flowerpatch is scree there)
+        if t not in FAN or IDS[bid[int((z+H)/S),int((x+H)/S)]]!="stormcrest" or rf.random()>.6: continue
+        n=nrm[int((z+H)/S),int((x+H)/S)]; a=np.arctan2(n[2],n[0]) if np.hypot(n[0],n[2])>.08 else rf.uniform(0,6.3)
+        for k,d in enumerate((.5,1.6,2.5)[:int(rf.integers(1,4))]):
+            b=a+rf.uniform(-.35,.35)*k; px,pz=x+np.cos(b)*(FAN[t]*sz+d),z+np.sin(b)*(FAN[t]*sz+d); i,j=int((px+H)/S),int((pz+H)/S)
+            if h[j,i]>1.3 and slope[j,i]>.76 and wetm[j,i]>2 and trod[j,i]<.2: recs.append((TY.index("flowerpatch"),px,pz,max(.5,1.0-.18*k),rf.random()))
+    mr=np.random.default_rng(311); TF=TY.index("flowerpatch"); cz_=coastal[...,0]
+    for gx in np.arange(-H+30,H-30,9.0):             # marram stands in thick clumps along the dune edge, where the sand meets the grass
+        for gz in np.arange(-H+30,H-30,9.0):
+            x,z=gx+mr.uniform(1,8),gz+mr.uniform(1,8); i,j=int((x+H)/S),int((z+H)/S)
+            if IDS[bid[j,i]]!="sunken_coast": continue
+            nb=cz_[j-4:j+5:2,i-4:i+5:2]; edge=nb.max()>.6 and nb.min()<.4                # else a lone tuft now and then out on the open sand
+            if mr.random()>(.45 if edge else .08): continue
+            for k in range(int(mr.integers(3,7)) if edge else int(mr.integers(1,4))):
+                px,pz=x+mr.normal(0,1.1),z+mr.normal(0,1.1); i,j=int((px+H)/S),int((pz+H)/S)
+                if h[j,i]>.7 and slope[j,i]>.85 and wetm[j,i]>1.2 and trod[j,i]<.15 and P[j,i]>5.5 and not any((px-s[0])**2+(pz-s[1])**2<s[2]**2 for s in SITES.values()): recs.append((TF,px,pz,mr.uniform(1.0,1.6),mr.random()))
+    rv=np.random.default_rng(812); PINE_=TY.index("pine")      # rows of small conifers along the sides of the valley view
+    for d0 in np.arange(95,340,9.):
+        for side in(-1,1):
+            if rv.random()<.35: continue
+            base=side*np.radians(rv.uniform(20,33))
+            for k in range(int(rv.integers(2,7))):
+                d=d0+rv.normal(0,3); a=base+rv.normal(0,3.2/d0)
+                x=VIEW[0]+(VIEW[2]*np.cos(a)-VIEW[3]*np.sin(a))*d; z=VIEW[1]+(VIEW[3]*np.cos(a)+VIEW[2]*np.sin(a))*d; i,j=int((x+H)/S),int((z+H)/S)
+                if h[j,i]>1.3 and slope[j,i]>.82 and P[j,i]>6 and wetm[j,i]>2 and trod[j,i]<.2 and not any((x-s_[0])**2+(z-s_[1])**2<s_[2]**2 for s_ in SITES.values()): recs.append((PINE_,x,z,rv.uniform(.42,.7),rv.random()))
+    CLEAR={TY.index(n) for n in ("oak","birch","pine","rock_a","rock_b","rock_c","bush","berrybush","oreknob")}     # nothing stands in the poster's foreground
+    def fore_(x,z): u=(x-VIEW[0])*VIEW[2]+(z-VIEW[1])*VIEW[3]; v=(x-VIEW[0])*-VIEW[3]+(z-VIEW[1])*VIEW[2]; return -4<u<24 and abs(v)<5+u*.6
+    recs=[r_ for r_ in recs if not(r_[0] in CLEAR and fore_(r_[1],r_[2]))]
+    def sea_fan(x,z): return 1096<z<1345 and abs(x-119)<22+.3*max(z-1100,0)      # nothing tall between the dune and the sea
+    recs=[r_ for r_ in recs if not(sea_fan(r_[1],r_[2]) and TY[r_[0]] in("palm","bush","rock_a","rock_b","rock_c","oreknob","dead","deadtree"))]
+    dr=np.random.default_rng(640)
+    def lay(t,x,z,sc):
+        i,j=int((x+H)/S),int((z+H)/S)
+        if h[j,i]>.25 and slope[j,i]>.8 and trod[j,i]<.3 and P[j,i]>(5.8 if t=="marram" else 3.2): recs.append((TY.index(t),x,z,sc,dr.random()))
+    for x in np.arange(22,205,2.6):                        # marram all along the dune's back, driftwood under it
+        cz=1098+.0016*(x-112)**2
+        for k in range(int(dr.integers(1,4))): lay("marram",x+dr.normal(0,1.2),cz+7*float(hat(x,cz,fbm(1/45,2,470)))+dr.normal(0,4.5),dr.uniform(1.0,1.7))
+        if dr.random()<.16: lay("driftwood",x,cz+dr.uniform(9,20),dr.uniform(.8,1.3))
+    for z in np.arange(1176,1330,5.5):                     # the tide leaves its line along both banks
+        for side in(-1,1):
+            w_=10+52*float(ss(1165,1330,z)); x=128+9*np.sin((z-1170)/38)+side*w_*dr.uniform(1.08,1.3)
+            if dr.random()<.45: lay("driftwood",x,z,dr.uniform(.7,1.4))
+            if dr.random()<.5: lay("marram",x+side*dr.uniform(2,6),z+dr.uniform(-2,2),dr.uniform(.9,1.5))
+    for x,z,sz in((97,1114,1.5),(131,1122,1.15),(106,1150,1.0)): recs.append((TY.index("driftwood"),x,z,sz,dr.random()))
+    def lowfoot(x,z): return TY[t_] not in("flowerpatch","marram","footgrass") or IDS[bid[int((z+H)/S),int((x+H)/S)]]!="sunken_coast" or P[int((z+H)/S),int((x+H)/S)]>5.8
+    kept=[]
+    for r_ in recs:
+        t_=r_[0]
+        if lowfoot(r_[1],r_[2]): kept.append(r_)
+    recs=kept
+    # palms frame the way to the sea on both hands, leaning in toward it
+    for x,z in((96,1064),(90,1076),(94,1090),(127,1068),(134,1083),(130,1097),(88,1118),(83,1127),(141,1112),(145,1126),(92,1146),(148,1148)): recs.append((TY.index("palm"),x,z,dr.uniform(.9,1.25),dr.random()))
+    rs=np.random.default_rng(77)
+    for (ax_,az_),(bx2,bz2) in zip(TRACK[1:-1],TRACK[2:]):              # a few stones lie at the edges of the track
+        d=np.array((bx2-ax_,bz2-az_)); n=np.array((-d[1],d[0]))/np.hypot(*d)
+        for k in range(2):
+            t=rs.random(); side=rs.choice((-1,1))*rs.uniform(2.6,3.8); x,z=ax_+d[0]*t+n[0]*side,az_+d[1]*t+n[1]*side
+            recs.append((TY.index("rock_a"),x,z,rs.uniform(.16,.3),rs.random()))
+    passes.append(recs)
+moved=bid_mix!=bid_h
+def moved_(r_): return moved[int((r_[2]+H)/S),int((r_[1]+H)/S)]
+recs=[r_ for r_ in passes[0] if not moved_(r_)]+[r_ for r_ in passes[1] if moved_(r_)]
+bid=D_bid
+def snow_at(r_): return snowy[int((r_[2]+H)/S),int((r_[1]+H)/S)]
+dressed=[]
 for r_ in recs:
-    t_=r_[0]
-    if lowfoot(r_[1],r_[2]): kept.append(r_)
-recs=kept
-# palms frame the way to the sea on both hands, leaning in toward it
-for x,z in((96,1064),(90,1076),(94,1090),(127,1068),(134,1083),(130,1097),(88,1118),(83,1127),(141,1112),(145,1126),(92,1146),(148,1148)): recs.append((TY.index("palm"),x,z,dr.uniform(.9,1.25),dr.random()))
-rs=np.random.default_rng(77)
-for (ax_,az_),(bx2,bz2) in zip(TRACK[1:-1],TRACK[2:]):              # a few stones lie at the edges of the track
-    d=np.array((bx2-ax_,bz2-az_)); n=np.array((-d[1],d[0]))/np.hypot(*d)
-    for k in range(2):
-        t=rs.random(); side=rs.choice((-1,1))*rs.uniform(2.6,3.8); x,z=ax_+d[0]*t+n[0]*side,az_+d[1]*t+n[1]*side
-        recs.append((TY.index("rock_a"),x,z,rs.uniform(.16,.3),rs.random()))
+    i_,j_=int((r_[1]+H)/S),int((r_[2]+H)/S); t_=TY[r_[0]]
+    if t_=="snowpine" and snowy[j_,i_]<.4: r_=(TY.index("stormpine"),)+tuple(r_[1:])
+    elif t_=="crystal" and W[6][j_,i_]>.02 and snowy[j_,i_]<.4 and W[7][j_,i_]<.5 and W[9][j_,i_]<.3: continue
+    dressed.append(r_)
+recs=dressed
+print("borders: cells re-planted",int(moved.sum()),"props",len(recs))
 h,slope=true_
 recs=[r_ for r_ in recs if cave_[int((r_[2]+H)/S),int((r_[1]+H)/S)]>5]     # nothing stands in the water
 # the banks of the deep water are its brightest place: tall caps and crystals lean over it
@@ -434,6 +492,19 @@ drift(ss(.05,.09,fbm(1/13,3,658)+.35*fbm(1/5,2,659)),"#46603f",.8)     # dark se
 drift(ss(.03,.08,fbm(1/23,3,651)+.3*fbm(1/7,2,652)),"#74486a",.55)     # heather
 drift(ss(.10,.16,-fbm(1/29,3,651)+.35*fbm(1/6,2,653)),"#949bb0",.75)   # scree
 wet_=(ss(11,1.5,cave_)*ss(.4,.8,W[9]))[...,None]; col=col*(1-wet_*.8)+hx("#24263f")*wet_*.8      # dark wet stone about the deep water
+def lay_(how,paint):
+    global col
+    m=(how*(1-trod)*(h>-.3))[...,None]; col=col*(1-m)+paint*m
+speck_=ss(.02,.14,fbm(1/5,2,962))[...,None]; wide_=ss(-.1,.2,fbm(1/19,3,963))[...,None]; lit_=(1+.14*ao)
+SNOW_=hx("#dfe4ec")
+rock_=(hx("#48444e")*(1-wide_)+hx("#6a626a")*wide_)*(1-speck_*.45)+hx("#8b8288")*speck_*.45
+lay_(FC,(rock_*(1-patch_(fc_side)[...,None])+SNOW_*patch_(fc_side)[...,None])*lit_)        # snow over bare dark rock and wet gravel
+moor_=(hx("#85803e")*(1-wide_)+hx("#6f6a48")*wide_)*(1+.1*speck_)
+lay_(FS,(moor_*(1-patch_(fs_side)[...,None])+SNOW_*patch_(fs_side)[...,None])*lit_)        # snow patches on the moor
+grit_=(hx("#5b4b46")*(1-wide_)+hx("#7a6255")*wide_)*(1-speck_*.4)+hx("#a48a70")*speck_*.4
+lay_(CD,grit_*lit_)                                                                        # dark gravel between ash and sand
+sedge_=(hx("#7d6844")*(1-wide_)+hx("#a08a5c")*wide_)*(1-speck_*.4)+hx("#54503c")*speck_*.4
+lay_(FG,(sedge_*(1-patch_(fg_side)[...,None])+SNOW_*patch_(fg_side)[...,None])*lit_)       # frozen sedge before the open water
 colm=col*(1-painted)+((hx("#b8935f")*(1-cold)+col*.8*cold)*(1-np.clip(W[9]+W[7],0,1)[...,None])+hx("#8d84c0")*W[9][...,None]+hx("#554a50")*W[7][...,None])*painted      # the map is taken from the finished ground, every land's own painting on it
 png(col*shade*(1-.25*W[9][...,None])+glow*.85,"ground.bin")
 recs=[r for r in recs if not(r[0]==TY.index("rock_b") and np.hypot(r[1]+79.7,r[2]-262)<8)]     # no boulder in the way of the first view
