@@ -18,13 +18,40 @@ uniform float tint_depth = 5.5;   // the pools under the falls are the same wate
 uniform float shore = 0.42;
 uniform float wave = 1.0;
 uniform float soft = 0.0;   // pool banks: fade out instead of a ruled edge along the ground's facets
+uniform vec3 cave;                // middle and reach of the Hollow Deep's water; 0 reach: none
+uniform vec4 lamps[16];           // the lit things on its banks: x, z, size, colour
 varying float level;
 varying vec3 wp;
 float hgt(ivec2 p) { vec2 c = texelFetch(height_tex, clamp(p, ivec2(0), ivec2(1600)), 0).rg; return (c.r * 255.0 + c.g * 65280.0) / 200.0 - 30.0; }
 float ground(vec2 xz) { vec2 g = (xz + 1600.0) / 2.0; ivec2 i = ivec2(floor(g)); vec2 f = fract(g); return mix(mix(hgt(i), hgt(i + ivec2(1, 0)), f.x), mix(hgt(i + ivec2(0, 1)), hgt(i + ivec2(1, 1)), f.x), f.y); }
-void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; level = wp.y; VERTEX.y += (sin(TIME * 0.9 + wp.x * 0.12) * 0.05 + cos(TIME * 0.7 + wp.z * 0.1) * 0.05) * wave; }
+// The sea's mesh has a corner only every 43 m, far too few to carry this swell: the mesh lies still and the
+// waterline alone rises and falls, pixel by pixel.
+void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; level = wp.y; }
+// under the earth the water stands dead still and black, and carries the light of what grows beside it
+vec3 deep_water(vec3 at, float depth, vec3 eye) {
+	vec2 slow = vec2(texture(noise_tex, at.xz * 0.06 + TIME * 0.004).r, texture(noise_tex, at.zx * 0.055 - TIME * 0.003).r) - 0.5;
+	vec3 c = mix(vec3(0.045, 0.13, 0.19), vec3(0.008, 0.012, 0.035), smoothstep(0.05, 1.7, depth));
+	float graze = pow(1.0 - clamp(normalize(eye - at).y, 0.0, 1.0), 3.0); c = mix(c, vec3(0.09, 0.11, 0.24), graze * 0.7);
+	vec2 away = normalize(at.xz - eye.xz);
+	for (int i = 0; i < 16; i++) {
+		vec4 l = lamps[i]; vec2 d = at.xz - l.xy; if (l.z <= 0.0 || dot(d, d) > 900.0) continue;
+		// a light's likeness is a long wavering stroke that runs from its foot towards the eye
+		float along = dot(d, away) + l.z * 1.6, across = dot(d, vec2(-away.y, away.x)) + slow.x * 1.4 + sin(along * 2.3 + TIME * 0.6) * 0.12;
+		float q = length(vec2(along / (l.z * 2.8), across / (l.z * 0.30))); float broken = 0.65 + 0.35 * step(0.0, sin(along * 3.1 + slow.y * 9.0));
+		vec3 hue = l.w < 0.5 ? vec3(0.28, 0.72, 1.0) : l.w < 1.5 ? vec3(0.68, 0.32, 0.98) : vec3(0.22, 0.82, 0.72);
+		c += hue * ((1.0 - smoothstep(0.45, 1.0, q)) * 0.75 * broken + max(0.0, 1.0 - length(d) / (l.z * 2.6)) * 0.22);
+	}
+	// a thread of cold light where it laps the stone, and a few specks adrift
+	c += vec3(0.10, 0.42, 0.46) * smoothstep(0.16, 0.02, depth + slow.y * 0.12) * 0.8;
+	float speck = texture(noise_tex, at.xz * 0.71 + vec2(TIME * 0.006, 0.0)).r * texture(noise_tex, at.zx * 0.53 - vec2(TIME * 0.005, 0.0)).r;
+	c += vec3(0.35, 0.8, 0.85) * smoothstep(0.55, 0.60, speck) * 0.6;
+	return c;
+}
 void fragment() {
-	float depth = level - ground(wp.xz); if (depth < -0.12) discard;
+	float swell = (sin(TIME * 0.9 + wp.x * 0.12) + cos(TIME * 0.7 + wp.z * 0.1)) * 0.05 * wave * step(cave.z, distance(wp.xz, cave.xy)) - 0.04 * wave * step(cave.z, distance(wp.xz, cave.xy));
+	float depth = level + swell - ground(wp.xz); if (depth < -0.12) discard;
+	if (distance(wp.xz, cave.xy) < cave.z) { ALBEDO = vec3(0.0); EMISSION = deep_water(wp, depth, CAMERA_POSITION_WORLD); ALPHA = smoothstep(-0.10, 0.06, depth); ROUGHNESS = 1.0; }
+	else {
 	float n = texture(noise_tex, wp.xz * 0.03 + TIME * 0.012).r; float n2 = texture(noise_tex, wp.xz * 0.055 - TIME * 0.016).r;
 	vec3 v = normalize(wp - CAMERA_POSITION_WORLD); float dist = distance(wp, CAMERA_POSITION_WORLD); float calm = smoothstep(4.0, 60.0, dist);
 	vec3 wn = normalize(vec3((n - 0.5) * mix(0.42, 0.10, calm), 1.0, (n2 - 0.5) * mix(0.42, 0.10, calm))); vec3 r = reflect(v, wn); r.y = abs(r.y);
@@ -34,7 +61,7 @@ void fragment() {
 	wn = normalize(wn + vec3(fine - 0.5, 0.0, fine2 - 0.5) * paw * mix(0.75, 0.15, calm));
 	float fres = 0.04 + 0.96 * pow(1.0 - clamp(-dot(v, wn), 0.0, 1.0), 4.0);
 	// the same sky as above, mirrored: gradient, standing clouds and the path of the sun
-	vec3 ref = mix(sky_col.rgb, sky_top.rgb, smoothstep(0.0, 0.55, r.y)); float az = atan(r.x, r.z) / 6.28318; float el = asin(clamp(r.y, 0.0, 1.0)); vec4 k = texture(cloud_tex, vec2(az * 3.0 + TIME * 0.0008, 1.0 - (el + 0.035) / 0.80));
+	vec3 ref = mix(sky_col.rgb, sky_top.rgb, smoothstep(0.0, 0.55, r.y)); float az = atan(r.x, r.z) / 6.28318; float el = asin(clamp(r.y, 0.0, 1.0)); vec4 k = textureLod(cloud_tex, vec2(az * 3.0 + TIME * 0.0008, 1.0 - (el + 0.035) / 0.80), 1.0);     // a fixed level: the bearing jumps behind -z and would draw a seam
 	ref = mix(ref, mix(cloud_dark.rgb, cloud_lit.rgb, smoothstep(0.10, 0.80, k.g)), k.r * (1.0 - grey * 0.75) * 0.85 * smoothstep(0.75, 0.65, el)); float sd = max(dot(r, sun_dir), 0.0);
 	float glint = pow(sd, 24.0) * 0.30 + smoothstep(0.988, 0.9995, sd + (n - n2) * 0.012) * 0.75; glint *= 1.0 - grey;
 	vec3 c = mix(shallow.rgb, deep.rgb, smoothstep(0.0, tint_depth, depth + (n - 0.5) * tint_depth * 0.3)); c = mix(c, vec3(0.22, 0.26, 0.12), murk * 0.75);
@@ -56,5 +83,6 @@ void fragment() {
 	c *= mix(vec3(1.0), vec3(0.72, 0.82, 0.92), paw);
 	glint += paw * (1.0 - grey) * smoothstep(0.72, 0.80, fine) * smoothstep(0.69, 0.77, fine2) * 0.6 * (1.0 - smoothstep(30.0, 90.0, dist));
 	float m = clamp(fres * 0.92, 0.0, 0.9) * (1.0 - paw * 0.35) * (1.0 - foam * 0.8) * (1.0 - murk * 0.4) * (1.0 - shal * 0.7) * (1.0 - turq * 0.45) * (1.0 - weed * 0.8); ALBEDO = c * (1.0 - m); EMISSION = ref * m + sun_col.rgb * glint * (1.0 - foam) + stroke * streak * 0.12 * (1.0 - foam) + vec3(0.01, 0.10, 0.09) * turq * (1.0 - grey) * smoothstep(0.0, 0.5, sun_dir.y); ALPHA = clamp(mix(0.30, 0.94, smoothstep(0.0, 3.0, depth)) + turq * 0.32 + streak * 0.3 + foam * 0.7 + weed * 0.6 + m * 0.5 + glint, 0.0, 1.0) * mix(1.0, smoothstep(-0.02, 0.16, depth + (n - 0.5) * 0.3), soft); ROUGHNESS = 1.0;
+	}
 }
 void light() { if (LIGHT_IS_DIRECTIONAL) { DIFFUSE_LIGHT += 0.31831 * LIGHT_COLOR * 0.78; } else { DIFFUSE_LIGHT += 0.31831 * LIGHT_COLOR * ATTENUATION * 0.6; } }

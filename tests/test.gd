@@ -171,6 +171,17 @@ func eco() -> void:
 					var g: float = Game.world.height_at(q.global_position.x, q.global_position.z); ok(is_finite(q.global_position.y) and q.global_position.y > g - 3.0, "%s above ground in %s" % [q.data.id, b])
 					if q.loco == "water" and g > 1.0: ok(false, "%s stranded on land in %s" % [q.data.id, b])
 		ok(peak > 3, b + " is inhabited"); ok(peak <= 100, b + " is not flooded (%d)" % peak); print("   %-14s peak %2d  %s" % [b, peak, st])
+	# the Hollow Deep has water of its own, and what lives in water lives in it
+	var cv: Dictionary = Game.world.meta.cave; calm(); await goto(505, -245); Game.biome = "hollow_deep"; await frames(4); calm(); await frames(2)
+	var fish := 0; var tries := 0
+	while tries < 600 and fish < 8:
+		tries += 1; E.try_spawn(M.player.global_position, true)
+		for q in E.beasts:
+			if is_instance_valid(q) and q.data.id == "palefin" and not q.is_queued_for_deletion():
+				fish += 1; var at: Vector3 = q.global_position; ok(Game.world.height_at(at.x, at.z) < -0.8 and Vector2(at.x - cv.x, at.z - cv.z).length() < cv.r, "a palefin in the cave water"); q.queue_free()
+		await frames(1); calm()
+	print("   palefin: %d out of %d tries at the pool" % [fish, tries]); ok(fish >= 8, "palefin live in the Hollow Deep")
+	ok(Nature.near_water(Vector3(518, 1, -233), 5.0) and not Nature.near_water(Vector3(470, 7, -260), 5.0), "the pool is water to the beasts, the altar is dry")
 	print("   species met %d, hunting samples %d, flying samples %d" % [seen.size(), hunts, fly]); ok(seen.size() > 30, "variety"); ok(fly > 50, "beasts fly")
 
 func trade() -> void:

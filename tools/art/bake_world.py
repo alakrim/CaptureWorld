@@ -95,7 +95,13 @@ inlet=np.where((Z<1420)&(q_<3.0),-1.5+2.0*ss(.55,1.0,q_)+1.6*ss(1.0,1.9,q_)*1.0+
 h=np.minimum(h,inlet)
 fan_=ss(1.25,.8,np.abs(X-119)/(26+.32*np.clip(Z-1105,0,None)))*ss(1112,1140,Z)*ss(1340,1300,Z)
 h=h*(1-fan_)+np.minimum(h,1.15)*fan_
-h=np.clip(h,-24,250)
+# the Hollow Deep's water: it comes out from under the eastern wall, rests in one wide still pool and goes back under
+CAVE=[(612,-322,7.),(590,-288,8.),(567,-259,10.),(547,-234,15.),(537,-204,9.),(553,-183,8.),(580,-168,7.)]; POOL=(548,-233,27.)
+cave_=np.hypot(X-POOL[0],Z-POOL[1])-POOL[2]
+for (ax_,az_,aw),(bx2,bz2,bw) in zip(CAVE[:-1],CAVE[1:]):
+    d=np.array((bx2-ax_,bz2-az_)); t=np.clip(((X-ax_)*d[0]+(Z-az_)*d[1])/(d@d),0,1); cave_=np.minimum(cave_,np.hypot(X-ax_-t*d[0],Z-az_-t*d[1])-(aw+(bw-aw)*t))
+cave_=cave_+3.2*fbm(1/17,2,480)
+prof=np.where(cave_<0,-2.8*ss(0,-7,cave_),.35*ss(0,2.5,cave_)+.17*np.maximum(cave_,0)); h=np.clip(h,-24,250)
 def hat(x,z,a): u=np.clip((x+H)/S,0,N-1.001); v=np.clip((z+H)/S,0,N-1.001); i=int(u); j=int(v); fu=u-i; fv=v-j; return (a[j,i]*(1-fu)+a[j,i+1]*fu)*(1-fv)+(a[j+1,i]*(1-fu)+a[j+1,i+1]*fu)*fv
 pools=[]; wetm=np.full_like(h,9.)          # wetm: distance from water in pool radii / stream widths (1 = the water's edge)
 def near(x,z,R): i0,j0=int((x+H)/S),int((z+H)/S); n=int(R/S)+2; jj,ii=np.mgrid[j0-n:j0+n+1,i0-n:i0+n+1]; return jj,ii,ii*S-H-x,jj*S-H-z
@@ -192,6 +198,9 @@ for x,y,z,a,sxz,sy,t in cl:                      # and none of it shows through:
     tall=(4,8,13)[int(t)//2]; face=np.clip((.7*sxz-lz)/(.19*tall*sxz+.7),0,1)*tall*sy*.84
     m=(np.abs(lx)<3.9*sxz)&(lz>-.9*sxz)&(lz<1.3*sxz+1.5); up[jj[m],ii[m]]=np.minimum(up[jj[m],ii[m]],np.maximum(y+face[m],up[jj[m],ii[m]]-6))
 h=np.round((up+30)*200)/200-30
+# the deep water is cut last, when the cliffs stand. The scatter below still reads the ground as it was before: its
+# picks follow one another, and a change here would otherwise deal every tree and stone on the island anew
+uncut=h.copy(); h=np.round((h-np.maximum(h-prof,0)*ss(170,152,hh)+30)*200)/200-30
 np.array(cl,"<f4").tofile(OUT/"cliffs.bin"); print("cliffs",len(cl),np.bincount([int(c[6]) for c in cl]))
 np.round((h+30)*200).astype("<u2").tofile(OUT/"height.bin"); h=np.round((h+30)*200)/200-30
 gz,gx=np.gradient(h,S); nl=np.sqrt(gx**2+gz**2+1); nrm=np.stack([-gx/nl,1/nl,-gz/nl],-1); slope=1/nl
@@ -220,8 +229,9 @@ trod*=h>.8; trod=np.maximum(trod,ss(1.55,1.15,wetm+.45*fine)*.82); g*=1-ss(1.75,
 lava=ss(.035,.0,np.abs(fbm(1/110,2,200))-.012)*ss(.45,.7,W[7])*ss(.86,.93,slope)*(cv>150)*ss(12,20,P); lava=np.maximum(lava,ss(44,36,cv)*ss(110,100,h)); h_l=lava[...,None]; col=col*(1-h_l)+hx("#ff7a1e")*h_l; g*=1-lava
 under=ss(0,-7,h)[...,None]; col=col*(1-under)+hx("#4d8f93")*under; g*=h>.5
 ao=np.clip((h-gaussian_filter(h,5))/7,-1,1)[...,None]; col*=1+.16*ao; shade=1+.05*fine[...,None]
-colm=col*(1-painted)+((hx("#b8935f")*(1-cold)+col*.8*cold)*(1-np.clip(W[9]+W[7],0,1)[...,None])+hx("#8d84c0")*W[9][...,None]+hx("#554a50")*W[7][...,None])*painted; cracks=.26*np.clip(gaussian_filter(lava,7)*5+ss(.02,.30,fbm(1/70,2,205))*.9,0,1)*ss(.5,.8,W[7])*ss(.80,.92,slope)*(1-trod*.6); g=g*(1-.15*W[5]); g=np.maximum(g,W[5]*.32*ss(.66,.76,slope)*(1-ss(.34,.62,trod))*(h>.5)); png(np.stack([g*255,np.maximum(lava,cracks)*255,trod*255,(1-cold[...,0])*255],-1),"aux.bin"); png(np.dstack([rock,W[5]*255])[::4,::4],"rock.bin"); png(W[1][::8,::8]*255,"wood.bin"); bid[::4,::4].astype("u1").tofile(OUT/"biome.bin")
+cracks=.26*np.clip(gaussian_filter(lava,7)*5+ss(.02,.30,fbm(1/70,2,205))*.9,0,1)*ss(.5,.8,W[7])*ss(.80,.92,slope)*(1-trod*.6); g=g*(1-.15*W[5]); g=np.maximum(g,W[5]*.32*ss(.66,.76,slope)*(1-ss(.34,.62,trod))*(h>.5)); png(np.stack([g*255,np.maximum(lava,cracks)*255,trod*255,(1-cold[...,0])*255],-1),"aux.bin"); png(np.dstack([rock,W[5]*255])[::4,::4],"rock.bin"); png(W[1][::8,::8]*255,"wood.bin"); bid[::4,::4].astype("u1").tofile(OUT/"biome.bin")
 # ---- scatter:  type table must match src/world/props.gd
+true_=(h,slope); gz_u,gx_u=np.gradient(uncut,S); h,slope=uncut,1/np.sqrt(gx_u**2+gz_u**2+1)
 TY=["oak","birch","pine","giant","mushtree","palm","cactus","deadtree","snowpine","charred","crystal","coral","stormpine","bush","rock_a","rock_b","rock_c","reeds","fern","berrybush","oreknob","flowerpatch","driftwood","marram","footgrass"]
 MIXT=dict(verdant_vale=dict(oak=5,birch=2,bush=7,rock_a=2.2,rock_b=1.6,rock_c=.7,berrybush=1.4),whisperwood=dict(giant=4,oak=6,mushtree=3,fern=12,bush=4,rock_a=1.5,rock_b=1,berrybush=1),mirror_lakes=dict(birch=6,oak=1.5,bush=4,reeds=9,rock_a=2,rock_b=1,berrybush=1),
  sunscar_dunes=dict(cactus=3.2,palm=.7,rock_b=2,rock_c=1.3,deadtree=.6,oreknob=.7),gloomfen=dict(deadtree=6,mushtree=3,reeds=9,fern=5,rock_a=1.5,bush=2),stormcrest=dict(stormpine=5,rock_a=3,rock_b=2.6,rock_c=1.6,bush=2,oreknob=.9),
@@ -379,6 +389,23 @@ for (ax_,az_),(bx2,bz2) in zip(TRACK[1:-1],TRACK[2:]):              # a few ston
     for k in range(2):
         t=rs.random(); side=rs.choice((-1,1))*rs.uniform(2.6,3.8); x,z=ax_+d[0]*t+n[0]*side,az_+d[1]*t+n[1]*side
         recs.append((TY.index("rock_a"),x,z,rs.uniform(.16,.3),rs.random()))
+h,slope=true_
+recs=[r_ for r_ in recs if cave_[int((r_[2]+H)/S),int((r_[1]+H)/S)]>5]     # nothing stands in the water
+# the banks of the deep water are its brightest place: tall caps and crystals lean over it
+cr=np.random.default_rng(480); lamps=[]
+def bank_lamp(x,z):
+    i,j=int((x+H)/S),int((z+H)/S)
+    if not(.3<h[j,i]<4.5) or cave_[j,i]<1.2 or P[j,i]<6: return
+    crystal=cr.random()<.4; recs.append((TY.index("crystal" if crystal else "mushtree"),x,z,cr.uniform(.9,1.5) if crystal else cr.uniform(.55,1.15),cr.random()))
+    if cr.random()<.55: recs.append((TY.index("fern"),x+cr.normal(0,1.8),z+cr.normal(0,1.8),cr.uniform(.7,1.2),cr.random()))
+    if cave_[j,i]<7: lamps.append([round(float(x),1),round(float(z),1),4.5 if crystal else 6.,0 if crystal else 1+(int(x)+int(z))%2])
+for k in range(17):
+    a=k*.37+cr.uniform(-.12,.12); r_=POOL[2]+cr.uniform(3,7); bank_lamp(POOL[0]+np.cos(a)*r_,POOL[1]+np.sin(a)*r_)
+for (ax_,az_,aw),(bx2,bz2,bw) in zip(CAVE[:-1],CAVE[1:]):
+    d=np.array((bx2-ax_,bz2-az_)); n_=np.array((-d[1],d[0]))/np.hypot(*d)
+    for t in (.2,.7):
+        for side in(-1,1):
+            off=side*(aw+(bw-aw)*t+cr.uniform(2.5,6)); bank_lamp(ax_+d[0]*t+n_[0]*off,az_+d[1]*t+n_[1]*off)
 # crystals and mushrooms light the ground around them in the Hollow Deep
 glow=np.zeros((N,N,3)); r_=8; dd=np.hypot(*np.mgrid[-r_:r_+1,-r_:r_+1]); f_=np.clip(1-dd/r_,0,1)**2
 for t,x,z,sz,_ in recs:
@@ -406,13 +433,15 @@ drift(ss(.06,.11,-fbm(1/15,3,656)+.3*fbm(1/5,2,657)),"#a46a34",.8)    # rusty br
 drift(ss(.05,.09,fbm(1/13,3,658)+.35*fbm(1/5,2,659)),"#46603f",.8)     # dark sedge
 drift(ss(.03,.08,fbm(1/23,3,651)+.3*fbm(1/7,2,652)),"#74486a",.55)     # heather
 drift(ss(.10,.16,-fbm(1/29,3,651)+.35*fbm(1/6,2,653)),"#949bb0",.75)   # scree
+wet_=(ss(11,1.5,cave_)*ss(.4,.8,W[9]))[...,None]; col=col*(1-wet_*.8)+hx("#24263f")*wet_*.8      # dark wet stone about the deep water
+colm=col*(1-painted)+((hx("#b8935f")*(1-cold)+col*.8*cold)*(1-np.clip(W[9]+W[7],0,1)[...,None])+hx("#8d84c0")*W[9][...,None]+hx("#554a50")*W[7][...,None])*painted      # the map is taken from the finished ground, every land's own painting on it
 png(col*shade*(1-.25*W[9][...,None])+glow*.85,"ground.bin")
 recs=[r for r in recs if not(r[0]==TY.index("rock_b") and np.hypot(r[1]+79.7,r[2]-262)<8)]     # no boulder in the way of the first view
 C=64; q=np.array(recs); cx=((q[:,1]+H)//C).astype(int); cz=((q[:,2]+H)//C).astype(int); nc=int(2*H//C); o=np.lexsort((q[:,0],cz*nc+cx)); q=q[o]; key=(cz*nc+cx)[o]
 rec=np.zeros(len(q),dtype=[("x","<u2"),("z","<u2"),("t","u1"),("s","u1"),("r","u1"),("p","u1")]); rec["x"]=(q[:,1]+H)*20; rec["z"]=(q[:,2]+H)*20; rec["t"]=q[:,0]; rec["s"]=(q[:,3]*100).clip(0,255); rec["r"]=q[:,4]*255
 rec.tofile(OUT/"props.bin"); off=np.searchsorted(key,np.arange(nc*nc+1)).astype("<u4"); off.tofile(OUT/"props_index.bin")
 # map image
-L=np.clip((nrm@(np.array([-.5,.75,-.45])))/1.0,0,1.2)[...,None]; mp=(colm*(1-steep[...,None])+rock*steep[...,None])*(.45+.6*L); wat=(h<0)[...,None]; mp=mp*(1-wat)+(hx("#3f93c8")*(1+np.clip(h[...,None],-14,0)/30))*wat; Image.fromarray(mp[::2,::2].clip(0,255).astype("u1")).resize((800,800)).save(OUT/"map.png")
-json.dump(dict(size=3200,n=N,step=S,chunk=C,biomes=IDS,centers={b[0]:b[1] for b in B},sites=sites,pools=pools,prop_types=TY),open(OUT/"world.json","w"),indent=1)
+L=np.clip((nrm@(np.array([-.5,.75,-.45])))/1.0,0,1.2)[...,None]; mp=(gaussian_filter(colm,(2.2,2.2,0))*(1-steep[...,None])+rock*steep[...,None])*(.45+.6*L); wat=(h<0)[...,None]; mp=mp*(1-wat)+(hx("#3f93c8")*(1+np.clip(h[...,None],-14,0)/30))*wat; Image.fromarray(mp.clip(0,255).astype("u1")).resize((800,800),Image.BOX).save(OUT/"map.png")
+json.dump(dict(size=3200,n=N,step=S,chunk=C,biomes=IDS,centers={b[0]:b[1] for b in B},sites=sites,pools=pools,prop_types=TY,cave=dict(x=563,z=-243,r=112,lamps=sorted(lamps,key=lambda l:abs(np.hypot(l[0]-POOL[0],l[1]-POOL[1])-POOL[2]))[:16])),open(OUT/"world.json","w"),indent=1)
 print("height",h.min().round(1),h.max().round(1),"props",len(q),{TY[k]:int(v) for k,v in zip(*np.unique(q[:,0].astype(int),return_counts=True))}); print({b:round(float((bid==i)[h>0].mean()*100),1) for i,b in enumerate(IDS)},sites)
 import bake_shore; bake_shore.bake()

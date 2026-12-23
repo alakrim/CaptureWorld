@@ -111,5 +111,5 @@ vec3 rock_paint(vec3 at, vec3 nm, vec3 base, float dist, float lit, out vec2 bum
 // warm where the sun strikes, blue-violet where it does not: multiply the diffuse light of stone with this
 vec3 rock_sun_tint(vec3 n, vec3 l, float att) {
 	float sun = smoothstep(0.42, 0.66, dot(n, l) * 0.5 + 0.5) * att;
-	return mix(vec3(1.04, 1.01, 0.96), vec3(1.04, 1.01, 0.95), sun);
+	return mix(vec3(0.91, 0.96, 1.07), vec3(1.07, 1.02, 0.93), sun);
 }

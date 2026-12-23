@@ -2,6 +2,8 @@ shader_type spatial;
 render_mode specular_disabled;
 #include "res://shaders/heather.gdshaderinc"
 #include "res://shaders/toon.gdshaderinc"
+uniform vec2 cinder = vec2(1e6);    // the middle of the Cinderlands: its pale ash is combed by the wind too
+uniform vec3 cave;       // the underground water: no sand about it
 uniform vec4 fall_pools[3];      // the pools under the falls: x, z, radius, level
 uniform sampler2D height_tex : filter_nearest, repeat_disable;
 uniform sampler2D ground_tex : source_color, filter_linear_mipmap, repeat_disable;
@@ -37,9 +39,10 @@ void fragment() {
 	float st = (s1.r - 0.5) * 0.55 * near + (s2.r - 0.5) * 0.62;
 	vec3 g = texture(ground_tex, uv).rgb; vec3 g0 = g; float off = 1.0 - smoothstep(0.30, 0.55, aux.b);
 	float sand = smoothstep(0.14, 0.30, g0.r - g0.b) * smoothstep(0.26, 0.42, g0.r) * smoothstep(0.0, 0.10, g0.r - g0.g) * off * (1.0 - smoothstep(0.05, 0.22, aux.g)); float snow = smoothstep(0.38, 0.55, min(g0.r, g0.b)) * smoothstep(-0.04, 0.04, g0.b - g0.r) * off;
+	float ash = smoothstep(620.0, 500.0, distance(wp.xz, cinder)) * smoothstep(0.012, 0.035, g0.r - g0.g) * smoothstep(0.34, 0.50, g0.r) * off * (1.0 - smoothstep(0.05, 0.22, aux.g)) * (1.0 - snow);
 	g *= 1.0 + st * 0.62 * (1.0 - sand * 0.45) * (1.0 - snow * 0.72);
 	vec2 rip = vec2(0.0);
-	if (sand + snow > 0.02) { // the wind combs sand into ripples and snow into long soft drifts
+	if (sand + snow + ash > 0.02) { // the wind combs sand into ripples and snow into long soft drifts
 		vec2 wd = normalize(vec2(0.86, 0.50)); float wn = texture(noise_tex, wp.xz * 0.011).r; float wm = texture(noise_tex, wp.xz * 0.043 + 0.4).r;
 		float ph = dot(wp.xz, wd) * 7.6 + wn * 58.0 + wm * 15.0; float pb = dot(wp.xz, wd) * 0.62 + wn * 17.0; float rn = 1.0 - smoothstep(14.0, 42.0, d); float rm = 1.0 - smoothstep(110.0, 260.0, d); float calm = smoothstep(0.30, 0.62, texture(noise_tex, wp.xz * 0.021 + 0.7).r);
 		float small = sin(ph + 0.55 * sin(ph)); float big = sin(pb + 0.6 * sin(pb));
@@ -48,10 +51,15 @@ void fragment() {
 		g = mix(g, g * mix(vec3(0.84, 0.76, 0.68), vec3(1.10, 1.08, 1.04), step(0.0, band)), sand * abs(band) * 0.85);
 		if (sand > 0.3 && d < 34.0) { vec2 pc = wp.xz * 3.1; vec2 pi = floor(pc); float ph1 = hash12(pi); vec2 pp = fract(pc) - 0.5 - (vec2(fract(ph1 * 57.0), fract(ph1 * 131.0)) - 0.5) * 0.6; float pr = 0.10 + 0.17 * fract(ph1 * 19.0); float dense = smoothstep(0.42, 0.70, texture(noise_tex, wp.xz * 0.06 + 0.2).r);
 			float pk = step(1.0 - 0.45 * dense, ph1) * smoothstep(pr, pr * 0.6, length(pp * vec2(1.0, 1.4))) * (1.0 - smoothstep(18.0, 34.0, d)) * sand; g = mix(g, mix(vec3(0.46, 0.27, 0.16), vec3(0.90, 0.70, 0.46), smoothstep(0.05, -0.06, pp.y)), pk); }
+		g = mix(g, g * mix(vec3(0.70, 0.66, 0.71), vec3(1.13, 1.09, 1.06), step(0.0, band)), ash * abs(band));     // ripples in the ash, and black cinders lying in them
+		if (ash > 0.3 && d < 34.0) { vec2 ac = wp.xz * 2.3; vec2 ai = floor(ac); float ah = hash12(ai); vec2 ap = fract(ac) - 0.5 - (vec2(fract(ah * 57.0), fract(ah * 131.0)) - 0.5) * 0.6; float ar = 0.08 + 0.19 * fract(ah * 19.0);
+			vec2 aq = vec2(ap.x * cos(ah * 40.0) - ap.y * sin(ah * 40.0), ap.x * sin(ah * 40.0) + ap.y * cos(ah * 40.0)); float al = max(abs(aq.x) * 1.5 + aq.y * 0.6, -aq.y * 1.3);     // sharp three-cornered chips, each lit on one face
+			float ak = step(1.0 - 0.24 * smoothstep(0.30, 0.62, wm), ah) * smoothstep(ar, ar * 0.85, al) * (1.0 - smoothstep(18.0, 34.0, d)) * ash; g = mix(g, mix(vec3(0.24, 0.18, 0.23), vec3(0.66, 0.54, 0.54), step(0.02, aq.x)), ak); }
+		g *= 1.0 + ash * (big * 0.07 * rm);
 		g *= 1.0 + sand * (big * 0.085 * rm) + snow * (big * 0.045 * rm + small * 0.038 * rn * calm);
 		float pale = smoothstep(0.17, 0.25, g0.b / max(g0.r, 0.01) * 0.62); g = mix(g, mix(vec3(0.80, 0.56, 0.27), vec3(0.95, 0.83, 0.60), pale), sand * mix(0.42, 0.62, pale)); g = mix(g, g * mix(vec3(1.10, 0.93, 0.76), vec3(1.02, 0.95, 0.86), pale), sand * smoothstep(0.1, -0.9, big) * 0.5 * rm);
 		g = mix(g, vec3(1.06, 1.02, 0.95), snow * 0.6); g = mix(g, g * vec3(0.80, 0.90, 1.02), snow * smoothstep(0.0, -1.0, big) * 0.6 * rm);
-		rip = wd * (cos(ph + 0.55 * sin(ph)) * (0.20 * sand + 0.04 * snow) * rn * calm + cos(pb + 0.6 * sin(pb)) * (0.16 * sand + 0.13 * snow) * rm);
+		rip = wd * (cos(ph + 0.55 * sin(ph)) * (0.20 * sand + 0.04 * snow + 0.14 * ash) * rn * calm + cos(pb + 0.6 * sin(pb)) * (0.16 * sand + 0.13 * snow) * rm);
 	}
 	float lush = smoothstep(0.02, 0.14, g0.g - max(g0.b, g0.r * 0.96)); g = mix(g, g * vec3(1.17, 1.08, 0.72), smoothstep(0.48, 0.80, s2.a) * 0.55 * lush); g = mix(g, g * mix(vec3(0.90, 0.94, 0.98), vec3(0.76, 0.93, 0.90), lush), smoothstep(0.50, 0.18, s2.a) * 0.55);
 	// far drifts of flowers, too small to be plants
@@ -125,6 +133,7 @@ void fragment() {
 	// a strand of pale sand at the water's edge, and on the bed under the shallows (dull where the land itself is dark)
 	float strand = smoothstep(0.85, 0.30, wp.y + (s2.r - 0.5) * 0.45 + (s1.r - 0.5) * 0.12 * near) * smoothstep(-6.0, -1.0, wp.y) * (1.0 - snow) * (1.0 - smoothstep(0.05, 0.22, aux.g));
 	strand *= smoothstep(11.0, 6.0, textureLod(shore_tex, uv, 0.0).r * 15.94 + (s2.r - 0.5) * 4.0);     // a strand only where water is near
+	strand *= step(cave.z, distance(wp.xz, cave.xy));
 	g = mix(g, vec3(0.90, 0.81, 0.60) * clamp(dot(g0, vec3(0.3, 0.55, 0.15)) * 1.9 - 0.12, 0.22, 1.05) * (1.0 + (s1.g - 0.5) * 0.3 * near) * mix(1.0, 0.88, smoothstep(0.55, 0.05, wp.y)), strand * 0.85);
 	// cliffs: hewn blocks from two sides, larger ones for the distance
 	vec2 ux = vec2(wp.z, -wp.y); vec2 uz = vec2(wp.x, -wp.y);
