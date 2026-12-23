@@ -18,10 +18,10 @@ static func build(m: GameMenu) -> void:
 		if o.id == m._item: pick = o
 		_row(m, shelf, o)
 	m.keep_scroll("trade", shelf)
-	var col := Kit.scroll(card)
+	var col := card      # nothing here scrolls: the price and the button stay in sight
 	var get_id: String = pick.get.keys()[0]
 	var it: Dictionary = DB.items[get_id]
-	MenuItems._hero(col, "item:" + get_id, "%d × %s" % [int(pick.get[get_id]), it.name], "you carry %d" % Game.count(get_id), "")
+	MenuItems._hero(col, "item:" + get_id, "%d × %s" % [int(pick.get[get_id]), it.name], "you carry %d" % Game.count(get_id), "", true)
 	Kit.label(col, "“%s”" % pick.line, 16, UI.CREAM, null, true).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	MenuItems._costs(col, pick.give)
 	var why := Trade.locked(pick)

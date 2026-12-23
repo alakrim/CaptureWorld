@@ -85,6 +85,12 @@ static func build(m: GameMenu) -> void:
 		UI.text(c, Vector2(c.size.x, 15), n, 16, UI.FADED, 2, null, false)
 		UI.bar(c, Rect2(lw, 8, c.size.x - lw - UI.width(n, 16) - 10.0, 5), float(b.xp) / Rules.xp_for(b.level), UI.AIR))
 	xp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# the one out ails: its remedy stands here, whichever part is open
+	if Game.can_cure(b):
+		var bottles := Game.count("clear_tonic")
+		Kit.thumb(Kit.button(v, "Ailing  ·  give a Clear Tonic" if bottles > 0 else "Ailing  ·  you carry no Clear Tonic", func():
+			if Game.use_on(b, "clear_tonic"): m.main.sync_companion()
+			m.again(), true, bottles > 0, "item:clear_tonic"))
 	# section switch
 	var seg := Kit.hbox(v, 4)
 	for i in PARTS.size():
@@ -244,6 +250,7 @@ static func _camp(m: GameMenu) -> void:
 	m.keep_scroll("camp", col)
 
 static func _nature(m: GameMenu, col: Node, b: Dictionary, d: Dictionary) -> void:
+	if d.has("ability"): Kit.trait_card(col, d.ability)
 	var mx := float(Rules.stat(b, "hp"))
 	Kit.stat(col, "Health", "%d/%d" % [minf(b.hp, mx), mx], minf(1.0, b.hp / mx), UI.HP)
 	for s in [["Attack", "atk", Color("#f09a54")], ["Defence", "def", Color("#8fb4e0")], ["Speed", "spd", Color("#9fe0b0")], ["Focus", "focus", Color("#c8a0ee")]]:
@@ -396,12 +403,17 @@ static func _growth(m: GameMenu, col: Node, b: Dictionary, d: Dictionary) -> voi
 			m.toggle(), true, ok, "levelup"))     # the journal closes and the change is watched
 
 static func _care(m: GameMenu, col: Node, b: Dictionary, d: Dictionary) -> void:
-	for side in [["Likes", d.likes, Color("#6cc87a")], ["Dislikes", d.dislikes, Color("#d8705c")]]:
+	var any_lit := false
+	for side in [["Likes", d.likes, Color("#6cc87a"), MenuBook.holding(m, b.id, false, b)], ["Dislikes", d.dislikes, Color("#d8705c"), MenuBook.holding(m, b.id, true, b)]]:
 		var r := Kit.flow(col, 6)
 		var lead := Kit.label(r, side[0], 16, UI.FADED)
 		lead.custom_minimum_size = Vector2(70, 28)
 		lead.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		for x in side[1]: Kit.chip(r, DB.item_name(x) if DB.items.has(x) else x.replace("_", " ").capitalize(), "item:" + x if DB.items.has(x) else "", side[2])
+		for x: String in side[1]:
+			var said := MenuBook.taste(x)
+			Kit.taste_chip(r, said[1], said[0], side[2], x in side[3])
+		any_lit = any_lit or not side[3].is_empty()
+	Kit.label(col, "Lit ones are true here and now." if any_lit else "None of these holds here just now.", 16, UI.FADED, null, true)
 	Kit.heading(col, "Offer from your satchel")
 	var g := Kit.flow(col)
 	var any := false

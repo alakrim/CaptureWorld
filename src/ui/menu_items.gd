@@ -23,7 +23,7 @@ static func _split(m: GameMenu) -> Array:
 
 ## Big picture, name and a line, at the top of a card.
 static func _hero(card: Node, icon: String, name: String, under: String, desc: String, big := false) -> void:
-	var a := Kit.art(card, Vector2(0, 108), func(c: Control):
+	var a := Kit.art(card, Vector2(0, 58 if big else 108), func(c: Control):
 		var at := Vector2(c.size.x * 0.5, 54)
 		if big:
 			at = c.size * 0.5
@@ -154,25 +154,26 @@ static func _thing(m: GameMenu, grid: Node, i: String, lay: Dictionary) -> void:
 			m.again())
 	t.selected = i == m._item
 
-static func _recipe(m: GameMenu, at: Node, i: String, near: bool) -> void:
-	var it: Dictionary = DB.items[i]
-	var short: Array = it.recipe.keys().filter(func(k): return Game.count(k) < int(it.recipe[k]))
-	var t := Kit.tile(at, Vector2(0, 60), func(c: Kit.Tile):
-		var on: bool = c.selected
-		var ok := near and short.is_empty()
-		UI.plate(c, Rect2(Vector2.ONE, c.size - Vector2(2, 2)), Color("#2b4b40") if on else Color(UI.DEEP, 0.7), UI.BRASS.lightened(0.2) if on else Color(UI.BRASS, 0.22), 12.0)
-		UI.icon(c, "item:" + i, Vector2(29, 30), 40, Color(1, 1, 1, 1.0 if short.is_empty() else 0.55), false)
-		var name: String = it.name
-		var sz := 17 if UI.width(name, 17, UI.display()) <= c.size.x - 60.0 else 14
-		UI.text(c, Vector2(56, 26), name, sz, UI.CREAM if short.is_empty() else UI.FADED, 0, UI.display(), false)
-		var under := "Ready" if ok else ("You have the makings" if short.is_empty() else "Needs " + DB.item_name(short[0]) + (" +%d" % (short.size() - 1) if short.size() > 1 else ""))
-		UI.text(c, Vector2(56, 48), under, 15, UI.GOOD if ok else (UI.PARCH if short.is_empty() else Color("#d8907c")), 0, null, false),
+const TILE := Vector2(96, 124)     # a picture to read at a glance, its name beneath
+
+## A thing that can be made or raised: drawn large; dim while something is missing, ticked when it can be done now.
+static func _make_tile(m: GameMenu, at: Node, id: String, picture: String, name: String, short: bool, now: bool) -> Kit.Tile:
+	var t := Kit.tile(at, TILE, func(c: Kit.Tile):
+		var r := Rect2(Vector2(5, 0), Vector2(86, 86)).grow(-1)
+		UI.plate(c, r, Color("#35574a") if c.selected else Color(UI.DEEP, 0.72), UI.BRASS.lightened(0.2) if c.selected else Color(UI.BRASS, 0.55 if now else 0.3), 10.0)
+		UI.glow(c, r.get_center(), 38, 38, Color(0.8, 0.95, 0.85, 0.13))
+		UI.icon(c, picture, r.get_center(), 66, Color(1, 1, 1, 0.42 if short else 1.0), false)
+		if now:
+			UI.diamond(c, Vector2(18, 13), 10.0, Color("#2f6e48"), UI.CREAM, 1.2)
+			UI.icon(c, "check", Vector2(18, 13), 12, UI.CREAM, false)
+		var lines := UI.wrap(name, c.size.x, 16)
+		for k in mini(2, lines.size()): UI.text(c, Vector2(c.size.x * 0.5, 103 + k * 17.0), lines[k], 16, UI.CREAM if c.selected else (UI.FADED if short else UI.PARCH), 1, null, false),
 		func():
-			m._item = i
+			m._item = id
 			m.again())
-	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	t.selected = i == m._item
-	if i == Game.wanted("craft"): _task_mark(t)
+	t.selected = id == m._item
+	t.tooltip_text = name
+	return t
 
 # The small gold diamond that means a task, in a tile's corner.
 static func _task_mark(t: Control) -> void:
@@ -183,26 +184,35 @@ static func _task_mark(t: Control) -> void:
 	a.offset_right = -2
 	a.offset_bottom = 18
 
-## Ingredients as pictures, each with what you have against what is needed.
+## Ingredients as tiles side by side: the thing, what you have against what is needed, and its name.
 static func _costs(card: Node, cost: Dictionary) -> void:
 	Kit.heading(card, "Needs")
-	for k in cost:
+	var row := Kit.hbox(card, 6)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	var w := minf(96.0, floorf((CARD - 34.0 - 6.0 * (cost.size() - 1)) / cost.size()))
+	for k: String in cost:
 		var have := Game.count(k)
 		var need := int(cost[k])
 		var name := DB.item_name(k)
-		var a := Kit.art(card, Vector2(0, 48), func(c: Control):
+		var a := Kit.art(row, Vector2(w, 100), func(c: Control):
 			var ok := have >= need
-			UI.plate(c, Rect2(0, 0, c.size.x, 46), Color(UI.DEEP, 0.75), Color("#6cc87a", 0.7) if ok else Color("#d8705c", 0.85), 10.0)
-			UI.icon(c, "item:" + k, Vector2(26, 23), 34, Color(1, 1, 1, 1.0 if ok else 0.6), false)
-			var n := "%d / %d" % [have, need]
-			var nw := UI.width(n, 19, UI.bold())
-			var sz := 18 if UI.width(name, 18) <= c.size.x - 62.0 - nw else 15
-			UI.text(c, Vector2(50, 29), name, sz, UI.CREAM, 0, null, false)
-			UI.text(c, Vector2(c.size.x - 12, 30), n, 19, UI.GOOD if ok else Color("#ff9d86"), 2, UI.bold(), false))
-		a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		a.tooltip_text = name
+			var tc := Color("#6cc87a") if ok else Color("#ff9d86")
+			UI.plate(c, Rect2(1, 0, c.size.x - 2, 66), Color(UI.DEEP, 0.75), Color(tc, 0.8), 9.0)
+			UI.icon(c, "item:" + k, Vector2(c.size.x * 0.5, 25), 38, Color(1, 1, 1, 1.0 if ok else 0.6), false)
+			var n := "%d/%d" % [mini(have, 999), need]
+			var x := (c.size.x - UI.width(n, 17, UI.bold()) - 15.0) * 0.5
+			UI.icon(c, "check" if ok else "cross", Vector2(x + 6, 53), 12, tc, false)      # a shape as well as a colour
+			UI.text(c, Vector2(x + 15, 59), n, 17, tc.lightened(0.2), 0, UI.bold(), false)
+			var lines := UI.wrap(name, c.size.x, 16)
+			for i in mini(2, lines.size()): UI.text(c, Vector2(c.size.x * 0.5, 81 + i * 16.0), lines[i], 16, UI.PARCH, 1, null, false))
+		a.tooltip_text = "%s: %d of %d" % [name, have, need]
 
-## Recipes as named rows: what can be made now first, then the rest by the station that makes them.
+## The thing to be made, large, what it takes, and one button that stays put.
+static func _bench(card: VBoxContainer, icon: String, name: String, under: String, desc: String, cost: Dictionary) -> void:
+	_hero(card, icon, name, under, desc, true)
+	_costs(card, cost)
+
+## Tiles by station: the task's first, then what can be made now, then the rest.
 static func craft(m: GameMenu) -> void:
 	var st: Dictionary = m.main.stations()
 	m.note("Beside you: " + (", ".join(st.keys()) if st.size() else "no campfire, workbench or forge"))
@@ -223,23 +233,20 @@ static func craft(m: GameMenu) -> void:
 	if not m._item in all: m._item = groups[0][1][0]      # the task's, else the first that can be made
 	for group in groups:
 		Kit.heading(shelf, group[0])
-		var f := GridContainer.new()
-		f.columns = 3
-		f.add_theme_constant_override("h_separation", 8)
-		f.add_theme_constant_override("v_separation", 8)
-		f.mouse_filter = Control.MOUSE_FILTER_PASS
-		shelf.add_child(f)
-		for i in group[1]: _recipe(m, f, i, st.has(DB.items[i].station))
+		var f := Kit.flow(shelf, GAP)
+		for i: String in group[1]:
+			var it: Dictionary = DB.items[i]
+			var t := _make_tile(m, f, i, "item:" + i, it.name, not Game.can_pay(it.recipe), st.has(it.station) and Game.can_pay(it.recipe))
+			if i == asked: _task_mark(t)
 	m.keep_scroll("craft", shelf)
 	var id: String = m._item
 	var it: Dictionary = DB.items[id]
-	var col := Kit.scroll(card)
-	_hero(col, "item:" + id, it.name, "you carry %d" % Game.count(id), it.desc)
-	_costs(col, it.recipe)
+	_bench(card, "item:" + id, it.name, "you carry %d" % Game.count(id), it.desc, it.recipe)
 	var near: bool = st.has(it.station)
-	Kit.button(card, "Craft" if near else "Stand by a %s" % it.station, func():
+	var paid := Game.can_pay(it.recipe)
+	Kit.thumb(Kit.button(card, ("Craft" if paid else "Something is missing") if near else "Stand by a %s" % it.station, func():
 		Game.craft(id)
-		m.again(), true, near and Game.can_pay(it.recipe), STATION.get(it.station, "hammer"))
+		m.again(), true, near and paid, STATION.get(it.station, "hammer")))
 
 static func build(m: GameMenu) -> void:
 	m.note("%d of 60 standing" % Game.P.built.size())
@@ -252,27 +259,21 @@ static func build(m: GameMenu) -> void:
 	order += DB.structures.keys().filter(func(i): return not i in order)
 	if not DB.structures.has(m._item): m._item = order[0]
 	Kit.heading(shelf, "It goes up right in front of you")
-	var f := Kit.flow(shelf, 10)
-	for i in order:
-		var box := Kit.vbox(f, 2)
-		var ok := Game.can_pay(DB.structures[i].cost)
-		var t := Kit.item_tile(box, i, "", i == m._item, func():
-			m._item = i
-			m.again(), not ok, 96.0)
+	var f := Kit.flow(shelf, GAP)
+	for i: String in order:
+		var paid := Game.can_pay(DB.structures[i].cost)
+		var t := _make_tile(m, f, i, "build:" + i, DB.structures[i].name, not paid, paid)
 		if i == asked: _task_mark(t)
-		var l := Kit.label(box, DB.structures[i].name, 14, UI.PARCH if ok else UI.FADED)
-		l.custom_minimum_size.x = 96
-		l.clip_text = true
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	Kit.button(shelf, "Pack up the nearest (returns half)", func():
+	Kit.thumb(Kit.button(shelf, "Pack up the nearest (returns half)", func():
 		m.main.pack_up()
-		m.again(), false, Game.P.built.size() > 0, "chest").size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		m.again(), false, Game.P.built.size() > 0, "chest")).size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	m.keep_scroll("build", shelf)
 	var id: String = m._item
 	var d: Dictionary = DB.structures[id]
-	var col := Kit.scroll(card)
-	_hero(col, "build:" + id, d.name, "", d.desc)
-	_costs(col, d.cost)
-	Kit.button(card, "Build here", func():
+	# say beforehand why it cannot go up here
+	var why: String = m.main.build_spot(id)[1]
+	_bench(card, "build:" + id, d.name, "", why if why != "" else d.desc, d.cost)
+	var paid := Game.can_pay(d.cost)
+	Kit.thumb(Kit.button(card, "Something is missing" if not paid else ("No room here" if why != "" else "Build here"), func():
 		m.main.build(id)
-		m.again(), true, Game.can_pay(d.cost), "build")
+		m.again(), true, paid and why == "", "build"))

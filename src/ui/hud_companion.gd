@@ -61,6 +61,11 @@ func _draw() -> void:
 	var bond := clampf(st.bond, 0.0, 1.0)
 	if bond > 0.001: UI.block(self, Rect2(at.x - 23, at.y + 16, 56.0 * bond, 4), UI.BOND.lightened(0.12))
 	UI.gem(self, lv, 13.0, Color(UI.INK, 0.96), UI.BRASS)
+	var at_best: String = st.get("trait", "")
+	if at_best != "":        # one quiet mark while its trait is at work
+		var spot := c + Vector2(-R * 0.74, -R * 0.62)
+		UI.gem(self, spot, 11.0, Color(UI.INK, 0.94), Color(UI.BRASS, 0.75))
+		UI.icon(self, at_best, spot, 14.0, UI.BRASS.lightened(0.45), false)
 	var next: float = st.get("next", -1.0)
 	if next >= 0.0: draw_arc(c, R + 6.0 + next * 9.0, 0, TAU, 64, Color(1.0, 0.88, 0.5, 1.0 - next * 0.8), 3.0 - next * 1.5, true)
 	UI.icon(self, "heart", at + Vector2(-32, 18), 10.0, UI.BOND)

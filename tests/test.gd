@@ -302,6 +302,8 @@ func guide() -> void:
 	await holding()
 	await second_look()
 	await camp_grid()
+	await own_way()
+	await benches()
 	await pads()
 
 ## The big moments wait for quiet, take the lens, give it back on a tap; without a picture they are words.
@@ -770,3 +772,59 @@ func camp_grid() -> void:
 	ok(M.menu.visible and not M.menu._box, "back leaves the camp, not the journal")
 	M.menu.toggle()
 	Game.P.box.assign(was)
+
+# the beast's own way, what it likes here and now, its remedy, its quiet mark, and what a task gives
+func own_way() -> void:
+	calm(); await frames(10)
+	var b: Dictionary = Game.active_beast()
+	var c: Beast = M.player.companion
+	ok(c != null and DB.beasts.values().all(func(d): return Kit.TRAIT_ICON.has(d.ability.id)), "every kind of trait has its mark")
+	if c == null: return
+	Game.P.caught[b.id] = 1; Game.P.seen[b.id] = true
+	M.menu.open("Beasts"); M.menu._sel = b.uid; M.menu._part = 3; M.menu.again(); await frames(3)
+	var chips := M.menu.body.find_children("*", "Control", true, false).filter(func(q): return q.has_meta("lit"))
+	var d: Dictionary = DB.beasts[b.id]
+	ok(chips.size() == d.likes.size() + d.dislikes.size(), "every like and dislike is a chip")
+	ok(chips.filter(func(q): return q.get_meta("lit")).size() == Nature.liked(b.id, c.global_position, false, c).size() + Nature.liked(b.id, c.global_position, true, c).size(), "the ones that hold here are lit")
+	Game.P.inv["clear_tonic"] = 1; c.status["poison"] = 8.0; M.menu.again(); await frames(3)
+	var give := M.menu.body.find_children("*", "Button", true, false).filter(func(q): return (q as Button).text.begins_with("Ailing"))
+	ok(give.size() == 1 and not give[0].disabled, "an ailing companion's remedy stands on its page")
+	if not give.is_empty(): give[0].pressed.emit()
+	await frames(3); ok(c.status.is_empty() and Game.count("clear_tonic") == 0, "and it clears the ailment")
+	M.menu.toggle(); await frames(3)
+	Game.P.inv["clear_tonic"] = 1; c.status["poison"] = 8.0; M.hud._war = true; M.hud._feed_buttons(0.016)
+	ok(M.hud._b.tonic.visible, "in a fight the tonic is at hand")
+	c.status.clear(); M.hud._feed_buttons(0.016)
+	ok(not M.hud._b.tonic.visible, "and gone when nothing ails")
+	Game.P.inv.erase("clear_tonic")
+	var was: Dictionary = c.def
+	c.def = DB.beasts.gelipeep; c.husk_t = -1.0; M.hud._feed_buttons(0.016)
+	ok(M.hud._b.beast.st.get("trait", "") != "", "a ready husk shows its quiet mark")
+	c.husk_t = 9.0; M.hud._feed_buttons(0.016)
+	ok(M.hud._b.beast.st.get("trait", "") == "", "and not while it grows back")
+	c.def = was
+	var q: Dictionary = DB.quest_by_id["m01"]
+	M.dialog.say("Elder Maren", q.done, [["Thank you"]], q.reward); await frames(3)
+	ok(M.dialog._gift.visible and M.dialog._gift.get_child_count() == 1 + q.reward.items.size(), "what the task gives is shown with the thanks")
+	M.dialog.close()
+
+# craft and camp: large tiles, what is missing shown as have and need, one button in reach at the largest text
+func benches() -> void:
+	calm()
+	var was: Dictionary = Game.P.inv.duplicate()
+	Game.P.settings["ui"] = 1.45; Game.apply_ui(); await frames(3)
+	for tab in ["Craft", "Build"]:
+		M.menu.open(tab)
+		for id in (DB.items.keys().filter(func(i): return not DB.items[i].recipe.is_empty()) if tab == "Craft" else DB.structures.keys()):
+			M.menu._item = id; M.menu.again(); await frames(2)
+			var big := M.menu.body.find_children("*", "Button", true, false).filter(func(q): return (q as Button).text != "" and not (q as Button).text.begins_with("Pack up"))
+			var low := 0.0
+			for q: Button in big: low = maxf(low, q.get_global_rect().end.y)
+			if low > M.menu.get_viewport_rect().size.y - 12.0 or big.is_empty(): ok(false, "%s %s: the button is off the screen (%d)" % [tab, id, low])
+	ok(true, "every recipe and structure keeps its button on screen")
+	walk("the benches")
+	Game.P.inv.clear(); M.menu.open("Craft"); M.menu._item = "salve"; M.menu.again(); await frames(2)
+	var tips := M.menu.body.find_children("*", "Control", true, false).filter(func(q): return (q as Control).tooltip_text.ends_with("of %d" % DB.items.salve.recipe.fibre))
+	ok(not tips.is_empty(), "what is missing is a tile with have and need")
+	M.menu.toggle()
+	Game.P.inv.assign(was); Game.P.settings.erase("ui"); Game.apply_ui()

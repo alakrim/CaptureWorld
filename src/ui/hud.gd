@@ -104,7 +104,7 @@ func _ready() -> void:
 	_touchp = HudTouch.new()
 	_touchp.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_rest.add_child(_touchp)
-	for k in ["beast", "m0", "m1", "m2", "m3", "throw", "bait", "lock", "jump", "dodge", "crouch", "ride", "menu", "photo"]:
+	for k in ["beast", "m0", "m1", "m2", "m3", "throw", "bait", "lock", "jump", "dodge", "crouch", "ride", "tonic", "menu", "photo"]:
 		var b: HudButton = HudCompanion.new() if k == "beast" else HudButton.new()
 		b.visible = false
 		_rest.add_child(b)
@@ -177,7 +177,7 @@ func _layout() -> void:
 		btns["m%d" % i] = B.call(at.x, at.y, 30.0)
 	btns.merge({"throw": B.call(-258, -48, 40.0), "bait": B.call(-268, -140, 25.0), "lock": B.call(-220, -200, 25.0),
 		"jump": B.call(-42, -268, 27.0), "dodge": B.call(-108, -266, 23.0), "crouch": B.call(-176, -262, 21.0),
-		"ride": B.call(-42, -334, 22.0), "menu": {"pos": Vector2(size.x - 42, 38), "r": 24.0},
+		"ride": B.call(-42, -334, 22.0), "tonic": B.call(-252, -266, 25.0), "menu": {"pos": Vector2(size.x - 42, 38), "r": 24.0},
 		"photo": {"pos": Vector2(size.x - 42, 94), "r": 21.0}})
 	# left-handed: the action cluster changes sides, the satchel stays in its corner
 	var flip := Game.lefty()
@@ -334,6 +334,14 @@ func _put(k: String, state: Dictionary, dt: float, shown := true) -> void:
 	n.set_down(k in held.values())
 	n.refresh(state, dt)
 
+## The companion's signature trait, when it is one that comes and goes and is here now.
+static func _trait_mark(c: Beast) -> String:
+	if c.dead: return ""
+	match Traits.id(c):
+		"haunt": return Kit.TRAIT_ICON.haunt if c.at_home else ""
+		"husk": return Kit.TRAIT_ICON.husk if c.husk_t <= 0.0 else ""
+	return ""
+
 func _feed_buttons(dt: float) -> void:
 	var P: Dictionary = Game.P
 	var c := pl.companion
@@ -355,6 +363,7 @@ func _feed_buttons(dt: float) -> void:
 			face.queue_redraw()
 		_put("beast", {"name": Game.bname(b), "level": int(b.level), "tint": DB.el_color(d.elements[0]), "hp": snappedf(b.hp / float(Rules.stat(b, "hp")), 0.01),
 			"bond": snappedf(float(b.bond) / 100.0, 0.02), "on": alive and c.order_target != null and is_instance_valid(c.order_target),
+			"trait": _trait_mark(c) if alive else "",
 			"next": _beat() if alive and not c.dead and is_instance_valid(pl.lock) and c.order_target == null and not c.hold_fire else -1.0}, dt)
 		for i in 4:
 			var key := "m%d" % i
@@ -372,6 +381,9 @@ func _feed_buttons(dt: float) -> void:
 		"next": _beat() if stones > 0 and is_instance_valid(pl.lock) and not pl.lock.echo and pl.lock.hp_ratio() < 0.3 else -1.0}, dt)
 	var baits := Game.count(bait_i)
 	_put("bait", {"icon": "item:" + bait_i, "tint": UI.INK, "count": baits, "dim": baits == 0 or not (_wild or _war), "zoom": 1.25}, dt)
+	# a remedy at hand, only in a fight and only while the companion ails
+	var ails := _war and not b.is_empty() and Game.count("clear_tonic") > 0 and Game.can_cure(b)
+	_put("tonic", {"icon": "item:clear_tonic", "tint": UI.INK, "count": Game.count("clear_tonic"), "zoom": 1.25, "on": true}, dt, ails)
 	_put("lock", {"icon": "lock", "tint": UI.INK, "on": pl.lock != null}, dt, _wild or _war)
 	_put("jump", {"icon": "jump", "tint": UI.INK}, dt)
 	var danger := CombatMarks.attackers(pl).any(func(b): return b.target == pl and b._cast > 0.0)
@@ -514,5 +526,7 @@ func act(k: String) -> void:
 		"use": main.interact()
 		"throw": main.throw_stone(stone)
 		"bait": main.throw_bait(bait_i)
+		"tonic":
+			if Game.use_on(Game.active_beast(), "clear_tonic"): main.sync_companion()
 		"beast": main.order_toggle()
 		"m0", "m1", "m2", "m3": main.order_move(int(k[1]))

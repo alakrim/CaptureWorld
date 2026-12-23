@@ -160,6 +160,39 @@ static func heading(p: Node, t: String) -> void:
 	a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 ## A named chip with an icon, for elements, habits and requirements.
+## A mark for each kind of signature trait.
+const TRAIT_ICON := {"haunt": "pin", "shelter": "build:tent", "thorns": "kind:area", "patience": "el:stone", "last_stand": "heart", "fury": "st:burn", "ambush": "crouch", "cruel": "kind:melee",
+	"lingering": "st:poison", "clean": "check", "mend": "kind:heal", "quick": "sprint", "arc": "el:volt", "toll": "st:daze", "drain": "st:bleed", "dive": "down", "mirage": "st:blind",
+	"kinship": "coop", "forager": "gather", "fleet": "ride", "hush": "crouch", "charm": "bondstone", "keen": "lock", "diligent": "hammer", "husk": "el:frost", "reflect": "back"}
+
+## A beast's signature trait: its mark, its name and one line about it.
+static func trait_card(p: Node, ab: Dictionary) -> Art:
+	var a := art(p, Vector2(0, 62), func(c: Control):
+		var lines := UI.wrap(ab.text, c.size.x - 62.0, 16)
+		var h := maxf(58.0, 30.0 + lines.size() * 19.0 + 8.0)
+		if c.custom_minimum_size.y < h: c.custom_minimum_size.y = h
+		UI.plate(c, Rect2(0, 0, c.size.x, h - 2.0), Color(UI.DEEP, 0.6), Color(UI.BRASS, 0.5), 10.0)
+		UI.diamond(c, Vector2(28, h * 0.5 - 1.0), 20.0, Color("#2b4b40"), UI.BRASS, 1.4)
+		UI.icon(c, TRAIT_ICON.get(ab.id, "star5"), Vector2(28, h * 0.5 - 1.0), 22, UI.CREAM, false)
+		UI.text(c, Vector2(54, 24), ab.name, 19, UI.BRASS.lightened(0.45), 0, UI.display(), false)
+		for i in lines.size(): UI.text(c, Vector2(54, 45 + i * 19.0), lines[i], 16, UI.PARCH, 0, null, false))
+	a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return a
+
+## A like or a dislike; `lit` when it holds here and now: filled, ringed and marked, not by colour alone.
+static func taste_chip(p: Node, t: String, icon: String, col: Color, lit: bool) -> Art:
+	var w := UI.width(t, 16, UI.bold()) + (38.0 if icon != "" else 18.0) + (16.0 if lit else 0.0)
+	var a := art(p, Vector2(w, 30), func(c: Control):
+		if lit: UI.glow(c, c.size * 0.5, c.size.x * 0.6, 24, Color(col, 0.4))
+		UI.plate(c, Rect2(Vector2.ZERO, c.size), Color(col.darkened(0.55), 0.98) if lit else Color(UI.DEEP, 0.7), col.lightened(0.4) if lit else Color(col, 0.4), 8.0)
+		var shade: float = 1.0 if lit else 0.75
+		if icon.begins_with("item:"): UI.icon(c, icon, Vector2(16, 15), 24, Color(1, 1, 1, shade), false)
+		elif icon != "": UI.icon(c, icon, Vector2(16, 15), 17, Color(col.lightened(0.45), shade), false)
+		UI.text(c, Vector2(29 if icon != "" else 9, 21), t, 16, UI.CREAM if lit else Color(col.lightened(0.5), 0.85), 0, UI.bold(), false)
+		if lit: UI.diamond(c, Vector2(c.size.x - 10, 15), 4.5, UI.CREAM))
+	a.set_meta("lit", lit)
+	return a
+
 static func chip(p: Node, t: String, icon: String, col: Color, sz := 16) -> Art:
 	var w := UI.width(t, sz, UI.bold()) + (38.0 if icon != "" else 18.0)
 	return art(p, Vector2(w, 30), func(c: Control):

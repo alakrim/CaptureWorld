@@ -7,6 +7,7 @@ const LOOKS := {"Elder Maren": "npc_elder", "Tovik the smith": "npc_smith", "Ise
 var on_close: Callable
 var _l: Label
 var _c: HBoxContainer
+var _gift: HFlowContainer
 var _panel: PanelContainer
 var _shade: TextureRect
 var _face: Control
@@ -52,6 +53,11 @@ func _ready() -> void:
 	_l.add_theme_constant_override("line_spacing", 3)
 	_l.add_theme_color_override("font_color", UI.CREAM)
 	v.add_child(_l)
+	_gift = HFlowContainer.new()      # what a finished task gives, shown with the thanks
+	_gift.add_theme_constant_override("h_separation", 8)
+	_gift.add_theme_constant_override("v_separation", 6)
+	_gift.mouse_filter = MOUSE_FILTER_IGNORE
+	v.add_child(_gift)
 	_c = HBoxContainer.new()
 	_c.alignment = BoxContainer.ALIGNMENT_END
 	_c.add_theme_constant_override("separation", 12)
@@ -64,13 +70,20 @@ func _ready() -> void:
 	add_child(_face)
 	resized.connect(_place)
 
-func say(who: String, text: String, choices: Array) -> void:
+func say(who: String, text: String, choices: Array, reward: Dictionary = {}) -> void:
 	var fresh := not visible
 	visible = true
 	Kit.inset(self, _shade)
 	_who = who
 	_l.text = text
 	_portrait(who)
+	for c in _gift.get_children():
+		_gift.remove_child(c)
+		c.queue_free()
+	_gift.visible = not reward.is_empty()
+	if not reward.is_empty():
+		Kit.chip(_gift, "+%d experience" % int(reward.xp), "levelup", Color("#ffe08a"), 17)
+		for k: String in reward.items: Kit.chip(_gift, "%d × %s" % [int(reward.items[k]), DB.item_name(k)], "item:" + k, Color("#e8c878"), 17)
 	for c in _c.get_children():
 		_c.remove_child(c)
 		c.queue_free()

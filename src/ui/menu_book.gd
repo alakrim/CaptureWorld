@@ -61,14 +61,18 @@ static func taste(key: String) -> Array:
 	return ["star5", key.replace("_", " ").capitalize()]
 
 # A row of small pictures with their words; what is not yet learned stays a dark shape.
-static func _tastes(col: Node, keys: Array, good: bool, known: bool) -> void:
+static func _tastes(col: Node, keys: Array, good: bool, known: bool, lit: Array = []) -> void:
 	var row := Kit.flow(col, 4)
 	for key: String in keys:
 		var t := taste(key)
 		var words := UI.wrap(t[1], 96.0, 16) if known else PackedStringArray(["?"])
+		var on: bool = key in lit
 		Kit.art(row, Vector2(100, 84 if known else 52), func(c: Control):
 			var at := Vector2(c.size.x * 0.5, 24)
 			var tc := Color("#7fe0a0") if good else Color("#ff9079")
+			if on:
+				UI.glow(c, at, 40, 36, Color(tc, 0.6))
+				UI.diamond(c, at, 29.0, Color(0, 0, 0, 0), UI.CREAM, 2.0)
 			UI.diamond(c, at, 24.0, Color(tc.darkened(0.75), 0.95) if known else Color("#0b1714"), Color(tc, 0.85) if known else Color(UI.CREAM, 0.18), 1.4)
 			if known: UI.icon(c, t[0], at, 28, Color.WHITE if (t[0] as String).begins_with("item:") else tc.lightened(0.45), false)
 			else: UI.icon(c, t[0], at, 28, Color(0, 0.02, 0.02, 0.0), false)
@@ -90,6 +94,12 @@ static func _kin(col: Node, lead: String, ids: Array) -> void:
 	for i: String in ids:
 		var seen: bool = Game.P.seen.has(i)
 		Kit.chip(row, DB.beasts[i].name if seen else "Not yet met", "paw", Color("#c8b088") if seen else Color("#7a8a84"))
+
+## Which of its likes (or dislikes) hold where the beast, or else the Warden, stands now.
+static func holding(m: GameMenu, id: String, bad: bool, b: Dictionary = {}) -> Array:
+	var c := Traits.beside()
+	if c != null and c.data.uid == b.get("uid", ""): return Nature.liked(id, c.global_position, bad, c)
+	return Nature.liked(id, m.main.player.global_position, bad)
 
 ## The beasts that can be leafed through from here, in the order of the list left behind.
 static func leaves(land: String) -> Array:
@@ -151,10 +161,16 @@ static func _entry(m: GameMenu, id: String) -> void:
 	Kit.thumb(Kit.button(col, "All beasts", func():
 		m._sel = ""
 		m.again(), false, true, "back"))
+	if d.has("ability"):
+		if got: Kit.trait_card(col, d.ability)
+		else: Kit.label(col, "Bond one to learn its own way.", 16, UI.FADED, null, true)
+	var likes := holding(m, id, false) if known else []
+	var shuns := holding(m, id, true) if known else []
 	Kit.heading(col, "Likes")
-	_tastes(col, d.likes, true, known)
+	_tastes(col, d.likes, true, known, likes)
 	Kit.heading(col, "Shuns")
-	_tastes(col, d.dislikes, false, known)
+	_tastes(col, d.dislikes, false, known, shuns)
+	if not likes.is_empty() or not shuns.is_empty(): Kit.label(col, "Ringed and bright: true where you stand now.", 16, UI.FADED, null, true)
 	Kit.heading(col, "Habits")
 	if known:
 		var h := Kit.flow(col, 6)

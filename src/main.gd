@@ -306,7 +306,7 @@ func _talk(n: Dictionary) -> void:
 	if n.id == "npc_trader":
 		var line: String = Trade.LATE if Game.P.clock > Trade.UNTIL - 0.04 else Trade.GREET[(int(Game.P.day) / Trade.EVERY) % Trade.GREET.size()]
 		dialog.say(who, line, [["Barter", func(): menu.open("Trade")], ["Farewell"]]); return
-	for id in Game.P.quests: var q: Dictionary = DB.quest_by_id[id]; if q.giver == n.id and Game.quest_complete(id): dialog.say(who, q.done if q.done != "" else "Good. I had a feeling about you, and I am rarely glad about those.", [["Thank you", func(): Game.quest_turn_in(id)]]); return
+	for id in Game.P.quests: var q: Dictionary = DB.quest_by_id[id]; if q.giver == n.id and Game.quest_complete(id): dialog.say(who, q.done if q.done != "" else "Good. I had a feeling about you, and I am rarely glad about those.", [["Thank you", func(): Game.quest_turn_in(id)]], q.reward); return
 	for q in DB.quests: if q.giver == n.id and Game.quest_available(q): dialog.say(who, q.intro, [["I will do it", func(): Game.quest_start(q.id)], ["Not now"]]); return
 	for id in Game.P.quests: var q: Dictionary = DB.quest_by_id[id]; if q.giver == n.id: dialog.say(who, "Still working on \"%s\"? Take your time. The beasts do." % q.name, [["On my way"]]); return
 	if knocked: dialog.say(who, "Late to be knocking, Warden. Speak low, the village sleeps.", [["Good night"]]); return
