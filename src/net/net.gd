@@ -102,7 +102,7 @@ func ask_bond(nid: int, c: float, who: Bonding) -> void: _pending = who; bond.rp
 	var id := multiplayer.get_remote_sender_id(); var b: Beast = Game.world.eco.by_nid(nid); if b == null or b.dead or b.bonding or b.echo or b.kind != Beast.WILD: bonded.rpc_id(id, false, {}); return
 	var ok := randf() < clampf(c, 0.0, 0.92)
 	if ok: var d: Dictionary = b.data.duplicate(true); b.dead = true; Game.world.eco.shift_abundance(d.id, -0.06); b.queue_free(); bonded.rpc_id(id, true, d)
-	else: b.wary += 1; b._provoked(Game.world.eco.persons.get(id)); b.enraged = 16.0; bonded.rpc_id(id, false, {})
+	else: b.wary += 1; b.settled = 0.0; b._provoked(Game.world.eco.persons.get(id)); b.enraged = 16.0; bonded.rpc_id(id, false, {})
 @rpc("authority", "reliable") func bonded(ok: bool, d: Dictionary) -> void: if _pending and is_instance_valid(_pending): _pending.settle(ok, d)
 func bait(item: String, p: Vector3) -> void:
 	if is_authority(): Game.world.eco.drop_bait(item, p)

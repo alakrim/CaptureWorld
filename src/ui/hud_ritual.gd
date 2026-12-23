@@ -94,6 +94,18 @@ func _draw() -> void:
 	UI.text(self, Vector2(W * 0.5, 30), "HOLDING", 14, UI.BRASS.lightened(0.3), 1, UI.bold())
 	UI.text(self, Vector2(W * 0.5, 60), rit.beast.def.name, 30, UI.CREAM, 1, UI.display())
 	UI.rule(self, Vector2(W * 0.5, 70), 140.0, Color(UI.BRASS, 0.9))
+	# why the odds stand so: the same tags as before the throw
+	var tags := rit.why.slice(0, 3)
+	var wide := 0.0
+	for r in tags: wide += UI.width(r.text, 16, UI.bold()) + 40.0
+	var x := W * 0.5 - (wide - 6.0) * 0.5
+	for r in tags:
+		var tw := UI.width(r.text, 16, UI.bold()) + 34.0
+		var tc: Color = Color("#7fe0a0") if r.good else Color("#ff9079")
+		UI.plate(self, Rect2(x, 80, tw, 27), Color(tc.darkened(0.72), 0.92), Color(tc, 0.8), 8.0)
+		UI.icon(self, r.icon, Vector2(x + 15, 93.5), 17.0, tc.lightened(0.25), false)
+		UI.text(self, Vector2(x + 27, 99), r.text, 16, tc.lightened(0.55), 0, UI.bold(), false)
+		x += tw + 6.0
 	# three gems
 	var gy := H - 74.0
 	for i in 3:

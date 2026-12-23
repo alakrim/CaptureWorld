@@ -146,22 +146,27 @@ static func strip(p: Node, h: float, gap := 8) -> HBoxContainer:
 	p.add_child(s)
 	return hbox(s, gap)
 
+const THUMB := 64.0     # tall enough for a thumb on a small phone
+static func thumb(b: Button) -> Button:
+	b.custom_minimum_size.y = THUMB
+	return b
+
 ## Small brass heading with a hairline running on.
 static func heading(p: Node, t: String) -> void:
 	var a := art(p, Vector2(0, 22), func(c: Control):
-		var w := UI.text(c, Vector2(2, 16), t.to_upper(), 14, UI.BRASS.lightened(0.2), 0, UI.bold(), false)
+		var w := UI.text(c, Vector2(2, 16), t.to_upper(), 16, UI.BRASS.lightened(0.2), 0, UI.bold(), false)
 		UI.diamond(c, Vector2(w + 14, 11), 3.0, UI.BRASS)
 		c.draw_polyline_colors(PackedVector2Array([Vector2(w + 20, 11), Vector2(c.size.x, 11)]), PackedColorArray([Color(UI.BRASS, 0.6), Color(UI.BRASS, 0.0)]), 1.0))
 	a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 ## A named chip with an icon, for elements, habits and requirements.
-static func chip(p: Node, t: String, icon: String, col: Color, sz := 15) -> Art:
+static func chip(p: Node, t: String, icon: String, col: Color, sz := 16) -> Art:
 	var w := UI.width(t, sz, UI.bold()) + (38.0 if icon != "" else 18.0)
-	return art(p, Vector2(w, 28), func(c: Control):
+	return art(p, Vector2(w, 30), func(c: Control):
 		UI.plate(c, Rect2(Vector2.ZERO, c.size), Color(UI.DEEP, 0.75), Color(col, 0.75), 8.0)
-		if icon.begins_with("item:"): UI.icon(c, icon, Vector2(16, 14), 24, Color.WHITE, false)
-		elif icon != "": UI.icon(c, icon, Vector2(16, 14), 16, col.lightened(0.35), false)
-		UI.text(c, Vector2(29 if icon != "" else 9, 19), t, sz, col.lightened(0.55), 0, UI.bold(), false))
+		if icon.begins_with("item:"): UI.icon(c, icon, Vector2(16, 15), 24, Color.WHITE, false)
+		elif icon != "": UI.icon(c, icon, Vector2(16, 15), 17, col.lightened(0.35), false)
+		UI.text(c, Vector2(29 if icon != "" else 9, 21), t, sz, col.lightened(0.55), 0, UI.bold(), false))
 
 static func element_chip(p: Node, e: String) -> void:
 	chip(p, DB.elements.names[e], "el:" + e, DB.el_color(e))
@@ -174,7 +179,7 @@ static func item_tile(p: Node, id: String, count: String, on: bool, on_press: Ca
 		UI.glow(c, c.size * 0.5, side * 0.44, side * 0.44, Color(0.8, 0.95, 0.85, 0.13))
 		var name := "item:" + id if UI.has_icon("item:" + id) else "build:" + id
 		UI.icon(c, name, c.size * 0.5 + Vector2(0, -3 if count != "" else 0), side * 0.7, Color(1, 1, 1, 0.58 if dim else 1.0), false)
-		if count != "": UI.text(c, Vector2(c.size.x - 7, c.size.y - 7), count, 15, UI.CREAM, 2, UI.bold()), on_press)
+		if count != "": UI.text(c, Vector2(c.size.x - 7, c.size.y - 7), count, 17, UI.CREAM, 2, UI.bold()), on_press)
 	t.selected = on
 	return t
 
@@ -204,7 +209,7 @@ static func hearts(p: Node, bond: float) -> Art:
 ## A labelled bar, `v` of `top`.
 static func stat(p: Node, name: String, value: String, v: float, col: Color) -> void:
 	var a := art(p, Vector2(160, 22), func(c: Control):
-		UI.text(c, Vector2(0, 16), name, 15, UI.FADED, 0, null, false)
+		UI.text(c, Vector2(0, 16), name, 16, UI.FADED, 0, null, false)
 		UI.bar(c, Rect2(84, 7, c.size.x - 84 - 54, 8), v, col)
 		UI.text(c, Vector2(c.size.x, 16), value, 16, UI.CREAM, 2, UI.bold(), false))
 	a.size_flags_horizontal = Control.SIZE_EXPAND_FILL

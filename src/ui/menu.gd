@@ -43,8 +43,8 @@ func _ready() -> void:
 	var rail := VBoxContainer.new()
 	rail.set_anchors_and_offsets_preset(PRESET_LEFT_WIDE)
 	rail.offset_right = RAIL
-	rail.offset_top = 8
-	rail.offset_bottom = -8
+	rail.offset_top = 0
+	rail.offset_bottom = 0
 	rail.add_theme_constant_override("separation", 0)
 	add_child(rail)
 	for i in TABS.size():
@@ -59,14 +59,14 @@ func _ready() -> void:
 	_head.set_anchors_and_offsets_preset(PRESET_TOP_WIDE)
 	_head.offset_left = RAIL + 10
 	_head.offset_bottom = 58
-	var close := Kit.tile(self, Vector2(48, 48), func(c: Kit.Tile):
+	var close := Kit.tile(self, Vector2(64, 62), func(c: Kit.Tile):
 		UI.diamond(c, c.size * 0.5, 23.0, Color(UI.DEEP, 0.85), Color(UI.BRASS, 0.8))
 		UI.icon(c, "cross", c.size * 0.5, 20, UI.CREAM, false), toggle)
 	close.set_anchors_and_offsets_preset(PRESET_TOP_RIGHT)
-	close.offset_left = -62
-	close.offset_top = 6
-	close.offset_right = -14
-	close.offset_bottom = 54
+	close.offset_left = -72
+	close.offset_top = 0
+	close.offset_right = -8
+	close.offset_bottom = 62
 	_page = MarginContainer.new()
 	_page.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_page.offset_left = RAIL + 10
@@ -87,8 +87,8 @@ func _draw_tab(c: Kit.Tile, icon: String, t: String) -> void:
 	if on:
 		UI.glow(c, mid, 46, 34, Color(1.0, 0.85, 0.5, 0.28))
 		UI.plate(c, Rect2(8, 2, c.size.x - 12, c.size.y - 4), Color("#d9b266"), UI.CREAM, 12.0)
-		UI.icon(c, icon, mid + Vector2(0, -7), 24, UI.DEEP, false)
-		UI.text(c, mid + Vector2(0, 18), t, 14, UI.DEEP, 1, UI.bold(), false)
+		UI.icon(c, icon, mid + Vector2(0, -8), 24, UI.DEEP, false)
+		UI.text(c, mid + Vector2(0, 19), t, 16, UI.DEEP, 1, UI.bold(), false)
 	else:
 		UI.icon(c, icon, mid, 27, Color(UI.PARCH, 0.66))
 
@@ -96,7 +96,7 @@ func _draw_head(c: Control) -> void:
 	var w := UI.text(c, Vector2(6, 40), TITLES[tab], 32, UI.CREAM, 0, UI.display(), false)
 	UI.diamond(c, Vector2(w + 24, 30), 4.0, UI.BRASS)
 	c.draw_polyline_colors(PackedVector2Array([Vector2(w + 32, 30), Vector2(w + 250, 30)]), PackedColorArray([Color(UI.BRASS, 0.8), Color(UI.BRASS, 0.0)]), 1.2)
-	if _note != "": UI.text(c, Vector2(c.size.x - 76, 37), _note, 16, UI.FADED, 2, null, false)
+	if _note != "": UI.text(c, Vector2(c.size.x - 84, 37), _note, 16, UI.FADED, 2, null, false)
 
 ## The words at the top right of the page.
 func note(t: String) -> void:

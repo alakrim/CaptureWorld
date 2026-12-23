@@ -19,6 +19,7 @@ var status := {}              # name -> seconds
 var buffs := {}               # power/guard/haste -> seconds
 var cds := {}
 var wary := 0
+var settled := 0.0             # quiet seconds since it grew wary: a rest takes one wariness away
 var bait := ""                # "", liked, preferred
 var bait_t := 0.0
 var bonding := false
@@ -129,6 +130,9 @@ func start_cast(id: String, cb: Callable) -> void: _cast = float(DB.moves[id].wi
 func known() -> Array: return data.moves if kind == COMPANION else Rules.learnset(data.id, data.level).slice(-5)
 
 func _process(dt: float) -> void:
+	if wary > 0:
+		settled += dt
+		if settled > 45.0: wary -= 1; settled = 0.0
 	# far away beasts live at a third of the frame rate; nobody can tell and phones stay cool
 	if _far and kind == WILD:
 		_lag += dt; _beat = (_beat + 1) % 3

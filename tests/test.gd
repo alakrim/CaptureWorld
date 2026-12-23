@@ -41,6 +41,12 @@ func rules() -> void:
 		for q in d.drops: ok(DB.items.has(q.item), id + " drop " + q.item)
 		var base := {"hp": 1.0, "stone": "stone_rough", "warden": d.habitat.level_range[0]}; var worst := Rules.bond_chance(id, d.habitat.level_range[0], base); var best := Rules.bond_chance(id, d.habitat.level_range[0], {"hp": 0.08, "status": "sleep", "bait": "preferred", "condition": true, "unseen": false, "staggered": true, "stone": "stone_runed", "warden": d.habitat.level_range[0], "rhythm": 1.2}); ok(best > worst * 3.0, id + " preparation matters")
 		if d.evolution: ok(DB.beasts.has(d.evolution.to), id + " evolves into something real"); if d.evolution.item: ok(DB.items.has(d.evolution.item), id + " evolution item")
+	var fresh := Rules.bond_reasons("nubbin", 5, {"hp": 1.0, "stone": "stone_rough", "best": 1.0, "warden": 5}); ok(fresh.any(func(r): return r.text == "Still strong" and not r.good), "a whole beast says it is still strong")
+	ok(Rules.bond_advice(fresh, 0, 1.0) == fresh.filter(func(r): return not r.good)[0].help, "the advice is the weightiest thing against you")
+	ok(Rules.bond_advice(fresh, 2, 1.0) == "It is wary now. Let it rest.", "thrown at again and again, it wants a rest")
+	var worn := Rules.bond_reasons("nubbin", 5, {"hp": 0.1, "status": "sleep", "bait": "preferred", "condition": true, "stone": "stone_carved", "best": 1.0, "warden": 5}); ok(worn.slice(0, 3).all(func(r): return r.good), "a prepared throw shows green")
+	ok(Rules.bond_advice(worn, 0, 0.7).begins_with("Tap"), "a fumbled ritual is named")
+	for id in DB.order: for r in Rules.bond_reasons(id, 9, {"hp": 1.0, "warden": 1}): if not r.good: ok(r.help != "" and r.text.split(" ").size() <= 3, id + " short reason " + r.text)
 	print("  bonding odds at equal level (careless throw / well prepared with a fitting stone / everything right with a runed stone)")
 	for r in ["common", "uncommon", "rare", "epic", "mythic"]:
 		var s := [0.0, 0.0, 0.0]; var n := 0

@@ -32,8 +32,8 @@ static func _hero(card: Node, icon: String, name: String, under: String, desc: S
 	a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var n := Kit.label(card, name, 24, UI.CREAM, UI.display(), true)
 	n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	if under != "": Kit.label(card, under, 14, UI.BRASS.lightened(0.25), UI.bold(), true).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	if desc != "": Kit.label(card, desc, 15, UI.PARCH, null, true).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if under != "": Kit.label(card, under, 17, UI.BRASS.lightened(0.25), UI.bold(), true).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if desc != "": Kit.label(card, desc, 17, UI.PARCH, null, true).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 static func _spring(card: Node) -> void:
 	var s := Control.new()
@@ -68,22 +68,22 @@ static func bag(m: GameMenu) -> void:
 		return
 	var it: Dictionary = DB.items[id]
 	_hero(card, "item:" + id, it.name, "%s  ·  you carry %d" % [it.kind.capitalize(), Game.count(id)], it.desc)
-	if USE.has(it.kind): Kit.label(card, USE[it.kind], 14, UI.FADED, null, true).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if USE.has(it.kind): Kit.label(card, USE[it.kind], 16, UI.FADED, null, true).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_spring(card)
 	if it.kind == "bondstone":
 		var on: bool = hud.stone == id
-		Kit.button(card, "Ready to throw" if on else "Throw these", func():
+		Kit.thumb(Kit.button(card, "Ready to throw" if on else "Throw these", func():
 			hud.stone = id
-			m.again(), true, not on, "bondstone")
+			m.again(), true, not on, "bondstone"))
 	elif it.kind == "bait":
 		var on: bool = hud.bait_i == id
-		Kit.button(card, "Ready as bait" if on else "Use as bait", func():
+		Kit.thumb(Kit.button(card, "Ready as bait" if on else "Use as bait", func():
 			hud.bait_i = id
-			m.again(), true, not on, "bait")
+			m.again(), true, not on, "bait"))
 	if it.kind in ["heal", "food"] or id == "sweet_berry":
-		Kit.button(card, "Use on yourself", func():
+		Kit.thumb(Kit.button(card, "Use on yourself", func():
 			Game.use_self(id)
-			m.again(), it.kind != "bait", true, "heart")
+			m.again(), it.kind != "bait", true, "heart"))
 
 static func _recipe(m: GameMenu, at: Node, i: String, near: bool) -> void:
 	var it: Dictionary = DB.items[i]

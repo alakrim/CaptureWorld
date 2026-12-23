@@ -1,9 +1,9 @@
 class_name HudStrip extends Pane
-## A slim line at the foot of the screen, only while a bondstone is ready to be thrown: how likely the
-## beast is to accept it, and what is known of its habits. A long habit opens on the "i".
+## A small plate at the foot of the screen, only while a bondstone is ready to be thrown: how likely the
+## beast is to accept it and, in up to three green or red tags, why. Its habit opens on the "i".
 
-const H := 34.0
-const LINE := 18.0
+const H := 64.0
+const LINE := 20.0
 var st := {}
 var open := false
 var more := Vector2.INF       # where the "i" is, in strip space, when there is more to read
@@ -25,49 +25,58 @@ func refresh(pl: Player, stone: String, view: Vector2, right: float, left: float
 	visible = true
 	var ctx := Bonding.context(t, stone)
 	var ch := Rules.bond_chance(t.data.id, t.data.level, ctx)
-	var known: bool = int(Game.P.fam.get(t.data.id, 0)) >= 2 or Game.P.caught.has(t.data.id)
+	var known: bool = ctx.known
 	var ready: bool = known and ctx.condition and t.def.capture.condition_id != "none"
-	var tip: String = ("Ready. " if ready else "") + (String(t.def.capture.condition) if known else "Its habits are still unknown to you.")
-	if t.winded > 0.0: tip = "Winded, easier to hold. " + tip
-	elif t.stagger > 0.0: tip = "Off balance, easier to hold. " + tip
-	if t.bait_t > 0: tip = ("Eating its favourite. " if t.bait == "preferred" else "Eating. ") + tip
+	var habit: String = String(t.def.capture.condition) if known else "Its habits are still unknown to you."
 	var word := Rules.chance_word(ch)
-	var head := 116.0 + UI.width(word, 15, UI.bold())          # stone, five diamonds and the word
-	var room := minf(470.0, right - 300.0)
-	var w := minf(room, head + UI.width(tip, 14) + 22.0)
-	var lines := PackedStringArray([tip])
-	if head + UI.width(tip, 14) + 16.0 > room: lines = UI.wrap(tip, w - head - 48.0, 14)
-	if lines.size() < 2: open = false
-	var full := UI.wrap(tip, w - 40.0, 14)
+	var head := 110.0 + UI.width(word, 17, UI.bold())          # stone, five diamonds and the word
+	var room := minf(520.0, right - 300.0)
+	# as many of the three weightiest reasons as fit
+	var tags := []
+	var tags_w := 0.0
+	for r in Rules.bond_reasons(t.data.id, t.data.level, ctx).slice(0, 3):
+		var tw := UI.width(r.text, 16, UI.bold()) + 34.0
+		if tags_w + tw > room - 16.0: break
+		tags.append([r.good, r.icon, r.text, tw])
+		tags_w += tw + 6.0
+	var w := maxf(head + 40.0, tags_w + 14.0)
+	var full := UI.wrap(habit, w - 40.0, 16)
 	var h := H + (LINE * full.size() + 4.0 if open else 0.0)
-	more = Vector2(w - 16.0, h - 17.0) if lines.size() > 1 else Vector2.INF
+	more = Vector2(w - 18.0, h - 17.0)
 	position = Vector2(clampf((view.x - w) * 0.5, left, (view.x - 8.0 if left > 8.0 else right) - w), view.y - h - 12.0).round()
 	size = Vector2(w, h)
-	st = {"chance": snappedf(ch, 0.01), "word": word, "head": head, "line": lines[0] + ("…" if lines.size() > 1 else ""), "full": full, "ready": ready, "open": open, "w": w, "h": h}
+	st = {"chance": snappedf(ch, 0.01), "word": word, "tags": tags, "full": full, "ready": ready, "open": open, "w": w, "h": h}
 	show_state([st])
 
+# The habit sentence (when opened), the reasons in the middle, the odds at the foot.
 func _draw() -> void:
 	if st.is_empty(): return
 	var w: float = st.w
 	var h: float = st.h
 	UI.glow(self, Vector2(w * 0.5, h * 0.5 + 3), w * 0.56, h, Color(0, 0.04, 0.02, 0.4))
-	UI.plate(self, Rect2(0, 0, w, h), Color(UI.INK, 0.9 if st.open else 0.74), Color(UI.BRASS, 0.45), 9.0)
+	UI.plate(self, Rect2(0, 0, w, h), Color(UI.INK, 0.9 if st.open else 0.78), Color(UI.BRASS, 0.45), 9.0)
 	var y := h - 17.0
 	var ch: float = st.chance
 	var col := Color("#ff8f78").lerp(Color("#f4d67a"), clampf(ch * 4.0, 0, 1)).lerp(Color("#98f4bc"), clampf((ch - 0.25) * 4.0, 0, 1))
 	var lit := clampf(ch / 0.55, 0.0, 1.0) * 5.0
-	UI.icon(self, "bondstone", Vector2(18, y), 15.0, UI.AIR.lightened(0.3))
+	UI.icon(self, "bondstone", Vector2(18, y), 16.0, UI.AIR.lightened(0.3))
 	for i in 5:
 		var p := Vector2(36 + i * 12, y)
 		var k := clampf(lit - i, 0.0, 1.0)
 		UI.diamond(self, p, 5.0, Color(UI.DEEP, 0.8), Color(col, 0.55), 1.0)
 		if k > 0.05: UI.diamond(self, p, 5.0 * k, col)
-	UI.text(self, Vector2(98, y + 5), st.word, 15, col.lightened(0.2), 0, UI.bold())
-	draw_line(Vector2(st.head - 9.0, y - 9), Vector2(st.head - 9.0, y + 9), Color(UI.BRASS, 0.5), 1.0)
-	var colour: Color = UI.GOOD if st.ready else UI.PARCH
+	UI.text(self, Vector2(98, y + 6), st.word, 17, col.lightened(0.2), 0, UI.bold())
+	var x := 8.0
+	var row := h - H + 19.0
+	for t in st.tags:
+		var good: bool = t[0]
+		var tc: Color = Color("#7fe0a0") if good else Color("#ff9079")
+		UI.plate(self, Rect2(x, row - 14.0, t[3], 27.0), Color(tc.darkened(0.72), 0.95), Color(tc, 0.8), 8.0)
+		UI.icon(self, t[1], Vector2(x + 15.0, row - 0.5), 17.0, tc.lightened(0.25), false)
+		UI.text(self, Vector2(x + 27.0, row + 5.0), t[2], 16, tc.lightened(0.55), 0, UI.bold(), false)
+		x += t[3] + 6.0
 	if st.open:
-		for i in st.full.size(): UI.text(self, Vector2(16, 19 + i * LINE), st.full[i], 14, colour)
-	else: UI.text(self, Vector2(st.head, y + 5), st.line, 14, colour)
-	if more.is_finite():
-		UI.diamond(self, more, 10.0, Color(UI.BRASS, 0.95) if st.open else Color(UI.DEEP, 0.95), UI.BRASS)
-		UI.text(self, more + Vector2(0, 5), "i", 15, UI.DEEP if st.open else UI.CREAM, 1, UI.bold(), false)
+		var colour: Color = UI.GOOD if st.ready else UI.PARCH
+		for i in st.full.size(): UI.text(self, Vector2(16, 20 + i * LINE), st.full[i], 16, colour)
+	UI.diamond(self, more, 10.0, Color(UI.BRASS, 0.95) if st.open else Color(UI.DEEP, 0.95), UI.BRASS)
+	UI.text(self, more + Vector2(0, 5), "i", 15, UI.DEEP if st.open else UI.CREAM, 1, UI.bold(), false)

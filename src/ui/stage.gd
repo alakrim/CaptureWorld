@@ -1,5 +1,6 @@
 class_name BeastStage extends Control
-## A beast turning slowly before a painted view of its home country. Drag to turn it yourself.
+## A beast before a painted view of its home country: it idles, turns its head after your finger,
+## hops when tapped and turns when you drag it.
 
 var id := ""
 var land := "verdant_vale"
@@ -12,6 +13,7 @@ var _m: BeastModel
 var _spin := 0.55
 var _drag := -1.0
 var _idle := 0.0
+var _moved := 0.0                # how far this press has travelled: little means a tap
 
 func _init() -> void:
 	clip_contents = true
@@ -39,7 +41,7 @@ func show_beast(beast_id: String, silhouette := false, biome := "") -> void:
 	var box := Studio.bounds(_m)
 	var tall := maxf(box.size.y, 0.1)
 	var wide := maxf(Vector2(box.size.x, box.size.z).length() * 0.86, 0.1)
-	var k := 2.4 / maxf(tall * 1.12, wide)
+	var k := 2.7 / maxf(tall * 1.12, wide)
 	_m.scale = Vector3.ONE * k
 	_m.position = -Vector3(box.get_center().x, box.position.y, box.get_center().z) * k
 	if shadow:
@@ -78,19 +80,25 @@ func _process(dt: float) -> void:
 	if _vp.size != want:
 		_vp.size = want
 		queue_redraw()
+	# left alone it comes back to show its face, and its eyes follow the finger (or the pointer)
 	_idle -= dt
-	if _idle <= 0.0: _spin += dt * 0.45
+	if _idle <= 0.0: _spin = lerp_angle(_spin, 0.55, minf(1.0, dt * 2.0))
 	_pivot.rotation.y = PI + _spin
+	var to := (get_local_mouse_position() - size * Vector2(0.5, 0.45)) / maxf(size.x, 1.0)
+	_m.look_yaw = lerpf(_m.look_yaw, 0.0 if shadow else clampf(to.x * 2.2 - wrapf(_spin, -PI, PI) * 0.7, -1.1, 1.1), minf(1.0, dt * 6.0))
 	_m.animate(minf(dt, 0.05))
 
 func _gui_input(e: InputEvent) -> void:
 	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
+		if e.pressed: _moved = 0.0
+		elif _drag >= 0.0 and _moved < 8.0 and _m and not shadow and _m.pose != "fly": _m.habit(["hop", "wag", "shake"].pick_random())
 		_drag = e.position.x if e.pressed else -1.0
 		accept_event()
 	elif e is InputEventMouseMotion and _drag >= 0.0:
 		_spin += (e.position.x - _drag) * 0.012
+		_moved += absf(e.position.x - _drag)
 		_drag = e.position.x
-		_idle = 2.5
+		_idle = 5.0
 		accept_event()
 
 # ---- the painted view ----

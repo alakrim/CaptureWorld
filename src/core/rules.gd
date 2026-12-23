@@ -65,6 +65,64 @@ static func bond_chance(id: String, level: int, ctx: Dictionary) -> float:
 	var cap: float = BOND_CEILING[d.rarity]
 	return clampf(cap * (1.0 - exp(-c / cap)), 0.0, 0.92)
 
+## what a beast's habit asks for: [when it holds, when it does not, what to do about it]
+const HABIT_WORDS := {"near_fire": ["By a fire", "No fire", "Light a fire near it."], "at_night": ["Night", "Wants night", "Come back at night."], "at_dawn_dusk": ["Its hour", "Wants dusk", "Come at dawn or dusk."],
+	"in_rain": ["Rain", "Wants rain", "Come back in rain."], "in_storm": ["Storm", "Wants a storm", "Come back in a storm."], "in_fog": ["Fog", "Wants fog", "Come back in fog."], "in_snow": ["Snow", "Wants snow", "Come back in snow."],
+	"while_asleep": ["Asleep", "Wants sleep", "Catch it asleep."], "while_eating": ["Eating", "Not eating", "Catch it while it eats."], "unseen": ["Unseen", "It sees you", "Crouch and stay unseen."],
+	"staggered": ["Off balance", "Steady", "Knock it off balance first."], "statused": ["Ailing", "Hale", "Give it an ailment first."], "low_hp": ["Nearly spent", "Too hale", "Wear it down much more."],
+	"companion_same_element": ["Likes your beast", "Wants its kin", "Bring a beast of its element."], "companion_resting": ["Calm company", "Your beast stirs", "Call your beast off."], "high_ground": ["From above", "You stand low", "Throw from higher ground."], "in_water": ["In water", "On dry land", "Throw while in water."]}
+
+## Why the odds stand as they do, the weightiest first: {good, icon, text, help (what to do, only when bad), w}.
+static func bond_reasons(id: String, level: int, ctx: Dictionary) -> Array:
+	var d: Dictionary = DB.beasts[id]
+	var out := []
+	var say := func(good: bool, icon: String, text: String, w: float, help := ""): out.append({"good": good, "icon": icon, "text": text, "w": w, "help": help})
+	var cond: String = d.capture.condition_id
+	var known: bool = ctx.get("known", true)
+	var hp: float = clampf(ctx.get("hp", 1.0), 0.0, 1.0)
+	if not (known and cond == "low_hp"):
+		if hp <= 0.55: say.call(true, "heart", "Worn down", log(1.0 + 1.6 * (1.0 - hp)))
+		else: say.call(false, "heart", "Still strong", log(2.6 / (1.0 + 1.6 * (1.0 - hp))), "Wear it down first.")
+	var st: String = ctx.get("status", "")
+	if st == "sleep" and cond != "while_asleep": say.call(true, "st:sleep", "Asleep", log(1.6))
+	elif st in ["stun", "root"]: say.call(true, "st:" + st, "Held fast", log(1.35))
+	elif st != "" and st != "sleep" and cond != "statused": say.call(true, "st:" + st, "Ailing", log(1.15))
+	if ctx.get("winded", false): say.call(true, "stamina", "Out of breath", log(1.3) + 0.2)
+	elif ctx.get("staggered", false) and cond != "staggered": say.call(true, "stamina", "Off balance", log(1.3))
+	elif ctx.get("running", false): say.call(false, "stamina", "Has its breath", log(1.3) + 0.2, "Chase it until it tires.")
+	var wary := int(ctx.get("wary", 0))
+	if wary > 0: say.call(false, "dodge", "Wary", -log(0.85) * wary + (0.6 if wary >= 2 else 0.0), "It is wary now. Let it rest." if wary >= 2 else "Give it a moment to settle.")
+	var bait: String = ctx.get("bait", "")
+	if bait == "preferred": say.call(true, "bait", "Loves this food", log(1.5))
+	elif bait == "liked": say.call(true, "bait", "Likes this food", log(1.2))
+	else: say.call(false, "bait", "Not fed", 0.3, "Set out food it likes.")
+	if cond != "none":
+		if not known: say.call(false, "book", "Habits unknown", 0.45, "Watch its kind to learn its habits.")
+		else:
+			var h: Array = HABIT_WORDS[cond]
+			var icon: String = {"near_fire": "campfire", "at_night": "wx:night", "in_rain": "wx:rain", "in_storm": "wx:storm", "in_fog": "wx:fog", "in_snow": "wx:snow", "unseen": "crouch"}.get(cond, "star5")
+			if ctx.get("condition", false): say.call(true, icon, h[0], log(2.2))
+			else: say.call(false, icon, h[1], log(2.2 / 0.7), h[2])
+	if ctx.get("unseen", false) and cond != "unseen": say.call(true, "crouch", "Unaware", log(1.25))
+	var mine: float = DB.items[ctx.get("stone", "stone_rough")].power
+	var best: float = ctx.get("best", mine)
+	if best > mine + 0.01: say.call(false, "bondstone", "Weak stone", log(best / mine), "Throw your better stone.")
+	elif mine > 1.01: say.call(true, "bondstone", "Fine stone", log(mine))
+	elif d.rarity != "common": say.call(false, "bondstone", "Plain stone", 0.35, "Craft a finer bondstone.")
+	var outrank := clampf(1.0 - float(level - int(ctx.get("warden", 1))) * 0.03, 0.35, 1.1)
+	if outrank < 0.9: say.call(false, "levelup", "Outranks you", -log(outrank), "Grow as a Warden first.")
+	out.sort_custom(func(a, b): return a.w > b.w)
+	return out
+
+## The one line after a stone breaks. rhythm: the product of the three taps.
+static func bond_advice(reasons: Array, wary: int, rhythm: float) -> String:
+	if wary >= 2: return "It is wary now. Let it rest."
+	for r in reasons:
+		if r.good: continue
+		if rhythm < 0.8 and r.w < 0.5: break
+		return r.help
+	return "Tap as the ring meets the gold." if rhythm < 1.0 else "So close. Try again."
+
 static func chance_word(c: float) -> String:
 	for q in [[0.02, "Hopeless"], [0.06, "Faint"], [0.14, "Slim"], [0.28, "Uncertain"], [0.5, "Promising"], [0.75, "Strong"]]:
 		if c < q[0]: return q[1]

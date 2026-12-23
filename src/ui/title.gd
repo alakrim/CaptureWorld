@@ -6,11 +6,13 @@ const LOGO := preload("res://assets/ui/logo.png")
 const HOUR := 0.705                       # golden hour
 const MEADOW := Vector2(2.0, 428.0)       # near here new journeys begin
 const LOOKS := [["warden", "Trail coat"], ["warden_b", "Field coat"]]
-## id: [one sentence of character, three strengths]
+## id: [one line of character, two things it is good at as [icon, word]]
 const COMPANIONS := {
-	"ignis": ["Proud and watchful. It sits very still beside people it is still judging.", ["Strikes hard", "Quick on its feet", "Sets foes burning"]],
-	"ewerlin": ["Gentle and curious. It will pour a drink for anyone who waits politely.", ["Hard to knock down", "Wards and soothes", "At home in water"]],
-	"sowkin": ["Busy and bright. It plants as it goes, then argues with birds about it.", ["Light and quick", "Mends with sap", "Keeps a clear head"]]}
+	"ignis": ["Proud. It judges, then stays.", [["kind:melee", "Hits hard"], ["st:burn", "Burns"]]],
+	"ewerlin": ["Gentle. It pours a drink for friends.", [["kind:buff", "Shields"], ["kind:heal", "Heals"]]],
+	"sowkin": ["Busy. It plants wherever it goes.", [["kind:dash", "Quick"], ["kind:heal", "Mends"]]]}
+const THUMB := 64.0                       # tall enough for a thumb on a small phone
+const CARD_H := 118.0
 
 ## Someone standing in the meadow to be looked at.
 class Figure extends Player:
@@ -38,7 +40,7 @@ var _veil: Art
 var _figure: Figure
 var _spin := 0.0
 var _drag := -1.0
-var _beasts := {}                         # id -> {m, rock, home, top, k}
+var _beasts := {}                         # id -> {m, home, low, forward}
 var _tags := {}
 var _stage: Node3D
 var _fade := 1.0                          # the calm gradient before the world is ready
@@ -210,31 +212,36 @@ func _home() -> void:
 	var v := _column(x, top + 26.0, 340)
 	var line := Art.new()
 	line.custom_minimum_size = Vector2(340, 22)
-	line.paint = func(c: Control): UI.text(c, Vector2(2, 15), "The beasts of Verdance belong to no one.", 17, UI.CREAM)
+	line.paint = func(c: Control): UI.text(c, Vector2(2, 16), "The beasts of Verdance belong to no one.", 19, UI.CREAM)
 	v.add_child(line)
 	if not ready_world: return
 	if has_journey: _continue_card(v)
-	Kit.button(v, "New journey", func(): go("warden"), not has_journey)
-	Kit.button(v, "Join a friend", func(): go("join"))
-	Kit.button(v, "Options", func(): go("options"))
+	_big(Kit.button(v, "New journey", func(): go("warden"), not has_journey))
+	_big(Kit.button(v, "Join a friend", func(): go("join")))
+	_big(Kit.button(v, "Options", func(): go("options")))
 	var ver := Art.new()
 	ver.size = Vector2(120, 22)
 	ver.position = view - Vector2(130 + Game.safe_pad().y, 28)
 	ver.paint = func(c: Control): UI.text(c, Vector2(120, 16), "v" + str(ProjectSettings.get_setting("application/config/version")), 13, Color(UI.CREAM, 0.75), 2)
 	_ui.add_child(ver)
 
+func _big(b: Button) -> Button:
+	b.custom_minimum_size.y = THUMB
+	b.add_theme_font_size_override("font_size", 21)
+	return b
+
 func _continue_card(v: Node) -> void:
 	var P := saved
 	var where: String = DB.biomes[_region()].name
 	var heads: Array = P.party.slice(0, 3).map(func(b): return UI.head(b.id))
-	var t := Kit.tile(v, Vector2(340, 92), func(c: Kit.Tile):
+	var t := Kit.tile(v, Vector2(340, 104), func(c: Kit.Tile):
 		var r := Rect2(Vector2.ONE, c.size - Vector2(2, 2))
 		UI.plate(c, r, Color("#d9b266"), UI.CREAM, 14.0)
-		UI.text(c, Vector2(18, 33), "Continue", 26, UI.DEEP, 0, UI.display(), false)
-		UI.text(c, Vector2(18, 57), "%s  ·  Day %d" % [P.name, int(P.day)], 15, UI.DEEP, 0, UI.bold(), false)
-		UI.text(c, Vector2(18, 77), where, 15, Color("#3c3018"), 0, null, false)
+		UI.text(c, Vector2(18, 36), "Continue", 28, UI.DEEP, 0, UI.display(), false)
+		UI.text(c, Vector2(18, 64), "%s  ·  Day %d" % [P.name, int(P.day)], 18, UI.DEEP, 0, UI.bold(), false)
+		UI.text(c, Vector2(18, 88), where, 17, Color("#3c3018"), 0, null, false)
 		for i in heads.size():
-			var at := Vector2(c.size.x - 34 - (heads.size() - 1 - i) * 42, 46)
+			var at := Vector2(c.size.x - 34 - (heads.size() - 1 - i) * 42, 52)
 			Kit.medal(c, at, 24, heads[i], DB.el_color(DB.beasts[P.party[i].id].elements[0]), UI.DEEP, true, 2.0),
 		func(): _continue())
 	t.tex = heads[0]
@@ -268,9 +275,9 @@ func _begin() -> void:
 	main.start(true)
 
 func _back(to: String) -> void:
-	var b := Kit.button(_ui, "Back", func(): go(to), false, true, "back")
-	b.position = Vector2(20 + Game.safe_pad().x, 16)
-	b.size = Vector2(120, 46)
+	var b := _big(Kit.button(_ui, "Back", func(): go(to), false, true, "back"))
+	b.position = Vector2(20 + Game.safe_pad().x, 12)
+	b.size = Vector2(130, THUMB)
 
 func _head_line(t: String) -> void:
 	var a := Art.new()
@@ -287,15 +294,15 @@ func _warden() -> void:
 	var view := _view()
 	_back("home")
 	var sheet := Kit.sheet(_ui, 22)
-	sheet.position = Vector2(36 + Game.safe_pad().x, 80)
+	sheet.position = Vector2(36 + Game.safe_pad().x, 84)
 	sheet.custom_minimum_size = Vector2(390, 0)
-	var v := Kit.vbox(sheet, 10)
+	var v := Kit.vbox(sheet, 8)
 	Kit.label(v, "Who walks out today?", 30, UI.CREAM, UI.display())
 	Kit.heading(v, "Name")
 	var e := LineEdit.new()
 	e.text = warden_name
 	e.max_length = 16
-	e.custom_minimum_size = Vector2(340, 48)
+	e.custom_minimum_size = Vector2(340, 56)
 	e.add_theme_font_size_override("font_size", 20)
 	e.text_changed.connect(func(t: String): warden_name = t)
 	v.add_child(e)
@@ -306,52 +313,58 @@ func _warden() -> void:
 			look = l[0]
 			_dress()
 			_ui_show(), look == l[0])
+		b.custom_minimum_size.y = THUMB
 		b.size_flags_horizontal = SIZE_EXPAND_FILL
-	Kit.label(v, "Drag to turn around.", 14, UI.FADED)
+	Kit.label(v, "Drag to turn around.", 16, UI.FADED)
 	if has_journey: Kit.label(v, "A new journey replaces the one you have.", 15, UI.BAD, null, true)
-	Kit.button(v, "Meet your companion", func(): go("starter"), true, true, "next").set_meta("first_focus", true)
+	_big(Kit.button(v, "Meet your companion", func(): go("starter"), true, true, "next")).set_meta("first_focus", true)
+
+## Width of one card, and where the row of cards begins.
+func _card_w() -> float: return minf(360.0, (_view().x - 40.0 - 28.0) / 3.0)
+func _cards_top() -> float: return _view().y - 12.0 - THUMB - 10.0 - CARD_H
 
 func _starter() -> void:
 	var view := _view()
 	_back("warden")
-	_head_line("Three young beasts wait by the gate")
-	for id in DB.starters:
-		var d: Dictionary = DB.beasts[id]
-		var t := Kit.tile(_ui, Vector2(150, 190), func(c: Kit.Tile):
-			var on: bool = pick == id
-			var y := c.size.y - 20
-			var w := UI.width(d.name, 20, UI.display()) + 26.0
-			UI.ribbon(c, Vector2(c.size.x * 0.5, y), w, 32, Color("#d9b266") if on else Color(UI.INK, 0.88), UI.CREAM if on else Color(UI.BRASS, 0.7))
-			UI.text(c, Vector2(c.size.x * 0.5, y + 7), d.name, 20, UI.DEEP if on else UI.CREAM, 1, UI.display(), false)
-			if on: UI.diamond(c, Vector2(c.size.x * 0.5, y - 25), 6.0, UI.BRASS, UI.CREAM),
-			func():
-				if pick == id: return
-				pick = id
-				_ui_show.call_deferred())
+	_head_line("Who walks with you?")
+	var cw := _card_w()
+	for i in DB.starters.size():
+		var id: String = DB.starters[i]
+		var t := Kit.tile(_ui, Vector2(cw, CARD_H), _draw_card.bind(id), _choose.bind(id))
 		t.mouse_filter = MOUSE_FILTER_STOP
 		t.selected = pick == id
+		t.position = Vector2(view.x * 0.5 + (i - 1) * (cw + 14.0) - cw * 0.5, _cards_top())
+		t.size = Vector2(cw, CARD_H)
 		_tags[id] = t
-	var d: Dictionary = DB.beasts[pick]
-	var h := 156.0
-	var sheet := Kit.sheet(_ui, 16)
-	var wide := minf(900.0, view.x - 40.0)
-	sheet.position = Vector2((view.x - wide) * 0.5, view.y - h - 14.0)
-	sheet.custom_minimum_size = Vector2(wide, h)
-	var row := Kit.hbox(sheet, 18)
-	var v := Kit.vbox(row, 8)
-	v.size_flags_horizontal = SIZE_EXPAND_FILL
-	var top := Kit.hbox(v, 10)
-	Kit.label(top, d.name, 28, UI.CREAM, UI.display())
-	for el in d.elements:
-		var k := Kit.vbox(top, 0)
-		k.alignment = BoxContainer.ALIGNMENT_CENTER
-		Kit.element_chip(k, el)
-	Kit.label(v, COMPANIONS[pick][0], 17, UI.PARCH, null, true)
-	var chips := Kit.flow(v, 8)
-	for s in COMPANIONS[pick][1]: Kit.chip(chips, s, "star5", UI.BRASS)
-	var b := Kit.button(row, "Walk with %s" % d.name, _begin, true, true, "bondstone")
-	b.custom_minimum_size = Vector2(240, 60)
-	b.size_flags_vertical = SIZE_SHRINK_CENTER
+	var b := _big(Kit.button(_ui, "Walk with %s" % DB.beasts[pick].name, _begin, true, true, "bondstone"))
+	b.size = Vector2(360, THUMB)
+	b.position = Vector2((view.x - 360.0) * 0.5, view.y - 12.0 - THUMB)
+
+func _choose(id: String) -> void:
+	if pick == id: return
+	pick = id
+	if _beasts.has(id): _beasts[id].m.habit("hop")
+	_ui_show.call_deferred()
+
+# Name and element, one line of character, what it is good at.
+func _draw_card(c: Kit.Tile, id: String) -> void:
+	var d: Dictionary = DB.beasts[id]
+	var on: bool = pick == id
+	var el: String = d.elements[0]
+	var col: Color = DB.el_color(el)
+	var r := Rect2(Vector2.ONE, c.size - Vector2(2, 2))
+	UI.plate(c, r, Color("#2f5142", 0.96) if on else Color(UI.INK, 0.86), UI.BRASS.lightened(0.25) if on else Color(UI.BRASS, 0.45), 14.0)
+	if on: UI.plate(c, r.grow(-4), Color(0, 0, 0, 0), Color(UI.BRASS.lightened(0.25), 0.7), 11.0)
+	UI.text(c, Vector2(18, 36), d.name, 27, UI.CREAM, 0, UI.display(), false)
+	var ew := UI.width(DB.elements.names[el], 17, UI.bold())
+	var at := Vector2(c.size.x - 18.0 - ew, 30)
+	UI.text(c, at, DB.elements.names[el], 17, col.lightened(0.5), 0, UI.bold(), false)
+	UI.icon(c, "el:" + el, at + Vector2(-15, -6), 22, col.lightened(0.3), false)
+	UI.text(c, Vector2(18, 66), COMPANIONS[id][0], 18, UI.PARCH, 0, null, false)
+	var x := 18.0
+	for g in COMPANIONS[id][1]:
+		UI.icon(c, g[0], Vector2(x + 11, 94), 22, UI.BRASS.lightened(0.3), false)
+		x += 28.0 + UI.text(c, Vector2(x + 27, 100), g[1], 18, UI.CREAM, 0, UI.bold(), false) + 18.0
 
 func _join() -> void:
 	var view := _view()
@@ -384,8 +397,8 @@ func _options() -> void:
 	_back("home")
 	var sheet := Kit.sheet(_ui, 20)
 	var wide := minf(820.0, view.x - 60.0)
-	sheet.position = Vector2((view.x - wide) * 0.5, 76)
-	sheet.custom_minimum_size = Vector2(wide, view.y - 90.0)
+	sheet.position = Vector2((view.x - wide) * 0.5, 88)
+	sheet.custom_minimum_size = Vector2(wide, view.y - 100.0)
 	sheet.size = sheet.custom_minimum_size
 	var col := Kit.scroll(sheet)
 	MenuOptions.settings(col, func():
@@ -411,46 +424,38 @@ func _set_stage() -> void:
 	if _stage: return
 	_stage = Node3D.new()
 	W.add_child(_stage)
-	var rock := W.prop_mesh("rock_b")
-	var box := rock.get_aabb()
-	var i := 0
-	for id in DB.starters:
-		var x := stage_at.x + (i - 1) * 2.0
-		var z := stage_at.y - 3.0 + absf(i - 1) * 0.25
-		var home := _ground(x, z)
-		# a low flat rock that lifts the beast clear of the grass
-		var r := MeshInstance3D.new()
-		r.mesh = rock
-		r.material_override = W.prop_mat("rock")
-		r.scale = Vector3(1.5 / box.size.x, 0.62 / box.size.y, 1.25 / box.size.z)
-		r.rotation.y = 0.4 + i * 2.1
-		_stage.add_child(r)
+	for i in DB.starters.size():
+		var id: String = DB.starters[i]
 		var m := BeastModel.new()
 		_stage.add_child(m)
 		m.setup(id)
 		for k in 10: m.animate(0.05)
 		var b := Studio.bounds(m)
-		var k := minf(1.15 / maxf(b.size.y, 0.1), 1.35 / maxf(maxf(b.size.x, b.size.z), 0.1))
+		var k := minf(1.3 / maxf(b.size.y, 0.1), 1.5 / maxf(maxf(b.size.x, b.size.z), 0.1))
 		m.scale = Vector3.ONE * k
-		_beasts[id] = {"m": m, "rock": r, "home": home, "top": 0.55, "low": b.position.y * k, "forward": 1.0 if id == pick else 0.0}
-		i += 1
+		for mt in [m.mat, m.outline]: if mt: mt.set_shader_parameter("near_fade", 0.3)
+		_beasts[id] = {"m": m, "home": Vector3.ZERO, "low": b.position.y * k, "forward": 1.0 if id == pick else 0.0}
 	_place_beasts(1.0)
 
+## The lens of the choosing: how far off, so that the three stand over their cards at any screen shape.
+func _near() -> float: return _view().y / ((_card_w() + 14.0) / 1.85 * 2.0 * tan(deg_to_rad(20.0)))
+
 func _place_beasts(dt: float) -> void:
-	for id in _beasts:
+	for i in DB.starters.size():
+		var id: String = DB.starters[i]
+		if not _beasts.has(id): continue
 		var q: Dictionary = _beasts[id]
 		q.forward = move_toward(q.forward, 1.0 if id == pick else 0.0, dt * 3.5)
 		var f := smoothstep(0.0, 1.0, q.forward)
-		var at: Vector3 = q.home + Vector3(0, 0, 0.9 * f)
-		q.rock.position = at - Vector3(0, q.rock.mesh.get_aabb().position.y * q.rock.scale.y + 0.07, 0)
+		q.home = _ground(stage_at.x + (i - 1) * 1.85, stage_at.y - 3.0 + absf(i - 1) * 0.12)
 		var m: BeastModel = q.m
-		m.position = at + Vector3(0, q.top - q.low, 0)
+		m.position = q.home + Vector3(0, -q.low, 0.3 * f)
 		# facing the camera, a little turned so the shape reads
-		var turn: float = {0: -0.45, 1: 0.1, 2: 0.45}[DB.starters.find(id)]
-		m.rotation.y = PI - turn * (1.0 - f * 0.6)
+		m.rotation.y = PI - [-0.45, 0.1, 0.45][i] * (1.0 - f * 0.6)
 
 ## Where the meadow camera stands, by page.
 func _frame() -> void:
+	if Game.world.meadow: Game.world.meadow.mow(_lawn() if page == "starter" else PackedVector4Array())
 	if not page in ["warden", "starter"]: return
 	var view := _view()
 	if page == "warden":
@@ -458,14 +463,25 @@ func _frame() -> void:
 		cam.fov = 40
 		cam.global_position = at + Vector3(-0.95, 1.55, 4.1)
 		cam.look_at(at + Vector3(-1.0, 0.98, 0))
-		cam.h_offset = 0.0
 		Game.world.update_focus(at)
 	else:
+		# feet just above the cards, the lens near the height of their faces, tipped a little down
 		var at := _ground(stage_at.x, stage_at.y - 3.0)
+		var far := _near()
+		var f := view.y * 0.5 / tan(deg_to_rad(20.0))
+		var tip := deg_to_rad(6.0)
+		var h := far * tan(tip + atan((_cards_top() - view.y * 0.065 - view.y * 0.5) / f))
 		cam.fov = 40
-		cam.global_position = at + Vector3(0, 1.18, 6.4)
-		cam.look_at(at + Vector3(0, 0.12, 0))
+		cam.global_position = at + Vector3(0, h, far)
+		cam.rotation = Vector3(-tip, 0, 0)
 		Game.world.update_focus(at)
+
+# The grass lies low where the three stand and before them, so none is lost in it.
+func _lawn() -> PackedVector4Array:
+	var out := PackedVector4Array()
+	for q in [[-1.85, 0.3], [0.0, 0.3], [1.85, 0.3]]: out.append(Vector4(stage_at.x + q[0], 0, stage_at.y - 3.0 + q[1], 1.9))
+	out.append(Vector4(stage_at.x, 0, stage_at.y - 1.2, 2.6))
+	return out
 
 func _process(dt: float) -> void:
 	if _fade > 0.0 and ready_world:
@@ -478,20 +494,17 @@ func _process(dt: float) -> void:
 	if page == "starter":
 		_place_beasts(dt)
 		for id in _beasts:
-			var q: Dictionary = _beasts[id]
-			var m: BeastModel = q.m
-			m.pose = "alert" if id == pick else "idle"
+			var m: BeastModel = _beasts[id].m
+			m.pose = "idle"
 			m.animate(minf(dt, 0.05))
-			var t: Control = _tags.get(id)
-			if t:
-				var top := cam.unproject_position(m.position + Vector3(0, q.low + 1.3, 0))
-				var foot := cam.unproject_position(q.home + Vector3(0, 0.1, 0.9 * q.forward + 0.55))
-				# the whole beast and its ribbon are one target
-				t.size = Vector2(maxf(150.0, t.custom_minimum_size.x), maxf(110.0, foot.y + 26.0 - top.y))
-				t.position = Vector2(foot.x - t.size.x * 0.5, top.y)
-				t.queue_redraw()
 
 func _unhandled_input(e: InputEvent) -> void:
+	# a tap on the beast itself chooses it too
+	if page == "starter" and e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and e.pressed:
+		for id in _beasts:
+			var mid: Vector3 = _beasts[id].m.position + Vector3(0, 0.6, 0)
+			if cam.unproject_position(mid).distance_to(e.position) < _card_w() * 0.4: _choose(id)
+		return
 	if page != "warden": return
 	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
 		_drag = e.position.x if e.pressed else -1.0
@@ -501,6 +514,7 @@ func _unhandled_input(e: InputEvent) -> void:
 
 func _exit_tree() -> void:
 	if not is_instance_valid(Game.world): return
+	if Game.world.meadow: Game.world.meadow.mow(PackedVector4Array())
 	if is_instance_valid(_figure): _figure.queue_free()
 	if is_instance_valid(_stage): _stage.queue_free()
 

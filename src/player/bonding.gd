@@ -10,6 +10,7 @@ var ring := 1.0               # 1 -> 0, tap when it meets the inner mark
 var pulses := 0
 var hits: Array = []
 var chance := 0.0
+var why: Array = []           # the reasons for it, weightiest first (Rules.bond_reasons)
 var _spd := 1.0
 var _m: MeshInstance3D
 var _tint := Color.WHITE
@@ -21,7 +22,12 @@ const MARK := 0.32
 
 static func context(b: Beast, stone_id: String) -> Dictionary:
 	var pl: Player = Game.world.main.player
-	return {"hp": b.hp_ratio(), "status": top_status(b), "bait": b.bait if b.bait_t > 0.0 else "", "condition": condition(b), "unseen": b.state in ["graze", "eat", "idle", "wander", "sleep"] and b.senses(pl, b.global_position.distance_to(pl.global_position)) < 0.65, "staggered": b.stagger > 0.0 or b.winded > 0.0, "stone": stone_id, "warden": int(Game.P.level), "wary": b.wary, "familiarity": int(Game.P.fam.get(b.data.id, 0))}
+	return {"hp": b.hp_ratio(), "status": top_status(b), "bait": b.bait if b.bait_t > 0.0 else "", "condition": condition(b), "unseen": b.state in ["graze", "eat", "idle", "wander", "sleep"] and b.senses(pl, b.global_position.distance_to(pl.global_position)) < 0.65, "staggered": b.stagger > 0.0 or b.winded > 0.0, "stone": stone_id, "warden": int(Game.P.level), "wary": b.wary, "familiarity": int(Game.P.fam.get(b.data.id, 0)), "winded": b.winded > 0.0, "running": b.state == "flee" and b.winded <= 0.0, "known": int(Game.P.fam.get(b.data.id, 0)) >= 2 or Game.P.caught.has(b.data.id), "best": best_stone(stone_id)}
+## The strongest stone to hand, counting the one in question.
+static func best_stone(held: String) -> float:
+	var p: float = DB.items[held].power
+	for s in ["stone_firstborn", "stone_runed", "stone_carved", "stone_rough"]: if Game.count(s) > 0: p = maxf(p, float(DB.items[s].power))
+	return p
 static func top_status(b: Beast) -> String:
 	if b.asleep(): return "sleep"
 	for s in ["stun", "root", "chill", "daze", "poison", "burn", "soak", "bleed", "blind", "fear"]: if b.status.has(s): return s
@@ -51,7 +57,7 @@ static func condition(b: Beast) -> bool:
 func throw_at(b: Beast, id: String, from: Vector3) -> void:
 	beast = b; stone = id; phase = "fly"; Game.P.stats.throws += 1; Sfx.play("throw"); if not Game.world.headless: _m = Game.world.place_static(id, from, 0.0, 1.3, self); _m.global_position = from
 	else: _m = MeshInstance3D.new(); add_child(_m)
-	chance = Rules.bond_chance(b.data.id, b.data.level, context(b, id))
+	var ctx := context(b, id); chance = Rules.bond_chance(b.data.id, b.data.level, ctx); why = Rules.bond_reasons(b.data.id, b.data.level, ctx)
 	var T := maxf(0.25, from.distance_to(b.global_position) / 19.0); var tw := create_tween(); _m.visible = false; tw.tween_interval(0.17); tw.tween_callback(func(): _m.visible = true); tw.tween_method(func(k: float):
 		if is_instance_valid(b): _m.global_position = from.lerp(b.mid(), k) + Vector3(0, sin(k * PI) * from.distance_to(b.global_position) * 0.16, 0); _m.rotation += Vector3(0.3, 0.2, 0); FX.one.put(FX.GLOW, _m.global_position, FX.any_dir() * 0.3, 0.4, 0.22, 0.03, Color("#8ff6ff"), 0.75), 0.0, 1.0, T); tw.tween_callback(_land)
 func _land() -> void:
@@ -112,10 +118,14 @@ func settle(ok: bool, data: Dictionary) -> void:
 		var b := beast; Sfx.play("bond_won", 1.0, -4); FXElements.ascend(FX.one, b.global_position, _tint.lightened(0.2), b.model.radius(), b.model.height(), 1.3); _homecoming(b); var d := data.duplicate(true); d.bond = 12.0 + (8.0 if b.bait == "preferred" else 0.0); d.hp = maxf(1.0, minf(d.hp, Rules.stat(d, "hp"))); if b.kind != Beast.PUPPET: Game.world.eco.shift_abundance(d.id, -0.06)
 		Game.P.fam[d.id] = int(Game.P.fam.get(d.id, 0)) + 2; var tw := b.create_tween(); tw.tween_method(b.model.set_dissolve, 0.0, 1.0, 0.8); tw.tween_callback(b.queue_free); b.dead = true; Game.capture(d); _finish(true, "%s accepted the bond" % b.def.name)
 	else:
-		beast.bonding = false; beast.wary += 1; Game.P.fam[beast.data.id] = int(Game.P.fam.get(beast.data.id, 0)) + 1; Sfx.play("bond_broke", 1.0, -4); FX.one.put(FX.BURST, _m.global_position, Vector3.ZERO, 0.3, 0.4, 1.5, Color("#ffb090"), 0.3); FX.one.quake(beast.global_position, 0.3)
+		beast.bonding = false; beast.wary += 1; beast.settled = 0.0; Game.P.fam[beast.data.id] = int(Game.P.fam.get(beast.data.id, 0)) + 1; Sfx.play("bond_broke", 1.0, -4); FX.one.put(FX.BURST, _m.global_position, Vector3.ZERO, 0.3, 0.4, 1.5, Color("#ffb090"), 0.3); FX.one.quake(beast.global_position, 0.3)
 		for i in FX.one.count(16): FX.one.put(FX.SHARD, _m.global_position, (FX.any_dir() + Vector3.UP * 0.4) * randf_range(3.0, 6.5), randf_range(0.5, 0.9), randf_range(0.10, 0.22), 0.05, Color("#8ff6ff").lerp(Color("#ff9a80"), randf()), 0.2, -13.0, 0.5, randf_range(-12, 12), 1.0, randf() * TAU)
 		if beast.kind == Beast.WILD: beast._provoked(Game.world.main.player); beast.enraged = 16.0; if beast.def.ecology.temperament == "docile" and beast.wary < 2: beast.state = "flee"; beast._st = 6.0
-		_finish(false, "%s broke the tether" % beast.def.name)
+		var k := 1.0
+		for h in hits: k *= h
+		# one line on what would help most, against the beast as it is now
+		var now := Rules.bond_reasons(beast.data.id, beast.data.level, context(beast, stone))
+		_finish(false, "Broke free. " + Rules.bond_advice(now, beast.wary, k))
 # the beast comes apart into light and flies home into the Warden's hand
 func _homecoming(b: Beast) -> void:
 	var F := FX.one; if not F.on: return
