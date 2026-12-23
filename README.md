@@ -1,6 +1,6 @@
 # CaptureWorld
 
-A 3D open-world creature-bonding game on the living continent of **Verdance**: ten biomes, 150 original beasts, a
+A 3D open-world creature-bonding game on the living continent of **Verdance**: ten biomes, 152 original beasts, a
 working food chain, and beasts that say no until you have earned a yes. Mobile first, PC later, offline and co-op.
 
 ![Title art, rendered in the game](assets/title.jpg)

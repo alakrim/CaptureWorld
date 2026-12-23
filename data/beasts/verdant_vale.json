@@ -683,7 +683,14 @@
    "condition": "Stops drumming only when your companion lies down. A beast ready to fight makes it hide behind the jar.",
    "condition_id": "companion_resting"
   },
-  "evolution": null,
+  "evolution": {
+   "to": "cisternel",
+   "level": 28,
+   "bond": 75,
+   "item": "tide_pearl",
+   "condition": "Give a Tide Pearl while it rains, and it sets down the old jar and builds a fountain.",
+   "condition_id": "weather_rain"
+  },
   "work": {
    "watering": 4,
    "medicine": 2
@@ -721,6 +728,145 @@
    ],
    "glow": 0.35,
    "hook": "Has outgrown its shell, so it walks on eight arms and carries the old one overhead as a drumming water jar."
+  }
+ },
+ {
+  "num": 151,
+  "id": "cisternel",
+  "name": "Cisternel",
+  "title": "The Walking Well",
+  "elements": [
+   "tide",
+   "lumen"
+  ],
+  "rarity": "epic",
+  "stage": 3,
+  "lore": "Villages in the valley were not built beside water. They were built where a Cisternel had stopped, and the oldest of them still leave a cup on the step in case it comes back.",
+  "habitat": {
+   "biomes": [
+    "verdant_vale",
+    "mirror_lakes"
+   ],
+   "spots": [
+    "waterfall pools",
+    "lake terraces"
+   ],
+   "active": "dawn_dusk",
+   "weather": [
+    "rain",
+    "fog"
+   ],
+   "level_range": [
+    22,
+    28
+   ]
+  },
+  "ecology": {
+   "diet": "omnivore",
+   "prey": [],
+   "social": "solitary",
+   "group_size": [
+    1,
+    1
+   ],
+   "locomotion": "ground",
+   "temperament": "curious"
+  },
+  "likes": [
+   "river_minnow",
+   "rain",
+   "music"
+  ],
+  "dislikes": [
+   "fire",
+   "smoke"
+  ],
+  "stats": {
+   "hp": 128,
+   "atk": 80,
+   "def": 102,
+   "spd": 64,
+   "focus": 118
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "water_jab"
+   },
+   {
+    "level": 1,
+    "id": "fin_slash"
+   },
+   {
+    "level": 28,
+    "id": "bubble_ward"
+   },
+   {
+    "level": 31,
+    "id": "soothing_rain"
+   },
+   {
+    "level": 35,
+    "id": "whirl_pool"
+   },
+   {
+    "level": 41,
+    "id": "halo_guard"
+   },
+   {
+    "level": 48,
+    "id": "geyser_burst"
+   }
+  ],
+  "ability": {
+   "id": "mend",
+   "name": "The Cup Refills",
+   "text": "Slowly closes its own wounds, and its Warden’s when close by."
+  },
+  "capture": {
+   "difficulty": 74,
+   "preferred_bait": "river_minnow",
+   "condition": "Lets only a quiet pair drink. Your companion must be lying down before it lowers the basin.",
+   "condition_id": "companion_resting"
+  },
+  "evolution": null,
+  "work": {
+   "watering": 5,
+   "medicine": 4
+  },
+  "drops": [
+   {
+    "item": "shell_plate",
+    "chance": 0.7
+   },
+   {
+    "item": "light_dust",
+    "chance": 0.4
+   }
+  ],
+  "ride": "ground",
+  "visual": {
+   "body": "octopus",
+   "shape": {
+    "head": 1.2,
+    "legs": 1.4,
+    "width": 1.3
+   },
+   "size": 2.2,
+   "bulk": 1.3,
+   "colors": {
+    "main": "#2b8f8c",
+    "belly": "#eef5ea",
+    "accent": "#f4826e"
+   },
+   "features": [
+    "back_shell",
+    "spots",
+    "tentacles",
+    "crest_spikes"
+   ],
+   "glow": 0.4,
+   "hook": "The drumming jar has grown into a three-tiered fountain on its back, and its water falls so evenly that birds bathe there while it walks."
   }
  },
  {
@@ -962,7 +1108,14 @@
    "condition": "Trusts a Warden who already walks with a flora or lumen companion.",
    "condition_id": "companion_same_element"
   },
-  "evolution": null,
+  "evolution": {
+   "to": "granavel",
+   "level": 28,
+   "bond": 75,
+   "item": "geode_heart",
+   "condition": "Give a Geode Heart by day. It becomes the first stone of a wall it means to carry.",
+   "condition_id": "at_day"
+  },
   "work": {
    "planting": 3,
    "medicine": 4
@@ -1002,6 +1155,145 @@
    ],
    "glow": 0.45,
    "hook": "Stands upright now and swings its seed-drill tail like a sower's flail, leaving flowers over trampled ground."
+  }
+ },
+ {
+  "num": 152,
+  "id": "granavel",
+  "name": "Granavel",
+  "title": "The Field That Follows",
+  "elements": [
+   "flora",
+   "stone"
+  ],
+  "rarity": "epic",
+  "stage": 3,
+  "lore": "After the great landslip there was no level ground left to sow. A Granavel lay down across the slope, let the people build their walls on its back, and has not shaken itself since.",
+  "habitat": {
+   "biomes": [
+    "verdant_vale",
+    "whisperwood"
+   ],
+   "spots": [
+    "flower terraces",
+    "cliff gardens"
+   ],
+   "active": "day",
+   "weather": [
+    "clear"
+   ],
+   "level_range": [
+    22,
+    28
+   ]
+  },
+  "ecology": {
+   "diet": "herbivore",
+   "prey": [],
+   "social": "solitary",
+   "group_size": [
+    1,
+    1
+   ],
+   "locomotion": "ground",
+   "temperament": "docile"
+  },
+  "likes": [
+   "sweet_berry",
+   "sunlight",
+   "flowers"
+  ],
+  "dislikes": [
+   "smoke",
+   "crowds"
+  ],
+  "stats": {
+   "hp": 126,
+   "atk": 94,
+   "def": 124,
+   "spd": 58,
+   "focus": 92
+  },
+  "moves": [
+   {
+    "level": 1,
+    "id": "vine_lash"
+   },
+   {
+    "level": 1,
+    "id": "rock_ram"
+   },
+   {
+    "level": 28,
+    "id": "sap_mend"
+   },
+   {
+    "level": 31,
+    "id": "harden_hide"
+   },
+   {
+    "level": 35,
+    "id": "pollen_cloud"
+   },
+   {
+    "level": 41,
+    "id": "quake_stomp"
+   },
+   {
+    "level": 48,
+    "id": "overgrowth"
+   }
+  ],
+  "ability": {
+   "id": "forager",
+   "name": "First Sheaf",
+   "text": "Beside you, it often turns up one more of whatever you gather."
+  },
+  "capture": {
+   "difficulty": 75,
+   "preferred_bait": "sweet_berry",
+   "condition": "Feeds everyone who passes. While its head is down in the grass it will hear you out.",
+   "condition_id": "while_eating"
+  },
+  "evolution": null,
+  "work": {
+   "planting": 5,
+   "hauling": 4,
+   "medicine": 2
+  },
+  "drops": [
+   {
+    "item": "leaf_fibre",
+    "chance": 0.8
+   },
+   {
+    "item": "light_dust",
+    "chance": 0.3
+   }
+  ],
+  "ride": "ground",
+  "visual": {
+   "body": "ursine",
+   "shape": {
+    "head": 1.0,
+    "legs": 1.0,
+    "width": 1.3
+   },
+   "size": 2.3,
+   "bulk": 1.4,
+   "colors": {
+    "main": "#4c7f2f",
+    "belly": "#f3e8c2",
+    "accent": "#eebf3e"
+   },
+   "features": [
+    "mane_leaf",
+    "flowers",
+    "ears_long",
+    "back_shell"
+   ],
+   "glow": 0.2,
+   "hook": "It has gone down on all fours to carry a whole terraced field, dry stone walls, sheaves, pumpkins and all, and it steps as if the crop were asleep."
   }
  },
  {

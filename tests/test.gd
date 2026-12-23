@@ -34,8 +34,8 @@ func rules() -> void:
 	village_day()
 	wind()
 	shapes()
-	ok(DB.order.size() == 150, "150 beasts"); var names := {}; for id in DB.order: names[DB.beasts[id].name] = true
-	ok(names.size() == 150, "names are unique")
+	ok(DB.order.size() == 152, "152 beasts"); var names := {}; for id in DB.order: names[DB.beasts[id].name] = true
+	ok(names.size() == 152, "names are unique")
 	for id in DB.order:
 		var d: Dictionary = DB.beasts[id]; ok(ResourceLoader.exists("res://assets/beasts/%s.glb" % id), id + " model"); ok(ResourceLoader.exists("res://assets/icons/%s.png" % id), id + " icon"); ok(Rules.learnset(id, 1).size() > 0, id + " knows a move at level 1"); ok(Rules.learnset(id, int(d.habitat.level_range[0])).any(func(m): return DB.moves[m].power > 0), id + " can attack when found")
 		for q in d.drops: ok(DB.items.has(q.item), id + " drop " + q.item)

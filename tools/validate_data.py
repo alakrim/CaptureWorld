@@ -29,7 +29,8 @@ for b in BAND:
     for x in arr:
         if x.get("id") in allb: errs.append(f"duplicate id {x['id']}")
         x["_f"]=b; allb[x.get("id")]=x
-    if len(arr)!=15 and (not only or b in only): errs.append(f"{b}: {len(arr)} beasts, want 15")
+    n=17 if b=="verdant_vale" else 15      # the two further third stages of the first beasts
+    if len(arr)!=n and (not only or b in only): errs.append(f"{b}: {len(arr)} beasts, want {n}")
 into={x["evolution"]["to"]:x["id"] for x in allb.values() if x.get("evolution")}
 def chk(c,w,m):
     if not c: errs.append(f"{w}: {m}")
@@ -81,7 +82,7 @@ for i,x in allb.items():
 B=list(allb.values())
 def count(f): return collections.Counter(f(x) for x in B if "elements" in x)
 if not only:
-    chk(sorted(x["num"] for x in B)==list(range(1,151)),"roster","nums not 1..150"); chk(len({x["name"] for x in B})==len(B),"roster","duplicate names"); chk(len({x["ability"]["name"] for x in B if "ability" in x})==len(B),"roster","two beasts share a trait name"); sets=collections.Counter(tuple(sorted(q["id"] for q in x["moves"])) for x in B); chk(max(sets.values())==1,"roster","two beasts share all their moves")
+    chk(sorted(x["num"] for x in B)==list(range(1,153)),"roster","nums not 1..152"); chk(len({x["name"] for x in B})==len(B),"roster","duplicate names"); chk(len({x["ability"]["name"] for x in B if "ability" in x})==len(B),"roster","two beasts share a trait name"); sets=collections.Counter(tuple(sorted(q["id"] for q in x["moves"])) for x in B); chk(max(sets.values())==1,"roster","two beasts share all their moves")
     c=count(lambda x:x["elements"][0]); [chk(c[e]>=9,"roster",f"element {e} primary only {c[e]}x (min 9)") for e in EL]
     c=count(lambda x:x["visual"]["body"]); [chk(2<=c[e]<=7,"roster",f"body {e} {c[e]}x (want 2-7)") for e in BODIES]; q=sum(c[e] for e in QUADS); chk(q<=50,"roster",f"{q} four-legged beasts (max 50)"); q=sum(1 for x in B if sum(abs(k-1)>.05 for k in x["visual"].get("shape",{}).values())>=2); chk(q>=100,"roster",f"only {q} beasts with 2+ shape changes (want 100+)")
     m=collections.Counter(x["_f"] for x in B if x["rarity"]=="mythic"); chk(all(m[b]==1 for b in BAND),"roster",f"mythics per biome {dict(m)}")

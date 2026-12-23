@@ -3,7 +3,7 @@
 ## In the game now
 
 - One seamless 3.2 km island, ten biomes, day and night, weather per biome, swimming, climbing, gliding, riding.
-- 150 beasts with their own body, moves, habitat, active hours, likes, dislikes, fears, bonding condition and evolution
+- 152 beasts with their own body, moves, habitat, active hours, likes, dislikes, fears, bonding condition and evolution
   requirements. 42 body plans, all animated in code.
 - Ecosystem: herds graze, hunters hunt, sleepers sleep, flyers circle and land, over-hunting thins a species out.
 - Real-time companion fights with elements, statuses, stagger and four moves; altar guardians.
@@ -28,7 +28,7 @@
 
 ## Before launch
 
-1. Professional search on the game's name and the names and looks of all 150 beasts.
+1. Professional search on the game's name and the names and looks of all 152 beasts.
 2. Online play through a relay or dedicated servers, with accounts and server-side checks. Today the host is trusted,
    so public matchmaking and trading must wait for that.
 3. Translations, accessibility pass (colour, text, one-hand play), store pages, privacy policy, age rating.

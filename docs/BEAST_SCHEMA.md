@@ -5,7 +5,7 @@ beast's *primary* home. Run `python3 tools/validate_data.py` after every edit. T
 
 ```jsonc
 {
-  "num": 1,                      // 1..150, unique, contiguous across all files
+  "num": 1,                      // 1..152, unique, contiguous across all files
   "id": "ignis",                 // snake_case, unique
   "name": "Ignis",
   "title": "Emberling Wolf",     // 2-4 word epithet
@@ -80,7 +80,7 @@ Each stat 20..180.
 common 10-35 · uncommon 25-50 · rare 45-70 · epic 65-88 · mythic 92-100. A gentle giant may sit well below its band: size is not temper. Later stages sit higher in the band than earlier ones.
 
 ## Roster targets
-- 150 total, 15 per biome. Exactly 10 mythics, one per biome, each the echo of that biome's Firstborn.
+- 152 total, 15 per biome and two more third stages in the Verdant Vale. Exactly 10 mythics, one per biome, each the echo of that biome's Firstborn.
 - Rarity overall about: 50 common, 46 uncommon, 32 rare, 12 epic, 10 mythic.
 - Size is not strength. At least one beast per land is small and dangerous, and at least one is large and mild.
 - About 35-42 evolution lines (mix of 2 and 3 stages); the rest single. All stages of a line live in one file.
