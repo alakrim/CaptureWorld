@@ -290,6 +290,34 @@ def cairn(M,rng,far=False):
     for k,(dy,l) in enumerate(((0,.62),(-.2,.44))):
         ribbon(M,[t+V(0,dy,0),t+V(l*.55,dy-.04,.06),t+V(l,dy-.12,0)],[V(0,1,0)]*3,[.085,.065,.015],[hexc("#a81c2c"),hexc("#d8323c"),hexc("#f46050")],[V(0,0,1)]*3,[0,.25,.6])
 
+def menhir(M,rng,far=False):
+    """old standing stones on the moor: tall slate fingers, all heeled with the weather, banded with ochre lichen"""
+    import prop_rocks as R
+    def col(p,n):
+        c=ramp(["#353a58","#565f80","#8089a6","#b4bccb"],np.clip(.42+.34*n[1]+.24*n[0]+.04*p[1],0,1))
+        l=np.sin(p[0]*3.1+p[1]*1.7)+np.sin(p[2]*2.6-p[1]*2.9)+np.sin(p[1]*4.3+p[0])
+        if l>1.05: c=mix(c,hexc("#b8a262") if p[1]>2. else hexc("#7c8660"),.45)
+        return c
+    for i,(x,z,w,h,yaw,lean) in enumerate(((-.5,0,.62,6.6,.2,-.07),(.95,.5,.52,4.7,-.5,.12),(.5,-1.0,.42,3.3,.9,.2),(-1.6,.7,.46,2.2,.4,-.3))):
+        for k,(y0,hh,sc,jag) in enumerate(((0,.62,1.0,0),(.58,.42,.76,.07))):
+            c=V(x-np.sin(lean)*h*(y0+hh*.5),h*(y0+hh*.5)-.25,z)
+            R.block(M,c,(w*sc,h*hh*.56,w*.6*sc),rng,col,yaw+k*.25,0,lean+jag*(1 if i%2 else -1),cuts=0 if far else 2,soft=not far,paint=(0,0),bevel=.3,jit=.11)
+    if not far:
+        for i in range(7):
+            a=i*.95; lump(M,V(np.cos(a)*rng.uniform(1.0,2.3),.02,np.sin(a)*rng.uniform(.8,1.8)),rng.uniform(.14,.34),lambda p,d: ramp(["#353a58","#565f80","#a8b0c2"],np.clip(.4+.6*d[1],0,1)),rng,0,.35,squash=.5)
+
+def moorgrass(M,rng,far=False):
+    """tall straw-gold moor grass with white cotton heads that toss in the wind"""
+    for i,(x,z,s) in enumerate(((0,0,1.),(.7,.35,.75),(-.6,.5,.65),(.15,-.7,.7))):
+        if far and i>1: break
+        n=9 if far else 26
+        for k in range(n):
+            a=k*2.39996+rng.uniform(-.3,.3); o=V(np.cos(a),0,np.sin(a)); w=V(-o[2],0,o[0])*(.07 if far else .022); b=V(x,-.03,z)+o*rng.uniform(.02,.16)*s; h=rng.uniform(.55,1.05)*s
+            m=b+o*h*.16+V(.05*h,h*.72,0); t=b+o*h*.42+V(.2*h,h*rng.uniform(.85,1.05),0)
+            P=np.array([b-w,b+w,m+w*.65,m-w*.65,t]); c0,c1,c2=hexc("#6a5c2a"),hexc("#c39c40"),hexc("#f2d882")
+            F=np.array([(0,1,2),(0,2,3),(3,2,4)]); M.add(P,np.vstack([F,F[:,::-1]]),[V(0,1,0)]*5,[c0,c0,c1,c1,c2],np.array([(0,0),(0,0),(0,.3),(0,.3),(0,.7)]),occ=.1)
+            if not far and k%6==0: octa(M,t,.045,lambda p,d: ramp(["#c8c0b4","#f4f0e6","#ffffff"],np.clip(.6+.5*d[1],0,1)),rng,.25,squash=.8,sway=.75)
+
 def scree(M,rng,far=False):
     """a spill of broken slate with a little bleached grass among it"""
     for i in range(5 if far else 13):

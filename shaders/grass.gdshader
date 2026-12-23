@@ -76,7 +76,7 @@ void vertex() {
 	tip = mix(tip, tip * vec3(1.09, 1.07, 1.02), step(0.86, COLOR.r));
 	foot = mix(mix(foot, mid, 0.62), foot, stand);   // sun reaches the bottom of short turf
 	col = h < 0.5 ? mix(foot, mid, h * 2.0) : mix(mid, tip, h * 2.0 - 1.0); col *= mix(vec3(1.10, 1.07, 0.98), vec3(1.0), stand);
-	if (bloom > 1.5) col = h < 0.6 ? mix(g * 0.55, vec3(0.20, 0.24, 0.17), h) : mix(vec3(0.44, 0.27, 0.47), vec3(0.80, 0.55, 0.74), COLOR.r) * mix(0.9, 1.12, patchy);
+	if (bloom > 1.5) col = h < 0.6 ? mix(g * 0.55, vec3(0.20, 0.24, 0.17), h) : mix(vec3(0.44, 0.22, 0.40), vec3(0.80, 0.48, 0.68), COLOR.r) * mix(0.9, 1.12, patchy);
 	else if (COLOR.g > 0.25) {
 		float which = textureLod(noise_tex, o * 0.031 + 0.8, 0.0).r + (r - 0.5) * 0.16;
 		vec3 petal = which < 0.44 ? vec3(0.93, 0.93, 0.88) : (which < 0.54 ? vec3(0.96, 0.80, 0.26) : (which < 0.62 ? vec3(0.90, 0.62, 0.80) : vec3(0.62, 0.60, 0.92)));

@@ -63,6 +63,7 @@ func think() -> void:
 		if r.phase == "pulse" and absf(r.ring - Bonding.MARK) < 0.05: r.tap()
 		await tick(); return
 	for id in P.quests: _progress(id)
+	if M.worn_out(): _what = "to the fire"; once("worn%d" % int(sec / 60.0), "no beast left standing, off to a fire"); pl.set_lock(null); await go(M.nearest_fire(), 1.6, true); return
 	if P.quests.has("m02") and int(P.quests.m02.prog[0]) >= 1 and int(P.quests.m02.prog[1]) >= 5: await hunt(); return
 	if is_instance_valid(pl.lock) and pl.lock.state == "fight" and pl.lock.target == pl: await fight(pl.lock); return
 	if P.quests.has("m01") and not Game.quest_complete("m01"):

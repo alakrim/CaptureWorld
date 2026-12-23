@@ -90,8 +90,8 @@
    "fog": 1
   },
   "temp": -1,
-  "fog": "#c0cde0",
-  "sky": "#4a80c8",
+  "fog": "#aebcd8",
+  "sky": "#35579c",
   "ambient": "#a8b4d8",
   "forage": [
    "sweet_berry",

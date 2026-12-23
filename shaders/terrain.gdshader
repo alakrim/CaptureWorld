@@ -136,7 +136,7 @@ void fragment() {
 	// the storm heights (where rock_tex says the stone is wet) carry drifts of heather, mauve with a broken edge
 	float high = texture(rock_tex, uv).a * (1.0 - r) * (1.0 - path);
 	if (high > 0.02) { float hm = heather_at(wp.xz, noise_tex) * high; float fleck = texture(noise_tex, wp.xz * 0.9).r;
-		g = mix(g, mix(vec3(0.27, 0.22, 0.31), vec3(0.50, 0.37, 0.50), smoothstep(0.35, 0.68, fleck)), hm * 0.72); }
+		g = mix(g, mix(vec3(0.30, 0.17, 0.27), vec3(0.55, 0.30, 0.46), smoothstep(0.42, 0.60, fleck)), hm * smoothstep(0.30, 0.52, texture(noise_tex, wp.xz * 0.23).r) * 0.75); }
 	stony = r;
 	ALBEDO = soft_bright(calm(mix(g, rock, r))) * mix(1.0, 0.72, wet * (1.0 - r * 0.5));
 	NORMAL = normalize((VIEW_MATRIX * vec4(mix(normalize(mix(n, vec3(0.0, 1.0, 0.0), 0.25) - vec3(rip.x, 0.0, rip.y)), nn, r), 0.0)).xyz);

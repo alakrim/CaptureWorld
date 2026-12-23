@@ -231,7 +231,7 @@ func guide() -> void:
 		ok(Guide.pick({id: true}) == id, "hint offered " + id)
 		Guide.did(id)
 		ok(Guide.pick({id: true}) == "", "hint gone for good " + id)
-		ok(row[2].split(" ").size() <= 6 and row[3] != "" and row[4] != "", "short words with a key and a button " + id)
+		ok(row[2].split(" ").size() <= 6 and (id == "weary" or row[3] != "" and row[4] != ""), "short words with a key and a button " + id)
 	Game.P.hints = {}; h.looked = 0.0
 	await frames(3)
 	ok(h.current == "look", "a new Warden is told to look, got '%s'" % h.current)

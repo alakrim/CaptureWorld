@@ -66,6 +66,8 @@ func _need() -> Dictionary:
 	var calm: bool = near != null and not hud._war and int(Game.P.stats.captures) == 0 and not (quests.is_empty() and Game.P.done.is_empty())      # the first friendship, once there is a task
 	return {
 		"look": true,
+		"rest": main.worn_out() and hud.hint == "Rest or cook",
+		"weary": main.worn_out() and hud.hint != "Rest or cook",
 		"move": Guide.done("look"),
 		"call": Guide.done("move") and not out and not Game.active_beast().is_empty(),
 		"talk": quests.is_empty() and Game.P.done.is_empty() and main._use.get("k", "") == "npc" and main._use.v.id == "npc_elder",
@@ -91,7 +93,7 @@ func _ahead(b: Beast) -> bool:
 ## Where on the screen the hint belongs.
 func _anchor(id: String) -> Array:
 	var button := {"dodge": "dodge", "bond": "throw", "skill": "m0", "command": "beast", "call": "beast", "talk": "use", "crouch": "crouch",
-		"bait": "bait", "berry": "use", "camp": "menu", "craft": "use", "map": "menu"}
+		"bait": "bait", "berry": "use", "camp": "menu", "craft": "use", "map": "menu", "rest": "use", "weary": "beast"}
 	if id == "look": return [Vector2(size.x * 0.66, size.y * 0.68), 24.0]      # low and small: the middle is for the land
 	if id in ["move", "run", "chase"]: return [Vector2(136, size.y - 122), 62.0]
 	var k: String = button[id]
@@ -125,7 +127,8 @@ func refresh(dt: float) -> void:
 ## Over the elder's head, or the bush to pick, until the first two tasks are done.
 func _beacons() -> Array:
 	var out := []
-	if not Guide.on() or not Game.P.get("tour", false) or "m02" in Game.P.done or main.menu.visible or hud._war or hud.pl.busy: return out
+	if not Guide.on() or main.menu.visible or hud.pl.busy: return out
+	if not main.worn_out() and (not Game.P.get("tour", false) or "m02" in Game.P.done or hud._war): return out
 	var cam := get_viewport().get_camera_3d()
 	if cam == null: return out
 	for m in main.markers():
@@ -151,7 +154,7 @@ func _draw() -> void:
 	var free: bool = device != "touch" and current in ["look", "move", "run", "chase"]
 	var breath := 0.5 - 0.5 * cos(_t * 3.4)
 	var ring := _r + 6.0 + breath * 6.0
-	var wide: bool = current in ["talk", "berry", "craft"] and hud.btns.has("use")
+	var wide: bool = current in ["talk", "berry", "craft", "rest"] and hud.btns.has("use")
 	if wide:      # a long button is ringed along its own shape
 		var around: Rect2 = (hud.btns.use.rect as Rect2).grow(breath * 4.0)
 		var sb := StyleBoxFlat.new(); sb.draw_center = false; sb.set_corner_radius_all(int(around.size.y * 0.42)); sb.set_border_width_all(3); sb.border_color = Color(UI.BRASS.lightened(0.25), (0.95 - breath * 0.35) * a)
@@ -182,7 +185,7 @@ func _draw() -> void:
 	elif current in ["move", "run"]: p = at + Vector2(minf(w * 0.5, 160.0) - 20.0, -128)
 	elif current == "look": p = at + Vector2(0, -56)
 	elif at.y < 110.0: p = Vector2(at.x - w * 0.5 - _r - 8.0, at.y + _r + 34.0)
-	elif current in ["talk", "berry", "craft"]: p = at + Vector2(0, -68)
+	elif current in ["talk", "berry", "craft", "rest"]: p = at + Vector2(0, -68)
 	else: p = Vector2(size.x - 356.0 - w * 0.5, at.y)      # left of the thumb's cluster, clear of its buttons
 	p.x = clampf(p.x, w * 0.5 + 10.0, size.x - w * 0.5 - 10.0)
 	p.y = clampf(p.y, h, size.y - h) + (1.0 - a) * 8.0

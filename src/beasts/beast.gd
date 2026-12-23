@@ -226,7 +226,10 @@ func _spent() -> void:
 	breath = 0.0; winded = 5.5; vel *= 0.4; _sink()
 	var pl: Node3D = Game.world.eco.nearest_person(global_position)
 	var c: Beast = pl.companion if pl is Player and is_instance_valid(pl.companion) else null
-	target = c if c and not c.dead and c.global_position.distance_to(global_position) < 16.0 else pl; state = "fight"; enraged = 5.5; _think = 0.3
+	target = c if c and not c.dead and c.global_position.distance_to(global_position) < 16.0 else pl; _think = 0.3
+	# only the one they are after turns on its hunters; its neighbours stand and get their breath
+	if pl is Player and pl.lock != self and not (c and c.order_target == self): state = "alert"; _st = 5.5
+	else: state = "fight"; enraged = 5.5
 
 # ---- wild mind ----
 func _decide() -> void:

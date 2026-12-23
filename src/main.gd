@@ -317,7 +317,7 @@ func _call_mythic(id: String) -> void:
 	else: Game.toast.emit("The altar wants a Firstborn Shard", Color("#ffc0a0"))
 func _rest(s: Dictionary) -> void:
 	dip(func():
-		Game.rest(); summon(); banner("Morning" if Game.P.clock < 0.4 else "Rested")
+		Guide.did("rest"); Guide.did("weary"); Game.rest(); summon(); banner("Morning" if Game.P.clock < 0.4 else "Rested")
 		if s.id == "tent": Game.P.home = [s.x, s.z], 0.6)
 func _wake(id: String, echo: bool) -> void:
 	var p := player.global_position - player.model.global_basis.z * 9.0; var lv := clampi(int(DB.beasts[id].habitat.level_range[0]) if echo else DB.beasts[id].habitat.level_range[1], 12, 70); var b := W.eco.spawn(id, lv, p, 0, echo); FX.one.ring(p, Color("#a0fff0"), 10.0, 1.4); Sfx.play("thunder"); banner(("Echo of " if echo else "") + DB.beasts[id].name); player.set_lock(b); if echo: b.target = player; b.state = "fight"; b.enraged = 60.0
@@ -383,11 +383,24 @@ func markers() -> Array:
 	var out := []; var ng := next_giver()
 	for n in npcs:
 		if n.id == ng: out.append([via(n.pos), Color("#c8f0a0")])
+	if worn_out():
+		var fire := nearest_fire()
+		if fire != Vector3.INF: out.append([via(fire), Color("#ffb070")]); return out
 	var spot := task_spot()
 	if spot != Vector3.INF: out.append([via(spot), Color("#ffe08a")])
 	if ng == "": if player.global_position.distance_to(W.site_pos("hearthwall")) > 60: out.append([W.site_pos("hearthwall"), Color("#ffd070")])
 	for id in Game.P.quests: var q: Dictionary = DB.quest_by_id[id]; for i in q.steps.size(): if q.steps[i].type in ["reach", "echo"] and Game.P.quests[id].prog[i] < 1: out.append([W.site_pos(q.steps[i].target), Color("#7af0e0")]); break
 	return out
+
+## No beast is left that can stand: nothing else matters until they have rested.
+func worn_out() -> bool: return not Game.P.party.is_empty() and Game.P.party.all(func(b): return float(b.hp) <= 0.0)
+func nearest_fire() -> Vector3:
+	var best := Vector3.INF; var here := player.global_position
+	for s in built:
+		if not s.data.id in ["campfire", "tent"]: continue
+		var q := Vector3(s.data.x, W.height_at(s.data.x, s.data.z), s.data.z)
+		if q.distance_to(here) < best.distance_to(here): best = q
+	return best
 
 # ---- the first steps ----
 var _friend: Beast

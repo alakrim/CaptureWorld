@@ -11,6 +11,9 @@ uniform float moon = 0.0;
 uniform float aurora = 0.0;
 uniform vec4 sea : source_color = vec4(0.5, 0.3, 0.2, 1.0);   // the colour the far sea fades to in the haze
 uniform float ridges = 0.0;          // the green lands: blue ranges stand behind the far hills, mist lying between them
+uniform float crags = 0.0;           // the high lands: sharp summits stand on the skyline
+uniform float snowy = 0.0;           // 1: white peaks, rose on the side the sun takes
+uniform float volcano = 0.0;         // the burnt country: one great cone, smoking
 uniform float lava_haze = 0.0;       // the burnt country: the sea's edge melts into a haze lit from below
 uniform sampler2D noise_tex : filter_linear, repeat_enable;
 uniform sampler2D cloud_tex : filter_linear, repeat_enable;
@@ -20,6 +23,18 @@ float range_h(float a, float seed, float base, float rise) {
 	float n = texture(noise_tex, vec2(a * 3.0 + seed, seed * 0.37)).r; float n2 = texture(noise_tex, vec2(a * 9.0 + seed * 2.1, 0.61)).r;
 	float tooth = abs(fract(a * 360.0 + n2 * 7.0) - 0.5) * 0.007 * smoothstep(0.45, 0.60, n2);
 	return base + rise * (smoothstep(0.25, 0.80, n) - 0.35) + (n2 - 0.5) * rise * 0.45 + tooth;
+}
+// a row of pointed summits round the horizon; returns the height and, in side, which flank of the summit a bearing is on
+float crag_h(float a, float y, float seed, float n, float base, float rise, out float side) {
+	float t = a * n; float h = base; side = 0.0; float best = -1.0; float jag = (texture(noise_tex, vec2(a * 23.0 + seed, 0.19)).r - 0.5) * rise * 0.22;
+	for (int k = -2; k <= 2; k++) {     // summits stand one in front of another: every edge between two follows a slope
+		float i = mod(floor(t) + float(k), n); float r = fract(sin(i * 91.7 + seed * 13.1) * 4375.85); float r2 = fract(r * 17.31);
+		float off = t - (floor(t) + float(k) + 0.25 + r2 * 0.5);
+		float p = base + rise * (0.25 + 0.75 * r) * (1.0 - abs(off) / (0.75 + 0.5 * r2));
+		h = max(h, p);
+		if (p + jag > y && r > best) { best = r; side = off + (p - y) * 2.6; }
+	}
+	return h + jag;
 }
 void sky() {
 	vec3 d = EYEDIR; float y = max(d.y, 0.0);
@@ -46,6 +61,18 @@ void sky() {
 			float fi = float(i); float hh = range_h(a_, 0.13 + fi * 0.29, 0.165 - fi * 0.042, 0.095 - fi * 0.018); float foot = hh - (i == 2 ? 0.055 : 0.075);
 			vec3 rc = mix(air, deep, 0.42 + fi * 0.24); rc = mix(rc, air * 1.04, smoothstep(hh - 0.012, foot, d.y) * (i == 2 ? 1.0 : 0.85));     // mist lies at its foot
 			c = mix(c, rc, smoothstep(hh + 0.0015, hh - 0.0015, d.y) * ridges * (1.0 - grey * 0.8));
+		}
+	}
+	if (crags > 0.01 && d.y < 0.4) {
+		float a_ = atan(d.x, d.z) / 6.28318; float sun_side = sign(mod(atan(sun_dir.x, sun_dir.z) / 6.28318 - a_ + 1.5, 1.0) - 0.5);
+		for (int i = 0; i < 2; i++) {     // the far summits pale, the near ones dark
+			float fi = float(i); float side; float hh = crag_h(a_, d.y, 1.7 + fi * 3.3, 11.0 + fi * 6.0, 0.085 - fi * 0.04, 0.20 - fi * 0.08, side);
+			float lit = smoothstep(-0.02, 0.02, (side + (hh - d.y) * 2.6) * sun_side + (texture(noise_tex, vec2(a_ * 31.0, d.y * 5.0)).r - 0.5) * 0.3);
+			vec3 rc = mix(vec3(0.10, 0.13, 0.27), vec3(0.25, 0.25, 0.38), lit);
+			float cap = smoothstep(hh - 0.050 - (texture(noise_tex, vec2(a_ * 47.0, d.y * 9.0)).r - 0.5) * 0.06, hh - 0.040, d.y) * step(0.10, hh) * snowy;
+			rc = mix(rc, mix(mix(vec3(0.62, 0.72, 0.92), vec3(1.0, 0.86, 0.80), lit), rc, (1.0 - cap) * (1.0 - snowy * 0.8)), max(cap, snowy * 0.85));
+			rc = mix(rc, horizon.rgb, 0.38 - fi * 0.28); rc = mix(rc, horizon.rgb, smoothstep(0.075 - fi * 0.03, 0.0, d.y));
+			c = mix(c, rc * mix(0.25, 1.0, 1.0 - stars), smoothstep(hh + 0.0015, hh - 0.0015, d.y) * crags * (1.0 - grey * 0.7));
 		}
 	}
 	if (lava_haze > 0.01) { c = mix(c, sea.rgb, smoothstep(0.09, 0.0, d.y) * lava_haze); c += vec3(0.20, 0.06, 0.0) * exp(-pow((d.y - 0.045) / 0.032, 2.0)) * lava_haze; }

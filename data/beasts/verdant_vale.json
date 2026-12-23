@@ -489,6 +489,10 @@
     "id": "water_jab"
    },
    {
+    "level": 4,
+    "id": "ice_nip"
+   },
+   {
     "level": 6,
     "id": "bubble_ward"
    },
