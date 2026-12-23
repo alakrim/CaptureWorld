@@ -93,6 +93,34 @@ func fights() -> void:
 		W[gap] = W.get(gap, 0) + won; N[gap] = N.get(gap, 0) + n; R[gap] = W[gap] / float(N[gap]); print("   foe %+d levels: won %d of %d, average %.0f s, %.0f%% health left when winning" % [gap, won, n, t / n, 100.0 * left / maxi(1, won)]); ok(t / n < 80.0, "fights end")
 	ok(R[-3] >= R[4], "weaker foes are easier"); ok(R[-3] >= (0.43 if again else 0.57), "winning against weaker foes is likely (%d of %d)" % [W[-3], N[-3]])
 
+## The Warden stands at the foot of cliffs and boulders, looking every way, with and without a foe behind the stone: the
+## lens must not end up inside the rock, nor so close that nothing is seen but a back.
+func lens() -> void:
+	await boot(); calm(); var W: World = Game.world; var pl := M.player; var r := RandomNumberGenerator.new(); r.seed = 5; var spots := []; var tries := 0
+	while spots.size() < 40 and tries < 40000:
+		tries += 1; var q := Vector3(r.randf_range(-260, 330), 0, r.randf_range(60, 620)); q.y = W.height_at(q.x, q.z)
+		if q.y < 0.5 or W.normal_at(q.x, q.z).y < 0.86 or W.in_stone(q + Vector3(0, 1, 0), 0.5): continue
+		var a := r.randf() * TAU; var d := Vector3(cos(a), 0, sin(a))
+		if W.in_stone(q + d * 1.3 + Vector3(0, 1.4, 0), 0.1) and W.in_stone(q + d * 1.8 + Vector3(0, 2.6, 0), 0.1): spots.append([q, a])
+	var worst := []
+	for held in [false, true]:
+		var n := 0; var inside := 0; var close := 0
+		for s in spots:
+			for turn in 4:
+				var yaw: float = s[1] + turn * PI * 0.5; pl.global_position = s[0]; pl.vel = Vector3.ZERO; pl.cam_yaw = yaw; pl.cam_pitch = -0.14; pl.set_lock(null); await goto(s[0].x, s[0].z)
+				var f: Beast = null
+				if held: f = W.eco.spawn("bramlet", 5, s[0] + Vector3(-sin(yaw), 0, -cos(yaw)) * 9.0); f.set_process(false); pl.set_lock(f)
+				await frames(30); pl.global_position = s[0]
+				var chest: Vector3 = pl.global_position + Vector3(0, 1.2, 0); var from: Vector3 = pl.cam.global_position; var shut := false
+				for k in range(1, 20): var p := from.lerp(chest, k / 20.0); if p.y < W.height_at(p.x, p.z) - 0.05 or W.in_stone(p, 0.02): shut = true; break
+				shut = shut or W.in_stone(from, 0.08) or from.y < W.height_at(from.x, from.z) + 0.1
+				n += 1; inside += int(shut); var far := from.distance_to(chest); close += int(far < 1.25)
+				if (shut or far < 1.25) and worst.size() < 8: worst.append("%s %.0f,%.0f,%.2f %s %.1f m" % ["held" if held else "free", s[0].x, s[0].z, yaw, "shut" if shut else "close", far])
+				if f: f.queue_free(); pl.set_lock(null); await frames(1)
+		print("   %s: of %d looks %d through stone, %d too close" % ["foe held" if held else "no foe", n, inside, close])
+		ok(inside <= n * 0.03, "the lens stays out of the rock (%d of %d)" % [inside, n]); ok(close <= n * 0.12, "and does not press against the Warden (%d of %d)" % [close, n])
+	print("   ", spots.size(), " places; ", "; ".join(worst))
+
 ## The first fights near the village, with the beast one starts with: single foes should mostly be beaten, and the herd of
 ## a mild one must not fall on a beginner.
 func first() -> void:

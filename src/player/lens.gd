@@ -66,15 +66,19 @@ static func frame(from: Vector3, yaw: float, a: Vector3, b: Vector3, half_tan: f
 	return [(x + y) * 0.5, false]
 
 ## The swing and pull to use, staying with the present ones unless another is clearly better.
-static func pick(focus: Vector3, yaw: float, pitch: float, shift: float, dist: float, half_tan: float, targets: Array, things: Array, swing: float, pull: float, duel := 0.0) -> Vector2:
+static func pick(focus: Vector3, yaw: float, pitch: float, shift: float, dist: float, half_tan: float, targets: Array, things: Array, swing: float, pull: float, duel := 0.0, free := Callable()) -> Vector2:
 	var best := Vector2(0.0, 1.0)
 	var low := 1e9
+	# a wall or a slope at the back: only then is it worth asking every side how much room it has
+	var tight: bool = duel < 0.5 and free.is_valid() and float(free.call(focus, eye(focus, Basis.from_euler(Vector3(pitch, yaw, 0)), shift, dist, 1.0))) < 0.75
 	for s in SWINGS:
 		var q := Basis.from_euler(Vector3(pitch, yaw + s, 0))
+		var shut := 0.0
+		if tight: shut = 9.0 * pow(1.0 - float(free.call(focus, eye(focus, q, shift, dist, 1.0))), 2.0)
 		for p in PULLS:
 			var from := eye(focus, q, shift, dist, p)
 			from.y = maxf(from.y, Game.world.height_at(from.x, from.z) + 0.4)
-			var cost: float = absf(s) * (2.6 + 9.0 * duel) + absf(p - 1.0) * (2.0 + 9.0 * duel) + absf(s - swing) * 0.8 + absf(p - pull)
+			var cost: float = absf(s) * (2.6 + 9.0 * duel) + absf(p - 1.0) * (2.0 + 9.0 * duel) + absf(s - swing) * 0.8 + absf(p - pull) + shut
 			if targets.size() > 1:
 				var f := frame(from, yaw + s, targets[0][0], targets[1][0], half_tan, lerpf(MIDDLE, 0.86, duel), 0.45 * (1.0 - duel))
 				cost += absf(f[0]) * 1.5 + (0.0 if f[1] else 40.0)

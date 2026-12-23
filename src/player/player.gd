@@ -302,7 +302,7 @@ func _clear_view(focus: Vector3, shift: float, dist: float, dt: float) -> void:
 	if _look <= 0.0:
 		_look = 0.12
 		_aside = Vector2(0, 1)
-		if not (busy or gliding or climbing or Game.world.headless):
+		if not (busy or gliding or climbing):
 			var targets := [[global_position + Vector3(0, 1.25 + model.position.y, 0), 5.0]]
 			var far := dist
 			if lock:
@@ -314,7 +314,7 @@ func _clear_view(focus: Vector3, shift: float, dist: float, dt: float) -> void:
 					if b != lock: targets.append([b.mid(), 1.0])
 				targets.append([lock.global_position + Vector3(0, lock.model.height() * 0.9, 0), 2.0])
 				far += global_position.distance_to(lock.global_position)
-			_aside = Lens.pick(focus, cam_yaw, cam_pitch + _hill, shift, dist, _half_tan(), targets, Lens.blockers(focus, minf(far + 6.0, 32.0)), swing, pull, _duel)
+			_aside = Lens.pick(focus, cam_yaw, cam_pitch + _hill, shift, dist, _half_tan(), targets, [] if Game.world.headless else Lens.blockers(focus, minf(far + 6.0, 32.0)), swing, pull, _duel, func(a: Vector3, b: Vector3) -> float: return _free(a, b, Vector3(cos(cam_yaw), 0, -sin(cam_yaw))))
 	swing = lerpf(swing, _aside.x, minf(1.0, dt * 4.0))
 	pull = lerpf(pull, _aside.y, minf(1.0, dt * (6.0 if _aside.y < pull else 2.5)))
 
@@ -345,7 +345,7 @@ func _camera(dt: float) -> void:
 		var lean: float = ((up if absf(up) < 0.95 else 0.0) + (down if absf(down) < 0.95 else 0.0)) * 0.5      # anything steeper is a wall or a ledge, not a hill
 		_hill = lerpf(_hill, -clampf(lean, 0.0, 0.7) * 0.44 - clampf(lean, -0.7, 0.0) * 0.20, 1.0 - exp(-dt * 2.6))
 	var shift := (0.52 + _battle * 1.05) * solo; _hill *= 1.0 - duel * minf(1.0, dt * 6.0); _clear_view(focus, shift, dist, dt)
-	var q := Basis.from_euler(Vector3(maxf(cam_pitch + _hill, -1.25) - _battle * 0.05 * solo - (clampf(seat_back * 0.05, 0.05, 0.22) if riding else 0.0), cam_yaw + swing, 0)); focus += q.x * shift; var want := focus + q.z * dist * pull; want.y += maxf(0.0, pull - 1.0) * dist * 0.3
+	var q := Basis.from_euler(Vector3(maxf(cam_pitch + _hill, -1.25) - _battle * 0.05 * solo - (clampf(seat_back * 0.05, 0.05, 0.22) if riding else 0.0), cam_yaw + swing, 0)); focus = _step_aside(focus, q.x * shift); var want := focus + q.z * dist * pull; want.y += maxf(0.0, pull - 1.0) * dist * 0.3
 	# hewn faces stand a little in front of the slope behind them, so the lens keeps a shoulder's width from both sides
 	var room := _free(focus, want, q.x)
 	_room = lerpf(_room, room, 1.0 - exp(-dt * 22.0)) if room < _room else move_toward(_room, room, dt * 0.9)          # in at once, out again without a jolt
@@ -408,6 +408,16 @@ func _keep_both(dt: float) -> void:
 	# trunks and crowns in front of the foe thin out, as they do before the Warden
 	RenderingServer.global_shader_parameter_set("foe_pos", lock.mid() if held else Vector3(0, -900, 0))
 	RenderingServer.global_shader_parameter_set("foe_size", lock.model.radius() if held else 0.0)
+
+## The point the lens circles stands beside the Warden, but never inside the rock they lean on.
+func _step_aside(focus: Vector3, by: Vector3) -> Vector3:
+	var free := 1.0
+	for k in range(1, 7):
+		var s := focus + by * (k / 6.0) + by.normalized() * 0.35
+		if Game.world.in_stone(s, 0.30) or s.y < Game.world.height_at(s.x, s.z) + 0.3: free = (k - 1.0) / 6.0; break
+	_beside = lerpf(_beside, free, 0.35) if free < _beside else move_toward(_beside, free, 0.02)
+	return focus + by * minf(_beside, free + 0.15)
+var _beside := 1.0
 
 ## how much of the way from the focus to the lens is free of hills and stone
 func _free(from: Vector3, to: Vector3, side: Vector3) -> float:
