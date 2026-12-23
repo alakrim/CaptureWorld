@@ -10,7 +10,7 @@ const LIST := [
 	["chase", "sprint", "Keep up, it will tire", "Shift", "Left stick"],
 	["command", "paw", "Send {beast} in", "X", "Y"],
 	["rest", "campfire", "Rest at the fire", "E", "X"],
-	["weary", "campfire", "{beast} needs a fire to rest by", "", ""],
+	["weary", "campfire", "Find a fire for {beast}", "", ""],
 	["look", "lock", "Drag to look around", "Right drag", "Right stick"],
 	["move", "sprint", "Drag here to walk", "WASD", "Left stick"],
 	["call", "paw", "Call {beast} out", "X", "Y"],

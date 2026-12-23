@@ -489,12 +489,12 @@
     "id": "water_jab"
    },
    {
-    "level": 4,
-    "id": "ice_nip"
+    "level": 3,
+    "id": "bubble_ward"
    },
    {
-    "level": 6,
-    "id": "bubble_ward"
+    "level": 5,
+    "id": "headlong_charge"
    },
    {
     "level": 11,
