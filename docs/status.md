@@ -31,6 +31,20 @@ The goal is the picture in `docs/art/style_reference.jpg`. Compare with `tools/p
 - Stone, props, beasts and people are drawn without discard unless they must dither, for phones that skip hidden pixels.
 - Picture mode, a camp grid with filters, likes that light up when they hold, tonic at hand in a fight, controller in the bonding.
 
+## First thing next session
+Both come from the owner playing the game and go before everything under "Still open".
+
+**1. The people are still off, too thin above all.**
+- Every person is built by `tools/art/build_humans.py` on one skeleton: arms and hands from line 257, legs from 284, trunk from 322. Only `bulk` widens them, and only the smith uses it, so fix the shared body first and the looks after.
+- Compare the Warden with `docs/art/style_reference.jpg` side by side, from behind, from the side and from the front: shoulder and hip width, thickness of upper arm, forearm, thigh and calf, neck, size of the head against the body, fall of the cloth, stance.
+- Then give each villager a build of their own instead of the same body in other clothes.
+- Check that the hands still meet the holds (climb), the saddle (ride) and the pack straps afterwards.
+
+**2. The eyes of the beasts do not fit them, on any of them.**
+- Nearly all share one kind: a large white disc, a big round iris and a heavy brow, laid on the head like a sticker. It comes from `tools/art/faces.py` `eye()` line 35, and from own versions in `sculpt.py`, `grove.py` `almond()`, `hand6.py` `stalk_eyes()` and `hand8.py` `eyes_flat()`.
+- Wanted: eyes that belong to the animal. Set into a socket with lids that follow the skull, sized and placed by kind (hunter forward, grazer at the side, small and dark for the burrowers, many or slit where it suits), less white, one clean light in them, a colour from the beast's own palette. Flora-Grazor and Ignis in the reference show the tone.
+- Try it on about eight very different beasts first and show the owner, before all 152 are done. Blinking and mood (`eyes` bone, lids) must keep working, and portraits, heads and shapes are made again after.
+
 ## Still open
 1. **World**: Gloomfen's paths, the viaduct, the icefall.
 2. **Beasts**: no beast of the first builder is left untouched; the next pass goes by a contact sheet of all 152. All three first beasts now have three stages (Cisternel and Granavel were added, 152 beasts).
@@ -42,4 +56,4 @@ The goal is the picture in `docs/art/style_reference.jpg`. Compare with `tools/p
 ## Things to know
 - After beasts were rebuilt and imported, run `tools/shapes.sh`; a test fails otherwise.
 - `tools/validate_data.py` reads every data file, not only the beasts, and `tests/run.sh` ends with an error when any group failed. After `tools/check.sh` has passed, `COMPILED=1 tests/run.sh ...` saves its twenty seconds.
-- The fight test draws moves at random. The true odds against foes three levels weaker are about 60%, so a poor first round is followed by two more and all 21 bouts are judged together.
+- The fight test draws moves at random and judges Ignis only against its equals three levels below (about nine of ten won); Gustle, Jerrakan and Tumbarok are stronger by birth.
