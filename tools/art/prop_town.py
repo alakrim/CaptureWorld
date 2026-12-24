@@ -989,7 +989,7 @@ def cave_rocks(M,rng):
         if pad and pad!=2:
             v=np.concatenate([on@R.T+np.asarray(c,float) for n,on in f]); F=[]; k=0
             for n,on in f: F+=[(k,k+i,k+i+1) for i in range(1,len(on)-1)]; k+=len(on)
-            cushion(M,pg,v,np.array(F),7,(.75,1.),.22)
+            cushion(M,pg,v,np.array(F),7,(.6,1.),.4)
     # two great boulders a side, leaning on each other, and the capstone across them
     put((-3.0,1.75,-2.0),(1.24,2.4,1.5),.1,-.08,.4,big=True)
     put((-3.0,1.3,.7),(1.22,1.95,1.9),-.14,-.05,.4,big=True)
