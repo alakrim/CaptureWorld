@@ -10,7 +10,7 @@ The goal is the picture in `docs/art/style_reference.jpg`. Compare with `tools/p
 - Meadow of short turf with stands of tall grass and flower drifts; people and beasts cast a dark pool into it. Hollow Deep has its own glowing meadow.
 - Trees in separate sunlit clumps with boughs and sky between, round leafy bushes, snow pines and palms to match; stones, bushes and lone trees dot the middle distance.
 - Cliffs of one painted stone in big leaning masses. The Warden climbs them by hand and foot: every limb takes a hold in the stone as it really stands out (`tools/art/cliff_relief.py`), one can hang, climb down or along, leap up, push off, and stand on ledges.
-- Movement: own steering with quick starts, hard stops and skids, walk or run by how far the stick is pushed, short and long jumps. Feet are planted in the world and roll from heel to toe (`src/player/warden_motion.gd`; measure slide with the `drive` scenario of `tools/play.sh`). Beasts plant their feet as well.
+- Movement: steering with weight (`src/player/steering.gd`), walk or run by how far the stick is pushed, about-turns on a planted foot, short and long jumps. Steps look ahead and stand in the world (`footwork.gd`), key poses in `gait.gd`, everything else on top in `warden_motion.gd`; look at it with `tools/stride.sh`, in the world with the `drive` scenario of `tools/play.sh`. Beasts plant their feet as well.
 - The lens sits closer, follows softly and drifts round behind a runner when nobody touches it. It tips with the slope it looks along, and grass between lens and Warden stays below the shins.
 - One wind for grass, trees, cloth, smoke and dust (`src/world/wind.gd`, `shaders/wind.gdshaderinc`), painted wind lines, dust, prints and splashes from running feet.
 - Gusts cross the meadow as a light band and lean the crowns; cloud shadows sail with them. Each land has small life of its own (whirling leaves, seeds, butterflies, embers, motes, cat's paws on water). Film motion with `tools/gust.sh`, which renders every frame; strips made by `tools/play.sh` hold the shader clock still.
@@ -47,7 +47,7 @@ The goal is the picture in `docs/art/style_reference.jpg`. Compare with `tools/p
 - Look at people with `SPAN=.62 EYE=1.58 tools/sheet.sh out.png 4 warden@180 ...`; `SHUT=1` closes their eyes.
 
 ## Next up
-**First: movement and people** (`docs/PEOPLE_AND_MOVEMENT.md`): a new skeleton, steering with weight, real clips with starts, stops and pivots, then the people maker. Outside files only after the player's yes. The cities need these people, so they come before the towns.
+**First: movement and people** (`docs/PEOPLE_AND_MOVEMENT.md`): the new skeleton and the steering with weight are built, with starts, stops and pivots of our own; next the people maker. Outside files only after the player's yes. The cities need these people, so they come before the towns.
 
 From the player's own test up to level 5:
 1. **Build the plan of the island** (`docs/WORLD_PLAN.md`): Ringward Gate, Fork Camp, Hollybank and Lanternford (the first city) first, each with the caves, ruins and secrets beside it; then Reedholm, Shell Steps and Amberquay (the capital). Every new person gets a voice of their own (`people` in `docs/world/settlements.json`, rules in `src/core/voices.gd`).

@@ -29,6 +29,7 @@ var _strike := [0.0, 0.0]
 var _small := [false, false]
 var _about := false
 var _travel := 0.5
+var skip := 0.0                           # the cycle was cut short by this much: the body above catches up smoothly
 
 func _init(player: Player) -> void: p = player
 static func _s(x: float, a: float, b: float) -> float: return smoothstep(a, b, x)
@@ -67,6 +68,7 @@ func step(dt: float, xf: Transform3D, inv: Transform3D, yaw: float, v: float, go
 	_about = turning
 	if going and not move and down[0] and down[1]: going = false; stood = 0.0
 	if not going and move: _set_off(inv, yaw)
+	skip *= exp(-dt * 9.0)
 	if going: phase += dt * freq
 	else: stood += dt
 	for i in 2:
@@ -80,7 +82,7 @@ func _set_off(inv: Transform3D, _yaw: float) -> void:
 	going = true; var w := p.way_wanted(); var d := inv.basis * w if w != Vector3.ZERO else Vector3(0, 0, -1); var far := [0.0, 0.0]
 	for i in 2: far[i] = -(inv * (spot[i] as Vector3)).dot(d) if down[i] and spot[i] != Vector3.INF else 1.0
 	var first := 0 if far[0] > far[1] else 1
-	phase = duty + 0.01 - 0.5 * first; _small = [false, false]
+	var next := duty + 0.01 - 0.5 * first; skip = wrapf(skip + phase - next, -0.5, 0.5); phase = next; _small = [false, false]
 	for i in 2: if not down[i]: _lift(i, 0.25)
 func _lift(i: int, from := 0.0) -> void: down[i] = false; _small[i] = false; k[i] = from; _from[i] = ankle[i]; _tip0[i] = tip[i]
 
@@ -89,7 +91,7 @@ func _plant(_xf: Transform3D) -> void:
 	var i := 1 if landing() > 0.0 else 0
 	if landing() == 0.0: i = 1 if p.turn_side() > 0.0 else 0
 	if down[i]: _lift(i, 0.3)
-	going = true; phase = 1.0 - 0.09 * freq - 0.5 * i
+	going = true; var next := 1.0 - 0.09 * freq - 0.5 * i; skip = wrapf(skip + phase - next, -0.5, 0.5); phase = next
 
 ## coming down: where, seen from the body as it will be then
 func _aim(i: int, sd: float, left: float, v: float, goal: float, run: float) -> Array:
@@ -122,10 +124,12 @@ func _fly(i: int, sd: float, dt: float, xf: Transform3D, inv: Transform3D, yaw: 
 		if p.motion.on_step.is_valid() and v > 0.6: p.motion.on_step.call(run)
 
 func _stand(i: int, sd: float, dt: float, xf: Transform3D, inv: Transform3D, yaw: float, run: float, spr: float, low: float, at_ease: float, guard: float, ground: Callable) -> void:
+	# turned too far away from the body: the boot swivels on its ball
+	var twisted := wrapf(float(turn[i]) - yaw, -PI, PI)
+	if absf(twisted) > 0.7: var to := yaw + 0.7 * signf(twisted); spot[i] += (Steering.way(turn[i]) - Steering.way(to)) * 0.097; turn[i] = to
 	var l: Vector3 = inv * (spot[i] as Vector3)
 	if l.length() > 1.6: spot[i] = _place(i, sd, xf, low, at_ease, guard, ground); l = inv * (spot[i] as Vector3); turn[i] = yaw
 	k[i] = 1.0; hold[i] = 1.0; rel[i] = 0.0
-	var twisted := wrapf(float(turn[i]) - yaw, -PI, PI); if absf(twisted) > 0.7: turn[i] = yaw + 0.7 * signf(twisted)      # further the boot swivels along
 	# the heel comes up as the body leaves the foot behind
 	var gone := 0.0
 	if going:

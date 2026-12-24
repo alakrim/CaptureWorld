@@ -27,6 +27,54 @@ func landmarks() -> void:
 	ok(not Game.find_landmark(first) and Game.P.found.size() == 1 and Game.P.xp == after, "only once"); ok(not Game.find_landmark("nowhere"), "unknown places are not places")
 	w.free()
 
+## Weight in the movement: how speed is won and lost, that feet stay where they stand, that hips and shoulders go with the legs.
+func steps() -> void:
+	var s := Steering.new(); var fwd := Vector3(0, 0, -1); var dt := 1.0 / 60.0
+	var reach := func(top: float, part: float) -> float:
+		var st := Steering.new(); var v := Vector3.ZERO; var n := 0
+		while v.length() < top * part and n < 300: v = st.go(v, fwd * top, 0.0, dt); n += 1
+		return n * dt
+	var run: float = reach.call(Steering.RUN, 0.9); var spr: float = reach.call(Steering.SPRINT, 0.95); ok(run > 0.25 and run < 0.5, "a run is won in a few steps: %.2f s" % run); ok(spr > run and spr < 1.1, "and a sprint a little later: %.2f s" % spr)
+	for v0: float in [Steering.WALK, Steering.RUN, Steering.SPRINT]:
+		var v := fwd * v0; var way := 0.0; var n := 0
+		while v.length() > 0.02 and n < 300: var was := v.length(); v = s.go(v, Vector3.ZERO, 0.0, dt); way += v.length() * dt; n += 1; ok(v.length() <= was, "never faster while stopping")
+		var told := Steering.halt(v0).x; ok(absf(way - told) < 0.15 and way < 3.0, "stops from %.1f where it says: %.2f m, said %.2f" % [v0, way, told])
+	# every rate of frames gives the same movement
+	var ends := []
+	for hz: float in [20.0, 30.0, 60.0, 120.0]:
+		var st := Steering.new(); var v := Vector3.ZERO; var at := Vector3.ZERO; var yaw := 0.0
+		for i in int(hz * 1.0): v = st.go(v, fwd * Steering.RUN, yaw, 1.0 / hz); at += v / hz
+		ends.append(at.length())
+	ok(ends.max() - ends.min() < 0.35, "slow and fast phones get equally far: %s" % [ends])
+	# turned by any angle: faces the new way soon, without swinging past it
+	for deg in [30, 60, 90, 135, 180]:
+		var st := Steering.new(); var v := fwd * Steering.RUN; var yaw := 0.0; var want := Steering.way(deg_to_rad(deg)) * Steering.RUN; var past := 0.0; var t := -1.0
+		for i in 90:
+			v = st.go(v, want, yaw, dt); yaw = st.face(yaw, st.heading if v.length() < 2.5 else Steering.angle(v), dt); var off := wrapf(deg_to_rad(deg) - yaw, -PI, PI)
+			past = maxf(past, absf(yaw) - deg_to_rad(deg)); if t < 0.0 and absf(off) < 0.12 and v.angle_to(want) < 0.12: t = i * dt
+		ok(t > 0.05 and t < 0.75, "round by %d degrees in %.2f s" % [deg, t]); ok(past < 0.10, "and not past it: %.2f" % past); ok(st.pivot == 0.0 and v.length() > 4.5, "running again afterwards")
+	var mid := Steering.new(); var mv := mid.go(fwd * 5.0, Vector3(0, 0, 5.4), 0.0, dt); ok(mid.pivot > 0.0, "straight back plants a foot"); var keep := [mid.pivot, mid.side, mid.gain, mid.heading]; mid.peek(mv, Vector3(0, 0, 5.4), 0.0, 0.3); ok(keep == [mid.pivot, mid.side, mid.gain, mid.heading], "looking ahead changes nothing")
+	for i in 4: mv = mid.go(mv, fwd * 5.4, 0.0, dt)
+	ok(mid.pivot == 0.0 and mv.z < 0.0, "a change of mind breaks the turn off")
+	# the whole body, every villager too, at a fast and a slow rate of frames
+	Game.new_profile("Tester", "ignis"); var Walker = load("res://src/tools/stride.gd").Walker
+	for look in ["warden", "warden_b", "npc_elder", "npc_smith", "npc_scout", "npc_carter", "npc_healer"]:
+		for hz: float in [60.0, 25.0] if look == "warden" else [40.0]:
+			var w = Walker.new(); w.set_meta("look", look); add_child(w); w.motion.t = 1.0; w.motion._next = 99.0; var h := 1.0 / hz; var was := [Vector3.INF, Vector3.INF]; var slid := 0.0; var held := 0; var hips := 0.0; var chest := 0.0; var sunk := 0.0; var low := 1.0; var knee := 0.0
+			for part in [[Vector3.ZERO, 0.3], [fwd * 1.9, 1.2], [fwd * 5.4, 1.2], [fwd * 8.6, 1.0], [Vector3.ZERO, 1.0], [fwd * 5.4, 0.8], [Vector3(0, 0, 5.4), 1.0], [Vector3.ZERO, 1.6]]:
+				for i in int(part[1] * hz):
+					w.go(part[0], h); var pos := func(b: String) -> Vector3: return w.skel.get_bone_global_pose(w._b[b]).origin
+					for k in 2:
+						var ball: Vector3 = w.global_transform * (w.model.transform * pos.call("toe%d" % k)); low = minf(low, ball.y)
+						if w.motion.feet.down[k]:
+							if was[k] != Vector3.INF: slid += Vector2(ball.x - was[k].x, ball.z - was[k].z).length(); held += 1
+							was[k] = ball
+						else: was[k] = Vector3.INF
+					sunk = maxf(sunk, w.motion._sink)
+					if part[0].z < -1.0 and w.speed_now > 1.5: var gap: float = pos.call("foot0").z - pos.call("foot1").z; hips += gap * (pos.call("leg0u").z - pos.call("leg1u").z); chest += gap * (pos.call("arm0").z - pos.call("arm1").z)
+			ok(100.0 * slid / held < 0.9, "%s at %d frames: standing feet stand (%.2f cm)" % [look, hz, 100.0 * slid / held]); ok(sunk < (0.12 if hz > 30.0 else 0.15), "%s: legs long enough for the steps (%.2f)" % [look, sunk]); ok(low > -0.03, "%s: no boot under the floor (%.3f)" % [look, low])
+			ok(hips > 0.0, look + ": the hip goes forward with its leg"); ok(chest < 0.0, look + ": and the shoulder against it"); ok(w.speed_now < 0.05 and w.motion.feet.down == [true, true], look + " stands still on both feet at the end"); w.queue_free()
+
 func rules() -> void:
 	landmarks()
 	trade()

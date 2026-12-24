@@ -57,12 +57,12 @@ func step(dt: float) -> void:
 	t += dt; _dt = dt; var v := p.speed_now; var h := minf(dt, 0.034); var goal := p.goal_now()
 	var yr := clampf(wrapf(p.model.rotation.y - _yaw, -PI, PI) / maxf(dt, 0.004), -8.0, 8.0); _yaw = p.model.rotation.y; var acc := clampf((v - _speed) / maxf(dt, 0.004), -16.0, 16.0); _speed = v
 	if p.pivot > 0.0: acc = -16.0 if p.pivot < 0.5 else 14.0
-	_gain = acc
+	_gain = lerpf(_gain, acc, 1.0 - exp(-dt * 13.0))
 	var py := p.global_position.y; if is_finite(_y) and dt > 0.0: _vy = lerpf(_vy, clampf((py - _y) / dt, -30.0, 30.0), minf(1.0, dt * 14.0))
 	_y = py
 	_lean_v += ((Vector2(clampf(-acc * 0.020, -0.30, 0.24), clampf(yr * v * 0.0095, -0.36, 0.36) * (0.0 if p.pivot > 0.0 else 1.0)) - _lean) * 130.0 - _lean_v * 17.0) * h; _lean += _lean_v * h
 	_dip_v += (-_dip * 190.0 - _dip_v * 17.0) * h; _dip += _dip_v * h; _rec_v += (-_rec * 160.0 - _rec_v * 14.0) * h; _rec += _rec_v * h
-	_drag_v += ((-acc * 0.022 - _drag) * 80.0 - _drag_v * 6.5) * h; _drag += _drag_v * h
+	_drag_v += ((-acc * 0.016 - _drag) * 80.0 - _drag_v * 6.5) * h; _drag += _drag_v * h
 	var free := not p.riding and not p.swimming; var airborne := not p.grounded and free
 	if _was_air and not airborne and free: land(maxf(0.0, -_vy))
 	_was_air = airborne
@@ -79,12 +79,12 @@ func step(dt: float) -> void:
 	if climb > 0.5: _climb_c += dt * 1.7
 
 	# ---- feet first: everything above follows from where they are in the cycle
-	var turning := _s("turning", p.pivot > 0.0, dt, 14.0)
-	var c := feet.phase; var size := (1.0 - 0.6 * turning) * mv * lerpf(lerpf(0.35, 1.0, clampf(v / 1.6, 0.0, 1.0)), lerpf(0.62, 1.0, clampf(v / 4.6, 0.0, 1.0)), run); var g := func(ch: int) -> float: return Gait.at(ch, c, run, spr) * size
+	var turning := smoothstep(0.0, 1.0, _s("turning", p.pivot > 0.0, dt, 7.0))
+	var c := feet.phase + feet.skip; var size := (1.0 - 0.6 * turning) * mv * lerpf(lerpf(0.35, 1.0, clampf(v / 1.6, 0.0, 1.0)), lerpf(0.62, 1.0, clampf(v / 4.6, 0.0, 1.0)), run); var g := func(ch: int) -> float: return Gait.at(ch, c, run, spr) * size
 
 	# ---- trunk
 	var hip := Vector3(g.call(Gait.X) + 0.040 * _ease + sin(t * 0.55) * 0.006 * calm, 0.0, 0.0)
-	hip.y = g.call(Gait.Y) - cr * 0.30 + br * 0.004 - clampf(_dip, -0.05, 0.42) - 0.12 * turning - 0.012 * (1.0 - mv) - (0.085 + 0.012 * sin(t * 3.1)) * _guard - 0.035 * clampf(-acc / 14.0, 0.0, 1.0) * mv
+	hip.y = g.call(Gait.Y) - cr * 0.30 + br * 0.004 - clampf(_dip, -0.05, 0.42) - 0.12 * turning - 0.012 * (1.0 - mv) - (0.085 + 0.012 * sin(t * 3.1)) * _guard - 0.035 * clampf(-_gain / 14.0, 0.0, 1.0) * mv
 	var pitch: float = g.call(Gait.PITCH) - p.grade * 0.13 * mv - cr * 0.34 + _lean.x * 0.72 - clampf(_dip, 0.0, 0.4) * 0.6 + _rec * 0.35 - 0.17 * _guard; var yaw: float = g.call(Gait.YAW); var roll: float = g.call(Gait.ROLL) + _lean.y + _rec * _side * 0.3 + 0.060 * _ease + 0.20 * turning * p.turn_side()
 	var cx: float = g.call(Gait.CX) + _lean.x * 0.45 + br * 0.014 - cr * 0.10 - _dip * 0.3; var cy: float = g.call(Gait.CY); var cz: float = g.call(Gait.CZ) - 0.085 * _ease - _lean.y * 0.35
 	# the shoulders look round before the hips do

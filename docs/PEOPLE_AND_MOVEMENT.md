@@ -2,6 +2,15 @@
 
 Research of 24 December 2026. No outside file is in the repository yet; the sources below wait for a yes.
 
+## Built since: movement of our own making
+Everything here is ours, without outside files. Clips can still be laid over it later.
+- **Skeleton** (`tools/art/human_head.py`): 25 joints; new are a spine joint, collar bones, both wrists and the balls of the feet. All seven people have it.
+- **Steering** (`src/player/steering.gd`): 14 m/s² up to the run and in braking, 7.5 from the run to the sprint. The run is won in 0.40 s, the sprint in 0.70 s; a stop takes 1.0 m from the run, 2.6 m from the sprint. Turning wider than about 115 degrees above 3.2 m/s is an about-turn: plant, sink, come round, push off, 0.36 to 0.50 s.
+- **Gait** (`src/player/gait.gd`): hand-set key poses for walk, run and sprint; every joint has its own timing.
+- **Feet** (`src/player/footwork.gd`): a standing foot keeps its place in the world; one in the air lands where the body will need it, looked up with `Steering.peek`. Starts go off the hindmost foot, stops fall short, the boot swivels on its ball.
+- **Mistake found on the way**: hips, shoulders and the shift of weight used to be mirrored against the legs. The hip went back as its leg went forward, and the body leaned away from the leg it stood on. That was a good part of the puppet look; `steps` in the tests now watches it.
+- **Measured** (`tools/stride.sh out.png "r60 rb50 g20" 4 8 side`): standing feet slide under 0.1 cm a frame, 0.4 in about-turns, where the boot swivels.
+
 ## Why the Warden moves like a marionette
 1. **No animation exists.** Walk, run, talk and throw are all sums of sine curves in `src/player/warden_motion.gd`. Every joint swings evenly; nothing has weight, delay or a push.
 2. **Too few joints.** 15 in the body (and two for eyes and lids): a pelvis, one stiff chest, no collar bones, no toes, one wrist of two. A person's run lives in the spine, the shoulders and the ball of the foot. The recordings below have 23 without fingers, the clip libraries 53 to 65 with them.
