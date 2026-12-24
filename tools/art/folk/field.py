@@ -155,7 +155,7 @@ class Piece:
     def __init__(s,name): s.name=name; s.v=[];s.n=[];s.c=[];s.w=[];s.f=[];s.dye=[];s.line=[];s.uv=[];s.brush=[]; s.count=0
     def add(s,v,f,n,k,dyes,w,line=1.,glow=0.,flut=0.,brush=1.):
         """k: how much of each dye (1 = the dye itself), one, two or three columns"""
-        v=np.asarray(v,float); m=len(v); k=np.asarray(k,float)
+        v=np.asarray(v,float); m=len(v); k=np.atleast_1d(np.asarray(k,float))
         k=np.tile(k,(m,1)) if k.ndim==1 and len(k)!=m else k.reshape(m,-1); k=np.pad(k,((0,0),(0,3-k.shape[1])))
         d=[DYES.index(x) for x in dyes]+[0,0]; s.dye.append(np.full(m,d[0]+16*d[1]+256*d[2],float))
         if isinstance(w,str): b=w; w=np.zeros((m,len(NAMES))); w[:,IX[b]]=1

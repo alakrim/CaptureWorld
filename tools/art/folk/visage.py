@@ -29,7 +29,7 @@ def head():
         b=np.maximum.reduce([blush(A,(.064,1.553,-.078),(.034,.024,.05),.34),blush(A,(0,1.560,-.137),(.016,.013,.014),.34),blush(A,(.120,1.588,.012),(.016,.034,.024),.42),blush(A,(0,1.5235,-.1225),(.0205,.0105,.012),.62)])
         dim=1-.10*blush(A,(.0475,1.612,-.110),(.036,.016,.03),1.)-.06*blush(A,(0,1.545,-.118),(.010,.010,.014),1.)
         return np.c_[(1-b)*dim,b*dim]
-    p.clay(HEAD,.0042,3200,k,("skin","blood"),face_weights,brush=.25)
+    p.clay(HEAD,.0046,2500,k,("skin","blood"),face_weights,brush=.25)
     v=p.v[-1]; near=lambda c,r: smooth(1.5,.7,np.linalg.norm((v-V(*c))/V(*r),axis=1)); p.line[-1]=1-.85*np.maximum(near((0,1.565,-.128),(.022,.03,.03)),near((0,1.524,-.118),(.03,.014,.02)))
     return p
 

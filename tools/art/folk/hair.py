@@ -58,7 +58,7 @@ def tress(p,q):
         V_.append(P[i]-u*H*.45); N_.append(-u); K.append(.62*q["tone"])
     F=[]; k=6
     for i in range(m-1):
-        for j in range(k): a,b=i*k+j,i*k+(j+1)%k; F+=[(a,b,a+k),(b,b+k,a+k)]
+        for j in(range(k) if q['low'] or q['bone']!='head' else range(4)): a,b=i*k+j,i*k+(j+1)%k; F+=[(a,b,a+k),(b,b+k,a+k)]
     V_=np.array(V_);N_=np.array(N_); F+=[((m-1)*k+j,(m-1)*k+j+1,(m-1)*k+5) for j in range(4)]
     F=np.array(F); fn=np.cross(V_[F[:,1]]-V_[F[:,0]],V_[F[:,2]]-V_[F[:,0]]); cen=np.repeat(P,k,0); outw=norm(V_-cen-0*cen); bad=np.einsum("ij,ij->i",fn,(N_[F].sum(1)))<0; F[bad]=F[bad][:,::-1]
     smoothn=norm(N_*.65+norm(V_-HC)*.35) if q["bone"]=="head" else N_; w=np.zeros((len(V_),len(NAMES)))
