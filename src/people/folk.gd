@@ -4,7 +4,7 @@ class_name Folk
 ## recipe always gives the same person. Bodies share their pieces, so a whole town costs no more on disk than one.
 
 const KIT := "res://assets/people/kit.bin"
-const LODS := [0.007, 0.018]
+const LODS := [0.007, 0.018, 0.045]
 const OPEN_HATS := ["hat_goggles", "hat_wreath", "hat_band"]      # these leave the hair as it is
 static var _head := {}
 static var _raw := PackedByteArray()
@@ -42,7 +42,7 @@ static func piece(n: String) -> Dictionary:
 static func dress(wear: Array) -> ArrayMesh:
 	var key := ",".join(wear)
 	if _meshes.has(key): return _meshes[key]
-	var v := PackedVector3Array(); var n := PackedVector3Array(); var c := PackedColorArray(); var uv := PackedVector2Array(); var uv2 := PackedVector2Array(); var rest := PackedFloat32Array(); var b := PackedInt32Array(); var w := PackedFloat32Array(); var f := PackedInt32Array(); var less := [PackedInt32Array(), PackedInt32Array()]
+	var v := PackedVector3Array(); var n := PackedVector3Array(); var c := PackedColorArray(); var uv := PackedVector2Array(); var uv2 := PackedVector2Array(); var rest := PackedFloat32Array(); var b := PackedInt32Array(); var w := PackedFloat32Array(); var f := PackedInt32Array(); var less := [PackedInt32Array(), PackedInt32Array(), PackedInt32Array()]
 	var bare := wear.map(func(x: String) -> String: return x.get_slice(" ", 0))
 	for full: String in wear:
 		var q := full.get_slice(" ", 0)
@@ -50,9 +50,9 @@ static func dress(wear: Array) -> ArrayMesh:
 		var p := piece(q); var at := v.size(); v.append_array(p.v); n.append_array(p.n); c.append_array(p.c); uv.append_array(p.uv); uv2.append_array(_redyed(p.uv2, full)); rest.append_array(p.rest); b.append_array(p.b); w.append_array(p.w)
 		var hid := _hidden(p, bare)
 		_shift(p.f, at, f, hid)
-		for l in 2: _shift(p.lod[l] if p.lod.size() > l else p.f, at, less[l], hid)
+		for l in 3: _shift(p.lod[l] if p.lod.size() > l else p.f, at, less[l], hid)
 	var a := []; a.resize(Mesh.ARRAY_MAX); a[Mesh.ARRAY_VERTEX] = v; a[Mesh.ARRAY_NORMAL] = n; a[Mesh.ARRAY_COLOR] = c; a[Mesh.ARRAY_TEX_UV] = uv; a[Mesh.ARRAY_TEX_UV2] = uv2; a[Mesh.ARRAY_CUSTOM0] = rest; a[Mesh.ARRAY_BONES] = b; a[Mesh.ARRAY_WEIGHTS] = w; a[Mesh.ARRAY_INDEX] = f
-	var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {LODS[0]: less[0], LODS[1]: less[1]}, Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
+	var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {LODS[0]: less[0], LODS[1]: less[1], LODS[2]: less[2]}, Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
 	_meshes[key] = m; return m
 ## "over_vest over=leather" takes the vest's cloth from another pot than the rest of what is called `over`.
 static func _redyed(uv2: PackedVector2Array, full: String) -> PackedVector2Array:

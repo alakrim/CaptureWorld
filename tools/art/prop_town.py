@@ -1124,7 +1124,7 @@ def burnt_cabin(M,rng):
         y=.34+i*.29; e=hx-[0,.1,.5,.3,1.3,2.0,2.9][i]*1.05
         charred(M,rng,[V(-hx,y,hz-.02),V(e,y+rng.uniform(-.05,.05),hz-.02)],.255)
     for i in range(5):
-        y=.34+i*.27; e=hz-[.0,.8,1.4,2.1,3.0][i]
+        y=.34+i*.27; e=[-1.3,-.6,.1,.7,1.5][i]
         charred(M,rng,[V(-hx+.01,y,hz),V(-hx+.01,y,e)],.235)
     # ash floor, fallen timbers, a blackened stove stone
     face(M,[V(np.cos(a)*2.6*rng.uniform(.85,1.1),.014,np.sin(a)*1.95*rng.uniform(.85,1.05)) for a in np.arange(14)*2*np.pi/14],V(0,1,0),X("#3a3436"),(-.9,1.))

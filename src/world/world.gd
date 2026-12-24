@@ -258,7 +258,7 @@ func _ready() -> void:
 		if hi < -16.0: _chunks.append(null); m.free(); continue
 		m.custom_aabb = AABB(Vector3(0, lo - 14, 0), Vector3(CHUNK, hi - lo + 24, CHUNK)); add_child(m); _chunks.append(m)
 	_merge_far()
-	var falls := PackedVector4Array(); for q in meta.pools: falls.append(Vector4(q.x, q.z, q.r, q.y))
+	var falls := PackedVector4Array(); for q in meta.pools: if falls.size() < 3 and Towns.by_id(q.id).is_empty(): falls.append(Vector4(q.x, q.z, q.r, q.y))
 	_terrain_mat.set_shader_parameter("fall_pools", falls); _terrain_mat.set_shader_parameter("cinder", Vector2(meta.centers.cinderlands[0], meta.centers.cinderlands[1]))
 	var cv: Dictionary = meta.cave; var lit := PackedVector4Array(); for l in cv.lamps: lit.append(Vector4(l[0], l[1], l[2], l[3]))
 	lit.resize(16); _water_mat.set_shader_parameter("lamps", lit)
@@ -402,7 +402,14 @@ func _build_altars() -> void:
 		for i in 7: var a := i * TAU / 7.0 + 0.22; solids.append([p + Vector3(cos(a), 0, sin(a)) * 3.45, 0.45])
 ## where the lit things are on the village props (local position, halo size, strength)
 const _PANES := [[Vector3(-1.68, 1.92, -2.05), 2.1, 0.6], [Vector3(1.68, 1.92, -2.05), 2.1, 0.6], [Vector3(-2.52, 1.95, 0.85), 1.8, 0.45], [Vector3(2.52, 1.95, 0.85), 1.8, 0.45], [Vector3(0, 1.95, 2.05), 1.8, 0.45], [Vector3(0.86, 2.1, -2.4), 2.3, 0.7]]
-const LAMPS := {"tent": [[Vector3(0.27, 1.5, -1.52), 2.0, 0.6]], "workbench": [[Vector3(0.82, 1.62, 0.3), 1.6, 0.5]], "pen": [[Vector3(1.22, 1.95, 2.96), 2.4, 0.7], [Vector3(0.0, 1.95, 3.2), 2.4, 0.7]], "house": _PANES, "house_b": _PANES, "house_c": _PANES, "gatepost": [[Vector3(0, 2.4, 0), 2.6, 0.75]], "lantern_post": [[Vector3(0, 1.82, -0.5), 2.8, 0.8]], "forge": [[Vector3(0, 1.0, 0.1), 2.6, 0.35]], "campfire": [[Vector3(0, 0.6, 0), 3.6, 0.3]]}
+const LAMPS := {"tent": [[Vector3(0.27, 1.5, -1.52), 2.0, 0.6]], "workbench": [[Vector3(0.82, 1.62, 0.3), 1.6, 0.5]], "pen": [[Vector3(1.22, 1.95, 2.96), 2.4, 0.7], [Vector3(0.0, 1.95, 3.2), 2.4, 0.7]], "house": _PANES, "house_b": _PANES, "house_c": _PANES,
+	"house_d": [[Vector3(0.84, 2.04, -2.54), 2.0, 0.6]], "house_e": [[Vector3(-2.05, 2.13, -2.85), 1.9, 0.55], [Vector3(0, 2.13, -2.85), 1.9, 0.55], [Vector3(2.05, 2.13, -2.85), 1.9, 0.55]],
+	"hall": [[Vector3(-2.15, 2.23, -5.73), 2.6, 0.7], [Vector3(2.15, 2.23, -5.73), 2.6, 0.7], [Vector3(-1.75, 2.36, -3.9), 2.0, 0.5], [Vector3(1.75, 2.36, -3.9), 2.0, 0.5]],
+	"stall": [[Vector3(-0.4, 1.55, 0), 1.9, 0.6]], "lamp_tall": [[Vector3(-0.58, 2.32, 0), 2.6, 0.75], [Vector3(0.58, 2.04, 0), 2.6, 0.75]], "board": [[Vector3(1.08, 1.72, -0.1), 1.5, 0.5]], "lean_to": [[Vector3(0, 1.35, -0.76), 1.8, 0.55]],
+	"lamp_line": [[Vector3(-2, 2.39, 0), 1.1, 0.5], [Vector3(-1, 2.29, 0), 1.1, 0.5], [Vector3(0, 2.19, 0), 1.1, 0.5], [Vector3(1, 2.29, 0), 1.1, 0.5], [Vector3(2, 2.39, 0), 1.1, 0.5]],
+	"gate_timber": [[Vector3(-3.28, 2.43, -1.28), 2.4, 0.7], [Vector3(3.28, 2.43, -1.28), 2.4, 0.7]], "lookout": [[Vector3(-1.45, 5.38, -1.5), 2.6, 0.7]], "cave_mouth": [[Vector3(-1.18, 2.12, -3.3), 2.6, 0.75]],
+	"bridge_side": [[Vector3(-3, 1.28, 0), 1.6, 0.55], [Vector3(3, 1.28, 0), 1.6, 0.55]], "float_lamp": [[Vector3(0, 0.15, 0), 1.3, 0.6]], "crystal_lamp": [[Vector3(0, 1.0, 0), 1.6, 0.6]],
+	"gatepost": [[Vector3(0, 2.4, 0), 2.6, 0.75]], "lantern_post": [[Vector3(0, 1.82, -0.5), 2.8, 0.8]], "forge": [[Vector3(0, 1.0, 0.1), 2.6, 0.35]], "campfire": [[Vector3(0, 0.6, 0), 3.6, 0.3]]}
 ## one draw call of soft additive cards round every lamp and window placed with place_many
 func place_halos(many: Dictionary, parent: Node = null) -> void:
 	if headless: return
@@ -524,7 +531,7 @@ func _roots(c: int, by: Dictionary) -> void:
 			var rng := RandomNumberGenerator.new(); rng.seed = hash(Vector2i(int(x0) * 3 + i, int(z0) * 3 + j))
 			for k in 24:
 				var p := Vector3(x0 + (i + rng.randf()) * CHUNK / 3.0, 0, z0 + (j + rng.randf()) * CHUNK / 3.0)
-				if trodden(p.x, p.z) < 0.9 or biome_at(p.x, p.z) != "whisperwood": continue
+				if trodden(p.x, p.z) < 0.9 or biome_at(p.x, p.z) != "whisperwood" or Towns.inside(p, 14.0): continue
 				var best := 0.0; var along := 0.0       # the way runs where the ground stays trodden
 				for a in 8:
 					var u := Vector2.from_angle(a * PI / 8.0) * 5.0; var s := trodden(p.x + u.x, p.z + u.y) + trodden(p.x - u.x, p.z - u.y)

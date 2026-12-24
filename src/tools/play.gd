@@ -158,7 +158,7 @@ func _ready() -> void:
 				eco.set_process(false); for b in eco.beasts: if is_instance_valid(b): b.queue_free()
 				eco.beasts.clear(); seed(12345); eco.rng.seed = 12345; tp(v[0], v[1], v[2]); M.player.cam_pitch = -0.12; M.player.cam_dist = 3.6
 				for i in 7: eco.try_spawn(M.player.global_position, true)
-				await w(14); var seen: Array = eco.beasts.filter(func(b): return is_instance_valid(b)); if M.player.companion: seen.append(M.player.companion)
+				await w(int(OS.get_environment("WAIT")) if OS.has_environment("WAIT") else 14); var seen: Array = eco.beasts.filter(func(b): return is_instance_valid(b)); if M.player.companion: seen.append(M.player.companion)
 				var line := "budget %s: " % p
 				for alone in [true, false]:
 					for b in seen: if is_instance_valid(b): b.visible = not alone
@@ -170,6 +170,23 @@ func _ready() -> void:
 					for b in seen:
 						b.visible = true; await grab(); print("budget   %-12s %5.1f m  size %.1f  %d" % [b.data.id, b.global_position.distance_to(cam), b.model.size, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) - none]); b.visible = false
 					for b in seen: b.visible = true
+				if OS.has_environment("KINDS"):     # people, town and land, each hidden once
+					var prims := func() -> int: return RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
+					for b in seen: b.visible = false
+					await grab(); var all_of: int = prims.call(); var folk: Array = get_tree().root.find_children("Bones", "Skeleton3D", true, false); var kinds := {"people(%d)" % folk.size(): folk}
+					for mi in M.towns.get_children() + Game.world.find_children("*", "GeometryInstance3D", true, false):
+						if mi is GeometryInstance3D and mi.is_visible_in_tree():
+							var from: String = "chunk" if mi.get_parent() != Game.world and mi.get_parent() != M.towns else "world"
+							var mesh: Mesh = mi.multimesh.mesh if mi is MultiMeshInstance3D else (mi.mesh if mi is MeshInstance3D else null)
+							var nm: String = (mesh.resource_path.get_file().get_slice(".", 0) if mesh.resource_path != "" else mesh.resource_name) if mesh else ""
+							if nm in Towns.BIG or nm in ["hall", "stall", "stall_b"]: from = "houses"
+							elif mi.material_override is ShaderMaterial: from = str(mi.material_override.shader.resource_path.get_file().get_slice(".", 0))
+							if not kinds.has(from): kinds[from] = []
+							kinds[from].append(mi)
+					for g in kinds:
+						for n in kinds[g]: n.visible = false
+						await grab(); print("budget   %-14s %d nodes  %d" % [g, kinds[g].size(), all_of - prims.call()])
+						for n in kinds[g]: n.visible = true
 				if OS.has_environment("PARTS"):
 					var groups := {}
 					for mi in Game.world.find_children("*", "GeometryInstance3D", true, false):

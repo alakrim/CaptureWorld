@@ -217,7 +217,7 @@ def write(path,pieces,contexts):
         ww=np.round(ww*255)/255; ww[:,0]+=1-ww.sum(1); Q=lambda a,s: (np.round(a*s)/s).astype("<f4")
         lod=[]
         if len(f)>260:
-            for part,err in((.45,.012),(.18,.035)):
+            for part,err in((.45,.012),(.18,.035),(.065,.1)):
                 g=_lod(v,f,part); lod.append([err,put(g[:,::-1].astype("<i4").reshape(-1))])
         hid={}
         for g in pieces:

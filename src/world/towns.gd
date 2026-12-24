@@ -6,8 +6,9 @@ const SEEN := 125.0            # people step out when the Warden is this near to
 const GONE := 165.0            # ... and are put away beyond this
 const SHARE := [0.5, 0.75, 1.0]      # how many of the strangers a weak phone gets
 const BIG := ["house", "house_b", "house_c", "house_d", "house_e", "hall", "gate_timber", "lookout", "giant"]
-const SOLID := {"well": 1.25, "bench": 0.6, "tent": 1.4, "campfire": 0.9, "workbench": 0.8, "forge": 1.1, "signpost": 0.3, "lantern_post": 0.25, "lamp_tall": 0.25, "board": 0.7, "stall": 1.35, "stall_b": 1.35,
-	"cart": 1.1, "barrels": 0.6, "crates": 0.6, "woodpile": 0.7, "haybale": 0.9, "waystone": 0.6, "lean_to": 1.3, "berry_rack": 0.8, "work_table": 1.0, "berrybush": 0.6, "giant": 1.9, "lookout": 1.6, "pen": 0.0, "planter": 0.8}
+const HOUSES := ["house", "house_b", "house_c", "house_d", "house_e", "hall", "gate_timber"]
+const SOLID := {"well": 1.25, "bench": 0.6, "tent": 1.4, "campfire": 0.9, "workbench": 0.8, "forge": 1.1, "signpost": 0.3, "lantern_post": 0.25, "lamp_tall": 0.3,
+	"cart": 1.1, "barrels": 0.6, "crates": 0.6, "woodpile": 0.7, "haybale": 0.9, "waystone": 0.45, "berrybush": 0.6, "giant": 1.9, "nest": 0.5, "strongbox": 0.45, "cache_stones": 0.6, "pen": 0.0, "planter": 0.8}
 const USE := {"campfire": "campfire", "workbench": "workbench", "forge": "forge"}      # these work as a Warden's own do
 
 static var _d := {}
@@ -71,7 +72,7 @@ func _raise(t: Dictionary) -> void:
 		elif n == "wall": for i in [-2.0, -1.0, 0.0, 1.0, 2.0]: world.solids.append([f * Vector3(i, 0, 0), 0.72, 1.2])
 		elif n == "fence": for i in [-0.9, 0.0, 0.9]: world.solids.append([f * Vector3(i, 0, 0), 0.3, 1.0])
 		elif n == "lamp_line": for i in [-3.0, 3.0]: world.solids.append([f * Vector3(i, 0, 0), 0.18])
-		elif n == "bridge_side": for i in range(-3, 4): world.solids.append([f * Vector3(i, 0, 0.1), 0.45, 1.3])
+		elif n == "bridge_side": for i in range(-6, 7): world.solids.append([f * Vector3(i * 0.5, 0, 0.0), 0.28, 1.5])
 		elif float(SOLID.get(n, 0.0)) > 0.0: world.solids.append([f.origin, float(SOLID[n]) * sc])
 		if k.has("smoke"): world.smoke.append([f * Vector3(k.smoke[0], k.smoke[1], k.smoke[2]), 0.8])
 		if USE.has(n): main.built.append({"node": null, "town": t.id, "data": {"id": USE[n], "x": f.origin.x, "z": f.origin.z, "r": yaw}})
@@ -81,6 +82,9 @@ func _raise(t: Dictionary) -> void:
 		if q.size() > 5: _number(f, q[5])
 	_green(t, put, rng)
 	for n in many:
+		if n in HOUSES:      # each on its own: out of sight it costs nothing, and far off its stand-in is drawn
+			for f in many[n]: var h := world.place_static(n, f.origin, f.basis.get_euler().y, f.basis.get_scale().x, self); h.lod_bias = 0.75; h.visibility_range_end = 900.0
+			continue
 		var small: bool = not n in BIG
 		var mi := world.place_many(n, many[n], not n in ["flowerpatch", "flowerpot", "fence", "bench", "signpost", "grasstuft", "lamp_line", "float_lamp", "fern"])
 		if mi: mi.visibility_range_end = (190.0 if small else 900.0) + float(t.r)
@@ -145,7 +149,7 @@ func _busy(t: Dictionary, p: Vector2, room: float) -> bool:
 func _number(f: Transform3D, what: String) -> void:
 	if world.headless: return
 	var l := Label3D.new(); l.text = what; l.font_size = 96; l.pixel_size = 0.0036; l.modulate = Color("#5a1f18"); l.outline_modulate = Color("#f0d8b0", 0.5); l.outline_size = 10; l.shaded = false; l.font = UI.display()
-	l.transform = f * Transform3D(Basis(Vector3.UP, PI), Vector3(0, 0.86, -0.24)); l.visibility_range_end = 60.0; add_child(l)
+	l.transform = f * Transform3D(Basis(Vector3.UP, PI), Vector3(0, 0.85, -0.115)); l.visibility_range_end = 60.0; add_child(l)
 
 ## A still pool and the brook that leaves it.
 func _water(q: Dictionary) -> void:

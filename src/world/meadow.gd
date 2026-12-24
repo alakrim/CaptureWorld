@@ -44,7 +44,9 @@ func _process(dt: float) -> void:
 	if Game.world == null or Game.world.eco == null or Game.world.main.player == null: return
 	_trail(dt)
 	var at: Vector3 = Game.world.main.player.global_position; var near: Array = []
-	_share(lerpf(0.5, 1.0, smoothstep(34.0, 48.0, Vector2(at.x, at.z - 360.0).length())))
+	var f := lerpf(0.5, 1.0, smoothstep(34.0, 48.0, Vector2(at.x, at.z - 360.0).length())); var t := Towns.at(at.x, at.z, 12.0)
+	if not t.is_empty() and t.r > 40.0: f = lerpf(0.5, 1.0, smoothstep(t.r - 14.0, t.r + 12.0, Vector2(at.x - t.x, at.z - t.z).length()))      # mostly street there
+	_share(f)
 	_ling.visible = [Vector2.ZERO, Vector2(22, 0), Vector2(-22, 0), Vector2(0, 22), Vector2(0, -22)].any(func(d): return Game.world.biome_at(at.x + d.x, at.z + d.y) == "stormcrest")
 	for b in Game.world.eco.beasts:
 		if is_instance_valid(b) and b.model and b.is_inside_tree():
