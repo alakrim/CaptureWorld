@@ -134,10 +134,13 @@ static func wear(r: Dictionary) -> Array:
 	# what one thing asks of another: trousers go into boots, hair lies flat under a hat, a belt goes over what is worn
 	var names := w.map(func(x: String) -> String: return x.get_slice(" ", 0)); var high := names.any(func(x: String) -> bool: return x in ["shoes_tall", "shoes_fur"]); var hat := names.any(func(x: String) -> bool: return x.begins_with("hat_") and not x in OPEN_HATS)
 	var over := names.any(func(x: String) -> bool: return x in ["over_vest", "over_jacket", "over_coat", "over_furcoat"]); var wide := names.any(func(x: String) -> bool: return x in ["top_tunic", "top_robe", "top_dress", "top_wrap"])
+	var full := names.any(func(x: String) -> bool: return x in ["top_dress", "legs_skirt", "legs_kilt"])
+	if (full or "legs_breeches" in names) and not high and not "calves" in names and not "hose" in names: w.append("hose"); names.append("hose")
 	for i in w.size():
 		var x: String = names[i]; var y := x
 		if high and _head.pieces.has(x + "_in"): y += "_in"
 		elif hat and x.begins_with("hair_"): y += "_hat"
+		elif x == "over_apron" and full: y += "_wide"
 		elif x in ["belt", "sash"]: y += "_over" if over else "_wide" if wide else ""
 		w[i] = y + (w[i] as String).substr(x.length())
 	return w

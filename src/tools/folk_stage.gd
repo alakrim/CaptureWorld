@@ -10,8 +10,8 @@ func _ready() -> void:
 	var sun := DirectionalLight3D.new(); sun.rotation_degrees = Vector3(-38, 205, 0); sun.light_color = Color("#fff2d8"); sun.light_energy = 0.6; view.add_child(sun)
 	var cam := Camera3D.new(); view.add_child(cam); cam.fov = 12.0; cam.make_current()
 	var out := Image.create(cell * shots.size(), cell * names.size(), false, Image.FORMAT_RGBA8); var row := 0
-	for n in names:
-		var t0 := Time.get_ticks_usec(); var p := Folk.make(n); print("folk: ", n, " ", (Time.get_ticks_usec() - t0) / 1000, " ms ", p.find_child("Body", true, false).mesh.surface_get_array_index_len(0) / 3, " triangles"); view.add_child(p); _pose(p)
+	for n: String in names:      # a name, or land:number[:trade] for a stranger
+		var w := n.split(":"); var t0 := Time.get_ticks_usec(); var p := Folk.make(Strangers.make(w[0], int(w[1]), w[2] if w.size() > 2 else "") if w.size() > 1 else n); print("folk: ", n, " ", (Time.get_ticks_usec() - t0) / 1000, " ms ", p.find_child("Body", true, false).mesh.surface_get_array_index_len(0) / 3, " triangles"); view.add_child(p); _pose(p)
 		for m: MeshInstance3D in p.find_children("*", "MeshInstance3D", true, false): m.material_override.set_shader_parameter("near_fade", 0.1); if m.material_override.next_pass: m.material_override.next_pass.set_shader_parameter("near_fade", 0.1)
 		for i in shots.size():
 			var s: Array = shots[i]; var far: float = s[1] * 0.5 / tan(deg_to_rad(6.0)); cam.position = Vector3(0, s[0] * p.scale.y + 0.02, -far); cam.look_at(Vector3(0, s[0] * p.scale.y, 0)); p.rotation.y = s[2]

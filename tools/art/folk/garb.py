@@ -127,11 +127,14 @@ def overs():
     for q in SIDE: path(p,body,[(q*.13,1.240),(q*.13,.975)],.0060,.0045,"over2",n=6,w=trunk); path(p,TOP.grow(.004),[(q*.62,1.255),(q*.72,1.36),(q*1.3,1.425),(q*2.2,1.40),(q*2.65,1.26)],.0135,.0060,"over",n=12,o=(0,.01),w=yoke)
     for i,y in enumerate(np.linspace(1.225,.995,5)): path(p,body,[(-.12,y),(.12,y-.028)],.0026,.0030,"leather",1.15,n=3,lift=.003,w=trunk,line=.3); path(p,body,[(.12,y),(-.12,y-.028)],.0026,.0030,"leather",1.05,n=3,lift=.003,w=trunk,line=.3)
     p.on(5,body)
-    # an apron from chest to knee
-    p=new("apron"); g=tube([(.470,.228,.222,.004),(.60,.216,.204,.004),(.80,.206,.176,.004),(.93,.200,.158,.004),(1.02,.150,.126,.003),(1.12,.146,.127,.002),(1.26,.176,.141,.002)],pleats(5,.05,.98,.50)); inner=g.grow(-.016); wd=lambda y: np.interp(y,(.47,.96,1.00,1.26),(1.18,1.05,.62,.50)); f=g.cut(inner,.003).within(wedge(0,wd,.46,1.262),.003); p.clay(f,.0098,1000,lambda v,n:tone(n),("over",),hang)
-    ring(p,g,1.000,.0125,.0065,"over2",n=26,w=trunk); rim(p,g,wd,.472,1.255,"over"); p.on(5,g.within(wedge(0,wd,.93,1.262),.003))
-    for q in SIDE: path(p,TOP.grow(.008),[(q*.42,1.250),(q*.55,1.36),(q*1.25,1.432),(q*2.35,1.40),(q*2.9,1.22),(q*3.05,1.01)],.0100,.0055,"over2",n=15,o=(0,.01),w=yoke)
-    pocket(p,g,0.,.80,.060,.040,"over",1.02,False,hang); path(p,g,[(-.40,.838),(.40,.838)],.0070,.0070,"over2",n=6,w=hang)
+    # an apron from chest to knee, and one that falls over a wide skirt
+    AP=lambda e: tube([(.470,.228+e*1.5,.222+e*1.5,.004),(.60,.216+e*1.2,.204+e*1.2,.004),(.80,.206+e*.3,.176+e*.3,.004),(.93,.200,.158,.004),(1.02,.150,.126,.003),(1.12,.146,.127,.002),(1.26,.176,.141,.002)],pleats(5,.05,.98,.50))
+    for nm,e in(("apron",0.),("apron_wide",.019)):
+        p=new(nm); g=AP(e); inner=g.grow(-.016); wd=lambda y: np.interp(y,(.47,.96,1.00,1.26),(1.18,1.05,.62,.50)); f=g.cut(inner,.003).within(wedge(0,wd,.46,1.262),.003); p.clay(f,.0098,1000,lambda v,n:tone(n),("over",),hang)
+        ring(p,g,1.000,.0125,.0065,"over2",n=26,w=trunk); rim(p,g,wd,.472,1.255,"over"); p.on(5,g.within(wedge(0,wd,.93,1.262),.003))
+        for q in SIDE: path(p,TOP.grow(.008),[(q*.42,1.250),(q*.55,1.36),(q*1.25,1.432),(q*2.35,1.40),(q*2.9,1.22),(q*3.05,1.01)],.0100,.0055,"over2",n=15,o=(0,.01),w=yoke)
+        pocket(p,g,0.,.80,.060,.040,"over",1.02,False,hang); path(p,g,[(-.40,.838),(.40,.838)],.0070,.0070,"over2",n=6,w=hang)
+    g=AP(0.); inner=g.grow(-.016)
     # a smith's leather apron
     p=new("forge"); f2=g.cut(inner,.003).within(wedge(0,lambda y: np.interp(y,(.47,.96,1.02,1.27),(1.30,1.25,.92,.74)),.50,1.285),.003); p.clay(f2,.0098,1050,lambda v,n:tone(n)*(1+.05*np.sin(v[:,0]*60+v[:,1]*37)),("leather",),hang); wf=lambda y: np.interp(y,(.47,.96,1.02,1.27),(1.30,1.25,.92,.74)); rim(p,g,wf,.512,1.276,"leather",.80); p.on(5,g.within(wedge(0,wf,.93,1.285),.003)); ring(p,g,1.000,.0170,.0075,"leather",.78,n=26,w=trunk); c=out(g,0,1.0); buckle(p,c+V(0,0,-.010),(0,0,-1),(0,1,0),.0200,.0190,w=trunk)
     for q in SIDE:
