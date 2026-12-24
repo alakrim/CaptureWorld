@@ -43,11 +43,14 @@ func _beast(id: String, act: String, c: int, p: Vector3, sz: float) -> void:
 func _human(act: String, c: int, p: Vector3) -> void:
 	seed(4); var q := Player.new(); q.set_process(false); q.set_script(load("res://src/tools/dummy.gd")); add_child(q); q.position = p; q.model.rotation.y = -PI * 0.5 - 0.35
 	q.speed_now = {"walk": 1.9, "run": 5.4, "swim": 2.5, "glide": 8.0}.get(act, 0.0); q.grounded = not act in ["jump", "glide"]; q.gliding = act == "glide"; q.swimming = act == "swim"; q.sprint = act == "run"
-	q.motion.t = 1.0; q.motion._next = 99.0; for k in (40 if not act in ["roll", "jump"] else 1): q.pose(0.033)
+	q.motion.t = 1.0; q.motion._next = 99.0; for k in (60 if not act in ["roll", "jump"] else 1): _on(q, 0.0166)
 	if act in WardenMotion.LEN: q.gesture(act)
 	if act == "land": q.motion.land(8.0)
 	if act == "jump": q.motion._vy = 7.0
 	for k in c * 4:
 		if act == "roll": q.roll = maxf(0.0, 1.0 - k / 34.0)
 		if act == "jump": q.motion._vy = 7.0 - k * 0.42; q.motion._y = INF
-		q.pose({"walk": 0.028, "run": 0.017, "swim": 0.05, "glide": 0.05}.get(act, 0.018))
+		_on(q, {"walk": 0.028, "run": 0.017, "swim": 0.05, "glide": 0.05}.get(act, 0.018))
+	q.position = p
+## the feet stand on the ground they step on, so the body has to travel for them
+func _on(q: Player, dt: float) -> void: q.position += Vector3(-sin(q.model.rotation.y), 0, -cos(q.model.rotation.y)) * q.speed_now * dt; q.pose(dt)

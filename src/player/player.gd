@@ -29,7 +29,11 @@ var swimming := false
 var climbing := false
 var _ripple := 0.0
 var grade := 0.0               # how steeply the ground rises ahead: 1 is a slope of 45 degrees
-var pivot := 0.0               # braking hard to go the other way
+var steer := Steering.new()    # how speed and facing change on foot
+var afoot := false             # it is the legs that carry the Warden just now
+var _want := Vector3.ZERO
+var pivot: float:              # an about-turn on the planted foot, from 0 to 1
+	get: return steer.pivot if afoot else 0.0
 var looked := 9.0              # seconds since the player last turned the view by hand
 var _focus := Vector3.INF      # the point the lens circles, a soft copy of where the Warden is
 var _hill := 0.0               # how much the lens tips with the slope it looks along, so the feet stay in the picture
@@ -179,12 +183,16 @@ func _move(dt: float) -> void:
 	var uphill := -(n.x * dir.x + n.z * dir.z) / maxf(0.2, n.y) / maxf(0.01, dir.length()) if grounded and not mount and not swimming else 0.0; grade = lerpf(grade, clampf(uphill, -1.0, 1.0), minf(1.0, dt * 6.0))
 	if roll <= 0.0: spd *= clampf(1.0 - grade * 0.38, 0.62, 1.08)
 	var want := dir.normalized() * spd if dir.length() > 0.01 else Vector3.ZERO
+	afoot = roll <= 0.0 and not mount and not swimming and not gliding and grounded and vault <= 0.0; _want = want if afoot else Vector3.ZERO
+	if not afoot: steer.pivot = 0.0
 	if roll > 0.0 and not mount: vel = want
 	elif mount: _steer(want, dt, 15.0, 20.0, lerpf(6.5, 2.9, clampf(vel.length() / 16.0, 0.0, 1.0)))
 	elif swimming: _steer(want, dt, 7.0, 5.0, 5.0)
 	elif gliding: _steer(want, dt, 7.0, 4.0, 2.4)
 	elif not grounded: vel = vel.lerp(want, 1.0 - exp(-dt * (2.6 if mag > 0.05 else 0.7)))
-	else: _steer(want, dt, 30.0 if vel.length() < RUN else 11.0, 34.0, 15.0 if vel.length() < WALK + 0.4 else lerpf(11.0, 6.5, clampf((vel.length() - RUN) / 3.0, 0.0, 1.0)))
+	else:
+		var was := vel.length(); var turned := steer.pivot; steer.prefer = motion.feet.landing(); vel = steer.go(vel, want, yaw, dt, not climbing)
+		if turned <= 0.0 and steer.pivot > 0.0 and was > 4.0: _skid(vel.normalized(), was)
 	# steep ground: climb with stamina, otherwise slide
 	var hung := climbing and _face != Vector2.ZERO; climbing = false
 	if grounded and not mount and n.y < 0.62 and not swimming:
@@ -234,22 +242,30 @@ func _move(dt: float) -> void:
 		if _ripple <= 0.0: _ripple = 0.9; FX.one.ripple(np, 0.75 if not mount else companion.model.radius() * 1.3)
 	speed_now = Vector2(vel.x, vel.z).length(); global_position = np; P.stats.walked = float(P.stats.walked) + speed_now * dt; _step += speed_now * dt
 	if _step > 25.0: Game.journal.emit("travel", "any", _step, {}); _step = 0.0
-	if vel.length() > 0.3 and not cling and pivot <= 0.0: yaw = lerp_angle(yaw, atan2(-want.x, -want.z) if want != Vector3.ZERO and vel.length() < 2.5 else atan2(-vel.x, -vel.z), 1.0 - exp(-dt * (15.0 if not mount else 9.0)))
+	if afoot and not cling and (pivot > 0.0 or vel.length() > 0.12 or _want != Vector3.ZERO): yaw = steer.face(yaw, steer.heading if vel.length() < 2.5 and _want != Vector3.ZERO else Steering.angle(vel), dt)
+	elif vel.length() > 0.3 and not cling and not afoot: yaw = lerp_angle(yaw, atan2(-want.x, -want.z) if want != Vector3.ZERO and vel.length() < 2.5 else atan2(-vel.x, -vel.z), 1.0 - exp(-dt * (15.0 if not mount else 9.0)))
 	elif cling: yaw = lerp_angle(yaw, atan2(face.x, face.y), minf(1.0, dt * 10.0))
 	elif lock and not swimming: var d := lock.global_position - np; yaw = lerp_angle(yaw, atan2(-d.x, -d.z), minf(1.0, dt * 10.0))
 	model.rotation.y = yaw
 	if mount: companion.global_position = np; companion.yaw = yaw; companion.model.rotation.y = yaw; companion.model.speed = speed_now; companion.alt = 0.0; companion.model.pose = "fly" if rk == "flying" and not grounded else ("swim" if rk == "water" and gh < 0 else "idle"); var st: Vector3 = companion.model.seat(); var bs := companion.model.motion.back_shift(); model.position.y = st.x - 0.72 + bs.y * 0.9; motion.ride_width = clampf(float(companion.model.geo.half) * companion.model.size * 1.1, 0.3, 1.0); model.position = Vector3(0, model.position.y, 0) + Basis(Vector3.UP, yaw) * Vector3(0, 0, st.z); seat_back = st.y - st.z; companion.carried(dt)
 	else: model.position = Vector3.ZERO
-const SNEAK := 2.0; const WALK := 1.9; const RUN := 5.4; const SPRINT := 8.6
+const SNEAK := 2.0; const WALK := Steering.WALK; const RUN := Steering.RUN; const SPRINT := Steering.SPRINT
+# what the feet ask about the next moments. Whoever is not steered here simply goes on as before.
+func peek(t: float) -> Array:
+	if afoot: return steer.peek(vel, _want, yaw, t)
+	var on := Vector3(-sin(model.rotation.y), 0, -cos(model.rotation.y)) * speed_now; return [on * t, on, model.rotation.y]
+func goal_now() -> float: return _want.length() if afoot else speed_now
+func gain_now() -> float: return steer.gain if afoot else 0.0
+func way_wanted() -> Vector3: return _want.normalized() if afoot else Vector3.ZERO
+func way_angle() -> float: return steer.heading if afoot and _want != Vector3.ZERO else model.rotation.y
+func turn_side() -> float: return steer.side
 ## Heading and pace are steered apart: the body swings round to the new way while it keeps its pace, brakes hard and
 ## turns on the spot when asked to go back, and gathers or loses speed by a steady push instead of trailing behind.
 func _steer(want: Vector3, dt: float, push: float, brake: float, swing_rate: float) -> void:
-	var v := vel.length(); var goal := want.length(); pivot = maxf(0.0, pivot - dt)
+	var v := vel.length(); var goal := want.length()
 	if goal < 0.01: vel = vel.normalized() * move_toward(v, 0.0, brake * dt) if v > 0.01 else Vector3.ZERO; return
 	var to := atan2(want.x, want.z); var at := atan2(vel.x, vel.z) if v > 0.4 else to; var off := wrapf(to - at, -PI, PI)
-	if absf(off) > 2.0 and v > 2.2:
-		if pivot <= 0.0 and grounded and v > 4.0 and not riding: _skid(vel.normalized(), v)
-		pivot = 0.10; vel = vel.normalized() * move_toward(v, 0.0, brake * 1.5 * dt); return
+	if absf(off) > 2.0 and v > 2.2: vel = vel.normalized() * move_toward(v, 0.0, brake * 1.5 * dt); return
 	if v < 1.2 or absf(off) > 2.0: at = to
 	else: at += clampf(off, -swing_rate * dt, swing_rate * dt)
 	goal *= 1.0 - 0.30 * clampf(absf(off) / 1.6, 0.0, 1.0); v = move_toward(v, goal, (push if goal > v else brake * 0.6) * dt); vel = Vector3(sin(at), 0, cos(at)) * v
@@ -507,7 +523,7 @@ func _gear() -> void:
 	if tool != _held:
 		_held = tool; if _hand == null: _hand = BoneAttachment3D.new(); skel.add_child(_hand); _hand.bone_name = "hand1"
 		for q in _hand.get_children(): q.queue_free()
-		if tool != "": var g := MeshInstance3D.new(); g.mesh = Game.world.prop_mesh(tool); g.material_override = mat; _hand.add_child(g); g.rotation_degrees = Vector3(-90, 0, 0) if tool.begins_with("tool") else Vector3.ZERO; g.scale = Vector3.ONE * (1.0 if tool.begins_with("tool") else 0.55); g.position = Vector3(0, -0.02, 0)
+		if tool != "": var g := MeshInstance3D.new(); g.mesh = Game.world.prop_mesh(tool); g.material_override = mat; _hand.add_child(g); g.rotation_degrees = Vector3(-90, 0, 0) if tool.begins_with("tool") else Vector3.ZERO; g.scale = Vector3.ONE * (1.0 if tool.begins_with("tool") else 0.55); g.position = Vector3(0.004, -0.052, -0.012)
 	if gliding and _wing == null: _wing = MeshInstance3D.new(); _wing.mesh = Game.world.prop_mesh("glider"); _wing.material_override = mat; model.add_child(_wing); _wing.scale = Vector3(0.1, 0.4, 0.4)
 	if _wing: _wing.scale = _wing.scale.lerp(Vector3.ONE if gliding else Vector3(0.05, 0.3, 0.3), 0.22); _wing.visible = gliding or _wing.scale.x > 0.12; _wing.position = Vector3(0, 1.92, -0.25); _wing.rotation = Vector3(-0.22, 0.0, motion._lean.y * 1.3)
 var tool_in_hand := "tool_axe"

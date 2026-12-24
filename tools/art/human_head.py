@@ -4,11 +4,12 @@ from sculpt import *
 import faces, eyes
 
 # joint places are shared by everyone: the motion code measures its steps from the legs
-BONES=dict(root=((0,.92,0),None),chest=((0,1.12,0),"root"),neck=((0,1.42,.01),"chest"),head=((0,1.5,0),"neck"),
+BONES=dict(root=((0,.92,0),None),spine=((0,1.03,.004),"root"),chest=((0,1.18,.006),"spine"),neck=((0,1.42,.01),"chest"),head=((0,1.5,0),"neck"),
     leg0u=((-.1,.88,0),"root"),leg0l=((-.11,.48,-.01),"leg0u"),leg1u=((.1,.88,0),"root"),leg1l=((.11,.48,-.01),"leg1u"),
-    arm0=((-.178,1.35,0),"chest"),arm0b=((-.212,1.10,.012),"arm0"),arm1=((.178,1.35,0),"chest"),arm1b=((.212,1.10,.012),"arm1"),
-    eyes=((0,1.585,-.095),"head"),hand1=((.228,.83,-.02),"arm1b"),
-    foot0=((-.112,.095,.012),"leg0l"),foot1=((.112,.095,.012),"leg1l"),   # the ankles: a boot can stand flat and roll over its toes
+    coll0=((-.035,1.365,.0),"chest"),coll1=((.035,1.365,.0),"chest"),                    # collar bones: a shoulder travels with its arm
+    arm0=((-.178,1.35,0),"coll0"),arm0b=((-.212,1.10,.012),"arm0"),arm1=((.178,1.35,0),"coll1"),arm1b=((.212,1.10,.012),"arm1"),
+    eyes=((0,1.585,-.095),"head"),hand0=((-.224,.862,-.008),"arm0b"),hand1=((.224,.862,-.008),"arm1b"),
+    foot0=((-.112,.095,.012),"leg0l"),foot1=((.112,.095,.012),"leg1l"),toe0=((-.116,.030,-.085),"foot0"),toe1=((.116,.030,-.085),"foot1"),   # the ankles: a boot can stand flat and roll over its toes
     lids=((0,1.585,-.095),"head"))                                        # says that closed lids lie behind the eyes
 HC=V(0,1.602,-.004)
 X=hexc

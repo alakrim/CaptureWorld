@@ -62,7 +62,7 @@ def pad(M,c,half,col,bone,p=4.,seg=12,ring=8,col2=None,yaw=0.,pitch=0.):
 
 # ------------------------------------------------------------------ body
 def hand(M,q,i,skin,glove,size=1.):
-    k0=len(M.v); s=rig(); b=f"arm{i}b"; w=V(q*.224,.862,-.008)
+    k0=len(M.v); s=rig(); b=f"hand{i}"; w=V(q*.224,.862,-.008)
     s.ell(w+V(0,-.026,-.004),V(.021,.040,.033),b,"glove",.014)
     for k,z in enumerate((-.027,-.009,.009,.025)):
         a=w+V(0,-.052,z); m=a+V(-q*.004,-.030+.004*abs(k-1),-.001); e=m+V(-q*.016,-.018,0)
@@ -78,7 +78,7 @@ def arms(M,o):
         short=o.get("short"); s=rig(); s.ell(sho+V(q*.004,-.014,0),V((.052 if short else .058)*w,.064,.058*w),f"arm{i}","sleeve",.03)
         if short: s.cone(sho+V(0,-.02,0),mix(sho,elb,.42),.049*w,.047*w,f"arm{i}","sleeve",.03)
         else: s.cone(sho+V(0,-.02,0),elb+V(0,.02,0),.052*w,.043*w,f"arm{i}","sleeve",.03)
-        s.ell(sho+V(-q*.034,.004,0),V(.044,.042,.048),"chest","sleeve",.04)
+        s.ell(sho+V(-q*.034,.004,0),V(.044,.042,.048),f"coll{i}","sleeve",.04)
         solid(M,s,180,.011,sh)
         f=rig(); f.cone(elb,mix(elb,wri,.4),.0345*w,.040*w,f"arm{i}b","a",.02); f.cone(mix(elb,wri,.4),wri,.040*w,.024*w,f"arm{i}b","b",.02); f.cone(elb+V(0,.05,0),elb,.040*w,.036*w,f"arm{i}","c",.015)
         if short:
@@ -126,7 +126,7 @@ def legs(M,o):
         b=rig(); ankle=V(q*.112,.095,.012)
         slim=1.02 if o.get("adventurer") else 1.; toe=-.022 if o.get("adventurer") else 0.
         b.cone(V(q*.112,.34,.002),V(q*.112,.22,.006),.064*w*slim,.052*w*slim,f"leg{i}l","shaft",.02); b.cone(V(q*.112,.22,.006),ankle,.052*w*slim,.046*w*slim,f"leg{i}l","shaft",.02)
-        b.ell(V(q*.113,.064,-.006),V(.056*slim,.052,.072),f"foot{i}","foot",.03); b.cone(V(q*.113,.06,-.03),V(q*.120,.048,-.11+toe),.055*slim,.045*slim,f"foot{i}","foot",.035); b.ell(V(q*.115,.026,-.04+toe*.5),V(.064*slim,.026,.122-toe*.6),f"foot{i}","sole",.012)
+        b.ell(V(q*.113,.064,-.006),V(.056*slim,.052,.072),f"foot{i}","foot",.03); b.cone(V(q*.113,.06,-.03),V(q*.117,.054,-.075),.055*slim,.050*slim,f"foot{i}","foot",.035); b.cone(V(q*.117,.054,-.080),V(q*.120,.048,-.11+toe),.050*slim,.045*slim,f"toe{i}","foot",.035); b.ell(V(q*.114,.026,-.005),V(.062*slim,.026,.092),f"foot{i}","sole",.012); b.ell(V(q*.117,.026,-.098+toe*.5),V(.064*slim,.026,.068-toe*.6),f"toe{i}","sole",.012)
         piece(M,b,220,.0095,lambda v,n,P: np.where((v[:,1]<.032)[:,None],mul(boot,.45),np.where((P=="foot")[:,None]&(v[:,2:3]<-.085),mul(boot,.82),boot))*(1+.1*n[:,1:2]))
         g=[2*np.pi*k/11 for k in range(11)]
         if o.get("adventurer"):   # a deep folded top, a little lower in front
@@ -139,9 +139,9 @@ def legs(M,o):
 def torso(M,o):
     sh=o["shirt"]; w=o.get("bulk",1.); male=o.get("male",True)
     s=rig()
-    s.ell(V(0,1.265,.004),V(.147*w,.145,.104*w**.6),"chest","s",.055); s.ell(V(0,1.10,.004),V((.104 if not male else .114)*w,.12,.084*w),"chest","s",.06)
+    s.ell(V(0,1.265,.004),V(.147*w,.145,.104*w**.6),"chest","s",.055); s.ell(V(0,1.10,.004),V((.104 if not male else .114)*w,.12,.084*w),"spine","s",.06)
     s.cone(V(0,1.0,.004),V(0,1.1,.004),.110*w,.098*w,"root","s",.05)
-    for q in(-1,1): s.cone(V(q*.030,1.428,.016),V(q*.146,1.346,.010),.046,.056,"chest","s",.045)      # the shoulders slope down from the neck
+    for i,q in enumerate((-1,1)): s.cone(V(q*.030,1.428,.016),V(q*.146,1.346,.010),.046,.056,f"coll{i}","s",.045)      # the shoulders slope down from the neck
     if male:
         for q in(-1,1): s.ell(V(q*.058*w,1.300,-.040*w**.6),V(.064,.050,.046),"chest","s",.05)
     if not male:
@@ -213,7 +213,7 @@ def backpack(M,s,o):
         pad(M,V(q*.140,1.095,.185),V(.034,.082,.058),mul(lt,.92),"chest",3.4,12,8,mul(lt,.70)); pad(M,V(q*.146,1.162,.185),V(.039,.028,.063),mul(lt,1.12),"chest",3.4,12,5,mul(lt,.98)); pad(M,V(q*.180,1.140,.185),V(.006,.014,.010),brass,"chest",3,8,4)
         # shoulder straps over to the chest
         path=[V(q*.10,1.33,.125),V(q*.112,1.425,.07),V(q*.115,1.445,.0),V(q*.118,1.40,-.082),V(q*.122,1.30,-.118),V(q*.128,1.19,-.105),V(q*.15,1.09,-.04),V(q*.13,1.05,.10)]
-        tube(M,s,path,[.019]*len(path),dk,bone="chest",sides=4); pad(M,V(q*.123,1.29,-.137),V(.022,.018,.007),brass,"chest",4,8,4)
+        tube(M,s,path,[.019]*len(path),dk,sides=4); pad(M,V(q*.123,1.29,-.137),V(.022,.018,.007),brass,"chest",4,8,4)
     if o.get("roll",True):
         rc=o.get("bedroll",X("#c4a672")); xs=(-.176,-.164,-.095,0,.095,.164,.176); rr=(.046,.072,.075,.073,.075,.072,.046)
         tube(M,s,[V(x,1.348,.19) for x in xs],rr,rc,bone="chest",sides=12)
@@ -397,14 +397,14 @@ def build_up(M,o,bones):
         z=v[:,2]-.004; kb=np.interp(y,(.90,1.06,1.24),(b["hips"],1+(b["belly"]-1)*.25,b["depth"])); kz=np.where((z>0)&(y<1.24),kb,kz); return np.stack([(kx-1)*np.clip(v[:,0],-.17,.17),0*y,(kz-1)*np.clip(z,-.115,.115)],1)      # a belly grows to the front
     def headed(v): return (v-top)*(V(hx,hy,hz)-1)-V(0,b["drop"],0)
     def move(v,n):
-        if n in("root","chest"): return trunk(v)
+        if n in("root","spine","chest","coll0","coll1"): return trunk(v)
         if n=="neck": f=smooth(1.40,1.50,v[:,1])[:,None]; return trunk(v)*(1-f)+(headed(v)*V(.6,1,.6))*f
         if n in("head","eyes","lids"): return headed(v)
         i="0" if "0" in n else "1"; q=-1 if i=="0" else 1; side=V(q*((b["chest"]-1)*.17+b["out"]),0,0)
         if n in("arm0","arm1"): return side+radial(v,at[n],at[n+"b"],b["arm"],mix(b["arm"],b["fore"],.5),.075)
-        if n in("arm0b","arm1b","hand1"):
+        if n in("arm0b","arm1b","hand0","hand1"):
             w_=V(q*.224,.862,-.008); f=smooth(.875,.845,v[:,1])[:,None]; return side+radial(v,at["arm%sb"%i],w_,mix(b["arm"],b["fore"],.5),b["fore"],.06)*(1-f)+(v-w_)*(b["hand"]-1)*f
-        if n.startswith("foot"): c=at[n]; return (v-c)*V(b["foot"]-1,0,b["foot"]-1)
+        if n.startswith(("foot","toe")): c=at["foot"+i]; return (v-c)*V(b["foot"]-1,0,b["foot"]-1)
         if robed: return trunk(v)*0+radial(v,at[n],at["leg%sl"%i] if n[4]=="u" else at["foot"+i],1.03,1.03,.1)
         return radial(v,at[n],at["leg%sl"%i],b["thigh"],b["knee"],.105) if n[4]=="u" else radial(v,at[n],at["foot"+i],b["knee"],b["calf"],.13)
     v=np.concatenate(M.v); j=np.concatenate(M.j); w=np.concatenate(M.w); d=np.zeros_like(v)
@@ -414,7 +414,7 @@ def build_up(M,o,bones):
     v=v+d; i=0
     for k in range(len(M.v)): m=len(M.v[k]); M.v[k]=v[i:i+m]; i+=m
     for n,(p,par) in list(bones.items()):
-        if n not in("root","chest") and not n.startswith(("leg","foot")): bones[n]=(p+move(p[None],n)[0],par)
+        if n not in("root","spine","chest") and not n.startswith(("leg","foot","toe")): bones[n]=(p+move(p[None],n)[0],par)
 
 def human(name,o):
     """1 unit = 1 m, height about 1.8, facing -Z"""

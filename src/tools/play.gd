@@ -253,7 +253,7 @@ func _ready() -> void:
 			# drive <x,z,yaw> <program> [every] [side] : plays stick moves and films them. f b l r = where to, g = let go, capital = sprint,
 			# w = half stick, j = jump, d = dodge, h = forward with the jump held (a glide); RIDE=<beast> in the saddle, UP=<metres> starts in the air; the number is how many frames (30 a second). Prints speed, turning and foot slide.
 			var dv := Array(arg.split(",")).map(func(x): return float(x)); tp(dv[0], dv[1], dv[2]); M.hud.visible = false; Game.P.stamina = 100.0; for id in DB.order: Game.P.seen[id] = true
-			var every := int(a[4]) if a.size() > 4 else 4; var side := a.size() > 5; await w(20); var pl := M.player; var n := 0; var shots := 0; var foot := [Vector3.INF, Vector3.INF, Vector3.INF, Vector3.INF]; var sink := 0.0; var gap := 0.0; var slid := 0.0; var held := 0; var path := 0.0; var was := pl.global_position; var line := ""
+			var every := int(a[4]) if a.size() > 4 else 4; var side := a.size() > 5; await w(20); var pl := M.player; var n := 0; var shots := 0; var foot := [Vector3.INF, Vector3.INF]; var sink := 0.0; var gap := 0.0; var slid := 0.0; var held := 0; var path := 0.0; var was := pl.global_position; var line := ""
 			var sc: Camera3D = null
 			if side: sc = Camera3D.new(); add_child(sc); sc.fov = 30; sc.top_level = true; sc.make_current()
 			var wake := pl.companion; if side and wake: wake.visible = false
@@ -269,13 +269,12 @@ func _ready() -> void:
 					pl.stick_test = Vector2.ZERO; pl.move_in = Vector2.ZERO; pl.drive = way; Game.P.stamina = 100.0; await w(1); n += 1; path += pl.global_position.distance_to(was); was = pl.global_position
 					if side: sc.global_position = pl.global_position + Vector3(cos(dv[2]), 0, -sin(dv[2])) * 8.0 + Vector3(0, 1.0, 0); sc.look_at(pl.global_position + Vector3(0, 0.9, 0))
 					for f in 2:
-						# heel and toe apart: a planted boot rolls over from one to the other without sliding
-						var shin: Transform3D = pl.skel.global_transform * pl.skel.get_bone_global_pose(pl._b["foot%d" % f]); var best := INF; var hgt := INF
-						for e in 2:
-							var fp: Vector3 = shin * Vector3(0, -0.095, 0.065 if e == 0 else -0.11); var above: float = fp.y - Game.world.height_at(fp.x, fp.z); hgt = minf(hgt, above); var at: Vector3 = foot[f * 2 + e]
-							if above < 0.03 and at != Vector3.INF: best = minf(best, Vector2(fp.x - at.x, fp.z - at.z).length())
-							foot[f * 2 + e] = fp if above < 0.03 else Vector3.INF
-						if best < INF: slid += best; held += 1
+						# the ball of a boot that stands: it must not move
+						var ball: Vector3 = (pl.skel.global_transform * pl.skel.get_bone_global_pose(pl._b["toe%d" % f])).origin; var hgt: float = ball.y - 0.03 - Game.world.height_at(ball.x, ball.z)
+						if pl.motion.feet.down[f] and pl.grounded and pl.roll <= 0.0:
+							if foot[f] != Vector3.INF: slid += Vector2(ball.x - foot[f].x, ball.z - foot[f].z).length(); held += 1
+							foot[f] = ball
+						else: foot[f] = Vector3.INF
 						sink = minf(sink, hgt); gap = maxf(gap, pl.motion._sink)
 					line += "%s%d v%.1f y%.0f | " % [k, i, pl.speed_now, rad_to_deg(pl.yaw)] if n % 3 == 0 else ""
 					if every > 0 and n % every == 0: var im := await grab(); im.save_jpg(a[0].replace(".jpg", "_%03d.jpg" % shots), 0.9); shots += 1
