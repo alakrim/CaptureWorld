@@ -42,6 +42,7 @@ var net_yaw := 0.0
 var loco := "ground"
 var dead := false
 var echo := false             # altar boss
+var trial := false            # lent for a rank trial: it fights to its last breath, and it cannot be won over
 var title := ""               # one of a kind, with a name of its own: stronger, and it guards something
 var _think := randf() * 0.4
 var _st := 0.0
@@ -141,6 +142,7 @@ func hit(amount: float, by: Node3D, eff := 1.0, crit := false) -> void:
 	if kind == WILD and by: _provoked(by)
 	if data.hp <= 0.0: _fall(by)
 func _provoked(by: Node3D) -> void:
+	if trial: target = by; state = "fight"; return
 	bait = ""; var t: String = def.ecology.temperament; target = by
 	if winded <= 0.0 and (t == "skittish" and hp_ratio() < 0.9 or t == "docile" and hp_ratio() < 0.35): state = "flee"; _st = 9.0
 	else: state = "fight"; enraged = maxf(enraged, 14.0)
@@ -247,7 +249,7 @@ func ground_tint() -> Color: return Game.world.dust_color(global_position)
 func _dot(a: float, s: String) -> void:
 	if bonding or dead: return
 	# the slow hurts of a gentle Warden's companion stop short as well
-	if kind == WILD and not echo and Game.P.get("gentle", true) and is_instance_valid(_struck_by) and _struck_by is Beast and _struck_by.kind == COMPANION: a = minf(a, maxf(0.0, data.hp - max_hp() * 0.08))
+	if kind == WILD and not echo and not trial and Game.P.get("gentle", true) and is_instance_valid(_struck_by) and _struck_by is Beast and _struck_by.kind == COMPANION: a = minf(a, maxf(0.0, data.hp - max_hp() * 0.08))
 	if a < 0.5: return
 	data.hp = maxf(0.0, data.hp - a); FX.one.number(mid(), str(int(ceil(a))), Color(STATUS_COL[s])); if data.hp <= 0.0: _fall(_struck_by if is_instance_valid(_struck_by) else null)
 func _puppet(dt: float) -> void:
@@ -301,9 +303,18 @@ func _spent() -> void:
 	if pl is Player and pl.lock != self and not (c and c.order_target == self): state = "alert"; _st = 5.5
 	else: state = "fight"; enraged = 5.5
 
+## In the ring there is only the other side: its beast while that stands, else the Warden.
+func _sparring() -> void:
+	if state == "idle" and _st > 0.0: return
+	var pl := Game.world.main.player as Player; var c: Beast = pl.companion if is_instance_valid(pl.companion) else null
+	if status.has("fear") and randf() < 0.5: target = c if c else pl; state = "alert"; return
+	target = c if c and not c.dead else pl
+	if pl.global_position.distance_to(global_position) < 3.0 + model.radius() and randf() < 0.3: target = pl      # who stands too close is not spared
+	state = "fight"; enraged = 9.0; _fight(target)
 # ---- wild mind ----
 func _decide() -> void:
 	if kind == COMPANION: _companion(); return
+	if trial: _sparring(); return
 	var W: World = Game.world; var pl: Node3D = W.eco.nearest_person(global_position); var pd := global_position.distance_to(pl.global_position) if pl else 999.0; var T: String = def.ecology.temperament; var act := Game.active_now(def.habitat.active)
 	if state == "fight":
 		if target == null or not is_instance_valid(target) or (target is Beast and target.dead) or (target is Player and target.downed) or global_position.distance_to(home) > (70.0 if not echo else 30.0) or (enraged <= 0.0 and not T in ["aggressive", "apex"] and not echo): state = "idle"; target = null; _st = 2.0; return

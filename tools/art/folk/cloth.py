@@ -18,7 +18,7 @@ def hang(p,far=.62,shin=.55):
     """how a skirt follows: the hips at the top, more and more of each thigh below"""
     w=FIG.weights(p); y=p[:,1]; t=smooth(.94,.66,y); s=smooth(-.075,.075,p[:,0]); h=np.zeros_like(w); leg=t*far; low=smooth(.58,.30,y)*shin
     for i,k in((0,1-s),(1,s)): h[:,IX[f"leg{i}u"]]+=leg*k*(1-low); h[:,IX[f"leg{i}l"]]+=leg*k*low
-    h[:,IX["root"]]+=1-leg; b=smooth(1.02,.92,y)*(1-smooth(.3,.6,w[:,ARMS].sum(1))); b=b[:,None]; return w*(1-b)+h*b
+    h[:,IX["root"]]+=1-leg; b=smooth(1.02,.92,y)*(1-smooth(.3,.6,w[:,ARMS].sum(1))); b=b[:,None]; g=w[:,IX["belly"]][:,None]; h*=1-g; h[:,IX["belly"]]+=g[:,0]; return w*(1-b)+h*b
 def only(*names,sharp=.024): return lambda p: FIG.weights(p,sharp,names)
 def trunk(p): return FIG.weights(p,.03,("chest","spine","root","coll","neck"))
 def yoke(p):
@@ -39,7 +39,7 @@ def strip(p,P,N,width,thick,dye,k=1.,closed=False,w=None,line=.8,edge=.86,brush=
     if not closed: F+=[(0,j+1,j) for j in range(1,q-1)]+[((m-1)*q,(m-1)*q+j,(m-1)*q+j+1) for j in range(1,q-1)]
     F=np.array(F); fn=np.cross(V_[F[:,1]]-V_[F[:,0]],V_[F[:,2]]-V_[F[:,0]]); 
     if np.einsum("ij,ij->i",fn[:(q-1)*2],M[F[:(q-1)*2,0]]).sum()<0: F=F[:,::-1]
-    p.add(V_,F,M,K,(dye,) if isinstance(dye,str) else dye,(w or FIG.weights)(V_) if w is None or callable(w) else w,line=line,brush=brush,flut=flut,keep=keep); return p
+    p.add(V_,F,M,K,(dye,) if isinstance(dye,str) else dye,(w or FIG.weights)(V_) if w is None or callable(w) else w,line=line,brush=brush,flut=flut,keep=keep,trim=float(np.max(width))); return p
 def ring(p,f,y,width,thick,dye,k=1.,n=22,o=(0,0),tilt=0.,a0=0.,a1=TAU,wave=0.,lift=0.,w=None,**kw):
     """a band round f at height y; tilt lowers the front, a0..a1 leaves a gap"""
     full=a1-a0>TAU-.01; A=np.linspace(a0,a1,n,endpoint=not full); Y=y-tilt*np.cos(A)+wave*np.sin(A*3); P=np.array([out(f,a,h,o,lift) for a,h in zip(A,Y)]); N=f.grad(P); N=norm(N*V(1,.35,1)); return strip(p,P,N,width,thick,dye,k,full,w,**kw)
@@ -61,3 +61,16 @@ def tone(n,fold=None,v=None):
     t=.95+.09*np.clip(n[:,1],-1,1)
     if fold is not None: o=fold(v); t=t*(1+np.clip(o*34,-.20,.10))
     return t
+def board(p,G,D,dye,k,w,line=1.,inner=.6,rim=.55):
+    """a piece of cloth or leather cut clean: a closed board over the grid G (rows, columns, 3), D going through its thickness
+    from the face that is seen. Its two faces and its edge are sewn apart, so the edge stays sharp."""
+    R,C=G.shape[:2]; G=np.asarray(G,float); D=np.broadcast_to(D,G.shape); du=np.gradient(G,axis=1); dv=np.gradient(G,axis=0); N=norm(np.cross(du,dv))
+    N=N*np.where((N*D).sum(-1,keepdims=True)>0,-1.,1.); deep=np.full((R,C,1),3.5); deep[[0,-1]]=1; deep[:,[0,-1]]=1; B_=G+D*deep      # thin at the edge; inside, the faces stand well apart, so that neither shows through the other from far off
+    def add(P,M,F,ln,shade):
+        fn=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]); bad=np.einsum("ij,ij->i",fn,M[F].sum(1))<0; F[bad]=F[bad][:,::-1]; p.add(P,F,M,shade,(dye,),(w or FIG.weights)(P) if w is None or callable(w) else w,line=ln)
+    Q=np.array([x for i in range(R-1) for j in range(C-1) for x in((i*C+j,i*C+j+1,(i+1)*C+j),(i*C+j+1,(i+1)*C+j+1,(i+1)*C+j))])
+    kk=k(G.reshape(-1,3),N.reshape(-1,3)) if callable(k) else np.full(R*C,float(k))
+    add(G.reshape(-1,3).copy(),N.reshape(-1,3),Q.copy(),line,kk); add(B_.reshape(-1,3).copy(),-N.reshape(-1,3),Q.copy(),inner,kk*.82)
+    loop=[(0,j) for j in range(C)]+[(i,C-1) for i in range(1,R)]+[(R-1,j) for j in range(C-2,-1,-1)]+[(i,0) for i in range(R-2,0,-1)]; m=len(loop); mid=G.reshape(-1,3).mean(0)
+    P=np.array([G[i,j] for i,j in loop]+[B_[i,j] for i,j in loop]); M=norm(P[:m]-mid); M=norm(M-N.reshape(-1,3).mean(0)*(M@N.reshape(-1,3).mean(0))[:,None]); M=np.concatenate([M,M])
+    F=np.array([x for i in range(m) for x in((i,(i+1)%m,m+i),((i+1)%m,m+(i+1)%m,m+i))]); add(P,M,F,rim,kk[[i*C+j for i,j in loop]*2]*.9)

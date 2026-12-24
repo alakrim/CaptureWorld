@@ -86,7 +86,7 @@ static func strike(a: Beast, id: String, t: Node3D) -> void:
 	if b.status.has("soak") and M.element == "volt": amt *= 1.25
 	if a.echo: amt *= 1.25
 	# a bonded companion learns to stop short of a kill when told to be gentle
-	if a.kind == Beast.COMPANION and b.kind != Beast.COMPANION and Game.P.get("gentle", true) and b.hp_ratio() * b.max_hp() - amt < b.max_hp() * 0.08 and not b.echo and float(a.data.bond) >= 25.0: amt = maxf(0.0, b.data.hp - b.max_hp() * 0.08)
+	if a.kind == Beast.COMPANION and b.kind != Beast.COMPANION and Game.P.get("gentle", true) and b.hp_ratio() * b.max_hp() - amt < b.max_hp() * 0.08 and not b.echo and not b.trial and float(a.data.bond) >= 25.0: amt = maxf(0.0, b.data.hp - b.max_hp() * 0.08)
 	var st := ""; if M.status and not M.status in ["power", "guard", "haste"] and randf() < float(M.chance) * Traits.ail_chance(a, b) * clampf(sqrt(mind(a) / mind(b)), 0.7, 1.4): st = M.status
 	_feel(a, M, b, clampf(amt / b.max_hp() * 3.0 + (0.25 if r.effect > 1.1 else 0.0) + (0.2 if r.crit else 0.0), 0.1, 1.0))
 	if b.kind == Beast.PUPPET and Net.is_authority():      # a guest's companion: struck here, hurt where it lives

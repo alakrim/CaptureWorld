@@ -24,7 +24,7 @@ const MARK := 0.32
 static func context(b: Beast, stone_id: String) -> Dictionary:
 	var pl: Player = Game.world.main.player
 	var at := b.global_position; var good := Nature.liked(b.data.id, at, false, b); var bad := Nature.liked(b.data.id, at, true, b)
-	return {"good": good, "bad": bad, "charm": Traits.bonding_help(), "hp": b.hp_ratio(), "status": top_status(b), "bait": b.bait if b.bait_t > 0.0 else "", "condition": condition(b), "unseen": b.state in ["graze", "eat", "idle", "wander", "sleep"] and b.senses(pl, b.global_position.distance_to(pl.global_position)) < 0.65, "staggered": b.stagger > 0.0 or b.winded > 0.0, "stone": stone_id, "warden": int(Game.P.level), "wary": b.wary, "familiarity": int(Game.P.fam.get(b.data.id, 0)), "winded": b.winded > 0.0, "running": b.state == "flee" and b.winded <= 0.0, "known": int(Game.P.fam.get(b.data.id, 0)) >= 2 or Game.P.caught.has(b.data.id), "best": best_stone(stone_id)}
+	return {"good": good, "bad": bad, "charm": Traits.bonding_help(), "hp": b.hp_ratio(), "status": top_status(b), "bait": b.bait if b.bait_t > 0.0 else "", "condition": condition(b), "unseen": b.state in ["graze", "eat", "idle", "wander", "sleep"] and b.senses(pl, b.global_position.distance_to(pl.global_position)) < 0.65, "staggered": b.stagger > 0.0 or b.winded > 0.0, "stone": stone_id, "warden": int(Game.P.level) + Trials.rank(), "wary": b.wary, "familiarity": int(Game.P.fam.get(b.data.id, 0)), "winded": b.winded > 0.0, "running": b.state == "flee" and b.winded <= 0.0, "known": int(Game.P.fam.get(b.data.id, 0)) >= 2 or Game.P.caught.has(b.data.id), "best": best_stone(stone_id)}
 ## The strongest stone to hand, counting the one in question.
 static func best_stone(held: String) -> float:
 	var p: float = DB.items[held].power

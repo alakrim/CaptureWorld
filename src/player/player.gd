@@ -333,6 +333,7 @@ func toggle_ride() -> void:
 	if riding: dismount(); return
 	if companion == null or companion.dead: return
 	if Game.indoors: Game.toast.emit("Too low and narrow to ride in here", Color("#ffc0a0")); return
+	if Game.sworn: Game.toast.emit("Nobody rides in the ring", Color("#ffc0a0")); return
 	if companion.global_position.distance_to(global_position) > 14.0 + companion.model.radius(): Game.toast.emit("%s is too far away" % Game.bname(companion.data), Color("#ffc0a0")); return
 	if not grounded or climbing or swimming and companion.def.ride == "ground": return
 	if companion.def.ride == null: Game.toast.emit("%s cannot carry you" % Game.bname(companion.data), Color("#ffc0a0")); return

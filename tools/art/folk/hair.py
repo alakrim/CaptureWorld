@@ -202,8 +202,16 @@ def beards():
     h=new("walrus",9); tash(h,.0140,.050,.034); 
     return S
 
+def on_the_chest(p):
+    """a long beard lies on the clothes, not in them, and its lower part goes with the chest"""
+    for i,v in enumerate(p.v):
+        low=smooth(1.455,1.40,v[:,1]); front=.004-.128*np.sqrt(np.maximum(0,1-(v[:,0]/.165)**2-((v[:,1]-1.262)/.150)**2))-.006
+        v=v.copy(); v[:,2]=np.where(v[:,1]<1.44,np.minimum(v[:,2],front),v[:,2]); p.v[i]=v
+        w=p.w[i]*(1-.6*low)[:,None]; w[:,IX["chest"]]+=.6*low; p.w[i]=w
+    return p
+
 def pieces():
     out=[]
     for h in styles(): out+=[h.bake(),h.bake(True)]
-    for h in beards(): p=h.bake(); p.name="beard_"+h.name; out.append(p)
+    for h in beards(): p=h.bake(); p.name="beard_"+h.name; out.append(on_the_chest(p))
     return out

@@ -74,6 +74,7 @@ def tops():
     S=[]
     def new(n): p=Piece("top_"+n); S.append(p); return p
     def cloth(p,f,tris,open_=None,dye="top",cell=.0092,w=None,stripe=None):
+        if w is None: f=f.grow(lambda q: (-.0165 if p.name=="top_jumper" else -.0115)*smooth(1.035,.990,q[...,1])*smooth(.19,.15,np.abs(q[...,0])))
         def k(v,n):
             t=tone(n,folds_arm,v); s=open_(v) if open_ else np.zeros(len(v)); b=stripe(v) if stripe else np.zeros(len(v)); return np.c_[t*(1-s)*(1-b),t*b*(1-s),s]
         p.clay(f,cell,tris,k,(dye,"top2","skin"),w); p.on(1 if w is None else 3,f)
@@ -90,9 +91,9 @@ def tops():
     p=new("puffed"); f=top_field(.935,(.014,.020,.030,.028),puff=.012); cloth(p,f,2300,neck_open(.100,.044)); neck_edge(p,f,.100,.044,.0090,.0045,"top2",back=False); collar(p,f,.030,.010,"top",.62)
     for i in(0,1): L=limb(i); c=cone(L["wri"]+V(0,.075,.003),L["wri"]+V(0,.006,0),.0400,.0345).slab(.888,.945); p.clay(c,.009,150,lambda v,n:tone(n),("top2",),only(f"arm{i}b",f"hand{i}")); 
     # a roll-neck jumper with a knitted border
-    p=new("jumper"); f=top_field(.905,(.016,.018,.022,.018),ease=.016,folds=1.2); cloth(p,f,2000,None,stripe=lambda v: .75*(np.abs(v[:,1]-1.262)<.040)*smooth(.0,.6,np.sin(ang(v)*14)*np.sin((v[:,1]-1.262)*78+1.57))*(np.abs(v[:,0])<.175)); 
+    p=new("jumper"); f=top_field(.905,(.016,.018,.022,.018),ease=.014,folds=1.1); cloth(p,f,2000,None,stripe=lambda v: .75*(np.abs(v[:,1]-1.262)<.040)*smooth(.0,.6,np.sin(ang(v)*14)*np.sin((v[:,1]-1.262)*78+1.57))*(np.abs(v[:,0])<.175)); 
     for dy,r in((0,.0),(.014,.002)): ring(p,TOP,1.440+dy,.0105,.0110,"top",1.06+dy*4,n=16,o=(0,.014),w=trunk,lift=r-.002) if dy==0 else ring(p,TOP,1.440,.0110,.0115,"top",1.10,n=16,o=(0,.014),w=trunk,lift=.004)
-    cuffs(p,f,.914,.0170,.0070,"top",1.06); ring(p,f,.915,.016,.0070,"top",1.05,w=trunk)
+    cuffs(p,f,.914,.0170,.0070,"top",1.06);
     # a tunic to the thigh, bordered, worn with a belt
     p=new("tunic"); f=join([(top_field(.905,(.012,.015,.022,.024)),.01),(apart(tube([(.700,.212,.166,.010),(.80,.206,.160,.011),(.90,.203,.156,.011),(.985,.168,.132,.007),(1.04,.134,.108,.004)],pleats(7,.10,1.0,.72)),.905,(.012,.015,.022,.024)),.012)]); cloth(p,f,2500,neck_open(.105,.042),w=hang); neck_edge(p,f,.105,.042,.0110,.0048,"top2",back=False); ring(p,TOP,1.440,.0120,.0060,"top2",n=16,o=(0,.014),a0=.62,a1=TAU-.62,w=trunk); cuffs(p,f,.916,.0130,.0055,"top2"); ring(p,f,.714,.0135,.0048,"top2",n=36,w=hang,o=(0,.012))
     # a long wrapped robe with wide sleeves
@@ -111,14 +112,15 @@ def tops():
     p.clay(f.grow(-.006),.0095,900,lambda v,n: np.c_[.98*tone(n),.05*(1-n[:,1]**2)],("skin","blood")); p.clay(c.grow(.004),.0095,900,kd,("top","top2"),trunk); 
     return S
 
+def apron_w(p): return hang(p,.88,.75)      # an apron lies on the thighs: it goes with them further than a skirt does
 def overs():
     S=[]
     def new(n): p=Piece(("wrap_" if n in("shawl","poncho","cape") else "" if n=="scarf" else "over_")+n); S.append(p); return p
-    T=TOP.grow(.0045); B_=top_field(None,ease=.018).join(tube(HIP),.012)
-    def cloth(p,f,tris,dye="over",w=None,cell=.0098,k=None): p.clay(f,cell,tris,k or (lambda v,n:tone(n,folds_arm,v)),(dye,),w or trunk)
+    T=TOP.grow(.0045); B_=top_field(None,ease=.024).join(tube([(y,a+.004,b+.004,c) for y,a,b,c in HIP]),.012)
+    def cloth(p,f,tris,dye="over",w=None,cell=.0098,k=None,cut=None): p.clay(f,cell,tris,k or (lambda v,n:tone(n,folds_arm,v)),(dye,),w or trunk,cut)
     # a vest: open in front, bordered, with a pocket
     edge=lambda y: .11+.30*smooth(1.20,1.44,y)+.10*smooth(1.02,.88,y); SL=join([sleeve(i,1.02,(.012,.013,.016,.012),0.) for i in(0,1)],.001).grow(.0050); arm_cut=lambda f: f.cut(SL,.003)
-    p=new("vest"); body=arm_cut(B_).slab(.900,1.446,.006); f=body.cut(wedge(0,edge,.7,1.6),.004); cloth(p,f,1500); ys=np.linspace(1.425,.912,12)
+    p=new("vest"); body=arm_cut(B_).slab(.900,1.446,.006); wg=wedge(0,edge,.7,1.6); f=body.cut(wg,.004); cloth(p,body,1600,cut=wg); ys=np.linspace(1.425,.912,12)
     for q in SIDE: path(p,body,[(q*float(edge(np.array(y))),y) for y in ys],.0085,.0050,"over2",n=14,w=trunk)
     ring(p,body,.910,.0090,.0048,"over2",n=26,a0=.24,a1=TAU-.24,w=trunk); ring(p,body,1.438,.0085,.0050,"over2",n=14,o=(0,.014),a0=.62,a1=TAU-.62,w=trunk); pocket(p,body,.66,1.075,.026,.022,"over"); p.on(5,f)
     p.clay(Field(lambda q: np.maximum(np.hypot(B_(q)-.001,SL(q)+.001)-.0068,np.maximum(1.16-q[...,1],.075-np.abs(q[...,0]))),(-.32,1.14,-.2),(.32,1.47,.2)),.0062,700,lambda v,n: tone(n),("over2",),trunk)      # a border where the arm comes out
@@ -128,26 +130,34 @@ def overs():
     for i,y in enumerate(np.linspace(1.225,.995,5)): path(p,body,[(-.12,y),(.12,y-.028)],.0026,.0030,"leather",1.15,n=3,lift=.003,w=trunk,line=.3); path(p,body,[(.12,y),(-.12,y-.028)],.0026,.0030,"leather",1.05,n=3,lift=.003,w=trunk,line=.3)
     p.on(5,body)
     # an apron from chest to knee, and one that falls over a wide skirt
-    AP=lambda e: tube([(.470,.228+e*1.5,.222+e*1.5,.004),(.60,.216+e*1.2,.204+e*1.2,.004),(.80,.206+e*.3,.176+e*.3,.004),(.93,.200,.158,.004),(1.02,.150,.126,.003),(1.12,.146,.127,.002),(1.26,.176,.141,.002)],pleats(5,.05,.98,.50))
+    AP=lambda e: tube([(.470,.228+e*1.5,.222+e*1.5,.004),(.60,.216+e*1.2,.204+e*1.2,.004),(.80,.206+e*.3,.176+e*.3,.004),(.93,.200,.158,.004),(1.02,.150,.126,.003),(1.12,.146,.127,.002),(1.26,.176,.141,.002)],pleats(5,.05,.98,.50)).join(TRUNK.grow(.014).slab(.99,1.30,.004),.004)
+    def panel(p,g,wd,y0,y1,dye,k,thick=.008,na=11):
+        ys=np.unique(np.r_[y0,[y for y in(.54,.62,.71,.80,.88,.94,.98,1.01,1.05,1.12,1.19) if y0+.03<y<y1-.03],y1]); G=[]
+        for y in ys:
+            a=float(wd(np.array(y))); P=np.array([out(g,t*a,min(max(y,.480),1.250)) for t in np.linspace(-1,1,na)])
+            for _ in range(2): P=P-g.grad(P)*g(P)[:,None]
+            P[:,1]=y
+            G.append(P)
+        G=np.array(G); board(p,G,-norm(g.grad(G.reshape(-1,3))*V(1,.3,1)).reshape(G.shape)*thick,dye,k,apron_w)
     for nm,e in(("apron",0.),("apron_wide",.019)):
-        p=new(nm); g=AP(e); inner=g.grow(-.016); wd=lambda y: np.interp(y,(.47,.96,1.00,1.26),(1.18,1.05,.62,.50)); f=g.cut(inner,.003).within(wedge(0,wd,.46,1.262),.003); p.clay(f,.0098,1000,lambda v,n:tone(n),("over",),hang)
+        p=new(nm); g=AP(e); wd=lambda y: np.interp(y,(.47,.96,1.00,1.26),(1.18,1.05,.62,.50)); panel(p,g,wd,.47,1.262,"over",lambda v,n:tone(n))
         ring(p,g,1.000,.0125,.0065,"over2",n=26,w=trunk); rim(p,g,wd,.472,1.255,"over"); p.on(5,g.within(wedge(0,wd,.93,1.262),.003))
         for q in SIDE: path(p,TOP.grow(.008),[(q*.42,1.250),(q*.55,1.36),(q*1.25,1.432),(q*2.35,1.40),(q*2.9,1.22),(q*3.05,1.01)],.0100,.0055,"over2",n=15,o=(0,.01),w=yoke)
-        pocket(p,g,0.,.80,.060,.040,"over",1.02,False,hang); path(p,g,[(-.40,.838),(.40,.838)],.0070,.0070,"over2",n=6,w=hang)
-    g=AP(0.); inner=g.grow(-.016)
+        pocket(p,g,0.,.80,.060,.040,"over",1.02,False,apron_w); path(p,g,[(-.40,.838),(.40,.838)],.0070,.0070,"over2",n=6,w=apron_w)
+    g=AP(0.)
     # a smith's leather apron
-    p=new("forge"); f2=g.cut(inner,.003).within(wedge(0,lambda y: np.interp(y,(.47,.96,1.02,1.27),(1.30,1.25,.92,.74)),.50,1.285),.003); p.clay(f2,.0098,1050,lambda v,n:tone(n)*(1+.05*np.sin(v[:,0]*60+v[:,1]*37)),("leather",),hang); wf=lambda y: np.interp(y,(.47,.96,1.02,1.27),(1.30,1.25,.92,.74)); rim(p,g,wf,.512,1.276,"leather",.80); p.on(5,g.within(wedge(0,wf,.93,1.285),.003)); ring(p,g,1.000,.0170,.0075,"leather",.78,n=26,w=trunk); c=out(g,0,1.0); buckle(p,c+V(0,0,-.010),(0,0,-1),(0,1,0),.0200,.0190,w=trunk)
+    p=new("forge"); wf=lambda y: np.interp(y,(.47,.96,1.02,1.27),(1.30,1.25,.92,.74)); panel(p,g,wf,.51,1.276,"leather",lambda v,n:tone(n)*(1+.05*np.sin(v[:,0]*60+v[:,1]*37)),.009,13); wf=lambda y: np.interp(y,(.47,.96,1.02,1.27),(1.30,1.25,.92,.74)); rim(p,g,wf,.512,1.276,"leather",.80); p.on(5,g.within(wedge(0,wf,.93,1.285),.003)); ring(p,g,1.000,.0170,.0075,"leather",.78,n=26,w=trunk); c=out(g,0,1.0); buckle(p,c+V(0,0,-.010),(0,0,-1),(0,1,0),.0200,.0190,w=trunk)
     for q in SIDE:
         path(p,TOP.grow(.008),[(q*.55,1.270),(q*.66,1.36),(q*1.25,1.432),(q*2.35,1.40),(q*2.9,1.22),(q*3.05,1.01)],.0125,.0060,"leather",.80,n=15,o=(0,.01),w=yoke); c=out(g,q*.52,1.258); knob(p,c,g.grad(c[None])[0],.0100,"metal",w=trunk)
-    pocket(p,g,.55,.76,.034,.044,"leather",.88,True,hang); pocket(p,g,-.55,.76,.034,.044,"leather",.88,True,hang)
+    pocket(p,g,.55,.76,.034,.044,"leather",.88,True,apron_w); pocket(p,g,-.55,.76,.034,.044,"leather",.88,True,apron_w)
     # a short jacket, open, with a turned collar and long sleeves
     solid=lambda g_,ed,y: g_.cut(wedge(0,ed,0,1.6),.004).slab(y,1.5)
     def coat(low,wide,rip,tris,gap,name,sleeve_=.905,close=None):
         p=new(name); sl=top_field(sleeve_,(.022,.023,.027,.024),ease=.021,hem=.94); rows=[(low,*wide)]+[r for r in((.55,.230,.198,.014),(.75,.218,.178,.013),(.88,.212,.168,.012),(.97,.186,.146,.008),(1.03,.160,.130,.005)) if r[0]>low+.03]; sk=apart(tube(rows,rip),sleeve_,(.022,.023,.027,.024),gap=.026); g_=join([(sl,.01),(sk,.012)]); f=g_
         if low<.86: f=f.cut(tube([(low-.05,wide[0]-.018,wide[1]-.018,wide[2])]+[(r[0],r[1]-.018,r[2]-.018,r[3]) for r in rows[1:]],rip).slab(low-.1,.90),.004)
-        ed=(lambda y: gap+.34*smooth(1.16,1.43,y)+.30*smooth(.98,low,y)) if close is None else (lambda y: np.where(y>close[1],.01+.55*smooth(close[1],1.44,y),np.where(y<close[0],.01+.42*smooth(close[0],low,y),.004))); f=f.cut(wedge(0,ed,low-.1,1.6),.004); cloth(p,f,tris,w=hang)
+        ed=(lambda y: gap+.34*smooth(1.16,1.43,y)+.30*smooth(.98,low,y)) if close is None else (lambda y: np.where(y>close[1],.01+.55*smooth(close[1],1.44,y),np.where(y<close[0],.01+.42*smooth(close[0],low,y),.004))); wg=wedge(0,ed,low-.1,1.6); cloth(p,f,tris,w=hang,cut=wg)
         for q in SIDE: path(p,g_,[(q*(float(ed(np.array(y)))+.02),y) for y in np.linspace(1.425,low+.012,14)],.0095,.0052,"over2",n=18,w=hang)
-        a=float(ed(np.array(low+.01)))+.05; ring(p,sk,low+.013,.0110,.0050,"over2",n=30,a0=a,a1=TAU-a,w=hang); cuffs(p,sl,sleeve_+.014,.0170,.0075,"over2"); p.on(6,solid(g_,ed,.93)); return p,g_
+        a=float(ed(np.array(low+.01)))+.05; ring(p,sk,low+.013,.0110,.0050,"over2",n=30,a0=a,a1=TAU-a,w=hang); cuffs(p,sl,sleeve_+.014,.0170,.0075,"over2"); p.on(6,solid(g_,ed,.885),.030); return p,g_
     p,g_=coat(.885,(.212,.168,.012),None,2200,.24,"jacket"); lapels(p,g_,"over2",.044)
     for q in SIDE: pocket(p,g_,q*.72,1.02,.028,.026,"over",1.02)
     # a long coat
@@ -168,8 +178,14 @@ def overs():
     for d,wd in((.016,.0120),(.052,.0060),(.072,.0060)): A=np.linspace(0,TAU,40,endpoint=False); P=np.array([out(g,a,.905+.150*abs(np.sin(a))**1.4+d) for a in A]); strip(p,P,g.grad(P),wd,.0048,"over2",1.,True,yoke)
     ring(p,g,1.440,.0130,.0095,"over2",n=16,o=(0,.014),w=trunk)
     # a cape down the back, clasped in front
-    p=new("cape"); g=tube([(.300,.300,.236,.036),(.60,.268,.206,.026),(.95,.236,.176,.016),(1.20,.268,.170,.010),(1.33,.264,.148,.009),(1.394,.200,.116,.012),(1.424,.130,.102,.014),(1.442,.084,.084,.014)],pleats(9,.075,1.30,.45)); f=g.cut(tube([(.20,.286,.222,.036),(.60,.254,.192,.026),(.95,.222,.162,.016),(1.20,.250,.154,.010),(1.31,.244,.130,.010)],pleats(9,.075,1.30,.45)),.004); ed=lambda y: np.interp(y,(.30,.90,1.20,1.36,1.44),(2.00,1.86,1.45,.70,.35)); f=f.cut(wedge(0,ed,.2,1.6),.004); p.clay(f,.0104,2000,lambda v,n:tone(n),("over",),lambda v: cape_w(v),flut=0.)
-    p.uv[-1][:,1]=smooth(1.15,.35,p.v[-1][:,1])*.5; p.on(7,g.cut(wedge(0,ed,.2,1.6),.004).slab(1.26,1.5),.040); ring(p,g,.308,.0130,.0070,"over2",n=30,a0=2.03,a1=TAU-2.03,w=cape_w,flut=.5)
+    p=new("cape"); g=tube([(.300,.300,.236,.036),(.60,.268,.206,.026),(.95,.236,.176,.016),(1.20,.256,.170,.010),(1.33,.252,.146,.009),(1.394,.194,.116,.012),(1.424,.128,.102,.014),(1.442,.084,.084,.014)],pleats(9,.075,1.30,.45)); ed=lambda y: np.interp(y,(.30,.90,1.20,1.36,1.44),(2.00,1.86,1.45,.70,.35))
+    ys=np.array((.300,.42,.54,.66,.78,.90,1.02,1.11,1.19,1.26,1.31,1.345,1.375,1.400,1.420,1.440)); G=[]
+    for y in ys:      # cut clean from one front edge round the back to the other
+        P=np.array([out(g,a,min(max(y,.307),1.437)) for a in np.linspace(float(ed(y)),TAU-float(ed(y)),31)])
+        for _ in range(2): P=P-g.grad(P)*g(P)[:,None]
+        P[:,1]=y; G.append(P)
+    G=np.array(G); board(p,G,-norm(g.grad(G.reshape(-1,3))*V(1,.3,1)).reshape(G.shape)*.009,"over",lambda v,n:tone(n),cape_w,inner=.3)
+    [u.__setitem__((slice(None),1),smooth(1.15,.35,v[:,1])*.5) for u,v in zip(p.uv,p.v)]; p.on(7,g.cut(wedge(0,ed,.2,1.6),.004).slab(1.26,1.5),.040); ring(p,g,.308,.0130,.0070,"over2",n=30,a0=2.03,a1=TAU-2.03,w=cape_w,flut=.5)
     for q in SIDE: path(p,g,[(q*(float(ed(np.array(y)))+.03),y) for y in np.linspace(1.43,.316,14)],.0105,.0052,"over2",n=16,w=cape_w)
     ring(p,g,1.440,.0145,.0085,"over2",n=16,o=(0,.014),a0=.42,a1=TAU-.42,w=trunk); path(p,TOP.grow(.010),[(-.55,1.405),(0,1.380),(.55,1.405)],.0070,.0060,"over2",n=8,w=trunk); [knob(p,out(g,q*.62,1.402),(q*.5,.2,-1),.0155,"metal",w=trunk) for q in SIDE]
     # two long bands from the neck to the knee, as healers wear them
@@ -187,7 +203,7 @@ def cape_w(v):
 def rim(p,g,wd,y0,y1,dye,k=1.04):
     """a hem round the free edge of an apron"""
     ys=np.linspace(y1,y0,12); a=float(wd(np.array(y0))); pts=[(-float(wd(np.array(y))),y) for y in ys]+[(x,y0) for x in np.linspace(-a,a,9)[1:-1]]+[(float(wd(np.array(y))),y) for y in ys[::-1]]
-    P=np.array([out(g,a,y) for a,y in pts]); strip(p,P,g.grad(P),.0070,.0045,dye,k,w=hang); path(p,g,[(-float(wd(np.array(y1))),y1),(float(wd(np.array(y1))),y1)],.0085,.0050,dye,k,n=8,w=trunk)
+    P=np.array([out(g,a,y) for a,y in pts]); strip(p,P,g.grad(P),.0070,.0045,dye,k,w=apron_w); path(p,g,[(-float(wd(np.array(y1))),y1),(float(wd(np.array(y1))),y1)],.0085,.0050,dye,k,n=8,w=trunk)
 def scarf(p,dye="accent"):
     for turn,(y,r,off) in enumerate(((1.435,.030,.010),(1.468,.025,.004))):
         A=np.linspace(0,TAU,16,endpoint=False); P=np.array([V(np.sin(a)*(.078+off),y-.020*np.cos(a)+.006*np.sin(a*2+turn*2),-np.cos(a)*(.082+off)+.010) for a in A]); N=[norm(V(np.sin(a),.15,-np.cos(a))) for a in A]; strip(p,P,N,r,.020,dye,1.0+.06*turn,True,trunk,sec=((-1.,-.6),(-.8,.45),(-.25,.95),(.35,.9),(.85,.4),(1.,-.6)))
@@ -200,7 +216,7 @@ def fur(p,P,r,dye,w,closed=True):
 def waists():
     """belts and sashes, and what hangs from them; each in a size for shirts and one for wide clothes"""
     S=[]
-    for size,g,y in(("",TRUNK.grow(.002),1.005),("_wide",join([(TRUNK,.01),(tube([(.94,.190,.146,.008),(1.00,.160,.128,.006),(1.05,.140,.113,.004)]),.01)]).grow(.004),1.008),("_over",tube([(.94,.196,.156,.008),(1.00,.172,.138,.006),(1.05,.158,.130,.004)]).grow(.004),1.000)):
+    for size,g,y in(("",TRUNK.grow(.002),1.005),("_wide",join([(TRUNK,.01),(tube([(.94,.190,.146,.008),(1.00,.160,.128,.006),(1.05,.140,.113,.004)]),.01)]).grow(.004),1.008),("_over",tube([(.94,.202,.162,.008),(1.00,.179,.145,.006),(1.05,.164,.137,.004)]).grow(.004),1.000)):
         p=Piece("belt"+size); ring(p,g,y,.0205,.0085,"leather",n=26,tilt=.006,w=trunk); c=out(g,0,y-.006,lift=.009); buckle(p,c,(0,0,-1),(0,1,0),.0250,.0220,w=trunk); path(p,g,[(.10,y-.006),(.42,y-.008)],.0125,.0050,"leather",1.12,n=4,lift=.008,w=trunk); S.append(p)
         p=Piece("sash"+size); [ring(p,g,y+d,.0220,.0105,"accent",k,n=26,wave=.004*s,tilt=.004*s,w=trunk) for d,k,s in((.016,1.04,1),(-.014,.95,-1))]; c=out(g,.70,y,lift=.010); knob(p,c,g.grad(c[None])[0],.0240,"accent",1.02,.8,10,w=trunk)
         for a,L,k in((.62,.200,1.),(.80,.155,.92)): P=np.array([c+V(0,-.010,0)]+[out(g,a,max(y-L*t,.905),lift=.012)*V(1,0,1)+V(0,y-L*t,0) for t in(.35,.7,1.)]); strip(p,P,g.grad(P)*V(1,0,1),np.array((.013,.021,.026,.029)),.0060,"accent",k,w=hang)
@@ -240,7 +256,7 @@ def legs():
         for j,y in enumerate(np.linspace(.385,.135,7)): ring(p,g,y,.0215,.0058,"accent",1.+.05*(-1)**j,n=14,o=(np.interp(y,(.105,.36),(L["ank"][0],L["calf"][0])),np.interp(y,(.105,.36),(L["ank"][2],L["calf"][2]))),tilt=.007*(-1)**j,w=only(f"leg{i}"))
     S.append(p)
     for n,rows,rip,t in(("skirt",[(.150,.262,.244,.020),(.40,.232,.212,.014),(.70,.194,.168,.010),(.90,.160,.132,.006),(.985,.136,.108,.005),(1.004,.133,.106,.005)],pleats(12,.080,.98,.22),1900),("kilt",[(.520,.216,.192,.012),(.72,.194,.166,.010),(.90,.162,.134,.006),(.985,.138,.110,.005),(1.004,.135,.108,.005)],lambda a,y:.035*smooth(.97,.60,y)*np.sign(np.sin(a*16))*np.abs(np.sin(a*16))**.5,1700)):
-        p=Piece("legs_"+n); f=tube(rows,rip); p.clay(f,.0104,t,lambda v,n_:tone(n_)*(1+np.clip((np.hypot(v[:,0]/np.interp(v[:,1],[r[0] for r in rows],[r[1] for r in rows]),(v[:,2]-.012)/np.interp(v[:,1],[r[0] for r in rows],[r[2] for r in rows]))-1)*1.9,-.17,.09)),("leg",),hang); p.on(2.2,f.slab(.60,1.1)); y0=rows[0][0]; ring(p,f,y0+.020,.0160,.0050,"accent",n=46,w=hang)
+        p=Piece("legs_"+n); f=tube(rows,rip); p.clay(f,.0104,t,lambda v,n_:tone(n_)*(1+np.clip((np.hypot(v[:,0]/np.interp(v[:,1],[r[0] for r in rows],[r[1] for r in rows]),(v[:,2]-.012)/np.interp(v[:,1],[r[0] for r in rows],[r[2] for r in rows]))-1)*1.9,-.17,.09)),("leg",),hang); y0=rows[0][0]; p.on(2.6,f.slab(y0+.05,1.1))      # the legs are left out down to the hem, or a bent knee comes through; ring(p,f,y0+.020,.0160,.0050,"accent",n=46,w=hang)
         if n=="skirt": ring(p,f,y0+.062,.0050,.0042,"accent",n=46,w=hang)
         S.append(p)
     return S

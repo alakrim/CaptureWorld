@@ -11,11 +11,12 @@ func refresh(main: Node, war: bool, dt: float) -> void:
 	var was := calm
 	_open = maxf(0.0, _open - dt)
 	var P: Dictionary = Game.P
-	var out := []
-	if P.quests.is_empty():
+	var out := []; var ring: bool = main.trials != null and main.trials.on()
+	if ring: out = main.trials.rows(); _open = 5.0
+	elif P.quests.is_empty():
 		var who: String = main.next_giver()
 		if who != "": out.append(["hint", "Speak with %s" % Main.name_of(who), ""])
-	for id in P.quests.keys().slice(0, 2):
+	for id in P.quests.keys().slice(0, 0 if ring else 2):
 		var q: Dictionary = DB.quest_by_id[id]
 		out.append(["title", q.name, "main" if q.main else ""])
 		if Game.quest_complete(id):

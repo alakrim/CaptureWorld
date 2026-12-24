@@ -4,7 +4,7 @@ import sys, pickle, time, hashlib, inspect
 from concurrent.futures import ProcessPoolExecutor
 from field import *
 ROOT=pathlib.Path(__file__).resolve().parents[3]; OUT=ROOT/"assets"/"people"/"kit.bin"; CACHE=pathlib.Path("/tmp/folk_cache")
-HERE=pathlib.Path(__file__).parent; BASE=("field.py","cloth.py","visage.py")
+HERE=pathlib.Path(__file__).parent; BASE=("field.py","cloth.py","visage.py","thin.py")
 def group(j):
     t=time.time(); m,g=j; ps=getattr(__import__(m),g)(); return j,ps,time.time()-t
 JOBS=[("visage","pieces"),("hair","pieces")]+[("garb",g) for g in("tops","overs","waists","legs","shoes","hands")]+([("gear",g) for g in("hats","things")] if (HERE/"gear.py").exists() else [])

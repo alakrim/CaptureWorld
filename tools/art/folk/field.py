@@ -4,7 +4,7 @@ import sys, pathlib
 sys.path.insert(0,str(pathlib.Path(__file__).resolve().parents[1]))
 import numpy as np
 from skimage.measure import marching_cubes
-import fast_simplification, paint
+import fast_simplification, paint, thin
 from sculpt import V, norm, mix, smooth
 
 # ---------------------------------------------------------------- the skeleton everybody shares
@@ -165,6 +165,42 @@ def march(f,cell,tris=None,keep=2):
     if (np.einsum("ij,ij->i",fn,n_[t[:,0]])>0).mean()<.5: t=t[:,::-1]
     return v,t,n_
 
+def clip(v,t,n,g,lip=.009):
+    """take away what lies where g is below 0, along a true line through the triangles (a cut left to the marching is
+    ragged), and fold a narrow edge of the cloth inward along it"""
+    v=v.copy(); n=n.copy(); s=g(v).copy(); e=np.unique(np.sort(np.concatenate([t[:,[0,1]],t[:,[1,2]],t[:,[2,0]]]),1),axis=0)
+    move={}
+    for a,b in e:      # a crossing close to a corner takes the corner with it, so that no splinters are left
+        if s[a]*s[b]<0:
+            x=s[a]/(s[a]-s[b]); i,o,x=(a,b,x) if x<.5 else (b,a,1-x)
+            if x<.22 and (i not in move or x<move[i][0]): move[i]=(x,o)
+    for i,(x,o) in move.items(): v[i]=v[i]+(v[o]-v[i])*x; n[i]=norm(n[i]+(n[o]-n[i])*x); s[i]=0.
+    V_=list(v); N_=list(n); made={}; F=[]; line=set(move)
+    def cross(a,b):
+        k=(min(a,b),max(a,b))
+        if k not in made:
+            x=s[a]/(s[a]-s[b]); made[k]=len(V_); V_.append(v[a]+(v[b]-v[a])*x); N_.append(norm(n[a]+(n[b]-n[a])*x)); line.add(made[k])
+        return made[k]
+    for tri in t:
+        if not (s[tri]>0).any(): continue
+        poly=[]
+        for j in range(3):
+            a,b=tri[j],tri[(j+1)%3]
+            if s[a]>=0: poly.append(a)
+            if s[a]*s[b]<0: poly.append(cross(a,b))
+        F+=[(poly[0],poly[j],poly[j+1]) for j in range(1,len(poly)-1)]
+    used={}
+    for tri in F:
+        for j in range(3):
+            a,b=tri[j],tri[(j+1)%3]; k=(min(a,b),max(a,b)); used[k]=None if k in used else (a,b)
+    low={}
+    def under(a):
+        if a not in low: low[a]=len(V_); V_.append(V_[a]-N_[a]*lip); N_.append(N_[a])
+        return low[a]
+    for d in used.values():
+        if d and d[0] in line and d[1] in line: a,b=d; F+=[(b,a,under(a)),(b,under(a),under(b))]
+    F=np.array(F,int); keep,F=np.unique(F,return_inverse=True); return np.array(V_)[keep],F.reshape(-1,3),np.array(N_)[keep]
+
 class Cover:
     """what a piece hides from view: its solid shape, sampled, so that it can travel between processes"""
     def __init__(s,f,cell=.011):
@@ -173,14 +209,22 @@ class Cover:
     def __call__(s,p):
         from scipy.ndimage import map_coordinates
         return map_coordinates(s.vol,((p-s.lo)/s.cell).T,order=1,mode="constant",cval=1.)
-    def hides(s,v,n,reach=.015): return np.logical_or.reduce([s(v)<-.002]+[s(v-n*r)<-.0035 for r in np.arange(.007,reach+.001,.008)])
+    def under(s,v,n,reach=.015): return np.logical_or.reduce([s(v)<-.002]+[s(v-n*r)<-.0035 for r in np.arange(.007,reach+.001,.008)])
+    def hides(s,v,n,f,reach=.015,margin=.018):
+        """which faces lie wholly under this piece, and so far inside its edges that the eye cannot reach them from the side"""
+        W=np.array([[.9,.05,.05],[.05,.9,.05],[.05,.05,.9],[1/3,1/3,1/3],[.48,.48,.04],[.04,.48,.48],[.48,.04,.48]])
+        p=np.einsum("kj,mjx->mkx",W,v[f]).reshape(-1,3); q=norm(np.einsum("kj,mjx->mkx",W,n[f]).reshape(-1,3)); h=s.under(p,q,reach)
+        a=norm(np.cross(q,V(.31,.9,.2))); b=np.cross(q,a)
+        for d in(a,-a,b,-b):
+            i=np.where(h)[0]; h[i]=s.under(p[i]+d[i]*margin,q[i],reach+.006)
+        return h.reshape(len(f),len(W)).all(1)
 
 class Piece:
     """one thing from the wardrobe"""
     layer=0; cover=None; reach=.015
     def on(s,layer,cover=None,reach=.015): s.layer=layer; s.reach=reach; s.cover=Cover(cover) if cover is not None else None; return s
-    def __init__(s,name): s.name=name; s.v=[];s.n=[];s.c=[];s.w=[];s.f=[];s.dye=[];s.line=[];s.uv=[];s.brush=[]; s.keep=[]; s.count=0
-    def add(s,v,f,n,k,dyes,w,line=1.,glow=0.,flut=0.,brush=1.,keep=0.):
+    def __init__(s,name): s.name=name; s.v=[];s.n=[];s.c=[];s.w=[];s.f=[];s.dye=[];s.line=[];s.uv=[];s.brush=[]; s.keep=[]; s.trim=[]; s.count=0
+    def add(s,v,f,n,k,dyes,w,line=1.,glow=0.,flut=0.,brush=1.,keep=0.,trim=9.):
         """k: how much of each dye (1 = the dye itself), one, two or three columns"""
         v=np.asarray(v,float); m=len(v); k=np.atleast_1d(np.asarray(k,float))
         k=np.tile(k,(m,1)) if k.ndim==1 and len(k)!=m else k.reshape(m,-1); k=np.pad(k,((0,0),(0,3-k.shape[1])))
@@ -188,10 +232,12 @@ class Piece:
         if callable(w): w=w(v)
         if isinstance(w,str): b=w; w=np.zeros((m,len(NAMES))); w[:,IX[b]]=1
         ones=np.ones(m)
-        s.v.append(v); s.n.append(norm(n)); s.c.append(np.clip(k,0,2)); s.w.append(np.asarray(w,float)); s.f.append(np.asarray(f,int)+s.count); s.line.append(ones*line); s.uv.append(np.stack([ones*glow,ones*flut],1)); s.brush.append(ones*brush); s.keep.append(ones*keep); s.count+=m; return s
-    def clay(s,f,cell,tris,k,dyes,w=None,**kw):
+        s.v.append(v); s.n.append(norm(n)); s.c.append(np.clip(k,0,2)); s.w.append(np.asarray(w,float)); s.f.append(np.asarray(f,int)+s.count); s.line.append(ones*line); s.uv.append(np.stack([ones*glow,ones*flut],1)); s.brush.append(ones*brush); s.keep.append(ones*keep); s.trim.append(ones*trim); s.count+=m; return s
+    def clay(s,f,cell,tris,k,dyes,w=None,cut=None,**kw):
         """bake a field. k: dye amounts, or a function of (points, normals); w: joint weights, or a function of points"""
-        v,t,n=march(f,cell,tris); FIG.hint=(v,t); ww=FIG.weights(v) if w is None else (w(v) if callable(w) else w); kk=k(v,n) if callable(k) else k
+        v,t,n=march(f,cell,tris)
+        if cut is not None: v,t,n=clip(v,t,n,cut)
+        FIG.hint=(v,t); ww=FIG.weights(v) if w is None else (w(v) if callable(w) else w); kk=k(v,n) if callable(k) else k
         FIG.hint=None; s.add(v,t,n,kk,dyes,ww,**kw); return v,t,n
     def arrays(s): return [np.concatenate(x) for x in(s.v,s.n,s.c,s.w,s.f,s.dye,s.line,s.uv,s.brush)]
 
@@ -205,6 +251,7 @@ def shade(piece,context=None,reach=.13):
     dark=smooth(.12,.80,ao)*.85; ny=n[:,1]; low=(1-smooth(-.75,.35,ny))*.30; hi=smooth(.25,1.,ny)*(1-dark)
     return np.clip(dark+low*(1-dark)-hi*.35,-1,1)
 
+LIGHT=(.89,.40,.163,.053)      # how many of its triangles a piece keeps at each distance
 def write(path,pieces,contexts):
     """one file with everything: a JSON head, then plain arrays, deflated"""
     import json,struct,zlib
@@ -215,21 +262,20 @@ def write(path,pieces,contexts):
     for p in pieces:
         v,n,c,w,f,dye,line,uv,br=p.arrays(); sh=shade(p,contexts(p.name)); o=np.argsort(-w,1)[:,:4]; ww=np.take_along_axis(w,o,1); ww=np.where(ww<.02,0,ww); ww/=ww.sum(1,keepdims=True); o=np.where(ww>0,o,0)
         ww=np.round(ww*255)/255; ww[:,0]+=1-ww.sum(1); Q=lambda a,s: (np.round(a*s)/s).astype("<f4")
-        lod=[]
+        lods=[]
         if len(f)>260:
-            for part,err in((.45,.012),(.18,.035),(.065,.1)):
-                g=_lod(v,f,part); lod.append([err,put(g[:,::-1].astype("<i4").reshape(-1))])
+            face=p.name.split("_")[0] in("head","mouth","lines","eyes","brows")
+            L=thin.levels(v,f,c,[len(f) if face else int(len(f)*LIGHT[0])]+[int(len(f)*x) for x in LIGHT[1:]],(.0035,.010,.022,.055),np.concatenate(p.trim),True); f,lods=L[0],L[1:]
+            used=np.unique(np.concatenate([g.reshape(-1) for g in L])); to=np.zeros(len(v),int); to[used]=np.arange(len(used)); f=to[f]; lods=[to[g] for g in lods]
+        else: used=np.arange(len(v))
+        v,n,c,dye,line,uv,br,sh,ww,o=[x[used] for x in(v,n,c,dye,line,uv,br,sh,ww,o)]
+        lod=[[err,put(g[:,::-1].astype("<i4").reshape(-1))] for err,g in zip((.012,.035,.1),lods)]
         hid={}
         for g in pieces:
             if g.cover is None or g.layer<=p.layer or g.name.split("_")[0]==p.name.split("_")[0]: continue
-            h=g.cover.hides(v,n,g.reach)&(np.concatenate(p.keep)<g.layer)
-            if h[f].all(1).sum()>=6: hid[g.name]=put(np.packbits(h,bitorder="little"))
+            free=np.concatenate(p.keep)[used]<g.layer; H=[g.cover.hides(v,n,t,g.reach)&free[t].all(1) for t in[f]+lods]
+            if H[0].sum()>=6: hid[g.name]=[put(np.packbits(h,bitorder="little")) for h in H]
         head["pieces"][p.name]=dict(hid=hid,n=len(v),v=put(Q(v,8192)),nr=put(Q(n,127)),c=put(np.c_[Q(c/2,255),Q(line,255)].astype("<f4")),uv=put(Q(uv,64)),uv2=put(np.c_[dye,Q(sh,127)].astype("<f4")),rest=put(np.c_[Q(v,128),Q(br,64)].astype("<f4")),b=put(o.astype("<i4")),w=put(ww.astype("<f4")),f=put(f[:,::-1].astype("<i4").reshape(-1)),lod=lod); total+=len(f)
     raw=b"".join(blob); js=json.dumps(head,separators=(",",":")).encode(); body=struct.pack("<I",len(js))+js+raw; z=zlib.compress(body,9)
     with open(path,"wb") as o: o.write(struct.pack("<I",len(body))+z)
     return total,len(z)
-
-def _lod(v,f,part):
-    """fewer triangles on the same vertices: every vertex of the coarse mesh is moved to the nearest old one"""
-    from scipy.spatial import cKDTree
-    a,g=fast_simplification.simplify(v.astype(np.float32),f.astype(np.int64),1-part); near=cKDTree(v).query(a)[1]; g=near[g]; ok=(g[:,0]!=g[:,1])&(g[:,1]!=g[:,2])&(g[:,0]!=g[:,2]); return g[ok]

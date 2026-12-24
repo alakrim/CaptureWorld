@@ -126,7 +126,11 @@ def air():
     amb["snow"]=st(lambda:bp(noise(n),380,1100,2)*slow(D,.08,1.,1.5)+bp(noise(n),1500,2300,2)*slow(D,.0,.35,1.3))
     amb["marsh"]=st(lambda:bp(noise(n),150,500,1)*slow(D,.10,.28,2.)+grains(D,.9,lambda:voice([(0,150),(.3,205),(1,125)],.25,[(480,1.5,1.),(1100,1.4,.8)],.8,.05,trill=38,tr=.25),(.10,.45))+grains(D,3,lambda:blip(200,600,.02),(.05,.3))+grains(D,1.6,cricket,(.02,.08)))
     for k,x in amb.items(): x=np.stack([hp(c,40) for c in loop(x)]); x*=.09/np.sqrt((x**2).mean()); save("a_"+k,np.tanh(x*1.2)/1.2,2)
+def ring():
+    """the bronze bell that opens a rank trial"""
+    d=3.2; t=T(d); f=392.; x=sum(a*np.sin(2*np.pi*f*k*t+i)*np.exp(-t/q) for i,(k,a,q) in enumerate(((.5,.5,1.5),(1.,.9,1.1),(1.19,.45,.8),(1.5,.3,.65),(2.,.55,.6),(2.52,.22,.4),(3.01,.18,.3),(4.2,.10,.16))))
+    x[:int(.02*SR)]+=(hp(noise(int(.02*SR)),1800)*ex(.02,.005))[:int(.02*SR)]*.5; fin("bell",wet(x,1.4,.25),.8)
 if __name__=="__main__":
     import sys                                    # a name on the command line bakes only that part
-    for f in(hits,voices,moves,ui,air,ritual,hunt):
+    for f in(hits,voices,moves,ui,air,ritual,hunt,ring):
         if len(sys.argv)<2 or f.__name__ in sys.argv: f(); print(f.__name__,"done",flush=True)

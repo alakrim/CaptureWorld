@@ -1197,3 +1197,135 @@ func lures() -> void:
 		for k in 400: W.eco._call_rare(bait, 0.5); await frames(1 if k % 10 == 0 else 0)
 		for b in W.eco.beasts: if is_instance_valid(b) and b.kind == Beast.WILD: came.append(b.data.id); ok(b.data.id in z.rare or z.rare.is_empty(), "%s is one of the rare ones" % b.data.id); ok(int(b.data.level) <= int(z.levels[1]) + 1, "of this ground's level")
 		ok(came.size() == int(f[1]), "%s brings %d (%s)" % [f[0], f[1], came])
+
+## The rank trials: who may stand, what is forbidden meanwhile, how one is won and lost, and that each asks for a real team.
+func trials() -> void:
+	await boot(); calm(); var T: Trials = M.trials; var pl := M.player; var P: Dictionary = Game.P; var c := Trials.centre()
+	ok(Trials.ranks().size() == 8, "eight ranks"); ok(Trials.rank() == 0 and Trials.title() == "", "a new Warden holds none"); ok(c.y > 0.6, "the ring is dry (%.1f)" % c.y)
+	for k in 8: var a := TAU * k / 8.0; var h: float = Game.world.height_at(c.x + cos(a) * 11.0, c.z + sin(a) * 11.0); ok(absf(h - c.y) < 0.35, "and level (%.2f)" % (h - c.y))
+	var shut := func(q: Vector3) -> bool: return Game.world.solids_near(q, 0.3).any(func(v): return Vector2(v[0].x - q.x, v[0].z - q.z).length() < v[1] + 0.3)
+	ok(shut.call(c + Vector3(0, 0.5, 13.3)) and not shut.call(c + Vector3(-13.3, 0.5, 0)), "it has a wall and a gate towards the city")
+	var last := 0
+	for r in Trials.ranks():
+		ok(int(r.level) > last, r.name + " asks more than the one before"); last = int(r.level); ok(r.asks != "" and r.shout != "" and r.rule != "", r.name + " has its words")
+		for w in r.waves: for q in w: ok(DB.beasts.has(q[0]), "%s: %s" % [r.name, q[0]])
+		for i in r.items: ok(DB.items.has(i), "%s gives %s" % [r.name, i])
+	P.level = 5; P.party = [Rules.new_beast("ignirath", 18)]; P.active = 0; ok("level 18" in T.refusal(Trials.ranks()[0]), "too young is told so"); P.level = 18; ok(T.refusal(Trials.ranks()[0]) == "", "old enough may stand")
+	# a trial that is lost by walking out of it
+	Game.give("salve", 5); P.party.append(Rules.new_beast("harrowell", 18)); T.start(0); await frames(2); var salves := Game.count("salve")
+	ok(T.on() and Vector2(pl.global_position.x - c.x, pl.global_position.z - c.z).length() < Trials.reach(), "in the ring"); ok(T.rows().size() == 3, "it stands at the side of the screen")
+	P.hp = 20.0; ok(not Game.use_self("salve") and Game.count("salve") == salves, "nobody is healed"); P.party[1].hp = 5.0; ok(not Game.use_on(P.party[1], "salve"), "no beast either")
+	for i in 90: await frames(1)
+	ok(T.now.foes.size() == 1 and T.now.foes[0].trial, "the first one steps in"); var foe: Beast = T.now.foes[0]; M.throw_stone("stone_rough"); ok(M.hud.bonding == null or not is_instance_valid(M.hud.bonding), "it cannot be won over")
+	ok(M.swap(1) , "another beast may take over"); await goto(c.x - 40.0, c.z); for i in 120: await frames(1)
+	ok(not T.on() and Trials.rank() == 0 and not Game.sworn and not Game.world.eco.quiet, "walking out is losing"); ok(P.hp == Game.max_hp(), "and everybody is seen to"); _shut()
+	# the anchor: no changing
+	P.level = 40; T.start(4); await frames(2); ok(not M.swap(0 if int(P.active) else 1), "the anchor stays"); T.finish(false); await frames(2); _shut()
+	# the glass runs out
+	T.start(6); for i in 90: await frames(1)
+	T.now.left = 0.1; for i in 4: await frames(1)
+	ok(not T.on(), "when the glass is empty it is over"); _shut()
+	# won: a rank, once
+	var stones := Game.count("stone_carved"); var xp: int = P.xp + P.level * 100000; T.start(0)
+	for i in 600:
+		await frames(1)
+		if not T.on(): break
+		for b in T.now.foes: if is_instance_valid(b) and not b.dead: b.hit(9999.0, pl.companion)
+	ok(Trials.rank() == 1 and Trials.title() == "Cork", "the rank of Cork"); ok(Game.count("stone_carved") > stones and P.xp + P.level * 100000 > xp, "and something in the hand"); _shut()
+
+## How hard each rank is for a grown team that only its own wits lead: OS variable WHO picks ranks, e.g. WHO=0,1
+func _shut() -> void: M.dialog.visible = false; M.player.busy = false; M.hud.visible = true
+func trials_worth() -> void:
+	await boot(); calm(); var T: Trials = M.trials; var pl := M.player; var P: Dictionary = Game.P; P["gentle"] = false
+	var teams := [["ignirath", "harrowell", "amphorel"], ["ignavarr", "granavel", "cisternel"], ["ignavarr", "granavel", "cisternel", "fulmigor"], ["ignavarr", "glacimaw", "cisternel", "fulmigor", "gravemaul"]]
+	for k in Array(OS.get_environment("WHO").split(",")).map(func(q): return int(q)):
+		for gap in [0, 4]:
+			var won := 0; var text := ""
+			for round in 3:
+				P.level = 70; P.party = []; for id in teams[clampi(k / 2, 0, 3)]: var b := Rules.new_beast(id, int(Trials.ranks()[k].level) + gap); b.bond = 60.0; P.party.append(b)
+				P.active = 0; P["rank"] = 0; T.start(k); await frames(2); var n := 0; var party: Array = P.party
+				while T.on() and n < 20 * 300:
+					n += 1; await frames(1); P.hp = Game.max_hp(); var c := pl.companion; pl.global_position = Trials.centre() + Vector3(-10.5, 0.1, 0)
+					if n % 10 == 0 and c and is_instance_valid(c) and c.order_target == null and pl.lock: c.order_target = pl.lock
+					if n % 40 == 0 and c and is_instance_valid(c): M.order_move(randi() % c.data.moves.size())
+				var up := party.filter(func(b): return b.hp > 0).size(); if T.on(): T.finish(false)
+				_shut(); won += int(Trials.rank() > 0 or int(Game.P.get("rank", 0)) > 0); text += " %.0f s %s" % [n / 20.0, "won" if P.rank == k + 1 or P.rank > 0 else "lost"]; await frames(3)
+			print("   %s, team %+d: %d of 3 (%s )" % [Trials.ranks()[k].name, gap, won, text])
+	ok(true, "measured")
+
+## The people maker: everybody builds, stands on the ground, is no heavier than allowed, wears nothing far from the
+## body, and no layer underneath comes out through the one above it, at rest and moving.
+func people() -> void:
+	Folk.open(); var all := {}; all.merge(Folk.people.named)
+	var lands: Array = Folk.people.lands.keys()
+	for i in 60: var land: String = lands[i % lands.size()]; all["%s:%d" % [land, i]] = Strangers.make(land, i)
+	var bones: Array = Folk._head.bones; var most := [18500, 8500, 3800, 1800]; var worst := 0.0; var who := ""; var poses := [{}, {"leg0u": 0.6, "leg1u": -0.5, "leg0l": -0.3, "leg1l": -0.8, "arm0": -0.5, "arm1": 0.5}, {"leg0u": 1.1, "leg1u": 1.1, "leg0l": -1.4, "leg1l": -1.4, "arm0": 1.2, "arm1": 1.2, "arm0b": 0.8, "arm1b": 0.8}]
+	for name: String in all:
+		var r: Dictionary = all[name]; var p := Folk.make(r); var sk: Skeleton3D = p.get_node("Bones"); var mi: MeshInstance3D = sk.get_node("Body"); var wear: Array = Folk.wear(r); var bare: Array = wear.map(func(x: String) -> String: return x.get_slice(" ", 0))
+		ok(bare.all(func(x: String) -> bool: return Folk._head.pieces.has(x)) and mi.mesh.get_surface_count() == 1, name + " builds from pieces that exist")
+		ok(sk.get_bone_count() == bones.size() and bones.all(func(b: Array) -> bool: return sk.find_bone(b[0]) >= 0), name + " has all the bones")
+		ok(p.scale.y >= 0.6 and p.scale.y <= 1.25, "%s is of a height people have (%.2f)" % [name, p.scale.y])
+		var tris := [0, 0, 0, 0]; var kept := {}
+		for q: String in bare:
+			var piece: Dictionary = Folk.piece(q)
+			for l in 4:
+				var own: bool = l > 0 and piece.lod.size() >= l; var f := PackedInt32Array(); Folk._shift(piece.lod[l - 1] if own else piece.f, 0, f, Folk._hidden(piece, bare, l if own else 0)); tris[l] += f.size() / 3
+				if l == 0: kept[q] = f
+		for l in 4: ok(tris[l] <= most[l], "%s: %d triangles at level %d" % [name, tris[l], l])
+		var far := 0.0; var low := 9.0; var high := -9.0; var what := ""
+		for q: String in bare:
+			var piece: Dictionary = Folk.piece(q)
+			if not q.get_slice("_", 0) in ["top", "over", "wrap", "legs", "shoes", "hat", "belt", "sash", "scarf", "gloves", "bracers", "hose", "wraps", "pouches"]: continue
+			for i: int in piece.f:
+				var d := _from_body(piece.v[i])
+				if d > far: far = d; what = q
+		ok(far <= 0.25, "%s: nothing worn stands further than a hand's span off (%s, %.2f)" % [name, what, far])
+		# the joints as this person is built, at rest and in two poses
+		for k in poses.size():
+			sk.reset_bone_poses()
+			for b: String in poses[k]: sk.set_bone_pose_rotation(sk.find_bone(b), Quaternion(Vector3.RIGHT, poses[k][b]))
+			var xf := []
+			for i in sk.get_bone_count(): xf.append(sk.get_bone_global_pose(i) * mi.skin.get_bind_pose(i))
+			if k == 0:
+				for q: String in bare:
+					var piece: Dictionary = Folk.piece(q)
+					for j in range(0, piece.f.size(), 7): var y := _skinned(piece, piece.f[j], xf).y; low = minf(low, y); high = maxf(high, y)
+				ok(low > -0.04 and low < 0.05, "%s stands on the ground (%.3f)" % [name, low]); ok(high * p.scale.y > 1.0 and high * p.scale.y < 2.3, "%s is between a child and a tall man (%.2f m)" % [name, high * p.scale.y])
+			var out := 0; var seen := 0
+			for lower: String in kept:
+				var piece: Dictionary = Folk.piece(lower); var f: PackedInt32Array = kept[lower]
+				for upper: String in bare:
+					if not piece.hid.has(upper) or upper.begins_with("hat_") or f.is_empty(): continue
+					var up: Dictionary = Folk.piece(upper); var grid := {}; var tri := []
+					for j in range(0, kept[upper].size(), 3):
+						var a := _skinned(up, kept[upper][j], xf); var b := _skinned(up, kept[upper][j + 1], xf); var c := _skinned(up, kept[upper][j + 2], xf); var id := tri.size(); tri.append([a, b, c, (c - a).cross(b - a).normalized()])
+						var from := (a.min(b).min(c) / 0.06).floor(); var to := (a.max(b).max(c) / 0.06).floor()
+						for x in range(int(from.x), int(to.x) + 1): for y in range(int(from.y), int(to.y) + 1): for z in range(int(from.z), int(to.z) + 1):
+							var key := Vector3i(x, y, z)
+							if not grid.has(key): grid[key] = []
+							grid[key].append(id)
+					for j in range(0, f.size(), 3 * maxi(1, f.size() / 360)):      # about 120 faces of the lower one
+						var a := _skinned(piece, f[j], xf); var b := _skinned(piece, f[j + 1], xf); var c := _skinned(piece, f[j + 2], xf); var at := (a + b + c) / 3.0; var n := (c - a).cross(b - a).normalized(); seen += 1
+						for end: Vector3 in [at, at - n * 0.02]:
+							var hit := false
+							for id: int in grid.get(Vector3i((end / 0.06).floor()), []):
+								var t: Array = tri[id]
+								if n.dot(t[3]) > 0.5 and Geometry3D.segment_intersects_triangle(at - n * 0.003, at - n * 0.02, t[0], t[1], t[2]) != null: hit = true; break
+							if hit: out += 1; break
+			var part := out / maxf(seen, 1.0)
+			if part > worst: worst = part; who = "%s, pose %d" % [name, k]
+			ok(part <= (0.05 if k == 0 else 0.12), "%s, pose %d: %d of %d faces underneath come through" % [name, k, out, seen])
+		p.free()
+	print("  most through: %.1f %% (%s)" % [worst * 100.0, who])
+func _skinned(piece: Dictionary, i: int, xf: Array) -> Vector3:
+	var v: Vector3 = piece.v[i]; var o := Vector3.ZERO
+	for k in 4:
+		var w: float = piece.w[i * 4 + k]
+		if w > 0.0: o += (xf[piece.b[i * 4 + k]] as Transform3D) * v * w
+	return o
+## How far a point of the standing figure lies from its skin: the bones as lines with flesh round them.
+func _from_body(v: Vector3) -> float:
+	var x := absf(v.x); var best := 9.0
+	for s: Array in [[Vector3(0, 0.90, 0), Vector3(0, 1.36, 0), 0.13], [Vector3(0, 1.36, 0), Vector3(0, 1.64, 0), 0.12], [Vector3(0.03, 1.40, 0), Vector3(0.19, 1.345, 0), 0.06], [Vector3(0.19, 1.345, 0), Vector3(0.222, 1.10, 0.01), 0.048], [Vector3(0.222, 1.10, 0.01), Vector3(0.236, 0.80, -0.01), 0.04], [Vector3(0.09, 0.89, 0), Vector3(0.108, 0.49, -0.01), 0.085], [Vector3(0.108, 0.49, -0.01), Vector3(0.112, 0.10, 0.012), 0.06], [Vector3(0.112, 0.08, 0.012), Vector3(0.118, 0.03, -0.13), 0.04]]:
+		var at := Geometry3D.get_closest_point_to_segment(Vector3(x, v.y, v.z), s[0], s[1]); best = minf(best, Vector3(x, v.y, v.z).distance_to(at) - float(s[2]))
+	return best

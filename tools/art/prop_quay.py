@@ -1,7 +1,6 @@
 """Amberquay, the capital on the coast: warm pale stone below, cream plaster above, terracotta tiles with a
 wave ridge, amber glass, deep teal doors and awnings. y=0 is the street. Fronts face -Z."""
 from prop_town import *
-from prop_prune import prune
 
 ASHLAR=(X("#c2ae8c"),X("#e4d4b0")); PLASTER=X("#fae0a8"); TILE=(X("#a8472c"),X("#dc7a44")); QTEAL=X("#15636a"); QTEAL2=X("#2b8a8c")
 TRIM=X("#efe2c2"); AMBER=(X("#d8740e"),X("#ffbc42")); DARKW=X("#4a3020"); EAVE=X("#7c3322"); IRONQ=X("#34343a"); CREAM=X("#f2e6c8")
@@ -9,14 +8,6 @@ FAR=0   # set by the stand-in pass
 SP=(-.45,1.); TP=(-.5,.3); BOARD=(-.55,.18)
 
 WALLS=lambda x0,x1,z0,z1: {"f":((x0,z0),(x1,z0),(0,0,-1)),"b":((x1,z1),(x0,z1),(0,0,1)),"l":((x0,z1),(x0,z0),(-1,0,0)),"r":((x1,z0),(x1,z1),(1,0,0))}
-
-def ledge(M,a,b,n,h,col,paint):
-    """a stone band standing out from a wall: its face, top and underside"""
-    a,b,n=V(*a),V(*b),V(*n); u=V(0,h/2,0); o=n*h*.45
-    face(M,[a+o-u,b+o-u,b+o+u,a+o+u],n,col,paint)
-    if FAR==2: return
-    face(M,[a+o+u,b+o+u,b-n*h*.8+u,a-n*h*.8+u],V(0,1,0),col*1.08,paint)
-    face(M,[a-n*h*.8-u,b-n*h*.8-u,b+o-u,a+o-u],V(0,-1,0),col*.82,paint)
 
 def ashlar(M,rng,x0,x1,z0,z1,y0,y1,sides="fblr",bh=.5,bevel=True):
     """coursed blocks with softened edges, in broad warm tones; a moulded band on top"""
@@ -40,14 +31,14 @@ def ashlar(M,rng,x0,x1,z0,z1,y0,y1,sides="fblr",bh=.5,bevel=True):
                     for i,nn in ((0,V(0,-1,0)),(2,V(0,1,0))):
                         a,b=i,(i+1)%4; face(M,[q[a],q[b],inner[b],inner[a]],norm(n+nn),c*(1.1 if i==2 else .86 if i==0 else .97),SP)
                 s=e
-        ledge(M,o+V(0,y1-y0,0)+n*.01-u*(.16/L),o+u*(1+.16/L)+V(0,y1-y0,0)+n*.01,n,.17,TRIM,SP)
+        beam(M,[o+V(0,y1-y0,0)+n*.08-u*(.08/L),o+u*.5+V(0,y1-y0,0)+n*.09,o+u*(1+.08/L)+V(0,y1-y0,0)+n*.08],.17,TRIM,rng,paint=SP)
 
 def plaster(M,rng,x0,x1,z0,z1,y0,y1,col=PLASTER,sides="fblr",quoins=True,cornice=True):
     for k in sides:
         (ax,az),(bx,bz),n=WALLS(x0,x1,z0,z1)[k]; o=V(ax,y0,az); u=V(bx-ax,0,bz-az); n=V(*n); L=np.linalg.norm(u)
-        wall_panel(M,o,u,(0,y1-y0,0),n,max(2,int(L*.65)),2,col,rng,.02)
+        wall_panel(M,o,u,(0,y1-y0,0),n,max(3,int(L*1.2)),4,col,rng,.02)
         if cornice:
-            ledge(M,o+V(0,y1-y0-.02,0)+n*.02-u*(.17/L),o+u*(1+.17/L)+V(0,y1-y0-.02,0)+n*.02,n,.16,TRIM,SP)
+            beam(M,[o+V(0,y1-y0-.02,0)+n*.09-u*(.1/L),o+u*(1+.1/L)+V(0,y1-y0-.02,0)+n*.09],.16,TRIM,rng,paint=SP)
     if quoins and FAR<2:
         for x,z in ((x0,z0),(x1,z0),(x0,z1),(x1,z1)):
             k=int((y1-y0)/.5) if not FAR else 2
@@ -74,19 +65,20 @@ def amber_window(M,rng,c,w,h,normal=NF,shutters=True,sill=True,arch=True):
     pts=[(-w,-h),(w,-h)]+head
     lo,hi=AMBER
     face(M,[at(a,y,.045) for a,y in pts],n,[mix(lo,hi,smooth(-h,h,y)) for a,y in pts],glow=.3)
-    front=not FAR or n[2]<-.5
-    if FAR<2 or front:   # one pale piece behind the glass: the frame, far off with the sill in it
-        foot=-h-(.2 if FAR and sill else 0)
-        face(M,[at(-w-.11,foot,.03),at(w+.11,foot,.03)]+[at(a*(w+.11)/w,(y+.11 if y>h-rise-.01 else y),.03) for a,y in head],n,TRIM*.97,SP)
+    if FAR<2:
+        outer=[(a*(w+.11)/w,(y+.11 if y>h-rise-.01 else y)) for a,y in head]
+        for (a,y),(b,z),(A,Y),(B,Z) in zip(head,head[1:],outer,outer[1:]):
+            face(M,[at(a,y,.1),at(A,Y,.1),at(B,Z,.1),at(b,z,.1)],n,TRIM*(.94+.1*rng.random()),SP)
+        for s in (-1,1): strip(M,at(s*(w+.055),-h,.105),at(s*(w+.055),h-rise,.105),n,.11,TRIM*.97,SP)
     if not FAR:
         strip(M,at(0,-h,.075),at(0,h,.075),n,.05,DARKW); strip(M,at(-w,-h*.05,.08),at(w,-h*.05,.08),n,.05,DARKW)
-    if sill and not FAR:
+    if sill:
         a,b=at(-w-.16,-h-.11,.14),at(w+.16,-h-.11,.14); up=V(0,.12,0)
         face(M,[a,b,b+up,a+up],n,TRIM*.92,SP); face(M,[a+up,b+up,b+up-n*.12,a+up-n*.12],V(0,1,0),TRIM*1.05,SP)
-    if shutters and (FAR<2 or front):
+    if shutters:
         for s in (-1,1):
             x0,x1=s*(w+.12),s*(w+.12+w*.9); top=h-rise
-            face(M,[at(x0,-h,.09),at(x1,-h,.2),at(x1,top,.2),at(x0,top+rise*.5,.09)],n,QTEAL*(1+.12*rng.random()),(-.45,.2))
+            face(M,[at(x0,-h,.09),at(x1,-h,.2),at(x1,top,.2),at(x0,top+rise*.5,.09)],n,QTEAL*(1+.12*rng.random()),(-.45,.2),both=True)
             if not FAR:
                 for y in (-h*.6,top*.6): strip(M,at(x0,y,.11),at(x1,y,.22),n,.06,QTEAL2)
 
@@ -118,11 +110,10 @@ def awning(M,rng,c,w,d,drop=.45,normal=NF):
     """striped teal cloth on two iron arms, a scalloped hem"""
     c=V(*c); n=V(*normal); t=np.cross(V(0,1,0),n)
     at=lambda a,y,dd: c+t*a+V(0,y,0)+n*dd
-    k=max(3,int(w*2/.42)) if not FAR else 3 if FAR==1 else 2
+    k=max(3,int(w*2/.42)) if not FAR else 3
     for i in range(k):
         a,b=-w+2*w*i/k,-w+2*w*(i+1)/k; col=QTEAL if i%2==0 else X("#5aa8a2")
         mid=lambda x: at(x,-drop*.35,d*.6)
-        if FAR==2: face(M,[at(a,0,.02),at(b,0,.02),at(b,-drop,d),at(a,-drop,d)],norm(V(0,1,0)+n*.7),col,both=False); continue
         face(M,[at(a,0,.02),at(b,0,.02),mid(b),mid(a)],norm(V(0,1,0)+n*.5),col*1.05,both=True)
         face(M,[mid(a),mid(b),at(b,-drop,d),at(a,-drop,d)],norm(V(0,1,0)+n),col*.95,both=True)
         if not FAR: face(M,[at(a,-drop,d),at(b,-drop,d),at((a+b)/2,-drop-.17,d+.02)],n,col*.82,both=True)
@@ -165,7 +156,7 @@ def wave_ridge(M,rng,line,h=.3,n=9,knobs=True):
         n=0
     for i in range(n):
         o=line((i+.5)/n)+V(0,.07,0); w=np.linalg.norm(line(1)-line(0))/n*.62
-        curl=[(-1,0),(-.5,.36),(.1,.9),(.62,1.04),(.97,.72),(.66,.56)] if not FAR else [(-1,0),(.2,1.),(.75,.8)]
+        curl=[(-1,0),(-.55,.34),(-.05,.82),(.45,1.04),(.86,.92),(.98,.6),(.74,.46),(.6,.66)] if not FAR else [(-1,0),(.2,1.),(.75,.8)]
         outer=[o+d*(a*w)+V(0,b*h,0) for a,b in curl]
         base=o+d*w*.3+V(0,h*.12,0)
         for p,q in zip(outer,outer[1:]):
@@ -195,7 +186,7 @@ def tile_roof(M,rng,hx,hz,eave,ridge,rows=3,flare=.14,gable=True,wall=None,wx=No
         y0=eave if wall is None else wall
         for s in (-1,1):
             apex=ridge-.12
-            wall_panel(M,(s*wx,y0,-wz),(0,0,2*wz),(0,apex-y0,0),(s,0,0),8,1 if y0<apex else 1,PLASTER*.98 if col is None else col,rng,.0,top=lambda t: max(.02,min(1,(pt(0,abs(2*t-1)*wz/hz,1)[1]-.12-y0)/(apex-y0))))
+            wall_panel(M,(s*wx,y0,-wz),(0,0,2*wz),(0,apex-y0,0),(s,0,0),8,4,PLASTER*.98 if col is None else col,rng,.0,top=lambda t: max(.02,min(1,(pt(0,abs(2*t-1)*wz/hz,1)[1]-.12-y0)/(apex-y0))))
     return pt
 
 def plinth_q(M,rng,hx,hz):
@@ -255,7 +246,7 @@ def balcony(M,rng,c,w,d,normal=NF):
         face(M,[a,b,b+V(0,.07,0),a+V(0,.07,0)],n,IRONQ,(-.45,.2),both=True)
         k=max(1,int(np.linalg.norm(b-a)/(.3 if not FAR else 1.2)))
         for i in range(k+1):
-            p=mix(a,b,i/k); o=norm(np.cross(b-a,V(0,1,0))); strip(M,p,p-V(0,.72,0),o if np.dot(o,p-c)>0 else -o,.035,IRONQ,both=True)
+            p=mix(a,b,i/k); strip(M,p,p-V(0,.72,0),norm(np.cross(b-a,V(0,1,0))),.035,IRONQ,both=True)
 
 def arch_y(x,hw,spring,rise):
     R=(hw*hw+rise*rise)/(2*rise); return spring+rise-R+np.sqrt(max(0,R*R-x*x))
@@ -264,7 +255,7 @@ def arch_wall(M,rng,c,hw,spring,rise,top,side,normal=NF,thick=.4,ring=.3,piers=T
     """one bay of wall with an arched opening: c = foot of the middle, side = width of each pier"""
     c=V(*c); n=V(*normal); t=np.cross(V(0,1,0),n)
     at=lambda a,y,d=0.: c+t*a+V(0,y,0)+n*d
-    k=8 if not FAR else 4 if FAR==1 else 2
+    k=12 if not FAR else 6 if FAR==1 else 3
     xs=[-hw*np.cos(np.pi*i/k) for i in range(k+1)]
     col=lambda: mix(*ASHLAR,.25+.75*rng.random())
     for a,b in zip(xs,xs[1:]):   # spandrels
@@ -272,7 +263,7 @@ def arch_wall(M,rng,c,hw,spring,rise,top,side,normal=NF,thick=.4,ring=.3,piers=T
         face(M,[at(a,ya),at(b,yb),at(b,top),at(a,top)],n,col(),SP)
         cc=col()*1.06
         face(M,[at(a,ya,.07),at(b,yb,.07),at(b*(1+ring/hw),yb+ring,.07),at(a*(1+ring/hw),ya+ring,.07)],n,cc,SP)
-        if FAR<2: face(M,[at(a,ya,.07),at(b,yb,.07),at(b,yb,-thick),at(a,ya,-thick)],V(0,-1,0),cc*.8,SP)
+        face(M,[at(a,ya,.07),at(b,yb,.07),at(b,yb,-thick),at(a,ya,-thick)],V(0,-1,0),cc*.8,SP,both=True)
     for s in (-1,1):
         face(M,[at(s*hw,0,0),at(s*hw,spring,0),at(s*hw,spring,-thick),at(s*hw,0,-thick)],-t*s,mix(*ASHLAR,.4),SP,both=True)
         if not piers or side<=0: continue
@@ -383,9 +374,7 @@ def quay_house_c(M,rng):
         for i in range(k+1):
             p=mix(a,b,i/k)
             if i in (0,k): obox(M,p+V(0,.45,0),(.16,.47,.16),TRIM,paint=SP); lump(M,p+V(0,1.05,0),.14,lambda q,d: TRIM*(1+.1*d[1]),rng,0,.02)
-            elif not FAR:
-                o=V(*nn); t=np.cross(V(0,1,0),o)
-                face(M,[p+t*.05,p+t*.115+V(0,.34,0),p+t*.05+V(0,.72,0),p-t*.05+V(0,.72,0),p-t*.115+V(0,.34,0),p-t*.05],o,[mix(*ASHLAR,v) for v in (.7,.9,1.,1.,.9,.7)],SP,both=True)
+            elif not FAR: rod(M,p,p+V(0,.34,0),.05,.11,mix(*ASHLAR,.8),5,paint=SP,cap=False); rod(M,p+V(0,.34,0),p+V(0,.72,0),.11,.05,mix(*ASHLAR,.9),5,paint=SP,cap=False)
     # the roof room
     with turned(M,0,(1.3,y1,.85)):
         plaster(M,rng,-1.5,1.5,-1.25,1.45,0,2.15,quoins=False)
@@ -946,11 +935,6 @@ def quay_goods(M,rng):
     for i,(y,z,c) in enumerate(((.11,-.45,"#d8a040"),(.11,-.66,"#b8503c"),(.3,-.555,"#f0e2c0"))):
         rod(M,(-.95+i*.04,y,z),(.15+i*.03,y,z),.11,.11,X(c),9,paint=(-.45,.2))
         for x in (-.7,-.1): rod(M,(x,y,z),(x+.05,y,z),.116,.116,X("#8a6a3a"),9,cap=False)
-
-def _pruned(fn):
-    def build(M,rng): fn(M,rng); prune(M)
-    build.__doc__=fn.__doc__; return build
-for _n in ("quay_house_a","quay_house_b","quay_house_c","quay_house_d","quay_corner","quay_hall","quay_inn"): globals()[_n]=_pruned(globals()[_n])
 
 NAMES=("quay_house_a","quay_house_b","quay_house_c","quay_house_d","quay_corner","quay_hall","quay_tower","quay_inn","quay_arch",
     "quay_wall","quay_wall_corner","quay_stairs","quay_wall_town","quay_crane","quay_ship","quay_awning","quay_fountain","quay_lamp","quay_planter","quay_goods")

@@ -14,6 +14,7 @@ var _t := 0.0
 var _herd := 1
 var rng := RandomNumberGenerator.new()
 
+var quiet := false            # while a rank trial is held nothing comes and nothing goes
 func _ready() -> void: rng.randomize()
 func person(id: int) -> Node3D: return persons.get(id)
 func people() -> Array: return persons.values().filter(func(p): return is_instance_valid(p) and not p.get("downed"))
@@ -163,12 +164,12 @@ func _process(dt: float) -> void:
 		elif q.has("left") and Net.is_authority(): _call_rare(q, dt)
 	if _t > 0.0: return
 	_t = 0.6; beasts = beasts.filter(func(b): return is_instance_valid(b)); var ps := people()
-	if not Net.is_authority(): return
+	if not Net.is_authority() or quiet: return
 	for b in beasts:
 		if b.kind != Beast.WILD or b.echo or b.bonding: continue
 		var q := nearest_person(b.global_position); if q == null or q.global_position.distance_to(b.global_position) > DESPAWN: b.queue_free()
 	for q in ps: var c := near(q.global_position, 130.0).filter(func(b): return b.kind == Beast.WILD).size(); if c < maxi(4, MAX[Game.quality] - missing(q.global_position)): try_spawn(q.global_position)
 	if rng.randf() < 0.05: for id in Game.P.abundance.keys(): Game.P.abundance[id] = move_toward(float(Game.P.abundance[id]), 1.0, 0.01)
 func _on_fell(b: Beast, by: Beast) -> void:
-	if b.kind == Beast.WILD and not b.echo: hunted(b.global_position)
+	if b.kind == Beast.WILD and not b.echo and not b.trial: hunted(b.global_position)
 	Game.world.main.beast_fell(b, by)

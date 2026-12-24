@@ -48,9 +48,9 @@ static func dress(wear: Array) -> ArrayMesh:
 		var q := full.get_slice(" ", 0)
 		if not _head.pieces.has(q): push_warning("no such piece: " + q); continue
 		var p := piece(q); var at := v.size(); v.append_array(p.v); n.append_array(p.n); c.append_array(p.c); uv.append_array(p.uv); uv2.append_array(_redyed(p.uv2, full)); rest.append_array(p.rest); b.append_array(p.b); w.append_array(p.w)
-		var hid := _hidden(p, bare)
-		_shift(p.f, at, f, hid)
-		for l in 3: _shift(p.lod[l] if p.lod.size() > l else p.f, at, less[l], hid)
+		_shift(p.f, at, f, _hidden(p, bare, 0))
+		for l in 3:
+			var own: bool = p.lod.size() > l; _shift(p.lod[l] if own else p.f, at, less[l], _hidden(p, bare, l + 1 if own else 0))
 	var a := []; a.resize(Mesh.ARRAY_MAX); a[Mesh.ARRAY_VERTEX] = v; a[Mesh.ARRAY_NORMAL] = n; a[Mesh.ARRAY_COLOR] = c; a[Mesh.ARRAY_TEX_UV] = uv; a[Mesh.ARRAY_TEX_UV2] = uv2; a[Mesh.ARRAY_CUSTOM0] = rest; a[Mesh.ARRAY_BONES] = b; a[Mesh.ARRAY_WEIGHTS] = w; a[Mesh.ARRAY_INDEX] = f
 	var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {LODS[0]: less[0], LODS[1]: less[1], LODS[2]: less[2]}, Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
 	_meshes[key] = m; return m
@@ -62,12 +62,13 @@ static func _redyed(uv2: PackedVector2Array, full: String) -> PackedVector2Array
 	var o := uv2.duplicate()
 	for i in o.size(): var s := int(o[i].x); o[i].x = float(to[s & 15] + to[(s >> 4) & 15] * 16 + to[(s >> 8) & 15] * 256)
 	return o
-## Which corners of a piece lie out of sight under what else is worn: one bit each, noted when the kit was baked.
-static func _hidden(p: Dictionary, wear: Array) -> PackedByteArray:
+## Which faces of a piece lie out of sight under what else is worn: one bit each, for the finest mesh (0) and every
+## lighter one, noted when the kit was baked.
+static func _hidden(p: Dictionary, wear: Array, level: int) -> PackedByteArray:
 	var o := PackedByteArray()
 	for g: String in wear:
 		if not p.hid.has(g): continue
-		var m := _cut(p.hid[g])
+		var m := _cut(p.hid[g][level])
 		if o.is_empty(): o = m
 		else: for i in m.size(): o[i] = o[i] | m[i]
 	return o
@@ -77,11 +78,9 @@ static func _shift(f: PackedInt32Array, by: int, to: PackedInt32Array, hid: Pack
 		to.resize(at + n)
 		for i in n: to[at + i] = f[i] + by
 		return
-	var i := 0
-	while i < n:
-		var a := f[i]; var b := f[i + 1]; var c := f[i + 2]; i += 3
-		if hid[a >> 3] >> (a & 7) & hid[b >> 3] >> (b & 7) & hid[c >> 3] >> (c & 7) & 1: continue
-		to.push_back(a + by); to.push_back(b + by); to.push_back(c + by)
+	for t in n / 3:
+		if hid[t >> 3] >> (t & 7) & 1: continue
+		to.push_back(f[t * 3] + by); to.push_back(f[t * 3 + 1] + by); to.push_back(f[t * 3 + 2] + by)
 
 ## A person as a node: a Skeleton3D called "Bones" with the dressed body on it.
 static func make(who: Variant) -> Node3D:

@@ -115,6 +115,10 @@ func active_now(a: String) -> bool:
 		"dawn_dusk": return is_dusk() or absf(P.clock - 0.27) < 0.09 or absf(P.clock - 0.76) < 0.09
 	return true
 ## Weather is a pure function of place and time, so every peer agrees without syncing it.
+var sworn := false         # in a rank trial: nobody is fed, nobody is healed
+func forbidden() -> bool:
+	if sworn: toast.emit("Rule four: no feeding and no healing during a trial", Color("#ffc0a0"))
+	return sworn
 var indoors := false       # under the ground: no weather comes there
 var sky_test := ""         # tools only: holds one weather
 func weather_in(b: String) -> String:
@@ -213,12 +217,13 @@ func capture(b: Dictionary) -> void:
 	# the first of its kind teaches the most
 	var d: Dictionary = DB.beasts[b.id]; gain_xp(int(20 + d.capture.difficulty * 1.6 + b.level * 3) * (2 if int(P.caught[b.id]) == 1 else 1)); journal.emit("capture", b.id, 1, {}); party_changed.emit(); save()
 func feed(b: Dictionary, i: String) -> bool:
-	if DB.items[i].kind != "bait" or not take(i): return false
+	if DB.items[i].kind != "bait" or forbidden() or not take(i): return false
 	var d: Dictionary = DB.beasts[b.id]; var fav: bool = i in d.likes; b.fed += 1
 	if fav: b["fed_fav"] = int(b.get("fed_fav", 0)) + 1
 	add_bond(b, 4.0 if fav else (-2.0 if i in d.dislikes else 1.2)); b.hp = minf(b.hp + Rules.stat(b, "hp") * 0.08, Rules.stat(b, "hp")) if b.hp > 0 else b.hp
 	toast.emit("%s %s" % [bname(b), "loves it" if fav else ("spits it out" if i in d.dislikes else "eats it politely")], Color("#ffc0d8")); Sfx.play("eat", 1.1, -9); journal.emit("feed", b.id, 1, {}); party_changed.emit(); return true
 func use_on(b: Dictionary, i: String) -> bool:
+	if forbidden(): return false
 	var it: Dictionary = DB.items[i]; var mx := float(Rules.stat(b, "hp"))
 	if it.kind == "heal" and b.hp > 0 and b.hp < mx and take(i): b.hp = minf(mx, b.hp + it.power)
 	elif it.kind == "revive" and b.hp <= 0 and take(i): b.hp = mx * it.power / 100.0
@@ -239,7 +244,7 @@ func can_use_self(i: String) -> bool:
 	return (it.kind == "food" or i == "sweet_berry") and (P.food < 99.0 or P.hp < max_hp())
 func use_self(i: String) -> bool:
 	var it: Dictionary = DB.items[i]
-	if not can_use_self(i) or not take(i): return false
+	if not can_use_self(i) or forbidden() or not take(i): return false
 	if it.kind == "heal": P.hp = minf(max_hp(), P.hp + it.power)
 	else: P.food = minf(100.0, P.food + (it.power if it.kind == "food" else 8.0)); P.hp = minf(max_hp(), P.hp + it.power * 0.4)
 	Sfx.play("heal" if it.kind == "heal" else "eat", 1.0, -8); return true

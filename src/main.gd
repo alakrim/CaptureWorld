@@ -16,6 +16,7 @@ var boards := []               # task boards and signposts: {town, k, pos}
 var towns: Towns
 var finds: Finds
 var caves: Caves
+var trials: Trials
 var built := []                # {node, data}
 var camp_nodes := []
 var pickups := []              # {node, item, pos}
@@ -120,6 +121,7 @@ func _village() -> void:
 	_gates = gates; life = VillageLife.new(); add_child(life); life.setup(self, c, gates)
 	var sp := c + Vector3(-10.6, 0, -16.0); sp.y = W.height_at(sp.x, sp.z); boards.append({"town": "hearthwall", "k": "signpost", "pos": sp}); towns = Towns.new(); add_child(towns); towns.build(self)
 	caves = Caves.new(); W.caves = caves; add_child(caves); caves.build(self)
+	trials = Trials.new(); trials.main = self; add_child(trials)
 func _fire(p: Vector3, into: Node) -> void:
 	W.eco.fires.append(p); var l := OmniLight3D.new(); l.light_color = Color("#ff9a4a"); l.light_energy = 0.5; l.omni_range = 9.0; l.position = p + Vector3(0, 1.0, 0); into.add_child(l); _hearths.append(l)
 ## Firelight breathes, and gives way to the sun by day.
@@ -140,6 +142,7 @@ func summon() -> void:
 ## Another beast of the party takes over, in the middle of a fight too: it goes for the same foe. False when it cannot.
 func swap(i: int) -> bool:
 	if i < 0 or i >= Game.P.party.size() or i == int(Game.P.active) or player.busy or player.downed: return false
+	if trials.on() and trials.now.r.get("alone", false): Game.toast.emit("Rank of %s: your first beast fights alone" % trials.now.r.name, Color("#ffc0a0")); return false
 	var b: Dictionary = Game.P.party[i]
 	if b.hp <= 0.0: Game.toast.emit("%s must rest first" % Game.bname(b), Color("#ffc0a0")); return false
 	if player.riding: player.dismount()
@@ -163,6 +166,7 @@ func _on_leveled(what: String) -> void:
 	var c := Color("#ffe08a") if what != "beast" else Color(FXElements.COL[player.companion.def.elements[0]][1]); var r: float = (who as Beast).model.radius() if who is Beast else 0.6; FXElements.ascend(FX.one, who.global_position, c, r, 1.6, 1.1)
 func _next_beast() -> void:
 	await get_tree().create_timer(1.8).timeout
+	if trials.on() and (trials.now.r.get("alone", false) or Game.P.party.all(func(b): return b.hp <= 0)): trials.finish(false); return
 	for i in Game.P.party.size(): if Game.P.party[i].hp > 0: Game.P.active = i; summon(); return
 	if player.companion and is_instance_valid(player.companion): player.companion.queue_free()
 	player.companion = null; Game.toast.emit("None of your beasts can fight. Heal them or rest at a fire.", Color("#ffb0a0"))
@@ -387,6 +391,7 @@ func _service(n: Dictionary) -> Array:
 		"board": out = [["See the board", _board.bind(n.town)]]
 		"bondstall": out = [["Look at the stones", func(): menu.open("Trade")]]
 		"bait": out = [["Look at the lures", func(): menu.open("Trade")]]
+		"trials": out = [["Stand for a rank", trials.ask.bind(n)]]
 		"exchange": out = [["What is it worth?", func(): menu.open("Trade")]]
 		"cook": out = [["Have some soup", _soup.bind(n)], ["Use the fire", func(): menu.open("Craft")]]
 		"healer": out = [["Please have a look", _mend.bind(n)]]
@@ -465,16 +470,19 @@ func throw_stone(id: String) -> void:
 	var b := player.lock; if b == null: return
 	if b.global_position.distance_to(player.global_position) > 20.0 + (4.0 if player.riding else 0.0): Game.toast.emit("Too far to throw", Color("#ffc0a0")); return
 	if b.echo: Game.toast.emit("An echo cannot be held", Color("#ffc0a0")); return
+	if b.trial: Game.toast.emit("It already has a home. It lives behind the customs house", Color("#ffc0a0")); return
 	if b.global_position.y - player.global_position.y > 9.0: Game.toast.emit("It is too high up", Color("#ffc0a0")); return
 	Guide.did("bond"); Game.take(id); player.tool_in_hand = id; player.gesture("throw"); var d := b.global_position - player.global_position; player.yaw = atan2(-d.x, -d.z); if player.companion and is_instance_valid(player.companion): player.companion.order_target = null
 	var r := Bonding.new(); W.add_child(r); hud.bonding = r; r.throw_at(b, id, player.global_position + Vector3(0, 1.6, 0))
 func throw_bait(i: String) -> void:
+	if Game.forbidden(): return
 	if Game.count(i) < 1: for k in Game.P.inv: if DB.items[k].kind == "bait": i = k; hud.bait_i = k; break
 	if not Game.take(i): Game.toast.emit("No bait left", Color("#ffc0a0")); return
 	player.tool_in_hand = "pickup"; player.gesture("throw"); Sfx.play("throw", 1.3); var to := player.global_position - (player.cam.global_basis.z * Vector3(1, 0, 1)).normalized() * 7.0; if player.lock: to = player.global_position.lerp(player.lock.global_position, 0.7) if player.lock.global_position.distance_to(player.global_position) < 16.0 else player.global_position + (player.lock.global_position - player.global_position).normalized() * 11.0
 	Guide.did("bait"); Net.bait(i, to); Game.toast.emit("Left %s out" % DB.item_name(i), Color("#ffd0d8"))
 func beast_fell(b: Beast, by: Beast) -> void:
 	if b.kind != Beast.WILD: return
+	if b.trial: trials.fell(b); return
 	W.eco.shift_abundance(b.data.id, -0.05); caves.lost(b)
 	if by and is_instance_valid(by) and by.kind == Beast.COMPANION: reward(b.data.id, b.data.level, b.echo); if b.title != "": spoils(b)
 	if player.lock == b: player.set_lock(null)
@@ -500,6 +508,7 @@ func spoils(b: Beast) -> void:
 	for i in loot: Game.give(i, loot[i], true); line.append("%d %s" % [loot[i], DB.item_name(i)])
 	Game.toast.emit("  ·  ".join(line), Color("#ffd27a")); Game.gain_xp(lv * 8); Sfx.play("quest"); Game.journal.emit("elite", b.title, 1, {})
 func warden_down() -> void:
+	if trials.on(): player.set_lock(null); trials.finish(false); return
 	banner("You fall"); player.set_lock(null); Sfx.play("fail"); await get_tree().create_timer(2.2).timeout
 	dip(_wake_at_home, 0.5)
 func _wake_at_home() -> void:

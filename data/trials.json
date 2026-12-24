@@ -1,0 +1,247 @@
+{
+ "ring": [
+  190,
+  1240,
+  12.4
+ ],
+ "ranks": [
+  {
+   "name": "Cork",
+   "level": 18,
+   "rule": "One after another",
+   "asks": "The rank of Cork. Two beasts, one after the other. It is called Cork because one is expected to bob back up.",
+   "shout": "One at a time, you lot! Form a queue!",
+   "waves": [
+    [
+     [
+      "amphorel",
+      18
+     ]
+    ],
+    [
+     [
+      "harrowell",
+      19
+     ]
+    ]
+   ],
+   "xp": 600,
+   "items": {
+    "stone_carved": 4,
+    "salve": 4
+   }
+  },
+  {
+   "name": "Rope",
+   "level": 22,
+   "rule": "Two at once",
+   "asks": "The rank of Rope. Two beasts, both at once. They are friends. They dislike being parted. I sympathise.",
+   "shout": "Two on one! Somebody tie a knot in that!",
+   "waves": [
+    [
+     [
+      "vashqar",
+      21
+     ],
+     [
+      "sonnavar",
+      21
+     ]
+    ]
+   ],
+   "xp": 900,
+   "items": {
+    "stone_carved": 6,
+    "deep_salve": 2
+   }
+  },
+  {
+   "name": "Oar",
+   "level": 26,
+   "rule": "Three in a row, no rest between",
+   "asks": "The rank of Oar. Three beasts in a row. There is no rest between them. I petitioned for a short one. It was declined.",
+   "shout": "Keep pulling! No sitting down!",
+   "waves": [
+    [
+     [
+      "trunkcoil",
+      25
+     ]
+    ],
+    [
+     [
+      "vellaquin",
+      26
+     ]
+    ],
+    [
+     [
+      "jerrakan",
+      27
+     ]
+    ]
+   ],
+   "xp": 1300,
+   "items": {
+    "stone_runed": 3,
+    "deep_salve": 3
+   }
+  },
+  {
+   "name": "Lantern",
+   "level": 31,
+   "rule": "Fought by night",
+   "asks": "The rank of Lantern. It is held after dark, whatever the hour is now. Please do not ask me how. There is a form.",
+   "shout": "Lights out! Mind your toes!",
+   "night": true,
+   "waves": [
+    [
+     [
+      "tumbarok",
+      30
+     ],
+     [
+      "miravel",
+      30
+     ]
+    ],
+    [
+     [
+      "hollavoc",
+      33
+     ]
+    ]
+   ],
+   "xp": 1800,
+   "items": {
+    "stone_runed": 4,
+    "dream_shell": 1
+   }
+  },
+  {
+   "name": "Anchor",
+   "level": 37,
+   "rule": "Your first beast fights alone",
+   "asks": "The rank of Anchor. The beast at your side goes in, and nobody takes its place. Choose with care. I would bring the one that listens.",
+   "shout": "One beast! ONE! Put the others back in your pockets!",
+   "alone": true,
+   "waves": [
+    [
+     [
+      "tarrigan",
+      36
+     ]
+    ],
+    [
+     [
+      "floestoke",
+      38
+     ]
+    ]
+   ],
+   "xp": 2400,
+   "items": {
+    "stone_runed": 5,
+    "elder_seed": 1
+   }
+  },
+  {
+   "name": "Compass",
+   "level": 44,
+   "rule": "Four beasts of four elements",
+   "asks": "The rank of Compass. Four beasts, four elements. One answer will not do for all of them. I have a small chart. I am not allowed to show it to you.",
+   "shout": "North! East! South! The other one!",
+   "waves": [
+    [
+     [
+      "fulmigor",
+      43
+     ]
+    ],
+    [
+     [
+      "thawbok",
+      43
+     ]
+    ],
+    [
+     [
+      "braidarm",
+      44
+     ]
+    ],
+    [
+     [
+      "dirgebell",
+      45
+     ]
+    ]
+   ],
+   "xp": 3200,
+   "items": {
+    "stone_runed": 7,
+    "dawn_glass": 2
+   }
+  },
+  {
+   "name": "Beacon",
+   "level": 52,
+   "rule": "Three minutes by the glass",
+   "asks": "The rank of Beacon. Three beasts, and three minutes by the sand glass. I turn the glass myself. I practise at home.",
+   "shout": "Clock's running! So should you!",
+   "time": 180,
+   "waves": [
+    [
+     [
+      "obsidune",
+      51
+     ]
+    ],
+    [
+     [
+      "pyrelle",
+      51
+     ],
+     [
+      "prismarch",
+      52
+     ]
+    ]
+   ],
+   "xp": 4200,
+   "items": {
+    "stone_runed": 10,
+    "firstborn_shard": 1
+   }
+  },
+  {
+   "name": "High Tide",
+   "level": 60,
+   "rule": "Old Breaker and his two",
+   "asks": "The rank of High Tide. Old Breaker has stood in that ring for eleven years. Two others come with him. I shall be at the window. I shall be holding the curtain.",
+   "shout": "BREAKER! Dinner's here!",
+   "waves": [
+    [
+     [
+      "gravemaul",
+      60,
+      "Old Breaker"
+     ],
+     [
+      "delvarok",
+      57
+     ],
+     [
+      "auroweft",
+      57
+     ]
+    ]
+   ],
+   "xp": 7000,
+   "items": {
+    "stone_firstborn": 2,
+    "firstborn_shard": 2
+   }
+  }
+ ]
+}
