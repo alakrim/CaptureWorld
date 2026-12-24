@@ -2,6 +2,8 @@ class_name Main extends Node3D
 ## Wires the systems together: title, village, camp, interaction, rewards, travel hazards.
 
 const NPC_NAMES := {"npc_elder": "Elder Maren", "npc_smith": "Tovik the smith", "npc_scout": "Iselle the scout", "npc_healer": "Brother Anselm", "npc_trader": Trade.NAME}
+static func name_of(id: String) -> String: return NPC_NAMES[id] if NPC_NAMES.has(id) else ("a task board" if id == "board" else str(Towns.person(id).get("name", id)))
+static func home_of(id: String) -> String: return "at Hearthwall" if NPC_NAMES.has(id) else "at " + str(Towns.by_id(Towns.person(id).get("town", "")).get("name", "a town"))
 const EVO_NODE := {"cinderlands": ["oreknob", "cinder_core"], "frostveil": ["crystal", "rime_crystal"], "hollow_deep": ["crystal", "night_ink"], "stormcrest": ["oreknob", "storm_shard"], "sunscar_dunes": ["oreknob", "geode_heart"], "sunken_coast": ["coral", "tide_pearl"], "whisperwood": ["giant", "elder_seed"], "mirror_lakes": ["reeds", "dream_shell"], "verdant_vale": ["berrybush", "dawn_glass"], "gloomfen": ["mushtree", "venom_gland"]}
 var W: World
 var player: Player
@@ -9,7 +11,9 @@ var hud: HUD
 var menu: GameMenu
 var photo: PhotoMode
 var dialog: Dialog
-var npcs := []                 # {node, id, pos}
+var npcs := []                 # {node, id, pos}, in the towns also town and stranger
+var boards := []               # task boards and signposts: {town, k, pos}
+var towns: Towns
 var built := []                # {node, data}
 var camp_nodes := []
 var pickups := []              # {node, item, pos}
@@ -109,6 +113,7 @@ func _village() -> void:
 	W.place_halos(many)
 	for q in [["campfire", 0, 0, 1.0], ["workbench", 7, -4, 0.8], ["forge", -9, 5, 1.1], ["totem", 0, -12, 0.5], ["tent", 13, 7, 1.4], ["chest", -6, -6, 0.6], ["planter", -13, -9, 0.0]]: var p := c + Vector3(q[1], 0, q[2]); p.y = W.height_at(p.x, p.z); W.place_static(q[0], p, atan2(q[1], q[2])); if q[3] > 0: W.solids.append([p, q[3]]); if q[0] in ["campfire", "workbench", "forge"]: built.append({"node": null, "data": {"id": q[0], "x": p.x, "z": p.z, "fixed": true}}); if q[0] == "campfire": _fire(p, W)
 	_gates = gates; life = VillageLife.new(); add_child(life); life.setup(self, c, gates)
+	var sp := c + Vector3(-10.6, 0, -16.0); sp.y = W.height_at(sp.x, sp.z); boards.append({"town": "hearthwall", "k": "signpost", "pos": sp}); towns = Towns.new(); add_child(towns); towns.build(self)
 func _fire(p: Vector3, into: Node) -> void:
 	W.eco.fires.append(p); var l := OmniLight3D.new(); l.light_color = Color("#ff9a4a"); l.light_energy = 0.5; l.omni_range = 9.0; l.position = p + Vector3(0, 1.0, 0); into.add_child(l); _hearths.append(l)
 ## Firelight breathes, and gives way to the sun by day.
@@ -215,7 +220,7 @@ func _process(dt: float) -> void:
 		if _biome_seen != "": banner(DB.biomes[b].name); Sfx.play("place_name", 1.0, -9)
 		_biome_seen = b
 		if not Game.P.biomes.has(b): Game.P.biomes[b] = true; Game.journal.emit("discover", b, 1, {}); Game.gain_xp(60)
-	_enter_ground(p)
+	_enter_ground(p); _enter_town(p)
 	if Game.altar != "" and not Game.altar in Game.P.get("altars", []): Game.P["altars"] = Game.P.get("altars", []) + [Game.altar]; Game.toast.emit("The altar notices you", Color("#a0fff0"))
 	if Game.altar != "": Game.journal.emit("reach", Game.altar, 1, {})
 	if Game.P.has("way") and Vector2(p.x - float(Game.P.way[0]), p.z - float(Game.P.way[1])).length() < 10.0:
@@ -229,7 +234,7 @@ var _ground_t := 0
 var _told := {}               # ground -> when it was last named
 func _enter_ground(p: Vector3) -> void:
 	var z := Atlas.at(p.x, p.z)
-	if z.id == _ground or z.id == "": _ground_t = 0; return
+	if z.id == _ground or z.id == "" or z.id.begins_with("town:"): _ground_t = 0; return
 	_ground_t += 1; if _ground_t < 6: return
 	var first := _ground == ""; _ground = z.id; _ground_t = 0
 	if first or W.headless or Time.get_ticks_msec() - int(_told.get(z.id, -200000)) < 120000: return
@@ -237,11 +242,30 @@ func _enter_ground(p: Vector3) -> void:
 	var hard := int(z.levels[0]) > best + 6
 	hud.name_ground(z.name, "Beasts of level %d to %d" % [int(z.levels[0]), int(z.levels[1])], hard)
 	if hard: Game.toast.emit("The beasts here are far stronger than yours", Color("#ff9c84")); Sfx.play("p_chase", 0.8, -14)
+## Walking into a town: it says its name, and from then on the signposts lead there.
+var _town := "?"
+func _enter_town(p: Vector3) -> void:
+	var t := Towns.at(p.x, p.z, -4.0); var id: String = t.get("id", "")
+	if id == "" and p.distance_to(W.site_pos("hearthwall")) < 40.0: id = "hearthwall"
+	if id == _town: return
+	var first := _town == "?"; _town = id
+	if id == "": return
+	var been: Array = Game.P.get("towns", ["hearthwall"]); Game.journal.emit("place", id, 1, {})
+	if not id in been:
+		Game.P["towns"] = been + [id]; Game.gain_xp(80); banner(t.name); Sfx.play("place_name", 1.0, -9); Game.toast.emit("Any signpost will bring you back here", Color("#f4e4c0")); Game.save()
+	elif id != "hearthwall" and not first and Time.get_ticks_msec() - int(_told.get(id, -200000)) > 90000: hud.name_ground(t.name, "No beast hunts here", false)
+	_told[id] = Time.get_ticks_msec()
 func _find_use(p: Vector3) -> void:
 	_use = {}; hud.hint = ""; if player.busy or player.riding: return
 	if worn_out():      # beside a fire with nobody standing, the fire comes before conversation
 		for s in built: if s.data.id in ["campfire", "tent"] and Vector2(s.data.x - p.x, s.data.z - p.z).length() < 2.9: _use = {"k": "built", "v": s}; hud.hint = "Rest or cook" if s.data.id == "campfire" else "Rest"; return
-	for n in npcs: if n.pos.distance_to(p) < 2.8: _use = {"k": "npc", "v": n}; hud.hint = "Knock" if life != null and life.indoors(n.id) else "Talk"; return
+	var best := {}
+	for n in npcs:      # somebody with a name before a stranger, the nearer before the further
+		if n.pos.distance_to(p) < 2.8 and not (n.get("stranger", false) and n.node.indoors) and (best.is_empty() or n.pos.distance_to(p) + (2.0 if n.get("stranger", false) else 0.0) < best.pos.distance_to(p) + (2.0 if best.get("stranger", false) else 0.0)): best = n
+	if not best.is_empty(): _use = {"k": "npc", "v": best}; hud.hint = "Knock" if indoors(best.id) else ("Greet" if best.get("stranger", false) else "Talk"); return
+	for s in boards:
+		if Vector2(s.pos.x - p.x, s.pos.z - p.z).length() > 2.5 or s.k == "signpost" and Game.P.get("towns", []).size() < 2: continue
+		_use = {"k": s.k, "v": s}; hud.hint = "Read the board" if s.k == "board" else "Follow a road"; return
 	if Game.altar != "": _use = {"k": "altar"}; hud.hint = "Kneel at the altar"; return
 	for q in pickups: if q.pos.distance_to(p) < 2.0: _use = {"k": "pick", "v": q}; hud.hint = "Take " + DB.item_name(q.item); return
 	for s in built: if Vector2(s.data.x - p.x, s.data.z - p.z).length() < 2.9 and s.data.id in ["campfire", "workbench", "forge", "tent", "chest", "pen", "planter"]: _use = {"k": "built", "v": s}; hud.hint = {"campfire": "Rest or cook", "workbench": "Craft", "forge": "Smelt", "tent": "Rest", "chest": "Collect camp goods", "planter": "Collect camp goods", "pen": "Look after beasts"}[s.data.id]; return
@@ -249,6 +273,8 @@ func _find_use(p: Vector3) -> void:
 func interact() -> void:
 	match _use.get("k", ""):
 		"npc": _talk(_use.v)
+		"board": _board(_use.v.town)
+		"signpost": _roads(_use.v.town)
 		"altar": _altar()
 		"pick":
 			var q: Dictionary = _use.v; _use = {}
@@ -327,17 +353,60 @@ func _forage(p: Vector3) -> void:
 	pickups.append({"item": item, "pos": s, "node": W.place_static("pickup", s, randf() * 6.0, 1.1)})
 func _talk(n: Dictionary) -> void:
 	if n.id == "npc_elder": Guide.did("talk")
-	var knocked: bool = life != null and life.indoors(n.id)
-	if knocked: life.answer(n.id); Sfx.play("chop", 0.6, -12.0)
-	player.busy = true; hud.visible = false; talking_to = n.id; var who: String = NPC_NAMES[n.id]; player.talk_to(n.node)
+	if n.get("stranger", false):
+		var l: TownLife = towns.live.get(n.town); if l == null or VillageTalk.one == null: return
+		n.node.home_yaw = atan2(n.pos.x - player.global_position.x, n.pos.z - player.global_position.z); VillageTalk.one.say(n.node, l.word(n.id), 0.0, true); player.gesture("wave"); return
+	var knocked := indoors(n.id); var town: bool = n.has("town")
+	if knocked: (towns.answer(n.id) if town else life.answer(n.id)); Sfx.play("chop", 0.6, -12.0)
+	player.busy = true; hud.visible = false; talking_to = n.id; var who := name_of(n.id); player.talk_to(n.node); Trade.who = n.id
 	if n.id == "npc_trader":
 		var line: String = Trade.LATE if Game.P.clock > Trade.UNTIL - 0.04 else Trade.GREET[(int(Game.P.day) / Trade.EVERY) % Trade.GREET.size()]
 		dialog.say(who, line, [["Barter", func(): menu.open("Trade")], ["Farewell"]]); return
+	if town and not knocked and not n.id in Game.P.get("met", []):
+		Game.P["met"] = Game.P.get("met", []) + [n.id]; dialog.say(who, Towns.person(n.id).hello, [["Hello", _talk.bind(n)], ["Farewell"]]); return
 	for id in Game.P.quests: var q: Dictionary = DB.quest_by_id[id]; if q.giver == n.id and Game.quest_complete(id): dialog.say(who, q.done if q.done != "" else "Thank you!", [["Thank you", func(): Game.quest_turn_in(id)]], q.reward); return
 	for q in DB.quests: if q.giver == n.id and Game.quest_available(q): dialog.say(who, q.intro, [["I will do it", func(): Game.quest_start(q.id)], ["Not now"]]); return
 	for id in Game.P.quests: var q: Dictionary = DB.quest_by_id[id]; if q.giver == n.id: dialog.say(who, Voices.waiting(n.id) % q.name, [["On my way"]]); return
-	if knocked: dialog.say(who, Voices.KNOCK[n.id], [["Good night"]]); return
-	dialog.say(who, Voices.small_talk(n.id), [["Farewell"]])
+	if knocked: dialog.say(who, Voices.knock(n.id), [["Good night"]]); return
+	dialog.say(who, Voices.small_talk(n.id), (_service(n) if town else []) + [["Farewell"]])
+func indoors(id: String) -> bool: return life != null and life.indoors(id) or towns != null and towns.indoors(id)
+## What somebody in a town does for a Warden, as choices under their words.
+func _service(n: Dictionary) -> Array:
+	var who := Towns.person(n.id)
+	match who.service:
+		"board": return [["See the board", _board.bind(n.town)]]
+		"bondstall": return [["Look at the stones", func(): menu.open("Trade")]]
+		"cook": return [["Have some soup", _soup.bind(n)], ["Use the fire", func(): menu.open("Craft")]]
+		"healer": return [["Please have a look", _mend.bind(n)]]
+		"lamps": return [["Follow the lamps", _roads.bind(n.town)]]
+		"breeder": return [["About a young one", func(): menu.open("Nursery")]]
+	return [["A bed, please", _rest.bind({"id": "inn", "town": n.town})]] if n.id == "tam" else []
+func _again(n: Dictionary, line: String) -> void: player.busy = true; hud.visible = false; talking_to = n.id; dialog.say(name_of(n.id), line, [["Thank you"]])
+## One bowl a day from each pot.
+func _soup(n: Dictionary) -> void:
+	var had: Dictionary = Game.P.get("soup", {})
+	if int(had.get(n.id, -1)) == int(Game.P.day): _again(n, {"grubb": "You had yours! There's OTHER people!", "dilly": "You've had yours today, sweetpea. Tomorrow's is parsnip."}.get(n.id, "Come back tomorrow.")); return
+	had[n.id] = int(Game.P.day); Game.P["soup"] = had; Game.P.food = minf(100.0, Game.P.food + 45.0); Game.P.hp = minf(Game.max_hp(), Game.P.hp + 40.0); player.gesture("pick"); Sfx.play("good", 0.9, -9.0); Game.toast.emit("Warm soup  ·  you feel much better", Color("#ffe0b0"))
+func _mend(n: Dictionary) -> void:
+	if Game.P.party.all(func(b): return b.hp >= Rules.stat(b, "hp")) and Game.P.hp >= Game.max_hp() - 1.0: _again(n, "Nothing wrong with any of you. Next."); return
+	dip(func(): Game.P.hp = Game.max_hp(); for b in Game.P.party: b.hp = float(Rules.stat(b, "hp"))
+	, 0.4); FX.one.after(0.5, func(): summon(); Game.party_changed.emit(); Game.toast.emit("Everybody is patched up", Color("#c8f0a0")); Sfx.play("good", 1.0, -8.0); Game.save())
+func _board(town: String) -> void: board_of = town; menu.open("Board")
+var board_of := ""
+## The signpost: every town the Warden has walked to once.
+func _roads(from: String) -> void:
+	if W.eco.beasts.any(func(b): return is_instance_valid(b) and b.kind == Beast.WILD and b.state == "fight" and b.global_position.distance_to(player.global_position) < 40.0): Game.toast.emit("Not with a fight going on", Color("#ffc0a0")); return
+	var ch := []
+	for id in Game.P.get("towns", ["hearthwall"]):
+		if id != from and (id == "hearthwall" or not Towns.by_id(id).is_empty()): ch.append(["Hearthwall" if id == "hearthwall" else str(Towns.by_id(id).name), _travel.bind(id)])
+	player.busy = true; hud.visible = false; dialog.say("Signpost", "A good road and the lamps all lit. Where to?" if not ch.is_empty() else "The arms point to places you have not walked to yet.", ch + [["Stay"]])
+func _travel(id: String) -> void:
+	var to := town_door(id); var hours := Vector2(to.x - player.global_position.x, to.z - player.global_position.z).length() / 3200.0
+	dip(func():
+		player.global_position = to; player.vel = Vector3.ZERO; if Net.is_authority(): Game.advance_clock(hours * 0.14)
+		W.update_focus(to); summon(); Game.save(), 0.9)
+func town_door(id: String) -> Vector3:
+	var t := Towns.by_id(id); var p := Vector3(0.0, 0.0, 372.0) if t.is_empty() else Vector3(t.x + t.home[0], 0, t.z + t.home[1]); p.y = W.height_at(p.x, p.z); return p
 func _altar() -> void:
 	var s := Game.altar; if Game.offer_at_altar(s): return
 	var boss := false; for id in Game.P.quests: var q: Dictionary = DB.quest_by_id[id]; for i in q.steps.size(): if q.steps[i].type == "echo" and q.steps[i].target == s and Game.P.quests[id].prog[i] < 1 and q.steps.slice(0, i).all(func(x): return Game.P.quests[id].prog[q.steps.find(x)] >= x.count): boss = true
@@ -354,7 +423,8 @@ func _call_mythic(id: String) -> void:
 func _rest(s: Dictionary) -> void:
 	dip(func():
 		Guide.did("rest"); Guide.did("weary"); Game.rest(); summon(); banner("Morning" if Game.P.clock < 0.4 else "Rested")
-		if s.id == "tent": Game.P.home = [s.x, s.z], 0.6)
+		if s.id == "tent": Game.P.home = [s.x, s.z]
+		elif s.id == "inn": var d := town_door(s.town); Game.P.home = [d.x, d.z], 0.6)
 func _wake(id: String, echo: bool) -> void:
 	var p := player.global_position - player.model.global_basis.z * 9.0; var lv := Game.echo_level(DB.beasts[id].habitat.biomes[0]) if echo else clampi(DB.beasts[id].habitat.level_range[1], 12, 70); var b := W.eco.spawn(id, lv, p, 0, echo); FX.one.ring(p, Color("#a0fff0"), 10.0, 1.4); Sfx.play("thunder"); banner(("Echo of " if echo else "") + DB.beasts[id].name); player.set_lock(b); if echo: b.target = player; b.state = "fight"; b.enraged = 60.0
 
@@ -404,7 +474,7 @@ func _wake_at_home() -> void:
 	var h: Array = Game.P.home; player.global_position = Vector3(h[0], W.height_at(h[0], h[1]), h[1]); player.vel = Vector3.ZERO; player.downed = false; Game.P.hp = Game.max_hp() * 0.6; Game.P.food = maxf(Game.P.food, 30.0); player.exposure = 0.0; for b in Game.P.party: b.hp = maxf(b.hp, Rules.stat(b, "hp") * 0.3)
 	summon(); banner("You wake by the fire"); if lost.size(): Game.toast.emit("A fifth of your materials were lost on the way", Color("#ffc0a0"))
 func hazard() -> String:
-	var B: Dictionary = DB.biomes[Game.biome]; if player.global_position.distance_to(W.site_pos("hearthwall")) < 45 or W.eco.near_fire(player.global_position): return ""
+	var B: Dictionary = DB.biomes[Game.biome]; if player.global_position.distance_to(W.site_pos("hearthwall")) < 45 or Towns.inside(player.global_position) or W.eco.near_fire(player.global_position): return ""
 	if B.temp <= -2 and Game.count("warm_cloak") < 1 and not Traits.shelters("cold"): return "Freezing: craft a Warm Cloak"
 	if B.temp >= 2 and Game.count("cool_wrap") < 1 and not Traits.shelters("heat") and not (Game.biome == "sunscar_dunes" and Game.is_night()): return "Burning heat: craft a Cool Wrap"
 	if B.get("hazard", "") == "poison_fog" and Game.weather_in(Game.biome) == "fog" and Game.count("fen_mask") < 1: return "Poison fog: craft a Fen Mask"
@@ -412,7 +482,7 @@ func hazard() -> String:
 ## Who to see next: someone waiting for a finished task, or, with nothing to do, the next person with one.
 func next_giver() -> String:
 	for id in Game.P.quests:
-		if Game.quest_complete(id): return DB.quest_by_id[id].giver
+		if Game.quest_complete(id) and not DB.quest_by_id[id].has("job"): return DB.quest_by_id[id].giver
 	if Game.P.quests.is_empty():
 		for main_line in [true, false]:
 			for q in DB.quests:
@@ -421,7 +491,13 @@ func next_giver() -> String:
 func markers() -> Array:
 	var out := []; var ng := next_giver()
 	for n in npcs:
-		if n.id == ng: out.append([via(n.pos), Color("#c8f0a0")])
+		if n.id == ng: out.append([via(n.pos), Color("#c8f0a0")]); ng = "-"
+	if ng != "" and not Towns.person(ng).is_empty(): out.append([via(Towns.whereabouts(ng)), Color("#c8f0a0")])
+	for id in Game.P.quests:      # places to walk to and grounds a board sends one to
+		var q: Dictionary = DB.quest_by_id[id]
+		for i in q.steps.size():
+			if Game.P.quests[id].prog[i] >= q.steps[i].count: continue
+			var at := place_of(q.steps[i]); if at != Vector3.INF: out.append([via(at), Color("#ffe08a")]); break
 	if Game.P.has("way"): var wx := float(Game.P.way[0]); var wz := float(Game.P.way[1]); out.append([via(Vector3(wx, W.height_at(wx, wz), wz)), MenuMap.WAY])
 	if worn_out():
 		var fire := nearest_fire()
@@ -432,6 +508,12 @@ func markers() -> Array:
 	for id in Game.P.quests: var q: Dictionary = DB.quest_by_id[id]; for i in q.steps.size(): if q.steps[i].type in ["reach", "echo"] and Game.P.quests[id].prog[i] < 1: out.append([W.site_pos(q.steps[i].target), Color("#7af0e0")]); break
 	return out
 
+## Where a step wants the Warden to go, when it is one place on the map.
+func place_of(s: Dictionary) -> Vector3:
+	if s.type == "place":
+		if not Towns.by_id(s.target).is_empty(): return town_door(s.target)
+	elif s.get("ground", "") != "" and Atlas.by_id.has(s.ground) and Atlas.at(player.global_position.x, player.global_position.z).id != s.ground: var z: Dictionary = Atlas.by_id[s.ground]; return Vector3(z.x, W.height_at(z.x, z.z), z.z)
+	return Vector3.INF
 ## No beast is left that can stand: nothing else matters until they have rested.
 func worn_out() -> bool: return not Game.P.party.is_empty() and Game.P.party.all(func(b): return float(b.hp) <= 0.0)
 func nearest_fire() -> Vector3:
@@ -512,7 +594,7 @@ func _spot_of(want: String) -> Vector3:
 		for r in [6.0, 10.0, 15.0, 22.0, 30.0, 40.0]:
 			for k in 12:
 				var q: Vector3 = here + Vector3(cos(k * TAU / 12.0), 0, sin(k * TAU / 12.0)) * r; q.y = W.height_at(q.x, q.z)
-				if q.y > 0.5 and absf(q.y - here.y) < r * 0.5 and W.normal_at(q.x, q.z).y > 0.93 and W.site_near(q, 28.0) == "": _spot.at = q; _spot.until = INF; return q
+				if q.y > 0.5 and absf(q.y - here.y) < r * 0.5 and W.normal_at(q.x, q.z).y > 0.93 and W.site_near(q, 28.0) == "" and not Towns.inside(q, 6.0): _spot.at = q; _spot.until = INF; return q
 		return Vector3.INF
 	var near := 1e9
 	for o in W.props_around(here, 90.0):
@@ -534,7 +616,7 @@ func stations() -> Dictionary:
 ## Where a structure would go up, and why not there ("" when it can).
 func build_spot(id: String) -> Array:
 	var r: float = 4.6 if id == "pen" else 2.6; var p := player.global_position - player.model.global_basis.z * r; p.y = W.height_at(p.x, p.z)
-	if W.site_near(p, 24.0) != "": return [p, "Too close to a settlement: step further out"]
+	if W.site_near(p, 24.0) != "" or Towns.inside(p, 6.0): return [p, "Too close to a settlement: step further out"]
 	if p.y < 0.4 or W.normal_at(p.x, p.z).y < 0.86: return [p, "The ground here is too rough: find flat ground"]
 	return [p, ""]
 func build(id: String) -> void:

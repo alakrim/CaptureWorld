@@ -36,9 +36,17 @@ const SMALL := {
 		"Your beast sneezed. It's probably nothing. If it sneezes again, come straight to me."]}
 static var _turn := {}
 
-static func waiting(id: String) -> String: return WAITING[id]
+static func waiting(id: String) -> String: return WAITING[id] if WAITING.has(id) else Towns.person(id).waiting
+static func knock(id: String) -> String: return KNOCK[id] if KNOCK.has(id) else Towns.person(id).knock
 ## The next of a person's lines; the first one on a day depends on the day, so a visitor does not always hear the same.
 static func small_talk(id: String) -> String:
 	if not _turn.has(id): _turn[id] = int(Game.P.day)
 	_turn[id] += 1
+	if not SMALL.has(id):
+		# in the towns every third thing they say is about somewhere worth looking; news of a finished task comes first
+		var who := Towns.person(id); var told: Array = Game.P.get("heard", [])
+		for q in who.get("after", {}):
+			if q in Game.P.done and not id + q in told: Game.P["heard"] = told + [id + q]; return who.after[q][0]
+		var n := int(_turn[id]); var hints: Array = who.hints
+		return hints[(n / 3) % hints.size()] if n % 3 == 2 and not hints.is_empty() else who.small[(n - n / 3) % who.small.size()]
 	return SMALL[id][int(_turn[id]) % SMALL[id].size()]

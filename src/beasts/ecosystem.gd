@@ -113,7 +113,7 @@ func try_spawn(around: Vector3, first := false) -> int:
 	var r := rng.randf_range(26.0 if unseen or first else SPAWN_MIN, SPAWN_MAX if not first else 80.0); var p := around + dir * r
 	if absf(p.x) > 1580 or absf(p.z) > 1580: return 0
 	var h := W.height_at(p.x, p.z); var water := h < -1.0
-	if not water and (h < 0.3 or W.normal_at(p.x, p.z).y < 0.8) or W.site_near(p, 30.0) == "hearthwall": return 0
+	if not water and (h < 0.3 or W.normal_at(p.x, p.z).y < 0.8) or W.site_near(p, 30.0) == "hearthwall" or Towns.inside(p, 8.0): return 0
 	var bio := W.biome_at(p.x, p.z); var id := pick_at(p, bio, water); if id == "": return 0
 	var d: Dictionary = DB.beasts[id]
 	var n := rng.randi_range(d.ecology.group_size[0], d.ecology.group_size[1]); n = mini(n, 6); _herd += 1
@@ -131,7 +131,7 @@ func try_spawn(around: Vector3, first := false) -> int:
 	if not fits(id, lv, p): return 0
 	for i in n:
 		var q: Vector3 = p + Vector3(rng.randf_range(-1, 1), 0, rng.randf_range(-1, 1)) * (1.5 + d.visual.size * 1.6) * (1.0 if i else 0.0); var hh := W.height_at(q.x, q.z)
-		if (hh < -0.8) != water or W.site_near(q, 30.0) == "hearthwall": continue
+		if (hh < -0.8) != water or W.site_near(q, 30.0) == "hearthwall" or Towns.inside(q, 4.0): continue
 		spawn(id, maxi(1, lv - (rng.randi_range(0, 2) if i else 0)), q, _herd if n > 1 else 0)
 	return n
 func _process(dt: float) -> void:

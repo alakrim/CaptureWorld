@@ -20,6 +20,8 @@ static func data() -> Dictionary:
 	if _data.is_empty(): _data = JSON.parse_string(FileAccess.get_file_as_string(PATH))
 	return _data
 
+static var who := "npc_trader"     # whose counter is open
+static func shop() -> Dictionary: return data().shops.get(who, {})
 static func is_here(day: int, clock: float) -> bool:
 	return day % EVERY == 2 and clock >= FROM and clock < UNTIL
 
@@ -27,6 +29,7 @@ static func is_here(day: int, clock: float) -> bool:
 static func offers(day: int) -> Array:
 	var near := []
 	var far := []
+	if not shop().is_empty(): return shop().offers      # a stall in a town has the same goods every day
 	for o in data().offers: (far if o.has("biome") or o.has("level") else near).append(o)
 	var r := RandomNumberGenerator.new()
 	r.seed = hash("carter/%d" % day)

@@ -262,7 +262,7 @@ static func tasks(m: GameMenu) -> void:
 	if active.is_empty():
 		var who: String = m.main.next_giver()
 		Kit.label(page, "Nothing in hand", 26, UI.CREAM, UI.display())
-		Kit.label(page, "Speak with %s at the Hearthwall." % m.main.NPC_NAMES[who] if who != "" else "People at the Hearthwall always need something.", 17, UI.PARCH, null, true)
+		Kit.label(page, "Speak with %s %s." % [Main.name_of(who), Main.home_of(who)] if who != "" else "The boards in the towns always have something.", 17, UI.PARCH, null, true)
 	for n in active.size():
 		_task_card(m, page, DB.quest_by_id[active[n]], n == 0)
 	if not P.done.is_empty():
@@ -277,7 +277,7 @@ static func tasks(m: GameMenu) -> void:
 static func _task_card(m: GameMenu, at: Node, q: Dictionary, first: bool) -> void:
 	var i := open_step(q)
 	var tex := Faces.of(m, q.giver)
-	var who: String = m.main.NPC_NAMES[q.giver]
+	var who: String = Main.name_of(q.giver)
 	var t := Kit.tile(at, Vector2(0, 94), func(c: Kit.Tile):
 		var back := i < 0
 		UI.plate(c, Rect2(Vector2.ONE, c.size - Vector2(2, 2)), Color("#2f5144") if first else Color(UI.DEEP, 0.7), Color(UI.BRASS, 0.95 if first else 0.3), 14.0)
@@ -288,7 +288,7 @@ static func _task_card(m: GameMenu, at: Node, q: Dictionary, first: bool) -> voi
 		var x := 98.0
 		var w := UI.text(c, Vector2(x, 34), q.name, 21, UI.CREAM, 0, UI.display(), false)
 		UI.text(c, Vector2(x + w + 12, 34), who, 16, UI.FADED, 0, null, false)
-		if back: UI.text(c, Vector2(x, 62), "Go back and tell " + who, 17, UI.GOOD, 0, UI.bold(), false)
+		if back: UI.text(c, Vector2(x, 62), "Hand it in at any task board" if q.has("job") else "Go back and tell " + who, 17, UI.GOOD, 0, UI.bold(), false)
 		else:
 			var s: Dictionary = q.steps[i]
 			var said := UI.text(c, Vector2(x, 62), s.text, 17, UI.CREAM, 0, UI.bold(), false)

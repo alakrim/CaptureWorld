@@ -1,31 +1,354 @@
 {
- "worth": {"wood": 1, "stone": 1, "fibre": 1, "sweet_berry": 1, "stone_chip": 1, "ore": 2, "raw_meat": 2, "river_minnow": 2, "leaf_fibre": 2, "resin": 2, "ore_nugget": 2,
-  "crystal": 3, "crystal_shard": 3, "honey_comb": 3, "glow_mushroom": 3, "frost_melon": 3, "bitter_root": 3, "sun_dates": 3, "pearl_clam": 3, "ember_tuft": 3, "tough_hide": 3, "soft_fur": 3, "feather": 3, "scale": 3, "beast_bone": 3,
-  "dream_petal": 4, "hardwood_horn": 4, "venom_sac": 4, "static_wool": 4, "ice_shard": 4, "shell_plate": 4,
-  "shadow_silk": 6, "light_dust": 6, "dream_dust": 6,
-  "cinder_core": 24, "tide_pearl": 24, "elder_seed": 24, "geode_heart": 24, "sky_plume": 24, "storm_shard": 24, "rime_crystal": 24, "venom_gland": 24, "night_ink": 24, "dawn_glass": 24, "dream_shell": 24, "firstborn_shard": 60},
+ "worth": {
+  "wood": 1,
+  "stone": 1,
+  "fibre": 1,
+  "sweet_berry": 1,
+  "stone_chip": 1,
+  "ore": 2,
+  "raw_meat": 2,
+  "river_minnow": 2,
+  "leaf_fibre": 2,
+  "resin": 2,
+  "ore_nugget": 2,
+  "crystal": 3,
+  "crystal_shard": 3,
+  "honey_comb": 3,
+  "glow_mushroom": 3,
+  "frost_melon": 3,
+  "bitter_root": 3,
+  "sun_dates": 3,
+  "pearl_clam": 3,
+  "ember_tuft": 3,
+  "tough_hide": 3,
+  "soft_fur": 3,
+  "feather": 3,
+  "scale": 3,
+  "beast_bone": 3,
+  "dream_petal": 4,
+  "hardwood_horn": 4,
+  "venom_sac": 4,
+  "static_wool": 4,
+  "ice_shard": 4,
+  "shell_plate": 4,
+  "shadow_silk": 6,
+  "light_dust": 6,
+  "dream_dust": 6,
+  "cinder_core": 24,
+  "tide_pearl": 24,
+  "elder_seed": 24,
+  "geode_heart": 24,
+  "sky_plume": 24,
+  "storm_shard": 24,
+  "rime_crystal": 24,
+  "venom_gland": 24,
+  "night_ink": 24,
+  "dawn_glass": 24,
+  "dream_shell": 24,
+  "firstborn_shard": 60
+ },
  "offers": [
-  {"id": "timber", "give": {"wood": 10}, "get": {"sweet_berry": 6}, "line": "My mule eats berries. I eat what the mule leaves."},
-  {"id": "ballast", "give": {"stone": 12}, "get": {"ore": 4}, "line": "Plain stones. Somebody downriver calls them ballast and pays for them."},
-  {"id": "cordage", "give": {"fibre": 9}, "get": {"resin": 3}, "line": "Fibre for resin. Sticky business, both ways."},
-  {"id": "jam", "give": {"sweet_berry": 8}, "get": {"honey_comb": 2}, "line": "The bees did the hard part. I did the running away."},
-  {"id": "butcher", "give": {"raw_meat": 4}, "get": {"leaf_fibre": 3}, "line": "I ask no questions about the meat. Extend me the same courtesy."},
-  {"id": "remedy", "give": {"stone": 5, "wood": 5}, "get": {"clear_tonic": 1}, "line": "Cures what ails you, unless what ails you is me."},
-  {"id": "silk", "biome": "whisperwood", "give": {"fibre": 14}, "get": {"shadow_silk": 2}, "line": "Spun in the dark. So are most of my prices."},
-  {"id": "catch", "biome": "mirror_lakes", "give": {"salve": 2}, "get": {"river_minnow": 4}, "line": "Caught this morning. Which morning is between me and the fish."},
-  {"id": "dates", "biome": "sunscar_dunes", "give": {"cloth": 2}, "get": {"sun_dates": 3}, "line": "Dry country. Dry fruit. I fit right in."},
-  {"id": "fang", "biome": "gloomfen", "give": {"ingot": 2}, "get": {"venom_sac": 3}, "line": "Do not squeeze the merchandise. I mean that kindly."},
-  {"id": "fleece", "biome": "stormcrest", "give": {"ore": 8}, "get": {"static_wool": 3}, "line": "Mind the spark. My eyebrows did not."},
-  {"id": "melon", "biome": "frostveil", "give": {"cloth": 3}, "get": {"frost_melon": 4}, "line": "Keeps for weeks. Tastes like it, too."},
-  {"id": "tuft", "biome": "cinderlands", "give": {"ingot": 2}, "get": {"ember_tuft": 4}, "line": "Still warm. I have been sitting beside it for company."},
-  {"id": "plate", "biome": "sunken_coast", "give": {"wood": 15}, "get": {"shell_plate": 3}, "line": "Shore folk have no trees. I try not to look pleased."},
-  {"id": "lamp", "biome": "hollow_deep", "give": {"crystal": 8}, "get": {"light_dust": 3}, "line": "Swept from the deep. I did not sweep it. I have knees."},
-  {"id": "seed", "level": 8, "give": {"tough_hide": 6, "beast_bone": 4}, "get": {"elder_seed": 1}, "line": "Old seed, older story. The story is free and too long."},
-  {"id": "plume", "level": 12, "give": {"ingot": 4, "cloth": 2}, "get": {"sky_plume": 1}, "line": "It fell from very high up. I was standing in the right place, for once."},
-  {"id": "chips", "give": {"stone_chip": 9}, "get": {"crystal_shard": 2}, "line": "Chips of beasts that were half hill. A cutter in the peaks buys them by the sack."},
-  {"id": "nuggets", "give": {"ore_nugget": 6}, "get": {"ingot": 1}, "line": "Ore a beast has carried is half smelted already. The smith knows. He just will not say so."},
-  {"id": "plates", "give": {"shell_plate": 3}, "get": {"tough_hide": 3}, "line": "Shell for hide. Someone is building a very quiet boat."},
-  {"id": "scales", "give": {"scale": 6}, "get": {"cloth": 2}, "line": "Scales, sewn on cloth. The coast calls it a fashion. I call it a living."},
-  {"id": "ice", "give": {"ice_shard": 5}, "get": {"honey_comb": 5}, "line": "Ice that will not melt. A fishwife I know would marry it."}
- ]
+  {
+   "id": "timber",
+   "give": {
+    "wood": 10
+   },
+   "get": {
+    "sweet_berry": 6
+   },
+   "line": "My mule eats berries. I eat what the mule leaves."
+  },
+  {
+   "id": "ballast",
+   "give": {
+    "stone": 12
+   },
+   "get": {
+    "ore": 4
+   },
+   "line": "Plain stones. Somebody downriver calls them ballast and pays for them."
+  },
+  {
+   "id": "cordage",
+   "give": {
+    "fibre": 9
+   },
+   "get": {
+    "resin": 3
+   },
+   "line": "Fibre for resin. Sticky business, both ways."
+  },
+  {
+   "id": "jam",
+   "give": {
+    "sweet_berry": 8
+   },
+   "get": {
+    "honey_comb": 2
+   },
+   "line": "The bees did the hard part. I did the running away."
+  },
+  {
+   "id": "butcher",
+   "give": {
+    "raw_meat": 4
+   },
+   "get": {
+    "leaf_fibre": 3
+   },
+   "line": "I ask no questions about the meat. Extend me the same courtesy."
+  },
+  {
+   "id": "remedy",
+   "give": {
+    "stone": 5,
+    "wood": 5
+   },
+   "get": {
+    "clear_tonic": 1
+   },
+   "line": "Cures what ails you, unless what ails you is me."
+  },
+  {
+   "id": "silk",
+   "biome": "whisperwood",
+   "give": {
+    "fibre": 14
+   },
+   "get": {
+    "shadow_silk": 2
+   },
+   "line": "Spun in the dark. So are most of my prices."
+  },
+  {
+   "id": "catch",
+   "biome": "mirror_lakes",
+   "give": {
+    "salve": 2
+   },
+   "get": {
+    "river_minnow": 4
+   },
+   "line": "Caught this morning. Which morning is between me and the fish."
+  },
+  {
+   "id": "dates",
+   "biome": "sunscar_dunes",
+   "give": {
+    "cloth": 2
+   },
+   "get": {
+    "sun_dates": 3
+   },
+   "line": "Dry country. Dry fruit. I fit right in."
+  },
+  {
+   "id": "fang",
+   "biome": "gloomfen",
+   "give": {
+    "ingot": 2
+   },
+   "get": {
+    "venom_sac": 3
+   },
+   "line": "Do not squeeze the merchandise. I mean that kindly."
+  },
+  {
+   "id": "fleece",
+   "biome": "stormcrest",
+   "give": {
+    "ore": 8
+   },
+   "get": {
+    "static_wool": 3
+   },
+   "line": "Mind the spark. My eyebrows did not."
+  },
+  {
+   "id": "melon",
+   "biome": "frostveil",
+   "give": {
+    "cloth": 3
+   },
+   "get": {
+    "frost_melon": 4
+   },
+   "line": "Keeps for weeks. Tastes like it, too."
+  },
+  {
+   "id": "tuft",
+   "biome": "cinderlands",
+   "give": {
+    "ingot": 2
+   },
+   "get": {
+    "ember_tuft": 4
+   },
+   "line": "Still warm. I have been sitting beside it for company."
+  },
+  {
+   "id": "plate",
+   "biome": "sunken_coast",
+   "give": {
+    "wood": 15
+   },
+   "get": {
+    "shell_plate": 3
+   },
+   "line": "Shore folk have no trees. I try not to look pleased."
+  },
+  {
+   "id": "lamp",
+   "biome": "hollow_deep",
+   "give": {
+    "crystal": 8
+   },
+   "get": {
+    "light_dust": 3
+   },
+   "line": "Swept from the deep. I did not sweep it. I have knees."
+  },
+  {
+   "id": "seed",
+   "level": 8,
+   "give": {
+    "tough_hide": 6,
+    "beast_bone": 4
+   },
+   "get": {
+    "elder_seed": 1
+   },
+   "line": "Old seed, older story. The story is free and too long."
+  },
+  {
+   "id": "plume",
+   "level": 12,
+   "give": {
+    "ingot": 4,
+    "cloth": 2
+   },
+   "get": {
+    "sky_plume": 1
+   },
+   "line": "It fell from very high up. I was standing in the right place, for once."
+  },
+  {
+   "id": "chips",
+   "give": {
+    "stone_chip": 9
+   },
+   "get": {
+    "crystal_shard": 2
+   },
+   "line": "Chips of beasts that were half hill. A cutter in the peaks buys them by the sack."
+  },
+  {
+   "id": "nuggets",
+   "give": {
+    "ore_nugget": 6
+   },
+   "get": {
+    "ingot": 1
+   },
+   "line": "Ore a beast has carried is half smelted already. The smith knows. He just will not say so."
+  },
+  {
+   "id": "plates",
+   "give": {
+    "shell_plate": 3
+   },
+   "get": {
+    "tough_hide": 3
+   },
+   "line": "Shell for hide. Someone is building a very quiet boat."
+  },
+  {
+   "id": "scales",
+   "give": {
+    "scale": 6
+   },
+   "get": {
+    "cloth": 2
+   },
+   "line": "Scales, sewn on cloth. The coast calls it a fashion. I call it a living."
+  },
+  {
+   "id": "ice",
+   "give": {
+    "ice_shard": 5
+   },
+   "get": {
+    "honey_comb": 5
+   },
+   "line": "Ice that will not melt. A fishwife I know would marry it."
+  }
+ ],
+ "shops": {
+  "harl": {
+   "title": "On Harl's counter",
+   "note": "Harl swaps, he does not sell  ·  fresh stones every morning",
+   "offers": [
+    {
+     "id": "h_rough",
+     "give": {
+      "stone": 14,
+      "fibre": 10
+     },
+     "get": {
+      "stone_rough": 6
+     },
+     "line": "Six honest stones, friend. Rough? Rustic! There's a difference."
+    },
+    {
+     "id": "h_carved",
+     "give": {
+      "ore": 8,
+      "resin": 4,
+      "honey_comb": 2
+     },
+     "get": {
+      "stone_carved": 2
+     },
+     "line": "Carved by hand. Whose hand? A hand. Look at that spiral."
+    },
+    {
+     "id": "h_runed",
+     "level": 14,
+     "give": {
+      "crystal": 8,
+      "light_dust": 3,
+      "shadow_silk": 3,
+      "ingot": 2
+     },
+     "get": {
+      "stone_runed": 2
+     },
+     "line": "Runed! Feel how heavy. That's quality. Or it's wet. It's quality."
+    },
+    {
+     "id": "h_salve",
+     "give": {
+      "glow_mushroom": 4,
+      "bitter_root": 2
+     },
+     "get": {
+      "salve": 3
+     },
+     "line": "You'll want salve. I don't say why. I just look at your beast and say salve."
+    },
+    {
+     "id": "h_draught",
+     "level": 10,
+     "give": {
+      "honey_comb": 4,
+      "frost_melon": 2
+     },
+     "get": {
+      "wake_draught": 1
+     },
+     "line": "For when it goes badly. It won't! But for when it does."
+    }
+   ]
+  }
+ }
 }

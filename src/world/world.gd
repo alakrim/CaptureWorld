@@ -422,11 +422,11 @@ func _flames(many: Dictionary, parent: Node) -> void:
 	for i in at.size(): mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(at[i][1], at[i][2], at[i][1])), at[i][0])); mm.set_instance_custom_data(i, Color(fposmod(i * 0.37 + 0.13, 1.0), at[i][3], 0))
 	var m := ShaderMaterial.new(); m.shader = load("res://shaders/flame.gdshader"); var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.material_override = m; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mi.extra_cull_margin = 1.0; parent.add_child(mi)
 ## many copies of one still prop in one draw call (village clutter, walls, houses)
-func place_many(n: String, at: Array, shadows := true) -> void:
-	if headless: return
+func place_many(n: String, at: Array, shadows := true) -> MultiMeshInstance3D:
+	if headless: return null
 	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = prop_mesh(n); mm.instance_count = at.size()
 	for i in at.size(): mm.set_instance_transform(i, at[i])
-	var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.material_override = prop_mat("solid"); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(mi); watch(mi)
+	var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.material_override = prop_mat("solid"); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(mi); watch(mi); return mi
 func place_static(n: String, p: Vector3, rot: float, sc := 1.0, parent: Node = null) -> MeshInstance3D:
 	var m := MeshInstance3D.new(); m.mesh = prop_mesh(n) if not headless else null; m.material_override = prop_mat("solid") if not headless else null; m.position = p; m.rotation.y = rot; m.scale = Vector3.ONE * sc; (parent if parent else self).add_child(m); watch(m); return m
 

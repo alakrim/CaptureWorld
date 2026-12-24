@@ -4,7 +4,8 @@ class_name MenuTrade
 static func build(m: GameMenu) -> void:
 	var day := int(Game.P.day)
 	var list := Trade.offers(day)
-	m.note("No money changes hands  ·  he leaves at dusk")
+	var shop := Trade.shop()
+	m.note(shop.get("note", "No money changes hands  ·  he leaves at dusk"))
 	var s := MenuItems._split(m)
 	var shelf: VBoxContainer = s[0]
 	var card: VBoxContainer = s[1]
@@ -12,7 +13,7 @@ static func build(m: GameMenu) -> void:
 	if not m._item in ids:
 		var ready: Array = list.filter(func(o): return Trade.can(o))
 		m._item = (list[0] if ready.is_empty() else ready[0]).id
-	Kit.heading(shelf, "In the cart today")
+	Kit.heading(shelf, shop.get("title", "In the cart today"))
 	var pick: Dictionary = {}
 	for o in list:
 		if o.id == m._item: pick = o
@@ -25,7 +26,7 @@ static func build(m: GameMenu) -> void:
 	Kit.label(col, "“%s”" % pick.line, 16, UI.CREAM, null, true).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	MenuItems._costs(col, pick.give)
 	var why := Trade.locked(pick)
-	var label := why if why != "" else ("Sold out until next time" if Trade.stock(pick) <= 0 else "Swap")
+	var label := why if why != "" else (("Come back tomorrow" if not shop.is_empty() else "Sold out until next time") if Trade.stock(pick) <= 0 else "Swap")
 	Kit.button(card, label, func():
 		Trade.take(pick)
 		m.again(), true, Trade.can(pick), "satchel")

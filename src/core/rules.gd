@@ -15,6 +15,11 @@ static func new_beast(id: String, level: int, rng: RandomNumberGenerator = null)
 	b.hp = float(stat(b, "hp"))
 	return b
 
+## What a beast was born good at: the gifts near the top of what there is.
+static func gifted(b: Dictionary) -> Array:
+	var out := []
+	for s in [["hp", "Health"], ["atk", "Attack"], ["def", "Defence"], ["spd", "Speed"], ["focus", "Focus"]]: if int(b.gift.get(s[0], 0)) >= 12: out.append(s[1])
+	return out
 static func learnset(id: String, level: int) -> Array:
 	var out := []
 	for m in DB.beasts[id].moves:

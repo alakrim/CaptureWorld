@@ -149,8 +149,10 @@ func _place() -> void:
 	_face.queue_redraw()
 
 func _portrait(who: String) -> void:
-	_icon = "campfire" if who == "Camp" else ("altar" if who.begins_with("Altar") else "talk")
+	_icon = "campfire" if who == "Camp" else ("altar" if who.begins_with("Altar") else ("map" if who == "Signpost" else "talk"))
+	var town := Towns.named(who)
 	if LOOKS.has(who): _face_tex = Faces.of(self, LOOKS[who])
+	elif town != "": _face_tex = Faces.of(self, town)
 	else: _face_tex = null
 
 func _draw_face() -> void:

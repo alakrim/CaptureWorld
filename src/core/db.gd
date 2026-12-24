@@ -20,7 +20,9 @@ var _icons := {}
 func _ready() -> void:
 	moves = _json("res://data/moves.json"); elements = _json("res://data/elements.json"); items = _json("res://data/items.json")
 	structures = _json("res://data/structures.json"); biomes = _json("res://data/biomes.json"); quests = _json("res://data/quests.json")
+	var towns: Dictionary = _json("res://data/town_people.json"); quests.append_array(towns.quests)
 	for q in quests: quest_by_id[q.id] = q
+	for town in towns.tasks: for t in towns.tasks[town]: quest_by_id["job:" + t.id] = Jobs.quest(town, t)
 	for b in biomes:
 		by_biome[b] = []
 	for b in biomes:

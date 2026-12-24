@@ -36,10 +36,10 @@ def slope(M,rng,pt,cols,rows,sw,moss=.22,under=True,lip=True):
             if b-a<w*.2: continue
             c=mix(cols[0],cols[1],rng.random())
             if rng.random()<(moss*1.4 if r>rows*.55 else moss*.4): c=mix(c,mix(*MOSS,rng.random()*.6),rng.uniform(.35,.7))
-            j=rng.uniform(-.012,.02); n=nrm((a+b)/2,(v0+v1)/2); g=(b-a)*.025
+            j=rng.uniform(-.012,.02); n=nrm((a+b)/2,(v0+v1)/2); g=-.003/L
             q=[pt(a+g,v0)+n*.025,pt(b-g,v0)+n*.025,pt(b-g,v1+j)+n*.10,pt(a+g,v1+j)+n*.10]
             face(M,q,n,[c*.8,c*.8,c*1.1,c*1.1],(-.5,.3))
-            if lip: face(M,[q[3],q[2],pt(b-g,v1+j)-n*.01,pt(a+g,v1+j)-n*.01],norm(pt(a,min(v1,1))-pt(a,min(v1,1)-.1)),c*.58,(-.4,.3))
+            if lip==True or (lip and r==rows-1): face(M,[q[3],q[2],pt(b-g,v1+j)-n*.01,pt(a+g,v1+j)-n*.01],norm(pt(a,min(v1,1))-pt(a,min(v1,1)-.1)),c*.58,(-.4,.3))
     if under:
         nu,nv=6,3
         for i in range(nu):
@@ -47,7 +47,7 @@ def slope(M,rng,pt,cols,rows,sw,moss=.22,under=True,lip=True):
                 q=[pt(i/nu,j/nv),pt((i+1)/nu,j/nv),pt((i+1)/nu,(j+1)/nv),pt(i/nu,(j+1)/nv)]
                 n=nrm((i+.5)/nu,(j+.5)/nv); face(M,[p-n*.06 for p in q],-n,np.asarray(cols[0])*.52,(-.5,.3))
 
-def gable_roof(M,rng,cols,hx,hz,eave,ridge,sag=.16,dip=.16,sw=.42,rows=9,wood=None,kick=.08,back=None,bh=None):
+def gable_roof(M,rng,cols,hx,hz,eave,ridge,sag=.16,dip=.16,sw=.42,rows=9,wood=None,kick=.08,back=None,bh=None,lip=True):
     """ridge along X, sagging; `back`/`bh` give the +Z face its own reach and eave. Returns pt(x,v,side)"""
     wood=DHONEY if wood is None else wood; back=hz if back is None else back; bh=eave if bh is None else bh
     def pt(x,v,side):
@@ -55,7 +55,7 @@ def gable_roof(M,rng,cols,hx,hz,eave,ridge,sag=.16,dip=.16,sw=.42,rows=9,wood=No
         yr=ridge-sag*k; ye=e-.04*k+kick*(x/hx)**6
         return V(x,yr+(ye-yr)*v-dip*np.sin(np.pi*v),side*reach*v)
     for side in (-1,1):
-        slope(M,rng,lambda u,v: pt(-hx+2*hx*u,v,side),cols,rows,sw)
+        slope(M,rng,lambda u,v: pt(-hx+2*hx*u,v,side),cols,rows,sw,lip=lip)
         for x in (-hx,hx): beam(M,[pt(x*1.01,t,side)+V(0,.07,0) for t in np.linspace(0,1.04,5)],.2,wood,rng)
         beam(M,[pt(x,1.02,side)+V(0,-.03,0) for x in np.linspace(-hx,hx,5)],.11,wood,rng)
     beam(M,[pt(x,0,1)+V(0,.1,0) for x in np.linspace(-hx-.06,hx+.06,8)],.23,np.asarray(cols[0])*.75,rng)
@@ -78,6 +78,15 @@ def storey(M,rng,x0,x1,z0,z1,y0,y1,col,timber,studs=((),(),(),()),braces=(True,T
                 beam(M,[o+u*s+V(0,h*.55,0)+n*.05,o+u*(s+d*a*.35)+V(0,h*.24,0)+n*.06,o+u*(s+d*a)+V(0,.1,0)+n*.05],.12,timber,rng)
     for x in (x0,x1):
         for z in (z0,z1): beam(M,[V(x,y0-.05,z),V(x+rng.uniform(-.03,.03),(y0+y1)/2,z),V(x,y1+.06,z)],.25,timber,rng)
+
+def gable_fill(M,rng,x,sgn,z0,z1,y1,roofy,col,timber):
+    """plaster that follows the curve of a roof, for a ridge along X"""
+    H_=roofy(0)-y1; zm=(z0+z1)/2
+    wall_panel(M,(x,y1,z0),(0,0,z1-z0),(0,H_,0),(sgn,0,0),10,3,col,rng,.0,top=lambda t: max((roofy(z0+(z1-z0)*t)-y1)/H_,.02))
+    beam(M,[V(x+sgn*.05,y1,zm),V(x+sgn*.06,y1+H_/2,zm+.02),V(x+sgn*.05,y1+H_-.1,zm)],.13,timber,rng)
+    for k in (.25,.75):
+        z=z0+(z1-z0)*k; beam(M,[V(x+sgn*.05,y1,z),V(x+sgn*.05,roofy(z)-.06,z)],.12,timber,rng)
+    beam(M,[V(x+sgn*.04,y1+.02,z0),V(x+sgn*.05,y1,zm),V(x+sgn*.04,y1+.02,z1)],.14,timber,rng)
 
 def gable_end(M,rng,x,sgn,z0,z1,y1,apex,col,timber,posts=True):
     """the triangle of plaster under a roof whose ridge runs along X"""
@@ -151,26 +160,26 @@ def fruit(M,rng,p,r,c0,c1): lump(M,p,r,lambda q,d: mix(X(c0),X(c1),d[1]*.5+.5),r
 
 # ---------------- Lanternford houses
 def house_d(M,rng):   # tall and narrow, jettied, front gable
-    hx,hz,y0,ym,y1,J=2.2,2.1,.5,2.78,4.95,.45
+    hx,hz,y0,ym,y1,J=2.2,2.1,.5,2.78,5.08,.45
     plinth(M,rng,-hx,hx,-hz,hz,y0)
-    storey(M,rng,-hx,hx,-hz,hz,y0,ym,CREAM*V(.97,.95,.9),DHONEY,studs=((.3,.7),(.5,),(.5,),(.5,)),braces=(False,True,True,True))
-    storey(M,rng,-hx,hx,-hz-J,hz,ym,y1,CREAM,HONEY[0],studs=((.29,.71),(.33,.67),(.36,.7),(.36,.7)))
+    storey(M,rng,-hx,hx,-hz,hz,y0,ym,CREAM*V(.97,.95,.9),DHONEY,studs=((.3,.7),(.5,),(.5,),(.5,)),braces=(False,True,True,True),res=3)
+    storey(M,rng,-hx,hx,-hz-J,hz,ym,y1,CREAM,HONEY[0],studs=((.29,.71),(.33,.67),(.36,.7),(.36,.7)),res=3)
     for x in np.linspace(-hx,hx,6): beam(M,[V(x,ym-.08,-hz+.1),V(x,ym-.09,-hz-J-.12)],.15,DHONEY,rng)
     obox(M,(0,ym-.04,-hz-J/2),(hx,.05,J/2),DHONEY*.8,paint=(-.6,.2))
     beam(M,[V(-hx-.1,ym+.02,-hz-J-.03),V(0,ym-.01,-hz-J-.05),V(hx+.1,ym+.02,-hz-J-.03)],.24,HONEY[1],rng)
     for x in (-hx+.05,-.82,.82,hx-.05): carved_bracket(M,rng,x,ym-.1,-hz,J)
-    for i in range(12):   # a carved dentil row on the jetty beam
-        obox(M,(-hx+.2+i*(2*hx-.4)/11,ym+.02,-hz-J-.17),(.06,.05,.03),PLUM if i%2 else OCHRE,paint=(0,0))
+    for i in range(9):   # a carved dentil row on the jetty beam
+        obox(M,(-hx+.2+i*(2*hx-.4)/8,ym+.02,-hz-J-.17),(.06,.05,.03),PLUM if i%2 else OCHRE,paint=(0,0))
     # roof with its gable to the front
     zc=-J/2; half=hz+J/2
     with turned(M,np.pi/2,(0,0,zc)):
-        gable_roof(M,rng,MGREEN,half+.34,hx+.45,4.8,7.42,sag=.1,dip=.2,sw=.4,rows=10)
+        gable_roof(M,rng,MGREEN,half+.34,hx+.45,4.8,7.42,sag=.1,dip=.2,sw=.49,rows=9)
     zf=-hz-J
     for s,z in ((-1,zf),(1,hz)):
         with turned(M,np.pi/2 if s<0 else -np.pi/2):   # +x of the builder turns to -z or +z
             gable_end(M,rng,-zf if s<0 else hz,1,-hx,hx,y1,7.15,CREAM*1.02,HONEY[0],posts=s>0)
     rose(M,rng,(0,5.75,zf-.02),.46)
-    beam(M,[V(-1.25,5.14,zf-.06),V(0,5.12,zf-.08),V(1.25,5.14,zf-.06)],.14,HONEY[0],rng)
+    beam(M,[V(-1.2,5.2,zf-.06),V(0,5.18,zf-.08),V(1.2,5.2,zf-.06)],.11,HONEY[0],rng)
     for x in (-1,1): beam(M,[V(x*.62,y1,zf-.06),V(x*.64,5.62,zf-.06),V(x*.3,6.5,zf-.06)],.11,HONEY[0],rng)
     beam(M,[V(0,7.0,zf-.36),V(0,7.45,zf-.42),V(0,7.8,zf-.3)],.14,DHONEY,rng); lump(M,(0,7.86,zf-.3),.12,lambda p,d: BRASS[1]*(.9+.2*d[1]),rng,0,.05)
     door(M,rng,(-.0,y0-.1,-hz-.02),.54,1.95,X("#7c4a6a"))
@@ -203,12 +212,16 @@ def barrel_(M,rng,at,s=1.):
 def house_e(M,rng):   # broad, with a roofed gallery and an outside stair
     hx,hz,y0,ym,y1=3.1,2.2,.45,2.75,4.75; gz=-3.3
     plinth(M,rng,-hx,hx,-hz,hz,y0)
-    storey(M,rng,-hx,hx,-hz,hz,y0,ym,CREAM*V(.97,.93,.86),DHONEY,studs=((.18,.37,.63,.82),(.33,.67),(.5,),(.5,)),braces=(False,True,True,True))
-    storey(M,rng,-hx,hx,-hz,hz,ym,y1,CREAM,HONEY[0],studs=((.17,.38,.62,.83),(.33,.67),(.5,),(.5,)),braces=(False,True,True,True))
+    storey(M,rng,-hx,hx,-hz,hz,y0,ym,CREAM*V(.97,.93,.86),DHONEY,studs=((.18,.37,.63,.82),(.33,.67),(.5,),(.5,)),braces=(False,True,True,True),res=3)
+    storey(M,rng,-hx,hx,-hz,hz,ym,y1,CREAM,HONEY[0],studs=((.17,.38,.62,.83),(.33,.67),(.5,),(.5,)),braces=(False,True,True,True),res=3)
     ridge=6.75
-    pt=gable_roof(M,rng,TEAL,hx+.55,3.55,4.45,ridge,sag=.2,dip=.14,sw=.44,rows=10,back=2.75,bh=4.55)
-    for s in (-1,1): gable_end(M,rng,s*hx,s,-hz,hz,y1,6.5,CREAM*1.02,HONEY[0])
-    for s in (-1,1): rose(M,rng,(s*(hx+.04),5.45,0),.3,(s,0,0),("#f0b85a","#ffe6a0"),6,.4)
+    pt=gable_roof(M,rng,TEAL,hx+.55,3.55,4.45,ridge,sag=.2,dip=.14,sw=.53,rows=9,back=2.75,bh=4.55,lip='last')
+    def under(z):   # the underside of the roof at a gable end
+        reach=3.55 if z<0 else 2.75; v=abs(z)/reach; e=4.45 if z<0 else 4.55
+        return ridge+(e+.08-ridge)*v-.14*np.sin(np.pi*v)-.05
+    for s in (-1,1): gable_fill(M,rng,s*hx,s,-hz,hz,y1,under,CREAM*1.02,HONEY[0])
+    wall_panel(M,(-hx,y1,-hz),(2*hx,0,0),(0,under(-hz)-y1,0),NF,8,1,CREAM*.8,rng,0.)
+    for s in (-1,1): window(M,rng,(s*(hx+.05),5.5,0),.24,.26,PLUM,flowers=False,normal=V(s,0,0),shutters=False)
     # gallery floor, posts, railing
     for i in range(14):
         x=-hx-.1+i*(2*hx+.2)/14; w=(2*hx+.2)/14
@@ -228,8 +241,8 @@ def house_e(M,rng):   # broad, with a roofed gallery and an outside stair
     for y,th in ((ym+.95,.11),(ym+.22,.08)):
         beam(M,[V(-hx,y,gz+.08),V(0,y-.02,gz+.08),V(hx,y,gz+.08)],th,HONEY[1],rng)
         beam(M,[V(hx,y,gz+.08),V(hx,y,-hz)],th,HONEY[1],rng)
-    for i in range(27):
-        x=-hx+.22+i*(2*hx-.44)/26
+    for i in range(19):
+        x=-hx+.22+i*(2*hx-.44)/18
         beam(M,[V(x,ym+.2,gz+.08),V(x+rng.uniform(-.02,.02),ym+.93,gz+.08)],.065,HONEY[0] if i%3 else PLUM,rng)
     for z in (-3.0,-2.6): beam(M,[V(hx,ym+.2,z),V(hx,ym+.93,z)],.065,HONEY[0],rng)
     for x,col in ((-1.75,"#d29a3a"),(.55,"#3f8a86")):   # cloth hung over the rail
@@ -242,8 +255,6 @@ def house_e(M,rng):   # broad, with a roofed gallery and an outside stair
         t=(i+1)/n; y=(ym+.02)*t; z=z_lo+(z_hi-z_lo)*(i+.5)/n
         obox(M,(xs,y-.035,z),(.46,.045,.2),mix(*HONEY,rng.uniform(.4,1)),jit=.02,rng=rng,paint=(-.6,.2))
     for x in (xs-.45,xs+.45): beam(M,[V(x,-.05,z_lo+.15),V(x,ym/2-.1,0),V(x,ym-.16,z_hi)],.16,DHONEY,rng)
-    for k in range(10):
-        x=xs-.46+(k%2)*.0;
     obox(M,(-hx-.55,ym+.02,(z_hi+gz)/2),(.5,.06,(z_hi-gz)/2),HONEY[0],paint=(-.6,.2))
     for t in (.05,.36,.68,1.0):
         z=z_lo+(z_hi-z_lo)*t; y=(ym+.02)*t
@@ -259,15 +270,15 @@ def house_e(M,rng):   # broad, with a roofed gallery and an outside stair
     for s in (-1,1):
         if s>0:
             window(M,rng,(hx+.04,1.65,.6),.36,.42,PLUM,flowers=True,normal=V(1,0,0))
-        window(M,rng,(s*(hx+.04),3.75,.7),.36,.42,PLUM,flowers=False,normal=V(s,0,0))
-    for x in (-1.6,1.6): window(M,rng,(x,3.75,hz+.04),.36,.42,PLUM,flowers=False,normal=V(0,0,1))
+        window(M,rng,(s*(hx+.04),3.75,.7),.36,.42,PLUM,flowers=False,normal=V(s,0,0),shutters=s>0)
+    for x in (-1.6,1.6): window(M,rng,(x,3.75,hz+.04),.36,.42,PLUM,flowers=False,normal=V(0,0,1),shutters=False)
     window(M,rng,(.2,1.65,hz+.04),.42,.42,PLUM,flowers=False,normal=V(0,0,1))
     for x in (-2.05,.0,2.05):   # lanterns under the gallery
         rod(M,(x,ym-.1,gz+.45),(x,ym-.36,gz+.45),.01,.01,IRON[0],3,cap=False); lantern(M,(x,ym-.62,gz+.45),.85)
     chimney(M,rng,1.9,.9,5.0,7.1,.33)
     bench_(M,rng,(1.95,0,-hz-.42),1.5)
     pot_(M,rng,(-1.2,0,-hz-.4),.9,"#ffd24a"); barrel_(M,rng,(2.75,0,1.0+1.7),.8)
-    ivy(M,rng,[V(hx,.45,-hz-.13),V(hx-.3,1.3,-hz-.14),V(hx-.05,2.2,-hz-.13),V(hx-.4,2.5,-hz-.14)],32,.4)
+    ivy(M,rng,[V(hx,.45,-hz-.13),V(hx-.3,1.3,-hz-.14),V(hx-.05,2.2,-hz-.13),V(hx-.4,2.5,-hz-.14)],24,.44)
     tufts(M,rng,[(3.3,0,-2.3),(3.3,0,1.6),(-.9,0,2.4),(-4.2,0,2.2),(1.3,0,-3.5)])
 
 def door_up(M,rng,c,w,h,col):
@@ -312,7 +323,7 @@ def hall(M,rng):
     # stone platform and steps
     obox(M,(0,.32,0),(hx+.05,.34,hz+.05),STONE[0]*.8,paint=(-.7,1.),skip=((1,-1),))
     for side,(L,fix) in enumerate(((hx,-hz),(hx,hz),(hz,-hx),(hz,hx))):
-        n=int(L*2/.75)
+        n=int(L*2/.95)
         for r in range(2):
             for i in range(n):
                 s=-L+(i+.5+(.3 if r else 0))*2*L/n
@@ -326,7 +337,7 @@ def hall(M,rng):
     storey(M,rng,-hx,hx,-hz,hz,y0,y1+.2,CREAM,DHONEY,studs=((.13,.27,.73,.87),(.2,.4,.6,.8),(.33,.67),(.33,.67)),braces=(True,True,True,True))
     # a painted band below the eaves
     for n,L,o,u in ((NF,hx,V(-hx,3.35,-hz-.09),V(2*hx,0,0)),(V(0,0,1),hx,V(hx,3.35,hz+.09),V(-2*hx,0,0)),(V(-1,0,0),hz,V(-hx-.09,3.35,hz),V(0,0,-2*hz)),(V(1,0,0),hz,V(hx+.09,3.35,-hz),V(0,0,2*hz))):
-        k=int(L*2/.5)
+        k=int(L*2/.7)
         for i in range(k):
             a,b=o+u*((i+.08)/k),o+u*((i+.92)/k); col=(PLUM,OCHRE,TEALC)[i%3]
             face(M,[a,(a+b)/2+V(0,-.16,0),b,(a+b)/2+V(0,.16,0)],n,col)
@@ -336,7 +347,7 @@ def hall(M,rng):
         def pt(u,v):
             top=a+(b-a)*u; bot=d+(c-d)*u; p=top+(bot-top)*v
             return p+V(0,-.24*np.sin(np.pi*v)+.34*abs(2*u-1)**4*v*v,0)
-        slope(M,rng,pt,MGREEN,6,.47)
+        slope(M,rng,pt,MGREEN,5,.62,lip='last')
         beam(M,[pt(u,1.02)+V(0,-.02,0) for u in np.linspace(0,1,7)],.16,DHONEY,rng)
         beam(M,[pt(1,v)+V(0,.09,0) for v in np.linspace(0,1.02,4)],.22,HONEY[0],rng)
     U=[V(-ix,hi,-iz),V(ix,hi,-iz),V(ix,hi,iz),V(-ix,hi,iz)]; L=[V(-ox,lo,-oz),V(ox,lo,-oz),V(ox,lo,oz),V(-ox,lo,oz)]
@@ -345,9 +356,9 @@ def hall(M,rng):
         d=norm(V(p[0],0,p[2])); q=p+V(0,.36,0)
         beam(M,[q-d*.3,q+d*.1+V(0,.05,0),q+d*.34+V(0,.25,0),q+d*.36+V(0,.46,0)],.13,OCHRE*.9,rng)
     # clerestory with a row of small windows
-    storey(M,rng,-ix,ix,-iz,iz,5.1,6.25,CREAM*V(1,.96,.88),HONEY[0],studs=((.17,.33,.5,.67,.83),(.17,.33,.5,.67,.83),(.33,.67),(.33,.67)),braces=(False,False,False,False),res=2)
+    storey(M,rng,-ix,ix,-iz,iz,5.1,6.02,CREAM*V(1,.96,.88),HONEY[0],studs=((.17,.33,.5,.67,.83),(.17,.33,.5,.67,.83),(.33,.67),(.33,.67)),braces=(False,False,False,False),res=2)
     for s in (-1,1):
-        for x in (-3.45,-2.05,2.05,3.45): window(M,rng,(x,5.72,s*(iz+.05)),.26,.25,PLUM,flowers=False,normal=V(0,0,s),shutters=False)
+        for x in (-3.45,-2.05,2.05,3.45): window(M,rng,(x,5.62,s*(iz+.05)),.26,.22,PLUM,flowers=False,normal=V(0,0,s),shutters=False)
     # second step: the great sweeping roof
     rx,rz,eave,ridge=4.95,3.55,5.95,8.85
     def big(x,v,side):
@@ -355,15 +366,15 @@ def hall(M,rng):
         yr=ridge+.55*k; ye=eave+.3*k
         return V(x*(1+.04*(1-v)*k),yr+(ye-yr)*v-.55*np.sin(np.pi*v*.92),side*rz*v)
     for side in (-1,1):
-        slope(M,rng,lambda u,v: big(-rx+2*rx*u,v,side),MGREEN,11,.47)
+        slope(M,rng,lambda u,v: big(-rx+2*rx*u,v,side),MGREEN,9,.6,lip='last')
         for x in (-rx,rx): beam(M,[big(x*1.01,t,side)+V(0,.08,0) for t in np.linspace(0,1.04,7)],.25,HONEY[0],rng)
         beam(M,[big(x,1.02,side)+V(0,-.03,0) for x in np.linspace(-rx,rx,7)],.15,DHONEY,rng)
-        for x in np.linspace(-3.9,3.9,7): beam(M,[V(x,6.12,side*2.6),V(x,5.88,side*3.3)],.15,DHONEY,rng)
+        for x in np.linspace(-3.9,3.9,5): beam(M,[V(x,6.12,side*2.6),V(x,5.88,side*3.3)],.15,DHONEY,rng)
     rid=[big(x,0,1)+V(0,.12,0) for x in np.linspace(-rx,rx,11)]
     beam(M,rid,.3,DHONEY,rng); beam(M,[p+V(0,.2,0) for p in rid],.13,OCHRE*.9,rng)
     for s in (-1,1):
-        gable_end(M,rng,s*ix,s,-iz,iz,6.22,8.5,CREAM*1.02,HONEY[0])
-        rose(M,rng,(s*(ix+.05),7.0,0),.36,(s,0,0),("#f0b85a","#ffe6a0","#7ac0b0"),6,.4)
+        gable_fill(M,rng,s*ix,s,-iz,iz,6.0,lambda z: float(big(ix,abs(z)/rz,1)[1])-.08,CREAM*1.02,HONEY[0])
+        window(M,rng,(s*(ix+.06),7.0,0),.26,.3,PLUM,flowers=False,normal=V(s,0,0),shutters=False)
         beast_head(M,rng,(s*(rx-.05),ridge+.55,0),s,.95)
     # the porch: carved posts, its own front gable with the coloured window
     pz=-hz-1.75; px=2.15; pe,pr=3.55,6.0
@@ -387,7 +398,7 @@ def hall(M,rng):
         def pt(u,v,side=side):
             z=pz-.45+u*(-iz-(pz-.45)+.1); y=pr+(pe-.05-pr)*v-.18*np.sin(np.pi*v)+.18*v**4*(1-u)
             return V(side*(px+.6)*v,y,z)
-        slope(M,rng,pt,MGREEN,7,.42)
+        slope(M,rng,pt,MGREEN,6,.5,lip='last')
         beam(M,[pt(0,t)+V(0,.08,0) for t in np.linspace(0,1.04,5)],.24,HONEY[0],rng)
         beam(M,[pt(u,1.02) for u in np.linspace(0,1,3)],.14,DHONEY,rng)
     beam(M,[V(0,pr+.1,pz-.5),V(0,pr+.08,-iz)],.22,DHONEY,rng)
@@ -397,7 +408,6 @@ def hall(M,rng):
         beam(M,[V(k*px,pe,pz-.05),V(k*px*.5,(pe+pr)/2-.12,pz-.06),V(0,pr-.16,pz-.05)],.18,HONEY[0],rng)
         beam(M,[V(k*1.25,pe,pz-.05),V(k*1.2,4.4,pz-.05)],.13,HONEY[0],rng)
     rose(M,rng,(0,4.62,pz-.02),.62,cols=("#e8605a","#ffd46a","#5ab0a0","#9a70c0"),k=10)
-    beast_head(M,rng,(0,pr+.05,pz-.45),0,.01)
     with turned(M,np.pi/2,(0,pr+.02,pz-.35)): beast_head(M,rng,(0,0,0),1,.55)
     # double door and its lanterns
     for x in (-.64,.64):
@@ -411,9 +421,9 @@ def hall(M,rng):
     face(M,[V(-.3,y0+2.66,-hz-.12),V(0,y0+2.86,-hz-.12),V(.3,y0+2.66,-hz-.12),V(0,y0+2.55,-hz-.12)],NF,BRASS[1],glow=.2)
     for x in (-1.75,1.75): arm_lantern(M,rng,(x,2.65,-hz-.04),.36,.9)
     for x in (-3.55,3.55): window(M,rng,(x,2.1,-hz-.05),.45,.62,PLUM,flowers=True)
-    for x in (-3.2,0,3.2): window(M,rng,(x,2.1,hz+.05),.42,.6,PLUM,flowers=False,normal=V(0,0,1),shutters=x!=0)
+    for x in (-3.2,0,3.2): window(M,rng,(x,2.1,hz+.05),.42,.6,PLUM,flowers=False,normal=V(0,0,1),shutters=False)
     for s in (-1,1):
-        for z in (-1.75,1.75): window(M,rng,(s*(hx+.05),2.1,z),.36,.55,PLUM,flowers=False,normal=V(s,0,0))
+        for z in (-1.75,1.75): window(M,rng,(s*(hx+.05),2.1,z),.36,.55,PLUM,flowers=False,normal=V(s,0,0),shutters=z<0)
     for s in (-1,1):
         ivy(M,rng,[V(s*4.9,.6,-hz-.16),V(s*4.6,1.6,-hz-.16),V(s*4.95,2.5,-hz-.15),V(s*4.55,3.1,-hz-.16)],24,.45)
         pot_(M,rng,(s*2.65,0,-hz-.55),1.1,"#f26a7a" if s<0 else "#ffd24a")
@@ -438,9 +448,8 @@ def stall_frame(M,rng,cloth,skirt):
     for x in (-1.3,1.3):
         beam(M,[V(x,-.05,-.68),V(x*1.01,1.1,-.69),V(x*.99,2.14,-.72)],.11,HONEY[0],rng)
         beam(M,[V(x,-.05,.68),V(x*1.01,1.3,.7),V(x,2.55,.72)],.11,HONEY[0],rng)
-        beam(M,[V(x,2.5,.74),V(x,2.3,0),V(x,2.09,-.98)],.08,DHONEY,rng)
+        beam(M,[V(x,2.45,.74),V(x,2.23,0),V(x,2.03,-.98)],.08,DHONEY,rng)
         beam(M,[V(x,1.65,-.7),V(x*.8,2.02,-.72)],.055,HONEY[1],rng)
-    beam(M,[V(-1.45,2.1,-.95),V(0,1.97,-.97),V(1.45,2.1,-.95)],.06,DHONEY,rng)
     beam(M,[V(-1.45,2.52,.75),V(1.45,2.52,.75)],.09,DHONEY,rng)
     awning(M,rng,*cloth)
     for i in range(4): obox(M,(0,.9,-.6+i*.25),(1.34,.04,.12),mix(*HONEY,rng.uniform(.4,.95)),jit=.012,rng=rng,paint=(-.6,.2))
@@ -467,7 +476,7 @@ def stall(M,rng):     # bondstones and little boxes
     obox(M,(-.02,.955,-.3),(.19,.012,.28),PLUM,yaw=.15,paint=(-.3,1.))
     for x in (-.08,.06): lump(M,(x,1.0,-.34),.04,lambda p,d: BRASS[1]*(.9+.2*d[1]),rng,0,.05,glow=.1)
     for x in (-.4,.45): rod(M,(x,2.1,.0),(x,1.8,.0),.008,.008,ROPE,3,cap=False)
-    lantern(M,(-.4,1.66,0),.7); lump(M,(.45,1.72,0),.09,lambda p,d: X("#7ae0d0")*(.9+.2*d[1]),rng,0,.04,glow=.4)
+    lantern(M,(-.4,1.55,0),.72); lump(M,(.45,1.72,0),.09,lambda p,d: X("#7ae0d0")*(.9+.2*d[1]),rng,0,.04,glow=.4)
     crate_(M,rng,(.9,0,.3),.62,.2); crate_(M,rng,(-.9,0,.32),.55,-.3)
 
 def crate_(M,rng,at,s=1.,yaw=0.,open_top=False):
@@ -575,6 +584,7 @@ def board(M,rng):
             for k in range(5):
                 v=.45-k*.28; e=rng.uniform(.3,.7)
                 face(M,[P(-.72,v,.006),P(e,v,.006),P(e,v-.07,.006),P(-.72,v-.07,.006)],NF,INK*1.6)
+    for s in (-1,1): beam(M,[V(s*.78,.85,.06),V(-s*.78,1.9,.06)],.07,DHONEY,rng)
     lantern(M,(1.08,1.72,-.1),.55); beam(M,[V(.86,1.95,-.05),V(1.08,1.95,-.1)],.035,IRON[0],rng)
     tufts(M,rng,[(-.9,0,-.1),(.9,0,.1),(0,0,.1)],4)
 
@@ -647,10 +657,10 @@ def berry_rack(M,rng):
         obox(M,(0,y,0),(.82,.015,.36),STRAW[1],paint=(-.8,.3))
         for z in (-.36,.36): beam(M,[V(-.88,y+.03,z),V(.88,y+.03,z)],.065,HONEY[1],rng)
         for x in (-.82,.82): beam(M,[V(x,y+.03,-.36),V(x,y+.03,.36)],.065,HONEY[1],rng)
-        for i in range(30):
-            c0,c1=kinds[(k+(i//10 if k==1 else 0))%3]
-            p=V(-.72+1.44*((i%10+rng.uniform(.2,.8))/10),y+.055,-.25+.22*(i//10)+rng.uniform(-.06,.06))
-            octa(M,p,.048,lambda q,d: mix(X(c0),X(c1),d[1]*.5+.5),rng,.12)
+        for i in range(21):
+            c0,c1=kinds[(k+(i//7 if k==1 else 0))%3]
+            p=V(-.72+1.44*((i%7+rng.uniform(.2,.8))/7),y+.06,-.24+.22*(i//7)+rng.uniform(-.06,.06))
+            octa(M,p,.06,lambda q,d: mix(X(c0),X(c1),d[1]*.5+.5),rng,.12)
     for i,x in enumerate((-.62,-.22,.2,.62)):
         rod(M,(x,1.82,-.32),(x,1.66,-.36),.006,.006,ROPE,3,cap=False)
         c0,c1=kinds[i%3]
@@ -664,7 +674,7 @@ def berry_rack(M,rng):
 # ---------------- gate and lookout
 def log(M,rng,a,b,r,col=None):
     a,b=V(*a),V(*b); d=norm(b-a); col=mix(*HONEY,rng.uniform(.05,.6)) if col is None else col
-    u=norm(np.cross(d,V(0,1,0) if abs(d[1])<.8 else V(1,0,0))); w=np.cross(d,u); n=7
+    u=norm(np.cross(d,V(0,1,0) if abs(d[1])<.8 else V(1,0,0))); w=np.cross(d,u); n=6
     ring=lambda p,k: p+(u*np.cos(k*2*np.pi/n)+w*np.sin(k*2*np.pi/n))*r
     for k in range(n):
         o=u*np.cos((k+.5)*2*np.pi/n)+w*np.sin((k+.5)*2*np.pi/n)
@@ -743,7 +753,7 @@ def gate_timber(M,rng):
     face(M,[V(bx+np.cos(a)*.24,4.36,bz+np.sin(a)*.24) for a in np.arange(10)*.628],V(0,-1,0),BRASS[0]*.5)
     for s in (-1,1):
         beam(M,[V(s*3.17,4.25,0),V(s*2.75,4.75,0),V(s*2.35,4.9,0)],.16,HONEY[0],rng)
-        ivy(M,rng,[V(s*4.6,.3,-.98),V(s*4.3,1.4,-.99),V(s*4.65,2.4,-.98)],18,.45)
+        ivy(M,rng,[V(s*4.6,.3,-.98),V(s*4.3,1.4,-.99),V(s*4.65,2.4,-.98)],13,.5)
     tufts(M,rng,[(-5.0,0,-.8),(5.0,0,.8),(-3.0,0,-1.0),(3.0,0,-1.0),(-4.4,0,1.1),(4.4,0,-1.1)])
 
 def lookout(M,rng):
@@ -800,18 +810,18 @@ def boulder(M,c,r,rng,moss=.6,sub=1,cols=ROCK,jit=.2,yaw=None):
 def waystone(M,rng):
     col=X("#a19c8e"); dk=col*.74
     half=lambda y: np.interp(y,[-.1,.2,.9,1.22,1.38,1.47,1.5],[.43,.41,.37,.33,.26,.16,.05])
-    ys=[-.1,.25,.55,.85,1.15,1.28,1.38,1.46,1.5]; zf,zb=-.15,.14
+    ys=[-.1,.2,.55,.9,1.15,1.22,1.38,1.47,1.5]; zf,zb=-.15,.14
     def quad_(a,b,c,d,n,cc): face(M,[a,b,c,d],n,cc,(-.6,1.))
     for y0,y1 in zip(ys,ys[1:]):
         w0,w1=half(y0),half(y1); tone=col*(.93+.1*rng.random())
         if .55<=y0 and y1<=1.15:
-            for s in (-1,1): quad_(V(s*.25,y0,zf),V(s*w0,y0,zf+.02),V(s*w1,y1,zf+.02),V(s*.25,y1,zf),NF,tone)
-        else: quad_(V(-w0,y0,zf+.02),V(w0,y0,zf+.02),V(w1,y1,zf+.02),V(-w1,y1,zf+.02),NF,tone) if not (.25<=y0<1.28) else quad_(V(-w0,y0,zf),V(w0,y0,zf),V(w1,y1,zf),V(-w1,y1,zf),NF,tone)
+            for s in (-1,1): quad_(V(s*.25,y0,zf),V(s*w0,y0,zf),V(s*w1,y1,zf),V(s*.25,y1,zf),NF,tone)
+        else: quad_(V(-w0,y0,zf),V(w0,y0,zf),V(w1,y1,zf),V(-w1,y1,zf),NF,tone)
         quad_(V(w0,y0,zb),V(-w0,y0,zb),V(-w1,y1,zb),V(w1,y1,zb),V(0,0,1),tone*.95)
         for s in (-1,1):
-            a=V(s*w0,y0,zf+.02); b=V(s*w1,y1,zf+.02)
+            a=V(s*w0,y0,zf); b=V(s*w1,y1,zf)
             quad_(a,V(s*w0,y0,zb),V(s*w1,y1,zb),b,norm(V(s,(w0-w1)/(y1-y0),0)),tone*.85)
-    w=half(1.5); quad_(V(-w,1.5,zf+.02),V(w,1.5,zf+.02),V(w,1.5,zb),V(-w,1.5,zb),V(0,1,0),col*1.1)
+    w=half(1.5); quad_(V(-w,1.5,zf),V(w,1.5,zf),V(w,1.5,zb),V(-w,1.5,zb),V(0,1,0),col*1.1)
     # the smooth sunk panel and its frame
     zr=zf+.045; smooth_c=X("#c9c3b0")
     face(M,[V(-.25,.55,zr),V(.25,.55,zr),V(.25,1.15,zr),V(-.25,1.15,zr)],NF,smooth_c)
@@ -851,7 +861,7 @@ def cave_mouth(M,rng):
         return out
     # inner passage from the end wall to the mouth
     inner=[rough(arch(w,0,h,z,-.1),a,s) for w,h,z,a,s in ((1.62,3.2,2.3,.1,1),(1.82,3.55,1.1,.24,2),(1.7,3.35,-.2,.22,3),(1.92,3.68,-1.5,.2,4),(1.78,3.5,-2.5,.14,5),(1.74,3.46,-3.0,.06,6))]
-    outer=[rough(arch(w,0,h,z,-.1),a,s) for w,h,z,a,s in ((2.55,4.45,-3.12,.22,7),(3.15,5.15,-2.55,.38,8),(3.4,5.5,-1.2,.42,9),(3.45,5.6,.4,.45,10),(3.15,5.15,2.0,.45,11),(2.4,4.1,3.15,.4,12),(1.25,2.4,3.75,.3,13))]
+    outer=[rough(arch(w,0,h,z,-.1),a,s) for w,h,z,a,s in ((2.55,4.45,-3.12,.22,7),(3.15,5.15,-2.55,.38,8),(3.4,5.5,-1.2,.42,9),(3.45,5.6,.4,.45,10),(3.15,5.15,2.0,.45,11),(2.4,4.1,3.15,.4,12),(1.6,2.9,3.7,.45,13),(.7,1.5,3.95,.3,14))]
     def band(A,B,tone,centre,inside,moss):
         for i in range(K-1):
             for tri in ((A[i],A[i+1],B[i+1]),(A[i],B[i+1],B[i])):
@@ -866,7 +876,7 @@ def cave_mouth(M,rng):
     for k,(A,B) in enumerate(zip(inner,inner[1:])): band(A,B,(.13,.25,.4,.58,.8)[k],None,True,0)
     band(inner[-1],outer[0],1.04,NF,False,.5)
     for A,B in zip(outer,outer[1:]): band(A,B,1.,None,False,1.)
-    tip=V(0,.9,4.0); last=outer[-1]
+    tip=V(0,.5,4.05); last=outer[-1]
     for i in range(K-1):
         q=[last[i],last[i+1],tip]; face(M,q,norm(np.mean(q,0)-V(0,1,2.5)),mix(*ROCK,rng.uniform(.3,.7)),(-.75,1.))
     # the dark at the end: flat and unlit
@@ -881,6 +891,9 @@ def cave_mouth(M,rng):
                 ((-2.35,3.75,-2.2),(.75,.65,.7)),((2.25,4.0,-1.9),(.8,.6,.7)),((-.9,4.9,-1.9),(.85,.5,.75)),((.95,5.0,-.3),(1.0,.55,.9)),((-1.3,4.9,1.4),(.9,.5,.9))):
         boulder(M,c,r,rng,.75)
     for c,r in (((-.55,3.82,-3.05),(.62,.34,.34)),((.62,3.85,-3.05),(.6,.33,.34))): boulder(M,c,r,rng,.6,1)
+    for c,r_ in (((-3.2,2.1,-1.5),(.55,.7,.75)),((3.25,2.4,-.6),(.55,.8,.9)),((-3.15,2.9,.8),(.55,.65,.85)),((2.9,3.5,1.1),(.7,.6,.8)),((-2.3,4.4,.1),(.8,.55,.85)),((2.3,4.55,-.5),(.75,.5,.8)),
+                 ((.3,5.2,1.3),(.9,.45,.9)),((-1.5,3.2,2.9),(.8,.7,.6)),((1.4,2.9,3.2),(.75,.8,.6)),((3.0,1.7,2.1),(.6,.75,.8)),((-3.0,1.6,2.0),(.6,.8,.8)),((.2,1.6,3.75),(1.0,.85,.5)),((-1.2,.8,3.55),(.75,.75,.6)),((1.25,1.0,3.5),(.75,.85,.55)),((.6,2.8,3.4),(.85,.65,.55))):
+        boulder(M,c,r_,rng,.8)
     # old timber props
     for s in (-1,1):
         stone(M,(s*1.55,.08,-2.95),(.26,.16,.26),rng,moss=.3,yaw=0.)
@@ -898,7 +911,7 @@ def cave_mouth(M,rng):
     for x in (-1.3,.15,1.1):
         for j in range(6): leaves(M,(x+rng.uniform(-.08,.08),3.8-.14*j-abs(x)*.25,-3.18),.3-.022*j,rng,IVY,1,0,(0,.3,-1),.3+.06*j,flat=.3)
     for i in range(36):
-        x=rng.uniform(-2.3,2.3); z=rng.uniform(-2.4,2.4); y=5.55*np.sqrt(max(0,1-(x/3.7)**2))**.9+rng.uniform(-.1,.15)
+        x=rng.uniform(-2.3,2.3); z=rng.uniform(-2.4,2.4); y=5.25*np.sqrt(max(0,1-(x/3.7)**2))**.9+rng.uniform(-.1,.1)
         leaves(M,(x,y,z),.55,rng,["#3f5c28","#5e7e30","#86a444"],1,0,(x*.3,1,z*.1),.06,flat=.5)
     for x,z in ((-2.6,-3.5),(2.7,-3.45),(-3.6,.0),(3.6,-.4),(-1.9,-3.4),(1.95,-3.35),(2.9,2.9),(-3.0,3.0)): blades_(M,rng,(x,0,z),7)
 
@@ -915,7 +928,7 @@ def ruin_wall(M,rng,a,b,hts,holes=(),th=.23,bh=.3):
     for r in range(int(max(hts)/bh)+1):
         s=0.; y=r*bh
         while s<L-.05:
-            w=rng.uniform(.42,.74) if s>0 or r%2==0 else .3
+            w=rng.uniform(.46,.8) if s>0 or r%2==0 else .34
             e=min(s+w,L)
             if L-e<.2: e=L
             m=(s+e)/2
@@ -980,10 +993,10 @@ def toll_ruin(M,rng):
     for s in (-1,1):
         for j in range(3): block(M,rng,(x+s*.5,.14+j*.28,z-.55),(.13,.14,.1))
     # flagged floor, rubble and fallen beams
-    for i in range(34):
+    for i in range(26):
         px,pz=rng.uniform(-3.2,3.2),rng.uniform(-2.5,2.5); r_=rng.uniform(.25,.5); c=mix(*STONE,rng.uniform(.2,.75))
         face(M,[V(px+np.cos(a)*r_*rng.uniform(.7,1.1),.012+i*.0004,pz+np.sin(a)*r_*rng.uniform(.6,1)) for a in np.arange(6)*1.047],V(0,1,0),c,(-.7,1.))
-    for c,n in (((2.8,0,-1.0),7),((-3.0,0,-.9),4),((1.0,0,2.45),7),((4.35,0,-2.2),4),((-4.35,0,1.0),4),((-1.6,0,-3.55),3),((2.2,0,-3.6),3)):
+    for c,n in (((2.8,0,-1.0),5),((-3.0,0,-.9),3),((1.0,0,2.45),5),((4.35,0,-2.2),3),((-4.35,0,1.0),3),((-1.6,0,-3.55),3),((2.2,0,-3.6),3)):
         for i in range(n):
             boulder(M,V(*c)+V(rng.normal(0,.28),.07,rng.normal(0,.22)),(rng.uniform(.14,.27),rng.uniform(.1,.17),rng.uniform(.14,.24)),rng,.4,0,STONE)
     for a,b,w in (((3.55,1.5,1.6),(1.2,.12,.3),.24),((-3.55,1.3,1.8),(-.9,.14,1.0),.22),((1.4,.12,-.9),(3.2,.2,1.9),.2),((-3.6,2.45,2.75),(-.6,.3,2.0),.19)):
@@ -999,7 +1012,7 @@ def toll_ruin(M,rng):
     for p,n in (([V(-3.9,.1,-3.3),V(-3.4,1.2,-3.32),V(-3.8,2.3,-3.3),V(-3.0,2.45,-3.3)],40),([V(4.04,.1,1.5),V(4.05,1.0,.8),V(4.03,1.6,1.5)],18),([V(1.0,.1,-3.3),V(1.2,1.0,-3.32),V(.95,2.0,-3.3)],14),
                ([V(-2.3,.3,2.6),V(-2.8,1.8,2.62),V(-2.4,3.0,2.65),V(-2.6,3.9,2.68)],26),([V(2.6,.1,3.3),V(2.9,1.0,3.3),V(2.5,1.7,3.3)],16)):
         ivy(M,rng,p,n,.45)
-    for _ in range(14):
+    for _ in range(11):
         a=rng.uniform(0,6.3); blades_(M,rng,(np.cos(a)*4.3,0,np.sin(a)*3.6 if np.sin(a)>-.7 else 3.3),6)
     for p in ((-1.4,0,1.6),(3.0,0,.4),(-3.1,0,-2.3),(.4,0,2.6)): blades_(M,rng,p,8)
 
@@ -1073,9 +1086,9 @@ def kiln_ruin(M,rng):
 def charred(M,rng,pts,w):
     beam(M,pts,w,mix(*CHAR,rng.uniform(0,.45)),rng,paint=(-.9,.12))
     a,b=V(*pts[0]),V(*pts[-1])
-    for i in range(int(np.linalg.norm(b-a)*1.3)):   # pale cracked scales
+    for i in range(int(np.linalg.norm(b-a)*.45)):   # cracked scales
         p=a+(b-a)*rng.uniform(.08,.92); p=V(*pts[len(pts)//2])*0+p
-        obox(M,p+V(0,0,-w*.5),(w*.22,w*.3,.012),mix(CHAR[1],X("#8a8084"),rng.random()*.6),roll=rng.uniform(-.4,.4),paint=(-.6,.3))
+        obox(M,p+V(0,0,-w*.5),(w*.22,w*.3,.012),mix(CHAR[0],CHAR[1],rng.random()),roll=rng.uniform(-.4,.4),paint=(-.6,.3))
 def stub(M,rng,p,w):
     for i in range(3):
         o=V(rng.uniform(-.3,.3)*w,0,rng.uniform(-.3,.3)*w)
@@ -1084,11 +1097,12 @@ def stub(M,rng,p,w):
 def burnt_cabin(M,rng):
     hx,hz,ev,rg=2.5,2.0,2.35,3.75
     for i in range(30):   # footing stones along the walls
+        if i%3==2: continue
         if i<10: p=(-hx+i*.55,.1,-hz)
         elif i<20: p=(-hx+(i-10)*.55,.1,hz)
         else: p=((-hx if i<25 else hx),.1,-hz+.65+((i-20)%5)*.65)
         if i in (4,5): continue
-        stone(M,p,(.3,.17,.24),rng,moss=.25,col=mix(STONE[0],CHAR[1],rng.random()*.5),yaw=0.)
+        stone(M,p,(.36,.17,.24),rng,moss=.25,col=mix(STONE[0],CHAR[1],rng.random()*.5),yaw=0.)
     for x,z,h in ((-hx,-hz,2.35),(-hx,hz,2.35),(hx,-hz,2.35),(hx,hz,2.35),(0,hz,2.3),(.2,-hz,.9),(-1.25,hz,2.3)):
         charred(M,rng,[V(x,0,z),V(x+rng.uniform(-.03,.03),h/2,z),V(x,h,z)],.24)
         if h<2: stub(M,rng,(x,h,z),.24)
@@ -1106,19 +1120,19 @@ def burnt_cabin(M,rng):
         charred(M,rng,[a,(a+e)/2,e],.12)
         if v<1: stub(M,rng,e+V(0,-.1,0),.12)
     # half a wall at the back, and a piece of the left one
-    for i in range(8):
-        y=.34+i*.27; e=hx-[0,.1,.5,.3,1.1,1.5,2.3,2.9][i]*1.05
-        charred(M,rng,[V(-hx,y,hz-.02),V((-hx+e)/2,y+rng.uniform(-.02,.02),hz-.02),V(e,y+rng.uniform(-.05,.05),hz-.02)],.235)
+    for i in range(7):
+        y=.34+i*.29; e=hx-[0,.1,.5,.3,1.3,2.0,2.9][i]*1.05
+        charred(M,rng,[V(-hx,y,hz-.02),V(e,y+rng.uniform(-.05,.05),hz-.02)],.255)
     for i in range(5):
         y=.34+i*.27; e=hz-[.0,.8,1.4,2.1,3.0][i]
-        charred(M,rng,[V(-hx+.01,y,hz),V(-hx+.01,y,(hz+e)/2),V(-hx+.01,y,e)],.235)
+        charred(M,rng,[V(-hx+.01,y,hz),V(-hx+.01,y,e)],.235)
     # ash floor, fallen timbers, a blackened stove stone
     face(M,[V(np.cos(a)*2.6*rng.uniform(.85,1.1),.014,np.sin(a)*1.95*rng.uniform(.85,1.05)) for a in np.arange(14)*2*np.pi/14],V(0,1,0),X("#3a3436"),(-.9,1.))
-    for i in range(22):
+    for i in range(12):
         px,pz=rng.uniform(-2,2),rng.uniform(-1.6,1.6); a=rng.uniform(0,6.3); l=rng.uniform(.1,.35)
         obox(M,(px,.06,pz),(l,.035,.06),mix(*CHAR,rng.random()) if i%4 else X("#8a8488"),yaw=a,roll=rng.uniform(-.2,.2),paint=(-.8,.3))
     for a,b in (((-1.8,.12,-.6),(.6,.14,.9)),((1.9,.9,1.6),(.8,.12,-.7)),((-.3,.12,-1.1),(1.7,.2,-1.5)),((.7,.12,-2.45),(-.8,.1,-2.6))):
-        charred(M,rng,[V(*a),(V(*a)+V(*b))/2,V(*b)],.19)
+        charred(M,rng,[V(*a),V(*b)],.19)
     for dx,y,dz in ((0,.18,0),(.35,.14,.05),(.12,.44,.02),(-.3,.12,-.05)): boulder(M,(1.6+dx,y,1.3+dz),(.24,.18,.24),rng,0,0,(CHAR[1],STONE[0]))
     crock(M,(-1.7,0,1.3),.2,.36,X("#5a4038"))
     for x,z in ((-2.8,-2.2),(2.8,-1.9),(2.9,1.6),(-2.9,1.0),(1.0,2.4),(-.2,-2.35)): blades_(M,rng,(x,0,z),8)
@@ -1154,7 +1168,7 @@ def strongbox_body(M,rng,opened):
     for x in (-.27,.27):
         for z in (-D-.008,D+.008):
             obox(M,(x,(H_+.06)/2,z),(.038,(H_-.06)/2,.012),IRON[1],paint=(-.3,1.))
-            for y in (.13,.26,.39): obox(M,(x,y,z*1.045),(.015,.015,.008),BRASS[1],roll=.785,paint=(0,0),glow=.08)
+            for y in (.14,.36): obox(M,(x,y,z*1.045),(.015,.015,.008),BRASS[1],roll=.785,paint=(0,0),glow=.08)
     for x in (-W,W):
         for z in (-D,D):
             for y in (.1,H_-.045): obox(M,(x*.975,y,z*.975),(.045,.05,.045),BRASS[0],paint=(-.2,1.))
@@ -1204,14 +1218,14 @@ def cache_stones(M,rng):
 
 def nest(M,rng):
     tw=(X("#5e442c"),X("#b4905a"))
-    for i in range(104):
+    for i in range(47):
         a=rng.uniform(0,6.3); lv=i%5; r=(.3,.43,.46,.41,.34)[lv]+rng.uniform(-.03,.03); y=(.05,.07,.16,.24,.27)[lv]+rng.uniform(-.025,.025)
-        span=rng.uniform(.55,.95)
+        span=rng.uniform(.8,1.35)
         P=lambda q,rr,yy: V(np.cos(q)*rr,yy,np.sin(q)*rr)
         pts=[P(a,r+rng.uniform(-.06,.06),y+rng.uniform(-.05,.05)),P(a+span/2,r,y),P(a+span,r+rng.uniform(-.06,.1),y+rng.uniform(-.04,.08))]
         col=mix(*tw,rng.random())
         for p,q in zip(pts,pts[1:]):
-            d=norm(q-p); u=norm(np.cross(d,V(0,1,0))); w=np.cross(u,d); t=.022
+            d=norm(q-p); u=norm(np.cross(d,V(0,1,0))); w=np.cross(u,d); t=.029
             ring=[u*t,w*t,-u*t*.6-w*t*.5]
             for k in range(3):
                 o=ring[k]+ring[(k+1)%3]
@@ -1223,7 +1237,7 @@ def nest(M,rng):
         face(M,[p-d,p+d,p+V(.02,.015,.02)],V(0,1,0),mix(*STRAW,rng.random()),both=True)
     for k,(x,z,tx,tz) in enumerate(((-.12,.02,-.3,.15),(.13,-.08,.2,-.28),(.08,.15,.12,.32))):
         R=rot(0,tz,-tx); c=V(x,.245,z); n=9
-        prof=((-.155,0),(-.125,.082),(-.05,.115),(.04,.108),(.11,.074),(.155,0))
+        n=8; prof=((-.155,0),(-.125,.082),(-.05,.115),(.04,.108),(.11,.074),(.155,0))
         P=lambda i,j: c+R@V(np.cos(2*np.pi*i/n)*prof[j][1],prof[j][0],np.sin(2*np.pi*i/n)*prof[j][1])
         base=(X("#bfe0cc"),X("#cfe8e0"),X("#ece0bc"))[k]
         for i in range(n):
@@ -1232,9 +1246,9 @@ def nest(M,rng):
                 if j==0: q=[q[0],q[2],q[3]]
                 if j==4: q=q[:3]
                 nn=norm(np.mean(q,0)-c); face(M,q,nn,[np.clip(base*(.94+.1*norm(p-c)[1]),0,1) for p in q],glow=.04)
-        for s in range(13):
+        for s in range(8):
             d=norm(V(rng.normal(),abs(rng.normal())*.8,rng.normal())); p=c+R@(d*V(.114,.15,.114)); nn=norm(R@(d/V(.114,.15,.114)))
-            u=norm(np.cross(nn,V(.3,.2,.9))); w=np.cross(nn,u); r=rng.uniform(.01,.019)
+            u=norm(np.cross(nn,V(.3,.2,.9))); w=np.cross(nn,u); r=rng.uniform(.012,.022)
             face(M,[p+nn*.008+(u*np.cos(q)+w*np.sin(q))*r for q in np.arange(4)*1.5708],nn,X("#7a5a3a"),both=True,occ=0)
     for a in (.7,3.9): leaves(M,(np.cos(a)*.48,.22,np.sin(a)*.48),.16,rng,["#6a8a30","#9ab048","#c8b050"],2,.03,(np.cos(a),1,np.sin(a)),.1)
 
@@ -1268,7 +1282,7 @@ def bridge_side(M,rng):
     h=(.74-base)/7
     for r in range(7):
         y0,y1=base+r*h,base+(r+1)*h; q=(y0+y1)/2-base
-        cut=(aw+.2)*np.sqrt(max(0,1-(q/(ab+.2))**2)) if q<ab+.2 else 0
+        cut=(aw+.07)*np.sqrt(max(0,1-(q/(ab+.1))**2)) if q<ab+.1 else 0
         for a,b in (((-3.2,-cut),(cut,3.2)) if cut else ((-3.2,3.2),)):
             x=a
             while x<b-.02:
@@ -1279,7 +1293,7 @@ def bridge_side(M,rng):
     k=11
     for i in range(k):   # the arch stones
         a=np.pi*(i+.5)/k; c=V(np.cos(a)*(aw+.13),base+np.sin(a)*(ab+.13),-.06)
-        obox(M,c,(.14,.22,.19),mix(*STONE,.75+.25*(i%2)),roll=a-np.pi/2,jit=.07,rng=rng,paint=(-.6,1.))
+        obox(M,c,(.215,.2,.19),mix(*STONE,.75+.25*(i%2)),roll=a-np.pi/2,jit=.07,rng=rng,paint=(-.6,1.))
     dark=X("#0b0d10"); P=[V(np.cos(a)*(aw+.04),base+np.sin(a)*(ab+.04),.3) for a in np.linspace(0,np.pi,k+1)]
     face(M,P,NF,dark,occ=0)
     for p,q in zip(P,P[1:]):
@@ -1299,7 +1313,7 @@ def float_lamp(M,rng):
     for i in range(n):
         p,q=top[i],top[(i+1)%n]; face(M,[p-V(0,.075,0),q-V(0,.075,0),q,p],norm((p+q)*V(1,0,1)),HONEY[0],(-.6,.2))
     for yaw in (.4,3.3):
-        R=rot(yaw); P=[R@V(*v)+V(0,.012,0) for v in ((.1,0,0),(.16,.01,-.075),(.235,.025,0),(.16,.01,.075))]
+        R=rot(yaw); P=[R@V(*v)+V(0,.04,0) for v in ((.06,0,0),(.15,.012,-.1),(.26,.035,0),(.15,.012,.1))]
         face(M,P,V(0,1,0),[X("#3f7a34"),X("#5c9a3e"),X("#8ab850"),X("#5c9a3e")],both=True)
     s=6; prof=((.04,.065),(.09,.11),(.17,.105),(.23,.06))
     for i in range(s):

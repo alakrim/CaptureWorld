@@ -1,11 +1,12 @@
 class_name Villager extends Player
-## A person of Hearthwall. VillageLife says where they should be and what they do there; this walks
+## A person of Hearthwall or of a town. VillageLife or TownLife says where they should be and what they do there; this walks
 ## them over, turns heads when the Warden passes and keeps the hands busy.
 
 const PACE := 1.35
 const AWAY := Vector3(1e6, 0, 1e6)      # where a solid waits while its owner is not standing
 
-var look := ""
+var look := ""                 # who they are
+var recipe: Variant = null      # how they look, when it is not one of the named recipes
 var home_yaw := 0.0
 var route: Array = []          # ground points still to walk
 var work := ""                 # what to do on arrival: hammer tend gaze talk feed
@@ -21,7 +22,7 @@ var _line: Material
 var _lod := -1
 
 func _ready() -> void:
-	model = make_human(look, self); yaw = home_yaw
+	model = make_human(recipe if recipe != null else look, self); yaw = home_yaw
 	_line = mat.next_pass
 
 ## No ink line beyond 18 m; the lighter shapes for the distance are in the mesh itself.
@@ -72,7 +73,15 @@ func _process(dt: float) -> void:
 			_idle = randf_range(2.6, 4.2) if work == "feed" else randf_range(6.0, 11.0)
 			var g: String = {"feed": "scatter", "tend": "pick", "gaze": "brow"}.get(work, "")
 			if g != "": gesture(g)
-	pose(dt)
+	# at a distance the limbs move at half the rate, and not at all behind the Warden's back
+	_owed += dt; _beat = not _beat
+	if d.length() > 22.0 and (_beat or d.length() > 9.0 and not _in_view()): return
+	pose(minf(_owed, 0.1)); _owed = 0.0
+var _owed := 0.0
+var _beat := false
+func _in_view() -> bool:
+	var cam := get_viewport().get_camera_3d()
+	return cam == null or cam.is_position_in_frustum(global_position + Vector3.UP) or cam.is_position_in_frustum(global_position + Vector3(0, 1.8, 0))
 
 func _walk(dt: float) -> void:
 	var to: Vector3 = route[0]

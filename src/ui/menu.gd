@@ -5,7 +5,7 @@ class_name GameMenu extends Control
 const TABS := ["Beasts", "Bestiary", "Bag", "Craft", "Build", "Tasks", "Map", "Co-op", "Options"]
 const ICONS := ["paw", "book", "satchel", "hammer", "build", "scroll", "map", "coop", "gear"]
 const TITLES := {"Beasts": "Your beasts", "Bestiary": "Bestiary", "Bag": "Satchel", "Craft": "Craft", "Build": "Camp", "Tasks": "Tasks",
-	"Trade": "Barter", "Map": "The island", "Co-op": "Walk together", "Options": "Options"}
+	"Trade": "Barter", "Board": "Task board", "Nursery": "Posy's nursery", "Map": "The island", "Co-op": "Walk together", "Options": "Options"}
 const RAIL := 76.0
 
 var main: Node
@@ -139,7 +139,7 @@ func toggle() -> void:
 	else:
 		_confirm = ""
 		_renaming = ""
-		if tab == "Trade": tab = "Beasts"
+		if tab in ["Trade", "Board", "Nursery"]: tab = "Beasts"
 
 ## One step out: a half-typed name, a doubt, a page within a page, then the journal itself.
 func back() -> void:
@@ -191,6 +191,8 @@ func show_tab(t: String) -> void:
 		"Tasks": MenuBook.tasks(self)
 		"Map": MenuMap.build(self)
 		"Trade": MenuTrade.build(self)
+		"Board": MenuBoard.build(self)
+		"Nursery": MenuNursery.build(self)
 		"Co-op": MenuOptions.coop(self)
 		"Options": MenuOptions.options(self)
 	if turned:

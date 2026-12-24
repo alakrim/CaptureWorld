@@ -11,6 +11,7 @@ const LINES := {
 	"evening": [["C", "So there I was, no rope...", "S", "You had rope."], ["E", "Tell the one about the river!", "C", "Which one? I've got nine."], ["H", "I think I left a window open.", "E", "You checked, dear. Twice."], ["E", "Are you warm enough?", "S", "I'm a smith."]],
 	"rain": [["E", "My washing!", "C", "I'll get it! ... Most of it!"], ["H", "You'll catch a cold.", "S", "Never have."], ["C", "I love rain.", "H", "You're standing in a puddle."]]}
 
+static var one: VillageTalk
 var life: VillageLife
 var _said: Array = []          # {who, text, t}
 var _next := 6.0
@@ -18,7 +19,7 @@ var _turn := 0
 
 func _ready() -> void:
 	set_anchors_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE
-	get_parent().move_child.call_deferred(self, 0)      # under everything else on the screen: banners, the ritual, the buttons
+	one = self; get_parent().move_child.call_deferred(self, 0)      # under everything else on the screen: banners, the ritual, the buttons
 
 func _process(dt: float) -> void:
 	if life.main == null or life.main.player == null: return
@@ -26,14 +27,22 @@ func _process(dt: float) -> void:
 	for s in _said: s.t += dt
 	for s in _said:
 		if s.t >= 0.0 and s.t - dt < 0.0 and is_instance_valid(s.who): s.who.speaking = true
-		if s.t > 3.6 and is_instance_valid(s.who): s.who.speaking = false
-	_said = _said.filter(func(s): return s.t <= 3.6 and is_instance_valid(s.who) and not s.who.indoors)
+		if s.t > s.long and is_instance_valid(s.who): s.who.speaking = false
+	_said = _said.filter(func(s): return s.t <= s.long and is_instance_valid(s.who) and not s.who.indoors)
 	_next -= dt
 	if _next <= 0.0 and _said.is_empty():
 		_next = 3.0
 		if life.main.player.global_position.distance_to(life.c) < 40.0: _chat()
 	if was or not _said.is_empty(): queue_redraw()
 
+func busy() -> bool: return not _said.is_empty()
+## Puts words over somebody's head, after a while if asked to. Gives back how long they stay.
+func say(who: Villager, text: String, after := 0.0, now := false) -> float:
+	if now:
+		for s in _said: if is_instance_valid(s.who): s.who.speaking = false
+		_said.clear()
+	var long := 1.6 + text.length() * 0.055
+	_said.append({"who": who, "text": text, "t": -0.01 - after, "long": long}); return long + 0.25
 func _chat() -> void:
 	var ids: Array = life.people.keys()
 	for i in ids.size():
@@ -48,7 +57,7 @@ func _chat() -> void:
 			var fits: Array = LINES[ph].filter(func(l): return WHO[l[0]] == me and WHO[l[2]] == id)
 			if fits.is_empty(): continue
 			var pair: Array = fits[_turn % fits.size()]
-			_said = [{"who": a, "text": pair[1], "t": -0.01}, {"who": b, "text": pair[3], "t": -2.2}]
+			_said = [{"who": a, "text": pair[1], "t": -0.01, "long": 3.6}, {"who": b, "text": pair[3], "t": -2.2, "long": 3.6}]
 			_turn += 1; _next = 16.0
 			return
 
@@ -61,10 +70,13 @@ func _draw() -> void:
 		var head: Vector3 = s.who.global_position + Vector3(0, 2.15, 0)
 		if cam.is_position_behind(head) or cam.global_position.distance_to(head) > 22.0: continue
 		var p := get_global_transform().affine_inverse() * cam.unproject_position(head)
-		var a := minf(1.0, minf(s.t / 0.15, (3.6 - s.t) / 0.2))
-		var w := UI.width(s.text, 15, UI.body()) + 22.0
-		var r := Rect2(p + Vector2(-w * 0.5, -40.0 + (1.0 - a) * 6.0), Vector2(w, 28))
+		var a := clampf(minf(s.t / 0.15, (s.long - s.t) / 0.2), 0.0, 1.0)
+		if not s.has("rows"): s.rows = UI.wrap(s.text, 270.0, 15)
+		var w := 0.0
+		for row in s.rows: w = maxf(w, UI.width(row, 15, UI.body()) + 22.0)
+		var tall: float = 9.0 + 19.0 * s.rows.size()
+		var r := Rect2(p + Vector2(-w * 0.5, -12.0 - tall + (1.0 - a) * 6.0), Vector2(w, tall))
 		back.bg_color.a = 0.95 * a; back.border_color.a = a
 		draw_style_box(back, r)
 		draw_colored_polygon(PackedVector2Array([Vector2(p.x - 6, r.end.y - 1), Vector2(p.x + 6, r.end.y - 1), Vector2(p.x, r.end.y + 7)]), Color(UI.PARCH, 0.95 * a))
-		UI.text(self, r.position + Vector2(w * 0.5, 19), s.text, 15, Color(UI.INK, a), 1, UI.body(), false)
+		for i in s.rows.size(): UI.text(self, r.position + Vector2(w * 0.5, 19 + i * 19.0), s.rows[i], 15, Color(UI.INK, a), 1, UI.body(), false)

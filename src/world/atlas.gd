@@ -18,6 +18,8 @@ static func at(x: float, z: float) -> Dictionary:
 	var k := Vector2i(floori(x / 8.0), floori(z / 8.0))
 	if _cells.has(k): return _cells[k]
 	if zones.is_empty(): _load()
+	var town := Towns.at(x, z)
+	if not town.is_empty(): _cells[k] = {"id": "town:" + str(town.id), "name": town.name, "land": town.land, "levels": [0, 0], "beasts": [], "rare": []}; return _cells[k]
 	var land: String = Game.world.biome_at(x, z); var best := {}; var bd := 1e9
 	for q in zones:
 		if q.land != land: continue

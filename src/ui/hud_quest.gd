@@ -14,12 +14,12 @@ func refresh(main: Node, war: bool, dt: float) -> void:
 	var out := []
 	if P.quests.is_empty():
 		var who: String = main.next_giver()
-		if who != "": out.append(["hint", "Speak with %s" % main.NPC_NAMES[who], ""])
+		if who != "": out.append(["hint", "Speak with %s" % Main.name_of(who), ""])
 	for id in P.quests.keys().slice(0, 2):
 		var q: Dictionary = DB.quest_by_id[id]
 		out.append(["title", q.name, "main" if q.main else ""])
 		if Game.quest_complete(id):
-			out.append(["ready", "Return to %s" % main.NPC_NAMES[q.giver], ""])
+			out.append(["ready", "Return to %s" % Main.name_of(q.giver), ""])
 			continue
 		for i in q.steps.size():
 			var s: Dictionary = q.steps[i]
