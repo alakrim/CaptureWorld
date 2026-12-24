@@ -18,16 +18,27 @@ def brim(y,r0,r1,droop=.02,t=.0065,curl=0.,wide=1.,long=1.08):
     def f(p):
         x,z=p[...,0]/wide,(p[...,2]-.004)/long; r=np.hypot(x,z); a=np.arctan2(x,-z); u=np.clip((r-r0)/(r1-r0),0,1); h=y-droop*u*u+curl*u**2*np.abs(np.sin(a))**2; return np.maximum(np.abs(p[...,1]-h)-t*(1.1-.45*u),np.maximum(r-r1,r0-.02-r))*.85
     m=r1*max(wide,long)+.01; return Field(f,(-m,y-droop-.03,-m),(m,y+abs(curl)+.03,m))
-def edge(p,f,y,r1,droop,wd,dye,k=1.,curl=0.,wide=1.,long=1.08,n=40,pitch=0.,roll=0.):
+def sheet(p,y,r0,r1,droop,k=1.,curl=0.,wide=1.,long=1.08,pitch=0.,roll=0.,t=.006,rows=4,n=36,wave=0.):
+    """a brim: a dished ring, seen from above and from below"""
+    R=__import__("field")._rot(pitch,0,roll); P=[];N=[];K=[];F=[]
+    for side in(1,-1):
+        o=len(P)
+        for i in range(rows+1):
+            u=i/rows; r=mix(r0,r1,u)
+            for a in np.linspace(0,TAU,n,endpoint=False): h=y-droop*u*u+curl*u*u*np.sin(a)**2+wave*u*np.sin(a*5); P.append(V(np.sin(a)*r*mix(1.,wide,u),h+side*t*(1-.5*u),-np.cos(a)*r*mix(1.12,long,u)+.004)); N.append(norm(V(np.sin(a)*droop*u*3*side,side,-np.cos(a)*droop*u*3*side))); K.append((1.+.05*(i%2)-.10*(1-u) if side>0 else .72+.10*u)*k)
+        for i in range(rows):
+            for j in range(n): a,b=o+i*n+j,o+i*n+(j+1)%n; F+=[(a,b,a+n),(b,b+n,a+n)]
+    P=np.array(P);N=np.array(N);F=np.array(F); fn=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]); bad=np.einsum("ij,ij->i",fn,N[F].sum(1))<0; F[bad]=F[bad][:,::-1]; p.add((P-HC)@R.T+HC,F,N@R.T,K,("hat",),_head,line=.5)
+def edge(p,y,r1,droop,wd,dye,k=1.,curl=0.,wide=1.,long=1.08,n=40,pitch=0.,roll=0.):
     A=np.linspace(0,TAU,n,endpoint=False); R=__import__("field")._rot(pitch,0,roll); P=np.array([V(np.sin(a)*r1*wide,y-droop+curl*np.sin(a)**2,-np.cos(a)*r1*long+.004) for a in A]); N=np.array([V(np.sin(a),.2,-np.cos(a)) for a in A]); strip(p,(P-HC)@R.T+HC,N@R.T,wd,.0048,dye,k,True,_head)
 def hats():
     S=[]
     def new(n,cover=None): p=Piece("hat_"+n); p.on(8,cover); S.append(p); return p
     weave=lambda v,n: tone(n)*(1+.055*np.sin(v[:,1]*420+np.arctan2(v[:,0],v[:,2])*0)+.03*np.sin(np.arctan2(v[:,0],v[:,2])*40))
     # straw with a wide brim and a ribbon
-    c=dome(1.690,.030,.010,1.800); p=new("straw",c.join(ell((0,1.72,.004),(.10,.05,.11)),.01)); t=-.10; c=tilted(c,t); p.clay(c,.0105,560,weave,("hat",),_head); b=tilted(brim(1.696,.112,.245,.034),t); p.clay(b,.0105,1000,lambda v,n: tone(n)*(1+.06*np.sin(np.hypot(v[:,0],v[:,2])*330)),("hat",),_head); ring(p,c,1.716,.0165,.0050,"accent",n=26,tilt=-.012,w=_head)
+    c=dome(1.690,.030,.010,1.800); p=new("straw",c.join(ell((0,1.72,.004),(.10,.05,.11)),.01)); t=-.10; c=tilted(c,t); p.clay(c,.0105,560,weave,("hat",),_head); sheet(p,1.696,.108,.245,.034,pitch=t,rows=5,wave=.0025); edge(p,1.696,.243,.034,.0085,"hat",.92,pitch=t); ring(p,c,1.716,.0165,.0050,"accent",n=26,tilt=-.012,w=_head)
     # a felt hat with a creased crown, the brim turned up at the side
-    c=dome(1.690,.050,.008).cut(ell((0,1.850,.004),(.026,.040,.090)),.03); p=new("felt",dome(1.690,.050,.008)); c=tilted(c,-.12,.05); p.clay(c,.0100,620,lambda v,n:tone(n),("hat",),_head); b=tilted(brim(1.694,.112,.205,.018,.0060,.034),-.12,.05); p.clay(b,.0100,900,lambda v,n:tone(n)*.96,("hat",),_head); ring(p,c,1.716,.0130,.0050,"accent",n=26,tilt=-.012,w=_head)
+    c=dome(1.690,.050,.008).cut(ell((0,1.850,.004),(.026,.040,.090)),.03); p=new("felt",dome(1.690,.050,.008)); c=tilted(c,-.12,.05); p.clay(c,.0100,620,lambda v,n:tone(n),("hat",),_head); sheet(p,1.694,.108,.205,.018,.95,.034,pitch=-.12,roll=.05); edge(p,1.694,.203,.018,.0080,"hat",.86,.034,pitch=-.12,roll=.05); ring(p,c,1.716,.0130,.0050,"accent",n=26,tilt=-.012,w=_head)
     q=out(c,1.25,1.72,lift=.004); P=[q+V(.002,.000,.006),q+V(.012,.045,.020),q+V(.018,.090,.050),q+V(.012,.120,.092)]; strip(p,P,[(1,.2,-.2)]*4,np.array((.004,.016,.018,.003)),.0040,"accent",1.12,w=_head)
     # a soft cap with a peak
     c=join([(ell((0,1.715,.014),(.140,.062,.146)),.02),(SKULL.slab(1.668,1.76),.02)]).slab(1.668,1.80); p=new("cap",c); p.clay(c,.0100,640,lambda v,n: tone(n)*(1+.06*np.cos(np.arctan2(v[:,0],-(v[:,2]-.014))*8)),("hat",),_head); f=Field(lambda q: np.maximum(np.abs(q[...,1]-(1.672-(np.maximum(0,-.10-q[...,2]))*.42-.9*q[...,0]**2))-.0055,np.hypot(q[...,0]*1.05,q[...,2]+.105)-.092),(-.10,1.62,-.21),(.10,1.70,-.05)); p.clay(f,.0088,240,lambda v,n:tone(n)*.86,("hat",),_head); ring(p,c,1.676,.0100,.0050,"hat",.82,n=26,w=_head); knob(p,out(c,0,1.76)*V(0,0,0)+V(0,1.777,.014),(0,1,0),.0125,"hat",.95,w=_head)
@@ -47,7 +58,7 @@ def hats():
     for i,(y,t,l,k) in enumerate(((1.692,.030,.012,.96),(1.700,-.034,.021,1.04),(1.726,.022,.017,1.),(1.738,-.022,.020,1.05),(1.760,.012,.012,.98))): ring(p,c,y,.0240,.0170,"hat",k,n=28,tilt=t,lift=l-.010,w=_head,sec=((-1.,-.5),(-.6,.75),(.1,1.),(.7,.65),(1.,-.5)))
     q=out(c,0,1.730,lift=.022); knob(p,q,(0,.15,-1),.0165,"metal",w=_head)
     # a flat round hat, soft, worn aslant
-    c=tilted(join([(ell((.010,1.752,.016),(.150,.040,.152)),.02),(SKULL.slab(1.688,1.75),.02)]).slab(1.688,1.82),-.06,-.16); p=new("beret",c); p.clay(c,.0105,560,lambda v,n:tone(n),("hat",),_head); ring(p,SKULL,1.697,.0095,.0070,"hat",.80,n=26,tilt=-.008,w=_head); knob(p,V(.024,1.793,.012),(.1,1,0),.009,"hat",.9,1.2,6,w=_head)
+    c=tilted(join([(ell((.010,1.752,.016),(.150,.040,.152)),.02),(SKULL.slab(1.688,1.75),.02)]).slab(1.688,1.82),-.06,-.16); p=new("beret",c); p.clay(c,.0105,560,lambda v,n:tone(n),("hat",),_head); ring(p,c,1.700,.0095,.0070,"hat",.80,n=26,tilt=-.004,w=_head); q=c.surf(HC+V(.012,.03,.012),V(.10,1,0),.3); knob(p,q,(.1,1,0),.009,"hat",.9,1.2,6,w=_head)
     # flowers and leaves
     p=new("wreath"); H=SKULL.grow(.012); rng=np.random.default_rng(4)
     for i in range(26):
@@ -105,7 +116,10 @@ def things():
     # a walking staff in the right hand
     hp=lambda i: V(SIDE[i]*.246,.800,-.012)
     def held(n,fn): p=new(n); fn(p); return p
-    def staff(p): h=hp(1); w="hand1"; rod(p,h+V(.004,-.78,-.012),h+V(-.002,.40,-.010),.0135,"leather",1.05,w,7,.0150); P=[h+V(-.002,.40,-.010)+V(0,.075+np.sin(g)*.075,np.cos(g)*.060) for g in np.linspace(-1.57,3.5,14)]; strip(p,P,[(1,0,0)]*14,np.linspace(.015,.007,14),.0135,"leather",1.10,w=w,sec=((-1.,-.9),(-.8,.9),(.8,.9),(1.,-.9))); strip(p,P,[(-1,0,0)]*14,np.linspace(.015,.007,14),.0135,"leather",1.0,w=w); f=ell(h+V(-.002,.475,-.010),(.024,.030,.024)); p.clay(f,.0085,110,lambda v,n: 1.05+.25*np.clip(n[:,1],-1,1),("accent",),lambda v: _one(v,w)); p.uv[-1][:,0]=.55; [strip(p,[h+V(.0,y,-.010)+V(np.cos(g),0,np.sin(g))*.0165 for g in np.linspace(0,TAU,9,endpoint=False)],[V(np.cos(g),0,np.sin(g)) for g in np.linspace(0,TAU,9,endpoint=False)],.010,.004,"accent",.95,True,w) for y in(.09,.36)]
+    def staff(p):
+        h=hp(1)*0; w="hand1"; rod(p,h+V(.004,-.78,-.012),h+V(-.002,.40,-.010),.0135,"leather",1.05,w,7,.0150); P=[h+V(-.002,.40,-.010)+V(0,.075+np.sin(g)*.075,np.cos(g)*.060) for g in np.linspace(-1.57,3.5,14)]; strip(p,P,[(1,0,0)]*14,np.linspace(.015,.007,14),.0135,"leather",1.10,w=w,sec=((-1.,-.9),(-.8,.9),(.8,.9),(1.,-.9))); strip(p,P,[(-1,0,0)]*14,np.linspace(.015,.007,14),.0135,"leather",1.0,w=w); f=ell(h+V(-.002,.475,-.010),(.024,.030,.024)); p.clay(f,.0085,110,lambda v,n: 1.05+.25*np.clip(n[:,1],-1,1),("accent",),lambda v: _one(v,w)); p.uv[-1][:,0]=.55; [strip(p,[h+V(.0,y,-.010)+V(np.cos(g),0,np.sin(g))*.0165 for g in np.linspace(0,TAU,9,endpoint=False)],[V(np.cos(g),0,np.sin(g)) for g in np.linspace(0,TAU,9,endpoint=False)],.010,.004,"accent",.95,True,w) for y in(.09,.36)]
+        R_=__import__("field")._rot(-.27,0,.10)      # upright once the arm hangs a little forward
+        for i in range(len(p.v)): p.v[i]=p.v[i]@R_.T+hp(1)+V(.006,0,-.012); p.n[i]=p.n[i]@R_.T
     held("staff",staff)
     def hammer(p): h=hp(1); w="hand1"; rod(p,h+V(0,.0,.10),h+V(0,.0,-.24),.0125,"leather",1.,w,7); p.clay(box(h+V(0,0,-.255),(.034,.074,.034),.010),.0100,190,lambda v,n: tone(n)*.62,("white",),lambda v: _one(v,w)); [strip(p,[h+V(np.cos(g)*.0145,np.sin(g)*.0145,z) for g in np.linspace(0,TAU,9,endpoint=False)],[V(np.cos(g),np.sin(g),0) for g in np.linspace(0,TAU,9,endpoint=False)],.012,.004,"accent",1.,True,w) for z in(.08,.0)]
     held("hammer",hammer)

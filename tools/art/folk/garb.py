@@ -56,7 +56,7 @@ def collar(p,f,h=.034,flare=.012,dye="top",gap=.5,k=1.04,y=1.436,thick=.0055):
 def lapels(p,f,dye,w0=.036,top=1.440,low=1.345,k=1.05,spread=.36):
     """a turned-down collar with points"""
     A=np.linspace(np.pi,.30,9)
-    for q in SIDE: P=[];W=[]; [ (P.append(out(f,q*a,top-.016*smooth(1.6,.3,a),(0,.014),.006)),W.append(w0*(.62+.38*smooth(np.pi,.9,a)))) for a in A]; P=np.array(P)-V(0,.010,0); N=norm(f.grad(P)+V(0,.45,0)); W=np.array(W); W[-1]*=.35; strip(p,P,N,W*.62,.0050,dye,k,w=trunk)
+    for q in SIDE: P=[];W=[]; [ (P.append(out(f,q*a,top-.016*smooth(1.6,.3,a),(0,.014),.0165)),W.append(w0*(.62+.38*smooth(np.pi,.9,a)))) for a in A]; P=np.array(P)-V(0,.010,0); N=norm(f.grad(P)+V(0,.45,0)); W=np.array(W); W[-1]*=.35; strip(p,P,N,W*.62,.0062,dye,k,w=trunk,keep=5.)
 def lace(p,f,y0,y1,wide,n=3,dye="leather"):
     for i in range(n):
         ya,yb=np.linspace(y0,y1,n+1)[i:i+2]; g=np.linspace(wide,wide*.45,n+1)
@@ -154,15 +154,15 @@ def overs():
     p=new("shawl"); t=np.pi; g=sh(1.150,.284,.180,pleats(9,.05,1.36,1.18)); sl=lambda q: 1.262-.105*smooth(.2,2.9,np.abs(ang(q))); f=g.cut(Field(lambda q: q[...,1]-sl(q),(-1,1.0,-1),(1,1.4,1)),.004).cut(tube([(1.0,.264,.160,.006),(1.27,.262,.156,.006),(1.33,.245,.126,.010)]),.004); cloth(p,f,1400,w=yoke)
     ring(p,g,1.440,.0120,.0085,"over2",n=16,o=(0,.014),w=trunk); c=out(g,0,1.335); knob(p,c,(0,.1,-1),.0170,"metal",w=trunk); 
     for d,wd in((.010,.0100),(.034,.0045)): A=np.linspace(0,TAU,36,endpoint=False); P=np.array([out(g,a,float(sl(V(np.sin(a),0,-np.cos(a))))+d) for a in A]); strip(p,P,g.grad(P),wd,.0050,"over2",1.,True,yoke)
-    p.on(7,g.cut(Field(lambda q: q[...,1]-sl(q)-.02,(-1,1.0,-1),(1,1.4,1)),.004))
+    p.on(7,g.cut(Field(lambda q: q[...,1]-sl(q)-.02,(-1,1.0,-1),(1,1.4,1)),.004),.040)
     # a poncho, pointed in front and behind
     p=new("poncho"); g=tube([(.840,.330,.205,.006),(1.05,.318,.196,.006),(1.25,.296,.182,.006),(1.35,.266,.146,.008),(1.398,.198,.116,.012),(1.424,.130,.100,.014),(1.440,.084,.084,.014)],pleats(7,.05,1.36,.95)); lowline=lambda q: .905+.150*np.abs(np.sin(ang(q)))**1.4; f=g.cut(Field(lambda q: q[...,1]-lowline(q),(-1,.8,-1),(1,1.1,1)),.004).cut(tube([(.80,.312,.188,.006),(1.05,.300,.179,.006),(1.25,.276,.163,.006),(1.33,.248,.128,.010)],pleats(7,.05,1.36,.95)),.004); 
-    p.clay(f,.0100,1800,lambda v,n:tone(n),("over",),yoke); p.on(7,g.cut(Field(lambda q: q[...,1]-lowline(q)-.05,(-1,.8,-1),(1,1.15,1)),.004))
+    p.clay(f,.0100,1800,lambda v,n:tone(n),("over",),yoke); p.on(7,g.cut(Field(lambda q: q[...,1]-lowline(q)-.05,(-1,.8,-1),(1,1.15,1)),.004),.040)
     for d,wd in((.016,.0120),(.052,.0060),(.072,.0060)): A=np.linspace(0,TAU,40,endpoint=False); P=np.array([out(g,a,.905+.150*abs(np.sin(a))**1.4+d) for a in A]); strip(p,P,g.grad(P),wd,.0048,"over2",1.,True,yoke)
     ring(p,g,1.440,.0130,.0095,"over2",n=16,o=(0,.014),w=trunk)
     # a cape down the back, clasped in front
     p=new("cape"); g=tube([(.300,.300,.236,.036),(.60,.268,.206,.026),(.95,.236,.176,.016),(1.20,.268,.170,.010),(1.33,.264,.148,.009),(1.394,.200,.116,.012),(1.424,.130,.102,.014),(1.442,.084,.084,.014)],pleats(9,.075,1.30,.45)); f=g.cut(tube([(.20,.286,.222,.036),(.60,.254,.192,.026),(.95,.222,.162,.016),(1.20,.250,.154,.010),(1.31,.244,.130,.010)],pleats(9,.075,1.30,.45)),.004); ed=lambda y: np.interp(y,(.30,.90,1.20,1.36,1.44),(2.00,1.86,1.45,.70,.35)); f=f.cut(wedge(0,ed,.2,1.6),.004); p.clay(f,.0104,2000,lambda v,n:tone(n),("over",),lambda v: cape_w(v),flut=0.)
-    p.uv[-1][:,1]=smooth(1.15,.35,p.v[-1][:,1])*.5; p.on(7,g.cut(wedge(0,ed,.2,1.6),.004).slab(1.26,1.5)); ring(p,g,.308,.0130,.0070,"over2",n=30,a0=2.03,a1=TAU-2.03,w=cape_w,flut=.5)
+    p.uv[-1][:,1]=smooth(1.15,.35,p.v[-1][:,1])*.5; p.on(7,g.cut(wedge(0,ed,.2,1.6),.004).slab(1.26,1.5),.040); ring(p,g,.308,.0130,.0070,"over2",n=30,a0=2.03,a1=TAU-2.03,w=cape_w,flut=.5)
     for q in SIDE: path(p,g,[(q*(float(ed(np.array(y)))+.03),y) for y in np.linspace(1.43,.316,14)],.0105,.0052,"over2",n=16,w=cape_w)
     ring(p,g,1.440,.0145,.0085,"over2",n=16,o=(0,.014),a0=.42,a1=TAU-.42,w=trunk); path(p,TOP.grow(.010),[(-.55,1.405),(0,1.380),(.55,1.405)],.0070,.0060,"over2",n=8,w=trunk); [knob(p,out(g,q*.62,1.402),(q*.5,.2,-1),.0155,"metal",w=trunk) for q in SIDE]
     # a scarf wound round the neck

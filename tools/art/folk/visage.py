@@ -7,10 +7,10 @@ def blush(p,c,r,k): return smooth(1.,.15,np.linalg.norm((p-np.asarray(c))/np.asa
 
 def head_field():
     f=ell((0,1.632,.004),(.1130,.1230,.1230)).join(ell((0,1.582,-.026),(.0930,.0920,.0880)),.045)
-    for q in(-1,1): f=f.join(cone((q*.062,1.549,.000),(q*.016,1.4965,-.081),.0300,.0178),.038)
+    for q in(-1,1): f=f.join(cone((q*.060,1.549,.000),(q*.0155,1.4960,-.082),.0295,.0172),.038)
     f=f.join(ell((0,1.4955,-.0885),(.021,.015,.0165)),.022)                                                       # the chin
-    for q in(-1,1): f=f.join(ell((q*.053,1.553,-.074),(.034,.029,.031)),.028)                                      # cheeks
-    for q in(-1,1): f=f.join(ell((q*.052,1.529,-.056),(.034,.034,.036)),.030)                                      # and no hollow below them
+    for q in(-1,1): f=f.join(ell((q*.051,1.554,-.074),(.0325,.028,.031)),.028)                                      # cheeks
+    for q in(-1,1): f=f.join(ell((q*.049,1.529,-.056),(.032,.034,.036)),.030)                                      # and no hollow below them
     f=f.join(ell((0,1.527,-.100),(.033,.023,.0205)),.022)                                                          # what the lips lie on
     f=f.join(ell((0,1.642,-.096),(.066,.018,.0215)),.030)                                                          # brow
     for q in(-1,1): f=f.cut(ell((q*.0475,1.594,-.1385),(.037,.0265,.0225)),.020)                                   # sockets
@@ -46,7 +46,7 @@ def draw_eyes(name,r,mood,her,size=(1.,1.),slant=None,w=None,h=None):
         M=_Rec(); M.add(v,t,n,np.tile(coat,(len(v),1)),(0,0),"head")
         for i,q in enumerate((-1,1)):
             c=HEAD.surf((q*EYE[0]*.55,EYE[1],0),norm(V(q*.225,0,-1))); c=V(q*EYE[0],EYE[1],0); c=HEAD.surf(V(q*EYE[0],EYE[1],-.02),V(0,0,-1)); nn=norm(HEAD.grad(c[None])[0]*.45+V(q*.18,0,-1))
-            spec=dict(kind="person",coat=coat,lash=lash,her=her); spec.update({k:x for k,x in dict(slant=slant,w=w,h=h).items() if x is not None})
+            spec=dict(kind="person",arch=1,top=2.15,coat=coat,lash=lash,her=her); spec.update({k:x for k,x in dict(slant=slant,w=w,h=h).items() if x is not None})
             keep=old_eyes.INK; old_eyes.INK=lash*.6+(1-lash)*0; old_eyes.draw(M,skin,c,nn,r,iris,f"eye{i}",mood,V(0,c[1],0),spec,bones=f"lid{i}"); old_eyes.INK=keep
         runs.append(M)
     base=runs[0]

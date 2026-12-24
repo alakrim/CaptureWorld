@@ -158,21 +158,22 @@ class Cover:
     def __call__(s,p):
         from scipy.ndimage import map_coordinates
         return map_coordinates(s.vol,((p-s.lo)/s.cell).T,order=1,mode="constant",cval=1.)
-    def hides(s,v,n): return (s(v)<-.002)|(s(v-n*.007)<-.003)|(s(v-n*.015)<-.004)
+    def hides(s,v,n,reach=.015): return np.logical_or.reduce([s(v)<-.002]+[s(v-n*r)<-.0035 for r in np.arange(.007,reach+.001,.008)])
 
 class Piece:
     """one thing from the wardrobe"""
-    layer=0; cover=None
-    def on(s,layer,cover=None): s.layer=layer; s.cover=Cover(cover) if cover is not None else None; return s
-    def __init__(s,name): s.name=name; s.v=[];s.n=[];s.c=[];s.w=[];s.f=[];s.dye=[];s.line=[];s.uv=[];s.brush=[]; s.count=0
-    def add(s,v,f,n,k,dyes,w,line=1.,glow=0.,flut=0.,brush=1.):
+    layer=0; cover=None; reach=.015
+    def on(s,layer,cover=None,reach=.015): s.layer=layer; s.reach=reach; s.cover=Cover(cover) if cover is not None else None; return s
+    def __init__(s,name): s.name=name; s.v=[];s.n=[];s.c=[];s.w=[];s.f=[];s.dye=[];s.line=[];s.uv=[];s.brush=[]; s.keep=[]; s.count=0
+    def add(s,v,f,n,k,dyes,w,line=1.,glow=0.,flut=0.,brush=1.,keep=0.):
         """k: how much of each dye (1 = the dye itself), one, two or three columns"""
         v=np.asarray(v,float); m=len(v); k=np.atleast_1d(np.asarray(k,float))
         k=np.tile(k,(m,1)) if k.ndim==1 and len(k)!=m else k.reshape(m,-1); k=np.pad(k,((0,0),(0,3-k.shape[1])))
         d=[DYES.index(x) for x in dyes]+[0,0]; s.dye.append(np.full(m,d[0]+16*d[1]+256*d[2],float))
+        if callable(w): w=w(v)
         if isinstance(w,str): b=w; w=np.zeros((m,len(NAMES))); w[:,IX[b]]=1
         ones=np.ones(m)
-        s.v.append(v); s.n.append(norm(n)); s.c.append(np.clip(k,0,2)); s.w.append(np.asarray(w,float)); s.f.append(np.asarray(f,int)+s.count); s.line.append(ones*line); s.uv.append(np.stack([ones*glow,ones*flut],1)); s.brush.append(ones*brush); s.count+=m; return s
+        s.v.append(v); s.n.append(norm(n)); s.c.append(np.clip(k,0,2)); s.w.append(np.asarray(w,float)); s.f.append(np.asarray(f,int)+s.count); s.line.append(ones*line); s.uv.append(np.stack([ones*glow,ones*flut],1)); s.brush.append(ones*brush); s.keep.append(ones*keep); s.count+=m; return s
     def clay(s,f,cell,tris,k,dyes,w=None,**kw):
         """bake a field. k: dye amounts, or a function of (points, normals); w: joint weights, or a function of points"""
         v,t,n=march(f,cell,tris); ww=FIG.weights(v) if w is None else (w(v) if callable(w) else w); kk=k(v,n) if callable(k) else k
@@ -206,7 +207,7 @@ def write(path,pieces,contexts):
         hid={}
         for g in pieces:
             if g.cover is None or g.layer<=p.layer or g.name.split("_")[0]==p.name.split("_")[0]: continue
-            h=g.cover.hides(v,n)
+            h=g.cover.hides(v,n,g.reach)&(np.concatenate(p.keep)<g.layer)
             if h[f].all(1).sum()>=6: hid[g.name]=put(np.packbits(h,bitorder="little"))
         head["pieces"][p.name]=dict(hid=hid,n=len(v),v=put(Q(v,8192)),nr=put(Q(n,127)),c=put(np.c_[Q(c/2,255),Q(line,255)].astype("<f4")),uv=put(Q(uv,64)),uv2=put(np.c_[dye,Q(sh,127)].astype("<f4")),rest=put(np.c_[Q(v,128),Q(br,64)].astype("<f4")),b=put(o.astype("<i4")),w=put(ww.astype("<f4")),f=put(f[:,::-1].astype("<i4").reshape(-1)),lod=lod); total+=len(f)
     raw=b"".join(blob); js=json.dumps(head,separators=(",",":")).encode(); body=struct.pack("<I",len(js))+js+raw; z=zlib.compress(body,9)

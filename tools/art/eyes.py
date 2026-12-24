@@ -83,7 +83,9 @@ def draw(M,skin,c,n,r,iris,bone,mood,H,spec=None,bones="head"):
     w,h=s["w"],s["h"]; coat=s["coat"] if "coat" in s else coat_at(M,c,r); lidc=s.get("lidc",deep(coat,.80)); ink=mix(INK,deep(coat,.30),.45)
     skew=s.get("skew",.18 if kind=="almond" else 0.)
     def T(t):
-        u=np.clip(t+skew*(1-t*t),-1,1); y=h*(1-abs(u)**s["top"])**.5; lim=h*(cut+(.22*t if s.get("ridge") else 0.)+(-.10*t*t if mood!="bright" else 0.)); return min(y,lim) if cut<1 else y
+        u=np.clip(t+skew*(1-t*t),-1,1); y=h*(1-abs(u)**s["top"])**.5
+        if s.get("arch"): return y*min(1.,cut+.13)      # people: the lid is a bow, not a bar
+        lim=h*(cut+(.22*t if s.get("ridge") else 0.)+(-.10*t*t if mood!="bright" else 0.)); return min(y,lim) if cut<1 else y
     def B(t): return -h*s.get("under",.92 if kind not in("almond",) else .80)*(1-abs(t)**s["bot"])**.5
     # the skin is faceted, an eye is not: lay a smooth bowl through the skin and draw on that
     g=np.linspace(-1.15,1.15,6); S=np.array([(u*w,v*h) for u in g for v in g]); D=np.array([np.dot(skin.cast(c+x*u*r+up*v*r,n,r*1.6)-c,n)/r for u,v in S])
@@ -245,7 +247,7 @@ def draw(M,skin,c,n,r,iris,bone,mood,H,spec=None,bones="head"):
         disc(-.05,.02,.62,.82,lambda u,v: mix(mix(iris,pale,.70*float(smooth(.05,-.75,v))),deep(iris,.34),float(np.clip(smooth(-.10,.62,v)*.9+smooth(.80,.98,np.hypot(u,v))*.8,0,1))),.05,20,(.4,.68,.86,1.))
         disc(-.03,.03,.24,.36,mix(INK*.6,deep(iris,.2),.25),.07,14)
         shine(-.22,.27,.15,sq=1.15); shine(.18,-.40,.08,g=.3)
-        band(T,lambda t:(.13 if her else .10)+(.15 if her else .11)*(1-t*t)**.5+(.10 if her else .05)*max(0,t),ink,.10,.12)
+        band(T,lambda t:(.13 if her else .10)+(.15 if her else .11)*(1-t*t)**.5+(.10 if her else .05)*max(0,t),ink,.10,.12) if not s.get("arch") else band(T,lambda t:((.105 if her else .085)+(.13 if her else .09)*(1-t*t)**.5+(.10 if her else .05)*max(0,t))*float(smooth(-1.02,-.45,t)),ink,.10,.12,14)
         P=[at(w*.88,T(.88)+.10,.10),at(w*(1.42 if her else 1.24),T(.88)+(.34 if her else .16),.06),at(w*1.03,T(1.)-.06,.07)]; put(P,[n]*3,[ink]*3,[(0,1,2)])
         band(B,lambda t:.06*(1-t*t)**.5,mix(ink,deep(coat,.6),.35),.04,.04,t0=-.35,t1=.92,up_=-1.)
         band(lambda t:T(t)+.40+.02*t,lambda t:.05*(1-t*t)**.5,deep(coat,.70),.03,.03,t0=-.75,t1=.95,b=bones)      # the crease over the lid

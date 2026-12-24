@@ -28,7 +28,7 @@ def out(f,a,y,o=(0,0),lift=0.,reach=None):
     """the outermost point of f in direction a at height y, seen from the middle o"""
     d=V(np.sin(a),0,-np.cos(a)); return f.surf(V(o[0],y,o[1]),d,reach or (.078 if abs(o[0])>.15 else .62))+d*lift
 SEC=((-1.,-.45),(-.80,.85),(.80,.85),(1.,-.45)); FINE=((-1.,-.4),(0,1.),(1.,-.4))
-def strip(p,P,N,width,thick,dye,k=1.,closed=False,w=None,line=.8,edge=.86,brush=1.,sec=None,flut=0.):
+def strip(p,P,N,width,thick,dye,k=1.,closed=False,w=None,line=.8,edge=.86,brush=1.,sec=None,flut=0.,keep=0.):
     """a band along P with its flat side to N; width and thick may change along it"""
     sec=sec or (FINE if np.max(width)<.0088 else SEC); P=np.asarray(P,float); N=norm(np.asarray(N,float)); m=len(P); W=np.ones(m)*width; H=np.ones(m)*thick; T=(np.roll(P,-1,0)-np.roll(P,1,0)) if closed else np.gradient(P,axis=0); S=norm(np.cross(norm(T),N)); N=norm(np.cross(S,norm(T))); V_=[];M=[];K=[]; q=len(sec)
     for x,h in sec: V_.append(P+S*(W*x)[:,None]+N*(H*h)[:,None]); M.append(S*x*.9+N*(.35+max(h,0))); K.append(np.full(m,edge if abs(x)>.9 else 1.))
@@ -38,7 +38,7 @@ def strip(p,P,N,width,thick,dye,k=1.,closed=False,w=None,line=.8,edge=.86,brush=
     if not closed: F+=[(0,j+1,j) for j in range(1,q-1)]+[((m-1)*q,(m-1)*q+j,(m-1)*q+j+1) for j in range(1,q-1)]
     F=np.array(F); fn=np.cross(V_[F[:,1]]-V_[F[:,0]],V_[F[:,2]]-V_[F[:,0]]); 
     if np.einsum("ij,ij->i",fn[:(q-1)*2],M[F[:(q-1)*2,0]]).sum()<0: F=F[:,::-1]
-    p.add(V_,F,M,K,(dye,) if isinstance(dye,str) else dye,(w or FIG.weights)(V_) if w is None or callable(w) else w,line=line,brush=brush,flut=flut); return p
+    p.add(V_,F,M,K,(dye,) if isinstance(dye,str) else dye,(w or FIG.weights)(V_) if w is None or callable(w) else w,line=line,brush=brush,flut=flut,keep=keep); return p
 def ring(p,f,y,width,thick,dye,k=1.,n=22,o=(0,0),tilt=0.,a0=0.,a1=TAU,wave=0.,lift=0.,w=None,**kw):
     """a band round f at height y; tilt lowers the front, a0..a1 leaves a gap"""
     full=a1-a0>TAU-.01; A=np.linspace(a0,a1,n,endpoint=not full); Y=y-tilt*np.cos(A)+wave*np.sin(A*3); P=np.array([out(f,a,h,o,lift) for a,h in zip(A,Y)]); N=f.grad(P); N=norm(N*V(1,.35,1)); return strip(p,P,N,width,thick,dye,k,full,w,**kw)

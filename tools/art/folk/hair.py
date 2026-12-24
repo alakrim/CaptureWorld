@@ -189,13 +189,13 @@ def beards():
     def tufts(h,spec,w,tone=1.):
         for x,y,dx,L,o in spec: p=chin(x,y); g=x/.075; d=V(np.sin(g),0,-np.cos(g)); h.lay(np.array([p-d*.004,p+V(dx*.3,-L*.30,0)+d*o,p+V(dx*.7,-L*.65,0)+d*o*1.15,p+V(dx,-L,0)+d*o*.55]),w,w*.55,tone=tone,taper=(.7,1.,.85,.08),up=front,bone="jaw")
     def tash(h,w=.0085,L=.046,droop=.018,curl=0.):
-        for q in(-1,1): P=[]; [P.append(HEAD.surf(V(q*(.002+L*t)*.5,1.5375-droop*t**1.5+curl*max(0,t-.6)**2*.1,-.03),norm(V(q*(.002+L*t)*.62,0,-.11)),.25)+V(q*.001,0,-.003)) for t in np.linspace(0,1,7)]; h.lay(np.array(P),w,w*.75,tone=1.04,taper=(.7,1.,.85,.08),up=front,bone="mouth")
+        for q in(-1,1): P=[]; [P.append(HEAD.surf(V(q*(.002+L*t)*.5,1.5375-droop*t**1.5+curl*max(0,t-.6)**2*.1,-.03),norm(V(q*(.002+L*t)*.62,0,-.11)),.25)+V(q*.001,0,-.0045)) for t in np.linspace(0,1,7)]; h.lay(np.array(P),w,w*.75,tone=1.04,taper=(.7,1.,.85,.08),up=front,bone="mouth")
     sides=[(q*x,y,q*-.004,L,.006) for q in(-1,1) for x,y,L in((.119,1.592,.040),(.117,1.566,.042),(.108,1.547,.040),(.093,1.531,.038),(.076,1.518,.036),(.056,1.507,.034),(.034,1.501,.032),(.012,1.499,.032))]
     h=new("short"); tufts(h,sides,.0175); tash(h,.0078,.042,.016); tufts(h,[(0,1.512,0,.020,.004)],.008,.95)
-    h=new("full",4); tufts(h,[(x,y,dx,L*(1.75 if abs(x)<.08 else 1.25 if abs(x)<.10 else 1.),.012) for x,y,dx,L,o in sides],.0225); tufts(h,[(x,1.512-.004*(k%2),0,.070+.018*(k%2),.018) for k,x in enumerate((-.050,-.026,0,.026,.050))],.0215,1.03); tash(h,.0100,.050,.020)
-    h=new("long",5); tufts(h,[(x,y,dx,L*(1.75 if abs(x)<.08 else 1.25 if abs(x)<.10 else 1.),.012) for x,y,dx,L,o in sides],.0225); tash(h,.0105,.056,.030)
+    h=new("full",4); tufts(h,[(x,y,dx,L*(1.75 if abs(x)<.08 else 1.25 if abs(x)<.10 else 1.),.012 if abs(x)<.08 else .005) for x,y,dx,L,o in sides],.0225); tufts(h,[(x,1.512-.004*(k%2),0,.070+.018*(k%2),.018) for k,x in enumerate((-.050,-.026,0,.026,.050))],.0215,1.03); tash(h,.0100,.050,.020)
+    h=new("long",5); tufts(h,[(x,y,dx,L*(1.75 if abs(x)<.08 else 1.25 if abs(x)<.10 else 1.),.012 if abs(x)<.08 else .005) for x,y,dx,L,o in sides],.0225); tash(h,.0105,.056,.030)
     for k,(x,L) in enumerate(((-.040,.135),(-.018,.170),(.018,.172),(.040,.135),(0,.190))): p=chin(x,1.508); h.lay(np.array([p,p+V(x*.1,-L*.25,-.026),p+V(-x*.1,-L*.6,-.034),p+V(-x*.45,-L,-.022)]),.024,.016,tone=1.02,taper=(.7,1.,.8,.07),up=V(0,.05,-1),bone="jaw")
-    h=new("plaited",6); tufts(h,[(x,y,dx,L*(1.6 if abs(x)<.08 else 1.25 if abs(x)<.10 else 1.),.011) for x,y,dx,L,o in sides],.0225); tash(h,.0110,.054,.024)
+    h=new("plaited",6); tufts(h,[(x,y,dx,L*(1.6 if abs(x)<.08 else 1.25 if abs(x)<.10 else 1.),.011 if abs(x)<.08 else .005) for x,y,dx,L,o in sides],.0225); tash(h,.0110,.054,.024)
     for q in(-1,1): p=chin(q*.026,1.500); plait(h,[p,p+V(q*.004,-.035,-.026),p+V(q*.003,-.080,-.026),p+V(0,-.120,-.016)],.0165,6,"jaw")
     h=new("goatee",7); tufts(h,[(x,1.504,-x*.3,.040-abs(x)*.5,.008) for x in(-.022,-.008,.008,.022)],.0125); tash(h,.0065,.034,.014)
     h=new("moustache",8); tash(h,.0125,.060,.010,1.6)
