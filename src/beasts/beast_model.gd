@@ -60,8 +60,8 @@ func setup(beast_id: String) -> void:
 	if _sh == null: _sh = load("res://shaders/beast.gdshader"); _osh = load("res://shaders/outline.gdshader"); _soft = load("res://shaders/beast_solid.gdshader"); _osoft = load("res://shaders/outline_solid.gdshader")
 	mat = ShaderMaterial.new(); mat.shader = _sh; outline = null     # _process picks the variant
 	dress_skin(mat, body, size if Game.quality > 0 else 0.0)
-	if Game.quality > 0: outline = ShaderMaterial.new(); outline.shader = _osh; outline.set_shader_parameter("scale_comp", size); mat.next_pass = outline
-	for m: MeshInstance3D in _inner.find_children("*", "MeshInstance3D", true, false): m.material_override = mat; m.visibility_range_end = 190.0; m.extra_cull_margin = size * 1.5
+	if Game.quality > 0: outline = ShaderMaterial.new(); outline.shader = _osh; outline.render_priority = -1; outline.set_shader_parameter("scale_comp", size); mat.next_pass = outline
+	for m: MeshInstance3D in _inner.find_children("*", "MeshInstance3D", true, false): m.material_override = mat; m.visibility_range_end = 190.0; m.extra_cull_margin = size * 1.5; m.lod_bias = [0.25, 0.35, 1.0][Game.quality]     # herds were drawn in full forty metres off, three times over
 	var b := {}
 	for i in skel.get_bone_count(): b[skel.get_bone_name(i)] = i
 	b_root = b.root; b_chest = b.get("chest", -1); b_neck = b.get("neck", -1); b_head = b.get("head", -1); b_jaw = b.get("jaw", -1); b_eyes = b.get("eyes", -1); b_lids = b.get("lids", -1); b_orbit = b.get("orbit", -1); b_orbit2 = b.get("orbit2", -1)

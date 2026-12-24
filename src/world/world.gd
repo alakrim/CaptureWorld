@@ -244,6 +244,7 @@ func _ready() -> void:
 	for n in ["rockp", "groundp", "clouds"]:
 		var im2 := Image.new(); im2.load_png_from_buffer(FileAccess.get_file_as_bytes("res://assets/paint/%s.bin" % n)); im2.generate_mipmaps(); _tex[n] = ImageTexture.create_from_image(im2)
 	var nz := FastNoiseLite.new(); nz.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH; nz.frequency = 0.012; nz.fractal_octaves = 4; var ni := nz.get_seamless_image(256, 256); ni.generate_mipmaps(); _tex.noise = ImageTexture.create_from_image(ni)
+	get_viewport().mesh_lod_threshold = [2.5, 2.0, 1.0][Game.quality]     # lighter meshes as soon as the change is two pixels small
 	_terrain_mat = _mat("terrain"); _water_mat = _mat("water"); _water_mat.set_shader_parameter("cloud_tex", _tex.clouds if _tex.has("clouds") else _tex.cloud)
 	for s in [2, 4, 8, 16]: _grids.append(_grid(s))
 	for s in [8, 16]: _super_mesh.append(_grid(s, 256.0))

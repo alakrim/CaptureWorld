@@ -160,6 +160,12 @@ func _ready() -> void:
 					for b in seen: if is_instance_valid(b): b.visible = not alone
 					await grab(); line += "%s prims %d draws %d" % ["world only" if alone else " | with beasts(%d)" % seen.size(), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)]
 				print(line)
+				if OS.has_environment("HERD"):     # what each beast costs, and how far off it stands
+					for b in seen: b.visible = false
+					await grab(); var none := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME); var cam := get_viewport().get_camera_3d().global_position
+					for b in seen:
+						b.visible = true; await grab(); print("budget   %-12s %5.1f m  size %.1f  %d" % [b.data.id, b.global_position.distance_to(cam), b.model.size, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) - none]); b.visible = false
+					for b in seen: b.visible = true
 				if OS.has_environment("PARTS"):
 					var groups := {}
 					for mi in Game.world.find_children("*", "GeometryInstance3D", true, false):

@@ -70,7 +70,7 @@ func make_human(n: String, into: Node3D) -> Node3D:
 	skel.set_bone_pose_scale(_b.head, Vector3.ONE * 1.08)      # a slightly larger head reads better from afar
 	motion = WardenMotion.new(self); motion.on_step = _stepped; motion.on_stroke = _stroked; return m
 static func human_mat() -> ShaderMaterial:
-	var a := ShaderMaterial.new(); a.shader = load("res://shaders/beast.gdshader"); BeastModel.dress_skin(a, "human", 1.0 if Game.quality > 0 else 0.0); if Game.quality > 0: var o := ShaderMaterial.new(); o.shader = load("res://shaders/outline.gdshader"); o.set_shader_parameter("width", 0.7); a.next_pass = o
+	var a := ShaderMaterial.new(); a.shader = load("res://shaders/beast.gdshader"); BeastModel.dress_skin(a, "human", 1.0 if Game.quality > 0 else 0.0); if Game.quality > 0: var o := ShaderMaterial.new(); o.shader = load("res://shaders/outline.gdshader"); o.render_priority = -1; o.set_shader_parameter("width", 0.7); a.next_pass = o
 	return a
 
 func _process(dt: float) -> void:
