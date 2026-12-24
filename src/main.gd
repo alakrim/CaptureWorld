@@ -14,6 +14,7 @@ var dialog: Dialog
 var npcs := []                 # {node, id, pos}, in the towns also town and stranger
 var boards := []               # task boards and signposts: {town, k, pos}
 var towns: Towns
+var finds: Finds
 var caves: Caves
 var built := []                # {node, data}
 var camp_nodes := []
@@ -47,6 +48,7 @@ func start(arrive := false) -> void:
 		W.eco.beasts.clear(); W.eco.set_process(true); W.refresh_props()
 	make_world()
 	player = Player.new(); W.add_child(player); var p: Array = Game.P.pos; player.global_position = Vector3(p[0], W.height_at(p[0], p[2]), p[2]); W.eco.persons[1] = player; Game.biome = W.biome_at(p[0], p[2])
+	if finds == null: finds = Finds.new(); finds.main = self; W.add_child(finds)
 	Game.apply_ui(); hud = HUD.new(); hud.main = self; hud.pl = player; hud.process_mode = PROCESS_MODE_PAUSABLE; ui.add_child(hud); menu = GameMenu.new(); menu.main = self; ui.add_child(menu); photo = PhotoMode.new(); photo.main = self; ui.add_child(photo); dialog = Dialog.new(); ui.add_child(dialog); moments = Moments.new(); moments.main = self; add_child(moments); dialog.on_close = func(): player.busy = false; player.talk_with = null; talking_to = ""; hud.visible = true
 	Game.leveled.connect(_on_leveled)
 	Game.journal.connect(func(e: String, _id: String, _n: float, _i: Dictionary): _crafted = _crafted or e == "craft")
@@ -272,6 +274,7 @@ func _find_use(p: Vector3) -> void:
 		_use = {"k": s.k, "v": s}; hud.hint = "Read the board" if s.k == "board" else "Follow a road"; return
 	if Game.altar != "": _use = {"k": "altar"}; hud.hint = "Kneel at the altar"; return
 	for q in pickups: if q.pos.distance_to(p) < 2.0: _use = {"k": "pick", "v": q}; hud.hint = "Take " + DB.item_name(q.item); return
+	var secret: Dictionary = finds.near(p); if not secret.is_empty(): _use = secret; hud.hint = secret.hint; return
 	for s in built: if Vector2(s.data.x - p.x, s.data.z - p.z).length() < 2.9 and s.data.id in ["campfire", "workbench", "forge", "tent", "chest", "pen", "planter"]: _use = {"k": "built", "v": s}; hud.hint = {"campfire": "Rest or cook", "workbench": "Craft", "forge": "Smelt", "tent": "Rest", "chest": "Collect camp goods", "planter": "Collect camp goods", "pen": "Look after beasts"}[s.data.id]; return
 	var box := caves.near(p); if not box.is_empty(): _use = box; hud.hint = box.hint; return
 	var q := player.nearest_prop(); if not q.is_empty(): _use = {"k": "prop", "v": q}; hud.hint = {"bush": "Pull fibre", "fern": "Pull fibre", "reeds": "Pull fibre", "berrybush": "Pick berries", "mushtree": "Pick mushrooms", "coral": "Pry clams", "crystal": "Mine crystal", "oreknob": "Mine ore", "cactus": "Cut cactus"}.get(q.type, "Break rock" if q.type.begins_with("rock") else "Chop")
@@ -292,6 +295,7 @@ func interact() -> void:
 				"pen": menu.open("Beasts")
 				_: var n := Game.collect_store(); Game.toast.emit("Collected %d goods from camp" % n if n else "Nothing has been brought in yet", Color("#e8f4d8"))
 		"prop": _gather(_use.v)
+		"find": finds.use(_use.v)
 		"cave_box": caves.use(_use.v)
 func _gather(q: Dictionary) -> void:
 	if player.act > 0.25 or Game.P.stamina < 3.0: return
@@ -502,7 +506,12 @@ func next_giver() -> String:
 			for q in DB.quests:
 				if bool(q.main) == main_line and Game.quest_available(q): return q.giver
 	return ""
+## What the compass and the charts point at. Under the ground everything outside lies beyond the way out.
 func markers() -> Array:
+	var out := _markers()
+	if Game.indoors: for m in out: if not Caves.inside(m[0]): m[0] = caves.via(m[0])
+	return out
+func _markers() -> Array:
 	var out := []; var ng := next_giver()
 	for n in npcs:
 		if n.id == ng: out.append([via(n.pos), Color("#c8f0a0")]); ng = "-"

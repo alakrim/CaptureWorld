@@ -906,6 +906,49 @@ def cave_mouth(M,rng):
     for x,z in ((-2.6,-3.75),(2.7,-3.7),(-4.0,.0),(3.95,-.4),(-1.85,-3.6),(1.9,-3.55),(3.3,3.4),(-3.4,3.6),(.3,4.75)): blades_(M,rng,(x,0,z),7)
 
 FAR=0   # set by the stand-in pass
+def cushion(M,g,v,f,seg=12,rings=(.5,.83,1.),th=.26):
+    """a thick pad of moss lying on the top of a rock, following it, its edge hanging over"""
+    T_=v[f]; fn=np.cross(T_[:,1]-T_[:,0],T_[:,2]-T_[:,0]); area=np.linalg.norm(fn,axis=1); ny=np.abs(fn[:,1])/(area+1e-9)
+    a,b,c=T_[:,0],T_[:,1],T_[:,2]
+    den=(b[:,2]-c[:,2])*(a[:,0]-c[:,0])+(c[:,0]-b[:,0])*(a[:,2]-c[:,2]); ok=np.abs(den)>1e-6
+    def top(x,z):
+        u=((b[ok,2]-c[ok,2])*(x-c[ok,0])+(c[ok,0]-b[ok,0])*(z-c[ok,2]))/den[ok]
+        w=((c[ok,2]-a[ok,2])*(x-c[ok,0])+(a[ok,0]-c[ok,0])*(z-c[ok,2]))/den[ok]
+        hit=(u>=-1e-3)&(w>=-1e-3)&(u+w<=1.001)
+        if not hit.any(): return None,0.
+        y=u*a[ok,1]+w*b[ok,1]+(1-u-w)*c[ok,1]; i=np.where(hit)[0][np.argmax(y[hit])]; return y[i],ny[ok][i]
+    up=(ny>.75)&(T_[:,:,1].mean(1)>v[:,1].max()-.8)
+    if not up.any(): return
+    o=(T_[up].mean(1)*area[up][:,None]).sum(0)/area[up].sum()
+    P=[];C=[]; y0,_=top(o[0],o[2])
+    if y0 is None: return
+    g0,g1=X("#42602a"),X("#7a9a3a")
+    P.append(V(o[0],y0+th*1.15,o[2])); C.append(mix(g0,g1,.9))
+    reach=[]
+    for k in range(seg):
+        an=k*2*np.pi/seg; d=V(np.cos(an),0,np.sin(an)); t=.1; y=y0
+        while t<3.6:
+            yy,n_=top(o[0]+d[0]*(t+.14),o[2]+d[2]*(t+.14))
+            if yy is None or n_<.55 or abs(yy-y)>.4: break
+            y=yy; t+=.14
+        reach.append(t*g.uniform(.82,1.))
+    for j,q in enumerate(rings):
+        for k in range(seg):
+            an=k*2*np.pi/seg; x,z=o[0]+np.cos(an)*reach[k]*q,o[2]+np.sin(an)*reach[k]*q; y,_=top(x,z); y=y0 if y is None else y
+            P.append(V(x,y+th*(1.05-.7*q**3)*g.uniform(.8,1.2),z)); C.append(mix(g0,g1,np.clip(1-q*.75+g.uniform(0,.45),0,1)))
+    base=1+(len(rings)-1)*seg
+    for k in range(seg):   # the drooping edge
+        an=k*2*np.pi/seg; e=P[base+k]; out=V(np.cos(an),0,np.sin(an))
+        P.append(e+out*g.uniform(.1,.19)-V(0,th*.8+g.uniform(.04,.22)*(k%2+.5),0)); C.append(g0*.82)
+    n=len(rings)+1; F=[(0,1+(k+1)%seg,1+k) for k in range(seg)]
+    for j in range(n-1):
+        for k in range(seg):
+            i,i2=1+j*seg+k,1+j*seg+(k+1)%seg; F+=[(i,i2,i2+seg),(i,i2+seg,i+seg)]
+    P=np.array(P); F=np.array(F); N=np.zeros_like(P)
+    fnn=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]); fnn*=np.where(np.einsum("ij,ij->i",fnn,P[F].mean(1)-(o-V(0,.6,0)))<0,-1,1)[:,None]
+    for i in range(3): np.add.at(N,F[:,i],fnn)
+    N=norm(N); M.add(P,M._orient(P,F,N),N,C,(0,0),uv2=_RK.COVER)
+
 def cave_rocks(M,rng):
     """big rounded boulders and shelves round the passage, as rock_a..c are built, moss and grass on top"""
     stonec=_RK.stone("#55586a","#8d897f","#bdb6a0",5.5,"#a89a80")
@@ -914,7 +957,7 @@ def cave_rocks(M,rng):
         q=mix(q,mix(*MOSS,.5+.5*np.sin(p[0]*2.1+p[2]*1.7)),smooth(.55,.9,n[1])*smooth(.8,2.,p[1])*.55)
         if abs(p[0])<2.5 and p[1]<4.0 and -2.95<p[2]<2.4: q=q*np.interp(p[2],[-2.95,-1.5,.5,2.4],[.8,.45,.2,.13])
         return q
-    g=np.random.default_rng(41); edges=[]
+    g=np.random.default_rng(41); pg=np.random.default_rng(7)
     def worn(half,big):
         """a boulder's planes: a box with its corners and upright edges well rounded off"""
         half=np.asarray(half,float); P=[]
@@ -931,35 +974,41 @@ def cave_rocks(M,rng):
                 m=norm(n+tip); P.append((m,np.dot(np.abs(m),half)*g.uniform(.82,.9)))
         if FAR: P=[(n,d) for n,d in P if max(abs(n))>.9 or n[1]>.45 and abs(n[2])>.3 or abs(n[1])<.1 and min(abs(n[0]),abs(n[2]))>.3]
         return _RK.faces_of(P,(0,0,0))
-    def put(c,half,yaw=0.,roll=0.,moss=0.,cuts=4,pitch=0.,faces=None,big=False):
+    def put(c,half,yaw=0.,roll=0.,moss=0.,cuts=4,pitch=0.,faces=None,big=False,pad=False):
         f=worn(half,big) if faces is None else faces
-        if not FAR: edges.extend(_RK.block(M,V(*c),half,g,col,yaw,pitch,roll,bevel=.34,cuts=cuts,moss=moss,paint=(-.75,1.),faces=f)); return
+        if not FAR:
+            i=len(M.v); n0=M.count; _RK.block(M,V(*c),half,g,col,yaw,pitch,roll,bevel=.46,cuts=cuts,paint=(-.75,1.),faces=f)
+            if pad: cushion(M,pg,M.v[i],M.f[i]-n0)
+            return
         R=_RK._rot(yaw,pitch,roll)
         for n,on in f:   # flat faces when far; the tops take the green of the turf they lose
             w=on@R.T+np.asarray(c,float); nn=R@n; q=np.clip([col(p,nn) for p in w],0,1)
-            if nn[1]>.62 and c[1]>1: q=np.array([mix(x,X("#557628"),.85*min(1.,moss*2)) for x in q])
+            if nn[1]>.62 and c[1]>1 and not pad: q=np.array([mix(x,X("#557628"),.6*min(1.,moss*2)) for x in q])
             face(M,w,nn,q,(-.75,1.))
+        if pad and pad!=2:
+            v=np.concatenate([on@R.T+np.asarray(c,float) for n,on in f]); F=[]; k=0
+            for n,on in f: F+=[(k,k+i,k+i+1) for i in range(1,len(on)-1)]; k+=len(on)
+            cushion(M,pg,v,np.array(F),7,(.75,1.),.22)
     # two great boulders a side, leaning on each other, and the capstone across them
     put((-3.0,1.75,-2.0),(1.24,2.4,1.5),.1,-.08,.4,big=True)
     put((-3.0,1.3,.7),(1.22,1.95,1.9),-.14,-.05,.4,big=True)
     put((2.95,1.4,-2.05),(1.14,1.95,1.45),-.12,.07,.4,big=True)
     put((3.02,1.8,.45),(1.2,2.4,1.95),.12,.1,.4,big=True)
-    put((-.15,4.5,-.55),(3.15,1.0,2.95),.015,-.06,1.,big=True)
+    put((-.15,4.5,-.55),(3.15,1.0,2.95),.015,-.06,1.,big=True,pad=True)
     for c,half in (((2.75,3.55,-.7),(.8,.6,1.5)),((-2.75,3.6,-.6),(.75,.6,1.45))): put(c,half,.1,0,0.,2)   # wedged under the capstone
     # the back: one long slope down to the ground, to lie against a hillside
     planes=[(V(0,-1,0),.4),(V(0,0,-1),-2.25),(norm(V(0,1,1.55)),(4.7+2.25*1.55)/np.hypot(1,1.55)),(V(0,1,0),4.75),
             (norm(V(-1,.42,0)),(3.75)/np.hypot(1,.42)),(norm(V(1,.45,0)),(3.7)/np.hypot(1,.45)),(V(0,0,1),4.55),
             (norm(V(-.8,.8,.7)),4.75),(norm(V(.85,.75,.6)),4.65),(norm(V(-.75,.2,1)),4.35),(norm(V(.8,.25,1)),4.3)]
-    put((0,0,0),(3.6,2.4,1.2),faces=_RK.faces_of(planes,(0,1.,3.)),moss=1.)
+    put((0,0,0),(3.6,2.4,1.2),faces=_RK.faces_of(planes,(0,1.,3.)),moss=1.,pad=True)
     # shelves and shoulders
     for c,half,yaw,roll,moss in (((-3.1,.55,-2.75),(1.0,.8,.8),.35,.05,1.),((3.05,.4,-2.85),(.9,.65,.72),-.4,-.06,1.),((-2.25,3.95,-2.55),(.95,.55,.85),.2,-.28,1.),
             ((2.2,3.55,-2.3),(1.0,.62,.95),-.25,.3,1.),((.7,5.3,-.3),(1.45,.42,1.25),.3,.06,1.),((-1.65,4.85,1.2),(1.35,.55,1.2),-.35,-.18,1.),
             ((3.05,1.05,2.35),(.85,1.25,1.0),.4,.12,.3),((-3.1,.9,2.4),(.85,1.1,1.0),-.4,-.1,.3),((.9,.75,3.95),(1.2,.6,.65),.2,.05,.5),((-2.4,2.3,2.0),(1.1,1.4,.95),.3,-.1,.6),((2.3,2.2,2.0),(1.1,1.35,.9),-.3,.1,.6)):
-        if not (FAR and (c[2]==2.0 or c[1]>3.5 and abs(c[0])>2)): put(c,half,yaw,roll,moss*.45,3)
+        if not (FAR and (c[2]==2.0 or c[1]>3.5 and abs(c[0])>2)): put(c,half,yaw,roll,moss*.45,3,pad=2 if moss==1. else False)
     if FAR: return
     for c,r in (((-2.35,.17,-3.55),.34),((2.3,.14,-3.6),.28),((3.8,.18,.6),.36),((-1.6,.2,4.35),.42),((-1.15,5.45,-2.3),.42)):
         put(c,(r,r*.7,r*.85),g.uniform(0,3),g.uniform(-.2,.2),.4 if c[1]>1 else 0.,2)
-    _RK.crest(M,g,[(p,n) for p,n in edges if p[1]>1.2],12,.36)
 
 def block(M,rng,c,half,yaw=0.,moss=0.):
     """a rough squared wall stone"""

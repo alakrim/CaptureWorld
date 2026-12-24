@@ -968,3 +968,83 @@ func typing() -> void:
 	f.editing_toggled.emit(false)
 	ok(page.position.y == 0.0, "and the page comes back")
 	page.queue_free()
+
+## The towns: what the files promise is there, and everybody does what they are for.
+func towns() -> void:
+	await boot(); calm(); var P: Dictionary = Game.P; var T: Towns = M.towns; var W: World = Game.world
+	Atlas.all()
+	for t in Towns.all():
+		for k: String in t.folk: ok(not Towns.person(k).is_empty(), t.id + " knows " + k)
+		for q in t.get("parts", []): ok(ResourceLoader.exists("res://assets/props/%s.glb" % q[0]), t.id + " part " + str(q[0]))
+		ok(Atlas.at(t.x, t.z).id == "town:" + t.id, t.id + " is a ground of its own"); ok(W.height_at(t.x, t.z) > 0.5, t.id + " stands on dry land")
+		for z in Towns.words().tasks.get(t.id, []):
+			ok(DB.quest_by_id.has("job:" + z.id), "paper " + z.id); ok(DB.beasts.has(z.target) or DB.items.has(z.target) or z.target == "any" or String(z.target).begins_with("biome:"), z.id + " target " + z.target)
+			if z.get("ground", "") != "": ok(Atlas.by_id.has(z.ground), z.id + " ground " + z.ground)
+			for i in z.reward.get("items", {}): ok(DB.items.has(i), z.id + " reward " + i)
+	for q in DB.quests:
+		if not q.id.begins_with("t"): continue
+		ok(not Towns.person(q.giver).is_empty(), q.id + " giver " + q.giver)
+		for s in q.steps: if s.type == "place": ok(not Towns.by_id(s.target).is_empty() or not Caves.by_id(s.target).is_empty() or s.target == "hearthwall", q.id + " place " + s.target); await goto(0, 360); ok(M.place_of(s) != Vector3.INF or s.target == "hearthwall", q.id + " can be shown on the map")
+	# nothing wild lives in a town, however long one stands there
+	var l: Dictionary = Towns.by_id("lanternford"); await goto(l.x, l.z); W.eco.set_process(true); await frames(240)
+	for b in W.eco.beasts: if is_instance_valid(b) and b.kind == Beast.WILD: ok(not Towns.inside(b.global_position, -6.0), b.data.id + " keeps out of Lanternford")
+	calm(); ok("lanternford" in P.get("towns", []), "walking in puts a town on the signposts"); ok(T.live.has("lanternford"), "its people are about"); await frames(120); ok(T.live.lanternford.homes.has("posy") and M.npcs.any(func(n): return n.id == "posy"), "Posy is there")
+	# papers: taken, done, handed in, and gone for some days
+	P.level = 20; var day: Array = Jobs.today("lanternford"); ok(day.size() == Jobs.PAPERS, "four papers hang there (%d)" % day.size()); ok(day == Jobs.today("lanternford"), "and stay there all day")
+	var j: Dictionary = day[0]; Game.quest_start(j.id); ok(j.id in Jobs.taken(), "a paper is taken"); ok(not Jobs.today("lanternford").any(func(x): return x.id == j.id), "and off the board")
+	P.quests[j.id].prog[0] = int(j.steps[0].count); ok(Game.quest_complete(j.id), "it can be done"); Jobs.hand_in(j.id); ok(not P.quests.has(j.id) and not j.id in P.done, "handed in"); ok(not Jobs.today("lanternford").any(func(x): return x.id == j.id), "not again today"); P.day += Jobs.AGAIN + 1
+	# soup once a day, the healer, the nursery
+	P.food = 20.0; M._soup({"id": "grubb", "node": null, "town": "lanternford", "pos": Vector3.ZERO}); ok(P.food >= 60.0, "soup feeds"); var full: float = P.food; M._soup({"id": "grubb", "node": null, "town": "lanternford", "pos": Vector3.ZERO}); ok(P.food == full, "one bowl a day"); M.player.busy = false
+	P.party = [Rules.new_beast("bramlet", 14), Rules.new_beast("bramlet", 15)]; P.party[0].hp = 1.0; M._mend({"id": "mirelle"}); ok(P.party[0].hp >= Rules.stat(P.party[0], "hp") - 0.01, "the healer mends"); M.player.busy = false
+	ok(Nursery.why_not(P.party[0], P.party[1]) != "", "strangers have no young"); for b in P.party: b.bond = 80.0
+	for i in Nursery.FEED: P.inv[i] = 50
+	ok(Nursery.why_not(P.party[0], P.party[1]) == "" and Nursery.start(P.party[0], P.party[1]), "friends do"); ok(Nursery.collect().is_empty(), "it takes two days"); P.day += 2; var young := Nursery.collect(); ok(young.get("id", "") == "bramlet" and int(young.level) == 1, "a young one comes")
+	# the merchant's counter: nothing there can be turned round for a gain
+	Trade.who = "harl"; var goods: Array = Trade.offers(int(P.day)); ok(goods.size() >= 4, "Harl has goods (%d)" % goods.size())
+	for o in goods: ok(Trade.value(o.get) <= Trade.value(o.give) * 0.9, "Harl keeps his tenth on " + o.id)
+	Trade.who = "npc_trader"
+	# signposts
+	P["towns"] = ["hearthwall", "lanternford", "fork_camp"]; M._travel("fork_camp"); await frames(2); ok(Towns.at(M.player.global_position.x, M.player.global_position.z, 8.0).get("id", "") == "fork_camp", "a signpost leads to Fork Camp"); M._travel("hearthwall"); await frames(2); ok(M.player.global_position.distance_to(W.site_pos("hearthwall")) < 45.0, "and home")
+
+## The caves: whole, lived in, worth the walk, and one finds the way out.
+func caves() -> void:
+	await boot(); calm(); var P: Dictionary = Game.P; var W: World = Game.world; var C: Caves = M.caves; P.level = 30; P.party = [Rules.new_beast("ignis", 40)]; P.active = 0; M.summon()
+	for c in Caves.all():
+		var hall := Caves.place(c, 0, 0); ok(Caves.room(hall.x, hall.z) > 2.0, c.id + " has an open mouth"); var o := Caves._bin(c); var g := Caves._grid(c)
+		var cell := func(p: Vector3) -> Vector2i: return Vector2i(int(p.x - float(o.x) + 0.5), int(p.z - float(o.z) + 0.5))
+		var goals := {"heart": c.heart, "chest": c.chest, "cache": c.cache, "elite": [c.elite.x, c.elite.z]}
+		for i in c.lairs.size(): goals["lair %d" % i] = [c.lairs[i][1], c.lairs[i][2]]; ok(DB.beasts.has(c.lairs[i][0]) and DB.beasts[c.lairs[i][0]].ecology.locomotion != "water", "%s: %s can live there" % [c.id, c.lairs[i][0]])
+		for i in c.ore.size(): goals["find %d" % i] = [c.ore[i][1], c.ore[i][2]]; ok(World.HARVEST.has(c.ore[i][0]), c.id + " can be mined: " + c.ore[i][0])
+		for k in goals:
+			var to := Caves.hold(Caves.place(c, goals[k][0], goals[k][1]), 0.8); var path := g.get_id_path(cell.call(hall), cell.call(to), true); ok(path.size() > 1 and Vector2(path[-1] - cell.call(to)).length() < 2.5, "%s: one can walk to the %s" % [c.id, k])
+			ok(Vector2(to.x - Caves.place(c, goals[k][0], 0).x, to.z - Caves.place(c, 0, goals[k][1]).z).length() < 2.0, "%s: the %s stands in the open" % [c.id, k])
+		ok(W.height_at(c.door.x, c.door.z) > 0.8 and Towns.at(c.door.x, c.door.z, 6.0).is_empty(), c.id + " mouth on dry land, outside the towns"); var before := Caves.door(c, 0, -6.0); ok(absf(before.y - Caves.door(c, 0, 0).y) < 2.2, c.id + " can be walked into")
+		# in: through the mouth on foot
+		C._busy = 0.0; await goto(before.x, before.z); ok(C.here.is_empty(), "outside " + c.id); var foot := Caves.door(c, 0, -0.5); await goto(foot.x, foot.z); await frames(3)
+		ok(C.here.get("id", "") == c.id and Caves.inside(M.player.global_position), "one walks into " + c.name); ok(Game.indoors and Game.weather_in("verdant_vale") == "clear", "no rain in there"); ok(c.id in P.get("caves", []), c.id + " is noted")
+		if C.here.is_empty(): continue
+		# nobody and nothing gets into the rock
+		for i in 60: var q := M.player.global_position + Vector3(randf_range(-60, 60), 0, randf_range(-100, 5)); var out := W.collide(q, 0.35) if Caves.room(q.x, q.z) > -1.0 else Vector3.INF; if out != Vector3.INF: ok(Caves.room(out.x, out.z) > 0.15, "%s holds at %.1f,%.1f" % [c.id, q.x, q.z])
+		await frames(30); var folk: Array = W.eco.beasts.filter(func(b): return is_instance_valid(b) and b.kind == Beast.WILD and Caves.at(b.global_position.x, b.global_position.z).get("id", "") == c.id); ok(folk.size() >= 6, "%s is lived in (%d)" % [c.id, folk.size()])
+		for b in folk: ok(b.title != "" or int(b.data.level) >= int(c.levels[0]) and int(b.data.level) <= int(c.levels[1]), "%s level %d" % [b.data.id, b.data.level])
+		# the named one guards the chest
+		var elite := C._elite(c); await goto(Caves.place(c, c.elite.x, c.elite.z + 14.0).x, Caves.place(c, c.elite.x, c.elite.z + 14.0).z); await frames(12); elite = C._elite(c); ok(elite != null and elite.title == c.elite.name, c.elite.name + " is at home")
+		var chest := Caves.place(c, c.chest[0], c.chest[1]); var had: int = Game.count("ingot"); await goto(chest.x, chest.z + 1.2); var u := C.near(M.player.global_position); ok(u.get("k", "") == "cave_box", c.id + " has a chest")
+		if elite != null and not u.is_empty(): C.use(u.v); ok(Game.count("ingot") == had, "nobody opens it under its nose"); elite._fall(M.player.companion)
+		await frames(3); ok(C._elite(c) == null, c.elite.name + " can be beaten"); u = C.near(M.player.global_position); if not u.is_empty(): C.use(u.v)
+		ok(Game.count("ingot") > had, "then it is ours"); ok(C.near(M.player.global_position).is_empty(), "and empty"); await frames(30); ok(C._elite(c) == null, "it does not come straight back"); P.day += Caves.CHEST_DAYS; ok(not C._open_now(c, "chest"), "some days later it is full again")
+		var cache := Caves.place(c, c.cache[0], c.cache[1]); await goto(cache.x, cache.z); u = C.near(Vector3(cache.x, cache.y, cache.z)); ok(not u.is_empty(), c.id + " hides something"); if not u.is_empty(): C.use(u.v)
+		P.day += 20; ok(C._open_now(c, "cache"), "a hidden place gives once"); ok(C.haul(c, "chest", false).keys().all(func(i): return DB.items.has(i)) and C.haul(c, "cache", true).keys().all(func(i): return DB.items.has(i)), "real goods in both")
+		# a companion left behind comes after along the passages
+		var far := Caves.place(c, c.heart[0], c.heart[1]); await goto(far.x, far.z); calm(); await frames(2); var pal: Beast = M.player.companion; ok(is_instance_valid(pal), "the companion came along")
+		if is_instance_valid(pal):
+			pal.global_position = Caves.place(c, 0, -3); pal._path_t = 0.0; var closest := 999.0
+			for i in 500: await frames(1); closest = minf(closest, pal.global_position.distance_to(M.player.global_position)); if closest < 6.0: break
+			ok(closest < 6.0, "%s: the companion finds its Warden (%.1f m)" % [c.id, closest])
+		# the heart ends a search
+		for q in DB.quests: for i in q.steps.size(): if q.steps[i].type == "place" and q.steps[i].target == c.id:
+			P.quests[q.id] = {"prog": []}; for s in q.steps: P.quests[q.id].prog.append(0)
+			C._t = 0.0; await frames(12); ok(int(P.quests[q.id].prog[i]) >= 1, q.id + " is answered in " + c.name); P.quests.erase(q.id)
+		ok(C.via(W.site_pos("hearthwall")).distance_to(M.player.global_position) > 0.5, "the marker leads out")
+		C._busy = 0.0; var end := Caves.place(c, 0, 9.4); await goto(end.x, end.z); await frames(3); ok(C.here.is_empty() and not Game.indoors, "and out of " + c.name); ok(M.player.global_position.distance_to(Caves.door(c, 0, -7.0)) < 3.0, "before its mouth")
+	calm()

@@ -15,7 +15,7 @@ func refresh(main: Node, pl: Player, war: bool, dt: float) -> void:
 	var hazard := ""
 	if pl.exposure > 0.02: hazard = main.hazard()
 	st = [String(P.name), int(P.level), snappedf(P.hp / Game.max_hp(), 0.005), snappedf(P.stamina / 100.0, 0.01), snappedf(P.food / 100.0, 0.01),
-		snappedf(float(P.xp) / Rules.warden_xp_for(P.level), 0.01), String(Game.biome), int(P.day), mins, weather, snappedf(pl.exposure, 0.02), hazard, Game.is_night()]
+		snappedf(float(P.xp) / Rules.warden_xp_for(P.level), 0.01), _place(), int(P.day), mins, weather, snappedf(pl.exposure, 0.02), hazard, Game.is_night()]
 	calm = not war and P.hp > Game.max_hp() - 0.5 and pl.exposure <= 0.02
 	var now := [st[1], snappedf(st[2], 0.02), snappedf(st[3], 0.05), snappedf(st[4], 0.1), st[5], calm]
 	_still = 0.0 if now != _seen else _still + dt
@@ -64,8 +64,12 @@ func _draw() -> void:
 	elif UI.has_icon("wx:" + weather): sky = "wx:" + weather
 	UI.icon(self, sky, Vector2(14, 88), 20, Color("#ffe6a0") if sky == "wx:clear" else Color("#dbe9ff"))
 	var mins: int = st[8]
-	var place := "%s  ·  Day %d  ·  %02d:%02d" % [DB.biomes[st[6]].name, st[7], mins / 60, mins % 60]
+	var place := "%s  ·  Day %d  ·  %02d:%02d" % [st[6], st[7], mins / 60, mins % 60]
 	UI.text(self, Vector2(29, 93), place, 15, UI.CREAM)
 	if st[10] > 0.02:
 		UI.bar(self, Rect2(6, 104, 96, 5), st[10], Color("#ff9a50"))
 		UI.text(self, Vector2(110, 111), st[11], 14, Color("#ffc89a"), 0, UI.bold())
+
+func _place() -> String:
+	if Game.indoors and pl != null: return str(Caves.at(pl.global_position.x, pl.global_position.z).get("name", ""))
+	return str(DB.biomes[Game.biome].name)

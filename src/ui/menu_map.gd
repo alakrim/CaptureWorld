@@ -41,7 +41,7 @@ static func build(m: GameMenu) -> void:
 			UI.text(c, Vector2(c.size.x * 0.5, 33), "a mark for the compass", 14, UI.PARCH, 1, null, false)
 			return
 		var at: Array = Game.P.way
-		var far := Vector2(at[0] - chart.main.player.global_position.x, at[1] - chart.main.player.global_position.z).length()
+		var far := Vector2(at[0] - Caves.on_map(chart.main.player.global_position).x, at[1] - Caves.on_map(chart.main.player.global_position).z).length()
 		UI.text(c, Vector2(c.size.x * 0.5, 16), str(Game.P.get("way_name", "Your mark")), 16, WAY.lightened(0.3), 1, UI.display(), false)
 		UI.text(c, Vector2(c.size.x * 0.5, 34), "%d m away" % int(far), 15, UI.CREAM, 1, null, false))
 	said.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -123,7 +123,7 @@ class Chart extends Control:
 	func _xz(v: Vector3) -> Vector2: return Vector2(v.x, v.z)
 
 	func centre_home() -> void:
-		centre = Vector2.ZERO if MenuMap.whole or main == null else _xz(main.player.global_position).limit_length(1200.0)
+		centre = Vector2.ZERO if MenuMap.whole or main == null else _xz(Caves.on_map(main.player.global_position)).limit_length(1200.0)
 		_moved()
 
 	# Everything known, the most pressing first: a mark tapped close to one lands on it.
@@ -144,7 +144,17 @@ class Chart extends Control:
 				if q.steps[i].type in ["reach", "echo"] and Game.P.quests[id].prog[i] < 1:
 					places.append([_xz(Game.world.site_pos(q.steps[i].target)), "Your task", "task"])
 					break
+			for st in q.steps:      # a place to walk to
+				if st.type != "place" or int(Game.P.quests[id].prog[q.steps.find(st)]) >= int(st.count): continue
+				var to_: Vector3 = main.place_of(st)
+				if to_ != Vector3.INF: places.append([_xz(Caves.on_map(to_)), "Your task", "task"])
 		places.append([_xz(Game.world.site_pos("hearthwall")), "Hearthwall", "home"])
+		for id in Game.P.get("towns", []):
+			var t := Towns.by_id(id)
+			if not t.is_empty(): places.append([Vector2(t.x, t.z), t.name, "town"])
+		for id in Game.P.get("caves", []):
+			var c := Caves.by_id(id)
+			if not c.is_empty(): places.append([Vector2(c.door.x, c.door.z), "%s  %d-%d" % [c.name, int(c.levels[0]), int(c.levels[1])], "cave"])
 		for q in Game.P.built:
 			if q.id in ["tent", "campfire"]: places.append([Vector2(q.x, q.z), "Your tent" if q.id == "tent" else "Your fire", "camp"])
 		for id in Game.P.get("found", []):
@@ -219,7 +229,7 @@ class Chart extends Control:
 		var ink := Color("#43321c")
 		var all := Rect2(Vector2.ZERO, size)
 		_marks.draw_texture_rect(UI.VIGNETTE, all, false, Color(0.45, 0.3, 0.1, 0.55))
-		var me := to(_xz(main.player.global_position))
+		var me := to(_xz(Caves.on_map(main.player.global_position)))
 		var taken: Array[Vector2] = []
 		var said: Array[Rect2] = [Rect2(me - Vector2(14, 14), Vector2(28, 28))]
 		var words := []
@@ -240,11 +250,13 @@ class Chart extends Control:
 				"home": _diamond(p, "campfire", Color("#ffcc6a"), 11.0)
 				"camp": _diamond(p, "build", Color("#ff9a50"), 8.0)
 				"found": _diamond(p, "pin", Color("#e8c060"), 8.0)
+				"town": _diamond(p, "campfire", Color("#ffdf9a"), 9.0)
+				"cave": _diamond(p, "pin", Color("#c0a8e8"), 8.0)
 				"altar": _diamond(p, "altar", Color("#7af0e0"), 8.0)
 			said.append(Rect2(p - Vector2(12, 12), Vector2(24, 24)))
-			if kind == "task": words.append([p, "%d m" % int(q[0].distance_to(_xz(main.player.global_position))), 14, UI.bold()])
+			if kind == "task": words.append([p, "%d m" % int(q[0].distance_to(_xz(Caves.on_map(main.player.global_position)))), 14, UI.bold()])
 			elif kind == "home" and not MenuMap.whole: words.append([p, "Hearthwall", 15, UI.display()])
-			elif kind == "found" and not MenuMap.whole: words.append([p, q[1], 14, UI.display()])
+			elif kind in ["found", "town", "cave"] and not MenuMap.whole: words.append([p, q[1], 14, UI.display()])
 		# the hunting grounds: how strong the beasts on each are, green, amber or red against the Warden's best, and its name close up
 		var best := 1
 		for b in Game.P.party: best = maxi(best, int(b.level))

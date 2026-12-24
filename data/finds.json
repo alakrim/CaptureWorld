@@ -1,0 +1,869 @@
+{
+ "finds": [
+  {
+   "id": "sec_01",
+   "kind": "cache",
+   "name": "Miller's Tin",
+   "land": "verdant_vale",
+   "lvl": [
+    1,
+    5
+   ],
+   "x": -188.0,
+   "z": 479.0,
+   "yaw": 0.79
+  },
+  {
+   "id": "sec_02",
+   "kind": "berry",
+   "name": "Gatepost Berries",
+   "land": "verdant_vale",
+   "lvl": [
+    1,
+    5
+   ],
+   "x": 69.0,
+   "z": 318.0,
+   "yaw": 0.0
+  },
+  {
+   "id": "sec_03",
+   "kind": "wall",
+   "name": "Shepherd's Niche",
+   "land": "verdant_vale",
+   "lvl": [
+    8,
+    12
+   ],
+   "x": -84.0,
+   "z": 589.0,
+   "yaw": 1.57
+  },
+  {
+   "id": "sec_04",
+   "kind": "chest",
+   "name": "Red Ledge Box",
+   "land": "verdant_vale",
+   "lvl": [
+    8,
+    12
+   ],
+   "x": 330.0,
+   "z": 60.0,
+   "yaw": -2.36
+  },
+  {
+   "id": "sec_05",
+   "kind": "tablet",
+   "name": "Backward Stone",
+   "land": "whisperwood",
+   "lvl": [
+    8,
+    12
+   ],
+   "x": 494.0,
+   "z": 432.0,
+   "yaw": 2.75
+  },
+  {
+   "id": "sec_06",
+   "kind": "lamps",
+   "name": "Sleeper's Lanterns",
+   "land": "whisperwood",
+   "lvl": [
+    15,
+    19
+   ],
+   "x": 596.0,
+   "z": 610.0,
+   "yaw": -1.18
+  },
+  {
+   "id": "sec_07",
+   "kind": "nest",
+   "name": "Silk Cradle",
+   "land": "whisperwood",
+   "lvl": [
+    22,
+    26
+   ],
+   "x": 578.0,
+   "z": 96.0,
+   "yaw": -0.79
+  },
+  {
+   "id": "sec_08",
+   "kind": "bloom",
+   "name": "Moonbell Ring",
+   "land": "whisperwood",
+   "lvl": [
+    22,
+    26
+   ],
+   "x": 789.0,
+   "z": 847.0,
+   "yaw": 2.36
+  },
+  {
+   "id": "sec_09",
+   "kind": "eddy",
+   "name": "Ferrier's Lost Creel",
+   "land": "mirror_lakes",
+   "lvl": [
+    8,
+    12
+   ],
+   "x": -362.0,
+   "z": 415.0,
+   "yaw": -2.75,
+   "shore": [
+    -360.7,
+    418.2
+   ]
+  },
+  {
+   "id": "sec_10",
+   "kind": "cache",
+   "name": "Birch Ring Cache",
+   "land": "mirror_lakes",
+   "lvl": [
+    15,
+    19
+   ],
+   "x": -555.0,
+   "z": 617.0,
+   "yaw": 1.18
+  },
+  {
+   "id": "sec_11",
+   "kind": "bloom",
+   "name": "White Lily Water",
+   "land": "mirror_lakes",
+   "lvl": [
+    15,
+    19
+   ],
+   "x": -459.0,
+   "z": 97.0,
+   "yaw": 0.79
+  },
+  {
+   "id": "sec_12",
+   "kind": "ore",
+   "name": "Crystal Root",
+   "land": "mirror_lakes",
+   "lvl": [
+    22,
+    26
+   ],
+   "x": -661.0,
+   "z": 788.0,
+   "yaw": -1.57
+  },
+  {
+   "id": "sec_13",
+   "kind": "cache",
+   "name": "Fen Offering Box",
+   "land": "gloomfen",
+   "lvl": [
+    22,
+    26
+   ],
+   "x": -942.0,
+   "z": 311.0,
+   "yaw": -1.96
+  },
+  {
+   "id": "sec_14",
+   "kind": "lamps",
+   "name": "Lamp Chain",
+   "land": "gloomfen",
+   "lvl": [
+    29,
+    33
+   ],
+   "x": -1046.0,
+   "z": 140.0,
+   "yaw": -2.36
+  },
+  {
+   "id": "sec_15",
+   "kind": "bloom",
+   "name": "Pale Orchid",
+   "land": "gloomfen",
+   "lvl": [
+    22,
+    26
+   ],
+   "x": -896.0,
+   "z": -42.0,
+   "yaw": -1.57
+  },
+  {
+   "id": "sec_16",
+   "kind": "tablet",
+   "name": "Staked Stone",
+   "land": "gloomfen",
+   "lvl": [
+    29,
+    33
+   ],
+   "x": -1106.0,
+   "z": -389.0,
+   "yaw": 2.75
+  },
+  {
+   "id": "sec_17",
+   "kind": "wall",
+   "name": "Rib Hollow",
+   "land": "sunscar_dunes",
+   "lvl": [
+    22,
+    26
+   ],
+   "x": 964.0,
+   "z": 270.0,
+   "yaw": -1.96
+  },
+  {
+   "id": "sec_18",
+   "kind": "berry",
+   "name": "Dune Fig",
+   "land": "sunscar_dunes",
+   "lvl": [
+    29,
+    33
+   ],
+   "x": 1266.0,
+   "z": 360.0,
+   "yaw": 3.14
+  },
+  {
+   "id": "sec_19",
+   "kind": "ore",
+   "name": "Red Vein",
+   "land": "sunscar_dunes",
+   "lvl": [
+    22,
+    26
+   ],
+   "x": 839.0,
+   "z": -165.0,
+   "yaw": -1.96
+  },
+  {
+   "id": "sec_20",
+   "kind": "chest",
+   "name": "Last Well Chest",
+   "land": "sunscar_dunes",
+   "lvl": [
+    36,
+    40
+   ],
+   "x": 1032.0,
+   "z": -407.0,
+   "yaw": 1.18,
+   "y": 30.34
+  },
+  {
+   "id": "sec_21",
+   "kind": "cache",
+   "name": "Mast Foot Box",
+   "land": "stormcrest",
+   "lvl": [
+    16,
+    18
+   ],
+   "x": 1.0,
+   "z": -194.0,
+   "yaw": -1.18
+  },
+  {
+   "id": "sec_22",
+   "kind": "chest",
+   "name": "Prayer Rope Perch",
+   "land": "stormcrest",
+   "lvl": [
+    16,
+    18
+   ],
+   "x": -295.0,
+   "z": -162.0,
+   "yaw": 3.14,
+   "y": 64.73
+  },
+  {
+   "id": "sec_23",
+   "kind": "nest",
+   "name": "Black Nest",
+   "land": "stormcrest",
+   "lvl": [
+    22,
+    26
+   ],
+   "x": -455.0,
+   "z": -328.0,
+   "yaw": 3.14
+  },
+  {
+   "id": "sec_24",
+   "kind": "ore",
+   "name": "Sky Iron",
+   "land": "stormcrest",
+   "lvl": [
+    22,
+    26
+   ],
+   "x": 57.0,
+   "z": -631.0,
+   "yaw": 2.75
+  },
+  {
+   "id": "sec_25",
+   "kind": "tablet",
+   "name": "Seventh Cairn",
+   "land": "frostveil",
+   "lvl": [
+    29,
+    33
+   ],
+   "x": -333.0,
+   "z": -729.0,
+   "yaw": 3.14
+  },
+  {
+   "id": "sec_26",
+   "kind": "cache",
+   "name": "Sled Cache",
+   "land": "frostveil",
+   "lvl": [
+    29,
+    33
+   ],
+   "x": -689.0,
+   "z": -537.0,
+   "yaw": 1.57
+  },
+  {
+   "id": "sec_27",
+   "kind": "wall",
+   "name": "Ice Window",
+   "land": "frostveil",
+   "lvl": [
+    36,
+    40
+   ],
+   "x": -230.0,
+   "z": -885.0,
+   "yaw": 1.18
+  },
+  {
+   "id": "sec_28",
+   "kind": "lamps",
+   "name": "Shelf Lamps",
+   "land": "frostveil",
+   "lvl": [
+    36,
+    40
+   ],
+   "x": -915.0,
+   "z": -900.0,
+   "yaw": 0.79
+  },
+  {
+   "id": "sec_29",
+   "kind": "lamps",
+   "name": "Brazier Line",
+   "land": "cinderlands",
+   "lvl": [
+    29,
+    33
+   ],
+   "x": 426.0,
+   "z": -588.0,
+   "yaw": 3.14
+  },
+  {
+   "id": "sec_30",
+   "kind": "chest",
+   "name": "Sulphur Stair",
+   "land": "cinderlands",
+   "lvl": [
+    29,
+    33
+   ],
+   "x": 208.0,
+   "z": -623.0,
+   "yaw": -1.57,
+   "y": 74.27
+  },
+  {
+   "id": "sec_31",
+   "kind": "ore",
+   "name": "Anvil Seam",
+   "land": "cinderlands",
+   "lvl": [
+    36,
+    40
+   ],
+   "x": 444.0,
+   "z": -855.0,
+   "yaw": 1.96
+  },
+  {
+   "id": "sec_32",
+   "kind": "nest",
+   "name": "White Ash Egg",
+   "land": "cinderlands",
+   "lvl": [
+    36,
+    40
+   ],
+   "x": 294.0,
+   "z": -1094.0,
+   "yaw": 0.79
+  },
+  {
+   "id": "sec_33",
+   "kind": "wall",
+   "name": "Shell Arch Cache",
+   "land": "sunken_coast",
+   "lvl": [
+    15,
+    19
+   ],
+   "x": 16.0,
+   "z": 891.0,
+   "yaw": 0.39
+  },
+  {
+   "id": "sec_34",
+   "kind": "eddy",
+   "name": "Gull Pool",
+   "land": "sunken_coast",
+   "lvl": [
+    22,
+    26
+   ],
+   "x": 138.0,
+   "z": 1180.0,
+   "yaw": -0.79,
+   "shore": [
+    139.8,
+    1178.2
+   ]
+  },
+  {
+   "id": "sec_35",
+   "kind": "berry",
+   "name": "Wreck Garden",
+   "land": "sunken_coast",
+   "lvl": [
+    15,
+    19
+   ],
+   "x": 453.0,
+   "z": 906.0,
+   "yaw": 2.75
+  },
+  {
+   "id": "sec_36",
+   "kind": "eddy",
+   "name": "Tide Eddy",
+   "land": "sunken_coast",
+   "lvl": [
+    15,
+    19
+   ],
+   "x": -320.0,
+   "z": 1294.0,
+   "yaw": 1.18,
+   "shore": [
+    -323.2,
+    1292.7
+   ]
+  },
+  {
+   "id": "sec_37",
+   "kind": "bloom",
+   "name": "Cap Ring",
+   "land": "hollow_deep",
+   "lvl": [
+    41,
+    45
+   ],
+   "x": 399.0,
+   "z": -170.0,
+   "yaw": -0.39
+  },
+  {
+   "id": "sec_38",
+   "kind": "tablet",
+   "name": "Organ Tablet",
+   "land": "hollow_deep",
+   "lvl": [
+    45,
+    49
+   ],
+   "x": 507.0,
+   "z": -100.0,
+   "yaw": 0.39
+  },
+  {
+   "id": "sec_39",
+   "kind": "wall",
+   "name": "Stair Niche",
+   "land": "hollow_deep",
+   "lvl": [
+    48,
+    52
+   ],
+   "x": 307.0,
+   "z": -388.0,
+   "yaw": -0.39
+  },
+  {
+   "id": "sec_40",
+   "kind": "eddy",
+   "name": "Blind Lake Eddy",
+   "land": "hollow_deep",
+   "lvl": [
+    52,
+    56
+   ],
+   "x": 607.0,
+   "z": -324.0,
+   "yaw": 1.57,
+   "shore": [
+    602.5,
+    -324.0
+   ]
+  }
+ ],
+ "kinds": {
+  "cache": {
+   "word": "Dig",
+   "repeat": 3,
+   "sound": "mine",
+   "gesture": "chop"
+  },
+  "chest": {
+   "word": "Open",
+   "repeat": 0,
+   "sound": "open",
+   "gesture": "pick"
+  },
+  "wall": {
+   "word": "Push",
+   "repeat": 0,
+   "sound": "place",
+   "gesture": "point"
+  },
+  "berry": {
+   "word": "Pick",
+   "repeat": 1,
+   "sound": "pick",
+   "gesture": "pick"
+  },
+  "tablet": {
+   "word": "Read",
+   "repeat": 0,
+   "sound": "open",
+   "gesture": "point"
+  },
+  "lamps": {
+   "word": "Light",
+   "repeat": 0,
+   "sound": "good",
+   "gesture": "point"
+  },
+  "nest": {
+   "word": "Look inside",
+   "repeat": 3,
+   "sound": "pick",
+   "gesture": "pick"
+  },
+  "bloom": {
+   "word": "Pick",
+   "repeat": 1,
+   "sound": "pick",
+   "gesture": "pick"
+  },
+  "eddy": {
+   "word": "Search the water",
+   "repeat": 1,
+   "sound": "splash",
+   "gesture": "pick"
+  },
+  "ore": {
+   "word": "Mine",
+   "repeat": 1,
+   "sound": "mine",
+   "gesture": "chop"
+  }
+ },
+ "loot": {
+  "cache": [
+   {
+    "stone_rough": 3,
+    "fibre": 5,
+    "wood": 5,
+    "salve": 1
+   },
+   {
+    "stone_carved": 2,
+    "ore": 4,
+    "resin": 2,
+    "cloth": 2,
+    "salve": 2
+   },
+   {
+    "stone_carved": 4,
+    "ingot": 2,
+    "crystal": 2,
+    "deep_salve": 1,
+    "wake_draught": 1
+   },
+   {
+    "stone_runed": 2,
+    "ingot": 4,
+    "crystal": 4,
+    "deep_salve": 3,
+    "light_dust": 2
+   }
+  ],
+  "chest": [
+   {
+    "cloth": 3,
+    "tough_hide": 2,
+    "feather": 3,
+    "stone_carved": 2
+   },
+   {
+    "cloth": 4,
+    "tough_hide": 4,
+    "ingot": 2,
+    "stone_carved": 3,
+    "salve": 2
+   },
+   {
+    "cloth": 5,
+    "tough_hide": 5,
+    "ingot": 3,
+    "stone_runed": 1,
+    "deep_salve": 1
+   },
+   {
+    "tough_hide": 6,
+    "ingot": 5,
+    "crystal": 4,
+    "stone_runed": 3,
+    "deep_salve": 3,
+    "sky_plume": 1
+   }
+  ],
+  "wall": [
+   {
+    "stone_carved": 2,
+    "crystal_shard": 3,
+    "honey_comb": 2
+   },
+   {
+    "stone_carved": 3,
+    "crystal_shard": 3,
+    "light_dust": 2
+   },
+   {
+    "stone_runed": 1,
+    "light_dust": 2,
+    "dream_dust": 1
+   },
+   {
+    "stone_runed": 3,
+    "light_dust": 3,
+    "dream_dust": 2
+   }
+  ],
+  "berry": [
+   {
+    "honey_comb": 3,
+    "sweet_berry": 5
+   },
+   {
+    "dream_petal": 2,
+    "honey_comb": 2
+   },
+   {
+    "dream_petal": 3,
+    "crystal_sugar": 2
+   },
+   {
+    "dream_petal": 4,
+    "crystal_sugar": 3
+   }
+  ],
+  "nest": [
+   {
+    "feather": 2,
+    "soft_fur": 1
+   },
+   {
+    "feather": 3,
+    "soft_fur": 2
+   },
+   {
+    "feather": 4,
+    "shadow_silk": 2
+   },
+   {
+    "feather": 4,
+    "shadow_silk": 3
+   }
+  ],
+  "bloom": [
+   {
+    "glow_mushroom": 3,
+    "dream_petal": 1
+   },
+   {
+    "dream_petal": 2,
+    "bitter_root": 2,
+    "glow_mushroom": 2
+   },
+   {
+    "dream_petal": 2,
+    "bitter_root": 3,
+    "light_dust": 2
+   },
+   {
+    "dream_petal": 3,
+    "light_dust": 3,
+    "dream_dust": 2
+   }
+  ],
+  "eddy": [
+   {
+    "river_minnow": 4,
+    "fibre": 3,
+    "stone_rough": 2,
+    "roast": 1
+   },
+   {
+    "river_minnow": 4,
+    "pearl_clam": 2,
+    "stone_carved": 1,
+    "shell_plate": 2
+   },
+   {
+    "pearl_clam": 3,
+    "stone_carved": 2,
+    "trail_stew": 1,
+    "scale": 3
+   },
+   {
+    "pearl_clam": 4,
+    "stone_runed": 1,
+    "trail_stew": 2,
+    "crystal_sugar": 2
+   }
+  ],
+  "ore": [
+   {
+    "ore": 5,
+    "stone": 6
+   },
+   {
+    "ore": 6,
+    "crystal": 2,
+    "stone_chip": 3
+   },
+   {
+    "ore": 8,
+    "crystal": 4,
+    "ingot": 1
+   },
+   {
+    "ore": 10,
+    "crystal": 6,
+    "ingot": 2,
+    "light_dust": 1
+   }
+  ]
+ },
+ "charm": {
+  "verdant_vale": "dawn_glass",
+  "whisperwood": "elder_seed",
+  "mirror_lakes": "dream_shell",
+  "sunscar_dunes": "geode_heart",
+  "gloomfen": "venom_gland",
+  "stormcrest": "storm_shard",
+  "frostveil": "rime_crystal",
+  "cinderlands": "cinder_core",
+  "sunken_coast": "tide_pearl",
+  "hollow_deep": "night_ink"
+ },
+ "tablets": {
+  "sec_05": {
+   "page": "The first Wardens were not picked by anyone. They were whoever walked out past the wall and came back. Oda went for water and came home three days later with a beast walking behind her. She had no stone and no rope. She said she had sat down and shared her bread, and it stayed.",
+   "hint": "Scratched underneath: three lamps stand cold, south and a little east of here. Oda would have lit them."
+  },
+  "sec_16": {
+   "page": "When the ground shook at night we understood that something under it was turning over. These were the Firstborn, the great ones the land grew over. We raised a stone where each one lies and left food on it. The shaking stopped while the food was kept up. We still argue if it was the food or the company.",
+   "hint": "Added later, in a small hand: a pale flower opens after dark, far to the south east, where the fen is deep."
+  },
+  "sec_25": {
+   "page": "We made the first bondstones at the old forge in the burnt country. A beast can break out of one and often does. We made them that way on purpose. Tove wanted them to shut tight. The rest of us would not have it, and she walked home without saying goodbye.",
+   "hint": "On the side: I left my spare things in the ice, north and east of this cairn. Bring something big to shift the stone."
+  },
+  "sec_38": {
+   "page": "We went into the Deep for crystal with every lamp we had. There were ten Firstborn, and the tenth was down there awake. It asked us to take the light away. We said one more cart. By morning our beasts did not know us. We came up, left the last cart where it stood, and we have written nine names ever since.",
+   "hint": "Cut with a knife below: north and west of here there is a stone that moves if a big friend leans on it."
+  }
+ },
+ "ruins": {
+  "ruin_toll": {
+   "name": "Old Toll House",
+   "x": -206,
+   "z": 308,
+   "yaw": -1.571,
+   "lvl": [
+    1,
+    5
+   ],
+   "first": "A cheese rind sits on the scales and it is still soft.",
+   "page": "Day book of the Toll House. Aldo Brenk, keeper. Every cart on the Vale road is weighed here and pays by the load. Seven eggs from the miller's wife, weighed twice because she asked. One goat, would not stay on the scale, let through. The roof wants doing before winter.",
+   "clue": "NOTICE. My strong room opens for a traveller who can set the scales. Heaviest pays least. Lightest pays most, since they walk slow and talk. One notch is one penny. A. Brenk.",
+   "chest": {
+    "stone_rough": 8,
+    "stone_carved": 1,
+    "salve": 3,
+    "honey_comb": 3
+   },
+   "xp": 220
+  },
+  "ruin_lodge": {
+   "name": "Charcoal Burners Lodge",
+   "x": 516,
+   "z": 202,
+   "yaw": 0.0,
+   "lvl": [
+    15,
+    19
+   ],
+   "first": "The huts still smell of smoke.",
+   "page": "Six of us burn charcoal here: the two Ferris boys, old Nan, Lise, Wat and me. The smiths at Cinderforge buy all we send. We sleep in turns, because a kiln left alone burns to ash. Wat's girl walks out from Lanternford with bread and pretends she was passing. When the third cabin caught we left in one night.",
+   "clue": "Chalked on a board: LIGHT THEM AS THE WIND FINDS THEM. First one it touches, then the next, then the last. The sparks carry on down. Do it backwards and you choke. Wat.",
+   "chest": {
+    "resin": 8,
+    "stone_carved": 3,
+    "cloth": 3,
+    "salve": 3
+   },
+   "again": {
+    "resin": 4,
+    "wood": 8
+   },
+   "xp": 520
+  }
+ }
+}

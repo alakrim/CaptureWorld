@@ -211,6 +211,20 @@ func _ready() -> void:
 			if OS.has_environment("LANTERN"): Game.P.inv["lantern"] = 1
 			for i in 7: Game.world.eco.try_spawn(M.player.global_position, true)
 			M.player.cam_pitch = v[4] if v.size() > 4 else -0.12; M.player.cam_dist = v[5] if v.size() > 5 else 3.6; await w(int(OS.get_environment("WAIT")) if OS.has_environment("WAIT") else 14)
+		"cave":
+			# cave <id> <walk|heart|elite|chest|fight|cache> : the Warden under the ground with everything on the screen
+			var c := Caves.by_id(arg); var C: Caves = M.caves; Game.P.level = 22; Game.P.party[0] = Rules.new_beast("ignirath", 22); Game.P.party[0].bond = 60.0; var what: String = a[3] if a.size() > 3 else "walk"
+			C._busy = 0.0; var f := Caves.door(c, 0, -1.0); tp(f.x, f.z, deg_to_rad(c.door.yaw + 180.0)); await w(60)
+			for q in DB.quests: if q.steps.any(func(x): return x.type == "place" and x.target == c.id): Game.quest_start(q.id)
+			if what != "walk":
+				var q := Vector2(c.heart[0], c.heart[1]); if what in ["elite", "fight"]: q = Vector2(c.elite.x, c.elite.z)
+				if what in ["chest", "cache"]: q = Vector2(c[what][0], c[what][1])
+				var goal := Caves.place(c, q.x, q.y); var from := Caves.way(goal, Caves.place(c, 0, 0)); from = goal + (from - goal).limit_length(9.0 if what == "elite" else 4.5); from = Caves.hold(from, 1.2); tp(from.x, from.z, atan2(from.x - goal.x, from.z - goal.z)); M.summon(); await w(40)
+				if what == "fight": var e: Beast = C._elite(c); if e: M.player.set_lock(e); e._engage(M.player); M.player.companion.order_target = e; M.player.companion.state = "fight"; M.player.companion.target = e
+				if what in ["chest", "cache"]: var e: Beast = C._elite(c); if e: e._fall(M.player.companion); await w(20); M._find_use(M.player.global_position); M.interact()
+			else:
+				M.player.move_in = Vector2(0, -1); await w(70); M.player.move_in = Vector2.ZERO
+			await w(int(OS.get_environment("WAIT")) if OS.has_environment("WAIT") else 40)
 		"arrive":
 			tp(95, 260, -0.7); await w(20)
 			M.summon(); M.hud.visible = false; await w(int(a[3]) if a.size() > 3 else 6)

@@ -21,9 +21,12 @@ static func by_id(id: String) -> Dictionary:
 ## The cave a spot of the far east lies in.
 static func at(x: float, z: float) -> Dictionary:
 	if x < EAST: return {}
-	if not _last.is_empty() and absf(z - float(_last.at[2])) < WIDE: return _last
-	for c in all(): if absf(z - float(c.at[2])) < WIDE: _last = c; return c
+	if not _last.is_empty() and absf(z - float(_last.at[2])) < WIDE and absf(x - float(_last.at[0])) < WIDE: return _last
+	for c in all(): if absf(z - float(c.at[2])) < WIDE and absf(x - float(c.at[0])) < WIDE: _last = c; return c
 	return {}
+## Where something under the ground is on the map of the island: at its cave's mouth.
+static func on_map(p: Vector3) -> Vector3:
+	var c := at(p.x, p.z); return p if c.is_empty() else Vector3(c.door.x, 0, c.door.z)
 static func inside(p: Vector3) -> bool: return p.x > EAST
 static func _bin(c: Dictionary) -> Dictionary:
 	if _open.has(c.id): return _open[c.id]
@@ -147,14 +150,14 @@ func _process(dt: float) -> void:
 	if Net.is_authority():      # friends may be in another cave than the one who keeps the world
 		var seen := []
 		for q in world.eco.people(): var c := at(q.global_position.x, q.global_position.z); if not c.is_empty() and not c in seen: seen.append(c); _people_the_rooms(c)
-	if not here.is_empty(): _reveal(p); _hearts(p)
+	if not here.is_empty(): _reveal(p); _hearts(p); _meet(p)
 
 ## Builds the walls when the Warden comes in, and puts them away afterwards.
 func _follow() -> void:
 	var c := at(main.player.global_position.x, main.player.global_position.z)
 	if c.get("id", "") == here.get("id", ""): return
 	if view: view.queue_free(); view = null
-	_ores = []; _nodes = {}; _guest = null; here = c; Game.indoors = not c.is_empty(); _indoors(not c.is_empty())
+	_ores = []; _nodes = {}; _guest = null; _named = ""; here = c; Game.indoors = not c.is_empty(); _indoors(not c.is_empty())
 	if c.is_empty(): return
 	view = Node3D.new(); add_child(view); view.global_position = Vector3(c.at[0], c.at[1], c.at[2])
 	for i in c.ore.size():
@@ -281,6 +284,12 @@ static func haul(c: Dictionary, k: String, first: bool) -> Dictionary:
 func _spot(c: Dictionary, l: Array) -> Vector3: return hold(place(c, l[1], l[2]), 1.0)
 ## Every room has its own dwellers, stronger the deeper it lies. Felled or befriended, they are back after some minutes,
 ## but never under the Warden's eyes.
+## Who rules a cave is named when the Warden comes before them.
+var _named := ""
+func _meet(p: Vector3) -> void:
+	var b := _elite(here)
+	if b == null or world.headless or _named == here.id or b.global_position.distance_to(p) > 17.0 or not open(p, b.global_position): return
+	_named = here.id; main.hud.name_ground(b.title, "%s of level %d" % [b.def.name, int(b.data.level)], int(b.data.level) > int(Game.active_beast().get("level", 1)) + 5); Sfx.voice(b, -4.0)
 func _people_the_rooms(c: Dictionary) -> void:
 	var now := Time.get_ticks_msec() * 0.001
 	for i in c.lairs.size():
@@ -321,7 +330,7 @@ func _hearts(p: Vector3) -> void:
 	var at_ := place(here, here.heart[0], here.heart[1]); var asked := _asked(here)
 	if asked and _guest == null and not world.headless: _guest = _make_guest(at_)
 	if asked and p.distance_to(at_) < 5.0:
-		if here.found.has("bubble") and VillageTalk.one and _guest is Villager: VillageTalk.one.say(_guest, here.found.bubble, 0.0, true)
+		if here.found.has("bubble") and VillageTalk.one and _guest is Villager: _guest.home_yaw = atan2(at_.x - p.x, at_.z - p.z); VillageTalk.one.say(_guest, here.found.bubble, 0.0, true)
 		else: Game.toast.emit(here.found.text, Color("#f4e4c0"))
 		if _guest and not _guest is Villager: var g := _guest; FX.one.after(2.2, _vanish.bind(g))
 		Game.journal.emit("place", here.id, 1, {}); Sfx.play("good", 1.0, -8.0)

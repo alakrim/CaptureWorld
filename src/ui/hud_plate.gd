@@ -35,11 +35,12 @@ func refresh(pl: Player, view: Vector2, dt: float) -> void:
 	var lv: int = t.data.level
 	var mine: int = Game.P.level
 	var danger := danger_color(lv, mine)
-	var state := {"name": t.def.name, "lv": lv, "hp": snappedf(hp, 0.005), "trail": snappedf(trail, 0.005), "els": t.def.elements,
+	var called: String = t.title if t.title != "" else t.def.name
+	var state := {"name": called, "lv": lv, "hp": snappedf(hp, 0.005), "trail": snappedf(trail, 0.005), "els": t.def.elements,
 		"rar": Rules.RARITY_COLOR[t.def.rarity], "danger": danger, "status": t.status.keys(), "echo": t.echo,
 		# breath: a second line while it runs; once it is spent, what is left of the chance
 		"winded": t.winded > 0.0, "breath": snappedf(t.winded / 5.5 if t.winded > 0.0 else (t.breath if t.state == "flee" else -1.0), 0.01)}
-	var name_w := UI.width(t.def.name, 19, UI.display())
+	var name_w := UI.width(called, 19, UI.display())
 	var w: float = 44.0 + maxf(name_w + 6.0 + 20.0 * t.def.elements.size(), 120.0)
 	var h := H + (18.0 if not t.status.is_empty() or t.winded > 0.0 else 0.0)
 	state["w"] = w
