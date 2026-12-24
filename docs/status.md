@@ -3,6 +3,10 @@
 The goal is the picture in `docs/art/style_reference.jpg`. Compare with `tools/play.sh out.jpg poster 95,262,-0.7`.
 
 ## In the game
+- Every spot of the island belongs to one of 70 hunting grounds with levels and beasts of its own (`data/zones.json`, `src/world/atlas.gd`); hunted grounds thin out and fill again. A round chart in the corner shows roads, beasts and levels (`src/ui/hud_map.gd`), the map shows all grounds.
+- The other beasts of the party stand as small faces at the edge: a tap (keys 5 to 8) changes them, in a fight too (`swap` in `src/main.gd`).
+- Trees, bushes and flowers fade in over their distant shapes instead of growing out of the ground (`soft` in `shaders/prop_body.gdshaderinc`).
+- Everybody in the village speaks in a way of their own (`src/core/voices.gd`), and the beast book is written by five of them.
 - Meadow of short turf with stands of tall grass and flower drifts; people and beasts cast a dark pool into it. Hollow Deep has its own glowing meadow.
 - Trees in separate sunlit clumps with boughs and sky between, round leafy bushes, snow pines and palms to match; stones, bushes and lone trees dot the middle distance.
 - Cliffs of one painted stone in big leaning masses. The Warden climbs them by hand and foot: every limb takes a hold in the stone as it really stands out (`tools/art/cliff_relief.py`), one can hang, climb down or along, leap up, push off, and stand on ledges.
@@ -42,13 +46,20 @@ The goal is the picture in `docs/art/style_reference.jpg`. Compare with `tools/p
 - The Warden now stands slightly broader than the figure in `docs/art/style_reference.jpg` at the same height.
 - Look at people with `SPAN=.62 EYE=1.58 tools/sheet.sh out.png 4 warden@180 ...`; `SHUT=1` closes their eyes.
 
+## Next up
+From the player's own test up to level 5:
+1. **Build the plan of the island** (`docs/WORLD_PLAN.md`): Ringward Gate, Fork Camp, Hollybank and Lanternford (the first city) first, each with the caves, ruins and secrets beside it; then Reedholm, Shell Steps and Amberquay (the capital). Every new person gets a voice of their own (`people` in `docs/world/settlements.json`, rules in `src/core/voices.gd`).
+2. **Chests, caches and named beasts** on timers: what is needed for the 40 secrets and the 10 named beasts.
+3. **Play the new levels**: the 70 grounds are checked by numbers only. Settlement levels in the plan follow the grounds; a road over the Hollow Deep (41 to 52) has to be led round it.
+4. **Text**: item, move and trait descriptions still have one voice; the people, the beast book and the landmarks are done.
+5. **Controller**: there is no button yet to change beasts (keys 5 to 8 and taps work).
+
 ## Still open
-1. **World**: the border of Vale and Stormcrest at (-144,-128) draws 442k triangles at medium, over the limit of 420k; blue patches on Frostveil's cliffs; Gloomfen's paths, the viaduct's pillars, the icefall, the rock walls of the Cinderlands.
-2. **Beasts**: no beast of the first builder is left untouched; the next pass goes by a contact sheet of all 152. Lumlet half sunk has not been looked at. Beasts at your side crowd the buttons on the right. All three first beasts now have three stages (Cisternel and Granavel were added, 152 beasts).
-3. **Budget**: the village gate (-10.3,452.4) stands at 417k and the square (2.6,372) at 411k of 420k triangles at medium, so nothing more fits there without saving elsewhere (`tools/play.sh out.jpg budget`). `tools/phone_cost.sh` measures a phone's picture.
-4. **First steps**: `tools/newcomer.sh outdir 9` plays the first minutes with stick and buttons only and writes down where it gets stuck; a real stranger has not played yet.
-5. **Real devices**: frame rate, pinch and the on-screen keyboard have not been tried on a phone; no iOS build yet. Nobody has listened to the capture sounds, the panting or the hunting drums.
-6. Windows and Linux builds are old; rebuild them before anyone plays on a computer or handheld.
+1. **World**: the border of Vale and Stormcrest at (-144,-128) draws about 450k triangles at medium, over the limit of 420k; Whisperwood (600,420) 406k.
+2. **Beasts**: Lumlet half sunk, the rider hidden behind Orrowen's tree.
+3. **First steps**: `tools/newcomer.sh outdir 9` plays the first minutes with stick and buttons only and writes down where it gets stuck.
+4. **Real devices**: frame rate, pinch and the on-screen keyboard have not been measured on a phone; no iOS build yet.
+5. Windows and Linux builds are old; rebuild them before anyone plays on a computer or handheld.
 
 ## Things to know
 - After beasts were rebuilt and imported, run `tools/shapes.sh`; a test fails otherwise.
