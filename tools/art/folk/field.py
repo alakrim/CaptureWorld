@@ -22,7 +22,7 @@ _b("jaw",(0,1.505,-.070),"head"); _b("mouth",(0,1.524,-.116),"head"); _b("nose",
 for i,q in enumerate((-1,1)): _b(f"smile{i}",(q*.024,1.524,-.108),"head"); _b(f"cheek{i}",(q*.062,1.552,-.070),"head"); _b(f"brow{i}",(q*.046,1.634,-.114),"head"); _b(f"ear{i}",(q*.112,1.585,.014),"head")
 _b("belly",(0,1.055,-.055),"spine"); _b("bust",(0,1.262,-.075),"chest")
 for i,q in enumerate((-1,1)): _b(f"lid{i}",(q*EYE[0],EYE[1],EYE[2]),"head")
-_b("gape",(0,1.5245,-.120),"head")
+_b("gape",(0,1.5245,-.120),"head"); _b("staff",(.254,.800,-.024),"hand1")      # a staff keeps upright whatever the hand does
 NAMES=list(B); IX={n:i for i,n in enumerate(NAMES)}
 DYES=["skin","blood","hair","iris","white","lash","top","top2","over","over2","leg","shoe","leather","metal","hat","accent"]
 
@@ -107,10 +107,25 @@ class Figure:
     def part(s,*names,k=None):
         """the figure, or only the parts on joints that begin with one of the names"""
         return join([(f,k or b) for f,n,b in s.p if not names or n.startswith(names)])
+    hint=None      # (points, triangles) of the cloth being baked
+    def arms(s,p,d):
+        """which points belong to an arm (d below 0: an arm is nearer). Below the armpit a sleeve hangs apart from the body, so a whole piece of cloth goes one way"""
+        a=d<0
+        if s.hint is None: return a&False      # straps, hems and buttons: cuffs ask for the arm by name
+        if len(s.hint[0])!=len(p) or not np.array_equal(s.hint[0],p): return a
+        from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
+        f=s.hint[1]; f=f[(p[f][:,:,1]<1.11).all(1)]; e=np.concatenate([f[:,:2],f[:,1:],f[:,[2,0]]]); _,c=connected_components(coo_matrix((np.ones(len(e)),(e[:,0],e[:,1])),(len(p),len(p))),False)
+        m=np.bincount(c,d+.0)/np.maximum(np.bincount(c),1); wide=np.bincount(c,np.abs(p[:,0])<.10)>0; both=wide&(np.bincount(c,np.abs(p[:,0])>.250)>4); return np.where((np.bincount(c)[c]>6)&~both[c],(m[c]<.012)&~wide[c],a&(p[:,1]>.875))
     def weights(s,p,sharp=.024,only=None):
         D=np.stack([f(p) for f,_,_ in s.p],-1); W=np.exp(-(D-D.min(-1,keepdims=True))/sharp); w=np.zeros((len(p),len(NAMES)))
+        # a cuff hangs beside the hip and yet belongs to the arm alone, and a skirt never to a hand
+        A=np.array([n.startswith(("arm","hand")) for _,n,_ in s.p]); low=smooth(1.25,1.18,p[:,1]); arm=s.arms(p,D[:,A].min(1)-D[:,~A].min(1)); W0=W.copy(); W[:,A]*=(1-low*~arm)[:,None]; W[:,~A]*=(1-low*arm)[:,None]
         for j,(f,n,_) in enumerate(s.p):
             if only is None or n.startswith(only): w[:,IX[n]]+=W[:,j]
+        if only is not None:
+            no=w.sum(1)<1e-4
+            for j,(f,n,_) in enumerate(s.p):
+                if n.startswith(only): w[no,IX[n]]+=W0[no,j]
         w/=w.sum(1,keepdims=True)+1e-12
         # a belly and a bust of their own, so that builds can differ
         g=np.exp(-(((p-B["belly"][0])/V(.105,.105,.085))**2).sum(1))*.85*(p[:,2]<.03); w=w*(1-g)[:,None]; w[:,IX["belly"]]+=g
@@ -176,8 +191,8 @@ class Piece:
         s.v.append(v); s.n.append(norm(n)); s.c.append(np.clip(k,0,2)); s.w.append(np.asarray(w,float)); s.f.append(np.asarray(f,int)+s.count); s.line.append(ones*line); s.uv.append(np.stack([ones*glow,ones*flut],1)); s.brush.append(ones*brush); s.keep.append(ones*keep); s.count+=m; return s
     def clay(s,f,cell,tris,k,dyes,w=None,**kw):
         """bake a field. k: dye amounts, or a function of (points, normals); w: joint weights, or a function of points"""
-        v,t,n=march(f,cell,tris); ww=FIG.weights(v) if w is None else (w(v) if callable(w) else w); kk=k(v,n) if callable(k) else k
-        s.add(v,t,n,kk,dyes,ww,**kw); return v,t,n
+        v,t,n=march(f,cell,tris); FIG.hint=(v,t); ww=FIG.weights(v) if w is None else (w(v) if callable(w) else w); kk=k(v,n) if callable(k) else k
+        FIG.hint=None; s.add(v,t,n,kk,dyes,ww,**kw); return v,t,n
     def arrays(s): return [np.concatenate(x) for x in(s.v,s.n,s.c,s.w,s.f,s.dye,s.line,s.uv,s.brush)]
 
 _ctx=None

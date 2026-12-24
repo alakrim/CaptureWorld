@@ -8,6 +8,7 @@ const LEN := {"throw": 0.62, "chop": 0.62, "pick": 0.75, "wave": 1.7, "point": 0
 const UPPER := 0.4001; const LOWER := 0.3856; const REACH := 0.783; const BEND := 0.0821
 var p: Player
 var feet: Footwork
+var staff := false             # a staff in the right hand
 var face: FolkFace
 var t := randf() * 30.0
 var routine := ""              # what a villager does when left alone: hammer tend gaze talk
@@ -46,7 +47,7 @@ var _ease := 0.0
 var _deck := 0.0
 var _off := true               # the legs are somewhere else than on the ground
 
-func _init(player: Player) -> void: p = player; feet = Footwork.new(player); face = FolkFace.new(player.skel)
+func _init(player: Player) -> void: p = player; feet = Footwork.new(player); face = FolkFace.new(player.skel); staff = player.skel.get_meta("staff", false)
 func play(n: String) -> void: act = n; act_t = 0.0
 func hurt(side: float) -> void: _rec_v += 6.0; _dip_v += 1.6; _side = side
 func land(fall_speed: float) -> void: _dip_v += clampf(fall_speed * 0.42, 0.6, 6.0)
@@ -181,6 +182,12 @@ func step(dt: float) -> void:
 	_look = _look.lerp(look, minf(1.0, dt * 5.0)); var tilt := pitch if tuck == 0.0 else 0.0
 	var ly := clampf(_look.x, -1.1, 1.1) + sin(t * 0.37) * 0.16 * calm + ahead * 0.55 + hy; var steady := clampf(-(tilt + cx) * 0.75, -0.7, 1.0) * (1.0 - dn)
 	_r("neck", steady * 0.4 - tuck * 0.5, -(cy + yaw) * 0.4 + ly * 0.4, 0.0); _r("head", steady * 0.6 - tuck * 0.4 + clampf(_look.y, -0.6, 0.6) + hx + (0.24 * climb if _rock else 0.0) - br * 0.01 - _rec * 0.3, -(cy + yaw) * 0.6 + ly * 0.6, -roll * 0.5 + hz + _rec * _side * 0.2)
+	var leaning := 0.0
+	if staff:      # the right hand has a staff to hold: whatever it was about to do, the left one does
+		leaning = 1.0 - maxf(ride, maxf(swim, dn))
+		if act != "" or routine != "": for l in [ax, ex, wx]: l[0] = l[1]
+		if act != "" or routine != "": az[0] = -az[1]; ay[0] = -ay[1]
+		ax[1] = lerpf(ax[1], 0.42 + ax[1] * 0.35 * mv, leaning); az[1] = lerpf(az[1], 0.20, leaning); ay[1] = lerpf(ay[1], 0.0, leaning); ex[1] = lerpf(ex[1], 0.95, leaning); wx[1] = lerpf(wx[1], -0.2, leaning)
 	for i in 2:
 		var sd := -1.0 if i == 0 else 1.0
 		if tuck > 0.0: ax[i] = lerpf(ax[i], 1.3, tuck); ex[i] = lerpf(ex[i], 1.6, tuck); az[i] *= 1.0 - tuck
@@ -188,11 +195,17 @@ func step(dt: float) -> void:
 		# a shoulder goes along when its arm reaches far forward, back or up
 		_r("coll%d" % i, 0.0, sd * (cf[i] + clampf(ax[i], -1.0, 1.4) * 0.10), sd * (cu[i] + maxf(0.0, ax[i] - 1.2) * 0.22 + maxf(0.0, absf(az[i]) - 0.9) * 0.22))
 		_r("arm%d" % i, ax[i], ay[i], az[i]); _r("arm%db" % i, ex[i]); _r("hand%d" % i, wx[i], 0.0, -sd * 0.06)
+	if staff: _hold_staff(leaning, mv)
 	_legs(hip, pitch, yaw, roll, knee, stepf, mv, run, spr, cr, air, gl, swim, ride, climb, tuck, dn, goal)
 	if _rock: for i in 2: _reach(i, _grab[i] + Vector3(0.0, -0.10, 0.075), climb)
 	if over > 0.0: _reach(1, p.skel.global_transform.affine_inverse() * (p.vault_hand + Vector3(0, 0.07, 0)), _env(p.vault, 0.0, 0.20, 0.58, 0.80))
 	face.step(dt, dn > 0.5 or _rec > 0.12 or (act == "stretch" and act_t > 0.6 and act_t < 1.7))
 
+## A staff stands upright in the hand and slides through it, so that its foot stays on the ground; in walking it swings along.
+func _hold_staff(k: float, mv: float) -> void:
+	var b := p.skel.find_bone("staff"); var H := p.skel.get_bone_global_pose(p._b.hand1); var grip := H * (p._rest.staff as Vector3)
+	var lift := 0.05 * mv * maxf(0.0, sin(feet.phase * TAU)); var tip := Basis.from_euler(Vector3(clampf(-(grip.z + 0.30) * 0.6, -0.25, 0.25) * mv, 0.0, 0.05))
+	var at := grip + tip * Vector3(0, clampf(0.79 - grip.y + lift, -0.36, 0.20) * k, 0); p.skel.set_bone_pose(b, H.affine_inverse() * Transform3D(tip.slerp(H.basis, 1.0 - k), at))
 var _over := 0.0
 ## Legs from the hips to where the feet are, or hanging, tucked and spread when there is no ground to stand on.
 func _legs(hip: Vector3, pitch: float, yaw: float, roll: float, knee: float, stepf: float, mv: float, run: float, spr: float, cr: float, air: float, gl: float, swim: float, ride: float, climb: float, tuck: float, dn: float, goal: float) -> void:

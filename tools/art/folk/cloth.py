@@ -13,11 +13,12 @@ def tube(prof,ripple=None,xc=0.,k=.006):
 def pleats(n,amp,y0,y1,phase=0.,sharp=1.):
     """folds that grow from nothing at y0 to amp at y1"""
     return lambda a,y: amp*smooth(y0,y1,y)*(np.sin(a*n+phase+.6*np.sin(a*2+phase))*.72+np.sin(a*(n*.5+1)+phase*2)*.28)
+ARMS=[i for n,i in IX.items() if n.startswith(("arm","hand"))]
 def hang(p,far=.62,shin=.55):
     """how a skirt follows: the hips at the top, more and more of each thigh below"""
     w=FIG.weights(p); y=p[:,1]; t=smooth(.94,.66,y); s=smooth(-.075,.075,p[:,0]); h=np.zeros_like(w); leg=t*far; low=smooth(.58,.30,y)*shin
     for i,k in((0,1-s),(1,s)): h[:,IX[f"leg{i}u"]]+=leg*k*(1-low); h[:,IX[f"leg{i}l"]]+=leg*k*low
-    h[:,IX["root"]]+=1-leg; b=smooth(1.02,.92,y)[:,None]; return w*(1-b)+h*b
+    h[:,IX["root"]]+=1-leg; b=smooth(1.02,.92,y)*(1-smooth(.3,.6,w[:,ARMS].sum(1))); b=b[:,None]; return w*(1-b)+h*b
 def only(*names,sharp=.024): return lambda p: FIG.weights(p,sharp,names)
 def trunk(p): return FIG.weights(p,.03,("chest","spine","root","coll","neck"))
 def yoke(p):

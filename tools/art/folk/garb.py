@@ -22,10 +22,13 @@ HIP=[(.880,.204,.160,.012),(.930,.198,.152,.010),(.985,.170,.134,.007),(1.030,.1
 def sleeve(i,end,loose=(.012,.013,.016,.012),puff=0.):
     L=limb(i); q=SIDE[i]; r=lambda k: loose[k]; P=[L["sho"],mix(L["sho"],L["elb"],.5),L["elb"],mix(L["elb"],L["wri"],.55),L["wri"]+V(0,.012,0)]; R=[.0480+r(0)+puff*.4,.0430+r(1)+puff,.0380+r(1),.0365+r(2)+puff*.3,.0285+r(3)]; f=chain(P,R,.018)
     return f.cut(Field(lambda p:p[...,1]-end,(-1,0,-1),(1,end+.05,1)),.004)
+def apart(b,end,loose=(.012,.013,.016,.012),puff=0.,gap=.017):
+    """below the armpit a body keeps clear of the sleeves that hang beside it, or an arm could not lift away"""
+    S=join([sleeve(i,end,loose,puff) for i in(0,1)],.001).grow(gap).within(Field(lambda p:p[...,1]-1.165,(-1,0,-1),(1,1.2,1)),.01); return b.cut(S,.004)
 def top_field(end=.900,loose=(.012,.013,.016,.012),hem=.900,ease=.010,puff=0.,folds=1.):
     b=join([(ell((0,1.262,.004),(.152+ease,.146,.112+ease)),.05),(ell((0,1.100,.004),(.120+ease,.125,.094+ease)),.06),(ell((0,.955,.006),(.142+ease,.100,.108+ease)),.05)]+[(cone((q*.030,1.430,.016),(q*.150,1.352,.008),.047+ease*.5,.056+ease*.5),.045) for q in SIDE]+[(cone((0,1.36,.018),(0,1.452,.014),.066,.0595),.022)],.05)
     b=b.slab(hem,1.452,.006)
-    if end is not None: b=join([b]+[(sleeve(i,end,loose,puff),JOIN(.030)) for i in(0,1)])
+    if end is not None: b=join([apart(b,end,loose,puff)]+[(sleeve(i,end,loose,puff),JOIN(.030)) for i in(0,1)])
     return b.grow(lambda p:(crease_arm(p)+crease_body(p))*folds)
 TOP=top_field(); TRUNK=top_field(None)
 arm_o=lambda i,y: (np.interp(y,(.880,1.10,1.345),[limb(i)[k][0] for k in("wri","elb","sho")]),np.interp(y,(.880,1.10,1.345),[limb(i)[k][2] for k in("wri","elb","sho")]))
@@ -91,15 +94,15 @@ def tops():
     for dy,r in((0,.0),(.014,.002)): ring(p,TOP,1.440+dy,.0105,.0110,"top",1.06+dy*4,n=16,o=(0,.014),w=trunk,lift=r-.002) if dy==0 else ring(p,TOP,1.440,.0110,.0115,"top",1.10,n=16,o=(0,.014),w=trunk,lift=.004)
     cuffs(p,f,.914,.0170,.0070,"top",1.06); ring(p,f,.915,.016,.0070,"top",1.05,w=trunk)
     # a tunic to the thigh, bordered, worn with a belt
-    p=new("tunic"); f=join([(top_field(.905,(.012,.015,.022,.024)),.01),(tube([(.700,.212,.166,.010),(.80,.206,.160,.011),(.90,.203,.156,.011),(.985,.168,.132,.007),(1.04,.134,.108,.004)],pleats(7,.10,1.0,.72)),.012)]); cloth(p,f,2500,neck_open(.105,.042),w=hang); neck_edge(p,f,.105,.042,.0110,.0048,"top2",back=False); ring(p,TOP,1.440,.0120,.0060,"top2",n=16,o=(0,.014),a0=.62,a1=TAU-.62,w=trunk); cuffs(p,f,.916,.0130,.0055,"top2"); ring(p,f,.714,.0135,.0048,"top2",n=36,w=hang,o=(0,.012))
+    p=new("tunic"); f=join([(top_field(.905,(.012,.015,.022,.024)),.01),(apart(tube([(.700,.212,.166,.010),(.80,.206,.160,.011),(.90,.203,.156,.011),(.985,.168,.132,.007),(1.04,.134,.108,.004)],pleats(7,.10,1.0,.72)),.905,(.012,.015,.022,.024)),.012)]); cloth(p,f,2500,neck_open(.105,.042),w=hang); neck_edge(p,f,.105,.042,.0110,.0048,"top2",back=False); ring(p,TOP,1.440,.0120,.0060,"top2",n=16,o=(0,.014),a0=.62,a1=TAU-.62,w=trunk); cuffs(p,f,.916,.0130,.0055,"top2"); ring(p,f,.714,.0135,.0048,"top2",n=36,w=hang,o=(0,.012))
     # a long wrapped robe with wide sleeves
-    p=new("robe"); f=join([(top_field(.955,(.018,.024,.042,.056),ease=.013),.01),(tube([(.075,.212,.200,.022),(.30,.196,.180,.016),(.60,.200,.168,.011),(.90,.200,.154,.010),(1.00,.158,.126,.006),(1.05,.133,.108,.004)],pleats(8,.10,.95,.20)),.014)]); cloth(p,f,2700,neck_open(.120,.040),w=hang); cuffs(p,f,.966,.0140,.0060,"top2")
+    p=new("robe"); f=join([(top_field(.955,(.018,.024,.042,.056),ease=.013),.01),(apart(tube([(.075,.212,.200,.022),(.30,.196,.180,.016),(.60,.200,.168,.011),(.90,.200,.154,.010),(1.00,.158,.126,.006),(1.05,.133,.108,.004)],pleats(8,.10,.95,.20)),.955,(.018,.024,.042,.056),gap=.028),.014)]); cloth(p,f,2700,neck_open(.120,.040),w=hang); cuffs(p,f,.966,.0140,.0060,"top2")
     cross(p,f,.0150)
     ring(p,f,.090,.0145,.0050,"top2",n=34,w=hang)
     # a dress with a full skirt
     p=new("dress"); f=join([(top_field(1.190,(.014,.024,.0,.0),puff=.008),.01),(tube([(.330,.252,.232,.018),(.50,.226,.204,.014),(.72,.190,.166,.010),(.90,.158,.132,.006),(.99,.128,.103,.005),(1.05,.124,.100,.004)],pleats(11,.085,.98,.36)),.010)]); cloth(p,f,2700,neck_open(.062,.060,True),w=hang); neck_edge(p,f,.062,.060,.0100,.0050,"top2",True); cuffs(p,f,1.200,.0100,.0055,"top2"); ring(p,f,.352,.0160,.0050,"top2",n=44,w=hang); ring(p,f,.392,.0045,.0040,"top2",n=44,w=hang)
     # a wrapped jacket with a broad crossed front, sleeves to the elbow
-    p=new("wrap"); f=join([(top_field(1.075,(.014,.020,.024,.0)),.01),(tube([(.830,.212,.166,.012),(.93,.200,.154,.010),(1.02,.146,.118,.005),(1.05,.134,.108,.004)],pleats(6,.05,1.0,.85)),.010)]); cloth(p,f,2100,neck_open(.110,.044),w=hang)
+    p=new("wrap"); f=join([(top_field(1.075,(.014,.020,.024,.0)),.01),(apart(tube([(.830,.212,.166,.012),(.93,.200,.154,.010),(1.02,.146,.118,.005),(1.05,.134,.108,.004)],pleats(6,.05,1.0,.85)),1.075,(.014,.020,.024,.0)),.010)]); cloth(p,f,2100,neck_open(.110,.044),w=hang)
     cross(p,f,.0165)
     cuffs(p,f,1.088,.0140,.0060,"top2")
     # banded cloth round the chest for the heat, broad over one shoulder
@@ -108,22 +111,17 @@ def tops():
     p.clay(f.grow(-.006),.0095,900,lambda v,n: np.c_[.98*tone(n),.05*(1-n[:,1]**2)],("skin","blood")); p.clay(c.grow(.004),.0095,900,kd,("top","top2"),trunk); 
     return S
 
-def hole(body,q,a,c=(.232,1.330,.004),r=(.082,.100,.110)):
-    """a point on the rim of an arm hole: where the cut leaves the cloth"""
-    P=lambda s: V(q*(c[0]-np.cos(s)*r[0]),c[1]+np.sin(s)*np.cos(a)*r[1],c[2]+np.sin(s)*np.sin(a)*r[2]); lo,hi=.0,1.6
-    for _ in range(18): m=(lo+hi)/2; lo,hi=(m,hi) if body(P(m)[None])[0]<0 else (lo,m)
-    return P(lo)
 def overs():
     S=[]
     def new(n): p=Piece(("wrap_" if n in("shawl","poncho","cape") else "" if n=="scarf" else "over_")+n); S.append(p); return p
     T=TOP.grow(.0045); B_=top_field(None,ease=.018).join(tube(HIP),.012)
     def cloth(p,f,tris,dye="over",w=None,cell=.0098,k=None): p.clay(f,cell,tris,k or (lambda v,n:tone(n,folds_arm,v)),(dye,),w or trunk)
     # a vest: open in front, bordered, with a pocket
-    edge=lambda y: .11+.30*smooth(1.20,1.44,y)+.10*smooth(1.02,.88,y); arm_cut=lambda f: f.cut(join([ell((q*.232,1.330,.004),(.082,.100,.110)) for q in SIDE]),.006)
+    edge=lambda y: .11+.30*smooth(1.20,1.44,y)+.10*smooth(1.02,.88,y); SL=join([sleeve(i,1.02,(.012,.013,.016,.012),0.) for i in(0,1)],.001).grow(.0050); arm_cut=lambda f: f.cut(SL,.003)
     p=new("vest"); body=arm_cut(B_).slab(.900,1.446,.006); f=body.cut(wedge(0,edge,.7,1.6),.004); cloth(p,f,1500); ys=np.linspace(1.425,.912,12)
     for q in SIDE: path(p,body,[(q*float(edge(np.array(y))),y) for y in ys],.0085,.0050,"over2",n=14,w=trunk)
     ring(p,body,.910,.0090,.0048,"over2",n=26,a0=.24,a1=TAU-.24,w=trunk); ring(p,body,1.438,.0085,.0050,"over2",n=14,o=(0,.014),a0=.62,a1=TAU-.62,w=trunk); pocket(p,body,.66,1.075,.026,.022,"over"); p.on(5,f)
-    for q in SIDE: P=np.array([hole(B_,q,a) for a in np.linspace(0,TAU,20,endpoint=False)]); strip(p,P,B_.grad(P),.0080,.0050,"over2",1.,True,trunk)
+    p.clay(Field(lambda q: np.maximum(np.hypot(B_(q)-.001,SL(q)+.001)-.0068,np.maximum(1.16-q[...,1],.075-np.abs(q[...,0]))),(-.32,1.14,-.2),(.32,1.47,.2)),.0062,700,lambda v,n: tone(n),("over2",),trunk)      # a border where the arm comes out
     # a laced bodice
     p=new("bodice"); body=B_.slab(.955,1.265,.006); cloth(p,body,900); ring(p,body,1.258,.0080,.0050,"over2",n=26,tilt=.012,w=trunk); ring(p,body,.962,.0080,.0050,"over2",n=26,w=trunk)
     for q in SIDE: path(p,body,[(q*.13,1.240),(q*.13,.975)],.0060,.0045,"over2",n=6,w=trunk); path(p,TOP.grow(.004),[(q*.62,1.255),(q*.72,1.36),(q*1.3,1.425),(q*2.2,1.40),(q*2.65,1.26)],.0135,.0060,"over",n=12,o=(0,.01),w=yoke)
@@ -142,7 +140,7 @@ def overs():
     # a short jacket, open, with a turned collar and long sleeves
     solid=lambda g_,ed,y: g_.cut(wedge(0,ed,0,1.6),.004).slab(y,1.5)
     def coat(low,wide,rip,tris,gap,name,sleeve_=.905,close=None):
-        p=new(name); sl=top_field(sleeve_,(.022,.023,.027,.024),ease=.021,hem=.94); rows=[(low,*wide)]+[r for r in((.55,.230,.198,.014),(.75,.218,.178,.013),(.88,.212,.168,.012),(.97,.186,.146,.008),(1.03,.160,.130,.005)) if r[0]>low+.03]; sk=tube(rows,rip); g_=join([(sl,.01),(sk,.012)]); f=g_
+        p=new(name); sl=top_field(sleeve_,(.022,.023,.027,.024),ease=.021,hem=.94); rows=[(low,*wide)]+[r for r in((.55,.230,.198,.014),(.75,.218,.178,.013),(.88,.212,.168,.012),(.97,.186,.146,.008),(1.03,.160,.130,.005)) if r[0]>low+.03]; sk=apart(tube(rows,rip),sleeve_,(.022,.023,.027,.024),gap=.026); g_=join([(sl,.01),(sk,.012)]); f=g_
         if low<.86: f=f.cut(tube([(low-.05,wide[0]-.018,wide[1]-.018,wide[2])]+[(r[0],r[1]-.018,r[2]-.018,r[3]) for r in rows[1:]],rip).slab(low-.1,.90),.004)
         ed=(lambda y: gap+.34*smooth(1.16,1.43,y)+.30*smooth(.98,low,y)) if close is None else (lambda y: np.where(y>close[1],.01+.55*smooth(close[1],1.44,y),np.where(y<close[0],.01+.42*smooth(close[0],low,y),.004))); f=f.cut(wedge(0,ed,low-.1,1.6),.004); cloth(p,f,tris,w=hang)
         for q in SIDE: path(p,g_,[(q*(float(ed(np.array(y)))+.02),y) for y in np.linspace(1.425,low+.012,14)],.0095,.0052,"over2",n=18,w=hang)
@@ -276,7 +274,7 @@ def shoes():
 def bare_foot(p,i,top):
     q=SIDE[i]; L=limb(i); f=join([(ell((q*.112,.042,.022),(.031,.038,.036)),.02),(ell((q*.114,.040,-.045),(.034,.029,.062)),.03),(cone((q*.112,.060,.010),L["ank"]+V(0,.02,0),.034,.0335),.03)]+[(cone((q*(.116+o),.024,-.105),(q*(.118+o*1.12),.020,-.140-z),r,r*.86),.010) for o,z,r in((-.026,.018,.0140),(-.008,.016,.0110),(.008,.010,.0105),(.022,.003,.0100),(.035,-.007,.0095))]+[(cone(L["ank"],L["calf"],.0365,.0580),.02),(cone(L["calf"],L["knee"],.0580,.0555),.02)]).slab(.004,top,.004); p.clay(f,.0074,620,lambda v,n: np.c_[tone(n)*.98,.06*smooth(.05,.02,v[:,1])],("skin","blood"),foot_w(i))
 def ankle(p,i,top):
-    L=limb(i); f=join([(cone((L["ank"][0],.05,L["ank"][2]),L["ank"]+V(0,.02,0),.034,.0365),.02),(cone(L["ank"],L["calf"],.0375,.0595),.02)]).slab(.05,top,.004); p.clay(f,.0100,130,lambda v,n: tone(n),("top2",),foot_w(i))
+    L=limb(i); f=join([(cone((L["ank"][0],.05,L["ank"][2]),L["ank"]+V(0,.02,0),.034,.0365),.02),(cone(L["ank"],L["calf"],.0375,.0595),.02)]).slab(.05,top,.004); p.clay(f,.0100,130,lambda v,n: tone(n),("white",),foot_w(i))
 
 def hands():
     S=[]

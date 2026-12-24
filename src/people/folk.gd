@@ -96,7 +96,7 @@ static func make(who: Variant) -> Node3D:
 		if up >= 0: sk.set_bone_parent(i, up)
 		sk.set_bone_rest(i, Transform3D(Basis(), here[i] - (here[up] if up >= 0 else Vector3.ZERO)))
 		skin.add_named_bind(bones[i][0], Transform3D(Basis.from_scale(s[0]), s[2]) * Transform3D(Basis(), -at[i]))
-	sk.reset_bone_poses(); sk.set_bone_pose_scale(sk.find_bone("gape"), Vector3(0.6, 0.001, 0.6))
+	sk.set_meta("staff", "gear_staff" in r.get("wear", [])); sk.reset_bone_poses(); sk.set_bone_pose_scale(sk.find_bone("gape"), Vector3(0.6, 0.001, 0.6))
 	var mi := MeshInstance3D.new(); mi.name = "Body"; mi.mesh = dress(wear(r)); mi.skin = skin; sk.add_child(mi); mi.skeleton = NodePath(".."); mi.material_override = paint(r); mi.extra_cull_margin = 0.5
 	root.scale = Vector3.ONE * float(r.get("tall", 1.0)); root.set_meta("recipe", r); return root
 static func recipe(who: String) -> Dictionary: open(); return people.named.get(who, {})
