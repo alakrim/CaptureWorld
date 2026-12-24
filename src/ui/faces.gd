@@ -5,7 +5,7 @@ const SIGN := {"npc_elder": "book", "npc_smith": "hammer", "npc_scout": "map", "
 
 ## The portrait of `npc` kept on `host`, or null where nothing can be drawn (the tests).
 static func of(host: Node, npc: String) -> Texture2D:
-	if DisplayServer.get_name() == "headless" or not ResourceLoader.exists("res://assets/props/%s.glb" % npc): return null
+	if DisplayServer.get_name() == "headless" or not Folk.has(npc): return null
 	var key := "face_" + npc
 	var view: SubViewport = host.get_node_or_null(key)
 	if view == null:
@@ -41,10 +41,7 @@ static func make(npc: String) -> SubViewport:
 	cam.position = Vector3(0.75, 1.68, -3.3)
 	view.add_child(cam)
 	cam.look_at_from_position(cam.position, Vector3(0, 1.53 if hat else 1.46, 0))
-	var model: Node3D = load("res://assets/props/%s.glb" % npc).instantiate()
-	view.add_child(model)
-	var mat := Player.human_mat()
-	for q: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false): q.material_override = mat
+	view.add_child(Folk.make(npc))
 	return view
 
 ## A round portrait with a brass ring; the folk's sign where there is no picture.

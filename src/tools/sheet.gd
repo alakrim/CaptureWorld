@@ -18,10 +18,9 @@ func _ready() -> void:
 	if near < 1.0: cam.size *= near; var up := float(OS.get_environment("EYE")) if OS.has_environment("EYE") else 0.85; cam.position = Vector3((cols - 1) * 1.15 * near, up - 0.25 - (rows - 1) * 1.05 * near, 20); cam.rotation = Vector3.ZERO
 	for i in ids.size():
 		if ids[i].begins_with("warden") or ids[i].begins_with("npc_"):      # people: name@degrees, 0 = seen from behind
-			var who := ids[i].split("@"); var h: Node3D = load("res://assets/props/%s.glb" % who[0]).instantiate(); add_child(h); h.position = Vector3((i % cols) * 2.3 * near, -(i / cols) * 2.1 * near - 0.25, 0); h.rotation_degrees.y = float(who[1]) if who.size() > 1 else 0.0; h.scale = Vector3.ONE * 1.04
-			for mi in h.find_children("*", "MeshInstance3D", true, false): mi.material_override = Player.human_mat()
+			var who := ids[i].split("@"); var h := Folk.make(who[0]); add_child(h); h.position = Vector3((i % cols) * 2.3 * near, -(i / cols) * 2.1 * near - 0.25, 0); h.rotation_degrees.y = float(who[1]) if who.size() > 1 else 0.0; h.scale = Vector3.ONE * 1.04
 			if OS.has_environment("SHUT"):
-				for sk: Skeleton3D in h.find_children("*", "Skeleton3D", true, false): sk.set_bone_pose_scale(sk.find_bone("eyes"), Vector3.ONE * 0.001)
+				var sk: Skeleton3D = h.get_node("Bones"); for e in ["eye0", "eye1"]: sk.set_bone_pose_scale(sk.find_bone(e), Vector3.ONE * 0.001)
 			continue
 		if ":" in ids[i]:      # a beast at rest: id:pose@degrees, on a green floor line
 			var w := ids[i].split("@"); var q := w[0].split(":"); var b := BeastModel.new(); add_child(b); b.setup(q[0]); b.position = Vector3((i % cols) * 2.3, -(i / cols) * 2.1, 0); b.rotation_degrees.y = float(w[1]) if w.size() > 1 else 132.0; b.scale = Vector3.ONE * 0.95 / b.size; b.pose = q[1]
@@ -40,7 +39,7 @@ func bad_arg(arg: String) -> String:
 	var at := arg.split("@")
 	if at.size() > 2 or (at.size() == 2 and not at[1].is_valid_float()): return "write degrees as @number"
 	if arg.begins_with("warden") or arg.begins_with("npc_"):
-		return "" if ResourceLoader.exists("res://assets/props/%s.glb" % at[0]) else "no person of that name in assets/props"
+		return "" if Folk.has(at[0]) else "no person of that name in data/people.json"
 	var q := at[0].split(":")
 	if not DB.beasts.has(q[0]) or not ResourceLoader.exists("res://assets/beasts/%s.glb" % q[0]): return "unknown beast id"
 	if q.size() == 1: return "" if at.size() == 1 else "degrees need a pose: id:pose@degrees"

@@ -234,7 +234,7 @@ class SizeChip extends Control:
 			_flat = StandardMaterial3D.new()
 			_flat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 			_flat.albedo_color = Color("#fff2cc")
-			_man = load("res://assets/props/warden.glb").instantiate()
+			_man = Folk.make("warden")
 			_vp.add_child(_man)
 			for q: MeshInstance3D in _man.find_children("*", "MeshInstance3D", true, false): q.material_override = _flat
 		if _beast:

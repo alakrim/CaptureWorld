@@ -108,9 +108,14 @@ def tops():
     p.clay(f.grow(-.006),.0095,900,lambda v,n: np.c_[.98*tone(n),.05*(1-n[:,1]**2)],("skin","blood")); p.clay(c.grow(.004),.0095,900,kd,("top","top2"),trunk); 
     return S
 
+def hole(body,q,a,c=(.232,1.330,.004),r=(.082,.100,.110)):
+    """a point on the rim of an arm hole: where the cut leaves the cloth"""
+    P=lambda s: V(q*(c[0]-np.cos(s)*r[0]),c[1]+np.sin(s)*np.cos(a)*r[1],c[2]+np.sin(s)*np.sin(a)*r[2]); lo,hi=.0,1.6
+    for _ in range(18): m=(lo+hi)/2; lo,hi=(m,hi) if body(P(m)[None])[0]<0 else (lo,m)
+    return P(lo)
 def overs():
     S=[]
-    def new(n): p=Piece("over_"+n); S.append(p); return p
+    def new(n): p=Piece(("wrap_" if n in("shawl","poncho","cape") else "" if n=="scarf" else "over_")+n); S.append(p); return p
     T=TOP.grow(.0045); B_=top_field(None,ease=.018).join(tube(HIP),.012)
     def cloth(p,f,tris,dye="over",w=None,cell=.0098,k=None): p.clay(f,cell,tris,k or (lambda v,n:tone(n,folds_arm,v)),(dye,),w or trunk)
     # a vest: open in front, bordered, with a pocket
@@ -118,6 +123,7 @@ def overs():
     p=new("vest"); body=arm_cut(B_).slab(.900,1.446,.006); f=body.cut(wedge(0,edge,.7,1.6),.004); cloth(p,f,1500); ys=np.linspace(1.425,.912,12)
     for q in SIDE: path(p,body,[(q*float(edge(np.array(y))),y) for y in ys],.0085,.0050,"over2",n=14,w=trunk)
     ring(p,body,.910,.0090,.0048,"over2",n=26,a0=.24,a1=TAU-.24,w=trunk); ring(p,body,1.438,.0085,.0050,"over2",n=14,o=(0,.014),a0=.62,a1=TAU-.62,w=trunk); pocket(p,body,.66,1.075,.026,.022,"over"); p.on(5,f)
+    for q in SIDE: P=np.array([hole(B_,q,a) for a in np.linspace(0,TAU,20,endpoint=False)]); strip(p,P,B_.grad(P),.0080,.0050,"over2",1.,True,trunk)
     # a laced bodice
     p=new("bodice"); body=B_.slab(.955,1.265,.006); cloth(p,body,900); ring(p,body,1.258,.0080,.0050,"over2",n=26,tilt=.012,w=trunk); ring(p,body,.962,.0080,.0050,"over2",n=26,w=trunk)
     for q in SIDE: path(p,body,[(q*.13,1.240),(q*.13,.975)],.0060,.0045,"over2",n=6,w=trunk); path(p,TOP.grow(.004),[(q*.62,1.255),(q*.72,1.36),(q*1.3,1.425),(q*2.2,1.40),(q*2.65,1.26)],.0135,.0060,"over",n=12,o=(0,.01),w=yoke)
@@ -165,6 +171,13 @@ def overs():
     p.uv[-1][:,1]=smooth(1.15,.35,p.v[-1][:,1])*.5; p.on(7,g.cut(wedge(0,ed,.2,1.6),.004).slab(1.26,1.5),.040); ring(p,g,.308,.0130,.0070,"over2",n=30,a0=2.03,a1=TAU-2.03,w=cape_w,flut=.5)
     for q in SIDE: path(p,g,[(q*(float(ed(np.array(y)))+.03),y) for y in np.linspace(1.43,.316,14)],.0105,.0052,"over2",n=16,w=cape_w)
     ring(p,g,1.440,.0145,.0085,"over2",n=16,o=(0,.014),a0=.42,a1=TAU-.42,w=trunk); path(p,TOP.grow(.010),[(-.55,1.405),(0,1.380),(.55,1.405)],.0070,.0060,"over2",n=8,w=trunk); [knob(p,out(g,q*.62,1.402),(q*.5,.2,-1),.0155,"metal",w=trunk) for q in SIDE]
+    # two long bands from the neck to the knee, as healers wear them
+    p=new("stole"); g=join([(top_field(None,ease=.022),.01),(tube([(.36,.216,.192,.018),(.60,.212,.180,.013),(.90,.212,.166,.012),(1.00,.170,.138,.008),(1.05,.148,.122,.006)]),.014)])
+    for q in SIDE:
+        path(p,g,[(q*2.6,1.436),(q*1.2,1.428),(q*.62,1.35),(q*.46,1.20),(q*.44,1.02),(q*.40,.80),(q*.40,.44)],np.interp(np.linspace(0,1,22),(0,.3,1),(.024,.032,.036)),.0060,"over",n=22,o=(0,.010),w=hang)
+        for y,h in((.475,.010),(.505,.004)): P=[out(g,q*.40+x,y,lift=.004) for x in(-.18,0,.18)]; strip(p,P,g.grad(np.array(P)),h,.0042,"over2",w=hang)
+        c=out(g,q*.42,.60,lift=.006); knob(p,c,g.grad(c[None])[0],.0150,"over2",1.,.35,8,w=hang)
+    p.on(5)
     # a scarf wound round the neck
     p=new("scarf"); scarf(p)
     return S
@@ -174,10 +187,10 @@ def rim(p,g,wd,y0,y1,dye,k=1.04):
     """a hem round the free edge of an apron"""
     ys=np.linspace(y1,y0,12); a=float(wd(np.array(y0))); pts=[(-float(wd(np.array(y))),y) for y in ys]+[(x,y0) for x in np.linspace(-a,a,9)[1:-1]]+[(float(wd(np.array(y))),y) for y in ys[::-1]]
     P=np.array([out(g,a,y) for a,y in pts]); strip(p,P,g.grad(P),.0070,.0045,dye,k,w=hang); path(p,g,[(-float(wd(np.array(y1))),y1),(float(wd(np.array(y1))),y1)],.0085,.0050,dye,k,n=8,w=trunk)
-def scarf(p,dye="over"):
+def scarf(p,dye="accent"):
     for turn,(y,r,off) in enumerate(((1.435,.030,.010),(1.468,.025,.004))):
         A=np.linspace(0,TAU,16,endpoint=False); P=np.array([V(np.sin(a)*(.078+off),y-.020*np.cos(a)+.006*np.sin(a*2+turn*2),-np.cos(a)*(.082+off)+.010) for a in A]); N=[norm(V(np.sin(a),.15,-np.cos(a))) for a in A]; strip(p,P,N,r,.020,dye,1.0+.06*turn,True,trunk,sec=((-1.,-.6),(-.8,.45),(-.25,.95),(.35,.9),(.85,.4),(1.,-.6)))
-    P=np.array([out(TOP,a,y,lift=l) for a,y,l in((.34,1.430,.030),(.36,1.385,.024),(.34,1.30,.016),(.33,1.21,.014),(.32,1.12,.012))]); strip(p,P,TOP.grad(P),np.array((.022,.026,.031,.034,.036)),.0085,dye,.96,w=trunk); strip(p,P[-1:]+np.array([[0,.012,-.004],[0,.002,-.004]]),TOP.grad(P[-2:]),.037,.0070,"over2",1.,w=trunk)
+    P=np.array([out(TOP,a,y,lift=l) for a,y,l in((.34,1.430,.030),(.36,1.385,.024),(.34,1.30,.016),(.33,1.21,.014),(.32,1.12,.012))]); strip(p,P,TOP.grad(P),np.array((.022,.026,.031,.034,.036)),.0085,dye,.96,w=trunk); strip(p,P[-1:]+np.array([[0,.012,-.004],[0,.002,-.004]]),TOP.grad(P[-2:]),.037,.0070,dye,.80,w=trunk); p.on(7.2)
 def fur(p,P,r,dye,w,closed=True):
     """a soft roll of fur: tufts one behind the other"""
     P=np.asarray(P,float); m=len(P); c=P.mean(0); Q=np.concatenate([P,P[:1]]) if closed else P; f=chain(Q,[r*(.94+.10*(i%2)) for i in range(len(Q))],.012); L=np.linalg.norm(np.diff(P,axis=0),axis=1).sum()

@@ -105,7 +105,13 @@ def mouth(name="mouth",wide=.0215,curve=.10):
     P=[(0,top-ry*.80,z-.0009)]+[(np.cos(a)*.0088,top-ry*.86+np.sin(a)*.0030,z-.0008) for a in np.linspace(0,2*np.pi,10,endpoint=False)]; lay(P,[(0,1+k,1+(k+1)%10) for k in range(10)],[(.95,.10,0)]*11,("blood","white","lash"))
     return p
 
+def lines():
+    """the years: beside the eyes, under them, from the nose down past the mouth"""
+    p=Piece("lines")
+    for q in(-1,1):
+        for pts,w in((((.019,1.5600),(.031,1.5480),(.036,1.5330),(.035,1.5220)),.0011),(((.030,1.5610),(.044,1.5570),(.058,1.5610)),.0009),(((.0865,1.5930),(.0945,1.5975)),.0008),(((.0865,1.5870),(.0950,1.5850)),.0008)): ribbon(p,HEAD,[(q*x,y) for x,y in pts],w,("skin","blood"),(.62,.10),face_weights,.0012)
+    ribbon(p,HEAD,[(x,1.6640-.0025*np.cos(x*60)) for x in np.linspace(-.036,.036,7)],.0008,("skin","blood"),(.72,.06),face_weights,.0012); return p
 def pieces():
-    out=[head(),mouth()]
+    out=[head(),mouth(),lines()]
     out+=[draw_eyes("eyes_calm",.0312,"calm",False),draw_eyes("eyes_bright",.0338,"calm",True),draw_eyes("eyes_gentle",.0312,"gentle",True),draw_eyes("eyes_keen",.0300,"gentle",False,slant=.10),draw_eyes("eyes_old",.0285,"sleepy",False)]
     return out+[brows(k) for k in BROWS]

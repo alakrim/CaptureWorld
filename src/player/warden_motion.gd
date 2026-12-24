@@ -8,6 +8,7 @@ const LEN := {"throw": 0.62, "chop": 0.62, "pick": 0.75, "wave": 1.7, "point": 0
 const UPPER := 0.4001; const LOWER := 0.3856; const REACH := 0.783; const BEND := 0.0821
 var p: Player
 var feet: Footwork
+var face: FolkFace
 var t := randf() * 30.0
 var routine := ""              # what a villager does when left alone: hammer tend gaze talk
 var look := Vector2.ZERO       # wanted head yaw and pitch towards something interesting
@@ -45,7 +46,7 @@ var _ease := 0.0
 var _deck := 0.0
 var _off := true               # the legs are somewhere else than on the ground
 
-func _init(player: Player) -> void: p = player; feet = Footwork.new(player)
+func _init(player: Player) -> void: p = player; feet = Footwork.new(player); face = FolkFace.new(player.skel)
 func play(n: String) -> void: act = n; act_t = 0.0
 func hurt(side: float) -> void: _rec_v += 6.0; _dip_v += 1.6; _side = side
 func land(fall_speed: float) -> void: _dip_v += clampf(fall_speed * 0.42, 0.6, 6.0)
@@ -190,7 +191,7 @@ func step(dt: float) -> void:
 	_legs(hip, pitch, yaw, roll, knee, stepf, mv, run, spr, cr, air, gl, swim, ride, climb, tuck, dn, goal)
 	if _rock: for i in 2: _reach(i, _grab[i] + Vector3(0.0, -0.10, 0.075), climb)
 	if over > 0.0: _reach(1, p.skel.global_transform.affine_inverse() * (p.vault_hand + Vector3(0, 0.07, 0)), _env(p.vault, 0.0, 0.20, 0.58, 0.80))
-	p.skel.set_bone_pose_scale(p._b.eyes, Vector3.ONE * (0.001 if dn > 0.5 or fmod(t, 3.7) < 0.12 or _rec > 0.12 or (act == "stretch" and act_t > 0.6 and act_t < 1.7) else 1.0))      # shut: the closed lids lie behind
+	face.step(dt, dn > 0.5 or _rec > 0.12 or (act == "stretch" and act_t > 0.6 and act_t < 1.7))
 
 var _over := 0.0
 ## Legs from the hips to where the feet are, or hanging, tucked and spread when there is no ground to stand on.

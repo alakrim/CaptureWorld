@@ -17,35 +17,21 @@ var _greeted := false
 var _idle := 0.0
 var _stuck := 0.0
 var _umbrella: Node3D
-var _skin: Array = []          # [mesh instance, full mesh, lighter stand-in]
 var _line: Material
 var _lod := -1
-static var _stand_ins := {}
 
 func _ready() -> void:
 	model = make_human(look, self); yaw = home_yaw
 	_line = mat.next_pass
-	for q: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false): _skin.append([q, q.mesh, _stand_in(q.mesh)])
 
-## The same person with about a quarter of the triangles, for beyond a dozen paces.
-static func _stand_in(m: Mesh) -> Mesh:
-	if not _stand_ins.has(m):
-		var a := m.surface_get_arrays(0); var im := ImporterMesh.new(); im.add_surface(Mesh.PRIMITIVE_TRIANGLES, a); im.generate_lods(25.0, 60.0, [])
-		var n := im.get_surface_lod_count(0)
-		if n > 1:
-			a[Mesh.ARRAY_INDEX] = im.get_surface_lod_indices(0, 1); var out := ArrayMesh.new(); out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, (m as ArrayMesh).surface_get_format(0)); _stand_ins[m] = out
-		else: _stand_ins[m] = m
-	return _stand_ins[m]
-
-## Full shape close by, the stand-in from 14 m, and no ink line beyond 18 m.
+## No ink line beyond 18 m; the lighter shapes for the distance are in the mesh itself.
 func _near_or_far() -> void:
 	var cam := get_viewport().get_camera_3d()
 	if cam == null: return
 	var d := cam.global_position.distance_to(global_position)
-	var l := 0 if d < 14.0 else (1 if d < 18.0 else 2)
+	var l := 0 if d < 18.0 else 1
 	if l == _lod: return
-	_lod = l; mat.next_pass = _line if l < 2 else null
-	for s in _skin: s[0].mesh = s[1] if l == 0 else s[2]
+	_lod = l; mat.next_pass = _line if l == 0 else null
 
 func walking() -> bool: return not route.is_empty()
 
@@ -71,6 +57,8 @@ func _process(dt: float) -> void:
 	yaw = lerp_angle(yaw, face, minf(1.0, dt * 5.0)); model.rotation.y = yaw
 	# they keep at their work while the Warden passes: a wave, a turn of the head
 	var busy := speed_now == 0.0 and not walking() and not near
+	motion.face.mood = "happy" if mine or near else ("tired" if Game.is_night() else "calm")
+	motion.face.talk = speaking or (mine and Game.world.main.dialog.writing())
 	motion.routine = "talk" if mine or speaking else (work if busy and act <= 0.0 and work != "feed" else ("pull" if pulling and speed_now > 0.0 else ""))
 	if d.length() < 7.0 and not _greeted and not mine:
 		_greeted = true

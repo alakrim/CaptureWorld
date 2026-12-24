@@ -134,6 +134,8 @@ def things():
     for i,q in enumerate(SIDE):
         c=V(q*.0480,1.590,-.1405); A=np.linspace(0,TAU,16,endpoint=False); strip(p,[c+V(np.cos(g)*.0345,np.sin(g)*.0320,.0045*np.cos(g)*q*1.6) for g in A],[V(np.cos(g)*.4,np.sin(g)*.4,-1) for g in A],.0034,.0034,"metal",.9,True,_head); P=[c+V(q*.034,.006,.006),V(q*.112,1.602,-.080),V(q*.128,1.604,-.010),V(q*.127,1.594,.016)]; strip(p,P,[(q,0,-.5),(q,0,-.3),(q,0,0),(q,0,0)],.0030,.0030,"metal",.85,w=_head)
     strip(p,[V(-.0145,1.594,-.1400),V(0,1.5985,-.1450),V(.0145,1.594,-.1400)],[(0,.2,-1)]*3,.0030,.0030,"metal",.9,w=_head)
+    # a feather behind the ear
+    p=new("feather"); q=V(.116,1.655,.045); P=[q,q+V(.020,.045,.030),q+V(.030,.100,.062),q+V(.024,.150,.104)]; strip(p,P,[(1,.2,-.35)]*4,np.array((.004,.017,.019,.003)),.0036,"accent",np.array((.9,1.,1.12,1.25)),w=_head); strip(p,[x+V(.004,0,-.001) for x in P],[(1,.2,-.35)]*4,.0022,.0040,"white",.9,w=_head,line=.2)
     # beads and rings
     p=new("necklace"); A=np.linspace(-1.9,1.9,15); P=[out(TOP.grow(.004),a*.55,1.435-.105*(1-(abs(a)/1.9)**1.6),(0,.010),.003) for a in A]; strip(p,P,TOP.grad(np.array(P)),.0034,.0034,"leather",.8,w=trunk); [knob(p,q,TOP.grad(q[None])[0],r,d,1.,.9,8,w=trunk) for q,r,d in((P[7],.0155,"accent"),(P[5],.0095,"metal"),(P[9],.0095,"metal"),(P[6],.0085,"accent"),(P[8],.0085,"accent"))]
     p=new("earrings"); [knob(p,V(q*.127,1.552,.012),(q,0,-.4),.0085,"metal",1.05,.9,8,w=lambda v,i=i: _one(v,f"ear{i}")) for i,q in enumerate(SIDE)]

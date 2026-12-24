@@ -69,10 +69,10 @@ var model: Node3D
 func _ready() -> void:
 	model = make_human(Game.P.look, self); cam = Camera3D.new(); cam.fov = 55; cam.near = 0.1; cam.far = 2600.0; cam.top_level = true; add_child(cam); cam.make_current(); yaw = 0.0; cam_yaw = -0.10; cam_dist = Game.zoom()
 func make_human(n: String, into: Node3D) -> Node3D:
-	var m: Node3D = load("res://assets/props/%s.glb" % n).instantiate(); into.add_child(m); skel = m.find_children("*", "Skeleton3D", true, false)[0]; mat = human_mat(); for q: MeshInstance3D in m.find_children("*", "MeshInstance3D", true, false): q.material_override = mat
+	var m := Folk.make(n); into.add_child(m); skel = m.get_node("Bones"); mat = (skel.get_node("Body") as MeshInstance3D).material_override
 	for i in skel.get_bone_count(): _b[skel.get_bone_name(i)] = i; _rest[skel.get_bone_name(i)] = skel.get_bone_rest(i).origin
-	skel.set_bone_pose_scale(_b.head, Vector3.ONE * 1.08)      # a slightly larger head reads better from afar
 	motion = WardenMotion.new(self); motion.on_step = _stepped; motion.on_stroke = _stroked; return m
+## for what people hold and fly: painted like them, in its own colours
 static func human_mat() -> ShaderMaterial:
 	var a := ShaderMaterial.new(); a.shader = load("res://shaders/beast.gdshader"); BeastModel.dress_skin(a, "human", 1.0 if Game.quality > 0 else 0.0); if Game.quality > 0: var o := ShaderMaterial.new(); o.shader = load("res://shaders/outline.gdshader"); o.render_priority = -1; o.set_shader_parameter("width", 0.7); a.next_pass = o
 	return a
@@ -502,9 +502,7 @@ func pose(dt: float) -> void: act = maxf(0.0, act - dt * 2.0); motion.step(dt); 
 ## People are drawn without discard as well, unless the lens is near enough to cut into them (see BeastModel._cut).
 func _solid() -> void:
 	var c := get_viewport().get_camera_3d(); if c == null or mat == null: return
-	var cut := c.global_position.distance_squared_to(global_position + Vector3(0, 1.0, 0)) < 8.4; var s: Shader = load("res://shaders/beast.gdshader" if cut else "res://shaders/beast_solid.gdshader")
-	if mat.shader == s: return
-	mat.shader = s; if mat.next_pass is ShaderMaterial: mat.next_pass.shader = load("res://shaders/outline.gdshader" if cut else "res://shaders/outline_solid.gdshader")
+	var cut := c.global_position.distance_squared_to(global_position + Vector3(0, 1.0, 0)) < 8.4; Folk.cut(mat, cut)
 ## Plays a gesture: throw, chop, pick, wave, point. `act` stays above zero while hands are busy.
 func _stroked(side: float) -> void:
 	if FX.one: FX.one.stroke(global_position, Vector3(-sin(yaw), 0, -cos(yaw)), side)
@@ -523,9 +521,13 @@ func _gear() -> void:
 	if tool != _held:
 		_held = tool; if _hand == null: _hand = BoneAttachment3D.new(); skel.add_child(_hand); _hand.bone_name = "hand1"
 		for q in _hand.get_children(): q.queue_free()
-		if tool != "": var g := MeshInstance3D.new(); g.mesh = Game.world.prop_mesh(tool); g.material_override = mat; _hand.add_child(g); g.rotation_degrees = Vector3(-90, 0, 0) if tool.begins_with("tool") else Vector3.ZERO; g.scale = Vector3.ONE * (1.0 if tool.begins_with("tool") else 0.55); g.position = Vector3(0.004, -0.052, -0.012)
-	if gliding and _wing == null: _wing = MeshInstance3D.new(); _wing.mesh = Game.world.prop_mesh("glider"); _wing.material_override = mat; model.add_child(_wing); _wing.scale = Vector3(0.1, 0.4, 0.4)
+		if tool != "": var g := MeshInstance3D.new(); g.mesh = Game.world.prop_mesh(tool); g.material_override = _things(); _hand.add_child(g); g.rotation_degrees = Vector3(-90, 0, 0) if tool.begins_with("tool") else Vector3.ZERO; g.scale = Vector3.ONE * (1.0 if tool.begins_with("tool") else 0.55); g.position = Vector3(0.004, -0.052, -0.012)
+	if gliding and _wing == null: _wing = MeshInstance3D.new(); _wing.mesh = Game.world.prop_mesh("glider"); _wing.material_override = _things(); model.add_child(_wing); _wing.scale = Vector3(0.1, 0.4, 0.4)
 	if _wing: _wing.scale = _wing.scale.lerp(Vector3.ONE if gliding else Vector3(0.05, 0.3, 0.3), 0.22); _wing.visible = gliding or _wing.scale.x > 0.12; _wing.position = Vector3(0, 1.92, -0.25); _wing.rotation = Vector3(-0.22, 0.0, motion._lean.y * 1.3)
+static var _thing: ShaderMaterial
+static func _things() -> ShaderMaterial:
+	if _thing == null: _thing = human_mat()
+	return _thing
 var tool_in_hand := "tool_axe"
 var _held := ""
 var _hand: BoneAttachment3D

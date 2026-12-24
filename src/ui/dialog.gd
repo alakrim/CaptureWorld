@@ -129,6 +129,9 @@ func _squash(b: Button, k: float) -> void:
 	b.pivot_offset = b.size * 0.5
 	b.create_tween().tween_property(b, "scale", Vector2(k, k), 0.08)
 
+## Words are still being written: whoever speaks moves their lips.
+func writing() -> bool: return visible and _l != null and _l.visible_ratio < 1.0
+
 ## A tap anywhere else finishes the sentence.
 func _gui_input(e: InputEvent) -> void:
 	if e is InputEventMouseButton and e.pressed and _l.visible_ratio < 1.0:

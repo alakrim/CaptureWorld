@@ -4,7 +4,7 @@ class_name Folk
 ## recipe always gives the same person. Bodies share their pieces, so a whole town costs no more on disk than one.
 
 const KIT := "res://assets/people/kit.bin"
-const LODS := [0.012, 0.035]
+const LODS := [0.007, 0.018]
 const OPEN_HATS := ["hat_goggles", "hat_wreath", "hat_band"]      # these leave the hair as it is
 static var _head := {}
 static var _raw := PackedByteArray()
@@ -23,6 +23,12 @@ static func open() -> bool:
 	_head = JSON.parse_string(all.slice(4, 4 + n).get_string_from_utf8()); _raw = all; _base = 4 + n
 	people = JSON.parse_string(FileAccess.get_file_as_string("res://data/people.json"))
 	return true
+## Near the lens people thin out dot by dot; further off they are drawn whole, which costs a phone much less.
+static func cut(m: ShaderMaterial, near: bool) -> void:
+	var s: Shader = load("res://shaders/folk.gdshader" if near else "res://shaders/folk_solid.gdshader")
+	if m.shader == s: return
+	m.shader = s
+	if m.next_pass is ShaderMaterial: m.next_pass.shader = load("res://shaders/folk_outline.gdshader" if near else "res://shaders/folk_outline_solid.gdshader")
 static func has(who: String) -> bool: return open() and people.named.has(who)
 static func _cut(r: Array) -> PackedByteArray: return _raw.slice(_base + int(r[0]), _base + int(r[0]) + int(r[1]))
 static func piece(n: String) -> Dictionary:
@@ -37,15 +43,25 @@ static func dress(wear: Array) -> ArrayMesh:
 	var key := ",".join(wear)
 	if _meshes.has(key): return _meshes[key]
 	var v := PackedVector3Array(); var n := PackedVector3Array(); var c := PackedColorArray(); var uv := PackedVector2Array(); var uv2 := PackedVector2Array(); var rest := PackedFloat32Array(); var b := PackedInt32Array(); var w := PackedFloat32Array(); var f := PackedInt32Array(); var less := [PackedInt32Array(), PackedInt32Array()]
-	for q: String in wear:
+	var bare := wear.map(func(x: String) -> String: return x.get_slice(" ", 0))
+	for full: String in wear:
+		var q := full.get_slice(" ", 0)
 		if not _head.pieces.has(q): push_warning("no such piece: " + q); continue
-		var p := piece(q); var at := v.size(); v.append_array(p.v); n.append_array(p.n); c.append_array(p.c); uv.append_array(p.uv); uv2.append_array(p.uv2); rest.append_array(p.rest); b.append_array(p.b); w.append_array(p.w)
-		var hid := _hidden(p, wear)
+		var p := piece(q); var at := v.size(); v.append_array(p.v); n.append_array(p.n); c.append_array(p.c); uv.append_array(p.uv); uv2.append_array(_redyed(p.uv2, full)); rest.append_array(p.rest); b.append_array(p.b); w.append_array(p.w)
+		var hid := _hidden(p, bare)
 		_shift(p.f, at, f, hid)
 		for l in 2: _shift(p.lod[l] if p.lod.size() > l else p.f, at, less[l], hid)
 	var a := []; a.resize(Mesh.ARRAY_MAX); a[Mesh.ARRAY_VERTEX] = v; a[Mesh.ARRAY_NORMAL] = n; a[Mesh.ARRAY_COLOR] = c; a[Mesh.ARRAY_TEX_UV] = uv; a[Mesh.ARRAY_TEX_UV2] = uv2; a[Mesh.ARRAY_CUSTOM0] = rest; a[Mesh.ARRAY_BONES] = b; a[Mesh.ARRAY_WEIGHTS] = w; a[Mesh.ARRAY_INDEX] = f
 	var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {LODS[0]: less[0], LODS[1]: less[1]}, Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
 	_meshes[key] = m; return m
+## "over_vest over=leather" takes the vest's cloth from another pot than the rest of what is called `over`.
+static func _redyed(uv2: PackedVector2Array, full: String) -> PackedVector2Array:
+	if not full.contains(" "): return uv2
+	var to := range(16); var names: Array = _head.dyes
+	for w in full.split(" ").slice(1): var ab := w.split("="); to[names.find(ab[0])] = names.find(ab[1])
+	var o := uv2.duplicate()
+	for i in o.size(): var s := int(o[i].x); o[i].x = float(to[s & 15] + to[(s >> 4) & 15] * 16 + to[(s >> 8) & 15] * 256)
+	return o
 ## Which corners of a piece lie out of sight under what else is worn: one bit each, noted when the kit was baked.
 static func _hidden(p: Dictionary, wear: Array) -> PackedByteArray:
 	var o := PackedByteArray()
@@ -80,7 +96,7 @@ static func make(who: Variant) -> Node3D:
 		if up >= 0: sk.set_bone_parent(i, up)
 		sk.set_bone_rest(i, Transform3D(Basis(), here[i] - (here[up] if up >= 0 else Vector3.ZERO)))
 		skin.add_named_bind(bones[i][0], Transform3D(Basis.from_scale(s[0]), s[2]) * Transform3D(Basis(), -at[i]))
-	sk.reset_bone_poses(); sk.set_bone_pose_scale(sk.find_bone("gape"), Vector3(1, 0.001, 1))
+	sk.reset_bone_poses(); sk.set_bone_pose_scale(sk.find_bone("gape"), Vector3(0.6, 0.001, 0.6))
 	var mi := MeshInstance3D.new(); mi.name = "Body"; mi.mesh = dress(wear(r)); mi.skin = skin; sk.add_child(mi); mi.skeleton = NodePath(".."); mi.material_override = paint(r); mi.extra_cull_margin = 0.5
 	root.scale = Vector3.ONE * float(r.get("tall", 1.0)); root.set_meta("recipe", r); return root
 static func recipe(who: String) -> Dictionary: open(); return people.named.get(who, {})
@@ -116,18 +132,19 @@ static func wear(r: Dictionary) -> Array:
 	var w: Array = ["head", "mouth", "eyes_" + r.get("eyes", "calm"), "brows_" + r.get("brows", "soft")]
 	w.append_array(r.get("wear", []))
 	# what one thing asks of another: trousers go into boots, hair lies flat under a hat, a belt goes over what is worn
-	var high := w.any(func(x: String) -> bool: return x in ["shoes_tall", "shoes_fur"]); var hat := w.any(func(x: String) -> bool: return x.begins_with("hat_") and not x in OPEN_HATS)
-	var over := w.any(func(x: String) -> bool: return x in ["over_vest", "over_jacket", "over_coat", "over_furcoat"]); var wide := w.any(func(x: String) -> bool: return x in ["top_tunic", "top_robe", "top_dress", "top_wrap"])
+	var names := w.map(func(x: String) -> String: return x.get_slice(" ", 0)); var high := names.any(func(x: String) -> bool: return x in ["shoes_tall", "shoes_fur"]); var hat := names.any(func(x: String) -> bool: return x.begins_with("hat_") and not x in OPEN_HATS)
+	var over := names.any(func(x: String) -> bool: return x in ["over_vest", "over_jacket", "over_coat", "over_furcoat"]); var wide := names.any(func(x: String) -> bool: return x in ["top_tunic", "top_robe", "top_dress", "top_wrap"])
 	for i in w.size():
-		var x: String = w[i]
-		if high and _head.pieces.has(x + "_in"): w[i] = x + "_in"
-		elif hat and x.begins_with("hair_"): w[i] = x + "_hat"
-		elif x in ["belt", "sash"]: w[i] = x + ("_over" if over else "_wide" if wide else "")
+		var x: String = names[i]; var y := x
+		if high and _head.pieces.has(x + "_in"): y += "_in"
+		elif hat and x.begins_with("hair_"): y += "_hat"
+		elif x in ["belt", "sash"]: y += "_over" if over else "_wide" if wide else ""
+		w[i] = y + (w[i] as String).substr(x.length())
 	return w
 
 ## The colours somebody is dyed in, and the skin's own blood.
 static func paint(r: Dictionary) -> ShaderMaterial:
-	if _shader == null: _shader = load("res://shaders/folk.gdshader"); _ink = load("res://shaders/folk_outline.gdshader")
+	if _shader == null: _shader = load("res://shaders/folk_solid.gdshader"); _ink = load("res://shaders/folk_outline_solid.gdshader")
 	var d: Dictionary = r.get("dye", {}); var skin := Color(d.get("skin", "#f3cba8")); var hair := Color(d.get("hair", "#5a3c2c")); var out := PackedVector3Array()
 	for n: String in _head.dyes:
 		var c := Color.WHITE
