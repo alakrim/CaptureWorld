@@ -386,6 +386,7 @@ func _follow(dt: float) -> Vector3:
 	return _focus
 func _camera(dt: float) -> void:
 	var r := model.position.y; var focus := _follow(dt) + Vector3(0, 1.42 + r * 0.8, 0); var dist := cam_dist + (clampf((companion.model.size - 1.2) * 0.5, 0.0, 1.6) if is_instance_valid(companion) and not riding else 0.0) + ((0.2 + seat_back * 0.8 + clampf(r - 1.5, 0.0, 6.0) * 0.7 + clampf(companion.model.radius() - 1.2, 0.0, 4.0) * 0.4) if riding and companion else 0.0)     # tall, broad mounts need room, or their back fills the view
+	if riding and companion: dist = maxf(dist, 1.0 + cam_dist * 0.25 + minf(companion.model.radius(), 3.2) * 2.3)     # and never more than half its width
 	# at a run the lens hangs back and widens: it comes up by as much, so the Warden keeps their size
 	var quick := 0.0 if riding or gliding else 0.45 if swimming else clampf((speed_now - WALK) / (RUN - WALK), 0.0, 1.0) * 0.32 + clampf((speed_now - RUN) / 3.0, 0.0, 1.0) * 0.30
 	_near = lerpf(_near, quick, 1.0 - exp(-dt * 2.4)); dist -= _near
