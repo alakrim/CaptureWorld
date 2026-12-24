@@ -50,12 +50,12 @@ The goal is the picture in `docs/art/style_reference.jpg`. Compare with `tools/p
 From the player's own test up to level 5:
 1. **Build the plan of the island** (`docs/WORLD_PLAN.md`): Ringward Gate, Fork Camp, Hollybank and Lanternford (the first city) first, each with the caves, ruins and secrets beside it; then Reedholm, Shell Steps and Amberquay (the capital). Every new person gets a voice of their own (`people` in `docs/world/settlements.json`, rules in `src/core/voices.gd`).
 2. **Chests, caches and named beasts** on timers: what is needed for the 40 secrets and the 10 named beasts.
-3. **Play the new levels**: the 70 grounds are checked by numbers only. Settlement levels in the plan follow the grounds; a road over the Hollow Deep (41 to 52) has to be led round it.
+3. **Play the new levels**: the 70 grounds, the empty places after a hunt and the title on entering are checked by numbers and tests only, nobody has played through them; changing beasts was tried by script, not with a finger. Settlement levels in the plan follow the grounds; a road over the Hollow Deep (41 to 52) has to be led round it.
 4. **Text**: item, move and trait descriptions still have one voice; the people, the beast book and the landmarks are done.
 5. **Controller**: there is no button yet to change beasts (keys 5 to 8 and taps work).
 
 ## Still open
-1. **World**: the border of Vale and Stormcrest at (-144,-128) draws about 450k triangles at medium, over the limit of 420k; Whisperwood (600,420) 406k.
+1. **World**: the border of Vale and Stormcrest at (-144,-128) draws 458k triangles at medium (479k with beasts), over the limit of 420k; Whisperwood (600,420) 300k (342k with beasts).
 2. **Beasts**: Lumlet half sunk, the rider hidden behind Orrowen's tree.
 3. **First steps**: `tools/newcomer.sh outdir 9` plays the first minutes with stick and buttons only and writes down where it gets stuck.
 4. **Real devices**: frame rate, pinch and the on-screen keyboard have not been measured on a phone; no iOS build yet.
