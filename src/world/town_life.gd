@@ -21,7 +21,7 @@ var _said := {}                # who -> how many lines a stranger has given
 
 func setup(all: Towns, town: Dictionary) -> void:
 	towns = all; t = town; c = Vector3(t.x, Game.world.height_at(t.x, t.z), t.z); _weave()
-	var doors := []; var kinds: Dictionary = Towns.data().kinds
+	var doors: Array = t.get("doors", []).duplicate(); var kinds: Dictionary = Towns.data().kinds
 	for q in t.parts: if kinds.get(q[0], {}).has("door"): var d: Array = kinds[q[0]].door; doors.append(Vector2(q[1], q[2]) + Towns.turn(Vector2(d[0], d[1]), deg_to_rad(q[3])))
 	for id in t.folk:
 		var f: Dictionary = t.folk[id]; homes[id] = doors[int(f.house)] if f.has("house") else Vector2(f.tent[0], f.tent[1])

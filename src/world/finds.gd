@@ -111,6 +111,9 @@ func _part_grass(at: Vector3) -> void:
 			if d < 60.0: by.append([d, f])
 	by.sort_custom(func(a, b): return a[0] < b[0])
 	var spots := PackedVector4Array()
+	for q in ruins.pressed():
+		var p: Vector3 = q[0]
+		if at.distance_to(p) < 40.0: spots.append(Vector4(p.x, p.y, p.z, float(q[1])))
 	for q in by:
 		var f: Dictionary = q[1]
 		for p in (lamp_spots(f) if f.kind == "lamps" else [spot(f)]):

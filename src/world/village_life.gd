@@ -32,6 +32,26 @@ func setup(m: Main, centre: Vector3, gate_angles: Array) -> void:
 			var b := BeastModel.new(); W.add_child(b); b.setup(d[0]); b.scale = Vector3.ONE * (1.95 if d[2] == "hen" else 1.0); b.global_position = ground(d[1]); b.rotation.y = randf() * TAU
 			_beasts.append({"m": b, "at": d[1], "goal": d[1], "wait": randf_range(1.0, 4.0), "kind": d[2]})
 
+## Everybody else who lives here: strangers, as in every town, with the village's own paths and places to stand.
+const SPOTS := [[8.0, -8.5, 9.5, -10.0, "tend"], [11.2, -9.0, 8.0, -8.5, "talk"], [-9.2, -14.4, -10.6, -16.0, "gaze"], [-11.4, -10.7, -13.0, -9.0, "tend"], [8.6, 12.4, 6.2, 10.6, "gaze"],
+	[-1.5, 4.2, 0.6, 4.6, "talk"], [0.7, 4.7, -1.5, 4.2, "talk"], [11.0, 5.4, 13.0, 7.0, "tend"], [-10.3, 1.3, -11.4, 3.0, "tend"], [-1.7, -10.0, 0.0, -12.0, "gaze"], [-5.2, -4.0, 0.0, 0.0, ""],
+	[17.4, -2.6, 16.2, -3.6, "talk"], [16.1, -3.8, 17.4, -2.6, "talk"], [-17.0, -3.0, 0.0, 0.0, ""], [3.6, 17.2, 0.0, 30.0, "gaze"]]
+func _townsfolk() -> Dictionary:
+	var ways := []
+	for r: float in [17.4, 6.3]:
+		var p := []; for i in 25: var q := Vector2.from_angle(i * TAU / 24.0) * r; p.append([q.x, q.y])
+		ways.append({"w": 2.0, "p": p})
+	for deg: float in [0.0, 90.0, 180.0, -70.0, -110.0]:
+		var d := Vector2.from_angle(deg_to_rad(deg)); ways.append({"w": 2.0, "p": [[d.x * 6.3, d.y * 6.3], [d.x * 17.4, d.y * 17.4]]})
+	for i in 6: var d := house_dir(i); ways.append({"w": 2.0, "p": [[d.x * 17.4, d.y * 17.4], [d.x * 21.8, d.y * 21.8]]})
+	return {"id": "hearthwall", "x": c.x, "z": c.z, "r": 40, "land": "verdant_vale", "folk": {}, "parts": [], "streets": ways, "squares": [], "strangers": 9, "trades": ["", "cook", "forager", "", "walker", "", "smith", "", "guard"],
+		"doors": [3, 4, 3, 1, 4, 0].map(func(i): return house_dir(i) * 22.3), "spots": SPOTS.map(func(s): return [s[0], s[1], rad_to_deg(face(Vector2(s[0], s[1]), Vector2(s[2], s[3]))), s[4]])}
+func _call_folk(d: float) -> void:
+	var T: Towns = main.towns
+	if T == null: return
+	if T.live.has("hearthwall"): if d > Towns.GONE + 40.0: T.live.hearthwall.leave(); T.live.erase("hearthwall")
+	elif d < Towns.SEEN: var l := TownLife.new(); T.add_child(l); T.live["hearthwall"] = l; l.setup(T, _townsfolk())
+
 func ground(at: Vector2) -> Vector3:
 	var p := c + Vector3(at.x, 0, at.y); p.y = Game.world.height_at(p.x, p.z); return p
 
@@ -93,7 +113,7 @@ func _process(dt: float) -> void:
 	if main == null or main.player == null: return
 	if bubbles == null and main.hud != null and not Game.world.headless: bubbles = VillageTalk.new(); bubbles.life = self; main.hud.add_child(bubbles)
 	var clock: float = Game.P.clock
-	var p := main.player.global_position
+	var p := main.player.global_position; _call_folk(p.distance_to(c))
 	# a long sleep, a fresh load or nobody there to see: no walking, everyone is simply where they belong
 	var jump: bool = _clock < 0.0 or absf(wrapf(clock - _clock, -0.5, 0.5)) > 0.01 or p.distance_to(c) > 75.0
 	_clock = clock

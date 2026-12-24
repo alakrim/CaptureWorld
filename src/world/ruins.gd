@@ -14,7 +14,7 @@ const LODGE := [["burnt_cabin", 9.5, -5.0, 62, 1.0, 0.0], ["burnt_cabin", -9.5, 
 	["cart", -3.4, 9.2, 160, 1.0, 1.1], ["woodpile", 5.6, -9.6, 75, 1.0, 0.7], ["slabs", -5.0, -9.0, 10, 0.6, 0.0]]
 const KILNS := [Vector2(0.0, -9.2), Vector2(8.2, 5.0), Vector2(-8.2, 5.0)]
 const PLATES := [Vector2(-2.7, 1.3), Vector2(-1.45, 1.3), Vector2(-0.2, 1.3)]     # one, two and three notches
-const SIZES := [0.14, 0.23, 0.34]      # small, middling, large
+const SIZES := [0.15, 0.27, 0.43]      # small, middling, large
 const RESTS := [Vector2(2.7, -1.8), Vector2(-5.2, -1.3), Vector2(1.0, 4.7)]
 const WANTS := [2, 1, 0]               # the weight each plate takes: heaviest pays least
 const TOLL_BOX := Vector2(2.8, 2.1)
@@ -176,6 +176,16 @@ func _plate_mesh(marks_: int) -> ArrayMesh:
 		tri.call([a, b, c, a, c, d], Color("#2c2620"))
 	return st.commit()
 
+## A toll weight is dark dressed stone with an iron ring let into the top, so it is not taken for rubble.
+func _dress(w: MeshInstance3D) -> void:
+	var stone := StandardMaterial3D.new(); stone.albedo_color = Color("#585466"); stone.roughness = 0.9
+	w.material_override = stone
+	if w.mesh == null: return
+	var box := w.mesh.get_aabb(); var wide := minf(box.size.x, box.size.z)
+	var ring := TorusMesh.new(); ring.inner_radius = wide * 0.13; ring.outer_radius = wide * 0.21; ring.rings = 12; ring.ring_segments = 6
+	var iron := StandardMaterial3D.new(); iron.albedo_color = Color("#d09038"); iron.metallic = 0.4; iron.roughness = 0.5
+	var r := MeshInstance3D.new(); r.mesh = ring; r.material_override = iron; r.rotation.x = PI * 0.5; r.position = Vector3(box.get_center().x, box.end.y + wide * 0.08, box.get_center().z); r.visibility_range_end = 60.0; w.add_child(r)
+
 func _raise_toll() -> void:
 	var id := "ruin_toll"; var n := Node3D.new(); add_child(n); var e := {"node": n}; var turn := float(data()[id].yaw)
 	_clutter(n, id, TOLL)
@@ -184,8 +194,7 @@ func _raise_toll() -> void:
 		var m := MeshInstance3D.new(); m.mesh = _plate_mesh(i + 1); m.material_override = Finds.paint(); m.position = plate_spot(i); m.rotation.y = turn; m.visibility_range_end = 90.0; n.add_child(m); shown.append(m)
 	for i in 3:
 		var w := _put(n, "rock_a", weight_spot(i), turn + i * 1.7, SIZES[i])
-		if not world.headless:
-			var mat: ShaderMaterial = world.prop_mat("solid").duplicate(); mat.set_shader_parameter("tint", Color(0.55, 0.56, 0.68)); w.material_override = mat
+		_dress(w)
 		weights.append(w)
 	e["plates"] = shown; e["weights"] = weights
 	e["box"] = _put(n, "strongbox_open" if state().has("toll") else "strongbox", at(id, TOLL_BOX), turn, 1.3)
@@ -226,6 +235,14 @@ func _breeze(dt: float) -> void:
 	for i in lit: FX.one.put(FX.PUFF, mouth(i) + Vector3(0, 0.9, 0), Wind.at(mouth(i)) * 0.3 + Vector3(0, 0.9, 0), 3.0, 0.15, 0.7, Color("#e8e4dc"), 0.0, 0.03, 0.1, 0.2, 1.0, randf() * TAU); FX.one.put(FX.GLOW, mouth(i) + Vector3(0, 0.6, 0), Vector3(0, 0.3, 0), 0.9, 0.7, 0.4, Color("#ff9040"), 0.8)
 	var k := randi() % 3
 	if not k in lit: var top := at("ruin_lodge", KILNS[k]) + Vector3(0, 2.4, 0); FX.one.put(FX.PUFF, top, Wind.at(top) * 0.3 + Vector3(0, 0.5, 0), 3.5, 0.12, 0.55, Color("#9a948c"), 0.0, 0.02, 0.1, 0.2, 1.0, randf() * TAU)
+
+## Where the meadow should lie low, so that the weights are not lost in it: place and radius.
+func pressed() -> Array:
+	var out := []
+	if live.has("ruin_toll") and not state().has("toll"):
+		for w in 3:
+			if w != carried and plates.find(w) < 0: out.append([weight_spot(w), 0.9])
+	return out
 
 # ---- using them ----
 func _act(a: String, hint: String, i := 0) -> Dictionary: return {"k": "find", "v": {"act": a, "i": i}, "hint": hint}
