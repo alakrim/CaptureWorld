@@ -102,7 +102,7 @@ def draw(M,skin,c,n,r,iris,bone,mood,H,spec=None,bones="head"):
         for i in range(rows-1):
             for k in range(seg): p,q=1+i*seg+k,1+i*seg+(k+1)%seg; F+=[(p,q,p+seg),(q,q+seg,p+seg)]
         return F
-    def fill(col,lift,rings=(.42,.74,.93,1.),seg=22,grow=1.,glow=0.,b=bone):
+    def fill(col,lift,rings=(.45,.80,1.),seg=18,grow=1.,glow=0.,b=bone):
         """the whole opening between the lids; col(tx,ty,q)"""
         ts=[-np.cos(np.pi*i/(seg//2)) for i in range(seg//2+1)]; o=[(t*w,T(t)) for t in ts]+[(t*w,B(t)) for t in ts[-2:0:-1]]; m=np.mean(o,0); P=[at(*m,lift)];N=[nrm(*m)];C=[col(*m,0.)]
         for q in rings:
@@ -119,7 +119,7 @@ def draw(M,skin,c,n,r,iris,bone,mood,H,spec=None,bones="head"):
         """a patch of any round-ish outline, laid on the bowl"""
         m=np.mean(pts,0); half=[(m+np.array(q))/2 for q in pts]; k=len(pts); hc=col if hot is None else hot
         put([at(*m,lift)]+[at(*q,lift) for q in half]+[at(*q,lift) for q in pts],[n]*(2*k+1),[hc]+[mix(hc,col,.35)]*k+[col]*k,fan(2,k),glow)
-    def band(curve,th,col,lift0,lift1,steps=13,t0=-1.,t1=1.,b=bone,up_=1.):
+    def band(curve,th,col,lift0,lift1,steps=10,t0=-1.,t1=1.,b=bone,up_=1.):
         """a flat band along a lid, th(t) wide"""
         P=[];N=[];C=[];F=[]
         for i in range(steps):
@@ -127,20 +127,20 @@ def draw(M,skin,c,n,r,iris,bone,mood,H,spec=None,bones="head"):
             P+=[at(t*w,y-.02*up_,lift0),at(t*w*(1+g*.5*abs(t)**3),y+g*up_,lift1)]; N+=[nrm(t,y)]*2; C+=[col,col]
         for i in range(steps-1): F+=[(2*i,2*i+1,2*i+2),(2*i+1,2*i+3,2*i+2)]
         put(P,N,C,F,0.,b)
-    def fold(curve,rad,col,sg,t0=-1.06,t1=1.06,out_=1.0,steps=11):
+    def fold(curve,rad,col,sg,t0=-1.06,t1=1.06,out_=1.0,steps=8,sides=5):
         """a soft fold of skin along a lid: it stands proud of the eye"""
         pts=[];rs=[]
         for i in range(steps):
             t=t0+(t1-t0)*i/(steps-1); tt=np.clip(t,-1,1); y=curve(tt)+sg*rad*out_; pts.append(at(t*w,y,.02+s["dome"]*.55*max(0,1-tt*tt)**.5,0.)); rs.append(r*rad*(.40+.60*np.sqrt(max(0,1-tt*tt*.92))))
-        M.tube(pts,rs,bones,col,col,7); M.a[-1]=M.a[-1]*.0
+        M.tube(pts,rs,bones,col,col,sides); M.a[-1]=M.a[-1]*.0
     # light falls from the same side on both eyes
     def shine(px,py,q,lift=.10,g=.55,sq=1.): sx=px*out; disc(sx,py,q,q*sq,W1,lift,14,glow=g)
     # ---- the coat round the eye
     if kind not in("glow","person"): stain(M,c,r*max(w,h)*.9,r*max(w,h)*1.9,deep(coat,.66),s.get("socket",.45))
     if s.get("ring"): stain(M,c,r*1.15,r*2.0,hexc(s["ring"]) if isinstance(s["ring"],str) else s["ring"],.85)
     if not s.get("stone"):      # the closed lid waits behind the eye: the motion code takes the eye away to blink or sleep
-        lc=mix(coat,lidc,.45); keep=s["dome"]; s["dome"]=keep*.55; own=kind=="person"; fill(lambda tx,ty,q: mix(lc if own else mix(skin_at(at(tx,ty,0.)),lidc,.22),deep(coat,.62),float(smooth(.0,-.9,ty/h))*(.6 if own else .35)),-.030,b=bones)
-        yc=lambda t: -h*(.36-.20*t*t); steps=11; P=[];F=[]
+        lc=mix(coat,lidc,.45); keep=s["dome"]; s["dome"]=keep*.55; own=kind=="person"; fill(lambda tx,ty,q: mix(lc if own else mix(skin_at(at(tx,ty,0.)),lidc,.22),deep(coat,.62),float(smooth(.0,-.9,ty/h))*(.6 if own else .35)),-.030,(.6,1.),14 if kind!="lone" else 24,b=bones)
+        yc=lambda t: -h*(.36-.20*t*t); steps=8; P=[];F=[]
         for i,t in enumerate(np.linspace(-.92,.92,steps)): g=.035+.075*(1-t*t)**.5; P+=[at(t*w*.96,yc(t)-g*.5,-.012),at(t*w*.96,yc(t)+g*.5,-.012)]
         for i in range(steps-1): F+=[(2*i,2*i+1,2*i+2),(2*i+1,2*i+3,2*i+2)]
         put(P,[n]*len(P),[ink]*len(P),F,0.,bones); s["dome"]=keep
@@ -152,13 +152,13 @@ def draw(M,skin,c,n,r,iris,bone,mood,H,spec=None,bones="head"):
         fold(T,s["lid"],lidc,1); fold(B,s["low"],lidc,-1)
     elif kind=="dew":
         night=mix(INK*.75,deep(iris,.26),.60); foot=np.clip(mix(iris,pale,.30),0,1)
-        fill(lambda tx,ty,q: mix(night,foot,float(smooth(.10,-.80,ty/h)*smooth(.25,.85,q))) if q<.99 else mix(night,deep(iris,.4),.4)*.8,.03,(.36,.62,.84,.95,1.),24)
+        fill(lambda tx,ty,q: mix(night,foot,float(smooth(.10,-.80,ty/h)*smooth(.25,.85,q))) if q<.99 else mix(night,deep(iris,.4),.4)*.8,.03,(.40,.68,.90,1.),20)
         disc(0,.10,.44,.48,INK*.6,.055,18); shine(-.25,.36,.21,sq=1.1); shine(.27,-.30,.095,g=.3)
         band(T,lambda t:.005+.105*(1-t*t)**.7,ink,.09,.10)
         if s.get("lash"):
             for t in(.42,.74): y=T(t); put([at(t*w-.05,y+.05,.10),at(t*w+.05,y,.10),at(t*w+.17,y+.26,.12)],[n]*3,[ink]*3,[(0,1,2)])
     elif kind=="fish":
-        fill(lambda tx,ty,q: mix(iris,pale,.65*float(smooth(.3,-.8,ty/h))) if q<.90 else mix(iris,dk,.5 if q<.99 else 1.),.03,(.50,.62,.88,.96,1.),24)
+        fill(lambda tx,ty,q: mix(iris,pale,.65*float(smooth(.3,-.8,ty/h))) if q<.90 else mix(iris,dk,.5 if q<.99 else 1.),.03,(.60,.88,1.),20)
         pr=s.get("pr",.52); disc(.04,0,pr+.09,pr+.09,np.clip(mix(iris,W1,.72),0,1),.045,18); disc(.04,0,pr,pr,INK*.6,.06,18); shine(-.20,.27,.15); shine(.24,-.26,.06,g=.3)
         fold(T,s["lid"],lidc,1); fold(B,s["low"],lidc,-1)
     elif kind=="lone":
@@ -169,7 +169,7 @@ def draw(M,skin,c,n,r,iris,bone,mood,H,spec=None,bones="head"):
             g=2*np.pi*(k+.5)/16; d=np.array([np.cos(g),np.sin(g)]); o=np.array([-d[1],d[0]]); L=.68 if k%2 else .58; c0=np.array([0,-.01])
             spot([c0+d*.36,c0+d*.46+o*.050,c0+d*L*.92+o*.036,c0+d*L,c0+d*L*.92-o*.036,c0+d*.46-o*.050],mix(petal,iris,.30+.45*float(smooth(-.6,.8,d[1]))),.060 if k%2 else .056)
         disc(0,-.01,.37,.37,INK*.55,.075,24); shine(-.27,.31,.17,.115); shine(.25,-.30,.075,.115,g=.3); shine(-.05,-.56,.04,.09,g=.3)
-        band(T,lambda t:.02+.07*(1-t*t)**.5,ink,.09,.10,steps=17); fold(T,s["lid"],lidc,1,steps=15); fold(B,s["low"],lidc,-1,steps=15)
+        band(T,lambda t:.02+.07*(1-t*t)**.5,ink,.09,.10,steps=17); fold(T,s["lid"],lidc,1,steps=15,sides=7); fold(B,s["low"],lidc,-1,steps=15,sides=7)
     elif kind=="almond":
         white=mix(iris,V(1,.97,.90),.72) if s.get("white") is None else s["white"]
         fill(lambda tx,ty,q: mix(white,deep(white,.62),float(smooth(-.1,h*.8,ty))) if q<.99 else deep(white,.5),.02)
@@ -199,15 +199,15 @@ def draw(M,skin,c,n,r,iris,bone,mood,H,spec=None,bones="head"):
         fold(lambda t:T(t)+.14,s["lid"],lidc,1); fold(B,s["low"],mix(lidc,coat,.4),-1)
     elif kind=="facet":
         hi=s.get("hi"); hi=hexc(hi) if isinstance(hi,str) else pale
-        fill(lambda tx,ty,q: mix(deep(iris,.40),mix(iris,hi,float(smooth(-.1,-.9,ty/h))),float(smooth(.95,-.55,ty/h))) if q<.93 else (dk if q<.99 else ink),.03,(.40,.70,.92,1.0),24)
-        for row in range(-3,4):      # a honeycomb of small lenses, lighter below, darker above
+        fill(lambda tx,ty,q: mix(deep(iris,.40),mix(iris,hi,float(smooth(-.1,-.9,ty/h))),float(smooth(.95,-.55,ty/h))) if q<.93 else (dk if q<.99 else ink),.03,(.50,.92,1.0),20)
+        for row in range(-2,4):      # a honeycomb of small lenses, lighter below, darker above
             for col in range(-3,4):
                 tx,ty=(col+.5*(row%2))*.235,row*.235
                 if (tx/w)**2+(ty/h)**2<.60: disc(tx,ty,.072,.072,mix(deep(iris,.62),mix(iris,W1,.55),float(smooth(.7,-.6,ty/h))),.055,6)
         shine(-.20,.46,.17,sq=1.35); shine(-.02,.68,.07)
         if s.get("lidded"): fold(T,.12,lidc,1)
     elif kind=="gold":
-        fill(lambda tx,ty,q: mix(iris,pale,.5*float(smooth(.2,-.7,ty/h))) if q<.8 else mix(iris,dk,.55 if q<.99 else 1.),.03,(.45,.78,.92,1.),24)
+        fill(lambda tx,ty,q: mix(iris,pale,.5*float(smooth(.2,-.7,ty/h))) if q<.8 else mix(iris,dk,.55 if q<.99 else 1.),.03,(.55,.92,1.),20)
         for k in range(10 if s.get("fleck",1) else 0):   # flecks round the pupil
             g=2*np.pi*(k+.3)/10; disc(np.cos(g)*.52,np.sin(g)*.46,.05+.07*abs(np.cos(g)),.05+.07*abs(np.sin(g)),deep(iris,.55),.045,6)
         if s.get("pupil","bar")=="bar": spot([(np.cos(g)*.54,np.sin(g)*(.20+.05*np.cos(2*g))) for g in np.linspace(0,2*np.pi,18,endpoint=False)],INK*.6,.066)
