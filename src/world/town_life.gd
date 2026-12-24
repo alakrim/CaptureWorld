@@ -31,6 +31,7 @@ func setup(all: Towns, town: Dictionary) -> void:
 		var who := "%s/%d" % [t.id, i]; homes[who] = doors[(i * 7 + 2) % doors.size()] if not doors.is_empty() else Vector2(t.spots[i % t.spots.size()][0], t.spots[i % t.spots.size()][1])
 		_makes.append([who, Strangers.make(t.land, i * 3 + 11, t.trades[i % t.trades.size()])])
 	_lines = hash(t.id) + int(Game.P.day) * 5
+	if t.has("deck"): var r := int(t.r) + 8; _grid = AStarGrid2D.new(); _grid.region = Rect2i(-r, -r, r * 2, r * 2); _grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES; _grid.update()
 
 func leave() -> void:
 	for id in people:
@@ -56,8 +57,37 @@ func _weave() -> void:
 		n += 6
 	for a in _web.get_point_ids(): for b in _web.get_point_ids():
 		if a < b and _web.get_point_position(a).distance_to(_web.get_point_position(b)) < 4.6 and not _web.are_points_connected(a, b): _web.connect_points(a, b)
+## A town over the water keeps a grid of a metre: nobody walks through a house or off the edge, and the streets come first.
+var _grid: AStarGrid2D
+var _row := 0
+func _survey(rows: int) -> void:
+	var W: World = Game.world; var n := _grid.region.size.x; var o := _grid.region.position
+	for j in rows:
+		if _row >= n: return
+		for i in n:
+			var q := Vector2i(o.x + i, o.y + _row); var x := c.x + q.x; var z := c.z + q.y; var h := W.height_at(x, z)
+			if h < 0.45 or W.in_stone(Vector3(x, h + 0.6, z), 0.3): _grid.set_point_solid(q)
+			elif absf(W.height_at(x + 0.6, z) - h) > 0.7 or absf(W.height_at(x, z + 0.6) - h) > 0.7: _grid.set_point_weight_scale(q, 6.0)
+			elif Vector2(q).distance_to(_web.get_point_position(_web.get_closest_point(Vector2(q)))) > 3.2: _grid.set_point_weight_scale(q, 2.0)
+		_row += 1
+func _free(v: Vector2) -> Vector2i:
+	var q := Vector2i(v.round()); var best := q; var far := 99.0
+	for i in 81: var p := q + Vector2i(i % 9 - 4, i / 9 - 4); if _grid.is_in_boundsv(p) and not _grid.is_point_solid(p) and v.distance_to(p) < far: far = v.distance_to(p); best = p
+	return best
+func _clear(a: Vector2, b: Vector2) -> bool:
+	var k := int(a.distance_to(b) * 2.0) + 1
+	for i in k + 1: if _grid.is_point_solid(Vector2i(a.lerp(b, float(i) / k).round())) or _grid.get_point_weight_scale(Vector2i(a.lerp(b, float(i) / k).round())) > 1.5: return false
+	return true
 func path(from: Vector2, to: Vector2) -> Array:
 	var out := []
+	if _grid:
+		if _row < _grid.region.size.x: _survey(999)
+		var way := _grid.get_id_path(_free(from), _free(to), true); var at := from; var i := 0
+		while i < way.size():
+			var j := i; while j + 1 < way.size() and j - i < 14 and _clear(at, Vector2(way[j + 1])): j += 1
+			at = Vector2(way[j]); out.append(ground(at)); i = j + 1
+		if at.distance_to(to) < 2.5 or out.is_empty(): out.append(ground(to))
+		return out
 	if from.distance_to(to) > 7.0 and _web.get_point_count() > 0:
 		var a := _web.get_closest_point(from); var b := _web.get_closest_point(to); var way := _web.get_point_path(a, b)
 		for i in way.size():
@@ -105,6 +135,7 @@ func _process(dt: float) -> void:
 	if main.player == null: return
 	_wait -= dt
 	if not _makes.is_empty() and _wait <= 0.0: _wait = 0.1; _make()
+	if _grid and _row < _grid.region.size.x: _survey(2)
 	var clock: float = Game.P.clock; var jump: bool = _clock >= 0.0 and absf(wrapf(clock - _clock, -0.5, 0.5)) > 0.01; _clock = clock
 	for id in people:
 		if main.talking_to == id: continue

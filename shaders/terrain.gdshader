@@ -218,5 +218,5 @@ void fragment() {
 	cloud = mix(0.60, 1.0, smoothstep(0.40, 0.56, texture(noise_tex, wp.xz * 0.00115 - cloud_off).r));
 }
 // stone that the sun only brushes counts as shade: the shadow map would cut steps into it
-void light() { float att = mix(ATTENUATION, mix(1.0, ATTENUATION, 0.35), stony);
+void light() { float att = LIGHT_IS_DIRECTIONAL ? mix(ATTENUATION, mix(1.0, ATTENUATION, 0.35), stony) : ATTENUATION;
 	toon_light(NORMAL, LIGHT, VIEW, min(att, LIGHT_IS_DIRECTIONAL ? smoothstep(0.0, mix(0.12, 0.26, stony), dot(NORMAL, LIGHT)) : 1.0) * cloud, LIGHT_COLOR, ALBEDO, LIGHT_IS_DIRECTIONAL, 0.0, DIFFUSE_LIGHT, SPECULAR_LIGHT); if (LIGHT_IS_DIRECTIONAL) DIFFUSE_LIGHT *= mix(vec3(1.0), rock_sun_tint(NORMAL, LIGHT, att), stony); }

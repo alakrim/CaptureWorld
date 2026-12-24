@@ -5,8 +5,8 @@ class_name Towns extends Node3D
 const SEEN := 125.0            # people step out when the Warden is this near to the edge of a town ...
 const GONE := 165.0            # ... and are put away beyond this
 const SHARE := [0.5, 0.75, 1.0]      # how many of the strangers a weak phone gets
-const BIG := ["house", "house_b", "house_c", "house_d", "house_e", "hall", "gate_timber", "lookout", "giant"]
-const HOUSES := ["house", "house_b", "house_c", "house_d", "house_e", "hall", "gate_timber"]
+const BIG := ["house", "house_b", "house_c", "house_d", "house_e", "hall", "gate_timber", "lookout", "giant", "lake_house_a", "lake_house_b", "lake_house_c", "lake_shed", "lake_deck"]
+const HOUSES := ["house", "house_b", "house_c", "house_d", "house_e", "hall", "gate_timber", "lake_house_a", "lake_house_b", "lake_house_c", "lake_shed"]
 const SOLID := {"well": 1.25, "bench": 0.6, "tent": 1.4, "campfire": 0.9, "workbench": 0.8, "forge": 1.1, "signpost": 0.3, "lantern_post": 0.25, "lamp_tall": 0.3,
 	"cart": 1.1, "barrels": 0.6, "crates": 0.6, "woodpile": 0.7, "haybale": 0.9, "waystone": 0.45, "berrybush": 0.6, "giant": 1.9, "nest": 0.5, "strongbox": 0.45, "cache_stones": 0.6, "pen": 0.0, "planter": 0.8}
 const USE := {"campfire": "campfire", "workbench": "workbench", "forge": "forge"}      # these work as a Warden's own do
@@ -38,6 +38,38 @@ static func whereabouts(id: String) -> Vector3:
 	if who.is_empty(): return Vector3.INF
 	var t := by_id(who.town); var s: Array = t.folk[id].day; var p := Vector3(t.x + s[0], 0, t.z + s[1]); p.y = Game.world.height_at(p.x, p.z); return p
 
+## Decks, piers and quays: a floor over the water, kept as a grid of half metres so that asking costs next to nothing.
+static var _decks: Array = []      # {x, z, w, h, cells, list: [centre, yaw, half x, half z, height, ramp]}
+static var _laid := false
+static func _lay() -> void:
+	_laid = true
+	for t in all():
+		if not t.has("deck"): continue
+		var list := []; var lo := Vector2(1e9, 1e9); var hi := -lo
+		for q in t.parts:
+			var k: Dictionary = data().kinds.get(q[0], {})
+			if not k.has("deck") and not k.has("ramp"): continue
+			var c := Vector2(t.x + q[1], t.z + q[2]); var far := Vector2(k.foot[0], k.foot[1]).length() + 1.0; lo = lo.min(c - Vector2(far, far)); hi = hi.max(c + Vector2(far, far)); list.append([c, deg_to_rad(q[3]), float(k.foot[0]), float(k.foot[1]), float(t.deck), k.get("ramp", [])])
+		var d := {"x": floorf(lo.x), "z": floorf(lo.y), "w": int(hi.x - floorf(lo.x)) * 2 + 2, "h": int(hi.y - floorf(lo.y)) * 2 + 2, "list": list}; var cells := PackedByteArray(); cells.resize(d.w * d.h)
+		for i in list.size():
+			var e: Array = list[i]
+			for a in range(int(-e[2] * 4.0), int(e[2] * 4.0) + 1): for b in range(int(-e[3] * 4.0), int(e[3] * 4.0) + 1):
+				var p: Vector2 = e[0] + turn(Vector2(a, b) * 0.249, e[1]); var at := int((p.y - d.z) * 2.0) * int(d.w) + int((p.x - d.x) * 2.0)
+				if cells[at] == 0 or not (e[5] as Array).is_empty(): cells[at] = i + 1
+		d["cells"] = cells; _decks.append(d)
+## The height of the planks at a spot, or -99.
+static func deck_at(x: float, z: float) -> float:
+	if not _laid: _lay()
+	for d in _decks:
+		var i := int((x - d.x) * 2.0); var j := int((z - d.z) * 2.0)
+		if x < d.x or z < d.z or i >= d.w or j >= d.h: continue
+		var k: int = d.cells[j * int(d.w) + i]
+		if k == 0: return -99.0
+		var e: Array = d.list[k - 1]
+		if (e[5] as Array).is_empty(): return e[4]
+		var l := turn(Vector2(x, z) - e[0], -e[1]); return e[4] - clampf((l.y - e[5][0]) / (e[5][1] - e[5][0]), 0.0, 1.0) * e[5][2]
+	return -99.0
+
 static func dir_of(yaw: float) -> Vector2: return Vector2(-sin(yaw), -cos(yaw))
 static func turn(v: Vector2, yaw: float) -> Vector2: return Vector2(v.x * cos(yaw) + v.y * sin(yaw), -v.x * sin(yaw) + v.y * cos(yaw))
 
@@ -63,6 +95,7 @@ func _raise(t: Dictionary) -> void:
 	var rng := RandomNumberGenerator.new(); rng.seed = hash(t.id)
 	for q in t.parts:
 		var n: String = q[0]; var yaw := deg_to_rad(q[3]); var sc := float(q[4]) if q.size() > 4 and q[4] is float else 1.0; var lift := 0.0
+		if n == "lake_skiff": lift = -_ground(t, q[1], q[2]).y + 0.02
 		if n in ["float_lamp", "bridge_side"]:
 			var base := _ground(t, q[1], q[2]).y; lift = _level(t) + (0.72 if n == "bridge_side" else 0.02) - base
 		var f: Transform3D = put.call(n, q[1], q[2], yaw, sc, lift); var k: Dictionary = kinds.get(n, {})
@@ -78,7 +111,7 @@ func _raise(t: Dictionary) -> void:
 		if USE.has(n): main.built.append({"node": null, "town": t.id, "data": {"id": USE[n], "x": f.origin.x, "z": f.origin.z, "r": yaw}})
 		if n == "campfire": main._fire(f.origin, world)
 		if n in ["board", "signpost"]: main.boards.append({"town": t.id, "k": n, "pos": f.origin})
-		if k.has("door"): _yard(t, q, k, put, rng)
+		if k.has("door") and not k.has("deck"): _yard(t, q, k, put, rng)
 		if q.size() > 5: _number(f, q[5])
 	_green(t, put, rng)
 	for n in many:
@@ -130,7 +163,7 @@ func _green(t: Dictionary, put: Callable, rng: RandomNumberGenerator) -> void:
 				run -= len
 	for i in int(t.r * (3.4 if t.kind == "city" else 2.0)):
 		var p := Vector2.from_angle(rng.randf() * TAU) * float(t.r) * sqrt(rng.randf()) * 0.98; var n: String = ["fern", "grasstuft", "flowerpatch", "grasstuft", "bush", "fern"][i % 6]
-		if _on_street(t, p, 0.9) or _busy(t, p, 1.2) or world.trodden(t.x + p.x, t.z + p.y) > 0.15 or world.pool_level(t.x + p.x, t.z + p.y) != 0.0: continue
+		if _on_street(t, p, 0.9) or _busy(t, p, 1.2) or world.trodden(t.x + p.x, t.z + p.y) > 0.15 or world.pool_level(t.x + p.x, t.z + p.y) != 0.0 or world.height_at(t.x + p.x, t.z + p.y) < 0.6 or deck_at(t.x + p.x, t.z + p.y) > -90.0: continue
 		put.call(n, p.x, p.y, rng.randf() * TAU, rng.randf_range(0.6, 1.15))
 
 static func _on_street(t: Dictionary, p: Vector2, room := 0.2) -> bool:

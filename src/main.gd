@@ -382,23 +382,39 @@ func _talk(n: Dictionary) -> void:
 func indoors(id: String) -> bool: return life != null and life.indoors(id) or towns != null and towns.indoors(id)
 ## What somebody in a town does for a Warden, as choices under their words.
 func _service(n: Dictionary) -> Array:
-	var who := Towns.person(n.id)
+	var who := Towns.person(n.id); var out := []
 	match who.service:
-		"board": return [["See the board", _board.bind(n.town)]]
-		"bondstall": return [["Look at the stones", func(): menu.open("Trade")]]
-		"cook": return [["Have some soup", _soup.bind(n)], ["Use the fire", func(): menu.open("Craft")]]
-		"healer": return [["Please have a look", _mend.bind(n)]]
-		"lamps": return [["Follow the lamps", _roads.bind(n.town)]]
-		"breeder": return [["About a young one", func(): menu.open("Nursery")]]
-	return [["A bed, please", _rest.bind({"id": "inn", "town": n.town})]] if n.id == "tam" else []
+		"board": out = [["See the board", _board.bind(n.town)]]
+		"bondstall": out = [["Look at the stones", func(): menu.open("Trade")]]
+		"bait": out = [["Look at the lures", func(): menu.open("Trade")]]
+		"exchange": out = [["What is it worth?", func(): menu.open("Trade")]]
+		"cook": out = [["Have some soup", _soup.bind(n)], ["Use the fire", func(): menu.open("Craft")]]
+		"healer": out = [["Please have a look", _mend.bind(n)]]
+		"lamps": out = [["Follow the lamps", _roads.bind(n.town)]]
+		"breeder": out = [["About a young one", func(): menu.open("Nursery")]]
+	if who.get("bed", false): out.append(["A bed, please", _rest.bind({"id": "inn", "town": n.town})])
+	return out
+## A lure goes down at the Warden's feet, if this is a place for it.
+func lay_lure(id: String) -> void:
+	var p := player.global_position + Vector3(-sin(player.yaw), 0, -cos(player.yaw)) * 1.2; var why := ""
+	if W.eco.baits.any(func(q): return q.has("left") and q.pos.distance_to(p) < 120.0): why = "One lure at a time. Too many smells"
+	elif p.x > Caves.EAST - 500.0: why = "Not in here"
+	elif Towns.inside(p, 12.0) or W.site_near(p, 45.0) == "hearthwall": why = "Not this close to people"
+	elif Atlas.at(p.x, p.z).beasts.is_empty(): why = "Nothing lives here that would come"
+	elif id == "lantern_lure" and not Game.is_night(): why = "Nobody sees a light by day. Try it at night"
+	elif id == "deep_lure" and not range(16).any(func(i): return W.height_at(p.x + cos(i * TAU / 16.0) * 14.0, p.z + sin(i * TAU / 16.0) * 14.0) < -0.3): why = "It belongs beside water"
+	if why != "": Game.toast.emit(why, Color("#ffc0a0")); return
+	if not Game.pay({id: 1}): return
+	player.gesture("pick"); Sfx.play("good", 0.8, -9.0); Game.toast.emit("The lure is out. Step back and wait", Color("#cfe8ff")); Game.save()
+	Net.bait(id, p)
 func _again(n: Dictionary, line: String) -> void: player.busy = true; hud.visible = false; talking_to = n.id; dialog.say(name_of(n.id), line, [["Thank you"]])
 ## One bowl a day from each pot.
 func _soup(n: Dictionary) -> void:
 	var had: Dictionary = Game.P.get("soup", {})
-	if int(had.get(n.id, -1)) == int(Game.P.day): _again(n, {"grubb": "You had yours! There's OTHER people!", "dilly": "You've had yours today, sweetpea. Tomorrow's is parsnip."}.get(n.id, "Come back tomorrow.")); return
+	if int(had.get(n.id, -1)) == int(Game.P.day): _again(n, Towns.person(n.id).get("soup_done", "Come back tomorrow.")); return
 	had[n.id] = int(Game.P.day); Game.P["soup"] = had; Game.P.food = minf(100.0, Game.P.food + 45.0); Game.P.hp = minf(Game.max_hp(), Game.P.hp + 40.0); player.gesture("pick"); Sfx.play("good", 0.9, -9.0); Game.toast.emit("Warm soup  ·  you feel much better", Color("#ffe0b0"))
 func _mend(n: Dictionary) -> void:
-	if Game.P.party.all(func(b): return b.hp >= Rules.stat(b, "hp")) and Game.P.hp >= Game.max_hp() - 1.0: _again(n, "Nothing wrong with any of you. Next."); return
+	if Game.P.party.all(func(b): return b.hp >= Rules.stat(b, "hp")) and Game.P.hp >= Game.max_hp() - 1.0: _again(n, Towns.person(n.id).get("well", "Nothing wrong with any of you. Next.")); return
 	dip(func(): Game.P.hp = Game.max_hp(); for b in Game.P.party: b.hp = float(Rules.stat(b, "hp"))
 	, 0.4); FX.one.after(0.5, func(): summon(); Game.party_changed.emit(); Game.toast.emit("Everybody is patched up", Color("#c8f0a0")); Sfx.play("good", 1.0, -8.0); Game.save())
 func _board(town: String) -> void: board_of = town; menu.open("Board")

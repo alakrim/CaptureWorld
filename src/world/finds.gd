@@ -434,16 +434,4 @@ func _camp_at(f: Dictionary) -> void:
 ## The feathers are a token, and something rare of this ground comes to see who has been at the nest.
 func _lure(f: Dictionary) -> void:
 	if not Net.is_authority(): return
-	var z := Atlas.at(f.x, f.z)
-	var kinds: Array = z.rare if not z.rare.is_empty() else z.beasts
-	if kinds.is_empty(): return
-	var at := spot(f)
-	for i in 24:
-		var a := randf() * TAU; var q := at + Vector3(cos(a), 0, sin(a)) * randf_range(18.0, 30.0)
-		q.y = world.height_at(q.x, q.z)
-		if q.y < 0.5 or world.normal_at(q.x, q.z).y < 0.8 or absf(q.y - at.y) > 12.0: continue
-		var lv := randi_range(int(z.levels[0]), maxi(int(z.levels[0]), int(z.levels[1])))
-		var b := world.eco.spawn(kinds[randi() % kinds.size()], lv, q)
-		Sfx.voice(b, -4.0, 0.9)
-		Game.toast.emit("Something rare has heard you", Color("#d8c0ff"))
-		return
+	if world.eco.visitor(spot(f)): Game.toast.emit("Something rare has heard you", Color("#d8c0ff"))

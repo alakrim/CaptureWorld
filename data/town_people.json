@@ -435,6 +435,195 @@
     "Mm, west of town. A stone facing backwards, a fellow told me. I said it must be tired.",
     "North of here there's a door in a tree, they say. I hope there's a bed behind it."
    ]
+  },
+  "meg": {
+   "name": "Meg Ferrier",
+   "title": "boatwright",
+   "town": "reedholm",
+   "land": "mirror_lakes",
+   "service": "none",
+   "hello": "Hold this. No, the other end. There. I'm Meg, I do the boats. You can let go now. Is that cloud coming this way?",
+   "small": [
+    "Seven planks and one's got a split. Course it has.",
+    "Tar won't go on in this damp. It just sort of sits there.",
+    "Where's my little mallet. I had it. I had it a minute ago.",
+    "Wind's gone round. Rain by supper, or else not.",
+    "Lio borrowed my bailer in spring. Says he's still using it. For what? He hasn't been out.",
+    "No, that's not straight. That's not straight at all. Who did that? Me.",
+    "Bit close today. My knees think thunder.",
+    "Sausages tonight, if Ottilie's not talked them black."
+   ],
+   "waiting": "That \"%s\" job. Done? No hurry. Well, some hurry, the tar's warm.",
+   "knock": "Whassit? If a boat's sinking, pull it up the bank. If not, morning.",
+   "after": {
+    "t15": [
+     "She floats. Little drip by the back end. That's a good drip, that's a normal one."
+    ]
+   },
+   "service_line": "I don't sell boats. I mend them. Slowly.",
+   "hints": [
+    "My dad's old landing's east of here, down a bit. Ferrier's Rest. I don't go much. The boards are bad.",
+    "That tower sticking out of the water, straight north. Bells in it. Rowed round it once, got soaked.",
+    "South west there's a hole under the bank where the water goes in. I wouldn't take a boat near it."
+   ]
+  },
+  "lio": {
+   "name": "Lio",
+   "title": "fisher and lure seller",
+   "town": "reedholm",
+   "land": "mirror_lakes",
+   "service": "bait",
+   "hello": "Mm. Hello. I'd get up, but I've only just got comfy. Lio. I fish, and I do lures for them that can't wait.",
+   "small": [
+    "So there I was, and this pike comes up, big as a door. Big as a door.",
+    "Had a fish once, this one time, came up big as a door. Honest. A door.",
+    "Haven't caught nothing since Monday. S'all right. I wasn't looking.",
+    "Meg wants her bailer. She can have it when I find it.",
+    "Line's in a knot. I'm giving it a day to sort itself out.",
+    "Nice sort of afternoon for lying down, I'd say.",
+    "Worms or bread? Worms. Bread gets soggy and then you've got to do it again.",
+    "Had that pike dream again. Big as two doors, in the dream."
+   ],
+   "waiting": "How's \"%s\" going? Mm. No, don't rush. I'm not.",
+   "knock": "Mm? S'it morning? Don't tell me if it is.",
+   "after": {
+    "t16": [
+     "My creel! Smells exactly the same. That's a shame, I was hoping it'd aired."
+    ]
+   },
+   "service_line": "Lures. You drop one in and the odd ones come round to look. Don't ask me why.",
+   "hints": [
+    "Lost a good creel off east of here, bit south. There's a patch where the water goes round and round. Never went back for it.",
+    "North and a touch east there's white lilies that only open of a night. I've seen 'em once. I was lost.",
+    "Due south, ring of birches. Somebody buried something there. Wasn't me. I don't dig."
+   ]
+  },
+  "ottilie": {
+   "name": "Ottilie Marsh",
+   "title": "keeper of the inn",
+   "town": "reedholm",
+   "land": "mirror_lakes",
+   "service": "cook",
+   "hello": "Oh in you come, wipe your feet, not that it matters on a jetty, I'm Ottilie, I do beds and suppers, have you eaten, you've not, sit.",
+   "small": [
+    "My sister at Ferry Cross says her eggs are bigger than mine, and I said Phyllis, you haven't got hens, and she went very quiet.",
+    "Eel pie tonight, or it was eel pie, I turned my back to fold one sheet, one, and now it's more of an eel biscuit.",
+    "The man in the end bed snores in two notes, high then low, and I've moved him twice and he just does it at a different wall.",
+    "I've nothing against the damp, I was born in it, my mother was born in it, it's just I'd like one dry stocking before I die.",
+    "Eggs have gone up. Don't ask me from what, there's no coins, they've just gone up, Barnaby wants three turnips a dozen.",
+    "Did you know Meg's sweet on somebody? No, nor did I, I was hoping you did, she went pink at a plank on Sunday.",
+    "I told Lio, I said, if you're going to sleep on my bench you can shell peas in your sleep, and do you know, he very nearly does.",
+    "My knees are bad on the left and worse on the other left, the right I mean, listen to me, it's the steam."
+   ],
+   "waiting": "Now what about \"%s\", have you done it, only I've planned a whole supper round it and the onions are cut.",
+   "knock": "Who's that, at this hour, I've got my hair in rags, is it a fire? If it's not a fire it's a bed you want, round the side, wipe your feet.",
+   "after": {
+    "t17": [
+     "Phyllis ate the whole pie and said it wanted salt, which from her is practically weeping."
+    ]
+   },
+   "service_line": "A bowl of what there is, and a bed if you want it, the one by the window doesn't creak.",
+   "hints": [
+    "My sister's lot say there's a cellar gone under the water, west and a bit south, only you go in from the top, can you imagine the damp.",
+    "Old Ferrier's jetty, east of us, I used to court there, well, I sat there and a man walked past twice, lovely spot.",
+    "There's lilies up north that Lio goes on about, open at night, I'd go but who'd watch the stove, you see, that's it."
+   ],
+   "bed": true,
+   "soup_done": "You've had yours, I watched you, you had it with your mouth open. Tomorrow there's more."
+  },
+  "dessa": {
+   "name": "Dessa",
+   "title": "net mender",
+   "town": "reedholm",
+   "land": "mirror_lakes",
+   "service": "board",
+   "hello": "Hi, sorry, hang on. Noll, not in your ear. Sorry. I'm Dessa, I mend nets and I look after the board. Sunny, get off the board.",
+   "small": [
+    "Four hours' sleep. Three and a half. The baby likes the middle bit.",
+    "Noll! What did I say about the hooks? Right. What did I say? No, the other thing.",
+    "This net's got a hole you could row through. Sunny, that's not a joke, come out of it.",
+    "If anyone sees a small shoe, red, left foot, it's ours.",
+    "I used to finish sentences. I was really good at it.",
+    "Ottilie took them for an hour yesterday and gave them back with opinions.",
+    "We're having porridge for tea because I can do it with one hand.",
+    "Who's wet? Why are you wet? We're on stilts, that takes effort."
+   ],
+   "waiting": "Is \"%s\" done? Ask me again in a sec. Noll, spit. Okay. Is it done?",
+   "knock": "Shh! Shhh. I've just got her off. Whisper it or write it down.",
+   "after": {
+    "t18": [
+     "He sleeps curled round it. The Teelo, I mean. Well, both of them do."
+    ]
+   },
+   "service_line": "Papers are on the board. The sticky one's jam. Probably jam.",
+   "hints": [
+    "Noll says he saw a lady made of bells in the old tower. North. He also says he's a heron.",
+    "There's a ring of birches down south where I took them once. Noll dug. I wasn't watching. He came back with a spoon.",
+    "West and south a bit, there's steps going down into the water. Keep your little ones off it. If you've got some."
+   ]
+  },
+  "sprake": {
+   "name": "Gideon Sprake",
+   "title": "healer",
+   "town": "reedholm",
+   "land": "mirror_lakes",
+   "service": "healer",
+   "hello": "Sprake. Healer. If it's bleeding, show me. If it's a rash, show me from there.",
+   "small": [
+    "Another splinter from that jetty. I have pulled out enough of it to build a second jetty.",
+    "Lio came in tired. Tired. I charged him double.",
+    "Don't lean on that shelf.",
+    "Dried mint, dried sorrel, dried something. The label fell off. We'll find out.",
+    "Everybody here has a damp chest and a theory about it.",
+    "I wanted to be a baker. Nobody bleeds on a loaf.",
+    "Yes, it's a lovely view of water. I've had it for twenty years.",
+    "You look peaky. No charge for noticing."
+   ],
+   "waiting": "\"%s\". Still not done? Fine. I've nowhere to be, apparently.",
+   "knock": "Are you dying? Be honest. Then it keeps.",
+   "after": {
+    "t19": [
+     "It grew its leg back in my washbowl. Disgusting. I've named it."
+    ]
+   },
+   "service_line": "Put the beasts on the table. Not that table.",
+   "hints": [
+    "East of here there's a rotten old jetty. Half my splinters come from it.",
+    "Some fool buried a box in the birches, due south. Another fool will dig it up and cut himself.",
+    "There's a flooded undercroft west and a little south. If you go in, don't drip on my floor after."
+   ],
+   "well": "Nothing wrong with any of you. Stop wasting my afternoon."
+  },
+  "hask": {
+   "name": "Old Hask",
+   "title": "bell keeper",
+   "town": "reedholm",
+   "land": "mirror_lakes",
+   "service": "lamps",
+   "hello": "Eh? Fine, thank you. Oh, who am I. Hask. I ring the bell. Ferry, fire and supper.",
+   "small": [
+    "Eh? Parsnips? No, I don't care for them.",
+    "Rang supper at four. Nobody minded. They came.",
+    "Rope wants changing. Said that last year, to the rope.",
+    "The girl said my hat was on fire. No. She said the pot. It was my hat.",
+    "Three rings is fire. Two is ferry. One is me leaning on it.",
+    "Heard an owl. Might've been the hinge.",
+    "Lovely weather, you say? Leather. No, I've not got any.",
+    "My wife did the ringing before me. Much louder."
+   ],
+   "waiting": "Eh? \"%s\"? Is it done? Speak into this side.",
+   "knock": "Who's ringing? Nobody's ringing. That's me that rings.",
+   "after": {
+    "t20": [
+     "It rang! Well, it went clonk. That's more than it's done since I had knees."
+    ]
+   },
+   "service_line": "Signpost, is it? The arms are all right. I painted them, mostly the right names.",
+   "hints": [
+    "The big bell's out in the drowned tower, north. Mine is its little sister. So to speak. It's a bell.",
+    "Ferrier's jetty, east. Good for sitting. I sat there once from Friday.",
+    "There's a creel going round in the water east somewhere. Or a squeal. Lio said one of them."
+   ]
   }
  },
  "strangers": {
@@ -851,6 +1040,112 @@
     "mood": "grumpy",
     "line": "Smoke from that fire goes straight in my window."
    }
+  ],
+  "reedholm": [
+   {
+    "mood": "busy",
+    "line": "These fish won't gut themselves."
+   },
+   {
+    "mood": "busy",
+    "line": "Mind the line, that's twenty hooks."
+   },
+   {
+    "mood": "busy",
+    "line": "Got to get the washing in before the mist."
+   },
+   {
+    "mood": "busy",
+    "line": "No time. Meg's waiting on this bucket."
+   },
+   {
+    "mood": "busy",
+    "line": "Shift, shift, the smoker's going out."
+   },
+   {
+    "mood": "friendly",
+    "line": "Sit on the edge if you like. Feet up, the pike's about."
+   },
+   {
+    "mood": "friendly",
+    "line": "Ottilie will feed you. There's no getting out of it."
+   },
+   {
+    "mood": "friendly",
+    "line": "Nice beast. Can it swim?"
+   },
+   {
+    "mood": "friendly",
+    "line": "Loose board by the lamp. Step long."
+   },
+   {
+    "mood": "friendly",
+    "line": "Want a smoked minnow? Go on, I've got a bucket."
+   },
+   {
+    "mood": "grumpy",
+    "line": "Everything I own smells of pond."
+   },
+   {
+    "mood": "grumpy",
+    "line": "Who moved my stool? It was there for thirty years."
+   },
+   {
+    "mood": "grumpy",
+    "line": "Lio's asleep on my net again."
+   },
+   {
+    "mood": "grumpy",
+    "line": "Frogs all night. All night."
+   },
+   {
+    "mood": "shy",
+    "line": "I'm not fishing. I'm just holding it."
+   },
+   {
+    "mood": "shy",
+    "line": "Hello. That's all I've got."
+   },
+   {
+    "mood": "shy",
+    "line": "Mum says not to talk on the narrow bit."
+   },
+   {
+    "mood": "chatty",
+    "line": "I dropped a ladle through the boards, third this year, and my wife says I'm feeding them to something."
+   },
+   {
+    "mood": "chatty",
+    "line": "You hear the bell go at four? Supper! At four! I wasn't even peckish, ate it anyway."
+   },
+   {
+    "mood": "chatty",
+    "line": "The heron on the end post is called Gerald, and Gerald owes me two trout."
+   },
+   {
+    "mood": "bored",
+    "line": "Water's flat. Sky's flat. Had a flat loaf."
+   },
+   {
+    "mood": "bored",
+    "line": "I've counted the posts. Twice."
+   },
+   {
+    "mood": "worried",
+    "line": "Level's up a finger since Monday."
+   },
+   {
+    "mood": "worried",
+    "line": "Something big went under the walkway. I'm telling myself turtle."
+   },
+   {
+    "mood": "proud",
+    "line": "I built that bit of jetty. The bit that's level."
+   },
+   {
+    "mood": "proud",
+    "line": "Caught an eel as long as my arm and I've long arms."
+   }
   ]
  },
  "chatter": {
@@ -1259,6 +1554,110 @@
     [
      "A",
      "That's what Sallis said."
+    ]
+   ]
+  ],
+  "reedholm": [
+   [
+    [
+     "A",
+     "Ottilie says you're courting."
+    ],
+    [
+     "B",
+     "Who with?"
+    ],
+    [
+     "A",
+     "She was hoping you'd know."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Lio, your line's moving."
+    ],
+    [
+     "B",
+     "Is it."
+    ],
+    [
+     "A",
+     "Are you going to pull it?"
+    ],
+    [
+     "B",
+     "In a minute."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Water's up."
+    ],
+    [
+     "B",
+     "Up to where?"
+    ],
+    [
+     "A",
+     "My socks."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Did you hear the bell?"
+    ],
+    [
+     "B",
+     "That was supper."
+    ],
+    [
+     "A",
+     "It's mid-morning."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Meg's got my saw."
+    ],
+    [
+     "B",
+     "Ask for it back."
+    ],
+    [
+     "A",
+     "While she's holding it?"
+    ]
+   ],
+   [
+    [
+     "A",
+     "I dropped the spoon."
+    ],
+    [
+     "B",
+     "Through the boards?"
+    ],
+    [
+     "A",
+     "Where else would it go?"
+    ]
+   ],
+   [
+    [
+     "A",
+     "That's a good smell."
+    ],
+    [
+     "B",
+     "That's the tar pot."
+    ],
+    [
+     "A",
+     "Still."
     ]
    ]
   ]
@@ -2009,6 +2408,153 @@
      }
     }
    }
+  ],
+  "reedholm": [
+   {
+    "id": "rh01",
+    "text": "Them Dabbles have dammed the run under my house. I can't sleep for the muttering. Five, please.",
+    "from": "Gil the smoker",
+    "type": "defeat",
+    "target": "dabble",
+    "count": 5,
+    "ground": "ml_shallows",
+    "level": 15,
+    "reward": {
+     "xp": 330,
+     "items": {
+      "salve": 4
+     }
+    }
+   },
+   {
+    "id": "rh02",
+    "text": "Zimmers. Hundreds. My hair's been stood on end since Sunday. See off five.",
+    "from": "Widow Tench",
+    "type": "defeat",
+    "target": "zimmer",
+    "count": 5,
+    "ground": "ml_shallows",
+    "level": 16,
+    "reward": {
+     "xp": 370,
+     "items": {
+      "honey_comb": 3
+     }
+    }
+   },
+   {
+    "id": "rh03",
+    "text": "WANTED: eight river minnows. Not for me. For Ottilie. Well, partly me.",
+    "from": "Lio",
+    "type": "gather",
+    "target": "river_minnow",
+    "count": 8,
+    "ground": "",
+    "level": 15,
+    "reward": {
+     "xp": 320,
+     "items": {
+      "stone_carved": 2
+     }
+    }
+   },
+   {
+    "id": "rh04",
+    "text": "I need resin for seams. Six good lumps. Not the bit with a beetle in.",
+    "from": "Meg",
+    "type": "gather",
+    "target": "resin",
+    "count": 6,
+    "ground": "",
+    "level": 15,
+    "reward": {
+     "xp": 330,
+     "items": {
+      "ingot": 2
+     }
+    }
+   },
+   {
+    "id": "rh05",
+    "text": "Twenty of fibre. The pike went through my net like it wasn't there.",
+    "from": "Old Jarvis",
+    "type": "gather",
+    "target": "fibre",
+    "count": 20,
+    "ground": "",
+    "level": 15,
+    "reward": {
+     "xp": 310,
+     "items": {
+      "salve": 3
+     }
+    }
+   },
+   {
+    "id": "rh06",
+    "text": "Something in the North Mere keeps taking my catch off the line. Raskjaw, I think. Four of them.",
+    "from": "the Mudge brothers",
+    "type": "defeat",
+    "target": "raskjaw",
+    "count": 4,
+    "ground": "ml_northmere",
+    "level": 18,
+    "reward": {
+     "xp": 440,
+     "items": {
+      "stone_carved": 3,
+      "salve": 2
+     }
+    }
+   },
+   {
+    "id": "rh07",
+    "text": "I'd like a Glubbit for a bucket by the door. So I know when something's about. It can have flies.",
+    "from": "a nervous lady, third stilt",
+    "type": "capture",
+    "target": "glubbit",
+    "count": 1,
+    "ground": "ml_shallows",
+    "level": 15,
+    "reward": {
+     "xp": 340,
+     "items": {
+      "honey_comb": 3
+     }
+    }
+   },
+   {
+    "id": "rh08",
+    "text": "My boats keep getting rammed by a Basaltide playing at walls. Shift three. M.F.",
+    "from": "Meg",
+    "type": "defeat",
+    "target": "basaltide",
+    "count": 3,
+    "ground": "ml_northmere",
+    "level": 19,
+    "reward": {
+     "xp": 470,
+     "items": {
+      "stone_carved": 4
+     }
+    }
+   },
+   {
+    "id": "rh09",
+    "text": "Please may somebody bring a Salvine for Sprake's shelf. He says please is mine, not his.",
+    "from": "Dessa",
+    "type": "capture",
+    "target": "salvine",
+    "count": 1,
+    "ground": "ml_southwater",
+    "level": 16,
+    "reward": {
+     "xp": 390,
+     "items": {
+      "deep_salve": 2
+     }
+    }
+   }
   ]
  },
  "quests": [
@@ -2487,6 +3033,136 @@
    "main": false,
    "level": 18,
    "done": "Witnessed. Stamped. Filed under B. I objected to 'Biscuit' on principle and was overruled. It is rather a good name."
+  },
+  {
+   "id": "t15",
+   "name": "The Leaky One",
+   "giver": "meg",
+   "intro": "See that boat? No, the one that's lower than the others. She wants a whole patch. I want wood, resin, and three lengths of cloth, and I can't leave the tar.",
+   "steps": [
+    {
+     "type": "gather",
+     "target": "wood",
+     "count": 14,
+     "text": "Gather wood for Meg's boat"
+    },
+    {
+     "type": "gather",
+     "target": "resin",
+     "count": 6,
+     "text": "Gather resin for the seams"
+    },
+    {
+     "type": "craft",
+     "target": "cloth",
+     "count": 3,
+     "text": "Make cloth for the patch"
+    }
+   ],
+   "reward": {
+    "xp": 1000,
+    "items": {
+     "stone_carved": 5,
+     "salve": 5
+    }
+   },
+   "after": null,
+   "main": false,
+   "level": 15,
+   "done": "Put it down there. No, there. That'll do. That'll do nicely, actually. Is that drizzle?"
+  },
+  {
+   "id": "t16",
+   "name": "Big As A Door",
+   "giver": "lio",
+   "intro": "So I lost my creel. It was the day of the pike. Big as a door. Anyway the creel. Ferrier's jetty, and then the swirly bit of water. I'd go, only I've sat down.",
+   "steps": [
+    {
+     "type": "landmark",
+     "target": "ml_jetty",
+     "count": 1,
+     "text": "Find Ferrier's Rest"
+    },
+    {
+     "type": "secret",
+     "target": "sec_09",
+     "count": 1,
+     "text": "Search the eddy for Lio's creel"
+    }
+   ],
+   "reward": {
+    "xp": 1000,
+    "items": {
+     "stone_carved": 4,
+     "honey_comb": 4
+    }
+   },
+   "after": null,
+   "main": false,
+   "level": 15,
+   "done": "That's her. Full of weed. So there I was, right, and this pike comes up. Did I tell you?"
+  },
+  {
+   "id": "t18",
+   "name": "Something To Do With Noll",
+   "giver": "dessa",
+   "intro": "Noll wants a Teelo. He's asked forty times. Before breakfast. And if he's getting one I need more net twine, because he'll put it in the net. Please.",
+   "steps": [
+    {
+     "type": "capture",
+     "target": "teelo",
+     "count": 1,
+     "text": "Bond with a Teelo"
+    },
+    {
+     "type": "gather",
+     "target": "fibre",
+     "count": 16,
+     "text": "Gather fibre for net twine"
+    }
+   ],
+   "reward": {
+    "xp": 1100,
+    "items": {
+     "stone_carved": 5,
+     "salve": 4
+    }
+   },
+   "after": null,
+   "main": false,
+   "level": 15,
+   "done": "Look at him. He's quiet. Listen. No, don't listen, he'll hear you listening."
+  },
+  {
+   "id": "t19",
+   "name": "Research",
+   "giver": "sprake",
+   "intro": "I want a Salvine. For medical reasons. It grows bits back. Fetch one, and keep it fed, because I am not feeding it.",
+   "steps": [
+    {
+     "type": "capture",
+     "target": "salvine",
+     "count": 1,
+     "text": "Bond with a Salvine"
+    },
+    {
+     "type": "feed",
+     "target": "any",
+     "count": 3,
+     "text": "Keep the Salvine and friends fed"
+    }
+   ],
+   "reward": {
+    "xp": 1200,
+    "items": {
+     "deep_salve": 4,
+     "stone_carved": 4
+    }
+   },
+   "after": null,
+   "main": false,
+   "level": 16,
+   "done": "Give it here. Gently. I said gently. That was me, to me."
   }
  ]
 }

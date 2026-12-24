@@ -4,10 +4,11 @@ render_mode unshaded, blend_add, depth_draw_never, shadows_disabled, fog_disable
 // INSTANCE transform gives place and size; INSTANCE_CUSTOM.r its strength.
 global uniform vec3 sky_fill;
 uniform float tinted = 0.0;      // under the ground: lit at any hour, each in its own colour
+// A colour given to an instance is the colour of its lamp; without one it is firelight.
 varying float power; varying vec3 tint;
 void vertex() {
 	float night = 1.0 - smoothstep(0.21, 0.31, sky_fill.g);   // the sky's fill light falls with the sun
-	night = max(night, tinted); tint = tinted > 0.5 ? COLOR.rgb : vec3(1.0, 0.62, 0.25);
+	night = max(night, tinted); tint = COLOR.r + COLOR.g + COLOR.b < 2.99 ? COLOR.rgb : vec3(1.0, 0.62, 0.25);
 	vec4 centre = VIEW_MATRIX * vec4(MODEL_MATRIX[3].xyz, 1.0);
 	centre.xyz += normalize(-centre.xyz) * 0.45;   // stand a little in front of the wall it lights
 	float s = length(MODEL_MATRIX[0].xyz) * step(0.01, night);

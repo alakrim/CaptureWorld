@@ -184,6 +184,30 @@
   "recipe": {},
   "desc": "A flower that is only sometimes there."
  },
+ "reed_lure": {
+  "name": "Reed Lure",
+  "kind": "lure",
+  "power": 1.0,
+  "station": null,
+  "recipe": {},
+  "desc": "A basket that smells of pond. Brings one of the rare beasts of this ground."
+ },
+ "deep_lure": {
+  "name": "Deep Lure",
+  "kind": "lure",
+  "power": 2.0,
+  "station": null,
+  "recipe": {},
+  "desc": "Set it down beside water. Brings two rare beasts, and big ones."
+ },
+ "lantern_lure": {
+  "name": "Lantern Lure",
+  "kind": "lure",
+  "power": 3.0,
+  "station": null,
+  "recipe": {},
+  "desc": "Lit by night only. Three of the rare ones come to look."
+ },
  "stone_rough": {
   "name": "Rough Bondstone",
   "kind": "bondstone",

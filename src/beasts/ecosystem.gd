@@ -40,7 +40,28 @@ func bait_near(b: Beast, r: float) -> Dictionary:
 	for q in baits: if q.item in b.def.likes and q.pos.distance_to(b.global_position) < r * (0.75 + 0.25 * float(DB.items[q.item].power)): return q      # a rare bait is smelt from further off
 	return {}
 func drop_bait(item: String, p: Vector3) -> void:
-	p.y = Game.world.height_at(p.x, p.z); baits.append({"item": item, "pos": p, "t": 90.0, "node": Game.world.place_static("pickup", p, 0.0, 0.9)})
+	p.y = Game.world.height_at(p.x, p.z); 
+	if DB.items[item].kind == "lure": baits.append({"item": item, "pos": p, "t": LURE_TIME, "left": int(DB.items[item].power), "next": LURE_FIRST, "node": Game.world.place_static("old_lantern" if item == "lantern_lure" else "basket", p, 0.0, 1.0)}); return
+	baits.append({"item": item, "pos": p, "t": 90.0, "node": Game.world.place_static("pickup", p, 0.0, 0.9)})
+## A lure calls the rare beasts of its ground, one after the other; the deep one the biggest of them.
+const LURE_TIME := 180.0
+const LURE_FIRST := 12.0
+func _call_rare(q: Dictionary, dt: float) -> void:
+	q.next -= dt
+	if q.next > 0.0 or int(q.left) < 1: return
+	q.next = 30.0; var b := visitor(q.pos, q.item == "deep_lure")
+	if b == null: q.next = 3.0; return
+	q.left = int(q.left) - 1; b.state = "wander"; b.goal = q.pos + (b.global_position - q.pos).normalized() * 6.0; Game.toast.emit("Something rare has come to look", Color("#d8c0ff"))
+## One of the rare beasts of this ground turns up near `at`.
+func visitor(at: Vector3, big := false) -> Beast:
+	var W: World = Game.world; var z := Atlas.at(at.x, at.z); var kinds: Array = (z.rare if not z.rare.is_empty() else z.beasts).filter(func(i): return DB.beasts.has(i))
+	if kinds.is_empty(): return null
+	var id: String = kinds[rng.randi() % kinds.size()]; var wet: bool = DB.beasts[id].ecology.locomotion == "water"; var lo := int(z.levels[0]); var hi := maxi(lo, int(z.levels[1]))
+	for i in 40:
+		var a := rng.randf() * TAU; var q := at + Vector3(cos(a), 0, sin(a)) * rng.randf_range(18.0, 32.0); q.y = W.height_at(q.x, q.z)
+		if wet and q.y > -0.8 or not wet and (q.y < 0.4 or W.normal_at(q.x, q.z).y < 0.8 or absf(q.y - at.y) > 14.0) or Towns.inside(q, 2.0): continue
+		var b := spawn(id, hi + 1 if big else rng.randi_range(lo, hi), q); Sfx.voice(b, -4.0, 0.9); return b
+	return null
 func eat_bait(q: Dictionary) -> void: q.node.queue_free(); baits.erase(q)
 func near_fire(p: Vector3) -> bool: return fires.any(func(f): return f.distance_to(p) < 13.0)
 
@@ -136,7 +157,10 @@ func try_spawn(around: Vector3, first := false) -> int:
 	return n
 func _process(dt: float) -> void:
 	_t -= dt
-	for q in baits.duplicate(): q.t -= dt; if q.t <= 0.0: eat_bait(q)
+	for q in baits.duplicate():
+		q.t -= dt
+		if q.t <= 0.0: eat_bait(q)
+		elif q.has("left") and Net.is_authority(): _call_rare(q, dt)
 	if _t > 0.0: return
 	_t = 0.6; beasts = beasts.filter(func(b): return is_instance_valid(b)); var ps := people()
 	if not Net.is_authority(): return

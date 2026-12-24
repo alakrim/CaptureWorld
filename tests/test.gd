@@ -976,7 +976,7 @@ func towns() -> void:
 	for t in Towns.all():
 		for k: String in t.folk: ok(not Towns.person(k).is_empty(), t.id + " knows " + k)
 		for q in t.get("parts", []): ok(ResourceLoader.exists("res://assets/props/%s.glb" % q[0]), t.id + " part " + str(q[0]))
-		ok(Atlas.at(t.x, t.z).id == "town:" + t.id, t.id + " is a ground of its own"); ok(W.height_at(t.x, t.z) > 0.5, t.id + " stands on dry land")
+		ok(Atlas.at(t.x, t.z).id == "town:" + t.id, t.id + " is a ground of its own"); ok(M.town_door(t.id).y > 0.5, t.id + " stands on dry land")
 		for z in Towns.words().tasks.get(t.id, []):
 			ok(DB.quest_by_id.has("job:" + z.id), "paper " + z.id); ok(DB.beasts.has(z.target) or DB.items.has(z.target) or z.target == "any" or String(z.target).begins_with("biome:"), z.id + " target " + z.target)
 			if z.get("ground", "") != "": ok(Atlas.by_id.has(z.ground), z.id + " ground " + z.ground)
@@ -1150,3 +1150,50 @@ func finds_ledges() -> void:
 			if got: print("   ", f.id, " reached from bearing ", int(rad_to_deg(a)), " climbing ", snappedf(at.y - from.y, 0.1), " m"); break
 		ok(got, f.id + " can be got to (closest %.1f)" % best)
 func finds_hp() -> void: Game.P.hp = Game.max_hp(); M.player.downed = false
+
+## Decks and piers: one walks on them, nobody pops up through them, and whoever falls in climbs out again.
+func decks() -> void:
+	await boot(); calm(); var W: World = Game.world; var pl: Player = M.player; Game.P.stamina = 100.0
+	for t in Towns.all():
+		if not t.has("deck"): continue
+		var home: Vector3 = M.town_door(t.id); ok(home.y > 0.5, t.id + " arrival is dry")
+		for s in t.spots: var h := W.height_at(t.x + s[0], t.z + s[1]); ok(h > 0.5, "%s: spot %s is no swim (%.1f)" % [t.id, s, h]); ok(not W.in_stone(Vector3(t.x + s[0], h + 0.6, t.z + s[1]), 0.15), "%s: spot %s is free" % [t.id, s])
+		for s in t.streets:
+			for i in s.p.size() - 1:
+				var a := Vector2(s.p[i][0], s.p[i][1]); var b := Vector2(s.p[i + 1][0], s.p[i + 1][1]); var last := W.height_at(t.x + a.x, t.z + a.y)
+				for k in range(1, int(a.distance_to(b) * 2.0)): var q := a.lerp(b, k * 0.5 / a.distance_to(b)); var h := W.height_at(t.x + q.x, t.z + q.y); ok(h > 0.3 and absf(h - last) < 0.45, "%s: the street is even at %s (%.2f to %.2f)" % [t.id, q.round(), last, h]); last = h
+		# the townsfolk get everywhere without wet feet
+		await goto(home.x, home.z); await frames(80); var live: TownLife = M.towns.live[t.id]; var ends := []; for f in t.folk.values(): ends.append(Vector2(f.day[0], f.day[1])); ends.append(Vector2(f.eve[0], f.eve[1]))
+		for h in live.homes.values(): ends.append(h)
+		for i in ends.size():
+			var j := (i * 5 + 3) % ends.size(); var at: Vector3 = live.ground(ends[i]); var wet := 0.0; var where := at
+			for to: Vector3 in live.path(ends[i], ends[j]):
+				for k in int(at.distance_to(to) * 2.0) + 1: var q := at.lerp(to, minf(1.0, k * 0.5 / maxf(at.distance_to(to), 0.1))); var h := W.height_at(q.x, q.z); if h < 0.35 and h < 0.35 - wet: wet = 0.35 - h; where = q
+				at = to
+			for to in [0]: ok(wet < 0.1, "%s: dry way from %s to %s (%.1f deep at %s)" % [t.id, ends[i], ends[j], wet, (where - Vector3(t.x, 0, t.z)).round()])
+	# the length of the bridge on foot
+	await goto(-528, 331.0); pl.cam_yaw = PI / 2.0; pl.stick_test = Vector2(0, -1); var low := 9.0
+	for i in 700: await frames(1); low = minf(low, pl.global_position.y); if pl.global_position.x < -574.0: break
+	ok(pl.global_position.x < -574.0 and low > 1.0, "over the lake dry-shod (x %.0f, lowest %.2f)" % [pl.global_position.x, low]); pl.stick_test = Vector2.ZERO
+	# into the water beside the pier and out again
+	await goto(-558.5, 325.3); ok(W.height_at(-558.5, 325.3) < -0.5, "the lake is wet"); for i in 20: await frames(1)
+	ok(pl.global_position.y < 0.0, "swimming"); pl.cam_yaw = -PI / 2.0; pl.stick_test = Vector2(0, -1); var top := -9.0; var jump := 0.0; var was := pl.global_position.y
+	for i in 300: await frames(1); jump = maxf(jump, pl.global_position.y - was); was = pl.global_position.y; top = maxf(top, was); if pl.global_position.y > 1.25 and pl.vault <= 0.0: break
+	pl.stick_test = Vector2.ZERO; ok(absf(pl.global_position.y - 1.3) < 0.05, "climbs out onto the planks (%.2f at %s)" % [pl.global_position.y, pl.global_position.round()]); ok(jump < 0.75, "without a jerk (%.2f)" % jump)
+
+## Lures: only where they belong, and the rare ones do come.
+func lures() -> void:
+	await boot(); calm(); var W: World = Game.world; var pl: Player = M.player; Game.P.level = 20; Game.P.party = [Rules.new_beast("ignis", 40)]; Game.P.active = 0; M.summon()
+	for i in ["reed_lure", "deep_lure", "lantern_lure"]: Game.give(i, 5); ok(UI.has_icon("item:" + i), i + " has a picture")
+	var r: Dictionary = Towns.by_id("reedholm"); await goto(r.x + 12, r.z + 11); M.lay_lure("reed_lure"); ok(Game.count("reed_lure") == 5 and W.eco.baits.is_empty(), "not in a town")
+	var z: Dictionary = Atlas.by_id.ml_shallows if Atlas.by_id.has("ml_shallows") else Atlas.all().filter(func(q): return q.land == "mirror_lakes" and not q.rare.is_empty())[0]
+	var at := Vector3.INF; for i in 400: var q := Vector3(z.x + randf_range(-1, 1) * z.r * 0.6, 0, z.z + randf_range(-1, 1) * z.r * 0.6); q.y = W.height_at(q.x, q.z); if q.y > 1.0 and W.normal_at(q.x, q.z).y > 0.95 and Atlas.at(q.x, q.z).id == z.id and not Towns.inside(q, 20.0): at = q; break
+	ok(at != Vector3.INF, "a dry spot in " + z.name); await goto(at.x, at.z)
+	Game.P.clock = 0.5; M.lay_lure("lantern_lure"); ok(Game.count("lantern_lure") == 5, "no lantern by day")
+	for f in [["reed_lure", 1, 0.5], ["lantern_lure", 3, 0.95]]:
+		calm(); Game.P.clock = f[2]; for q in W.eco.baits.duplicate(): W.eco.eat_bait(q)
+		M.lay_lure(f[0]); ok(Game.count(f[0]) == 4 and W.eco.baits.size() == 1, f[0] + " is set down"); M.lay_lure("reed_lure"); ok(W.eco.baits.size() == 1, "one at a time"); if W.eco.baits.is_empty(): continue
+		var bait: Dictionary = W.eco.baits[0]; var came := []
+		for k in 400: W.eco._call_rare(bait, 0.5); await frames(1 if k % 10 == 0 else 0)
+		for b in W.eco.beasts: if is_instance_valid(b) and b.kind == Beast.WILD: came.append(b.data.id); ok(b.data.id in z.rare or z.rare.is_empty(), "%s is one of the rare ones" % b.data.id); ok(int(b.data.level) <= int(z.levels[1]) + 1, "of this ground's level")
+		ok(came.size() == int(f[1]), "%s brings %d (%s)" % [f[0], f[1], came])

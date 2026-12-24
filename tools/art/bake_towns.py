@@ -29,7 +29,9 @@ def shape(h,wet,X,Z,H,S,fine):
         x,z=X[sl]-cx,Z[sl]-cz; g=h[sl].copy(); d=np.hypot(x,z); f=fine[sl]
         y=float(np.median(g[d<R*.8])); g=g+(y-g)*t.get("flat",0.)*ss(R*1.45,R*.92,d)
         for q in t.get("pads",[]):
-            e=np.hypot(x-q[0],z-q[1]); g=g+(float(np.median(g[e<q[2]*.8]))-g)*ss(q[2]*1.7,q[2]*.95,e)
+            e=np.hypot(x-q[0],z-q[1])
+            if len(q)>3: g=g+(q[3]-g)*ss(q[4],q[2]*.95,e)*(1. if len(q)>5 else ss(-.35,.45,g))      # to a level of its own; water stays water unless told to fill
+            else: g=g+(float(np.median(g[e<q[2]*.8]))-g)*ss(q[2]*1.7,q[2]*.95,e)
         T=np.zeros_like(g); near=np.full_like(g,99.)       # how trodden; how far from anything that needs room
         for s in t["streets"]:
             e,_=line(x,z,soft(s["p"])); w=s["w"]/2; T=np.maximum(T,ss(w+.9,w-.9,e+.9*f)*(1. if s["w"]>4 else .9)); near=np.minimum(near,e-w-.4)
@@ -38,7 +40,7 @@ def shape(h,wet,X,Z,H,S,fine):
         for p in t["parts"]:
             k=KINDS.get(p[0],{}); foot=k.get("foot",[.7,.7]); yaw=np.radians(p[3]); a,b=turned(x-p[1],z-p[2],-yaw)
             e=np.hypot(np.maximum(np.abs(a)-foot[0],0),np.maximum(np.abs(b)-foot[1],0)); near=np.minimum(near,e-(1.7 if foot[0]>1.2 else .9))
-            if "door" in k:                                # a path from the door to the nearest street
+            if "door" in k and "deck" not in k:                                # a path from the door to the nearest street
                 dx,dz=turned(k["door"][0],k["door"][1],yaw); door=np.array((p[1]+dx,p[2]+dz)); to=min(streets,key=lambda q:np.hypot(*(q-door)))
                 e,_=line(x,z,[door,(door*.5+to*.5)+np.array((.5,-.4)),to]); T=np.maximum(T,ss(1.5,.3,e+.8*f)*.85); near=np.minimum(near,e-1.2)
         b=t.get("brook")

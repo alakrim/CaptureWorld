@@ -125,8 +125,8 @@ JOBS.update(vine_b=G.vine_pillar(False),vine_c=G.vine_pillar(True),great_crystal
 import prop_town as _PT; JOBS.update({n:getattr(_PT,n) for n in _PT.NAMES})
 AO.update({n:(.55,.9,.6) if n in _PT.BIG else (.6,.55,.35) for n in _PT.NAMES})
 import prop_caves as _PC; JOBS.update({n:getattr(_PC,n) for n in _PC.NAMES}); AO.update({n:(.5,.5,0. if n=='root_curtain' else .3) for n in _PC.NAMES})
-import prop_lake as _PK, prop_quay as _PQ
-for _m in (_PK,_PQ): JOBS.update({n:getattr(_m,n) for n in _m.NAMES}); AO.update({n:(.55,.9,0.) if n in _m.STAND else (.55,.55,0.) for n in _m.NAMES})
+import prop_lake as _PK, prop_quay as _PQ, prop_salt as _PSA
+for _m in (_PK,_PQ,_PSA): JOBS.update({n:getattr(_m,n) for n in _m.NAMES}); AO.update({n:(.55,.9,0.) if n in _m.STAND else (.55,.55,0.) for n in _m.NAMES})
 def run(j): return static(j,JOBS[j])
 if __name__=="__main__":
     a=sys.argv[1:]; js=[j for j in JOBS if not a or j in a]

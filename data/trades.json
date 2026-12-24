@@ -349,6 +349,49 @@
      "line": "For when it goes badly. It won't! But for when it does."
     }
    ]
+  },
+  "lio": {
+   "title": "Lio's bait box",
+   "note": "Lures bring the odd ones round for a while  ·  Lio does not get up",
+   "offers": [
+    {
+     "id": "li_reed",
+     "give": {
+      "river_minnow": 4,
+      "fibre": 6
+     },
+     "get": {
+      "reed_lure": 1
+     },
+     "line": "Reed one. Smells of pond. They like that."
+    },
+    {
+     "id": "li_deep",
+     "give": {
+      "pearl_clam": 3,
+      "crystal_shard": 3,
+      "fibre": 4
+     },
+     "get": {
+      "deep_lure": 1
+     },
+     "line": "Drops right to the bottom. So there I was.",
+     "level": 18
+    },
+    {
+     "id": "li_lant",
+     "give": {
+      "glow_mushroom": 4,
+      "light_dust": 2,
+      "resin": 2
+     },
+     "get": {
+      "lantern_lure": 1
+     },
+     "line": "Glows. For the night sort. Don't keep it by your bed.",
+     "level": 22
+    }
+   ]
   }
  }
 }

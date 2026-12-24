@@ -307,6 +307,8 @@ func _already(s: Dictionary) -> float:
 		"build": return minf(s.count, P.built.filter(func(b): return b.id == s.target).size())
 		"seen": return minf(s.count, P.seen.size())
 		"discover": return minf(s.count, P.biomes.size())
+		"landmark": return 1.0 if s.target in P.get("found", []) else 0.0
+		"secret": return 1.0 if s.target != "any" and Finds.state().has(s.target) else 0.0
 		"craft": return 1.0 if DB.items.get(s.target, {}).get("kind", "") in ["tool", "gear"] and count(s.target) > 0 else 0.0
 		"capture": if s.count >= 30: return minf(s.count, P.stats.captures)
 		"bond": 

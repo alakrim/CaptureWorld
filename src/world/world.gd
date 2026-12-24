@@ -73,6 +73,8 @@ func _init() -> void:
 func _h(i: int, j: int) -> float: return float(h_raw.decode_u16((clampi(j, 0, 1600) * 1601 + clampi(i, 0, 1600)) * 2)) / 200.0 - 30.0
 func height_at(x: float, z: float) -> float:
 	if x > Caves.EAST: return Caves.floor_at(x, z)
+	var y := _land(x, z); var d := Towns.deck_at(x, z); return d if d > y else y
+func _land(x: float, z: float) -> float:
 	var gx := (x + HALF) * 0.5; var gz := (z + HALF) * 0.5; var i := int(floor(gx)); var j := int(floor(gz)); var fx := gx - i; var fz := gz - j
 	var b := _h(i + 1, j); var c := _h(i, j + 1)
 	if fx + fz < 1.0: var a := _h(i, j); return a + (b - a) * fx + (c - a) * fz
@@ -88,7 +90,9 @@ func trodden(x: float, z: float) -> float:
 	if x > Caves.EAST: return 0.42
 	if _aux == null: return 0.0
 	var n := _aux.get_width(); return _aux.get_pixel(clampi(int((x + HALF) / (HALF * 2.0) * n), 0, n - 1), clampi(int((z + HALF) / (HALF * 2.0) * n), 0, n - 1)).b
-func normal_at(x: float, z: float) -> Vector3: return Vector3(height_at(x - 1, z) - height_at(x + 1, z), 2.0, height_at(x, z - 1) - height_at(x, z + 1)).normalized()
+func normal_at(x: float, z: float) -> Vector3:
+	if Towns.deck_at(x, z) > -90.0: return Vector3.UP
+	return Vector3(height_at(x - 1, z) - height_at(x + 1, z), 2.0, height_at(x, z - 1) - height_at(x, z + 1)).normalized()
 func biome_at(x: float, z: float) -> String:
 	if x > Caves.EAST: return Caves.at(x, z).get("land", "verdant_vale")
 	var i := clampi(int((x + HALF) / 8.0), 0, 400); var j := clampi(int((z + HALF) / 8.0), 0, 400); return meta.biomes[biome_raw[j * 401 + i]]
@@ -409,10 +413,11 @@ func _build_altars() -> void:
 		for i in 7: var a := i * TAU / 7.0 + 0.22; solids.append([p + Vector3(cos(a), 0, sin(a)) * 3.45, 0.45])
 ## where the lit things are on the village props (local position, halo size, strength)
 const _PANES := [[Vector3(-1.68, 1.92, -2.05), 2.1, 0.6], [Vector3(1.68, 1.92, -2.05), 2.1, 0.6], [Vector3(-2.52, 1.95, 0.85), 1.8, 0.45], [Vector3(2.52, 1.95, 0.85), 1.8, 0.45], [Vector3(0, 1.95, 2.05), 1.8, 0.45], [Vector3(0.86, 2.1, -2.4), 2.3, 0.7]]
+const _FIRELIGHT := Color(1.0, 0.62, 0.25); const _GLASS := Color(0.32, 0.85, 0.78)      # the lake people burn fish oil behind green glass
 const LAMPS := {"tent": [[Vector3(0.27, 1.5, -1.52), 2.0, 0.6]], "workbench": [[Vector3(0.82, 1.62, 0.3), 1.6, 0.5]], "pen": [[Vector3(1.22, 1.95, 2.96), 2.4, 0.7], [Vector3(0.0, 1.95, 3.2), 2.4, 0.7]], "house": _PANES, "house_b": _PANES, "house_c": _PANES,
 	"house_d": [[Vector3(0.84, 2.04, -2.54), 2.0, 0.6]], "house_e": [[Vector3(-2.05, 2.13, -2.85), 1.9, 0.55], [Vector3(0, 2.13, -2.85), 1.9, 0.55], [Vector3(2.05, 2.13, -2.85), 1.9, 0.55]],
 	"hall": [[Vector3(-2.15, 2.23, -5.73), 2.6, 0.7], [Vector3(2.15, 2.23, -5.73), 2.6, 0.7], [Vector3(-1.75, 2.36, -3.9), 2.0, 0.5], [Vector3(1.75, 2.36, -3.9), 2.0, 0.5]],
-	"stall": [[Vector3(-0.4, 1.55, 0), 1.9, 0.6]], "lamp_tall": [[Vector3(-0.58, 2.32, 0), 2.6, 0.75], [Vector3(0.58, 2.04, 0), 2.6, 0.75]], "board": [[Vector3(1.08, 1.72, -0.1), 1.5, 0.5]], "lean_to": [[Vector3(0, 1.35, -0.76), 1.8, 0.55]],
+	"lake_house_a": [[Vector3(0.12, 1.82, -1.55), 2.0, 0.6]], "lake_house_b": [[Vector3(-0.92, 1.75, -1.6), 2.0, 0.6]], "lake_house_c": [[Vector3(0.28, 1.85, -1.98), 2.0, 0.6]], "lake_shed": [[Vector3(-2.45, 1.85, -2.22), 1.8, 0.55]], "lake_lamp": [[Vector3(0, 2.06, -0.48), 2.6, 0.8]], "stall": [[Vector3(-0.4, 1.55, 0), 1.9, 0.6]], "lamp_tall": [[Vector3(-0.58, 2.32, 0), 2.6, 0.75], [Vector3(0.58, 2.04, 0), 2.6, 0.75]], "board": [[Vector3(1.08, 1.72, -0.1), 1.5, 0.5]], "lean_to": [[Vector3(0, 1.35, -0.76), 1.8, 0.55]],
 	"lamp_line": [[Vector3(-2, 2.39, 0), 1.1, 0.5], [Vector3(-1, 2.29, 0), 1.1, 0.5], [Vector3(0, 2.19, 0), 1.1, 0.5], [Vector3(1, 2.29, 0), 1.1, 0.5], [Vector3(2, 2.39, 0), 1.1, 0.5]],
 	"gate_timber": [[Vector3(-3.28, 2.43, -1.28), 2.4, 0.7], [Vector3(3.28, 2.43, -1.28), 2.4, 0.7]], "lookout": [[Vector3(-1.45, 5.38, -1.5), 2.6, 0.7]], "cave_mouth": [[Vector3(-1.18, 2.12, -3.3), 2.6, 0.75]],
 	"bridge_side": [[Vector3(-3, 1.28, 0), 1.6, 0.55], [Vector3(3, 1.28, 0), 1.6, 0.55]], "float_lamp": [[Vector3(0, 0.15, 0), 1.3, 0.6]], "crystal_lamp": [[Vector3(0, 1.0, 0), 1.6, 0.6]],
@@ -422,10 +427,10 @@ func place_halos(many: Dictionary, parent: Node = null) -> void:
 	if headless: return
 	_flames(many, parent if parent else self)
 	var at := []
-	for n in many: if LAMPS.has(n): for t in many[n]: for l in LAMPS[n]: at.append([t * (l[0] as Vector3), l[1], l[2]])
+	for n in many: if LAMPS.has(n): for t in many[n]: for l in LAMPS[n]: at.append([t * (l[0] as Vector3), l[1], l[2], _GLASS if n.begins_with("lake_") else _FIRELIGHT])
 	if at.is_empty(): return
-	var q := QuadMesh.new(); q.size = Vector2.ONE; var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_custom_data = true; mm.mesh = q; mm.instance_count = at.size()
-	for i in at.size(): mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * at[i][1]), at[i][0])); mm.set_instance_custom_data(i, Color(at[i][2], 0, 0))
+	var q := QuadMesh.new(); q.size = Vector2.ONE; var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_colors = true; mm.use_custom_data = true; mm.mesh = q; mm.instance_count = at.size()
+	for i in at.size(): mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * at[i][1]), at[i][0])); mm.set_instance_custom_data(i, Color(at[i][2], 0, 0)); mm.set_instance_color(i, at[i][3])
 	var m := ShaderMaterial.new(); m.shader = load("res://shaders/halo.gdshader"); var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.material_override = m; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mi.extra_cull_margin = 2.0; (parent if parent else self).add_child(mi)
 ## fires: foot, width, height and how broad (see flame.gdshader)
 const FLAMES := {"campfire": [[Vector3(0, 0.10, 0), 0.95, 1.05, 1.0]], "forge": [[Vector3(-0.30, 0.80, 0.18), 0.46, 0.50, 0.9], [Vector3(0.12, 0.80, 0.10), 0.56, 0.62, 1.0], [Vector3(0.44, 0.80, 0.22), 0.36, 0.40, 0.7]]}

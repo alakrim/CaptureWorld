@@ -135,7 +135,7 @@ func ask_bond(nid: int, c: float, who: Bonding) -> void: _pending = who; bond.rp
 func bait(item: String, p: Vector3) -> void:
 	if is_authority(): Game.world.eco.drop_bait(item, p)
 	else: drop.rpc_id(1, item, p)
-@rpc("any_peer", "reliable") func drop(item: String, p: Vector3) -> void: if multiplayer.is_server() and DB.items.get(item, {}).get("kind", "") == "bait" and Game.world.eco.baits.size() < 40: Game.world.eco.drop_bait(item, p)
+@rpc("any_peer", "reliable") func drop(item: String, p: Vector3) -> void: if multiplayer.is_server() and DB.items.get(item, {}).get("kind", "") in ["bait", "lure"] and Game.world.eco.baits.size() < 40: Game.world.eco.drop_bait(item, p)
 func show_move(id: String) -> void: if online: moved.rpc(id)
 @rpc("any_peer", "unreliable") func moved(id: String) -> void:
 	var r: Variant = Game.world.eco.persons.get(multiplayer.get_remote_sender_id()) if Game.world else null

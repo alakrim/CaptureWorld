@@ -97,5 +97,5 @@ void fragment() {
 	if (wp.y < 1.4 && moss == 0.0) { float foam; ALBEDO = wet_line(ALBEDO, wp, texture(noise_tex, wp.xz * 0.23 + wp.y * 0.1).r, TIME, 1.0, foam); EMISSION += vec3(0.10, 0.11, 0.12) * foam; }
 }
 // stone that the sun only brushes counts as shade: the shadow map would cut steps into it
-void light() { float att = mix(ATTENUATION, mix(1.0, ATTENUATION, 0.35), stony);    // the map's coarse steps barely show on stone
+void light() { float att = LIGHT_IS_DIRECTIONAL ? mix(ATTENUATION, mix(1.0, ATTENUATION, 0.35), stony) : ATTENUATION;    // the map's coarse steps barely show on stone
 	toon_light(NORMAL, LIGHT, VIEW, min(att, LIGHT_IS_DIRECTIONAL ? smoothstep(-0.16, 0.30, dot(mix(NORMAL, normalize(gn), 0.75 * stony), LIGHT)) : 1.0) * cloud, LIGHT_COLOR, ALBEDO, LIGHT_IS_DIRECTIONAL, 0.25 * (1.0 - stony), DIFFUSE_LIGHT, SPECULAR_LIGHT); if (LIGHT_IS_DIRECTIONAL) DIFFUSE_LIGHT *= mix(vec3(1.0), rock_sun_tint(NORMAL, LIGHT, min(att, smoothstep(-0.16, 0.30, dot(mix(NORMAL, normalize(gn), 0.75 * stony), LIGHT)))), stony); }

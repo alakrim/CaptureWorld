@@ -4,7 +4,7 @@ class_name MenuItems
 const KINDS := [["Bondstones", ["bondstone"]], ["Bait and food", ["bait", "food"]], ["Remedies", ["heal", "revive", "cure"]],
 	["Treasures", ["evolution"]], ["Tools and wear", ["tool", "gear"]], ["Materials", ["resource", "material"]]]
 const USE := {"bondstone": "Lock on to a calm beast and throw one.", "bait": "Set it out to draw a beast near, or offer it to a companion.",
-	"food": "Eat it to keep your strength up.", "heal": "Restores health, to you or a beast.", "revive": "Wakes a beast that cannot go on.",
+	"lure": "Set it down out in the wild, step back and wait.", "food": "Eat it to keep your strength up.", "heal": "Restores health, to you or a beast.", "revive": "Wakes a beast that cannot go on.",
 	"cure": "Clears an ailment.", "evolution": "Some beasts need it to take a new shape.", "tool": "Carried tools work by themselves when you gather.",
 	"gear": "Carry it and it protects you.", "resource": "For crafting and building.", "material": "For crafting."}
 const STATION := {"campfire": "campfire", "workbench": "hammer", "forge": "hammer"}
@@ -134,6 +134,7 @@ static func bag(m: GameMenu) -> void:
 		Kit.thumb(Kit.button(card, "Ready as bait" if on else "Use as bait", func():
 			hud.bait_i = id
 			m.again(), true, not on, "bait"))
+	elif it.kind == "lure": Kit.thumb(Kit.button(card, "Set it down here", func(): m.toggle(); Game.world.main.lay_lure(id), true, true, "bait"))
 	if it.kind in ["heal", "food"] or id == "sweet_berry":
 		var eat := Kit.thumb(Kit.button(card, "Use on yourself", func():
 			Game.use_self(id)

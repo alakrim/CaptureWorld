@@ -203,6 +203,13 @@ func _move(dt: float) -> void:
 	if p.x < Caves.EAST: np.x = clampf(np.x, -1590, 1590); np.z = clampf(np.z, -1590, 1590)
 	var gh := W.height_at(np.x, np.z); if mount and rk != "flying" and gh < -0.6 and rk != "water" and gh < g: np.x = p.x; np.z = p.z; gh = g
 	if vault > 0.0: _over(dt); return
+	# a deck or a quay is a wall from below: whoever swims or stands beside it climbs out over its edge
+	if Towns.deck_at(np.x, np.z) > p.y + 0.6:
+		if mag > 0.5 and _climb_out(p, dir.normalized()): return
+		if Towns.deck_at(p.x, np.z) <= p.y + 0.6: np.x = p.x
+		elif Towns.deck_at(np.x, p.z) <= p.y + 0.6: np.z = p.z
+		else: np.x = p.x; np.z = p.z
+		gh = W.height_at(np.x, np.z)
 	if hung: np -= Vector3(_face.x, 0, _face.y) * 0.08      # keeps hold of a face that leans back
 	np = W.collide(np, 0.35 if not mount else companion.model.radius() * 0.6); gh = W.height_at(np.x, np.z)
 	if not W.low.is_empty() and mag > 0.5 and roll <= 0.0 and not climbing and not swimming and not gliding and _vault_from(p, dir.normalized(), W.low): return
@@ -306,6 +313,12 @@ func _vault_from(p: Vector3, dir: Vector3, over: Array) -> bool:
 	if not riding: Game.P.stamina = maxf(0.0, Game.P.stamina - 4.0); motion.vault_side = 1.0
 	if riding and is_instance_valid(companion): companion.model.motion.leap(_vt) if companion.model.motion.has_method("leap") else null
 	Sfx.play("flap", 1.05, -14); return true
+## Out of the water onto the planks.
+func _climb_out(p: Vector3, dir: Vector3) -> bool:
+	var end := p + dir * 1.5; var y := Towns.deck_at(end.x, end.z)
+	if y < p.y + 0.4 or y > p.y + 2.8 or Game.P.stamina < 3.0 or Game.world.in_stone(Vector3(end.x, y + 0.6, end.z), 0.2): return false
+	end.y = y; _va = p; _vb = end; _vtop = y + 0.35; vault = 0.001; vy = 0.0; grounded = false; _vt = 0.85; vel = dir * 1.8; yaw = atan2(-dir.x, -dir.z)
+	vault_hand = p + dir * 0.7 + Vector3(-dir.z, 0, dir.x) * 0.28; vault_hand.y = y; motion.vault_side = 1.0; Game.P.stamina = maxf(0.0, Game.P.stamina - 3.0); Sfx.play("flap", 1.05, -14); return true
 func _over(dt: float) -> void:
 	vault += dt / _vt; var k := clampf(vault, 0.0, 1.0); var mount := riding and is_instance_valid(companion)
 	var at := _va.lerp(_vb, k); at.y += 4.0 * k * (1.0 - k) * maxf(0.3, _vtop - lerpf(_va.y, _vb.y, 0.5) + (0.35 if mount else -0.46))
