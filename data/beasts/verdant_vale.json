@@ -9,7 +9,8 @@
   ],
   "rarity": "uncommon",
   "stage": 1,
-  "lore": "Young Ignis keep a coal warm in their throat and drop it into dry grass to flush out Nubbin. They sit very still beside Wardens they are judging.",
+  "lore": "It just sits there and looks at you and decides if you're any good. I passed! Took me nine days. Mind the grass, it spits coals.",
+  "lore_by": "Iselle",
   "habitat": {
    "biomes": [
     "verdant_vale",
@@ -153,7 +154,8 @@
   ],
   "rarity": "rare",
   "stage": 2,
-  "lore": "Ignirath hunt in pairs along cliff edges, one running a line of fire through the grass while the other waits where the prey must break cover.",
+  "lore": "They hunt in twos. One sets the grass alight and the other waits at the end. So if there's fire on one side, please don't run to the other.",
+  "lore_by": "Anselm",
   "habitat": {
    "biomes": [
     "verdant_vale",
@@ -302,7 +304,8 @@
   ],
   "rarity": "epic",
   "stage": 3,
-  "lore": "An Ignavarr no longer chases. It walks the ridge at noon with its mane white and roaring, and the valley rearranges itself to stay out of the way.",
+  "lore": "Doesn't chase. Doesn't have to. Everything's gone by the time it's on the ridge.",
+  "lore_by": "Tovik",
   "habitat": {
    "biomes": [
     "verdant_vale",
@@ -445,7 +448,8 @@
   ],
   "rarity": "uncommon",
   "stage": 1,
-  "lore": "An Ewerlin fills its glassy shell from the morning mist and will pour a drink for anything that waits politely, friend or not.",
+  "lore": "It fills up its glass shell with mist every morning and if you wait nicely it pours you a drink. Tastes a bit of snail, but it's kindly meant.",
+  "lore_by": "Maren",
   "habitat": {
    "biomes": [
     "verdant_vale",
@@ -593,7 +597,8 @@
   ],
   "rarity": "rare",
   "stage": 2,
-  "lore": "Amphorel drum on their old shells to call rain to a dry patch of meadow, then charge a toll of insects from those who come to drink.",
+  "lore": "It drums on its old shell and it rains! It really does. I asked one over for my beans. It wanted paying in beetles.",
+  "lore_by": "Maren",
   "habitat": {
    "biomes": [
     "verdant_vale",
@@ -741,7 +746,8 @@
   ],
   "rarity": "epic",
   "stage": 3,
-  "lore": "Villages in the valley were not built beside water. They were built where a Cisternel had stopped, and the oldest of them still leave a cup on the step in case it comes back.",
+  "lore": "Our village is here because one of them stopped here, long ago. We still put a cup out on the step. I do it. You should too.",
+  "lore_by": "Maren",
   "habitat": {
    "biomes": [
     "verdant_vale",
@@ -880,7 +886,8 @@
   ],
   "rarity": "uncommon",
   "stage": 1,
-  "lore": "Sowkin bounce along the same banks every morning, planting as they go and then arguing with birds over what they planted.",
+  "lore": "It plants seeds all along the bank every single morning, and then the birds come, and then there's shouting. Best alarm clock I ever had.",
+  "lore_by": "Maren",
   "habitat": {
    "biomes": [
     "verdant_vale"
@@ -1021,7 +1028,8 @@
   ],
   "rarity": "rare",
   "stage": 2,
-  "lore": "Harrowell walk a fixed round each day, resowing broken ground and sitting beside hurt beasts until they can stand.",
+  "lore": "It walks the same round every day, mends the ground, and sits next to anybody who's hurt. I've learnt more from it than from my books.",
+  "lore_by": "Anselm",
   "habitat": {
    "biomes": [
     "verdant_vale"
@@ -1168,7 +1176,8 @@
   ],
   "rarity": "epic",
   "stage": 3,
-  "lore": "After the great landslip there was no level ground left to sow. A Granavel lay down across the slope, let the people build their walls on its back, and has not shaken itself since.",
+  "lore": "After the landslip there was nowhere flat to build. It lay down. We built on it. It hasn't moved. Solid.",
+  "lore_by": "Tovik",
   "habitat": {
    "biomes": [
     "verdant_vale",
@@ -1306,7 +1315,8 @@
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Bramlet follow the herd's path one hoof-print behind, nibbling what the grown ones loosen. A frightened calf freezes and pretends to be a shrub.",
+  "lore": "If you startle it, it freezes and pretends it's a bush. You have to say, oh, what a nice bush, and walk on. It's only fair.",
+  "lore_by": "Maren",
   "habitat": {
    "biomes": [
     "verdant_vale"
@@ -1445,7 +1455,8 @@
   ],
   "rarity": "rare",
   "stage": 2,
-  "lore": "Flora-Grazor graze with eyes shut and ears open, seeding the ground behind them. A herd leader will take a blow rather than leave a calf.",
+  "lore": "They graze with their eyes closed, and wherever they've been, the flowers come up. Don't get between a big one and a calf, though. I mean it, dear.",
+  "lore_by": "Maren",
   "habitat": {
    "biomes": [
     "verdant_vale"
@@ -1584,7 +1595,8 @@
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Nubbin post one lookout on a mound while the rest rake. The lookout rattles its bristles to tell the whole meadow a hunter is near.",
+  "lore": "One of them's always on lookout, and when it sees you it rattles, and then the whole field is gone. I have never, ever won against a Nubbin.",
+  "lore_by": "Iselle",
   "habitat": {
    "biomes": [
     "verdant_vale"
@@ -1718,7 +1730,8 @@
   ],
   "rarity": "uncommon",
   "stage": 2,
-  "lore": "Warrenok back into their tunnel mouths, quills outward, and can hold that pose for half a day while the young sleep behind them.",
+  "lore": "Blocks its own door with its backside. Spikes out. Half a day, no problem.",
+  "lore_by": "Tovik",
   "habitat": {
    "biomes": [
     "verdant_vale"
@@ -1849,7 +1862,8 @@
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Flocks of Piffinch rise in one puff when anything moves below, shedding tail floss that sprouts new thistles where it lands.",
+  "lore": "Walk past and the whole flock goes POOF. Then you've got fluff in your mouth. And next year you've got thistles.",
+  "lore_by": "Iselle",
   "habitat": {
    "biomes": [
     "verdant_vale",
@@ -1976,7 +1990,8 @@
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Daisel open their bells to the sun and drift between flower terraces, trailing threads that grazing beasts walk into on purpose.",
+  "lore": "The threads take away pain, that's why grazing beasts walk into them on purpose. I use a little for toothache. A very little.",
+  "lore_by": "Anselm",
   "habitat": {
    "biomes": [
     "verdant_vale",
@@ -2104,7 +2119,8 @@
   ],
   "rarity": "uncommon",
   "stage": 1,
-  "lore": "Vaultail sit in the long grass with only their ears showing, then go straight up. The fan tail lets them change course on the way down.",
+  "lore": "All you see is ears. Then nothing. Then it lands on you. The tail is for steering, I think. It steered fine.",
+  "lore_by": "Iselle",
   "habitat": {
    "biomes": [
     "verdant_vale",
@@ -2244,7 +2260,8 @@
   ],
   "rarity": "mythic",
   "stage": 1,
-  "lore": "Orrowen sleeps so long that it is mapped as a hill. When it rises to graze, herds ride on its back and hunters stop until it lies down.",
+  "lore": "It's on the map as a hill. Twice, because it moved.",
+  "lore_by": "Tovik",
   "habitat": {
    "biomes": [
     "verdant_vale"

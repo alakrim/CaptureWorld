@@ -9,7 +9,8 @@
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Blorp sneeze with a smell nobody forgets. A whole pool of them can keep a heron away.",
+  "lore": "It sneezed on me. I burned the shirt.",
+  "lore_by": "Iselle",
   "habitat": {
    "biomes": [
     "gloomfen"
@@ -145,7 +146,8 @@
   ],
   "rarity": "uncommon",
   "stage": 2,
-  "lore": "Bellurk haul out like mossy boulders and swallow whatever wanders up to them. The bulge stays visible for some time.",
+  "lore": "It looks like a mossy rock and swallows whatever sits on it. If your friend is missing and the rock has a bump, hurry.",
+  "lore_by": "Anselm",
   "habitat": {
    "biomes": [
     "gloomfen"
@@ -288,7 +290,8 @@
   ],
   "rarity": "rare",
   "stage": 3,
-  "lore": "A Miasmaw breathes out the fog of its whole basin and draws it back with anything lost inside.",
+  "lore": "All the fog in the fen comes out of this one animal. Do not go in without a mask. Do not go in with a mask, either, if you can help it.",
+  "lore_by": "Anselm",
   "habitat": {
    "biomes": [
     "gloomfen"
@@ -426,7 +429,8 @@
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Sluve cling to the legs of waders and leave a numb patch behind. Fen healers keep them in jars and speak well of them.",
+  "lore": "I keep eleven of them in jars for swellings. They leave a numb patch, it goes away by evening. They're quite sweet once you get used to them.",
+  "lore_by": "Anselm",
   "habitat": {
    "biomes": [
     "gloomfen"
@@ -557,7 +561,8 @@
   ],
   "rarity": "uncommon",
   "stage": 2,
-  "lore": "Sluvereth coil under floating mats and take a measured sip from large sleepers, who rarely notice until they try to stand.",
+  "lore": "Drinks blood from big sleepers. A bit at a time. Don't nap in the fen.",
+  "lore_by": "Tovik",
   "habitat": {
    "biomes": [
     "gloomfen"
@@ -691,7 +696,8 @@
   ],
   "rarity": "uncommon",
   "stage": 1,
-  "lore": "Mimbry pace just ahead of travellers, calling in voices they half know, always over firm ground until the last step.",
+  "lore": "It called my name in my dad's voice and I nearly walked into a bog. NOT funny. A bit funny now.",
+  "lore_by": "Iselle",
   "habitat": {
    "biomes": [
     "gloomfen"
@@ -830,7 +836,8 @@
   ],
   "rarity": "rare",
   "stage": 2,
-  "lore": "A Hollavoc keeps the voices of those it misled and plays them back to bring others. Wardens learn not to answer to their own names at night.",
+  "lore": "It keeps the voices of people it got lost. If you hear your own name at night in the fen, don't answer. Hum something.",
+  "lore_by": "Anselm",
   "habitat": {
    "biomes": [
     "gloomfen"
@@ -966,7 +973,8 @@
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Mudpin plaster themselves with fen clay that dries to a crust. They scuttle sideways into one another and apologise with a pinch.",
+  "lore": "Covers itself in mud, runs sideways into its friend, pinches it to say sorry. Then the friend pinches back. This goes on all day.",
+  "lore_by": "Iselle",
   "habitat": {
    "biomes": [
     "gloomfen"
@@ -1099,7 +1107,8 @@
   ],
   "rarity": "uncommon",
   "stage": 2,
-  "lore": "Quagclaw lie in wait under the stones and grab ankles. Each keeps a collection of boots.",
+  "lore": "Grabs ankles. Collects boots. Has two of mine. Both left.",
+  "lore_by": "Tovik",
   "habitat": {
    "biomes": [
     "gloomfen"
@@ -1231,7 +1240,8 @@
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Whindle whine at one pitch in the dark and at another when they have found you. Everything in the fen eats them and there are always more.",
+  "lore": "One buzz means it's looking for you. Higher buzz means it found you. Everything eats them and there's still too many.",
+  "lore_by": "Iselle",
   "habitat": {
    "biomes": [
     "gloomfen"
@@ -1353,7 +1363,8 @@
   ],
   "rarity": "uncommon",
   "stage": 1,
-  "lore": "Gauntle stand on one leg among dead trees and look exactly like one. They strike only when a ripple has passed under them twice.",
+  "lore": "It stands on one leg between the dead trees and you'd swear it was one of them. I said good morning to a tree for a year, just in case.",
+  "lore_by": "Maren",
   "habitat": {
    "biomes": [
     "gloomfen"
@@ -1491,7 +1502,8 @@
   ],
   "rarity": "uncommon",
   "stage": 1,
-  "lore": "Snagrel hold up their arms like the trees around them and creep closer when nobody is looking. They want to be included.",
+  "lore": "It holds its arms up like a tree and shuffles closer when you're not looking. I think it only wants company, poor thing.",
+  "lore_by": "Maren",
   "habitat": {
    "biomes": [
     "gloomfen"
@@ -1629,7 +1641,8 @@
   ],
   "rarity": "rare",
   "stage": 1,
-  "lore": "A Grimharn can wait a month for one good crossing. Moss and small frogs settle on it in the meantime, and it leaves them be.",
+  "lore": "Lies still for a month. Moss grows on it. Frogs sit on it. Then something walks past. Then it moves.",
+  "lore_by": "Tovik",
   "habitat": {
    "biomes": [
     "gloomfen"
@@ -1772,7 +1785,8 @@
   ],
   "rarity": "epic",
   "stage": 1,
-  "lore": "A Morblight eats the sick growth that nothing else will touch. The ground behind it comes up clean.",
+  "lore": "It eats the rot nothing else will touch, and the ground is clean where it has been. If I could keep one I would never need gloves again.",
+  "lore_by": "Anselm",
   "habitat": {
    "biomes": [
     "gloomfen"
@@ -1915,7 +1929,8 @@
   ],
   "rarity": "mythic",
   "stage": 1,
-  "lore": "Vexulon lies open and level with the mud and waits for the world to walk in. It has never been seen to hurry.",
+  "lore": "It lies flat in the mud with its mouth open and waits. You'd be walking on its lip. Please, please test the ground with a stick.",
+  "lore_by": "Anselm",
   "habitat": {
    "biomes": [
     "gloomfen"

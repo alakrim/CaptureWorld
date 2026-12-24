@@ -9,7 +9,8 @@
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Rimeburr roll down drifts on purpose, packing on more snow at every turn. Their mothers shake them out without hurry.",
+  "lore": "They roll down the snow on purpose, the little ones, till they're round as buns. Their mothers just shake them out. I had four boys, I know that face.",
+  "lore_by": "Maren",
   "habitat": {
    "biomes": [
     "frostveil"
@@ -145,7 +146,8 @@
   ],
   "rarity": "uncommon",
   "stage": 2,
-  "lore": "Floestoke excavate snow halls with several rooms and keep the cold ones for meat. They wake badly.",
+  "lore": "Digs snow houses with proper rooms. Straight walls. Keeps meat in the cold one. Don't wake it.",
+  "lore_by": "Tovik",
   "habitat": {
    "biomes": [
     "frostveil"
@@ -289,7 +291,8 @@
   ],
   "rarity": "rare",
   "stage": 3,
-  "lore": "A Glacimaw carries old ice on her forearms and will walk a full day to put herself between a young one and anything at all.",
+  "lore": "She carries ice on her arms and will walk a whole day to protect a young one. Any young one. I like her very much. From here.",
+  "lore_by": "Anselm",
   "habitat": {
    "biomes": [
     "frostveil"
@@ -435,7 +438,8 @@
   ],
   "rarity": "uncommon",
   "stage": 1,
-  "lore": "Rimelid feel every step above them through their frozen lids. They often pounce on the wrong thing and pretend otherwise.",
+  "lore": "Sits under a lid of ice and jumps out at you. It jumped at my shadow, missed, and then acted like it was stretching.",
+  "lore_by": "Iselle",
   "habitat": {
    "biomes": [
     "frostveil"
@@ -573,7 +577,8 @@
   ],
   "rarity": "rare",
   "stage": 2,
-  "lore": "Auroweft run the ridgelines on aurora nights trailing bright thread. Travellers who follow it reach shelter.",
+  "lore": "It leaves a glowing thread along the ridge! I got lost in the snow once and followed one, and there was a hut. True story.",
+  "lore_by": "Iselle",
   "habitat": {
    "biomes": [
     "frostveil"
@@ -709,7 +714,8 @@
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Gelipeep trust their ice completely. Half the tundra's hunters are fed by the ones that froze out in the open.",
+  "lore": "They sleep on top of the ice and some of them freeze to it. If you find one stuck, use warm water. Not hot. Warm.",
+  "lore_by": "Anselm",
   "habitat": {
    "biomes": [
     "frostveil"
@@ -840,7 +846,8 @@
   ],
   "rarity": "uncommon",
   "stage": 2,
-  "lore": "A Thawbok has stopped hiding. It meets hunters feet first and keeps the lookout for the whole pond.",
+  "lore": "Used to be a Gelipeep. Stopped hiding. Kicks.",
+  "lore_by": "Tovik",
   "habitat": {
    "biomes": [
     "frostveil"
@@ -972,7 +979,8 @@
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Ringlit bob under the floes in chains of a dozen. One always tries to stay in the middle.",
+  "lore": "They float under the ice in a long chain, and there's always one trying to get to the middle where it's warm. That would be me.",
+  "lore_by": "Maren",
   "habitat": {
    "biomes": [
     "frostveil"
@@ -1105,7 +1113,8 @@
   ],
   "rarity": "uncommon",
   "stage": 2,
-  "lore": "Tethrane keep the colony's order with a flick of the crest. They stay at the ice edge until the last one is safe.",
+  "lore": "It keeps the whole colony in order and is the last one off the ice. If it flicks its crest at you, take a step back.",
+  "lore_by": "Anselm",
   "habitat": {
    "biomes": [
     "frostveil"
@@ -1237,7 +1246,8 @@
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Furrowmaw push slowly through the drifts, sifting lichen from snow. Smaller grazers follow them all winter.",
+  "lore": "A big slow thing that ploughs through the snow for lichen, and all the small ones walk behind it and eat too. That's just good manners.",
+  "lore_by": "Maren",
   "habitat": {
    "biomes": [
     "frostveil"
@@ -1364,7 +1374,8 @@
   ],
   "rarity": "rare",
   "stage": 1,
-  "lore": "Niveth cross the white sky without a sound and take hares before the shadow arrives. They blink one eye at a time.",
+  "lore": "White bat, white sky, no sound. I only know it was there because my rabbit wasn't.",
+  "lore_by": "Iselle",
   "habitat": {
    "biomes": [
     "frostveil"
@@ -1507,7 +1518,8 @@
   ],
   "rarity": "rare",
   "stage": 1,
-  "lore": "Borealin are loose threads of aurora that come down to look around. They copy the movements of whoever watches them.",
+  "lore": "If you wave, it waves. If you hop, it hops. I kept this up for far too long.",
+  "lore_by": "Iselle",
   "habitat": {
    "biomes": [
     "frostveil"
@@ -1636,7 +1648,8 @@
   ],
   "rarity": "epic",
   "stage": 1,
-  "lore": "A Morrayne is a piece of glacier that got up. It walks toward the west for years and can be talked out of it very slowly.",
+  "lore": "Piece of glacier. Walks west. Takes years. You can turn it round if you've got a month.",
+  "lore_by": "Tovik",
   "habitat": {
    "biomes": [
     "frostveil"
@@ -1780,7 +1793,8 @@
   ],
   "rarity": "uncommon",
   "stage": 1,
-  "lore": "Narvisk punch breathing holes through thin ice with their single spire, and every seal and bird on the shelf depends on where they choose.",
+  "lore": "It breaks breathing holes in the ice with its horn, and the seals use them too. Mind where you step, the new ice over them is thin.",
+  "lore_by": "Anselm",
   "habitat": {
    "biomes": [
     "frostveil"
@@ -1917,7 +1931,8 @@
   ],
   "rarity": "mythic",
   "stage": 1,
-  "lore": "Ysmirel drifts over the tundra trailing arms of falling snow. Those who have met it remember a question but not the words.",
+  "lore": "My aunt met it. She came home and said it had asked her something, and she couldn't remember what. She was in a good mood for years.",
+  "lore_by": "Maren",
   "habitat": {
    "biomes": [
     "frostveil"

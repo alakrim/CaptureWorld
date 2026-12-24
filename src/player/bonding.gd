@@ -119,7 +119,7 @@ func settle(ok: bool, data: Dictionary) -> void:
 	if not is_instance_valid(beast): _finish(false, "Lost"); return
 	if ok:
 		var b := beast; Sfx.play("bond_won", 1.0, -4); Game.world.eco.hunted(b.global_position); FXElements.ascend(FX.one, b.global_position, _tint.lightened(0.2), b.model.radius(), b.model.height(), 1.3); _homecoming(b); var d := data.duplicate(true); d.bond = 12.0 + (8.0 if b.bait == "preferred" else 0.0); d.hp = maxf(1.0, minf(d.hp, Rules.stat(d, "hp"))); if b.kind != Beast.PUPPET: Game.world.eco.shift_abundance(d.id, -0.06)
-		Game.P.fam[d.id] = int(Game.P.fam.get(d.id, 0)) + 2; var tw := b.create_tween(); tw.tween_method(b.model.set_dissolve, 0.0, 1.0, 0.8); tw.tween_callback(b.queue_free); b.dead = true; Game.capture(d); _finish(true, "%s accepted the bond" % b.def.name)
+		Game.P.fam[d.id] = int(Game.P.fam.get(d.id, 0)) + 2; var tw := b.create_tween(); tw.tween_method(b.model.set_dissolve, 0.0, 1.0, 0.8); tw.tween_callback(b.queue_free); b.dead = true; Game.capture(d); _tell_swap(); _finish(true, "%s accepted the bond" % b.def.name)
 	else:
 		beast.bonding = false; beast.wary += 1; beast.settled = 0.0; Game.P.fam[beast.data.id] = int(Game.P.fam.get(beast.data.id, 0)) + 1; Sfx.play("bond_broke", 1.0, -4); FX.one.put(FX.BURST, _m.global_position, Vector3.ZERO, 0.3, 0.4, 1.5, Color("#ffb090"), 0.3); FX.one.quake(beast.global_position, 0.3)
 		for i in FX.one.count(16): FX.one.put(FX.SHARD, _m.global_position, (FX.any_dir() + Vector3.UP * 0.4) * randf_range(3.0, 6.5), randf_range(0.5, 0.9), randf_range(0.10, 0.22), 0.05, Color("#8ff6ff").lerp(Color("#ff9a80"), randf()), 0.2, -13.0, 0.5, randf_range(-12, 12), 1.0, randf() * TAU)
@@ -138,3 +138,9 @@ func _homecoming(b: Beast) -> void:
 func _finish(ok: bool, text: String) -> void:
 	phase = "end"; if text != "": Game.toast.emit(text, Color("#a8f8d0") if ok else Color("#ffc0a8"))
 	done.emit(); queue_free()
+
+## The first time there is a choice of beasts, say how to change them.
+func _tell_swap() -> void:
+	if Game.P.party.size() < 2 or Game.P.hints.has("swap_told"): return
+	Game.P.hints["swap_told"] = true; var tell := func(): Game.toast.emit("Tap a small face on the right to change beasts, in a fight too", Color("#ffe6b0"))
+	Game.get_tree().create_timer(4.0).timeout.connect(tell)

@@ -66,6 +66,9 @@ static func settings(col: Node, again: Callable, journey := false) -> void:
 		S["zoom"] = v
 		keep.call()
 		if Game.world and Game.world.main.player: Game.world.main.player.cam_dist = v)
+	_switch(_row(col, "map", "Small chart", "The round map in the corner, with the levels of the beasts about you."), S.get("chart", true), func(v):
+		S["chart"] = v
+		keep.call())
 	_switch(_row(col, "ride", "Left-handed", "Walk with the right thumb; the buttons move to the left."), Game.lefty(), func(v):
 		S["lefty"] = v
 		keep.call())

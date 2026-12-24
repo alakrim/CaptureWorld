@@ -9,7 +9,8 @@
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Silgrit drag their little sand tubes along the shallows together. One left behind will trail a wading Warden for company.",
+  "lore": "They drag their sandy little tubes about in a crowd. If one gets left behind it follows you home. I've got two in a bucket.",
+  "lore_by": "Maren",
   "habitat": {
    "biomes": [
     "mirror_lakes"
@@ -140,7 +141,8 @@
   ],
   "rarity": "uncommon",
   "stage": 2,
-  "lore": "Raskjaw cling motionless to reed stems with their masks folded. They eat their own smaller cousins without hesitation.",
+  "lore": "It holds on to a reed and folds up its mask and you don't see it at all. It eats its own cousins. I would not put my hand in there.",
+  "lore_by": "Anselm",
   "habitat": {
    "biomes": [
     "mirror_lakes"
@@ -277,7 +279,8 @@
   ],
   "rarity": "rare",
   "stage": 3,
-  "lore": "A Glassvane owns one deep basin and patrols it wing-tip to water. Fishers know the humming and put their nets away.",
+  "lore": "Fastest thing on the lake. One lake, one Glassvane. When the humming starts the fishers go home, and so should you.",
+  "lore_by": "Iselle",
   "habitat": {
    "biomes": [
     "mirror_lakes"
@@ -420,7 +423,8 @@
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Shinglop sleep in the shallows wearing every pebble they can reach. Stepping on one is how most people learn what they are.",
+  "lore": "You know how you find a Shinglop? You step on it. That's it, that's how everybody finds one.",
+  "lore_by": "Iselle",
   "habitat": {
    "biomes": [
     "mirror_lakes"
@@ -554,7 +558,8 @@
   ],
   "rarity": "uncommon",
   "stage": 2,
-  "lore": "Basaltide dam narrow channels with their own bodies and let the pool behind them deepen. Fry shelter between their fingers.",
+  "lore": "Lies down across a stream and makes a dam. Holds better than mine.",
+  "lore_by": "Tovik",
   "habitat": {
    "biomes": [
     "mirror_lakes"
@@ -691,7 +696,8 @@
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Teelo skate in loose rafts and race each other to every fallen insect. The loser sulks under a lily.",
+  "lore": "They race each other over the water for every fly. The loser goes and hides under a leaf. I've been that Teelo.",
+  "lore_by": "Iselle",
   "habitat": {
    "biomes": [
     "mirror_lakes",
@@ -829,7 +835,8 @@
   ],
   "rarity": "uncommon",
   "stage": 2,
-  "lore": "Vellaquin balloon above the falls and comb drinking water from their sails. Where they gather, rain tends to follow by evening.",
+  "lore": "They float up over the waterfall on their own sails. When you see a lot of them, bring your washing in, it'll rain by evening.",
+  "lore_by": "Maren",
   "habitat": {
    "biomes": [
     "mirror_lakes"
@@ -970,7 +977,8 @@
   ],
   "rarity": "uncommon",
   "stage": 1,
-  "lore": "Salvine regrow anything they lose within a week and do not mind sharing the trick.",
+  "lore": "It grows back anything it loses within a week, and it lets me take a little for salve. I always ask first. It can't answer, but I ask.",
+  "lore_by": "Anselm",
   "habitat": {
    "biomes": [
     "mirror_lakes"
@@ -1112,7 +1120,8 @@
   ],
   "rarity": "rare",
   "stage": 2,
-  "lore": "Panacell keep a single spring clear and light it at night so wounded beasts can find it. No hunting happens on its banks.",
+  "lore": "It keeps one spring clean, and hurt beasts come there at night to drink. Nobody hunts on that bank. I've seen a Skarne wait its turn.",
+  "lore_by": "Anselm",
   "habitat": {
    "biomes": [
     "mirror_lakes"
@@ -1250,7 +1259,8 @@
   ],
   "rarity": "uncommon",
   "stage": 1,
-  "lore": "Zimmer charge by spinning over still water. Hundreds rising at once make the air smell sharp and your hair stand up.",
+  "lore": "Hundreds of them take off at once and all your hair stands up. Do it with long hair. Trust me.",
+  "lore_by": "Iselle",
   "habitat": {
    "biomes": [
     "mirror_lakes"
@@ -1378,7 +1388,8 @@
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Dabble rebuild their dams every night with only their noses showing, and complain through them the whole time.",
+  "lore": "It builds a dam every night and grumbles the whole time. You can hear it from the shore. Mutter, mutter, mutter, and only its nose out.",
+  "lore_by": "Maren",
   "habitat": {
    "biomes": [
     "mirror_lakes"
@@ -1507,7 +1518,8 @@
   ],
   "rarity": "rare",
   "stage": 1,
-  "lore": "Veyla send their prey a sense of perfect peace. Waders report feeling very relaxed just before the sting.",
+  "lore": "If you feel very calm all of a sudden while wading, get out of the water. That's not you, that's the Veyla.",
+  "lore_by": "Anselm",
   "habitat": {
    "biomes": [
     "mirror_lakes"
@@ -1644,7 +1656,8 @@
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Glubbit drift in loose mats. When every bud on a pond is shut, a predator is close.",
+  "lore": "Little round things with one bud each. If all the buds on a pond are shut, something nasty's about, so go another way round.",
+  "lore_by": "Maren",
   "habitat": {
    "biomes": [
     "mirror_lakes"
@@ -1767,7 +1780,8 @@
   ],
   "rarity": "rare",
   "stage": 1,
-  "lore": "Skarne dive through a waterfall to come out where fish are not looking. A nesting pair will drive off anything, however large.",
+  "lore": "Flies through a waterfall to hit fish from behind. Attacks anything near the nest. Anything. Went for my ladder.",
+  "lore_by": "Tovik",
   "habitat": {
    "biomes": [
     "mirror_lakes",
@@ -1907,7 +1921,8 @@
   ],
   "rarity": "mythic",
   "stage": 1,
-  "lore": "Where Oculmere rests, the lake stops moving and shows things that have not happened. It rises only for those who leave the surface unbroken.",
+  "lore": "When it rests, the whole lake goes still, and you see things in it that haven't happened. I saw myself with a beard. Don't throw stones in.",
+  "lore_by": "Anselm",
   "habitat": {
    "biomes": [
     "mirror_lakes"

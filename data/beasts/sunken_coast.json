@@ -9,7 +9,8 @@
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Cobblet move house into anything hollow, including dropped cups from the drowned city. They queue by size to swap.",
+  "lore": "When one of them finds a bigger cup, they all queue up by size and swap houses. I left a teapot down there and you should have seen the fuss.",
+  "lore_by": "Maren",
   "habitat": {
    "biomes": [
     "sunken_coast"
@@ -137,7 +138,8 @@
   ],
   "rarity": "uncommon",
   "stage": 2,
-  "lore": "Clangour wear bronze bells salvaged from the drowned city and strike them to claim a stretch of reef. At low tide the coast rings.",
+  "lore": "Wears bronze bells from the old city. Good bronze. You can't make that any more.",
+  "lore_by": "Tovik",
   "habitat": {
    "biomes": [
     "sunken_coast"
@@ -278,7 +280,8 @@
   ],
   "rarity": "rare",
   "stage": 3,
-  "lore": "A Campanox carries an entire belfry and tolls it before storms. Harbour folk take their boats in without looking at the sky.",
+  "lore": "Carries a whole bell tower. Rings it before storms. Never been wrong. Bring the boat in.",
+  "lore_by": "Tovik",
   "habitat": {
    "biomes": [
     "sunken_coast"
@@ -423,7 +426,8 @@
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Squibb quarrel in midair over everything they steal. A crowd of them over one spot means a picnic or a corpse.",
+  "lore": "They stole my sandwich and then fought about it in mid-air and then dropped it in the sea. So nobody won.",
+  "lore_by": "Iselle",
   "habitat": {
    "biomes": [
     "sunken_coast"
@@ -551,7 +555,8 @@
   ],
   "rarity": "uncommon",
   "stage": 2,
-  "lore": "Marauk do not fish. They wait for others to fish and then make the catch too frightening to keep.",
+  "lore": "Too lazy to fish. It waits till somebody else catches one and then screams at them. We've all met one of those.",
+  "lore_by": "Iselle",
   "habitat": {
    "biomes": [
     "sunken_coast"
@@ -689,7 +694,8 @@
   ],
   "rarity": "uncommon",
   "stage": 1,
-  "lore": "Flickit leave the water at the first shadow and skim in long rows of splashes across the drowned streets.",
+  "lore": "They skip over the water in a long row, plip plip plip, right through the old streets. The children used to run along with them.",
+  "lore_by": "Maren",
   "habitat": {
    "biomes": [
     "sunken_coast"
@@ -811,7 +817,8 @@
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Paddon graze the sea meadows upside down and nap on the sandbars with their greenery drying.",
+  "lore": "Grazes upside down, naps on the sand, gets sunburnt on the belly. That's a holiday, that is.",
+  "lore_by": "Maren",
   "habitat": {
    "biomes": [
     "sunken_coast"
@@ -946,7 +953,8 @@
   ],
   "rarity": "uncommon",
   "stage": 2,
-  "lore": "Archelisk drift offshore with birds nesting on them. They do not mind a campfire but will dive if you chop anything.",
+  "lore": "It's an island. No, it's a beast. It's both? You can camp on it! Don't chop anything though or it dives. With your tent.",
+  "lore_by": "Iselle",
   "habitat": {
    "biomes": [
     "sunken_coast"
@@ -1087,7 +1095,8 @@
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Medupe drift in on the tide and light up where they touch each other. Waders learn the pretty part of the water is the part to avoid.",
+  "lore": "The pretty lights in the shallows are the part that stings. Use vinegar, not water. I'll say it again: vinegar.",
+  "lore_by": "Anselm",
   "habitat": {
    "biomes": [
     "sunken_coast"
@@ -1214,7 +1223,8 @@
   ],
   "rarity": "uncommon",
   "stage": 1,
-  "lore": "Zallus lie in the old city's drains and charge the whole channel before feeding. Fish floating belly up mark a recent meal.",
+  "lore": "It lies in the old drains and electrifies the whole canal. If the fish are floating belly up, don't go in after them. Not even with boots.",
+  "lore_by": "Anselm",
   "habitat": {
    "biomes": [
     "sunken_coast"
@@ -1353,7 +1363,8 @@
   ],
   "rarity": "rare",
   "stage": 1,
-  "lore": "A fleet of Sailbrim crossing the bay means fair weather tomorrow.",
+  "lore": "See a lot of them, good weather tomorrow. See none, stay in.",
+  "lore_by": "Tovik",
   "habitat": {
    "biomes": [
     "sunken_coast"
@@ -1483,7 +1494,8 @@
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Reefknock are irritable and curious. They rap on anything new twice and break it on the third.",
+  "lore": "Knocks on things. Twice. Third time it breaks. Keep moving.",
+  "lore_by": "Tovik",
   "habitat": {
    "biomes": [
     "sunken_coast"
@@ -1615,7 +1627,8 @@
   ],
   "rarity": "epic",
   "stage": 1,
-  "lore": "A Curiole furnishes a drowned room with things it likes and changes them nightly. Take one item and it will find you.",
+  "lore": "It decorates its cave with things it finds and moves them round every night. I took back my own spoon and it came to the house for it.",
+  "lore_by": "Maren",
   "habitat": {
    "biomes": [
     "sunken_coast"
@@ -1761,7 +1774,8 @@
   ],
   "rarity": "epic",
   "stage": 1,
-  "lore": "An Atollar stands up at spring tide to move somewhere with better current, taking its residents along.",
+  "lore": "You're sitting on a reef having a nice time and then the reef stands up and walks off. With all the fish! They just go along!",
+  "lore_by": "Iselle",
   "habitat": {
    "biomes": [
     "sunken_coast"
@@ -1905,7 +1919,8 @@
   ],
   "rarity": "mythic",
   "stage": 1,
-  "lore": "Thalimar sounds once beneath the bay and every sleeper on the coast dreams of the same streets.",
+  "lore": "Everybody by the sea has the same dream some nights, about walking down the old streets. That's Thalimar singing, they say. I dreamt I was late for something.",
+  "lore_by": "Maren",
   "habitat": {
    "biomes": [
     "sunken_coast"

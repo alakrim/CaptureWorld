@@ -10,7 +10,8 @@
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Dampling creep over rotting logs at walking pace, digesting as they go. Several that meet will pile up and argue chemically for hours.",
+  "lore": "When a few of them meet, they climb on top of each other and just sort of bubble. For hours. I don't know what about.",
+  "lore_by": "Iselle",
   "habitat": {
    "biomes": [
     "whisperwood"
@@ -150,7 +151,8 @@
   ],
   "rarity": "uncommon",
   "stage": 2,
-  "lore": "Slimarch hollow out fallen trunks and leave a trail of new fungus behind. Where one has fed, the forest recovers faster and smells worse.",
+  "lore": "It eats out old logs and mushrooms grow wherever it has been. The wood heals quicker after. You will want to wash, though.",
+  "lore_by": "Anselm",
   "habitat": {
    "biomes": [
     "whisperwood"
@@ -298,7 +300,8 @@
   ],
   "rarity": "rare",
   "stage": 3,
-  "lore": "A Morwarden tends one grove for decades, smothering intruders in sleep-spores and composting whatever does not wake.",
+  "lore": "It looks after one part of the wood and puts strangers to sleep with its spores. If you start to yawn, that's your sign. Go.",
+  "lore_by": "Anselm",
   "habitat": {
    "biomes": [
     "whisperwood"
@@ -439,7 +442,8 @@
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Gribble wind through tunnels under bark and click to each other through the wood. They go silent all at once when something heavy walks by.",
+  "lore": "Lives under bark. Clicks. When the clicking stops, something big's coming.",
+  "lore_by": "Tovik",
   "habitat": {
    "biomes": [
     "whisperwood"
@@ -572,7 +576,8 @@
   ],
   "rarity": "uncommon",
   "stage": 2,
-  "lore": "Trunkcoil claim one great tree each and wring it for sap. Two that want the same tree wrestle until one unwinds.",
+  "lore": "One tree each. If two want the same tree they wrestle for it. Seen that take a week.",
+  "lore_by": "Tovik",
   "habitat": {
    "biomes": [
     "whisperwood"
@@ -703,7 +708,8 @@
   ],
   "rarity": "uncommon",
   "stage": 1,
-  "lore": "Hushling practise stalking on anything that moves, including Wardens' bootlaces. Caught at it, they pretend to be a knot of old web.",
+  "lore": "It's practising being scary. It stalked my bootlace. I screamed, to be nice.",
+  "lore_by": "Iselle",
   "habitat": {
    "biomes": [
     "whisperwood",
@@ -841,7 +847,8 @@
   ],
   "rarity": "rare",
   "stage": 2,
-  "lore": "Vashqar hunt inside the silence they weave. The forest going quiet a few breaths early is the only warning.",
+  "lore": "The wood goes silent a moment before it comes. All of it, even the leaves. If that happens, put your back to a tree and keep it there.",
+  "lore_by": "Anselm",
   "habitat": {
    "biomes": [
     "whisperwood",
@@ -979,7 +986,8 @@
   ],
   "rarity": "uncommon",
   "stage": 1,
-  "lore": "Sonnel glide across moonlit ferns humming to themselves. A startled one forgets where it was going and follows whoever is closest.",
+  "lore": "They hum to themselves in the moonlight. If you startle one it forgets where it was going and comes along with you instead. We've had one to supper.",
+  "lore_by": "Maren",
   "habitat": {
    "biomes": [
     "whisperwood"
@@ -1119,7 +1127,8 @@
   ],
   "rarity": "rare",
   "stage": 2,
-  "lore": "Sonnavar lead lost travellers in slow circles until they sleep, then haul them to the forest edge. Nobody can say whether this is kindness.",
+  "lore": "It led me round in circles until I fell asleep, and I woke up at the edge of the wood with a leaf over me. I still don't know if I should say thank you.",
+  "lore_by": "Anselm",
   "habitat": {
    "biomes": [
     "whisperwood"
@@ -1254,7 +1263,8 @@
   ],
   "rarity": "uncommon",
   "stage": 1,
-  "lore": "Wispen gather over ripe fungus and blink in slow patterns. Foragers follow them to food, and hunters follow the foragers.",
+  "lore": "Find these and you find mushrooms, find mushrooms and you find customers. Just don't be the only one there, friend. Others follow them too.",
+  "lore_by": "Osk",
   "habitat": {
    "biomes": [
     "whisperwood",
@@ -1380,7 +1390,8 @@
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Knockell knock on every tree they pass. They scold anything that walks under their cache and bury more than they can remember.",
+  "lore": "It knocks on every tree and hides nuts and forgets where. There's an oak growing out of my roof because of a Knockell.",
+  "lore_by": "Maren",
   "habitat": {
    "biomes": [
     "whisperwood"
@@ -1504,7 +1515,8 @@
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "A Nettix dangles from a branch looking like a stinging vine with fruit on it, and lets small beasts find out the difference.",
+  "lore": "If a vine has fruit on it and stings, it is not a vine. I've treated six people for this. The same six people, twice.",
+  "lore_by": "Anselm",
   "habitat": {
    "biomes": [
     "whisperwood",
@@ -1641,7 +1653,8 @@
   ],
   "rarity": "uncommon",
   "stage": 1,
-  "lore": "Umbrel hang from high boughs and watch a Warden for an hour without blinking. Their wingbeats make no sound at all.",
+  "lore": "It hung there and stared at me for an hour. I stared back. I blinked first. It didn't blink at all, I don't think it can.",
+  "lore_by": "Iselle",
   "habitat": {
    "biomes": [
     "whisperwood",
@@ -1778,7 +1791,8 @@
   ],
   "rarity": "epic",
   "stage": 1,
-  "lore": "Eldroot stand rooted for a season, then walk overnight to better soil. Birds nest in their red crowns and are never disturbed.",
+  "lore": "Stands still all season. Walks at night. If your path's gone in the morning, that's why.",
+  "lore_by": "Tovik",
   "habitat": {
    "biomes": [
     "whisperwood"
@@ -1922,7 +1936,8 @@
   ],
   "rarity": "mythic",
   "stage": 1,
-  "lore": "Sylquor threads itself through the root web on a hundred root legs. It surfaces where the forest has gone quiet, already talking.",
+  "lore": "It has a hundred legs and they're all roots, and when it comes up it's already in the middle of a sentence. I said mm-hm. You can't really go wrong with mm-hm.",
+  "lore_by": "Maren",
   "habitat": {
    "biomes": [
     "whisperwood"

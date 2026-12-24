@@ -221,6 +221,7 @@ static func _entry(m: GameMenu, id: String) -> void:
 			Kit.label(col, need + ("." if not d.evolution.condition else ". " + d.evolution.condition), 16, UI.PARCH, null, true)
 	Kit.heading(col, "Field notes")
 	Kit.label(col, d.lore, 17, UI.CREAM, null, true)
+	Kit.label(col, "Written down by %s" % d.lore_by, 14, UI.FADED, null, true)
 	m.keep_scroll("entry" + id, col)
 
 # ---- tasks ----

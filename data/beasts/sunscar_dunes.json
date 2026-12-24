@@ -9,7 +9,8 @@
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Jerrik knock heads over patches of shade the size of a hat. When a hunter comes they kick sand in its face and are gone.",
+  "lore": "They fight over a bit of shade as big as my hat. Then a hunter comes, sand in the face, gone. Ten out of ten.",
+  "lore_by": "Iselle",
   "habitat": {
    "biomes": [
     "sunscar_dunes"
@@ -142,7 +143,8 @@
   ],
   "rarity": "uncommon",
   "stage": 2,
-  "lore": "Jerrakan challenge anything that walks past their rock, and stop the moment the other side bows out. They remember who did not.",
+  "lore": "Challenges everybody who walks past. Bow your head, it stops. Don't bow, it remembers.",
+  "lore_by": "Tovik",
   "habitat": {
    "biomes": [
     "sunscar_dunes"
@@ -273,7 +275,8 @@
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Rollek roll balls of damp sand to their nests through the night. Old ruins are littered with the bricks they forgot.",
+  "lore": "Makes bricks. Rolls them home at night. Forgets half. I've built a wall out of the ones it forgot.",
+  "lore_by": "Tovik",
   "habitat": {
    "biomes": [
     "sunscar_dunes"
@@ -407,7 +410,8 @@
   ],
   "rarity": "uncommon",
   "stage": 2,
-  "lore": "Tumbarok build hollow towers that stay cool inside. Travellers who shelter there owe the builder a sweet.",
+  "lore": "It builds a tower, and it's lovely and cool inside. You can shelter there, but leave it something sweet, it's only polite.",
+  "lore_by": "Maren",
   "habitat": {
    "biomes": [
     "sunscar_dunes"
@@ -549,7 +553,8 @@
   ],
   "rarity": "rare",
   "stage": 3,
-  "lore": "An Obeliskar is what stands up after a Tumbarok has slept a year inside its own tower. Small beasts live in the windows.",
+  "lore": "A Tumbarok that slept in its tower for a year and stood up with it on. Little beasts live in the windows. Please don't knock too hard.",
+  "lore_by": "Anselm",
   "habitat": {
    "biomes": [
     "sunscar_dunes"
@@ -688,7 +693,8 @@
   ],
   "rarity": "uncommon",
   "stage": 1,
-  "lore": "Mirrit hang over flats on hot afternoons. Only the real one casts a shadow, and it knows that you know.",
+  "lore": "You see ten of them. Nine aren't there. Look for the one with a shadow! It took me all day and I got sunstroke.",
+  "lore_by": "Iselle",
   "habitat": {
    "biomes": [
     "sunscar_dunes"
@@ -829,7 +835,8 @@
   ],
   "rarity": "rare",
   "stage": 2,
-  "lore": "Miravel wait beside the one real pool and surround it with dozens of false ones. The thirsty come to them.",
+  "lore": "There is one real pool and a dozen false ones, and this sits next to the real one. Carry your own water. Two bottles. Three.",
+  "lore_by": "Anselm",
   "habitat": {
    "biomes": [
     "sunscar_dunes"
@@ -971,7 +978,8 @@
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Lurrik lie just under the sand. Curious beasts come to look at the little light and find the other end.",
+  "lore": "If you see a small light in the sand at night, please do not go and look what it is. It's the end of a tail.",
+  "lore_by": "Anselm",
   "habitat": {
    "biomes": [
     "sunscar_dunes"
@@ -1107,7 +1115,8 @@
   ],
   "rarity": "uncommon",
   "stage": 2,
-  "lore": "Basqira rear up and show every lit plate at once. Most quarrels end there, and they prefer that.",
+  "lore": "Lifts up all its plates and shines them at you. It'd rather not fight. Me neither. Go round.",
+  "lore_by": "Tovik",
   "habitat": {
    "biomes": [
     "sunscar_dunes"
@@ -1243,7 +1252,8 @@
   ],
   "rarity": "uncommon",
   "stage": 1,
-  "lore": "Carrog ride the heat above any fight and land only when it is over. A circling flock tells hunters where the weak ones are.",
+  "lore": "They don't fight, they watch. If they're circling over YOU, sit down and drink something.",
+  "lore_by": "Iselle",
   "habitat": {
    "biomes": [
     "sunscar_dunes"
@@ -1379,7 +1389,8 @@
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Prickwin stand in damp sand for an hour at a time, drinking. A well-watered one blooms and will share a mouthful for a song.",
+  "lore": "It stands in the wet sand all day, drinking. If you sing to it, it'll give you a mouthful. It doesn't have to be good singing. I've tried both.",
+  "lore_by": "Maren",
   "habitat": {
    "biomes": [
     "sunscar_dunes"
@@ -1510,7 +1521,8 @@
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Humra travel the old trade road at an unhurried walk. Caravans follow the oldest one and do not ask how it finds the wells.",
+  "lore": "My dear friends, the best travelling company there is! Slow, yes. But they always find the well, and they never ask for wages.",
+  "lore_by": "Osk",
   "habitat": {
    "biomes": [
     "sunscar_dunes"
@@ -1640,7 +1652,8 @@
   ],
   "rarity": "rare",
   "stage": 1,
-  "lore": "Sandrel swim beneath the surface and breach in long flat leaps to snap up beetles. Only a ripple in the sand gives one away.",
+  "lore": "A ripple in the sand means there's one right under you. And then it jumps! It got a beetle. I thought I was the beetle.",
+  "lore_by": "Iselle",
   "habitat": {
    "biomes": [
     "sunscar_dunes"
@@ -1781,7 +1794,8 @@
   ],
   "rarity": "epic",
   "stage": 1,
-  "lore": "A Vaultorn has guarded one doorway for so long that nobody remembers what is behind it, including the Vaultorn.",
+  "lore": "Guards a door. Doesn't know what's behind it. Won't let me see either.",
+  "lore_by": "Tovik",
   "habitat": {
    "biomes": [
     "sunscar_dunes"
@@ -1921,7 +1935,8 @@
   ],
   "rarity": "mythic",
   "stage": 1,
-  "lore": "Khazrun walks at high noon on six glass-bright legs, and the dunes flatten to make it a road. Wells run low where it sleeps.",
+  "lore": "You won't believe me, but I've seen the dunes lie down flat to make a road for it. I'd sell you a map, but it never takes the same way twice.",
+  "lore_by": "Osk",
   "habitat": {
    "biomes": [
     "sunscar_dunes"

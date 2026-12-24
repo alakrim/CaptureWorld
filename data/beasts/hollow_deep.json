@@ -9,7 +9,8 @@
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Squeel cling in clumps and map the cavern by shrieking in turn. When one clump goes quiet, the others already know why.",
+  "lore": "They all shriek, one after the other, to see where the walls are. My ears rang for two days. What? Pardon?",
+  "lore_by": "Iselle",
   "habitat": {
    "biomes": [
     "hollow_deep",
@@ -143,7 +144,8 @@
   ],
   "rarity": "uncommon",
   "stage": 2,
-  "lore": "Dirgebell sing a low note and listen a long while. They know every way out and herd prey into the dead ends.",
+  "lore": "A low note, then a long silence. It is listening for you. Stand still, breathe through your nose, and leave when it sings again.",
+  "lore_by": "Anselm",
   "habitat": {
    "biomes": [
     "hollow_deep"
@@ -279,7 +281,8 @@
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Prismet trundle through the galleries. A Warden's lantern draws every one of them in the cave.",
+  "lore": "Bring a lantern into the cave and every one of them comes trundling over. I had nineteen round my feet. I ran out of names.",
+  "lore_by": "Maren",
   "habitat": {
    "biomes": [
     "hollow_deep"
@@ -412,7 +415,8 @@
   ],
   "rarity": "uncommon",
   "stage": 2,
-  "lore": "A Prismarch arranges crystals around its roost so that one spark lights the whole gallery. Intruders are suddenly very visible.",
+  "lore": "Sets crystals so one spark lights the whole hall. Clever. You can't sneak up on it.",
+  "lore_by": "Tovik",
   "habitat": {
    "biomes": [
     "hollow_deep"
@@ -543,7 +547,8 @@
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Delvin knock their way through the dark and leave passages miners borrow. They hate being thanked in a loud voice.",
+  "lore": "Digs tunnels. Good ones. Miners use them. Don't shout thank you. It hates that.",
+  "lore_by": "Tovik",
   "habitat": {
    "biomes": [
     "hollow_deep"
@@ -675,7 +680,8 @@
   ],
   "rarity": "uncommon",
   "stage": 2,
-  "lore": "Delvarok work an ore seam in teams, drumming to keep each other placed.",
+  "lore": "Works in a team. Drums so the others know where it is. I'd hire it.",
+  "lore_by": "Tovik",
   "habitat": {
    "biomes": [
     "hollow_deep"
@@ -809,7 +815,8 @@
   ],
   "rarity": "rare",
   "stage": 3,
-  "lore": "A Gravemaul can bring down a gallery with one blow and therefore almost never strikes. It is very careful about where it sits.",
+  "lore": "It could bring the roof down with one blow, and it knows. That's why it moves so carefully. Please be as careful as it is.",
+  "lore_by": "Anselm",
   "habitat": {
    "biomes": [
     "hollow_deep"
@@ -949,7 +956,8 @@
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Lumlet hang shining threads from the ceiling and reel up what blunders into them. A cavern full of them looks like a clear night.",
+  "lore": "They hang little lights from the ceiling and it looks just like stars. It's for catching flies, but let's not think about that.",
+  "lore_by": "Maren",
   "habitat": {
    "biomes": [
     "hollow_deep"
@@ -1080,7 +1088,8 @@
   ],
   "rarity": "uncommon",
   "stage": 2,
-  "lore": "Lumivra lead lost beasts upstream to open air, flying just above the water.",
+  "lore": "Lost in the deep? Look for one of these over the water and follow it upstream. It got me out. I cried a bit. Don't write that.",
+  "lore_by": "Iselle",
   "habitat": {
    "biomes": [
     "hollow_deep"
@@ -1212,7 +1221,8 @@
   ],
   "rarity": "rare",
   "stage": 1,
-  "lore": "Palefin have no eyes and borrow what nearby minds are seeing. Looking into a pool of them, you may briefly see yourself from below.",
+  "lore": "It's got no eyes, so it borrows yours! I looked in the pool and saw myself, from underneath. I need a haircut.",
+  "lore_by": "Iselle",
   "habitat": {
    "biomes": [
     "hollow_deep"
@@ -1338,7 +1348,8 @@
   ],
   "rarity": "rare",
   "stage": 1,
-  "lore": "A Skulkrab's shell grows the outline of whatever it last saw clearly. Miners count their friends twice.",
+  "lore": "Its shell takes the shape of the last thing it saw. We count heads twice in the mine.",
+  "lore_by": "Tovik",
   "habitat": {
    "biomes": [
     "hollow_deep"
@@ -1480,7 +1491,8 @@
   ],
   "rarity": "rare",
   "stage": 1,
-  "lore": "Somnyx fan sleepers with slow wings and drink the edges of their dreams. Those they visit wake rested and missing one memory.",
+  "lore": "It fans you while you sleep. You wake up rested, and you've forgotten something. I now write everything down, twice.",
+  "lore_by": "Anselm",
   "habitat": {
    "biomes": [
     "hollow_deep"
@@ -1615,7 +1627,8 @@
   ],
   "rarity": "epic",
   "stage": 1,
-  "lore": "Aubade walk the lowest halls at an unchanging pace. Whole ecosystems rearrange themselves around the route.",
+  "lore": "It walks through the low halls, always at the same speed, never stops, and everybody else moves out of the way. My mother-in-law was like that.",
+  "lore_by": "Maren",
   "habitat": {
    "biomes": [
     "hollow_deep"
@@ -1754,7 +1767,8 @@
   ],
   "rarity": "epic",
   "stage": 1,
-  "lore": "An Umbrant puts out lights first and attends to their owners afterwards. It has learned what a lantern means.",
+  "lore": "It goes for the light first and then for whoever is holding it. If your lantern goes out down there, don't stand where you were standing.",
+  "lore_by": "Anselm",
   "habitat": {
    "biomes": [
     "hollow_deep"
@@ -1900,7 +1914,8 @@
   ],
   "rarity": "mythic",
   "stage": 1,
-  "lore": "No one has described Noctael the same way twice. The one sure sign is that your companion stares at an empty corner and will not stop.",
+  "lore": "I don't know, dear. Nobody does. Your beast will stare into a corner and not stop, and that's how you know.",
+  "lore_by": "Maren",
   "habitat": {
    "biomes": [
     "hollow_deep"

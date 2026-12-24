@@ -9,7 +9,8 @@
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Flowlet tiptoe across cooling flows looking for grubs. The crust they peel off stays warm for a day, which campers value.",
+  "lore": "Walks on fresh lava. Eats grubs. The crust it peels off stays warm all day. Good for a pocket.",
+  "lore_by": "Tovik",
   "habitat": {
    "biomes": [
     "cinderlands"
@@ -140,7 +141,8 @@
   ],
   "rarity": "uncommon",
   "stage": 2,
-  "lore": "Braidarm heap stones over themselves and pass for rubble until something edible steps close.",
+  "lore": "I sat down on a heap of stones for lunch. It was not a heap of stones. It was a Braidarm. I left the lunch.",
+  "lore_by": "Iselle",
   "habitat": {
    "biomes": [
     "cinderlands"
@@ -279,7 +281,8 @@
   ],
   "rarity": "rare",
   "stage": 3,
-  "lore": "A Calderax wades the lava lake with only its crater showing. When it hauls out, the rock under it softens.",
+  "lore": "Please keep well back. It wades in the lava with only its top showing, and the ground goes soft where it climbs out.",
+  "lore_by": "Anselm",
   "habitat": {
    "biomes": [
     "cinderlands"
@@ -428,7 +431,8 @@
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Pumiro ride a lava river downstream to better feeding, arguing about where to get off.",
+  "lore": "They ride down the lava river in a row and push each other off! I watched for an hour. I had a favourite. It lost.",
+  "lore_by": "Iselle",
   "habitat": {
    "biomes": [
     "cinderlands"
@@ -561,7 +565,8 @@
   ],
   "rarity": "uncommon",
   "stage": 2,
-  "lore": "Obsidune only walk where the crust holds, ringing softly as they go. Their tracks are the safe crossings.",
+  "lore": "Only walks where the crust holds. Follow its tracks and you won't fall in. Rings when it walks.",
+  "lore_by": "Tovik",
   "habitat": {
    "biomes": [
     "cinderlands"
@@ -694,7 +699,8 @@
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Cindle rise in flocks from the vents at midday. A still, grey chimney means they have moved.",
+  "lore": "They come out of the vents at noon, hundreds of them. If a chimney has none, dear, don't stand on it.",
+  "lore_by": "Maren",
   "habitat": {
    "biomes": [
     "cinderlands"
@@ -828,7 +834,8 @@
   ],
   "rarity": "rare",
   "stage": 2,
-  "lore": "Pyrelle whirl above open lava, and the pair that rises highest settles first. They ignore everything below while dancing.",
+  "lore": "They dance in pairs over open lava and take no notice of anybody. I counted forty turns before I got too worried to watch.",
+  "lore_by": "Anselm",
   "habitat": {
    "biomes": [
     "cinderlands"
@@ -963,7 +970,8 @@
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Sootick graze the blackest rock they can find. A burst of them from underfoot means the ground is about to open.",
+  "lore": "Eats black rock. If a lot of them run out from under your feet, you run too.",
+  "lore_by": "Tovik",
   "habitat": {
    "biomes": [
     "cinderlands"
@@ -1090,7 +1098,8 @@
   ],
   "rarity": "rare",
   "stage": 1,
-  "lore": "Fumara settle on anything still and layer it like old paper. Sleepers in the Cinderlands wake looking half archived.",
+  "lore": "It's a moth, but it's made of ash, I think. One slept on my cousin's face. He was grey for a week.",
+  "lore_by": "Maren",
   "habitat": {
    "biomes": [
     "cinderlands",
@@ -1219,7 +1228,8 @@
   ],
   "rarity": "uncommon",
   "stage": 1,
-  "lore": "Old pyre tenders count the leaps of the Porpyre and decide whether to pack.",
+  "lore": "It LEAPS out of the lava. How? Why? The old folk count the jumps, and if it's more than five they pack their bags.",
+  "lore_by": "Iselle",
   "habitat": {
    "biomes": [
     "cinderlands"
@@ -1344,7 +1354,8 @@
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Slagor scuttle over old forges collecting metal, each one a walking scrapheap.",
+  "lore": "Collects scrap metal. Got my good hammer. Want it back.",
+  "lore_by": "Tovik",
   "habitat": {
    "biomes": [
     "cinderlands"
@@ -1472,7 +1483,8 @@
   ],
   "rarity": "epic",
   "stage": 1,
-  "lore": "A Cindrel flock is heard before it is seen and then not seen at all. It tests a traveller for a whole night before closing.",
+  "lore": "They follow you for a whole night before they attack. If you hear a flock and then don't hear it, please go indoors.",
+  "lore_by": "Anselm",
   "habitat": {
    "biomes": [
     "cinderlands"
@@ -1620,7 +1632,8 @@
   ],
   "rarity": "epic",
   "stage": 1,
-  "lore": "Forgrun set their shaped stones out on ledges. What the shapes are for is argued about, but breaking one is a serious mistake.",
+  "lore": "Shapes stone. Puts it out on ledges. Good work. Don't touch it. It gets angry and it's right.",
+  "lore_by": "Tovik",
   "habitat": {
    "biomes": [
     "cinderlands"
@@ -1757,7 +1770,8 @@
   ],
   "rarity": "common",
   "stage": 1,
-  "lore": "Ashmaw sit at the mouth of sulphur vents with jaws open and let the fumes do the work.",
+  "lore": "It sits by the sulphur vents with its mouth open and the fumes do the rest. Hold your breath and walk round. Please walk round.",
+  "lore_by": "Anselm",
   "habitat": {
    "biomes": [
     "cinderlands"
@@ -1889,7 +1903,8 @@
   ],
   "rarity": "mythic",
   "stage": 1,
-  "lore": "Pyrrhion stands as a dead black trunk taller than the crater wall. Now and then someone notices it has moved.",
+  "lore": "I leaned on a dead tree in the crater. The tree was warm. The tree was in a different place next morning. I don't lean on trees now.",
+  "lore_by": "Iselle",
   "habitat": {
    "biomes": [
     "cinderlands"

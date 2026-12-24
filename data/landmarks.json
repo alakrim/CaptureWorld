@@ -3,7 +3,7 @@
   {
    "id": "vale_windmill",
    "name": "The Patient Mill",
-   "lore": "It grinds for no one now, yet the Wardens still grease its axle each spring.",
+   "lore": "The old windmill. Nobody mills here now, but somebody still greases the axle.",
    "region": "verdant_vale",
    "x": -248,
    "z": 376,
@@ -39,7 +39,7 @@
   {
    "id": "vale_hand",
    "name": "The Holding Hand",
-   "lore": "A stone palm raised out of the meadow. Something large lays its eggs there, and returns.",
+   "lore": "A big stone hand sticking out of the meadow. There's a nest in the palm.",
    "region": "verdant_vale",
    "x": 24,
    "z": 264,
@@ -58,7 +58,7 @@
   {
    "id": "ww_fallen",
    "name": "The Sleeper's Hollow",
-   "lore": "The eldest tree lay down to rest. Walk softly through it.",
+   "lore": "A fallen tree so big that you can walk through it.",
    "region": "whisperwood",
    "x": 528,
    "z": 528,
@@ -202,7 +202,7 @@
   {
    "id": "ww_lanterntree",
    "name": "Lantern Bough",
-   "lore": "Where lost travellers were once called home, one lamp for each of them.",
+   "lore": "A tree hung with lamps, one for every traveller who got lost here.",
    "region": "whisperwood",
    "x": 808,
    "z": 440,
@@ -226,7 +226,7 @@
   {
    "id": "ml_belltower",
    "name": "The Drowned Bell",
-   "lore": "When the water rose the bell kept ringing. On still nights it rings yet.",
+   "lore": "The top of a bell tower. The rest of it is under the lake.",
    "region": "mirror_lakes",
    "x": -536,
    "z": 248,
@@ -264,7 +264,7 @@
   {
    "id": "ml_jetty",
    "name": "Ferrier's Rest",
-   "lore": "The boats are sound and the lamps are lit, but the ferrier has gone walking.",
+   "lore": "A jetty with boats tied up and lamps lit. There's nobody here.",
    "region": "mirror_lakes",
    "x": -396,
    "z": 409,
@@ -309,7 +309,7 @@
   {
    "id": "sd_ribs",
    "name": "The Long Sleeper",
-   "lore": "Ribs taller than a house. No beast alive will say whose they were.",
+   "lore": "Ribs taller than a house. Whatever it was, it was enormous.",
    "region": "sunscar_dunes",
    "x": 920,
    "z": 288,
@@ -383,7 +383,7 @@
   {
    "id": "sd_observatory",
    "name": "The Sunk Observatory",
-   "lore": "Its glass still follows one star that no chart remembers.",
+   "lore": "An old observatory. The telescope still turns by itself.",
    "region": "sunscar_dunes",
    "x": 944,
    "z": 104,
@@ -484,7 +484,7 @@
   {
    "id": "gf_lighthouse",
    "name": "The Leaning Light",
-   "lore": "A lamp for a sea that drained away. The fen folk follow it still.",
+   "lore": "A lighthouse in the middle of a swamp. There used to be a sea here.",
    "region": "gloomfen",
    "x": -896,
    "z": 168,
@@ -513,7 +513,7 @@
   {
    "id": "gf_shrine",
    "name": "Mire Shrine",
-   "lore": "Leave a berry, take the dry path home.",
+   "lore": "A small shrine on posts. People leave berries in the bowl.",
    "region": "gloomfen",
    "x": -888,
    "z": 304,
@@ -563,7 +563,7 @@
   {
    "id": "sc_masts",
    "name": "The Humming Masts",
-   "lore": "Raised to drink the lightning. Whatever they filled is still full.",
+   "lore": "Tall iron masts to catch the lightning. They hum if you stand close.",
    "region": "stormcrest",
    "x": -24,
    "z": -256,
@@ -603,7 +603,7 @@
   {
    "id": "sc_bridge",
    "name": "The Broken Sky Road",
-   "lore": "It crossed to somewhere. The far end is still looking for its ground.",
+   "lore": "What's left of a great bridge. The middle is missing.",
    "region": "stormcrest",
    "x": -304,
    "z": -536,
@@ -633,7 +633,7 @@
   {
    "id": "fv_cairns",
    "name": "The Warden's Way",
-   "lore": "One stone for each winter walked. The flags carry names upward.",
+   "lore": "Piles of stones with flags tied between them, to show the way in the snow.",
    "region": "frostveil",
    "x": -360,
    "z": -648,
@@ -677,7 +677,7 @@
   {
    "id": "cl_forgegate",
    "name": "The Cold Forge Gate",
-   "lore": "The first bondstones were fired beyond it. The doors never quite shut.",
+   "lore": "The gate of the old forge, where the first bondstones were made.",
    "region": "cinderlands",
    "x": 384,
    "z": -560,
@@ -731,7 +731,7 @@
   {
    "id": "cl_arch",
    "name": "The Black Glass Arch",
-   "lore": "Poured in one night when the mountain spoke.",
+   "lore": "An arch of black glass. It's still warm.",
    "region": "cinderlands",
    "x": 520,
    "z": -568,
@@ -773,7 +773,7 @@
   {
    "id": "sk_wreck",
    "name": "The Grey Heron",
-   "lore": "She came in on the high water of the storm year and never left.",
+   "lore": "A ship, high and dry. She came in with the big storm.",
    "region": "sunken_coast",
    "x": 80,
    "z": 1208,
@@ -813,7 +813,7 @@
   {
    "id": "sk_beacon",
    "name": "The Stack Beacon",
-   "lore": "Kept burning by someone who is never there when you look.",
+   "lore": "A beacon with a fire in it. Somebody must be feeding it.",
    "region": "sunken_coast",
    "x": 88,
    "z": 1352,
@@ -860,7 +860,7 @@
   {
    "id": "hd_organ",
    "name": "The Crystal Organ",
-   "lore": "The deep plays it when no one is listening.",
+   "lore": "Crystals in a row like the pipes of an organ. They ring when you walk past.",
    "region": "hollow_deep",
    "x": 456,
    "z": -152,
@@ -958,7 +958,7 @@
   {
    "id": "hd_stair",
    "name": "The Winding Stair",
-   "lore": "Someone meant to climb out of the dark, one step a day.",
+   "lore": "A stair that goes up round a pillar and stops in the air.",
    "region": "hollow_deep",
    "x": 400,
    "z": -336,
@@ -977,7 +977,7 @@
   {
    "id": "fv_icefall",
    "name": "The Still Cascade",
-   "lore": "It froze in the middle of saying something.",
+   "lore": "A waterfall, frozen solid.",
    "region": "frostveil",
    "x": -428,
    "z": -832,
