@@ -844,7 +844,7 @@ def noise3(p,seed=0.):
     return (np.sin(x*1.9+seed)*np.sin(y*2.3+z*.9+seed*2)+np.sin(z*2.7+x*1.3+seed*3)*np.sin(y*1.7-x*.8)+.6*np.sin(x*4.1+y*3.3)*np.sin(z*3.7-y*2.9+seed))/2.6
 
 def cave_mouth(M,rng):
-    far=FAR; K=13 if far else 26; t=np.linspace(0,1,K)
+    far=FAR; K=13 if far else 23; t=np.linspace(0,1,K)
     def arch(w,hw,top,z,y_low=0.):
         """profile from the left foot over the top to the right foot"""
         out=[]
@@ -906,7 +906,7 @@ def cave_mouth(M,rng):
     for x,z in ((-2.6,-3.75),(2.7,-3.7),(-4.0,.0),(3.95,-.4),(-1.85,-3.6),(1.9,-3.55),(3.3,3.4),(-3.4,3.6),(.3,4.75)): blades_(M,rng,(x,0,z),7)
 
 FAR=0   # set by the stand-in pass
-def cushion(M,g,v,f,seg=12,rings=(.5,.83,1.),th=.26):
+def cushion(M,g,v,f,seg=11,rings=(.5,.83,1.),th=.34):
     """a thick pad of moss lying on the top of a rock, following it, its edge hanging over"""
     T_=v[f]; fn=np.cross(T_[:,1]-T_[:,0],T_[:,2]-T_[:,0]); area=np.linalg.norm(fn,axis=1); ny=np.abs(fn[:,1])/(area+1e-9)
     a,b,c=T_[:,0],T_[:,1],T_[:,2]
@@ -931,15 +931,16 @@ def cushion(M,g,v,f,seg=12,rings=(.5,.83,1.),th=.26):
             yy,n_=top(o[0]+d[0]*(t+.14),o[2]+d[2]*(t+.14))
             if yy is None or n_<.55 or abs(yy-y)>.4: break
             y=yy; t+=.14
-        reach.append(t*g.uniform(.82,1.))
+        reach.append(t*g.uniform(.86,1.))
+    reach=[.5*reach[k]+.25*(reach[k-1]+reach[(k+1)%seg]) for k in range(seg)]   # no points in the outline
     for j,q in enumerate(rings):
         for k in range(seg):
             an=k*2*np.pi/seg; x,z=o[0]+np.cos(an)*reach[k]*q,o[2]+np.sin(an)*reach[k]*q; y,_=top(x,z); y=y0 if y is None else y
-            P.append(V(x,y+th*(1.05-.7*q**3)*g.uniform(.8,1.2),z)); C.append(mix(g0,g1,np.clip(1-q*.75+g.uniform(0,.45),0,1)))
+            P.append(V(x,y+th*(1.05-.55*q**3)*g.uniform(.88,1.12),z)); C.append(mix(g0,g1,np.clip(1-q*.75+g.uniform(0,.45),0,1)))
     base=1+(len(rings)-1)*seg
     for k in range(seg):   # the drooping edge
         an=k*2*np.pi/seg; e=P[base+k]; out=V(np.cos(an),0,np.sin(an))
-        P.append(e+out*g.uniform(.1,.19)-V(0,th*.8+g.uniform(.04,.22)*(k%2+.5),0)); C.append(g0*.82)
+        P.append(e+out*g.uniform(.1,.15)-V(0,th*.8+g.uniform(.06,.12),0)); C.append(g0*.82)
     n=len(rings)+1; F=[(0,1+(k+1)%seg,1+k) for k in range(seg)]
     for j in range(n-1):
         for k in range(seg):
@@ -1005,9 +1006,9 @@ def cave_rocks(M,rng):
     for c,half,yaw,roll,moss in (((-3.1,.55,-2.75),(1.0,.8,.8),.35,.05,1.),((3.05,.4,-2.85),(.9,.65,.72),-.4,-.06,1.),((-2.25,3.95,-2.55),(.95,.55,.85),.2,-.28,1.),
             ((2.2,3.55,-2.3),(1.0,.62,.95),-.25,.3,1.),((.7,5.3,-.3),(1.45,.42,1.25),.3,.06,1.),((-1.65,4.85,1.2),(1.35,.55,1.2),-.35,-.18,1.),
             ((3.05,1.05,2.35),(.85,1.25,1.0),.4,.12,.3),((-3.1,.9,2.4),(.85,1.1,1.0),-.4,-.1,.3),((.9,.75,3.95),(1.2,.6,.65),.2,.05,.5),((-2.4,2.3,2.0),(1.1,1.4,.95),.3,-.1,.6),((2.3,2.2,2.0),(1.1,1.35,.9),-.3,.1,.6)):
-        if not (FAR and (c[2]==2.0 or c[1]>3.5 and abs(c[0])>2)): put(c,half,yaw,roll,moss*.45,3,pad=2 if moss==1. else False)
+        if not (FAR and (c[2]==2.0 or c[1]>3.5 and abs(c[0])>2)): put(c,half,yaw,roll,moss*.45,3,pad=2 if moss==1. and c[1]>2 else False)
     if FAR: return
-    for c,r in (((-2.35,.17,-3.55),.34),((2.3,.14,-3.6),.28),((3.8,.18,.6),.36),((-1.6,.2,4.35),.42),((-1.15,5.45,-2.3),.42)):
+    for c,r in (((-2.35,.17,-3.55),.34),((2.3,.14,-3.6),.28),((-1.6,.2,4.35),.42),((-1.15,5.45,-2.3),.42)):
         put(c,(r,r*.7,r*.85),g.uniform(0,3),g.uniform(-.2,.2),.4 if c[1]>1 else 0.,2)
 
 def block(M,rng,c,half,yaw=0.,moss=0.):
