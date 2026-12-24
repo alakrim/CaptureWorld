@@ -12,6 +12,7 @@ var _t := 0.0
 var _here := ["", 1, 1, 0]   # name, levels, how it compares with our beast: 0 fair, 1 hard, 2 far too strong
 var _turn := 0.0
 var _me := 0.0
+var _reach := REACH          # under the ground the chart shows less, but closer
 
 func _ready() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
@@ -32,13 +33,18 @@ func _ready() -> void:
 	add_child(_over)
 
 func _to(v: Vector3, pl: Player) -> Vector2:
-	return Vector2(v.x - pl.global_position.x, v.z - pl.global_position.z).rotated(-_turn) / REACH * R
+	return Vector2(v.x - pl.global_position.x, v.z - pl.global_position.z).rotated(-_turn) / _reach * R
 
 func refresh(main: Node, pl: Player, dt: float) -> void:
 	_turn = -pl.cam_yaw
 	_me = snappedf(wrapf(-pl.yaw - _turn, -PI, PI), 0.04)
 	var p := pl.global_position
-	_mat.set_shader_parameter("at", Vector2((p.x + 1600.0) / 3200.0, (p.z + 1600.0) / 3200.0))
+	var cave: bool = Game.indoors and Game.world.caves.plan_tex != null
+	_reach = 42.0 if cave else REACH; _mat.set_shader_parameter("cave", 1.0 if cave else 0.0)
+	if cave:
+		var o: Dictionary = Game.world.caves.plan(); _mat.set_shader_parameter("plan", Game.world.caves.plan_tex); _mat.set_shader_parameter("seen", Game.world.caves.seen_tex)
+		_mat.set_shader_parameter("at", Vector2((p.x - o.x) / o.w, (p.z - o.z) / o.h)); _mat.set_shader_parameter("breadth", Vector2(_reach / o.w, _reach / o.h))
+	else: _mat.set_shader_parameter("at", Vector2((p.x + 1600.0) / 3200.0, (p.z + 1600.0) / 3200.0))
 	_mat.set_shader_parameter("turn", _turn)
 	_t -= dt
 	if _t <= 0.0:
@@ -47,7 +53,7 @@ func refresh(main: Node, pl: Player, dt: float) -> void:
 		var mine := int(Game.active_beast().get("level", 1))
 		_here = [z.name, int(z.levels[0]), int(z.levels[1]), 2 if int(z.levels[0]) > mine + 7 else (1 if int(z.levels[1]) > mine + 4 else 0)]
 	_dots = []
-	for b in Game.world.eco.near(p, REACH):
+	for b in Game.world.eco.near(p, _reach):
 		if b.kind == Beast.COMPANION: continue
 		var at := _to(b.global_position, pl)
 		if at.length() > R - 5.0: continue

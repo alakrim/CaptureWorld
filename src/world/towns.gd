@@ -83,7 +83,7 @@ func _raise(t: Dictionary) -> void:
 	_green(t, put, rng)
 	for n in many:
 		if n in HOUSES:      # each on its own: out of sight it costs nothing, and far off its stand-in is drawn
-			for f in many[n]: var h := world.place_static(n, f.origin, f.basis.get_euler().y, f.basis.get_scale().x, self); h.lod_bias = 0.75; h.visibility_range_end = 900.0
+			for f in many[n]: world.place_building(n, f.origin, f.basis.get_euler().y, f.basis.get_scale().x, self)
 			continue
 		var small: bool = not n in BIG
 		var mi := world.place_many(n, many[n], not n in ["flowerpatch", "flowerpot", "fence", "bench", "signpost", "grasstuft", "lamp_line", "float_lamp", "fern"])

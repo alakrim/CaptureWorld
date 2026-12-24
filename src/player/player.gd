@@ -85,7 +85,7 @@ func _process(dt: float) -> void:
 ## A lantern in the pack lights itself when it grows dark: one small warm light at the hip, no shadows.
 var _lantern: OmniLight3D
 func _carry_light(dt: float) -> void:
-	var dark := Game.count("lantern") > 0 and (Game.is_night() or int(DB.biomes[Game.biome].get("dark", 0)) > 0)
+	var dark := Game.count("lantern") > 0 and (Game.indoors or Game.is_night() or int(DB.biomes[Game.biome].get("dark", 0)) > 0)
 	if _lantern == null:
 		if not dark or Game.world.headless: return
 		_lantern = OmniLight3D.new(); _lantern.light_color = Color("#ffcf8a"); _lantern.omni_range = 11.0; _lantern.omni_attenuation = 1.3; _lantern.light_energy = 0.0; _lantern.light_specular = 0.0; add_child(_lantern)
@@ -199,7 +199,8 @@ func _move(dt: float) -> void:
 		var into := vel.dot(Vector3(n.x, 0, n.z).normalized())
 		if into < -0.3 and P.stamina > 0.5: climbing = true; vel *= 0.36; P.stamina -= dt * 10.0
 		elif into < 0.2: vel += Vector3(n.x, 0, n.z).normalized() * dt * 26.0
-	var np := p + vel * dt; np.x = clampf(np.x, -1590, 1590); np.z = clampf(np.z, -1590, 1590)
+	var np := p + vel * dt
+	if p.x < Caves.EAST: np.x = clampf(np.x, -1590, 1590); np.z = clampf(np.z, -1590, 1590)
 	var gh := W.height_at(np.x, np.z); if mount and rk != "flying" and gh < -0.6 and rk != "water" and gh < g: np.x = p.x; np.z = p.z; gh = g
 	if vault > 0.0: _over(dt); return
 	if hung: np -= Vector3(_face.x, 0, _face.y) * 0.08      # keeps hold of a face that leans back
@@ -318,6 +319,7 @@ func dismount() -> void:
 func toggle_ride() -> void:
 	if riding: dismount(); return
 	if companion == null or companion.dead: return
+	if Game.indoors: Game.toast.emit("Too low and narrow to ride in here", Color("#ffc0a0")); return
 	if companion.global_position.distance_to(global_position) > 14.0 + companion.model.radius(): Game.toast.emit("%s is too far away" % Game.bname(companion.data), Color("#ffc0a0")); return
 	if not grounded or climbing or swimming and companion.def.ride == "ground": return
 	if companion.def.ride == null: Game.toast.emit("%s cannot carry you" % Game.bname(companion.data), Color("#ffc0a0")); return

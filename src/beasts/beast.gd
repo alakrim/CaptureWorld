@@ -42,6 +42,7 @@ var net_yaw := 0.0
 var loco := "ground"
 var dead := false
 var echo := false             # altar boss
+var title := ""               # one of a kind, with a name of its own: stronger, and it guards something
 var _think := randf() * 0.4
 var _st := 0.0
 var _cast := 0.0
@@ -67,7 +68,9 @@ func _setup(d: Dictionary, k: int, p: Vector3) -> void:
 	if echo: model.scale = Vector3.ONE * 1.25
 func become(id: String) -> void: def = DB.beasts[id]; loco = def.ecology.locomotion; model.setup(id)
 func rest_alt() -> float: return 0.0 if def.visual.body in ["avian", "raptor"] else (0.25 + model.size * 0.15 if loco in ["flying", "hover"] else 0.0)
-func max_hp() -> float: return float(Rules.stat(data, "hp")) * (4.0 if echo else 1.0)
+func max_hp() -> float: return float(Rules.stat(data, "hp")) * (4.0 if echo else (2.4 if title != "" else 1.0))
+## Gives a wild beast a name everyone round there knows. Whoever bonds with it keeps the name.
+func name_elite(t: String) -> void: title = t; data["name"] = t; data.hp = max_hp(); model.scale = Vector3.ONE * 1.18
 func hp_ratio() -> float: return clampf(data.hp / max_hp(), 0.0, 1.0)
 func mid() -> Vector3: return global_position + Vector3(0, model.height() * 0.55, 0)
 func run_speed() -> float: return (4.2 + Rules.stat(data, "spd") * 0.0 + float(def.stats.spd) / 24.0) * (1.35 if buffs.has("haste") else 1.0) * (0.55 if status.has("chill") else 1.0) * (0.8 if status.has("soak") else 1.0) * (0.5 if winded > 0.0 else 1.0)
@@ -354,6 +357,7 @@ func _decide() -> void:
 		if loco == "flying": alt_goal = randf_range(7.0, 20.0) if randf() < 0.7 else rest_alt()
 ## Where to wander next: of three places the one it likes best, by the fire, the water's edge or the high rock.
 func _somewhere(c: Vector3, rad: float) -> Vector3:
+	if c.x > Caves.EAST: return Caves.hold(c + Vector3(randf_range(-7, 7), 0, randf_range(-7, 7)), 0.9)
 	var best := c + Vector3(randf_range(-rad, rad), 0, randf_range(-rad, rad))
 	if not (def.likes + def.dislikes).any(func(x): return x in ["fire", "warm_stones", "shallow_water", "high_places"]): return best
 	var bs := Nature.pull(def, best)
@@ -364,6 +368,7 @@ func _somewhere(c: Vector3, rad: float) -> Vector3:
 func senses(pl: Node3D, d: float) -> float:
 	## 0 = unaware, 1 = normal. Crouching, night, rain, grass and coming from behind all help the Warden.
 	if not pl is Player: return 1.0
+	if global_position.x > Caves.EAST and not Caves.open(global_position, pl.global_position): return 0.0      # rock lies between
 	var k := 1.0; if pl.crouching: k *= 0.45
 	if pl.speed_now > 7.0: k *= 1.35
 	if Game.is_night() and def.habitat.active == "day": k *= 0.7
@@ -435,6 +440,22 @@ func _stand_off() -> float:
 	return 0.0 if near_ready else 4.5
 
 # ---- steering and movement ----
+## Under the ground the straight way is seldom open: when rock lies ahead, the beast takes the passage that leads there.
+var _path_t := 0.0
+var _path_to := Vector3.INF
+func _through_the_cave(want: Vector3, dt: float) -> Vector3:
+	if Vector2(want.x, want.z).length() < 0.1: _path_to = Vector3.INF; return want
+	_path_t -= dt
+	if _path_t <= 0.0:
+		_path_t = randf_range(0.25, 0.4); _path_to = Vector3.INF
+		var to := goal
+		if state in ["fight", "hunt", "approach", "follow"] and is_instance_valid(target): to = target.global_position
+		elif state == "flee": to = global_position + want.normalized() * 3.0
+		if not Caves.open(global_position, to): _path_to = Caves.way(global_position, to) if state != "flee" else Caves.hold(to, 1.0)
+	if _path_to == Vector3.INF: return want
+	var d := _path_to - global_position; d.y = 0.0
+	if d.length() < 0.5: _path_t = 0.0; return want
+	return d.normalized() * want.length()
 func _steer() -> Vector3:
 	var to := Vector3.ZERO; var sp := 0.0; var p := global_position; var rs := run_speed()
 	match state:
@@ -534,6 +555,7 @@ func _face(d: Vector3, k: float) -> void:
 	var rate := clampf(8.0 / sqrt(maxf(model.size, 0.4)), 2.4, 10.0) * _dt
 	yaw = wrapf(yaw + clampf(wrapf(atan2(-d.x, -d.z) - yaw, -PI, PI) * minf(1.0, k), -rate, rate), -PI, PI)
 func _move(want: Vector3, dt: float) -> void:
+	if global_position.x > Caves.EAST: want = _through_the_cave(want, dt)
 	var W: World = Game.world; var p := global_position; var flying := loco in ["flying", "hover"]; var h0 := W.height_at(p.x, p.z)
 	# on the way somewhere a beast turns as it goes: it sets off along an arc, slowing while it has to come round
 	if state != "fight" and Vector2(want.x, want.z).length() > 0.1:
@@ -549,7 +571,7 @@ func _move(want: Vector3, dt: float) -> void:
 		elif not flying and kind != COMPANION: ok = hp > -0.35 and hp - h0 < 2.6 * (1.0 + model.radius()) * 0.75
 		if ok or kind == COMPANION: p.x = n.x; p.z = n.z
 		else: vel = Vector3.ZERO; goal = home; _st = minf(_st, 0.4); if state == "flee": yaw += 1.4; vel = facing() * run_speed()
-		if not flying and loco != "water" and (kind == COMPANION or not _far) and state != "down": var by_wall := W.collide(p, minf(model.radius() * 0.5, 1.4)); p.x = by_wall.x; p.z = by_wall.z
+		if (not flying and loco != "water" or p.x > Caves.EAST) and (kind == COMPANION or not _far) and state != "down": var by_wall := W.collide(p, minf(model.radius() * 0.5, 1.4)); p.x = by_wall.x; p.z = by_wall.z
 	var g := W.height_at(p.x, p.z); if loco == "water" and g < 0.0: g = clampf(-0.35 - model.size * 0.35, g + 0.1, -0.15) if kind != COMPANION else maxf(g, -0.3)
 	var afloat: bool = not flying and loco != "water" and g < -model.draught()
 	if afloat: g = -model.draught() + sin(Time.get_ticks_msec() * 0.0022 + nid) * 0.04 * minf(model.size, 2.0)
@@ -557,6 +579,7 @@ func _move(want: Vector3, dt: float) -> void:
 		_ripple -= dt * (1.0 + minf(vel.length(), 6.0) * 0.35)
 		if _ripple <= 0.0: _ripple = 0.9; FX.one.ripple(p, clampf(model.radius(), 0.3, 2.5))
 	if flying: alt = move_toward(alt, alt_goal, dt * (3.5 if alt < alt_goal else 5.0)); g = maxf(g, 0.0)
+	if flying and p.x > Caves.EAST: alt = minf(alt, maxf(0.35, Caves.roof_at(p.x, p.z) - model.height() - 0.5))
 	p.y = lerpf(p.y, g + alt, minf(1.0, dt * 12.0)) if absf(p.y - g - alt) < 6.0 else g + alt
 	global_position = p; if kind == COMPANION: data.walked = float(data.walked) + vel.length() * dt
 	model.rotation.y = yaw

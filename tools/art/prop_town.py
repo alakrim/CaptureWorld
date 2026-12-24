@@ -4,6 +4,7 @@ from contextlib import contextmanager
 import numpy as np
 from sculpt import V, norm, mix, smooth, hexc
 from prop_kit import *
+import prop_rocks as _RK
 from prop_village import *
 X=hexc
 
@@ -843,7 +844,7 @@ def noise3(p,seed=0.):
     return (np.sin(x*1.9+seed)*np.sin(y*2.3+z*.9+seed*2)+np.sin(z*2.7+x*1.3+seed*3)*np.sin(y*1.7-x*.8)+.6*np.sin(x*4.1+y*3.3)*np.sin(z*3.7-y*2.9+seed))/2.6
 
 def cave_mouth(M,rng):
-    K=26; t=np.linspace(0,1,K)
+    far=FAR; K=13 if far else 26; t=np.linspace(0,1,K)
     def arch(w,hw,top,z,y_low=0.):
         """profile from the left foot over the top to the right foot"""
         out=[]
@@ -861,7 +862,8 @@ def cave_mouth(M,rng):
         return out
     # inner passage from the end wall to the mouth
     inner=[rough(arch(w,0,h,z,-.1),a,s) for w,h,z,a,s in ((1.62,3.2,2.3,.1,1),(1.82,3.55,1.1,.24,2),(1.7,3.35,-.2,.22,3),(1.92,3.68,-1.5,.2,4),(1.78,3.5,-2.5,.14,5),(1.74,3.46,-3.0,.06,6))]
-    outer=[rough(arch(w,0,h,z,-.1),a,s) for w,h,z,a,s in ((2.55,4.45,-3.12,.22,7),(3.15,5.15,-2.55,.38,8),(3.4,5.5,-1.2,.42,9),(3.45,5.6,.4,.45,10),(3.15,5.15,2.0,.45,11),(2.4,4.1,3.15,.4,12),(1.6,2.9,3.7,.45,13),(.7,1.5,3.95,.3,14))]
+    if far: inner=[inner[i] for i in (0,2,3,5)]
+    rim=rough(arch(2.5,0,4.3,-3.08,-.1),.16,7)
     def band(A,B,tone,centre,inside,moss):
         for i in range(K-1):
             for tri in ((A[i],A[i+1],B[i+1]),(A[i],B[i+1],B[i])):
@@ -873,27 +875,15 @@ def cave_mouth(M,rng):
                 col=mix(*ROCK,np.clip(strata+rng.uniform(-.14,.14),0,1))*tone
                 if moss: col=mix(col,mix(*MOSS,rng.random()),min(1,smooth(.42,.8,n[1])*smooth(1.2,2.8,m[1])*moss))
                 face(M,q,n,np.clip(col,0,1),(-.75,1.))
-    for k,(A,B) in enumerate(zip(inner,inner[1:])): band(A,B,(.13,.25,.4,.58,.8)[k],None,True,0)
-    band(inner[-1],outer[0],1.04,NF,False,.5)
-    for A,B in zip(outer,outer[1:]): band(A,B,1.,None,False,1.)
-    tip=V(0,.5,4.05); last=outer[-1]
-    for i in range(K-1):
-        q=[last[i],last[i+1],tip]; face(M,q,norm(np.mean(q,0)-V(0,1,2.5)),mix(*ROCK,rng.uniform(.3,.7)),(-.75,1.))
+    for k,(A,B) in enumerate(zip(inner,inner[1:])): band(A,B,((.13,.4,.8) if far else (.13,.25,.4,.58,.8))[k],None,True,0)
+    band(inner[-1],rim,1.04,NF,False,.3)
     # the dark at the end: flat and unlit
     black=X("#07070b"); end=inner[0]
     for i in range(K-1):
         face(M,[V(0,-.12,2.2),V(end[i][0]*1.02,end[i][1]*1.02,2.2),V(end[i+1][0]*1.02,end[i+1][1]*1.02,2.2)],NF,black,occ=0)
     face(M,[V(-1.75,.012,-3.0),V(1.75,.012,-3.0),V(1.7,.012,0),V(-1.7,.012,0)],V(0,1,0),[EARTH[1]*.85,EARTH[1]*.85,EARTH[0]*.45,EARTH[0]*.45],(-.8,1.))
     face(M,[V(-1.7,.012,0),V(1.7,.012,0),V(1.6,.012,2.2),V(-1.6,.012,2.2)],V(0,1,0),[EARTH[0]*.45,EARTH[0]*.45,black,black],(-.3,1.))
-    # boulders at the sides, on top and behind
-    for c,r in (((-2.75,.45,-2.75),(.85,.85,.7)),((-3.15,.3,-1.4),(.7,.6,.8)),((-2.2,.2,-3.35),(.45,.36,.4)),((2.7,.6,-2.7),(.8,1.05,.72)),((3.1,.3,-1.3),(.75,.65,.9)),((2.3,.18,-3.4),(.4,.32,.4)),
-                ((-3.0,.5,.7),(.75,.9,1.0)),((3.05,.45,.9),(.7,.85,1.0)),((-2.4,.4,2.6),(.9,.8,.9)),((2.35,.4,2.7),(.9,.75,.9)),((0,.35,3.7),(.95,.7,.55)),
-                ((-2.35,3.75,-2.2),(.75,.65,.7)),((2.25,4.0,-1.9),(.8,.6,.7)),((-.9,4.9,-1.9),(.85,.5,.75)),((.95,5.0,-.3),(1.0,.55,.9)),((-1.3,4.9,1.4),(.9,.5,.9))):
-        boulder(M,c,r,rng,.75)
-    for c,r in (((-.55,3.82,-3.05),(.62,.34,.34)),((.62,3.85,-3.05),(.6,.33,.34))): boulder(M,c,r,rng,.6,1)
-    for c,r_ in (((-3.2,2.1,-1.5),(.55,.7,.75)),((3.25,2.4,-.6),(.55,.8,.9)),((-3.15,2.9,.8),(.55,.65,.85)),((2.9,3.5,1.1),(.7,.6,.8)),((-2.3,4.4,.1),(.8,.55,.85)),((2.3,4.55,-.5),(.75,.5,.8)),
-                 ((.3,5.2,1.3),(.9,.45,.9)),((-1.5,3.2,2.9),(.8,.7,.6)),((1.4,2.9,3.2),(.75,.8,.6)),((3.0,1.7,2.1),(.6,.75,.8)),((-3.0,1.6,2.0),(.6,.8,.8)),((.2,1.6,3.75),(1.0,.85,.5)),((-1.2,.8,3.55),(.75,.75,.6)),((1.25,1.0,3.5),(.75,.85,.55)),((.6,2.8,3.4),(.85,.65,.55))):
-        boulder(M,c,r_,rng,.8)
+    cave_rocks(M,rng)
     # old timber props
     for s in (-1,1):
         stone(M,(s*1.55,.08,-2.95),(.26,.16,.26),rng,moss=.3,yaw=0.)
@@ -905,15 +895,71 @@ def cave_mouth(M,rng):
     beam(M,[V(-1.55,2.72,-1.2),V(0,2.78,-1.2),V(1.55,2.72,-1.2)],.2,DHONEY*.7,rng)
     beam(M,[V(-.4,2.98,-3.14),V(.35,3.02,-3.14)],.06,IRON[1],rng)
     beam(M,[V(-1.47,2.38,-3.05),V(-1.18,2.42,-3.3)],.05,IRON[0],rng); lantern(M,(-1.18,2.12,-3.3),.95)
-    # ivy and moss over the brow
-    for x0,x1,y,z in ((-2.0,-.6,4.0,-3.2),(.5,1.9,4.2,-3.14),(-.5,.6,4.55,-3.0)):
-        ivy(M,rng,[V(x0,y+.3,z+.25),V((x0+x1)/2,y+.05,z),V(x1,y-.35,z-.02)],30,.48)
-    for x in (-1.3,.15,1.1):
-        for j in range(6): leaves(M,(x+rng.uniform(-.08,.08),3.8-.14*j-abs(x)*.25,-3.18),.3-.022*j,rng,IVY,1,0,(0,.3,-1),.3+.06*j,flat=.3)
-    for i in range(36):
-        x=rng.uniform(-2.3,2.3); z=rng.uniform(-2.4,2.4); y=5.25*np.sqrt(max(0,1-(x/3.7)**2))**.9+rng.uniform(-.1,.1)
-        leaves(M,(x,y,z),.55,rng,["#3f5c28","#5e7e30","#86a444"],1,0,(x*.3,1,z*.1),.06,flat=.5)
-    for x,z in ((-2.6,-3.5),(2.7,-3.45),(-3.6,.0),(3.6,-.4),(-1.9,-3.4),(1.95,-3.35),(2.9,2.9),(-3.0,3.0)): blades_(M,rng,(x,0,z),7)
+    # roots hanging from the lip of the capstone, and a little ivy on the shoulders
+    g=np.random.default_rng(5)
+    for x,L in ((-1.95,1.15),(-1.55,.6),(-.7,.75),(-.25,.4),(.55,.95),(.95,.5),(1.75,1.3),(2.1,.7)):
+        top=V(x,3.62+g.uniform(-.08,.08),-3.56); pts=[top+V(g.uniform(-.1,.1)*k,-L*k/4,-.1*np.sin(k*.8)) for k in range(5)]
+        rc=X("#7a5838")*g.uniform(.75,1.1); limb(M,pts,np.linspace(.059,.012,5),lambda p,o,c=rc: c,3)
+        limb(M,[pts[2],pts[2]+V(g.uniform(-.3,.3),-L*.3,0)],[.03,.008],lambda p,o,c=rc: c*1.1,3)
+    for x0,x1,y,z in ((-3.3,-2.3,3.6,-3.45),(2.1,3.1,3.2,-3.35)):
+        ivy(M,rng,[V(x0,y+.25,z+.2),V((x0+x1)/2,y,z),V(x1,y-.55,z)],22,.44)
+    for x,z in ((-2.6,-3.75),(2.7,-3.7),(-4.0,.0),(3.95,-.4),(-1.85,-3.6),(1.9,-3.55),(3.3,3.4),(-3.4,3.6),(.3,4.75)): blades_(M,rng,(x,0,z),7)
+
+FAR=0   # set by the stand-in pass
+def cave_rocks(M,rng):
+    """big rounded boulders and shelves round the passage, as rock_a..c are built, moss and grass on top"""
+    stonec=_RK.stone("#55586a","#8d897f","#bdb6a0",5.5,"#a89a80")
+    def col(p,n):
+        q=stonec(p,n)
+        q=mix(q,mix(*MOSS,.5+.5*np.sin(p[0]*2.1+p[2]*1.7)),smooth(.55,.9,n[1])*smooth(.8,2.,p[1])*.55)
+        if abs(p[0])<2.5 and p[1]<4.0 and -2.95<p[2]<2.4: q=q*np.interp(p[2],[-2.95,-1.5,.5,2.4],[.8,.45,.2,.13])
+        return q
+    g=np.random.default_rng(41); edges=[]
+    def worn(half,big):
+        """a boulder's planes: a box with its corners and upright edges well rounded off"""
+        half=np.asarray(half,float); P=[]
+        for ax in range(3):
+            for s in (-1,1):
+                n=np.zeros(3); n[ax]=s; n=norm(n+g.normal(0,.09,3)); P.append((n,abs(n[ax])*half[ax]*g.uniform(.95,1.06)))
+        for sx in (-1,1):
+            for sz in (-1,1):
+                n=norm(V(sx/half[0],1/half[1],sz/half[2])); P.append((n,np.dot(np.abs(n),half)*g.uniform(.72,.82)))
+            n=norm(V(sx/half[0],1/half[1],0)); P.append((n,np.dot(np.abs(n),half)*g.uniform(.82,.9)))
+        for ax,sg in (((0,-1),(0,1),(2,-1),(2,1)) if big else ()):   # each broad side bellies out in three planes
+            n=np.zeros(3); n[ax]=sg
+            for tip in (V(0,.55,0),V(0,0,.55)*(1 if g.random()<.5 else -1) if ax==0 else V(.55,0,0)*(1 if g.random()<.5 else -1)):
+                m=norm(n+tip); P.append((m,np.dot(np.abs(m),half)*g.uniform(.82,.9)))
+        if FAR: P=[(n,d) for n,d in P if max(abs(n))>.9 or n[1]>.45 and abs(n[2])>.3 or abs(n[1])<.1 and min(abs(n[0]),abs(n[2]))>.3]
+        return _RK.faces_of(P,(0,0,0))
+    def put(c,half,yaw=0.,roll=0.,moss=0.,cuts=4,pitch=0.,faces=None,big=False):
+        f=worn(half,big) if faces is None else faces
+        if not FAR: edges.extend(_RK.block(M,V(*c),half,g,col,yaw,pitch,roll,bevel=.34,cuts=cuts,moss=moss,paint=(-.75,1.),faces=f)); return
+        R=_RK._rot(yaw,pitch,roll)
+        for n,on in f:   # flat faces when far; the tops take the green of the turf they lose
+            w=on@R.T+np.asarray(c,float); nn=R@n; q=np.clip([col(p,nn) for p in w],0,1)
+            if nn[1]>.62 and c[1]>1: q=np.array([mix(x,X("#557628"),.85*min(1.,moss*2)) for x in q])
+            face(M,w,nn,q,(-.75,1.))
+    # two great boulders a side, leaning on each other, and the capstone across them
+    put((-3.0,1.75,-2.0),(1.24,2.4,1.5),.1,-.08,.4,big=True)
+    put((-3.0,1.3,.7),(1.22,1.95,1.9),-.14,-.05,.4,big=True)
+    put((2.95,1.4,-2.05),(1.14,1.95,1.45),-.12,.07,.4,big=True)
+    put((3.02,1.8,.45),(1.2,2.4,1.95),.12,.1,.4,big=True)
+    put((-.15,4.5,-.55),(3.15,1.0,2.95),.015,-.06,1.,big=True)
+    for c,half in (((2.75,3.55,-.7),(.8,.6,1.5)),((-2.75,3.6,-.6),(.75,.6,1.45))): put(c,half,.1,0,0.,2)   # wedged under the capstone
+    # the back: one long slope down to the ground, to lie against a hillside
+    planes=[(V(0,-1,0),.4),(V(0,0,-1),-2.25),(norm(V(0,1,1.55)),(4.7+2.25*1.55)/np.hypot(1,1.55)),(V(0,1,0),4.75),
+            (norm(V(-1,.42,0)),(3.75)/np.hypot(1,.42)),(norm(V(1,.45,0)),(3.7)/np.hypot(1,.45)),(V(0,0,1),4.55),
+            (norm(V(-.8,.8,.7)),4.75),(norm(V(.85,.75,.6)),4.65),(norm(V(-.75,.2,1)),4.35),(norm(V(.8,.25,1)),4.3)]
+    put((0,0,0),(3.6,2.4,1.2),faces=_RK.faces_of(planes,(0,1.,3.)),moss=1.)
+    # shelves and shoulders
+    for c,half,yaw,roll,moss in (((-3.1,.55,-2.75),(1.0,.8,.8),.35,.05,1.),((3.05,.4,-2.85),(.9,.65,.72),-.4,-.06,1.),((-2.25,3.95,-2.55),(.95,.55,.85),.2,-.28,1.),
+            ((2.2,3.55,-2.3),(1.0,.62,.95),-.25,.3,1.),((.7,5.3,-.3),(1.45,.42,1.25),.3,.06,1.),((-1.65,4.85,1.2),(1.35,.55,1.2),-.35,-.18,1.),
+            ((3.05,1.05,2.35),(.85,1.25,1.0),.4,.12,.3),((-3.1,.9,2.4),(.85,1.1,1.0),-.4,-.1,.3),((.9,.75,3.95),(1.2,.6,.65),.2,.05,.5),((-2.4,2.3,2.0),(1.1,1.4,.95),.3,-.1,.6),((2.3,2.2,2.0),(1.1,1.35,.9),-.3,.1,.6)):
+        if not (FAR and (c[2]==2.0 or c[1]>3.5 and abs(c[0])>2)): put(c,half,yaw,roll,moss*.45,3)
+    if FAR: return
+    for c,r in (((-2.35,.17,-3.55),.34),((2.3,.14,-3.6),.28),((3.8,.18,.6),.36),((-1.6,.2,4.35),.42),((-1.15,5.45,-2.3),.42)):
+        put(c,(r,r*.7,r*.85),g.uniform(0,3),g.uniform(-.2,.2),.4 if c[1]>1 else 0.,2)
+    _RK.crest(M,g,[(p,n) for p,n in edges if p[1]>1.2],12,.36)
 
 def block(M,rng,c,half,yaw=0.,moss=0.):
     """a rough squared wall stone"""
@@ -1346,6 +1392,98 @@ def work_table(M,rng):
         face(M,[V(x-.014,yy+.05,z),V(x+.014,yy+.05,z),V(x+.005,yy+.11,z)],NF,X("#7a9a48"),both=True)
     crock(M,(-.05,y,.2),.085,.22,TEALC)
 
+# ---------------- inside the caves
+def dripstone(M,rng,base,h,r0,waist=None,sides=9,rings=7,tip=True,flute=.14):
+    """a fluted column of wet stone: waist=(height, radius, top radius) makes a pillar, else it tapers to a point"""
+    base=V(*base); ph=rng.uniform(0,6.3,3); t=np.linspace(0,1,rings)
+    if waist: rad=np.interp(t,[0,.1,.3,waist[0],.72,.9,1],[r0,r0*.68,waist[1]*1.25,waist[1],waist[1]*1.2,waist[2]*.7,waist[2]])
+    else: rad=r0*(1-t)**.85+.018; rad[0]*=1.18
+    P=[];N=[];C=[]; wet=rng.uniform(.5,1.3)
+    lean=V(rng.uniform(-.05,.05),0,rng.uniform(-.05,.05))*(0 if waist else 1)
+    for i,(u,rr) in enumerate(zip(t,rad)):
+        y=u*h-(.08 if i==0 else 0); ridge=1+.09*np.sin(u*h*9+ph[2])
+        for k in range(sides):
+            a=2*np.pi*k/sides; f=1+flute*np.sin(a*3+ph[0]+u*2)+flute*.6*np.sin(a*5+ph[1])
+            o=V(np.cos(a),0,np.sin(a)); P.append(base+o*rr*f*(ridge if 0<i<rings-1 else 1)+V(0,y,0)+lean*u*h); N.append(norm(o+V(0,.25,0)))
+            c=mix(X("#575261"),X("#9d9286"),np.clip(u*.9+.22*np.sin(u*h*7+ph[2]+a)+rng.uniform(-.1,.1),0,1))
+            c=mix(c,X("#c9b495"),smooth(.6,1.,u)*.5 if not waist else 0)
+            c=mix(c,X("#d4e6ee"),smooth(.72,1.,np.cos(a-wet-np.pi*1.1))*(.35+.4*(np.sin(u*h*5+a*2)>0)))   # the wet side shines
+            C.append(c*(.92 if f<1 else 1.04))
+    F=[]
+    for i in range(rings-1):
+        for k in range(sides):
+            a,b=i*sides+k,i*sides+(k+1)%sides; F+=[(a,b,b+sides),(a,b+sides,a+sides)]
+    if tip:
+        c=len(P); P.append(base+V(0,h+.06,0)+lean*h); N.append(V(0,1,0)); C.append(X("#e4eef0"))
+        F+=[((rings-1)*sides+k,(rings-1)*sides+(k+1)%sides,c) for k in range(sides)]
+    P=np.array(P); N=np.array(N); M.add(P,M._orient(P,np.array(F),N),N,np.clip(C,0,1),(0,0),uv2=(-.75,1.))
+
+def glints(M,rng,spots):
+    """small bright drops that catch the light"""
+    for x,y,z in spots:
+        p=V(x,y,z); n=norm(V(x,0,z-.001)); t=V(-n[2],0,n[0])
+        face(M,[p-t*.018,p+V(0,-.05,0),p+t*.018,p+V(0,.035,0)],n,X("#dff4ff"),glow=.3,both=True)
+
+def stalagmite(M,rng):
+    for (x,z),h,r in (((-.12,.08),1.55,.36),((.38,-.12),.98,.27),((-.38,-.3),.55,.21)):
+        dripstone(M,rng,(x,0,z),h,r,sides=7,rings=7,flute=.13)
+    for x,z,r in ((.18,.34,.15),(.55,.2,.1)): stone(M,(x,.04,z),(r,r*.55,r*.85),rng,col=X("#6f6872"),paint=(-.75,1.))
+    glints(M,rng,[(-.14,1.02,-.09),(.36,.62,-.25),(-.4,.34,-.42)])
+
+def cave_pillar(M,rng):
+    dripstone(M,rng,(0,0,0),5.05,.98,waist=(.52,.36,.95),sides=11,rings=11,tip=False,flute=.16)
+    for a,d,h,r in ((.4,.72,1.15,.25),(2.5,.8,.75,.22),(4.3,.74,1.45,.24),(5.4,.9,.45,.17)):
+        dripstone(M,rng,(np.cos(a)*d,0,np.sin(a)*d),h,r,sides=5,rings=4,flute=.1)
+    for a,d,h,r in ((1.3,.66,.95,.17),(3.4,.7,.6,.14),(5.0,.62,1.25,.16)):   # hanging from the ceiling
+        n=len(M.v); fs=len(M.f); dripstone(M,rng,(np.cos(a)*d,0,np.sin(a)*d),h,r,sides=5,rings=4,flute=.1)
+        M.v[n][:,1]=5.04-M.v[n][:,1]; M.n[n][:,1]*=-1; M.f[fs]=M.f[fs][:,::-1]
+    glints(M,rng,[(-.05,3.1,-.46),(.38,1.5,-.42),(-.6,3.9,-.3),(.5,.7,-.66)])
+
+def mill_wheel(M,rng):
+    """a broken water wheel on its axle above a stone trough"""
+    cy,R=1.95,1.78; wood=lambda: mix(X("#6e5238"),X("#9c7a50"),rng.random())
+    at=lambda a,r,z: V(np.cos(a)*r,cy+np.sin(a)*r,z)
+    n=16; da=2*np.pi/n; gone=((1,-1),(2,-1),(2,1))
+    for z in (-.36,.36):
+        for i in range(n):
+            if (i,int(np.sign(z))) in gone: continue
+            a=(i+.5)*da
+            obox(M,at(a,R*np.cos(da/2),z),(R*np.sin(da/2)+.015,.11,.07),wood(),roll=a+np.pi/2,paint=(-.55,.18))
+            obox(M,at(a,R-.42,z*.98),((R-.42)*np.tan(da/2)+.01,.06,.05),wood()*.82,roll=a+np.pi/2,paint=(-.55,.18))
+    for i in range(8):   # spokes, one snapped short
+        a=i*np.pi/4+da*.5
+        for z in (-.36,.36):
+            L1=.95 if (i==1 and z<0) else R-.06
+            obox(M,at(a,(L1+.2)/2,z),((L1-.2)/2,.075,.055),wood()*.95,roll=a,paint=(-.55,.18))
+            if L1<1: face(M,[at(a-.07,L1,z-.05),at(a,L1+.3,z),at(a+.07,L1,z-.05)],NF,X("#c8a470"),(-.3,.2),both=True)
+    for i in range(n):   # paddles across the two rims, some lost, some hanging loose
+        if i in (2,3,9): continue
+        a=i*da; loose=.45 if i in (1,13) else 0.
+        obox(M,at(a,R+.1,.0),(.23,.038,.5),wood()*1.05,roll=a+loose,paint=(-.55,.18))
+    rod(M,(0,cy,-.92),(0,cy,.92),.17,.17,X("#5a4230"),8,paint=(-.55,.18))
+    for z in (-.36,.36): rod(M,(0,cy,z-.1),(0,cy,z+.1),.3,.3,mix(*HONEY,.4),8,paint=(-.55,.18))
+    for z in (-.95,-.78,.78,.95): rod(M,(0,cy,z-.03),(0,cy,z+.03),.2,.2,IRON[1],8,paint=(0,0))
+    for z in (-.86,.86):   # a braced post at each end of the axle
+        obox(M,(0,.98,z),(.14,1.02,.11),mix(*HONEY,.2)*.85,paint=(-.55,.18))
+        for s in (-1,1): beam(M,[V(s*.85,0,z),V(s*.1,1.45,z)],.14,DHONEY*.85,rng)
+        stone(M,(0,.08,z),(.3,.18,.24),rng,moss=.4,yaw=0.,paint=(-.75,1.))
+    # the trough: two courses of blocks, one knocked out, dark water inside
+    hx,hz=2.3,.64
+    for course,(y,off) in enumerate(((.14,0),(.42,.5))):
+        for z in (-hz,hz):
+            xs=np.r_[-hx,np.arange(-hx+.76+off*.4,hx-.3,.77),hx]
+            for k,(a,b) in enumerate(zip(xs,xs[1:])):
+                if course==1 and z<0 and k==3: continue
+                obox(M,((a+b)/2,y,z),((b-a)/2-.012,.137,.12),mix(*STONE,rng.uniform(.2,.9)),paint=(-.75,1.),jit=.05,rng=rng)
+        for x in (-hx+.1,hx-.1): obox(M,(x,y,0),(.11,.137,hz-.12),mix(*STONE,rng.uniform(.2,.9)),paint=(-.75,1.),jit=.05,rng=rng)
+    face(M,[V(-hx+.2,.34,-hz+.1),V(hx-.2,.34,-hz+.1),V(hx-.2,.34,hz-.1),V(-hx+.2,.34,hz-.1)],V(0,1,0),[X("#1c3a42"),X("#2e5a60"),X("#1c3a42"),X("#16303a")])
+    face(M,[V(.5,.345,-.3),V(1.3,.345,-.36),V(1.25,.345,-.24)],V(0,1,0),X("#8fc0c4"),glow=.2)
+    obox(M,(.45,.09,-1.05),(.3,.1,.16),STONE[0],yaw=.4,paint=(-.75,1.))
+    obox(M,(-1.35,.06,-1.1),(.5,.035,.2),wood(),yaw=-.3,paint=(-.55,.18))   # fallen paddle and rim piece
+    obox(M,(1.55,.13,-1.02),(.46,.1,.07),wood(),yaw=.25,roll=.18,paint=(-.55,.18))
+    for x,y,z,r in ((-1.6,.56,-.64,.3),(1.8,.56,.64,.3),(-.4,.56,.64,.22),(2.3,.3,-.5,.2)):
+        leaves(M,(x,y,z),r,rng,["#3f5c28","#5e7e30","#86a444"],2,0,(0,1,0),.02,flat=.4)
+
 NAMES=("bridge_side","float_lamp","work_table","house_d","house_e","hall","stall","stall_b","lamp_line","lamp_tall","board","lean_to","hammock","berry_rack","gate_timber","lookout","waystone",
-       "cave_mouth","toll_ruin","kiln_ruin","burnt_cabin","strongbox","strongbox_open","cache_stones","nest","crystal_lamp")
+       "cave_mouth","toll_ruin","kiln_ruin","burnt_cabin","strongbox","strongbox_open","cache_stones","nest","crystal_lamp","stalagmite","cave_pillar","mill_wheel")
 BIG=("house_d","house_e","hall","gate_timber","lookout","cave_mouth","toll_ruin","kiln_ruin","burnt_cabin")

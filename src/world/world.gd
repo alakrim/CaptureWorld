@@ -72,6 +72,7 @@ func _init() -> void:
 # ---- queries (safe headless) ----
 func _h(i: int, j: int) -> float: return float(h_raw.decode_u16((clampi(j, 0, 1600) * 1601 + clampi(i, 0, 1600)) * 2)) / 200.0 - 30.0
 func height_at(x: float, z: float) -> float:
+	if x > Caves.EAST: return Caves.floor_at(x, z)
 	var gx := (x + HALF) * 0.5; var gz := (z + HALF) * 0.5; var i := int(floor(gx)); var j := int(floor(gz)); var fx := gx - i; var fz := gz - j
 	var b := _h(i + 1, j); var c := _h(i, j + 1)
 	if fx + fz < 1.0: var a := _h(i, j); return a + (b - a) * fx + (c - a) * fz
@@ -84,16 +85,19 @@ var _aux: Image
 var _shore: Image             # metres to open water * 16
 ## How worn the ground is: 0 meadow, 1 middle of a path.
 func trodden(x: float, z: float) -> float:
+	if x > Caves.EAST: return 0.42
 	if _aux == null: return 0.0
 	var n := _aux.get_width(); return _aux.get_pixel(clampi(int((x + HALF) / (HALF * 2.0) * n), 0, n - 1), clampi(int((z + HALF) / (HALF * 2.0) * n), 0, n - 1)).b
 func normal_at(x: float, z: float) -> Vector3: return Vector3(height_at(x - 1, z) - height_at(x + 1, z), 2.0, height_at(x, z - 1) - height_at(x, z + 1)).normalized()
 func biome_at(x: float, z: float) -> String:
+	if x > Caves.EAST: return Caves.at(x, z).get("land", "verdant_vale")
 	var i := clampi(int((x + HALF) / 8.0), 0, 400); var j := clampi(int((z + HALF) / 8.0), 0, 400); return meta.biomes[biome_raw[j * 401 + i]]
 func site_near(p: Vector3, extra := 0.0) -> String:
 	for s in meta.sites: var q: Array = meta.sites[s]; if Vector2(p.x - q[0], p.z - q[2]).length() < q[3] * 0.5 + extra: return s
 	return ""
 ## the water surface at a point: a pool or its stream where there is one, else the sea at 0
 func pool_level(x: float, z: float) -> float:
+	if x > Caves.EAST: return Caves.water_at(x, z)
 	for p in meta.get("pools", []):
 		var d := Vector2(x - p.x, z - p.z)
 		if absf(d.x) > 80.0 or absf(d.y) > 80.0: continue
@@ -108,7 +112,7 @@ func chunk_props(c: int) -> Array:
 	var out := []
 	for k in range(props_idx[c], props_idx[c + 1]):
 		var o := k * 8; var x := props_raw.decode_u16(o) / 20.0 - HALF; var z := props_raw.decode_u16(o + 2) / 20.0 - HALF
-		if Landmarks.covers(x, z, 1.5): continue   # nothing grows through a set piece
+		if Landmarks.covers(x, z, 1.5) or Caves.covers(x, z): continue   # nothing grows through a set piece
 		var type: String = types[props_raw[o + 4]]; var scale := props_raw[o + 5] / 100.0
 		# no monoliths round the first village: a new Warden's road stays open to the eye
 		if type == "rock_c" and meta.sites.has("hearthwall"):
@@ -119,6 +123,7 @@ func chunk_props(c: int) -> Array:
 		if int((q[1] + HALF) / CHUNK) + int((q[2] + HALF) / CHUNK) * NC == c: out.append({"i": -2, "type": q[0], "pos": Vector3(q[1], height_at(q[1], q[2]) - 1.0, q[2]), "scale": q[3], "rot": q[4]})
 	return out
 func props_around(p: Vector3, r: float) -> Array:
+	if p.x > Caves.EAST: return caves.ores_near(p, r) if caves else []
 	var out := []; var x0 := int((p.x - r + HALF) / CHUNK); var x1 := int((p.x + r + HALF) / CHUNK); var z0 := int((p.z - r + HALF) / CHUNK); var z1 := int((p.z + r + HALF) / CHUNK)
 	for cz in range(maxi(z0, 0), mini(z1, NC - 1) + 1):
 		for cx in range(maxi(x0, 0), mini(x1, NC - 1) + 1):
@@ -188,6 +193,7 @@ func _index_cliffs() -> void:
 ## cliff faces are walls: whoever walks up to one stops where the stone is seen to stand, further in the higher they hang
 func _stone(p: Vector3, r: float) -> Vector3:
 	stone_out = Vector2.ZERO
+	if p.x > Caves.EAST: return Caves.hold(p, r)
 	for q in _faces.get(Vector2i(floori(p.x / 16.0), floori(p.z / 16.0)), []):
 		var foot: Vector3 = q[0]
 		if p.y > foot.y + q[5] - 0.5 or p.y < foot.y - 2.5: continue
@@ -199,7 +205,7 @@ func _stone(p: Vector3, r: float) -> Vector3:
 		var push: float = z * sxz - q[6] * maxf(0.0, p.y - foot.y) + r - v
 		if push > 0.0: p.x += out.x * push; p.z += out.y * push; stone_out = out
 	return p
-func in_stone(p: Vector3, r: float) -> bool: return _stone(p, r) != p
+func in_stone(p: Vector3, r: float) -> bool: return _stone(p, r) != p if p.x < Caves.EAST else not Caves.clear(p, r)
 ## the turf or ledge of a cliff under someone's feet, as long as they are not well below it; -INF elsewhere
 func ledge_at(p: Vector3) -> float:
 	var best := -INF
@@ -230,6 +236,7 @@ func stone_gap(p: Vector3, out: Vector2) -> float:
 	return best
 var smoke: Array = []         # [where, how much] chimneys that are lit
 var solids: Array = []        # [pos, radius] from village and camp structures, and [pos, radius, height] where one can vault over
+var caves: Caves
 var movers: Array = []        # the same for people and the trader's cart: these entries change place
 
 # ---- building the view ----
@@ -434,6 +441,12 @@ func place_many(n: String, at: Array, shadows := true) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = prop_mesh(n); mm.instance_count = at.size()
 	for i in at.size(): mm.set_instance_transform(i, at[i])
 	var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.material_override = prop_mat("solid"); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(mi); watch(mi); return mi
+## A building by itself: out of sight it costs nothing, from 35 m on its plainer stand-in is drawn, from 93 m on the plainest,
+## however wide the screen is.
+func place_building(n: String, p: Vector3, rot: float, sc := 1.0, parent: Node = null) -> MeshInstance3D:
+	var m := place_static(n, p, rot, sc, parent); m.visibility_range_end = 900.0
+	if not headless: var v := get_viewport(); m.lod_bias = 35.0 / 0.075 * v.mesh_lod_threshold * 2.0 * tan(deg_to_rad(27.5)) * (v.get_visible_rect().size.x / maxf(1.0, v.get_visible_rect().size.y)) / maxf(320.0, v.get_visible_rect().size.x)
+	return m
 func place_static(n: String, p: Vector3, rot: float, sc := 1.0, parent: Node = null) -> MeshInstance3D:
 	var m := MeshInstance3D.new(); m.mesh = prop_mesh(n) if not headless else null; m.material_override = prop_mat("solid") if not headless else null; m.position = p; m.rotation.y = rot; m.scale = Vector3.ONE * sc; (parent if parent else self).add_child(m); watch(m); return m
 
@@ -581,10 +594,12 @@ func _xf(q: Dictionary) -> Transform3D:
 	return Transform3D(Basis(Vector3.UP, q.rot).scaled(Vector3.ONE * q.scale), q.pos - Vector3(0, 0.05, 0))
 func refresh_props() -> void:
 	for d in [_near, _far]: for c in d: for q in d[c].props: q.mm.set_instance_transform(q.mi, _xf(q))
-func hide_prop(i: int) -> void:
+func hide_prop(i: Variant) -> void:
+	if i is String: caves.take_ore(i)
 	Game.P.harvest[str(i)] = Game.P.day
 	for d in [_near, _far]: for c in d: for q in d[c].props: if q.i == i: q.mm.set_instance_transform(q.mi, _xf(q)); break
 func shake_prop(q: Dictionary) -> void:
+	if q.has("cave"): caves.shake(q); return
 	if q.has("mm"): var tw := create_tween(); tw.tween_method(func(a: float): q.mm.set_instance_transform(q.mi, _xf(q) * Transform3D(Basis(Vector3.FORWARD, sin(a * 30.0) * 0.05 * (1.0 - a)))), 0.0, 1.0, 0.35)
 
 var hour := -1.0               # a picture may be lit for another hour than the world is at
@@ -618,6 +633,7 @@ func _process(dt: float) -> void:
 	sky_mat.set_shader_parameter("sea", env.fog_light_color.darkened(0.06)); sky_mat.set_shader_parameter("lava_haze", move_toward(float(sky_mat.get_shader_parameter("lava_haze") if sky_mat.get_shader_parameter("lava_haze") != null else 0.0), 1.0 if Game.biome == "cinderlands" else 0.0, k))
 	_wet = move_toward(_wet, 1.0 if weather in ["rain", "storm"] else 0.0, dt * 0.1); _terrain_mat.set_shader_parameter("wet", _wet); _terrain_mat.set_shader_parameter("sky_col", hor); for w in [_water_mat, pool_mat]: w.set_shader_parameter("sky_col", hor); w.set_shader_parameter("sky_top", top); for q in ["cloud_lit", "cloud_dark", "sun_dir", "sun_col", "grey"]: w.set_shader_parameter(q, sky_mat.get_shader_parameter(q))
 	_water_mat.set_shader_parameter("murk", lerpf(_water_mat.get_shader_parameter("murk") if _water_mat.get_shader_parameter("murk") != null else 0.0, 1.0 if Game.biome == "gloomfen" else 0.0, k))
+	if caves: caves.air(dt)
 	Wind.advance(dt, c, weather, focus)
 	# what falls from the sky slants with the gust that is passing
 	var air := Wind.at(focus)

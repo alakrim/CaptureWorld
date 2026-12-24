@@ -33,6 +33,8 @@ def static(name,fn):
         L.v=[v*GROW.get(base,1.) for v in L.v]; bend(L,base,H); M.add_lod(L)
     if base in HORIZON:
         L=PMesh(); HORIZON[base](L,np.random.default_rng(sum(map(ord,base))*7)); bend(L,base,H); M.add_lod(L,.25)
+    import prop_standin as _PS
+    if name in _PS.STAND: near=" / ".join(map(str,[near,*_PS.stand_ins(M,name,fn,AO.get(base))]))
     write_prop(OUT/f"{name}.glb",M); return name,near
 def trunk(M,pts,r,c0,c1,sides=7): M.tube(pts,r,"root",c0,c1,sides)
 def rock(parts,c0,c1,tris,seed=0,moss=None):

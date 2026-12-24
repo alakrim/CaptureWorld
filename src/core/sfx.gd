@@ -93,6 +93,7 @@ func _choose() -> void:
 	var home: Node = Game.world.get_parent() if Game.world else null; var at_title: bool = home != null and is_instance_valid(home.get("title")); var want := ""
 	if at_title or Game.world == null: want = "title"
 	elif _heat > 0.0: want = "battle"
+	elif Game.indoors: want = TRACK["hollow_deep"]
 	elif Game.is_night(): want = "night" if TRACK.get(Game.biome, "vale") not in ["deep", "ember"] else TRACK[Game.biome]
 	else: want = TRACK.get(Game.biome, "vale")
 	if want != _track:
@@ -103,7 +104,7 @@ func _choose() -> void:
 	if Game.world == null: return
 	var p: Variant = home.get("player") if home else null
 	_chase = p is Player and is_instance_valid(p) and Game.world.eco.near((p as Player).global_position, 32.0).any(func(b): return is_instance_valid(b) and not b.dead and b.state == "flee" and (b.hunted() if b.kind == Beast.WILD else b.kind == Beast.PUPPET and b.owner_id == 0))
-	var w: String = Game.weather_in(Game.biome); var air := "rain" if w in ["rain", "storm"] else ("snow" if w == "snow" else ("wind" if w in ["sandstorm", "ashfall"] else String(AIR.get(Game.biome, "wind"))))
+	var w: String = Game.weather_in(Game.biome); var air := "rain" if w in ["rain", "storm"] else ("snow" if w == "snow" else ("wind" if w in ["sandstorm", "ashfall"] else String(AIR.get("hollow_deep" if Game.indoors else Game.biome, "wind"))))
 	if air == "birds" and Game.is_night(): air = "night"
 	if air != _air: var sa := _get_stream("a_" + air); if sa: _air = air; _ai = 1 - _ai; _amb[_ai].stream = sa; _amb[_ai].volume_db = -40.0; _amb[_ai].play(randf() * 8.0)
 

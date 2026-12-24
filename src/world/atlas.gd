@@ -15,6 +15,7 @@ static func all() -> Array:
 	return zones
 ## The ground a spot belongs to: only grounds of the land it lies in count.
 static func at(x: float, z: float) -> Dictionary:
+	if x > Caves.EAST: return Caves.ground(x, z)
 	var k := Vector2i(floori(x / 8.0), floori(z / 8.0))
 	if _cells.has(k): return _cells[k]
 	if zones.is_empty(): _load()
