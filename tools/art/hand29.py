@@ -1,3 +1,4 @@
+import eyes
 """Seven of the common kind: a bird that is a dead branch, a twig that wants to play, a plough with a face, a well-finder
 with a seat behind its ears, a lamp-maker with a canopy of threads, a boxer with boiling fists, a magnet's scrapheap."""
 import numpy as np
@@ -285,11 +286,7 @@ def reefknock(b,s,J,M,rng):
     for q in(-1,1):   # eyes on stalks, feelers, the plates of its face
         base=H+V(q*.08,.09,-.04); top=base+V(q*.09,.17,-.03)
         limb(M,[base,top],[.036,.034],wh,(green,teal),7,rings=4)
-        keep(M); lump(M,top+V(0,.05,0),V(.078,.078,.070),V(0,1,0),hexc("#f6f0e4"),wh,rng,11,8,.0,.9)
-        keep(M); lump(M,top+V(-q*.005,.05,-.052),V(.042,.052,.030),V(0,1,0),red,wh,rng,9,6,.0,.4,.2)
-        keep(M); lump(M,top+V(-q*.010,.055,-.078),V(.019,.028,.012),V(0,1,0),dk,wh,rng,8,5,.0,0.)
-        keep(M); lump(M,top+V(q*.012,.075,-.082),V(.009,.009,.008),V(0,1,0),WHITE,wh,rng,6,4,.0,0.,1.0)
-        limb(M,[top+V(-q*.075,.11,-.05),top+V(q*.085,.14,-.04)],[.022,.018],wh,(dk,dk),5,rings=4)
+        keep(M); lump(M,top+V(0,.05,0),V(.084,.084,.084),V(0,1,0),green,wh,rng,13,9,.0,.9); eyes.ball(M,top+V(0,.05,0),V(q*.22,.04,-1),.084,"fierce")
         limb(M,[H+V(q*.07,.07,-.12),H+V(q*.30,.34,-.34),H+V(q*.52,.30,-.30)],[.018,.010,.004],wh,(red,peach),4,rings=10)
         leaf(M,H+V(q*.15,-.02,-.08),norm(V(q*.8,-.2,-.6)),V(0,1,0),.20,.07,wh,teal,peach,dk,flut=.3)
     s.bones["eyes"]=(H+V(0,.31,-.12),"head")
@@ -356,11 +353,7 @@ def slagor(b,s,J,M,rng):
     keep(M); lump(M,V(.0,.77,-.08),V(.14,.075,.13),V(.1,1,-.2),iron,wr,rng,9,6,.12,1.0)
     for q in(-1,1):
         base=H+V(q*.11,.13,-.10); top=base+V(q*.05,.21,-.07); limb(M,[base,top],[.038,.032],wh,(rust,bone),7,rings=4)
-        keep(M); lump(M,top+V(0,.05,0),V(.085,.085,.075),V(0,1,0),hexc("#f6f2e8"),wh,rng,11,8,.0,.9)
-        keep(M); lump(M,top+V(-q*.008,.05,-.058),V(.045,.052,.030),V(0,1,0),cyan,wh,rng,9,6,.0,.4,.4)
-        keep(M); lump(M,top+V(-q*.012,.052,-.084),V(.022,.028,.012),V(0,1,0),dk,wh,rng,8,5,.0,0.)
-        keep(M); lump(M,top+V(q*.012,.078,-.088),V(.010,.010,.008),V(0,1,0),WHITE,wh,rng,6,4,.0,0.,1.0)
-        limb(M,[top+V(-q*.085,.125,-.06),top+V(q*.09,.145,-.05)],[.022,.018],wh,(dk,dk),5,rings=4)
+        keep(M); lump(M,top+V(0,.05,0),V(.090,.090,.090),V(0,1,0),rust,wh,rng,13,9,.0,.9); eyes.ball(M,top+V(0,.05,0),V(q*.22,.04,-1),.090)
     s.bones["eyes"]=(H+V(0,.40,-.2),"head")
     smile(M,s,skin,H,-.12,.36,dk,1.0,.012)
     finish(M,s,low=.3,stroke=.45)

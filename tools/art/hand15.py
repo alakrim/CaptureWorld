@@ -265,7 +265,7 @@ def miravel(b,s,J,M,rng):
     for r,y,t,c in((.30,.07,.028,water),(.52,.05,.022,pale),(.74,.035,.016,cream)):
         for a0 in(.2,2.4,4.4): ring(M,V(0,y,.34),r,V(0,1,0),t,_one(M,"tail3"),c,4,9,.55,.25,0.,a0,a0+1.5,sq=.7)
     for p in((.46,.26,-.02),(-.54,.34,.20),(.20,.16,-.20)): lump(M,V(*p),V(.035,.050,.035),V(0,1,0),pale,wc,rng,7,6,.0,.8,.4)
-    pts=face(M,s,skin,C+V(0,.04,0),.140,water,"proud",aim=(.40,.02,-.92),lidc=dk)
+    pts=face(M,s,skin,C+V(0,.04,0),.140,water,"proud",aim=(.52,.02,-.85),lidc=dk)
     for p in pts: brow(M,skin,p,.140,rose,.16,C,1.22)
     finish(M,s,low=.25,stroke=.3)
 

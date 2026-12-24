@@ -7,9 +7,10 @@ EYES gives each beast its kind; faces.eye(), hand.brow() and hand6.stalk_eyes() 
   soft    large dark eyes under heavy lids and lashes: deer, oxen, elephants
   facet   tall coloured domes without lids: beetles, moths, spiders
   gold    metal iris with a bar or slit between thick folds of skin: frogs, lizards, crocodiles
-  glow    light in a dark socket: stone, wood, lamps, spirits
+  glow    light in a dark socket: lamps, spirits, hunters; stone=1 for stone and wood, where the light goes out instead of a lid closing
   dew     a dark drop with the light gathered at its foot, hardly a lid: snails, worms, blobs, jellies
   fish    flat and round, a metal ring about a wide pupil, no lashes: fish, rays, seahorses
+  lone    the one great eye of a beast that is mostly eye, petals in the iris
   person  a resting human eye: both lids touch the iris, the upper lash is drawn
   doll    a big bright eye that is nearly all iris: the young and the small
 """
@@ -27,7 +28,8 @@ KIND=dict(
     gold  =dict(w=1.0,h=.86,k=.94,dome=.46,lid=.24,low=.17,slant=.04,top=2.2,bot=2.),
     glow  =dict(w=.80,h=.86,k=.86,dome=.10,lid=0.,low=0.,slant=0.,top=2.,bot=2.),
     dew   =dict(w=.90,h=1.0,k=.84,dome=.44,lid=.07,low=0.,slant=0.,top=2.,bot=2.),
-    fish  =dict(w=.92,h=.92,k=.88,dome=.30,lid=.08,low=.06,slant=0.,top=2.,bot=2.),
+    fish  =dict(w=.92,h=.92,k=.88,dome=.30,lid=.045,low=.035,slant=0.,top=2.,bot=2.),
+    lone  =dict(w=.96,h=.96,k=.98,dome=.24,lid=.11,low=.09,slant=0.,top=2.,bot=2.),
     person=dict(w=1.04,h=.90,k=1.,dome=.10,lid=0.,low=0.,slant=.05,top=2.3,bot=2.0,under=.86),
     doll  =dict(w=.86,h=1.04,k=.90,dome=.30,lid=.09,low=0.,slant=.0,top=2.2,bot=2.1),
 )
@@ -58,17 +60,26 @@ def deep(c,k=.62):
     """a shade of the same hue, richer, never grey"""
     m=max(c.max(),1e-4); return np.clip((c/m)**1.35*m*k,0,1)
 
+def ball(M,c,n,rad,mood="calm",bone="eyes",iris=None,much=.92):
+    """an eye over the front of a ball, for eyes on stalks; the ball itself is modelled before, in the colour of the coat"""
+    import types
+    n=norm(n); sk=types.SimpleNamespace(cast=lambda p,nn,reach: c+norm(np.asarray(p)-c+nn*rad*.55)*rad)
+    return draw(M,sk,c+n*rad,n,rad*much,V(1,.8,.4) if iris is None else iris,bone,mood,V(0,c[1],c[2]))
+
 def draw(M,skin,c,n,r,iris,bone,mood,H,spec=None,bones="head"):
     s={**KIND[(spec or _now)["kind"]],**{k:v for k,v in (spec or _now).items() if v is not None}}; kind=s["kind"]
     mood=s.get("mood",mood); cut,sl=MOOD[mood]
     if kind=="person": cut,sl={"calm":(.72,.0),"gentle":(.80,-.03),"sleepy":(.55,-.03)}.get(mood,(.76,.0))
-    if kind in("bird","facet","glow","bead","fish"): cut,sl=(cut if s.get("ridge") or kind=="glow" else .5+.5*cut),sl*(.6 if kind!="bead" else .3)
+    if kind in("bird","facet","glow","bead","fish","lone"): cut,sl=(cut if s.get("ridge") or kind=="glow" else .5+.5*cut),sl*(.6 if kind!="bead" else .3)
     if kind in("doll","dew"): cut=.35+.65*cut
     r=r*s["k"]*s.get("size",1.); iris=np.asarray(s["iris"] if s.get("iris") is not None else iris,float); iris=iris/max(iris.max(),1e-6)*max(iris.max(),.62)
     n=norm(n); up=V(0,1,0); up=norm(up-n*np.dot(up,n)) if abs(n[1])<.97 else norm(V(0,0,1)-n*n[2]); xw=np.cross(up,n); upw=up
     dx=c[0]-H[0]; away=V(np.sign(dx),0,.6) if abs(dx)>.02 else c-H; out=1. if np.dot(xw,away)>=0 else -1.; x=xw*out      # x runs from the inner to the outer corner
     if abs(dx)<.02: sl=0.; s["slant"]=0.
     a=s["slant"]+sl; x,up=x*np.cos(a)+up*np.sin(a),up*np.cos(a)-x*np.sin(a)
+    allv=np.concatenate(M.v); allc=np.concatenate(M.c)
+    def skin_at(p):      # the coat as it really is at this point, patterns and all
+        d=np.linalg.norm(allv-p,axis=1); i=np.argpartition(d,8)[:8]; g=1/(d[i]+r*.15)**2; return (allc[i]*g[:,None]).sum(0)/g.sum()
     w,h=s["w"],s["h"]; coat=s["coat"] if "coat" in s else coat_at(M,c,r); lidc=s.get("lidc",deep(coat,.80)); ink=mix(INK,deep(coat,.30),.45)
     skew=s.get("skew",.18 if kind=="almond" else 0.)
     def T(t):
@@ -127,8 +138,8 @@ def draw(M,skin,c,n,r,iris,bone,mood,H,spec=None,bones="head"):
     # ---- the coat round the eye
     if kind not in("glow","person"): stain(M,c,r*max(w,h)*.9,r*max(w,h)*1.9,deep(coat,.66),s.get("socket",.45))
     if s.get("ring"): stain(M,c,r*1.15,r*2.0,hexc(s["ring"]) if isinstance(s["ring"],str) else s["ring"],.85)
-    if kind!="glow":      # the closed lid waits behind the eye: the motion code takes the eye away to blink or sleep
-        lc=mix(coat,lidc,.45); keep=s["dome"]; s["dome"]=keep*.55; fill(lambda tx,ty,q: mix(lc,deep(coat,.62),float(smooth(.0,-.9,ty/h))*.6),-.030,b=bones)
+    if not s.get("stone"):      # the closed lid waits behind the eye: the motion code takes the eye away to blink or sleep
+        lc=mix(coat,lidc,.45); keep=s["dome"]; s["dome"]=keep*.55; own=kind=="person"; fill(lambda tx,ty,q: mix(lc if own else mix(skin_at(at(tx,ty,0.)),lidc,.22),deep(coat,.62),float(smooth(.0,-.9,ty/h))*(.6 if own else .35)),-.030,b=bones)
         yc=lambda t: -h*(.36-.20*t*t); steps=11; P=[];F=[]
         for i,t in enumerate(np.linspace(-.92,.92,steps)): g=.035+.075*(1-t*t)**.5; P+=[at(t*w*.96,yc(t)-g*.5,-.012),at(t*w*.96,yc(t)+g*.5,-.012)]
         for i in range(steps-1): F+=[(2*i,2*i+1,2*i+2),(2*i+1,2*i+3,2*i+2)]
@@ -150,6 +161,15 @@ def draw(M,skin,c,n,r,iris,bone,mood,H,spec=None,bones="head"):
         fill(lambda tx,ty,q: mix(iris,pale,.65*float(smooth(.3,-.8,ty/h))) if q<.90 else mix(iris,dk,.5 if q<.99 else 1.),.03,(.50,.62,.88,.96,1.),24)
         pr=s.get("pr",.52); disc(.04,0,pr+.09,pr+.09,np.clip(mix(iris,W1,.72),0,1),.045,18); disc(.04,0,pr,pr,INK*.6,.06,18); shine(-.20,.27,.15); shine(.24,-.26,.06,g=.3)
         fold(T,s["lid"],lidc,1); fold(B,s["low"],lidc,-1)
+    elif kind=="lone":
+        white=mix(iris,W1,.80); petal=np.clip(mix(iris,W1,.34),0,1); core=deep(iris,.42)
+        fill(lambda tx,ty,q: mix(white,mix(white,deep(iris,.5),.75),float(smooth(.0,h,ty)*.8)) if q<.99 else deep(iris,.4),.02,(.5,.8,.94,1.),30)
+        disc(0,-.01,.78,.78,lambda u,v: mix(mix(core,iris,float(smooth(.35,.72,np.hypot(u,v)))),dk,float(np.clip(smooth(.84,.97,np.hypot(u,v))*.95+smooth(.1,.9,v)*.35,0,1))),.040,32,(.45,.62,.76,.88,1.))
+        for k in range(16):      # petals round the pupil, long and short by turns, lit from below
+            g=2*np.pi*(k+.5)/16; d=np.array([np.cos(g),np.sin(g)]); o=np.array([-d[1],d[0]]); L=.68 if k%2 else .58; c0=np.array([0,-.01])
+            spot([c0+d*.36,c0+d*.46+o*.050,c0+d*L*.92+o*.036,c0+d*L,c0+d*L*.92-o*.036,c0+d*.46-o*.050],mix(petal,iris,.30+.45*float(smooth(-.6,.8,d[1]))),.060 if k%2 else .056)
+        disc(0,-.01,.37,.37,INK*.55,.075,24); shine(-.27,.31,.17,.115); shine(.25,-.30,.075,.115,g=.3); shine(-.05,-.56,.04,.09,g=.3)
+        band(T,lambda t:.02+.07*(1-t*t)**.5,ink,.09,.10,steps=17); fold(T,s["lid"],lidc,1,steps=15); fold(B,s["low"],lidc,-1,steps=15)
     elif kind=="almond":
         white=mix(iris,V(1,.97,.90),.72) if s.get("white") is None else s["white"]
         fill(lambda tx,ty,q: mix(white,deep(white,.62),float(smooth(-.1,h*.8,ty))) if q<.99 else deep(white,.5),.02)
@@ -188,7 +208,7 @@ def draw(M,skin,c,n,r,iris,bone,mood,H,spec=None,bones="head"):
         if s.get("lidded"): fold(T,.12,lidc,1)
     elif kind=="gold":
         fill(lambda tx,ty,q: mix(iris,pale,.5*float(smooth(.2,-.7,ty/h))) if q<.8 else mix(iris,dk,.55 if q<.99 else 1.),.03,(.45,.78,.92,1.),24)
-        for k in range(10):   # flecks round the pupil
+        for k in range(10 if s.get("fleck",1) else 0):   # flecks round the pupil
             g=2*np.pi*(k+.3)/10; disc(np.cos(g)*.52,np.sin(g)*.46,.05+.07*abs(np.cos(g)),.05+.07*abs(np.sin(g)),deep(iris,.55),.045,6)
         if s.get("pupil","bar")=="bar": spot([(np.cos(g)*.54,np.sin(g)*(.20+.05*np.cos(2*g))) for g in np.linspace(0,2*np.pi,18,endpoint=False)],INK*.6,.066)
         elif s["pupil"]=="round": disc(0,0,.44,.44,INK*.6,.066,16)
@@ -196,19 +216,19 @@ def draw(M,skin,c,n,r,iris,bone,mood,H,spec=None,bones="head"):
         shine(-.24,.28,.14); band(T,lambda t:.07,ink,.09,.10); fold(T,s["lid"],lidc,1); fold(B,s["low"],lidc,-1)
     elif kind=="glow":
         shape=s.get("shape","round"); dark=s.get("dark",mix(INK,deep(coat,.25),.4)); hot=np.clip(mix(iris,W1,.62),0,1); bg=1.25
-        fill(lambda tx,ty,q: dark*(.7 if q<.8 else 1.),.012,grow=1.30,b=bones)
+        fill(lambda tx,ty,q: dark*(.7 if q<.8 else 1.),.030,grow=s.get("rim",1.30),b=bones if s.get("stone") else bone)
         light=lambda u,v: mix(hot,iris,float(smooth(.25,.95,np.hypot(u,v))))
-        if shape=="round": disc(0,0,.56,.58,light,.05,18,(.5,.8,1.),glow=1.)
-        elif shape=="bar": disc(0,0,.78,.24,light,.05,18,(.5,.8,1.),glow=1.)
-        elif shape=="tall": disc(0,0,.27,.74,light,.05,18,(.5,.8,1.),glow=1.)
+        if shape=="round": disc(0,0,.56,.58,light,.065,18,(.5,.8,1.),glow=1.)
+        elif shape=="bar": disc(0,0,.78,.24,light,.065,18,(.5,.8,1.),glow=1.)
+        elif shape=="tall": disc(0,0,.27,.74,light,.065,18,(.5,.8,1.),glow=1.)
         elif shape in("moon","smile"):
             sg=1 if shape=="smile" else -1; P=[];N=[];C=[];F=[]
-            for i,t in enumerate(np.linspace(-1,1,13)): y=sg*(.34-.62*t*t); g=.24*(1-t*t)**.5+.015; P+=[at(t*.74,y-g,.05),at(t*.74,y,.06),at(t*.74,y+g,.05)]; N+=[n]*3; C+=[iris,hot,iris]
+            for i,t in enumerate(np.linspace(-1,1,13)): y=sg*(.34-.62*t*t); g=.24*(1-t*t)**.5+.015; P+=[at(t*.74,y-g,.065),at(t*.74,y,.075),at(t*.74,y+g,.065)]; N+=[n]*3; C+=[iris,hot,iris]
             for i in range(12):
                 for j in(0,1): q=i*3+j; F+=[(q,q+1,q+3),(q+1,q+4,q+3)]
             put(P,N,C,F,1.)
         elif shape=="wedge":
-            spot([(-.72,-.34),(-.68,-.06),(-.30,.14),(.10,.32),(.46,.46),(.80,.56),(.74,.20),(.56,-.10),(.10,-.34),(-.30,-.42)],iris,.06,hot,1.)
+            spot([(-.72,-.34),(-.68,-.06),(-.30,.14),(.10,.32),(.46,.46),(.80,.56),(.74,.20),(.56,-.10),(.10,-.34),(-.30,-.42)],iris,.075,hot,1.)
     elif kind=="doll":
         white=mix(iris,V(.99,.97,.95),.80) if s.get("white") is None else s["white"]
         fill(lambda tx,ty,q: mix(white,deep(iris,.55),float(smooth(-.2,h*.8,ty))) if q<.99 else deep(iris,.42),.02)
@@ -235,11 +255,11 @@ def draw(M,skin,c,n,r,iris,bone,mood,H,spec=None,bones="head"):
     return dict(c=c,n=n,x=x*out,up=up,out=out,r=r,tall=h/w,put=lambda lx,ly,lift: at(lx,ly,lift/r))
 
 # a goat, an octopus: thinner folds than a frog has
-def bar(iris,**kw): return e("gold",iris,**{"lid":.15,"low":.08,**kw})
+def bar(iris,**kw): return e("gold",iris,**{"lid":.15,"low":.08,"fleck":0,**kw})
 def slit(iris,**kw): return e("gold",iris,pupil="slit",**kw)
 def hound(iris,**kw): return e("almond",iris,pupil="round",**kw)
 
-# Not listed on purpose: the Ignis line, Glubbit, Oculmere, Pyrrhion, Umbrant and Noctael, whose eyes are their own,
+# Not listed on purpose: the Ignis line, Pyrrhion, Umbrant and Noctael, whose eyes are their own,
 # and Bramlet, Flora-Grazor, Ysmirel and Palefin, whose eyes are always shut.
 EYES.update(
     # Verdant Vale, Whisperwood
@@ -250,39 +270,39 @@ EYES.update(
     orrowen=e("soft","#94a03a"), dampling=e("dew","#c23b7a"), slimarch=slit("#d8bc3c"), morwarden=e("glow","#7cf0c0",shape="tall"),
     gribble=e("facet","#e08a2a",hi="#ffe27a"), trunkcoil=e("facet","#74b84a",hi="#e4ffa0"),
     hushling=e("dew","#e0483c"), vashqar=e("glow","#ff3f62",shape="wedge"), sonnel=e("dew","#7a54d0"), sonnavar=e("dew","#6a48c0"),
-    wispen=e("glow","#fff27a",shape="tall"), knockell=e("bead","#e0803a",ring="#f4e0c0"), nettix=e("almond","#a4dc4a"),
-    umbrel=e("dew","#46c4ac"), eldroot=e("glow","#ffb45a"), sylquor=e("facet","#2fbfa5",hi="#c4fff2"),
+    wispen=e("glow","#fff27a",mood="bright",size=.86), knockell=e("bead","#e0803a",ring="#f4e0c0"), nettix=e("almond","#a4dc4a"),
+    umbrel=e("dew","#46c4ac"), eldroot=e("glow","#ffb45a",stone=1), sylquor=e("facet","#2fbfa5",hi="#c4fff2"),
     # Mirror Lakes, Sunscar Dunes
     silgrit=e("dew","#1fa595"), raskjaw=e("facet","#e08a3c",hi="#ffe0a0"), glassvane=e("facet","#f04a86",hi="#ffc4dc"),
     shinglop=e("dew","#c07430",size=.86), basaltide=e("bead","#c98a3a"), teelo=e("facet","#2aa6a0",hi="#b4f4e4"), vellaquin=e("facet","#3fa8c4",hi="#c8f4ff"),
-    salvine=e("dew","#1f9a82"), panacell=e("doll","#1fae98"), zimmer=e("glow","#b6ff3a",shape="tall"), dabble=e("bead","#e08a3a"),
+    salvine=e("dew","#1f9a82"), panacell=e("doll","#1fae98"), glubbit=e("lone","#1f9a84"), oculmere=e("lone","#e07ab4"), zimmer=e("glow","#b6ff3a",shape="tall"), dabble=e("bead","#e08a3a"),
     veyla=e("fish","#a07cf4"), skarne=e("bird","#ffc23a",ridge=1,skin="#f2b23c"),
     jerrik=e("soft","#c8743c"), jerrakan=e("soft","#b8742c"), rollek=e("facet","#d99a3c",hi="#fff0b0"), tumbarok=e("facet","#e0663c",hi="#ffc890"),
-    obeliskar=e("glow","#35e0d0",shape="bar"), mirrit=e("glow","#ff8ac0",shape="moon"), miravel=e("almond","#e85d75"),
+    obeliskar=e("glow","#35e0d0",shape="bar",stone=1), mirrit=e("glow","#ff8ac0",shape="smile"), miravel=hound("#e85d75",size=.80),
     lurrik=slit("#f4d070"), basqira=e("facet","#f0d060"), carrog=e("bird","#e8c04a",ridge=1), prickwin=slit("#8fc84a"),
     humra=e("soft","#8a5a34"), sandrel=slit("#f08a4c"), vaultorn=e("bird","#ffb347"), khazrun=e("almond","#35d6e6"),
     # Gloomfen, Stormcrest
     blorp=e("bead","#b0488a",size=1.1), bellurk=e("bead","#d8486e"), miasmaw=e("bead","#ff6f98"), sluve=e("dew","#b4d434"), sluvereth=e("fish","#c0f03a"),
-    mimbry=e("bird","#b8e03a"), hollavoc=e("bird","#9dff4a",ridge=1), mudpin=e("dew","#a864cc"), quagclaw=slit("#ec6a9c"),
-    whindle=e("facet","#a8dc3c",hi="#f0ffb0"), gauntle=e("bird","#e8b84a"), snagrel=e("glow","#c7ff6a"), grimharn=slit("#d8b43a"),
-    morblight=e("soft","#8aa830"), vexulon=e("glow","#d0ff45",shape="bar"),
-    tiklet=e("doll","#2fcfa8",size=.92), tarrigan=bar("#46e0b8"), fulmigor=e("almond","#ff5fd2"),
+    mimbry=e("bird","#b8e03a"), hollavoc=e("bird","#9dff4a",ridge=1), mudpin=e("dew","#a864cc"), quagclaw=slit("#ec6a9c",fleck=0),
+    whindle=e("facet","#a8dc3c",hi="#f0ffb0"), gauntle=e("bird","#e8b84a"), snagrel=e("glow","#c7ff6a",size=.86), grimharn=slit("#d8b43a"),
+    morblight=e("soft","#8aa830"), vexulon=e("glow","#d0ff45",shape="bar",stone=1),
+    tiklet=e("doll","#2fcfa8",size=.92), tarrigan=bar("#f0c04a"), fulmigor=e("almond","#ff5fd2"),
     skirl=e("bird","#22b09c"), skirlamar=e("bird","#f5c542",ridge=1), vantorix=e("bird","#f0a03a",ridge=1),
-    kettlit=e("dew","#8a62e0",size=.90), dynashell=slit("#b98af0"), hollopip=e("glow","#ffb060"), flurra=e("fish","#2fb4b4"), nimbray=e("dew","#e89a3c"),
-    ravock=e("glow","#c2ff3d",shape="wedge"), gustle=bar("#4fb0cc",lid=.2), zappeg=e("facet","#38d8c4",hi="#d0fff6"), aerovane=e("facet","#f0c02c",hi="#fff6b0"),
+    kettlit=e("dew","#8a62e0",size=.90), dynashell=slit("#b98af0",fleck=0), hollopip=e("glow","#ffb060",stone=1), flurra=e("fish","#2fb4b4"), nimbray=e("dew","#e89a3c"),
+    ravock=e("glow","#c2ff3d",shape="wedge"), gustle=e("gold","#58b4d0",pupil="round",fleck=0,lid=.14,low=.10,size=1.12), zappeg=e("facet","#38d8c4",hi="#d0fff6"), aerovane=e("facet","#f0c02c",hi="#fff6b0"),
     # Frostveil, Cinderlands
     rimeburr=e("bead","#ff8fa3"), floestoke=e("bead","#ff8a96"), glacimaw=hound("#ff6a7c"), rimelid=e("dew","#ff9250"), auroweft=e("glow","#5dffb0"),
-    gelipeep=e("gold","#6cc4f4",pupil="round"), thawbok=e("gold","#f0b43a"), ringlit=e("fish","#2f9fae"), tethrane=e("fish","#f0c040"),
-    furrowmaw=e("dew","#5aa8dc"), niveth=hound("#f0557a"), borealin=e("almond","#3fdc9a"), morrayne=e("glow","#ffa45a",shape="wedge"), narvisk=e("fish","#3fc8b4"),
-    flowlet=e("dew","#ff6a80"), braidarm=bar("#ff6a86"), calderax=e("glow","#ffd468",shape="wedge"),
-    pumiro=e("facet","#f08a3a",hi="#ffe0a0"), obsidune=e("facet","#74d4e8",hi="#e8ffff"), cindle=e("dew","#ecc42c"), pyrelle=e("soft","#dcb82c"),
+    gelipeep=e("gold","#6cc4f4",pupil="round",fleck=0), thawbok=e("gold","#f0b43a"), ringlit=e("fish","#2f9fae"), tethrane=e("fish","#f0c040"),
+    furrowmaw=e("dew","#5aa8dc"), niveth=hound("#f0557a"), borealin=e("almond","#3fdc9a"), morrayne=e("glow","#ffa45a",shape="wedge",stone=1), narvisk=e("fish","#3fc8b4"),
+    flowlet=e("dew","#ff6a80"), braidarm=bar("#ffb45c"), calderax=e("glow","#ffd468",shape="wedge"),
+    pumiro=e("facet","#f08a3a",hi="#ffe0a0"), obsidune=e("facet","#74d4e8",hi="#e8ffff"), cindle=e("dew","#f0a028"), pyrelle=e("soft","#f08c28"),
     sootick=e("facet","#e8508a",hi="#ffc8dc"), fumara=e("facet","#f0642a",hi="#ffc890"), porpyre=e("bead","#a8f04a"), slagor=e("fish","#3fc8ec"),
     cindrel=e("bird","#b65cff",ridge=1), forgrun=hound("#f0b83a"), ashmaw=slit("#38bcac"),
     # Sunken Coast, Hollow Deep
     cobblet=e("dew","#4a86e4"), clangour=e("gold","#e8b23c",size=1.25), campanox=bar("#ffcf4a"), squibb=e("bead","#5aa8e0",size=1.12), marauk=hound("#ff5a4c"),
-    flickit=e("fish","#e0587a"), paddon=e("bead","#46b088"), archelisk=e("soft","#4fae80"), medupe=e("dew","#8a4ce0"), zallus=slit("#ffd84a"),
+    flickit=e("fish","#e0587a"), paddon=e("bead","#46b088"), archelisk=e("soft","#4fae80"), medupe=e("dew","#8a4ce0"), zallus=slit("#ffd84a",fleck=0),
     sailbrim=e("fish","#3fd0b8"), reefknock=e("facet","#f04472",hi="#8ff0b0"), curiole=e("fish","#ff8ad0"), atollar=e("soft","#27a090"), thalimar=bar("#ffb23f"),
     squeel=e("dew","#ffd63c"), dirgebell=e("glow","#7af0e0"), prismet=e("doll","#2fbf98"), prismarch=hound("#f4dc46"),
     delvin=e("bead","#4cc4b4"), delvarok=hound("#46d8bc"), gravemaul=e("bead","#5ff0e4"), lumlet=e("doll","#3fb0e0",size=.92), lumivra=e("facet","#f070b8",hi="#ffe0f4"),
-    skulkrab=e("glow","#a6e83a"), somnyx=e("soft","#f0709c"), aubade=e("soft","#e0a030"),
+    skulkrab=e("dew","#8fd02a"), somnyx=e("soft","#f0709c"), aubade=e("soft","#e0a030"),
 )

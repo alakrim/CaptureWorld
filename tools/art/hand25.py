@@ -182,9 +182,9 @@ def noctael(b,s,J,M,rng):
     eyes=[]
     for q in(-1,1):
         c=V(q*.10,.95,-.39); d=norm(V(q*.42,.14,-.9)); up=norm(V(0,1,0)-d*d[1]); right=np.cross(up,d)
-        _oval(M,c,right,up,d,.078,.088,.038,wh,rose,void,.9,16,.6)
-        _oval(M,c+d*.040,right,up,d,.030,.050,.012,wh,void,None,0,10)
-        _oval(M,c+d*.054+up*.028+right*.022,right,up,d,.016,.016,.004,wh,WHITE,None,0,8,.9); eyes.append(c)
+        _oval(M,c,right,up,d,.078,.088,.038,_one(M,"eyes"),rose,void,.9,16,.6)
+        _oval(M,c+d*.040,right,up,d,.030,.050,.012,_one(M,"eyes"),void,None,0,10)
+        _oval(M,c+d*.054+up*.028+right*.022,right,up,d,.016,.016,.004,_one(M,"eyes"),WHITE,None,0,8,.9); eyes.append(c)
     s.bones["eyes"]=(np.mean(eyes,0),"head")
     finish(M,s,low=.3,stroke=.25)
 
@@ -301,8 +301,8 @@ def umbrant(b,s,J,M,rng):
     eyes=[]
     for q in(-1,1):
         c=V(q*.082,1.60,-.875); d=norm(V(q*.22,.04,-1)); up=norm(V(0,1,0)-d*d[1]); right=np.cross(up,d); 
-        _oval(M,c,right,up,d,.056,.040,.020,wh,edge,hot,.8,14,1.0)
-        _oval(M,c+d*.022,right,up,d,.011,.034,.006,wh,INK,None,0,10); eyes.append(c)
+        _oval(M,c,right,up,d,.056,.040,.020,_one(M,"eyes"),edge,hot,.8,14,1.0)
+        _oval(M,c+d*.022,right,up,d,.011,.034,.006,_one(M,"eyes"),INK,None,0,10); eyes.append(c)
     s.bones["eyes"]=(np.mean(eyes,0),"head")
     finish(M,s,low=.3,stroke=.3)
 

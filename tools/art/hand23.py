@@ -2,7 +2,7 @@
 a drain eel with charge lamps and a dune sailer."""
 import numpy as np
 from sculpt import V, norm, mix, smooth, hexc
-import faces
+import eyes, faces
 from hero import bake, _one, closed, leaf
 from hand import INK, WHITE, cmap, paint_on, part, face, pipe, lump, sheet, finish, cols_of
 from hand15 import ring
@@ -120,11 +120,7 @@ def squeel(b,s,J,M,rng):
     for q in(-1,1):
         c=V(q*.095,.775,-.165); d=norm(V(q*.26,.18,-1))
         lump(M,c,V(.070,.070,.055),d,mix(night,ridge,.5),wh,rng,11,7,.0,1.0)
-        e=c+d*.050; up=norm(V(0,1,0)-d*d[1]); right=np.cross(up,d)
-        _oval(M,e,right,up,d,.050,.056,.012,wh,WHITE*.95,WHITE*.8,.8,14)
-        _oval(M,e+d*.016-up*.008-right*q*.006,right,up,d,.026,.032,.006,wh,INK,None,0,10)
-        _oval(M,e+d*.026+up*.012+right*.010,right,up,d,.009,.009,.003,wh,WHITE,None,0,8,.8)
-        pipe(M,[e+right*x*.062+up*(.052-.018*x*x+q*x*.016)+d*.012 for x in(-1,0,1)],[.010,.017,.010],lambda p:wh,(mix(night,ridge,.6),)*2,5,line=.4,rings=8)
+        eyes.ball(M,c,d,.066)
     O=V(0,.50,-.325); d=V(0,0,-1); w=wn
     ring(M,O,.092,d,.030,w,ridge,7,20)
     _oval(M,O-d*.010,V(1,0,0),V(0,1,0),d,.090,.090,.006,w,gold,None,0,18,.5)
@@ -245,17 +241,12 @@ def zallus(b,s,J,M,rng):
         for dy,L in((.0,1.0),(-.07,.7)):
             pipe(M,[o+V(0,dy,0),o+V(q*.22*L,dy+.02,-.14*L),o+V(q*.40*L,dy-.14,-.06)],[.026,.014,.004],lambda p:wh,(cream,volt),5,flut=.3,line=.7,rings=12)
         lump(M,o+V(q*.40,-.14,-.06),V(.030,.030,.030),V(0,1,0),volt,wh,rng,8,5,.0,0.,.9)
-    eyes=[]
+    at=[]
     for q in(-1,1):
         c=H+V(q*.15,.10,-.13); d=norm(V(q*.50,.50,-.70))
         lump(M,c,V(.085,.080,.085),V(0,1,0),deep,wh,rng,12,8,.0,.9)
-        p=c+d*.085; eyes.append(p)
-        up=norm(V(0,1,0)-d*d[1]); right=np.cross(up,d)
-        _oval(M,p-d*.012,right,up,d,.064,.064,.014,wh,volt,dk,.8,16,.5)
-        _oval(M,p+d*.008,right,up,d,.016,.046,.006,wh,INK,None,0,10)
-        _oval(M,p+d*.018+up*.022+right*.016,right,up,d,.012,.012,.003,wh,WHITE,None,0,8,.8)
-        pipe(M,[c+right*x*.078+up*(.060-.012*x*x)+d*.045 for x in(-1,0,1)],[.014,.026,.014],lambda x_:wh,(deep,deep),6,line=.6,rings=8)
-    s.bones["eyes"]=(np.mean(eyes,0),"head")
+        at.append(c+d*.085); eyes.ball(M,c,d,.087)
+    s.bones["eyes"]=(np.mean(at,0),"head")
     finish(M,s,low=.3,stroke=.4)
 
 # ------------------------------------------------------------------ sandrel: a sand yacht of a beast, one tall ribbed sail and two runners

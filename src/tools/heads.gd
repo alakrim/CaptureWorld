@@ -1,7 +1,7 @@
 extends Node
 ## Bakes head portraits to assets/icons/heads/<id>.webp, framed on the head bone. Rerun whenever models change:
 ##   xvfb-run -a godot --path . res://scenes/heads.tscn [-- id ...]
-## For review, larger and somewhere else: HEADS_DIR=/tmp/x HEADS_PX=480 HEADS_TURN=0.2 (radians away from the front)
+## For review, larger and somewhere else: HEADS_DIR=/tmp/x HEADS_PX=480 HEADS_TURN=0.2 (radians away from the front) HEADS_SHUT=1 (eyes closed)
 var OUT := int(OS.get_environment("HEADS_PX")) if OS.has_environment("HEADS_PX") else 160
 var RENDER := OUT * 2
 var DIR := OS.get_environment("HEADS_DIR") if OS.has_environment("HEADS_DIR") else "res://assets/icons/heads"
@@ -39,6 +39,7 @@ func bake(id: String) -> void:
 	m.motion.t = 0.4
 	m.motion.blink = 3.0
 	for k in 20: m.animate(0.05)
+	if OS.has_environment("HEADS_SHUT"): m.motion.blink = -0.01; m.animate(0.001)
 	# the box around the head, in the camera's plane
 	var box := Studio.head_box(m)
 	var mid := box.get_center()

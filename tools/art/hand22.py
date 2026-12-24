@@ -2,7 +2,7 @@
 a mossy log full of frogs and a flower of a mouth lying flat in the mud."""
 import numpy as np
 from sculpt import V, norm, mix, smooth, hexc
-import faces
+import eyes, faces
 from hero import bake, _one, closed, leaf
 from hand import INK, WHITE, cmap, paint_on, part, face, brow, chain, pipe, lump, sheet, finish, cols_of
 from hand2 import toes
@@ -76,14 +76,11 @@ def skulkrab(b,s,J,M,rng):
     for th,a,L in((.55,1.7,.20),(.55,-1.7,.20),(.9,1.9,.15),(.9,-1.9,.15),(.35,3.14,.18)):
         M.crystal(on(th,a,-.02),norm(on(th,a)-C),L,.050,"chest",shade,ivory,0.,4)
     # its own shy eyes, up on two short stalks, and long feelers
-    eyes=[]
+    s.bones["eyes"]=(H+V(0,.36,-.2),"head")
     for q in(-1,1):
         o=H+V(q*.10,.08,-.08); tip=o+V(q*.07,.25,-.09)
         pipe(M,[o,(o+tip)*.5+V(q*.02,0,0),tip],[.050,.036,.040],lambda p:wh,(bone,shade),7,line=1.0,rings=6)
-        lump(M,tip+V(0,.045,0),V(.085,.085,.085),V(0,1,0),ivory,wh,rng,10,8,.0,1.0)
-        c=tip+V(0,.045,0); d=norm(V(q*.25,.05,-1)); p=c+d*.085
-        lump(M,p-d*.008,V(.046,.052,.046),V(0,1,0),mix(acid,dk,.25),wh,rng,8,6,.0,0.,.5); lump(M,p+d*.024,V(.026,.030,.026),V(0,1,0),INK,wh,rng,7,5,.0,0.)
-        lump(M,p+d*.040+V(q*.012,.016,0),V(.009,.009,.009),V(0,1,0),WHITE,wh,rng,5,3,.0,0.,.8)
+        c=tip+V(0,.045,0); lump(M,c,V(.086,.086,.086),V(0,1,0),mix(bone,shade,.4),wh,rng,13,9,.0,1.0); eyes.ball(M,c,V(q*.25,.05,-1),.086)
         ant=[H+V(q*.05,.05,-.15),H+V(q*.20,.18,-.34),H+V(q*.42,.14,-.46),H+V(q*.55,.0,-.50)]
         pipe(M,ant,[.016,.012,.008,.003],lambda p:wh,(plum,acid),4,flut=.35,line=.5,rings=12)
     finish(M,s,low=.3,stroke=.4)
