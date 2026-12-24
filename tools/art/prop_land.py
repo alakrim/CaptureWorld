@@ -428,15 +428,29 @@ def bolts(M,rng,far):
 def sc_bridge(M,rng,far):
     """two piers of an old sky bridge; the span between them is gone"""
     st="#a8a8a4"
-    def pier(x,h):
-        box(M,(x,h/2-2,0),(1.7,h/2+2,2.1),st,grain=(-.65,1.2)); box(M,(x,h-.2,0),(2.0,.35,2.4),"#c4c0b4")
-        if not far:
-            for y in np.arange(1.2,h-1,2.2): box(M,(x,y,0),(1.82,.14,2.22),DSTONE)
+    def pier(x,h,broken=False):
+        """courses of hewn stone on a stepped foot, drawn in towards the top; a broken one ends in a ragged crown"""
+        if far: box(M,(x,h/2-2,0),(1.62,h/2+2,2.0),st,grain=(-.65,1.2)); box(M,(x,h-.2,0),(2.0,.35,2.4),"#c4c0b4"); return
+        for y,w,d,hh in ((-1.6,2.75,3.1,1.5),(.35,2.35,2.75,.55)): box(M,(x,y,0),(w,hh,d),"#8f8f8c",rng.uniform(-.03,.03),rng=rng)
+        y=.85; k=0; tints=("#a8a8a4","#b6b2a6","#9a9ca0","#aeaaa0")
+        while y<h-.75:
+            hh=min(rng.uniform(.62,.98),(h-.55-y)); q=(y-.85)/(h-.85); w=1.92-.42*q; d=2.34-.42*q; col=tints[rng.integers(4)]
+            if k%2: box(M,(x+rng.uniform(-.05,.05),y+hh/2,0),(w,hh/2-.035,d),col,rng.uniform(-.02,.02),rng=rng)
+            else:     # every other course is two stones, one a hand further out than its neighbour
+                c=rng.uniform(-.25,.25)
+                for s_ in(-1,1): hw=(w-s_*c)/2; box(M,(x+s_*(w-hw),y+hh/2,rng.uniform(-.05,.05)),(hw-.03,hh/2-.035,d+rng.uniform(-.06,.08)),tints[rng.integers(4)],rng.uniform(-.02,.02),rng=rng)
+            y+=hh; k+=1
+        box(M,(x,(.5+h)/2,0),(1.42,(h-.5)/2,1.84),"#6c6c70")                                  # the dark core seen in the joints
+        if broken:
+            for a in range(5): box(M,(x+rng.uniform(-1.0,1.0),h-.35+rng.uniform(-.1,.45),rng.uniform(-1.4,1.4)),(rng.uniform(.3,.6),rng.uniform(.3,.6),rng.uniform(.35,.7)),tints[a%4],rng.uniform(0,3),rng.uniform(-.2,.2),rng.uniform(-.2,.2),rng=rng)
+        else: box(M,(x,h-.2,0),(2.05,.35,2.45),"#c4c0b4",rng=rng); box(M,(x,h-.70,0),(1.78,.18,2.16),"#9a9ca0",rng=rng)
+        for i in range(7):      # moss creeps up from the foot, ivy hangs from the joints
+            a=rng.uniform(0,6.28); rock(M,rng,(x+np.cos(a)*2.3,-.3,np.sin(a)*2.8),rng.uniform(.4,.8),rng.uniform(.4,.8),rng.uniform(.5,1.1),tint="#8f9296",moss=MOSS)
     def arch(cx,y,R,a0,a1,n):
         for i in range(n):
             a,b=a0+(a1-a0)*i/n,a0+(a1-a0)*(i+1)/n; m=(a+b)/2; L=R*abs(a-b)/2+.05
             box(M,(cx+np.cos(m)*R,y+np.sin(m)*R,0),(L,.62,1.75),st if i%2 else "#bcb8ac",0,0,m+np.pi/2)
-    pier(-11,12); pier(11,12); pier(-21,8.5)
+    pier(-11,12); pier(11,12); pier(-21,8.5,True)
     arch(-16,7.0,3.9,0.1,np.pi-.1,5 if far else 11)
     arch(0,6.2,9.6,np.pi*.98,np.pi*.62,3 if far else 6); arch(0,6.2,9.6,.02,np.pi*.3,2 if far else 4)
     box(M,(-15.7,12.3,0),(6.6,.4,2.0),st); box(M,(-7.6,12.3,0),(2.2,.4,2.0),st,0,0,-.04); box(M,(8.4,12.3,0),(1.4,.4,2.0),st,0,0,.07)

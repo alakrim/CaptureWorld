@@ -76,6 +76,7 @@ func _fall(f: Dictionary) -> void:
 		var q: Vector3 = lip + dir * (i * 0.6); var h := world.height_at(q.x, q.z)
 		if not pool.is_empty() and h < pool.y: far_u = i * 0.6; low = pool.y; break
 		if h < low - 0.05: low = h; far_u = i * 0.6
+		var on: Vector3 = q + dir * 2.4; if pool.is_empty() and top - h > 4.0 and h - world.height_at(on.x, on.z) < 1.2: break     # the foot of the cliff, not the slope below it
 	var foot_y := low + (0.25 if pool.is_empty() else -0.15)
 	var pts: Array[Vector3] = []; var u := 0.0; var steps := 16
 	for i in steps + 1:
