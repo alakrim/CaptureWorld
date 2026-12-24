@@ -1,0 +1,1515 @@
+{
+ "caves": [
+  {
+   "id": "cave_millcellar",
+   "name": "Mill Cellar",
+   "land": "verdant_vale",
+   "x": -236,
+   "z": 392,
+   "levels": [
+    9,
+    13
+   ],
+   "what": "grain cellars fallen into a warm burrow",
+   "beasts": [
+    "nubbin",
+    "sowkin",
+    "teelo"
+   ],
+   "reward": "forge coal and a first bondstone mould",
+   "find": "warm air and orange light from a grate behind the mill; its level is carved on a waystone at the mouth",
+   "only_here": "nubbin"
+  },
+  {
+   "id": "cave_gribble",
+   "name": "Gribble Warren",
+   "land": "whisperwood",
+   "x": 611,
+   "z": 354,
+   "levels": [
+    15,
+    19
+   ],
+   "what": "tight tunnels with glowing fungus",
+   "beasts": [
+    "wispen",
+    "knockell",
+    "sonnel"
+   ],
+   "reward": "rare mushrooms and a charm slot",
+   "find": "scratching sounds and a ring of chewed bark; its level is carved on a waystone at the mouth",
+   "only_here": "wispen"
+  },
+  {
+   "id": "cave_echo",
+   "name": "Echo Grotto",
+   "land": "verdant_vale",
+   "x": 234,
+   "z": 70,
+   "levels": [
+    16,
+    20
+   ],
+   "what": "a long chamber behind the mesa water",
+   "beasts": [
+    "ignavarr",
+    "warrenok",
+    "vaultail"
+   ],
+   "reward": "ember crystal, chest behind the last pool",
+   "find": "the waterfall sounds hollow on one side; its level is carved on a waystone at the mouth",
+   "only_here": "ignavarr"
+  },
+  {
+   "id": "cave_cistern",
+   "name": "Cistern Under the Vale",
+   "land": "verdant_vale",
+   "x": -110,
+   "z": 70,
+   "levels": [
+    16,
+    20
+   ],
+   "what": "flooded vaults with stepping stones",
+   "beasts": [
+    "cisternel",
+    "warrenok",
+    "harrowell"
+   ],
+   "reward": "the old water key",
+   "find": "a well with a rope and no bucket; its level is carved on a waystone at the mouth",
+   "only_here": "cisternel"
+  },
+  {
+   "id": "cave_undermere",
+   "name": "Mere Undercroft",
+   "land": "mirror_lakes",
+   "x": -600,
+   "z": 450,
+   "levels": [
+    30,
+    34
+   ],
+   "what": "a dry cave under the lake bed, dripping roof",
+   "beasts": [
+    "skarne",
+    "glassvane",
+    "panacell"
+   ],
+   "reward": "pearl lures",
+   "find": "ripples that circle one rock; its level is carved on a waystone at the mouth",
+   "only_here": "skarne"
+  },
+  {
+   "id": "cave_sinkhole",
+   "name": "Fen Sinkhole",
+   "land": "gloomfen",
+   "x": -951,
+   "z": -41,
+   "levels": [
+    29,
+    33
+   ],
+   "what": "a collapsed pit with rope ledges",
+   "beasts": [
+    "blorp",
+    "bellurk",
+    "sluvereth"
+   ],
+   "reward": "strong antidote recipe",
+   "find": "bubbles and a smell of pitch; its level is carved on a waystone at the mouth",
+   "only_here": "blorp"
+  },
+  {
+   "id": "cave_saltcave",
+   "name": "Salt Cave",
+   "land": "sunken_coast",
+   "x": -420,
+   "z": 1070,
+   "levels": [
+    23,
+    27
+   ],
+   "what": "white galleries that flood on a tide timer",
+   "beasts": [
+    "clangour",
+    "zallus",
+    "paddon"
+   ],
+   "reward": "salt crystals for preserving bait",
+   "find": "white crust spreading from a crack; its level is carved on a waystone at the mouth",
+   "only_here": "clangour"
+  },
+  {
+   "id": "cave_kiva",
+   "name": "Cracked Kiva",
+   "land": "sunscar_dunes",
+   "x": 1196,
+   "z": 220,
+   "levels": [
+    37,
+    41
+   ],
+   "what": "round sunken rooms under the sand",
+   "beasts": [
+    "miravel",
+    "sandrel",
+    "carrog"
+   ],
+   "reward": "sun glass lens",
+   "find": "a circle where sand keeps pouring down; its level is carved on a waystone at the mouth",
+   "only_here": "miravel"
+  },
+  {
+   "id": "cave_thunder",
+   "name": "Thunder Throat",
+   "land": "stormcrest",
+   "x": -259,
+   "z": -224,
+   "levels": [
+    20,
+    22
+   ],
+   "what": "a shaft lit by arcs between ore veins",
+   "beasts": [
+    "vaultail",
+    "skarne",
+    "vashqar"
+   ],
+   "reward": "charged ore",
+   "find": "thunder from below on a clear day; its level is carved on a waystone at the mouth",
+   "only_here": "vaultail"
+  },
+  {
+   "id": "cave_crevasse",
+   "name": "Blue Crevasse",
+   "land": "frostveil",
+   "x": -790,
+   "z": -1000,
+   "levels": [
+    40,
+    44
+   ],
+   "what": "an ice split going down in ledges",
+   "beasts": [
+    "ringlit",
+    "tethrane",
+    "thawbok"
+   ],
+   "reward": "clear ice core",
+   "find": "blue light and cold mist at night; its level is carved on a waystone at the mouth",
+   "only_here": "ringlit"
+  },
+  {
+   "id": "cave_tube",
+   "name": "Glass Tube",
+   "land": "cinderlands",
+   "x": 726,
+   "z": -1000,
+   "levels": [
+    47,
+    51
+   ],
+   "what": "a lava tube with cooled side chambers",
+   "beasts": [
+    "sootick",
+    "cindrel",
+    "obsidune"
+   ],
+   "reward": "black glass plate for master forging",
+   "find": "a vent that glows in rain; its level is carved on a waystone at the mouth",
+   "only_here": "sootick"
+  },
+  {
+   "id": "cave_deepwell",
+   "name": "Deep Well",
+   "land": "hollow_deep",
+   "x": 608,
+   "z": -230,
+   "levels": [
+    53,
+    57
+   ],
+   "what": "a spiral shaft full of small grown beasts",
+   "beasts": [
+    "somnyx",
+    "aubade",
+    "umbrant"
+   ],
+   "reward": "deep lantern (lights dark caves in every land)",
+   "find": "a lamp left burning at the lip; its level is carved on a waystone at the mouth",
+   "only_here": "somnyx"
+  }
+ ],
+ "ruins": [
+  {
+   "id": "ruin_toll",
+   "name": "Old Toll House",
+   "land": "verdant_vale",
+   "x": -200,
+   "z": 300,
+   "levels": [
+    1,
+    5
+   ],
+   "what": "roofless toll house and weigh stones",
+   "beasts": [
+    "nubbin",
+    "sowkin"
+   ],
+   "reward": "satchel upgrade",
+   "find": "a chimney standing alone",
+   "puzzle": "put three weights on the right plates"
+  },
+  {
+   "id": "ruin_aqueduct",
+   "name": "Broken Aqueduct",
+   "land": "verdant_vale",
+   "x": 29,
+   "z": -88,
+   "levels": [
+    15,
+    19
+   ],
+   "what": "arches that once fed Hearthwall",
+   "beasts": [
+    "warrenok",
+    "harrowell"
+   ],
+   "reward": "water wheel plan for the camp",
+   "find": "arches on the skyline from Altar Green",
+   "puzzle": "turn two sluice wheels in order"
+  },
+  {
+   "id": "ruin_lodge",
+   "name": "Charcoal Burners Lodge",
+   "land": "whisperwood",
+   "x": 520,
+   "z": 220,
+   "levels": [
+    15,
+    19
+   ],
+   "what": "burnt cabins and kilns",
+   "beasts": [
+    "slimarch",
+    "nettix"
+   ],
+   "reward": "resin and an old map piece",
+   "find": "smoke smell, no fire",
+   "puzzle": "relight the kilns from upwind"
+  },
+  {
+   "id": "ruin_dyke",
+   "name": "The Low Village",
+   "land": "mirror_lakes",
+   "x": -520,
+   "z": 700,
+   "levels": [
+    15,
+    19
+   ],
+   "what": "roofs sticking out of the shallows",
+   "beasts": [
+    "vellaquin",
+    "dabble"
+   ],
+   "reward": "rare bait and a net",
+   "find": "chimneys in the water",
+   "puzzle": "lower the flood gate"
+  },
+  {
+   "id": "ruin_chapel",
+   "name": "Tilted Chapel",
+   "land": "gloomfen",
+   "x": -1069,
+   "z": 177,
+   "levels": [
+    29,
+    33
+   ],
+   "what": "a tilted hall half in mud",
+   "beasts": [
+    "snagrel",
+    "gauntle"
+   ],
+   "reward": "fen ward charm",
+   "find": "one bell rope moving",
+   "puzzle": "ring bells low to high"
+  },
+  {
+   "id": "ruin_caravan",
+   "name": "Lost Caravan",
+   "land": "sunscar_dunes",
+   "x": 1000,
+   "z": -220,
+   "levels": [
+    29,
+    33
+   ],
+   "what": "wagons and toppled wells",
+   "beasts": [
+    "tumbarok",
+    "jerrakan"
+   ],
+   "reward": "water skin upgrade",
+   "find": "a line of ox skulls",
+   "puzzle": "follow the skulls; dig at the last"
+  },
+  {
+   "id": "ruin_relay",
+   "name": "Storm Relay",
+   "land": "stormcrest",
+   "x": 80,
+   "z": -508,
+   "levels": [
+    22,
+    26
+   ],
+   "what": "a mast station with cable runs",
+   "beasts": [
+    "vashqar",
+    "skarne"
+   ],
+   "reward": "lightning rod part",
+   "find": "sparks on a wire you can follow",
+   "puzzle": "ground three rods before touching the chest"
+  },
+  {
+   "id": "ruin_winterhouse",
+   "name": "Warden Winter House",
+   "land": "frostveil",
+   "x": -700,
+   "z": -740,
+   "levels": [
+    36,
+    40
+   ],
+   "what": "a long house under snow",
+   "beasts": [
+    "furrowmaw",
+    "narvisk"
+   ],
+   "reward": "warm coat upgrade",
+   "find": "a door frame standing in a drift",
+   "puzzle": "light the hearth to melt the inner door"
+  },
+  {
+   "id": "ruin_foundry",
+   "name": "First Foundry",
+   "land": "cinderlands",
+   "x": 200,
+   "z": -720,
+   "levels": [
+    29,
+    33
+   ],
+   "what": "moulds and cranes",
+   "beasts": [
+    "ignavarr",
+    "flowlet"
+   ],
+   "reward": "bondstone mould, top tier",
+   "find": "iron crane against the sky",
+   "puzzle": "move the crane to lift the slab"
+  },
+  {
+   "id": "ruin_lightkeep",
+   "name": "Keepers Steps",
+   "land": "sunken_coast",
+   "x": -600,
+   "z": 1100,
+   "levels": [
+    15,
+    19
+   ],
+   "what": "a fallen light and its cellar",
+   "beasts": [
+    "cobblet",
+    "squibb"
+   ],
+   "reward": "a lamp that shows night blooms",
+   "find": "a stair that goes into the sea",
+   "puzzle": "cross only at low tide"
+  }
+ ],
+ "dungeons": [
+  {
+   "id": "dg_granary",
+   "name": "The Sunk Granary",
+   "land": "verdant_vale",
+   "x": -170,
+   "z": 700,
+   "levels": [
+    12,
+    16
+   ],
+   "what": "4 rooms and a guardian",
+   "beasts": [
+    "warrenok",
+    "bramlet",
+    "vaultail"
+   ],
+   "reward": "Granary Seal: opens the locked cellar under Hearthwall",
+   "find": "a silo roof poking out of the downs",
+   "rooms": [
+    "loading floor",
+    "sack maze",
+    "flooded bins",
+    "guardian silo"
+   ],
+   "guardian": {
+    "beast": "harrowell",
+    "name": "Old Furrow",
+    "level": 18
+   },
+   "comes_back": "guardian and rooms after 60 min; first-clear reward once"
+  },
+  {
+   "id": "dg_rootvault",
+   "name": "Rootvault",
+   "land": "whisperwood",
+   "x": 660,
+   "z": 60,
+   "levels": [
+    26,
+    30
+   ],
+   "what": "5 rooms and a guardian",
+   "beasts": [
+    "trunkcoil",
+    "granavel",
+    "vashqar"
+   ],
+   "reward": "Root Knife: cuts the thorn walls in the Vale and Mirror Lakes",
+   "find": "a tree larger than the rest with a door in it",
+   "rooms": [
+    "root gate",
+    "hanging bridges",
+    "silk gallery",
+    "seed library",
+    "heart hollow"
+   ],
+   "guardian": {
+    "beast": "morwarden",
+    "name": "The Grey Keeper",
+    "level": 32
+   },
+   "comes_back": "guardian and rooms after 60 min; first-clear reward once"
+  },
+  {
+   "id": "dg_bellhalls",
+   "name": "Belltide Halls",
+   "land": "sunken_coast",
+   "x": 309,
+   "z": 1304,
+   "levels": [
+    33,
+    37
+   ],
+   "what": "5 rooms and a guardian",
+   "beasts": [
+    "marauk",
+    "reefknock",
+    "archelisk"
+   ],
+   "reward": "Tide Key: drains sea chests in Mirror Lakes and the Coast",
+   "find": "bell heard at low tide",
+   "rooms": [
+    "breach",
+    "tide lock",
+    "bell court",
+    "drowned archive",
+    "deep belfry"
+   ],
+   "guardian": {
+    "beast": "campanox",
+    "name": "Mother of Tolls",
+    "level": 39
+   },
+   "comes_back": "guardian and rooms after 60 min; first-clear reward once"
+  },
+  {
+   "id": "dg_counting",
+   "name": "House of the Long Count",
+   "land": "sunscar_dunes",
+   "x": 1140,
+   "z": -140,
+   "levels": [
+    33,
+    37
+   ],
+   "what": "5 rooms and a guardian",
+   "beasts": [
+    "jerrakan",
+    "basqira",
+    "obeliskar"
+   ],
+   "reward": "Sun Lens: reveals buried caches in every dry land",
+   "find": "one obelisk that casts its shadow the wrong way; Saltwell people send you",
+   "rooms": [
+    "sun door",
+    "mirror hall",
+    "sand clock room",
+    "star floor",
+    "vault"
+   ],
+   "guardian": {
+    "beast": "vaultorn",
+    "name": "The Tallyman",
+    "level": 39
+   },
+   "comes_back": "guardian and rooms after 60 min; first-clear reward once"
+  },
+  {
+   "id": "dg_rime",
+   "name": "Rime Cathedral",
+   "land": "frostveil",
+   "x": -560,
+   "z": -1150,
+   "levels": [
+    47,
+    51
+   ],
+   "what": "6 rooms and a guardian",
+   "beasts": [
+    "tethrane",
+    "floestoke",
+    "auroweft"
+   ],
+   "reward": "Thaw Iron: melts ice plugs in Stormcrest and Frostveil caves",
+   "find": "twin ice spires",
+   "rooms": [
+    "ice stair",
+    "echo nave",
+    "thaw puzzle",
+    "frozen ranks",
+    "high choir",
+    "guardian shelf"
+   ],
+   "guardian": {
+    "beast": "glacimaw",
+    "name": "The Patient Winter",
+    "level": 53
+   },
+   "comes_back": "guardian and rooms after 60 min; first-clear reward once"
+  },
+  {
+   "id": "dg_crucible",
+   "name": "The Crucible",
+   "land": "cinderlands",
+   "x": 930,
+   "z": -998,
+   "levels": [
+    54,
+    58
+   ],
+   "what": "6 rooms and a guardian",
+   "beasts": [
+    "obsidune",
+    "cindrel",
+    "forgrun"
+   ],
+   "reward": "Forge Heart: master bondstones at Cinderforge",
+   "find": "a ring of chimneys, one still smoking",
+   "rooms": [
+    "bellows hall",
+    "chain lifts",
+    "slag river",
+    "quench pools",
+    "mould gallery",
+    "the crucible floor"
+   ],
+   "guardian": {
+    "beast": "calderax",
+    "name": "Furnace Regent",
+    "level": 60
+   },
+   "comes_back": "guardian and rooms after 60 min; first-clear reward once"
+  }
+ ],
+ "secrets": [
+  {
+   "id": "sec_01",
+   "name": "Miller's Tin",
+   "land": "verdant_vale",
+   "x": -200,
+   "z": 452,
+   "levels": [
+    1,
+    5
+   ],
+   "what": "a buried cache",
+   "beasts": [],
+   "reward": "coins and crafting parts",
+   "find": "three stones in a triangle",
+   "kind": "buried_cache"
+  },
+  {
+   "id": "sec_02",
+   "name": "Gatepost Berries",
+   "land": "verdant_vale",
+   "x": 96,
+   "z": 300,
+   "levels": [
+    1,
+    5
+   ],
+   "what": "a glint berry tree",
+   "beasts": [],
+   "reward": "glint berries that raise bond chance",
+   "find": "glitter in the leaves at midday",
+   "kind": "glint_tree"
+  },
+  {
+   "id": "sec_03",
+   "name": "Shepherd's Niche",
+   "land": "verdant_vale",
+   "x": -90,
+   "z": 640,
+   "levels": [
+    8,
+    12
+   ],
+   "what": "a cracked wall with a niche",
+   "beasts": [],
+   "reward": "an old charm",
+   "find": "a draught through a crack; needs a heavy beast",
+   "kind": "cracked_wall"
+  },
+  {
+   "id": "sec_04",
+   "name": "Red Ledge Box",
+   "land": "verdant_vale",
+   "x": 324,
+   "z": 60,
+   "levels": [
+    8,
+    12
+   ],
+   "what": "a chest on a high ledge",
+   "beasts": [],
+   "reward": "saddle or gear trim",
+   "find": "a ribbon tied above head height",
+   "kind": "ledge_chest"
+  },
+  {
+   "id": "sec_05",
+   "name": "Backward Stone",
+   "land": "whisperwood",
+   "x": 464,
+   "z": 438,
+   "levels": [
+    8,
+    12
+   ],
+   "what": "a lone story tablet",
+   "beasts": [],
+   "reward": "a page of island history and a hint to another secret",
+   "find": "a flat stone facing the wrong way",
+   "kind": "lone_tablet"
+  },
+  {
+   "id": "sec_06",
+   "name": "Sleeper's Lanterns",
+   "land": "whisperwood",
+   "x": 590,
+   "z": 610,
+   "levels": [
+    15,
+    19
+   ],
+   "what": "unlit warden lamps",
+   "beasts": [],
+   "reward": "lit lamps make a free rest spot",
+   "find": "black wicks in a row",
+   "kind": "lamp_riddle"
+  },
+  {
+   "id": "sec_07",
+   "name": "Silk Cradle",
+   "land": "whisperwood",
+   "x": 572,
+   "z": 90,
+   "levels": [
+    22,
+    26
+   ],
+   "what": "an empty-looking nest",
+   "beasts": [
+    "morwarden"
+   ],
+   "reward": "an egg-shell token that lures a rare beast",
+   "find": "feathers and tracks leading in",
+   "kind": "beast_nest"
+  },
+  {
+   "id": "sec_08",
+   "name": "Moonbell Ring",
+   "land": "whisperwood",
+   "x": 780,
+   "z": 820,
+   "levels": [
+    22,
+    26
+   ],
+   "what": "a night-only bloom",
+   "beasts": [],
+   "reward": "bloom for strong tonics",
+   "find": "faint light after dark",
+   "kind": "night_bloom"
+  },
+  {
+   "id": "sec_09",
+   "name": "Ferrier's Lost Creel",
+   "land": "mirror_lakes",
+   "x": -368,
+   "z": 460,
+   "levels": [
+    8,
+    12
+   ],
+   "what": "a quiet fishing eddy",
+   "beasts": [],
+   "reward": "rare catch and lost tackle",
+   "find": "circling birds",
+   "kind": "fishing_eddy"
+  },
+  {
+   "id": "sec_10",
+   "name": "Birch Ring Cache",
+   "land": "mirror_lakes",
+   "x": -540,
+   "z": 620,
+   "levels": [
+    15,
+    19
+   ],
+   "what": "a buried cache",
+   "beasts": [],
+   "reward": "coins and crafting parts",
+   "find": "three stones in a triangle",
+   "kind": "buried_cache"
+  },
+  {
+   "id": "sec_11",
+   "name": "White Lily Water",
+   "land": "mirror_lakes",
+   "x": -450,
+   "z": 100,
+   "levels": [
+    15,
+    19
+   ],
+   "what": "a night-only bloom",
+   "beasts": [],
+   "reward": "bloom for strong tonics",
+   "find": "faint light after dark",
+   "kind": "night_bloom"
+  },
+  {
+   "id": "sec_12",
+   "name": "Crystal Root",
+   "land": "mirror_lakes",
+   "x": -640,
+   "z": 830,
+   "levels": [
+    22,
+    26
+   ],
+   "what": "a hidden ore seam",
+   "beasts": [],
+   "reward": "high grade ore, returns daily",
+   "find": "a rusty streak down a rock",
+   "kind": "ore_seam"
+  },
+  {
+   "id": "sec_13",
+   "name": "Fen Offering Box",
+   "land": "gloomfen",
+   "x": -942,
+   "z": 311,
+   "levels": [
+    22,
+    26
+   ],
+   "what": "a buried cache",
+   "beasts": [],
+   "reward": "coins and crafting parts",
+   "find": "three stones in a triangle",
+   "kind": "buried_cache"
+  },
+  {
+   "id": "sec_14",
+   "name": "Lamp Chain",
+   "land": "gloomfen",
+   "x": -1034,
+   "z": 110,
+   "levels": [
+    29,
+    33
+   ],
+   "what": "unlit warden lamps",
+   "beasts": [],
+   "reward": "lit lamps make a free rest spot",
+   "find": "black wicks in a row",
+   "kind": "lamp_riddle"
+  },
+  {
+   "id": "sec_15",
+   "name": "Pale Orchid",
+   "land": "gloomfen",
+   "x": -890,
+   "z": -42,
+   "levels": [
+    22,
+    26
+   ],
+   "what": "a night-only bloom",
+   "beasts": [],
+   "reward": "bloom for strong tonics",
+   "find": "faint light after dark",
+   "kind": "night_bloom"
+  },
+  {
+   "id": "sec_16",
+   "name": "Staked Stone",
+   "land": "gloomfen",
+   "x": -1100,
+   "z": -392,
+   "levels": [
+    29,
+    33
+   ],
+   "what": "a lone story tablet",
+   "beasts": [],
+   "reward": "a page of island history and a hint to another secret",
+   "find": "a flat stone facing the wrong way",
+   "kind": "lone_tablet"
+  },
+  {
+   "id": "sec_17",
+   "name": "Rib Hollow",
+   "land": "sunscar_dunes",
+   "x": 940,
+   "z": 318,
+   "levels": [
+    22,
+    26
+   ],
+   "what": "a cracked wall with a niche",
+   "beasts": [],
+   "reward": "an old charm",
+   "find": "a draught through a crack; needs a heavy beast",
+   "kind": "cracked_wall"
+  },
+  {
+   "id": "sec_18",
+   "name": "Dune Fig",
+   "land": "sunscar_dunes",
+   "x": 1260,
+   "z": 360,
+   "levels": [
+    29,
+    33
+   ],
+   "what": "a glint berry tree",
+   "beasts": [],
+   "reward": "glint berries that raise bond chance",
+   "find": "glitter in the leaves at midday",
+   "kind": "glint_tree"
+  },
+  {
+   "id": "sec_19",
+   "name": "Red Vein",
+   "land": "sunscar_dunes",
+   "x": 860,
+   "z": -150,
+   "levels": [
+    22,
+    26
+   ],
+   "what": "a hidden ore seam",
+   "beasts": [],
+   "reward": "high grade ore, returns daily",
+   "find": "a rusty streak down a rock",
+   "kind": "ore_seam"
+  },
+  {
+   "id": "sec_20",
+   "name": "Last Well Chest",
+   "land": "sunscar_dunes",
+   "x": 1074,
+   "z": -380,
+   "levels": [
+    36,
+    40
+   ],
+   "what": "a chest on a high ledge",
+   "beasts": [],
+   "reward": "saddle or gear trim",
+   "find": "a ribbon tied above head height",
+   "kind": "ledge_chest"
+  },
+  {
+   "id": "sec_21",
+   "name": "Mast Foot Box",
+   "land": "stormcrest",
+   "x": 1,
+   "z": -194,
+   "levels": [
+    16,
+    18
+   ],
+   "what": "a buried cache",
+   "beasts": [],
+   "reward": "coins and crafting parts",
+   "find": "three stones in a triangle",
+   "kind": "buried_cache"
+  },
+  {
+   "id": "sec_22",
+   "name": "Prayer Rope Perch",
+   "land": "stormcrest",
+   "x": -334,
+   "z": -120,
+   "levels": [
+    16,
+    18
+   ],
+   "what": "a chest on a high ledge",
+   "beasts": [],
+   "reward": "saddle or gear trim",
+   "find": "a ribbon tied above head height",
+   "kind": "ledge_chest"
+  },
+  {
+   "id": "sec_23",
+   "name": "Black Nest",
+   "land": "stormcrest",
+   "x": -470,
+   "z": -292,
+   "levels": [
+    22,
+    26
+   ],
+   "what": "an empty-looking nest",
+   "beasts": [
+    "vashqar"
+   ],
+   "reward": "an egg-shell token that lures a rare beast",
+   "find": "feathers and tracks leading in",
+   "kind": "beast_nest"
+  },
+  {
+   "id": "sec_24",
+   "name": "Sky Iron",
+   "land": "stormcrest",
+   "x": 60,
+   "z": -640,
+   "levels": [
+    22,
+    26
+   ],
+   "what": "a hidden ore seam",
+   "beasts": [],
+   "reward": "high grade ore, returns daily",
+   "find": "a rusty streak down a rock",
+   "kind": "ore_seam"
+  },
+  {
+   "id": "sec_25",
+   "name": "Seventh Cairn",
+   "land": "frostveil",
+   "x": -318,
+   "z": -720,
+   "levels": [
+    29,
+    33
+   ],
+   "what": "a lone story tablet",
+   "beasts": [],
+   "reward": "a page of island history and a hint to another secret",
+   "find": "a flat stone facing the wrong way",
+   "kind": "lone_tablet"
+  },
+  {
+   "id": "sec_26",
+   "name": "Sled Cache",
+   "land": "frostveil",
+   "x": -680,
+   "z": -540,
+   "levels": [
+    29,
+    33
+   ],
+   "what": "a buried cache",
+   "beasts": [],
+   "reward": "coins and crafting parts",
+   "find": "three stones in a triangle",
+   "kind": "buried_cache"
+  },
+  {
+   "id": "sec_27",
+   "name": "Ice Window",
+   "land": "frostveil",
+   "x": -266,
+   "z": -900,
+   "levels": [
+    36,
+    40
+   ],
+   "what": "a cracked wall with a niche",
+   "beasts": [],
+   "reward": "an old charm",
+   "find": "a draught through a crack; needs a heavy beast",
+   "kind": "cracked_wall"
+  },
+  {
+   "id": "sec_28",
+   "name": "Shelf Lamps",
+   "land": "frostveil",
+   "x": -900,
+   "z": -900,
+   "levels": [
+    36,
+    40
+   ],
+   "what": "unlit warden lamps",
+   "beasts": [],
+   "reward": "lit lamps make a free rest spot",
+   "find": "black wicks in a row",
+   "kind": "lamp_riddle"
+  },
+  {
+   "id": "sec_29",
+   "name": "Brazier Line",
+   "land": "cinderlands",
+   "x": 420,
+   "z": -600,
+   "levels": [
+    29,
+    33
+   ],
+   "what": "unlit warden lamps",
+   "beasts": [],
+   "reward": "lit lamps make a free rest spot",
+   "find": "black wicks in a row",
+   "kind": "lamp_riddle"
+  },
+  {
+   "id": "sec_30",
+   "name": "Sulphur Stair",
+   "land": "cinderlands",
+   "x": 160,
+   "z": -620,
+   "levels": [
+    29,
+    33
+   ],
+   "what": "a chest on a high ledge",
+   "beasts": [],
+   "reward": "saddle or gear trim",
+   "find": "a ribbon tied above head height",
+   "kind": "ledge_chest"
+  },
+  {
+   "id": "sec_31",
+   "name": "Anvil Seam",
+   "land": "cinderlands",
+   "x": 411,
+   "z": -876,
+   "levels": [
+    36,
+    40
+   ],
+   "what": "a hidden ore seam",
+   "beasts": [],
+   "reward": "high grade ore, returns daily",
+   "find": "a rusty streak down a rock",
+   "kind": "ore_seam"
+  },
+  {
+   "id": "sec_32",
+   "name": "White Ash Egg",
+   "land": "cinderlands",
+   "x": 294,
+   "z": -1130,
+   "levels": [
+    36,
+    40
+   ],
+   "what": "an empty-looking nest",
+   "beasts": [
+    "sootick"
+   ],
+   "reward": "an egg-shell token that lures a rare beast",
+   "find": "feathers and tracks leading in",
+   "kind": "beast_nest"
+  },
+  {
+   "id": "sec_33",
+   "name": "Shell Arch Cache",
+   "land": "sunken_coast",
+   "x": 40,
+   "z": 900,
+   "levels": [
+    15,
+    19
+   ],
+   "what": "a cracked wall with a niche",
+   "beasts": [],
+   "reward": "an old charm",
+   "find": "a draught through a crack; needs a heavy beast",
+   "kind": "cracked_wall"
+  },
+  {
+   "id": "sec_34",
+   "name": "Gull Pool",
+   "land": "sunken_coast",
+   "x": 200,
+   "z": 1140,
+   "levels": [
+    22,
+    26
+   ],
+   "what": "a quiet fishing eddy",
+   "beasts": [],
+   "reward": "rare catch and lost tackle",
+   "find": "circling birds",
+   "kind": "fishing_eddy"
+  },
+  {
+   "id": "sec_35",
+   "name": "Wreck Garden",
+   "land": "sunken_coast",
+   "x": 420,
+   "z": 900,
+   "levels": [
+    15,
+    19
+   ],
+   "what": "a glint berry tree",
+   "beasts": [],
+   "reward": "glint berries that raise bond chance",
+   "find": "glitter in the leaves at midday",
+   "kind": "glint_tree"
+  },
+  {
+   "id": "sec_36",
+   "name": "Tide Eddy",
+   "land": "sunken_coast",
+   "x": -300,
+   "z": 1200,
+   "levels": [
+    15,
+    19
+   ],
+   "what": "a quiet fishing eddy",
+   "beasts": [],
+   "reward": "rare catch and lost tackle",
+   "find": "circling birds",
+   "kind": "fishing_eddy"
+  },
+  {
+   "id": "sec_37",
+   "name": "Cap Ring",
+   "land": "hollow_deep",
+   "x": 399,
+   "z": -167,
+   "levels": [
+    41,
+    45
+   ],
+   "what": "a night-only bloom",
+   "beasts": [],
+   "reward": "bloom for strong tonics",
+   "find": "faint light after dark",
+   "kind": "night_bloom"
+  },
+  {
+   "id": "sec_38",
+   "name": "Organ Tablet",
+   "land": "hollow_deep",
+   "x": 540,
+   "z": -142,
+   "levels": [
+    45,
+    49
+   ],
+   "what": "a lone story tablet",
+   "beasts": [],
+   "reward": "a page of island history and a hint to another secret",
+   "find": "a flat stone facing the wrong way",
+   "kind": "lone_tablet"
+  },
+  {
+   "id": "sec_39",
+   "name": "Stair Niche",
+   "land": "hollow_deep",
+   "x": 322,
+   "z": -340,
+   "levels": [
+    48,
+    52
+   ],
+   "what": "a cracked wall with a niche",
+   "beasts": [],
+   "reward": "an old charm",
+   "find": "a draught through a crack; needs a heavy beast",
+   "kind": "cracked_wall"
+  },
+  {
+   "id": "sec_40",
+   "name": "Blind Lake Eddy",
+   "land": "hollow_deep",
+   "x": 610,
+   "z": -360,
+   "levels": [
+    52,
+    56
+   ],
+   "what": "a quiet fishing eddy",
+   "beasts": [],
+   "reward": "rare catch and lost tackle",
+   "find": "circling birds",
+   "kind": "fishing_eddy"
+  }
+ ],
+ "elites": [
+  {
+   "id": "elite_bramble",
+   "name": "Thornback Dunnow",
+   "land": "verdant_vale",
+   "x": -69,
+   "z": 576,
+   "levels": [
+    9,
+    9
+   ],
+   "what": "a named elite, larger, with its own marking",
+   "beasts": [
+    "bramlet"
+   ],
+   "reward": "thorn charm",
+   "find": "tall torn-up turf and a low rumble",
+   "timer_min": 45,
+   "capturable": "once per player, hard; defeat repeats the drop",
+   "ground": "vv_mill"
+  },
+  {
+   "id": "elite_ember",
+   "name": "Cinderwhisker",
+   "land": "verdant_vale",
+   "x": 250,
+   "z": -60,
+   "levels": [
+    23,
+    23
+   ],
+   "what": "a named elite, larger, with its own marking",
+   "beasts": [
+    "ignirath"
+   ],
+   "reward": "ember fang",
+   "find": "scorch marks, smoke seen from Altar Green",
+   "timer_min": 60,
+   "capturable": "once per player, hard; defeat repeats the drop",
+   "ground": "vv_ledges"
+  },
+  {
+   "id": "elite_silk",
+   "name": "Widow Loom",
+   "land": "whisperwood",
+   "x": 540,
+   "z": 96,
+   "levels": [
+    30,
+    30
+   ],
+   "what": "a named elite, larger, with its own marking",
+   "beasts": [
+    "morwarden"
+   ],
+   "reward": "silk bolt",
+   "find": "a web wide enough to see from the road",
+   "timer_min": 60,
+   "capturable": "once per player, hard; defeat repeats the drop",
+   "ground": "ww_underring"
+  },
+  {
+   "id": "elite_oar",
+   "name": "Old Oarbreaker",
+   "land": "mirror_lakes",
+   "x": -700,
+   "z": 700,
+   "levels": [
+    30,
+    30
+   ],
+   "what": "a named elite, larger, with its own marking",
+   "beasts": [
+    "skarne"
+   ],
+   "reward": "oar hook",
+   "find": "broken boats along one bank",
+   "timer_min": 60,
+   "capturable": "once per player, hard; defeat repeats the drop",
+   "ground": "ml_farshore"
+  },
+  {
+   "id": "elite_mire",
+   "name": "The Sallow King",
+   "land": "gloomfen",
+   "x": -1149,
+   "z": -289,
+   "levels": [
+    44,
+    44
+   ],
+   "what": "a named elite, larger, with its own marking",
+   "beasts": [
+    "grimharn"
+   ],
+   "reward": "mire crown shard",
+   "find": "crows circling",
+   "timer_min": 75,
+   "capturable": "once per player, hard; defeat repeats the drop",
+   "ground": "gf_rot"
+  },
+  {
+   "id": "elite_dune",
+   "name": "Ninefold Sand",
+   "land": "sunscar_dunes",
+   "x": 1094,
+   "z": -270,
+   "levels": [
+    37,
+    37
+   ],
+   "what": "a named elite, larger, with its own marking",
+   "beasts": [
+    "sandrel"
+   ],
+   "reward": "scale plate",
+   "find": "a moving furrow",
+   "timer_min": 75,
+   "capturable": "once per player, hard; defeat repeats the drop",
+   "ground": "sd_obelisk"
+  },
+  {
+   "id": "elite_gale",
+   "name": "Whitecrest",
+   "land": "stormcrest",
+   "x": -200,
+   "z": -638,
+   "levels": [
+    30,
+    30
+   ],
+   "what": "a named elite, larger, with its own marking",
+   "beasts": [
+    "ravock"
+   ],
+   "reward": "storm quill",
+   "find": "its shadow passes over you",
+   "timer_min": 75,
+   "capturable": "once per player, hard; defeat repeats the drop",
+   "ground": "sc_gale"
+  },
+  {
+   "id": "elite_frost",
+   "name": "Grandmother Drift",
+   "land": "frostveil",
+   "x": -914,
+   "z": -760,
+   "levels": [
+    44,
+    44
+   ],
+   "what": "a named elite, larger, with its own marking",
+   "beasts": [
+    "furrowmaw"
+   ],
+   "reward": "drift tusk",
+   "find": "huge round tracks",
+   "timer_min": 75,
+   "capturable": "once per player, hard; defeat repeats the drop",
+   "ground": "fv_farice"
+  },
+  {
+   "id": "elite_slag",
+   "name": "Ironjaw Hekk",
+   "land": "cinderlands",
+   "x": 880,
+   "z": -760,
+   "levels": [
+    51,
+    51
+   ],
+   "what": "a named elite, larger, with its own marking",
+   "beasts": [
+    "ashmaw"
+   ],
+   "reward": "iron jaw",
+   "find": "dragged anvils and gouged rock",
+   "timer_min": 90,
+   "capturable": "once per player, hard; defeat repeats the drop",
+   "ground": "cl_sootfield"
+  },
+  {
+   "id": "elite_tide",
+   "name": "Barnacle Jory",
+   "land": "sunken_coast",
+   "x": 250,
+   "z": 1220,
+   "levels": [
+    30,
+    30
+   ],
+   "what": "a named elite, larger, with its own marking",
+   "beasts": [
+    "clangour"
+   ],
+   "reward": "bell plate",
+   "find": "a clang from the reef",
+   "timer_min": 60,
+   "capturable": "once per player, hard; defeat repeats the drop",
+   "ground": "sk_harbour"
+  }
+ ],
+ "respawn": {
+  "ground_slot_min": "zone respawn_min (3-6); never appears within 40 m of or in sight of a player",
+  "road_verge_slot_min": 7,
+  "road_rule": "within 20 m nothing above the low half of the band; no aggressive or apex spawn within 30 m; notice range never reaches the road",
+  "rare_slot_min": [
+   20,
+   30
+  ],
+  "rare_chance": "at most one rare alive per ground",
+  "night": "night swaps in one other species from the same ground list; night blooms only after dark",
+  "elites_min": [
+   45,
+   90
+  ],
+  "cave_beasts_min": 8,
+  "cave_chest_hours": 24,
+  "ruin_puzzle_chest": "once",
+  "ruin_side_chest_hours": 24,
+  "berries_min": 20,
+  "herbs_min": 30,
+  "ore_min": 45,
+  "hidden_ore_seam_hours": 24,
+  "fishing_eddy_min": 30,
+  "buried_cache_hours": 72,
+  "dungeon_min": 60,
+  "never_returns": [
+   "first-clear dungeon key items",
+   "story tablets",
+   "ledge and niche chests (first find)",
+   "a captured elite for that player",
+   "lit warden lamps stay lit"
+  ],
+  "coop": "timers belong to the host world; each player gets their own chest and first-clear reward"
+ }
+}

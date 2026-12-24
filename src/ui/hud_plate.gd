@@ -54,7 +54,7 @@ func refresh(pl: Player, view: Vector2, dt: float) -> void:
 	at.x = clampf(at.x, 8.0, view.x - w - 8.0)
 	at.y = clampf(at.y, 62.0, view.y - 230.0)
 	if at.x < 290.0 and at.y < 130.0: at.x = 290.0              # not over the Warden's own bars
-	if at.x + w > view.x - 80.0 and at.y < 70.0: at.x = view.x - 80.0 - w
+	if at.x + w > view.x - 214.0 and at.y < 196.0: at.x = view.x - 214.0 - w      # nor over the chart and the satchel
 	position = at.round()
 	size = Vector2(w, h)
 	st = state

@@ -3,7 +3,7 @@
   "id": "m01",
   "name": "Past the Wall",
   "giver": "npc_elder",
-  "intro": "You have a pack, a bedroll and one beast that has not decided about you yet. Learn to feed yourself before you try to feed a legend.",
+  "intro": "There you are, dear. Did you eat? No, I can see you didn't. Right, berries first, the red ones by the wall. Then some wood and stone, and make yourself a fire. I'll be here. I'm always here.",
   "steps": [
    {
     "type": "gather",
@@ -40,13 +40,13 @@
   "after": null,
   "main": true,
   "level": 1,
-  "done": "A fire of your own. That is the whole trick, you know. Everything after this is learning who else wants to sit at it."
+  "done": "Oh, that's a nice fire. A bit smoky. Mine were too. Here, take these, and take the salve, you'll scrape something before noon."
  },
  {
   "id": "m02",
   "name": "The First Refusal",
   "giver": "npc_elder",
-  "intro": "A bondstone is a question. Expect the answer to be no. Watch what a beast eats, when it sleeps and what frightens it, then ask again.",
+  "intro": "Now, bondstones. You throw one at a beast and it says no. That's normal, so don't come back all long in the face. Find out what it likes to eat first. My sister never bothered and she was bitten eleven times.",
   "steps": [
    {
     "type": "build",
@@ -77,13 +77,13 @@
   "after": "m01",
   "main": true,
   "level": 2,
-  "done": "So it said yes. Remember the ones that said no as well. They were not wrong, they were just not asked properly."
+  "done": "You did it! Which one? Oh, I like those. They get into the laundry, but I like them."
  },
  {
   "id": "m03",
   "name": "The Grazing Hill",
   "giver": "npc_elder",
-  "intro": "Orrun lay down here and became the Vale. Its altar still listens. It wants proof that you can keep company, not just win.",
+  "intro": "Orrun's altar is up on the grazing hill. My husband proposed to me there, and then a goat, well. Never mind. Make some friends in the Vale, feed them, and leave berries on the stone. Orrun is fond of berries.",
   "steps": [
    {
     "type": "capture",
@@ -120,13 +120,13 @@
   "after": "m02",
   "main": true,
   "level": 5,
-  "done": "Did you feel it lean closer? Orrun remembers grass. He will remember you."
+  "done": "You went up there! Was the grass still long? He used to say it grew faster where Orrun slept. I should go again, if my hip allows."
  },
  {
   "id": "m04",
   "name": "What the Root Heard",
   "giver": "npc_elder",
-  "intro": "In Whisperwood, Sylhest heard everything and repeated none of it. Go at night. Keep quiet.",
+  "intro": "Whisperwood next. It's a little dark, so take something warm. Sylhest listens to everything there, that's what my mother told us so we'd stop shouting. Go at night and bring glow mushrooms. The blue ones, not the brown ones. The brown ones are just mushrooms.",
   "steps": [
    {
     "type": "reach",
@@ -164,13 +164,13 @@
   "after": "m03",
   "main": true,
   "level": 10,
-  "done": "You came back quieter than you went. Good. The Root keeps what it hears, and now it has heard you."
+  "done": "Back in one piece! And quiet with it. Sit down, there's soup. You can tell me later, or not at all, that's fine too."
  },
  {
   "id": "m05",
   "name": "The Still Eye",
   "giver": "npc_elder",
-  "intro": "Maruun closed its eye and the lakes filled. Its altar shows you what you came with. Bring something worth seeing.",
+  "intro": "Have you seen the lakes yet? Oh, you must. Maruun's altar is out there on the water. Bring minnows for it. And bring a beast that's grown a bit, Maruun likes to see them grown. So do I, if I'm honest.",
   "steps": [
    {
     "type": "evolve",
@@ -208,13 +208,13 @@
   "after": "m04",
   "main": true,
   "level": 14,
-  "done": "It showed you your own face, and you did not look away. Most people come back and talk about the fish."
+  "done": "Look at the two of you, all grown up. I'm not crying, it's the onions. Did you try the fish?"
  },
  {
   "id": "m06",
   "name": "The Drowned Bell",
   "giver": "npc_scout",
-  "intro": "Something rings under the Sunken Coast before every storm. Nobody who followed it wrote down what they found.",
+  "intro": "Okay, so. There's a bell under the sea. An actual bell! It rings before storms and nobody will tell me why. I've been to the coast four times and I got wet four times. Your turn. Bring clams.",
   "steps": [
    {
     "type": "reach",
@@ -252,13 +252,13 @@
   "after": "m05",
   "main": true,
   "level": 20,
-  "done": "It rang for you, and then it stopped. Eleven years I have waited for it to stop."
+  "done": "It STOPPED? You made it stop? I've been going on about that bell for eleven years and you just walked in there. I'm not jealous. I'm a bit jealous."
  },
  {
   "id": "m07",
   "name": "The Dry King",
   "giver": "npc_scout",
-  "intro": "Khassar ruled a sea, once. The dunes keep its temper. Carry water, and a way to stay cool.",
+  "intro": "The dunes! Best place on the island, worst place for feet. There used to be a sea there and Khassar was king of it, and he's still cross about it. Get a cool wrap or you'll faint. I fainted. Twice. Don't tell Tovik.",
   "steps": [
    {
     "type": "craft",
@@ -302,13 +302,13 @@
   "after": "m06",
   "main": true,
   "level": 26,
-  "done": "You crossed the whole of a sea without wetting your boots. Khassar would have liked that. He would not have said so."
+  "done": "You crossed all of it? In one go? Fine, that beats my time. I had a bad knee that day, though. Write that down."
  },
  {
   "id": "m08",
   "name": "The Slow Mouth",
   "giver": "npc_healer",
-  "intro": "The fen is not poisoned. The fen is digesting. Vexmire is very patient and we are walking on its tongue.",
+  "intro": "Ah, Warden, good. I need to ask you something and you may say no. It's the fen. Please make a mask first. The air there is bad, and I have only two beds. Vexmire's altar is in the middle. If you feel sleepy, turn round at once.",
   "steps": [
    {
     "type": "craft",
@@ -352,13 +352,13 @@
   "after": "m07",
   "main": true,
   "level": 32,
-  "done": "You walked on its tongue and it let you go. I shall write that down as a cure, though I am not sure for what."
+  "done": "You're back. Let me see your eyes. And your tongue. Good, good. No fever. I counted the days, you know. I'm so glad. Please wash those boots outside."
  },
  {
   "id": "m09",
   "name": "The Long Wing",
   "giver": "npc_scout",
-  "intro": "Aeroth has not landed. Stand on Stormcrest in a storm and you will see its shadow cross the ground with nothing above it.",
+  "intro": "You want big? Aeroth is BIG. You see the shadow go over and you look up and there's nothing there. I ran, I'll admit it. Get a glider, get some Volt beasts, go up Stormcrest when it's thundering. I know how that sounds.",
   "steps": [
    {
     "type": "craft",
@@ -403,13 +403,13 @@
   "after": "m08",
   "main": true,
   "level": 38,
-  "done": "You saw the shadow with nothing above it. Now you know why I never look up for long."
+  "done": "You saw it! Tell me everything. How wide were the wings? No, wider than that. Did it look at you? I need to sit down."
  },
  {
   "id": "m10",
   "name": "The White Breath",
   "giver": "npc_healer",
-  "intro": "Ysmere breathed out once and it is still falling. Do not go to Frostveil without a cloak. I have buried enough people who meant to be quick.",
+  "intro": "I would really prefer that you didn't go to Frostveil. But you will, so: a warm cloak, that's one. Dry socks, two. If your fingers go white, put them under your arms, three. Ysmere's altar is at the far end. Please don't hurry on the ice.",
   "steps": [
    {
     "type": "craft",
@@ -453,13 +453,13 @@
   "after": "m09",
   "main": true,
   "level": 44,
-  "done": "You are cold and you are alive. I have waited a long time to say both of those about the same person."
+  "done": "All ten fingers? Show me. Eight, nine, ten. Oh, thank goodness. Sit by the stove. I made too much broth, I always do when I'm nervous."
  },
  {
   "id": "m11",
   "name": "The Last Coal",
   "giver": "npc_smith",
-  "intro": "I light my forge from a coal my grandmother carried out of the Cinderlands. It has never gone out. Pyrrhax is the fire it came from.",
+  "intro": "See that coal? My grandmother's. Carried it out of the Cinderlands in a pot. Never gone out. It came from Pyrrhax. Go and see if Pyrrhax wants it back. Hope not. I need it.",
   "steps": [
    {
     "type": "capture",
@@ -497,13 +497,13 @@
   "after": "m10",
   "main": true,
   "level": 50,
-  "done": "My grandmother swore the coal hummed when she carried it. I called her old. I owe her an apology, and you a drink."
+  "done": "Didn't want it back. Good. Gran said the thing hummed. I told her she was going deaf. Hm. Here, this is yours. Drink later."
  },
  {
   "id": "m12",
   "name": "The Unseen",
   "giver": "npc_elder",
-  "intro": "Nine of them died and made the world. Noct was the tenth, and Noct did not die. It went down into the Hollow Deep and asked not to be looked for. I am asking you to look.",
+  "intro": "Sit down, dear. This one is serious, and I'll try not to wander off. There were ten Firstborn, not nine. Noct is the tenth. It's down in the Hollow Deep and it asked to be left alone. I think it's been alone too long. Would you go and look?",
   "steps": [
    {
     "type": "capture",
@@ -539,13 +539,13 @@
   "after": "m11",
   "main": true,
   "level": 56,
-  "done": "It looked back, and it was not angry. That is more than the rest of us got."
+  "done": "It looked at you? And it wasn't angry? Oh, good. Good. I've worried about that one since I was a girl. Come here. You're having seconds."
  },
  {
   "id": "s01",
   "name": "A Better Edge",
   "giver": "npc_smith",
-  "intro": "You hit trees like you are apologising to them. Make a proper axe.",
+  "intro": "That axe is rubbish. Make a better one. Then go and hit some trees with it.",
   "steps": [
    {
     "type": "craft",
@@ -570,13 +570,13 @@
   "after": null,
   "main": false,
   "level": 1,
-  "done": "There. That one says what it means."
+  "done": "Better. Keep it dry."
  },
  {
   "id": "s02",
   "name": "Cold Iron",
   "giver": "npc_smith",
-  "intro": "Bring me the makings of a forge and I will teach you to run one.",
+  "intro": "You want a forge? Get a pick. Get ore. Build it. Smelt something. If it cracks, do it again.",
   "steps": [
    {
     "type": "craft",
@@ -613,13 +613,13 @@
   "after": "s01",
   "main": false,
   "level": 8,
-  "done": "Hear that ring? That is iron admitting you were right."
+  "done": "Good ingots. No, really. I'd use those."
  },
  {
   "id": "s03",
   "name": "Room at the Fire",
   "giver": "npc_healer",
-  "intro": "A beast that lives with you should have somewhere to live.",
+  "intro": "It's about your beasts. They sleep out in the rain, and I lie awake thinking about it. Could you put up a tent, and a pen? And perhaps give a few of them something to do. They get bored. I read that somewhere.",
   "steps": [
    {
     "type": "build",
@@ -650,13 +650,13 @@
   "after": null,
   "main": false,
   "level": 4,
-  "done": "They will not thank you for it. They will simply stay, which is how they say it."
+  "done": "Three of them, all dry! I went by and looked. Twice. I hope that's all right."
  },
  {
   "id": "s04",
   "name": "Bedside Manner",
   "giver": "npc_healer",
-  "intro": "Fear is the first thing to treat. Bond with something that runs from you.",
+  "intro": "Could you help me with the shy ones? The ones that run off. Don't chase them, please, it's bad for their hearts. Crouch down, bring food, wait. And I'm low on salve, if you have time. Only if you have time.",
   "steps": [
    {
     "type": "capture",
@@ -681,13 +681,13 @@
   "after": null,
   "main": false,
   "level": 5,
-  "done": "Three frightened things that are not frightened any more. I have had worse years."
+  "done": "All three let you touch them? That is wonderful. I have written it all down. Which ear did you scratch first? It might matter."
  },
  {
   "id": "s05",
   "name": "High Road",
   "giver": "npc_scout",
-  "intro": "Everything worth seeing here is uphill. Go and get some distance under your boots.",
+  "intro": "Bet you can't walk six kilometres and set foot in five lands. I did it in a day. All right, a day and a half. Go on, I'll time you.",
   "steps": [
    {
     "type": "travel",
@@ -712,13 +712,13 @@
   "after": null,
   "main": false,
   "level": 3,
-  "done": "Six kilometres and nothing broken. You will do."
+  "done": "Not bad! Not my record, but not bad. How are the feet? Told you to break those boots in."
  },
  {
   "id": "s06",
   "name": "Eyes Up",
   "giver": "npc_scout",
-  "intro": "The fliers know the weather a day before we do. I want one that answers when I whistle.",
+  "intro": "I want fliers! I tried to train a gull once. It stole my lunch and it still follows me about. Get four that fly, and build yourself a glider so you can keep up.",
   "steps": [
    {
     "type": "capture",
@@ -743,13 +743,13 @@
   "after": "s05",
   "main": false,
   "level": 12,
-  "done": "So something up there looks down for you now. It changes how you walk, does it not?"
+  "done": "Four! Can I pet one? The big one? Ow. All right, not that one."
  },
  {
   "id": "s07",
   "name": "The Hundred Names",
   "giver": "npc_elder",
-  "intro": "My mother drew every beast she met. The book has gaps. Fill them.",
+  "intro": "My mother drew every beast she ever met. Lovely drawings. Her horses looked like potatoes, bless her. The book was never finished, and my eyes aren't what they were. Would you fill in the rest?",
   "steps": [
    {
     "type": "seen",
@@ -774,13 +774,13 @@
   "after": null,
   "main": false,
   "level": 15,
-  "done": "My mother would have argued with half your drawings and kept every one."
+  "done": "Oh, look at all of these. She'd have loved this. Is that one a potato as well? No? Well, it's a very good drawing, dear."
  },
  {
   "id": "s08",
   "name": "Shoulder to Shoulder",
   "giver": "npc_smith",
-  "intro": "Anybody can win with a strong beast. Win with one that trusts you.",
+  "intro": "Strong's easy. Pick one beast. Stick with it. Come back when it would walk through a fire for you. Don't test that.",
   "steps": [
    {
     "type": "bond",
@@ -805,6 +805,6 @@
   "after": null,
   "main": false,
   "level": 10,
-  "done": "It did not win for you. It won with you. There is a difference, and you know it now."
+  "done": "Yeah. I can see it. Looks at you first, then at the food. That's how you know."
  }
 ]

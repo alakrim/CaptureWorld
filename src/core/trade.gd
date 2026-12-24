@@ -8,12 +8,12 @@ const FROM := 0.27               # clock: morning
 const UNTIL := 0.77              # dusk
 const STOCK := 2                 # times each offer can be taken in one visit
 const NAME := "Osk the carter"
-const GREET := ["Barter only. Money is just a promise that somebody else will carry the heavy things.",
-	"You look like someone with too much stone. I can help with that, at a price in stone.",
-	"Every third day, rain or shine. Mostly rain, as far as my boots can tell.",
-	"I walk the whole island so you need not. You are welcome to walk it anyway."]
-const DONE := ["A fair swap. I will regret it by the next hill.", "Pleasure. Mostly yours.", "Done. No returns, no refunds, no hard feelings."]
-const LATE := "Come dusk I fold the cart and go. The road will not walk itself."
+const GREET := ["My friend! My favourite customer! Look, look, everything must go. No coins, please, I only swap.",
+	"You again! Wonderful! For you I have something special. I say that to everybody, but for you it's true.",
+	"Come closer, come closer. Fresh today! Well, fresh this week. What have you got for me?",
+	"Oh, that is a handsome bag. What's in the bag? Shall we swap? Let's swap."]
+const DONE := ["A pleasure! Tell your friends!", "Sold! I mean, swapped!", "Beautiful. You've got an eye, you know that?"]
+const LATE := "Quick, quick, friend, I'm packing up! Last chance until I'm back!"
 
 static var _data := {}
 static func data() -> Dictionary:

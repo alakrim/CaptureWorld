@@ -1,0 +1,1047 @@
+{
+ "settlements": [
+  {
+   "id": "hearthwall",
+   "name": "Hearthwall",
+   "tier": "town",
+   "land": "verdant_vale",
+   "x": 0,
+   "z": 360,
+   "r": 70,
+   "levels": [
+    1,
+    8
+   ],
+   "purpose": "Home. Learn to feed, build and bond; keep your beasts.",
+   "people": [
+    {
+     "name": "Elder Maren",
+     "trade": "elder",
+     "voice": "slow and plain, asks what you ate before she asks what you did; repeats herself"
+    },
+    {
+     "name": "Tovik",
+     "trade": "smith",
+     "voice": "short grumbling sentences about the job in hand, no wisdom"
+    },
+    {
+     "name": "Iselle",
+     "trade": "scout",
+     "voice": "quick and chatty, gives directions by landmarks, often wanders off the point"
+    },
+    {
+     "name": "Brother Anselm",
+     "trade": "healer",
+     "voice": "gentle, over-explains, worries aloud"
+    }
+   ],
+   "services": [
+    "rest",
+    "storage",
+    "beast_swap",
+    "healer",
+    "smith",
+    "trader",
+    "quick_travel"
+   ],
+   "unlock": "open from the start",
+   "look": "stone ring wall, turf roofs, smoke"
+  },
+  {
+   "id": "lanternford",
+   "name": "Lanternford",
+   "tier": "city",
+   "land": "whisperwood",
+   "x": 680,
+   "z": 500,
+   "r": 90,
+   "levels": [
+    15,
+    19
+   ],
+   "purpose": "First city, the first real goal: bond market, breeders, naming hall.",
+   "people": [
+    {
+     "name": "Posy",
+     "trade": "beast breeder",
+     "voice": "warm and nosy, calls every beast 'love', talks about litters"
+    },
+    {
+     "name": "Harl",
+     "trade": "bond stall keeper",
+     "voice": "salesman patter, exaggerates, drops it when you catch him out"
+    },
+    {
+     "name": "Widow Ansa",
+     "trade": "lamp keeper",
+     "voice": "very few words, long pauses, never jokes"
+    }
+   ],
+   "services": [
+    "rest",
+    "storage",
+    "beast_swap",
+    "breeder",
+    "bond_market",
+    "healer",
+    "quick_travel"
+   ],
+   "unlock": "walk the east road",
+   "look": "timber houses on the riverside clearing, a lamp at every door"
+  },
+  {
+   "id": "amberquay",
+   "name": "Amberquay",
+   "tier": "capital",
+   "land": "sunken_coast",
+   "x": 80,
+   "z": 1050,
+   "r": 120,
+   "levels": [
+    15,
+    19
+   ],
+   "purpose": "Capital on the drowned city: exchange, rank trials, divers, records of every beast.",
+   "people": [
+    {
+     "name": "Registrar Ode",
+     "trade": "rank trial clerk",
+     "voice": "formal and exact, reads rules out, secretly roots for you"
+    },
+    {
+     "name": "Big Nan",
+     "trade": "dock boss",
+     "voice": "loud, blunt, insults that mean affection"
+    },
+    {
+     "name": "Fitch",
+     "trade": "diver",
+     "voice": "a teenager, breathless, half-finished sentences"
+    },
+    {
+     "name": "Sava",
+     "trade": "archivist",
+     "voice": "dry, curious, asks you more than she tells"
+    }
+   ],
+   "services": [
+    "rest",
+    "storage",
+    "beast_swap",
+    "exchange",
+    "rank_trials",
+    "diver_salvage",
+    "healer",
+    "trader",
+    "quick_travel"
+   ],
+   "unlock": "walk the south road; rank trials need Lanternford's bond mark",
+   "look": "pale stone quays, tiled roofs, half-sunk towers offshore"
+  },
+  {
+   "id": "saltwell",
+   "name": "Saltwell",
+   "tier": "city",
+   "land": "sunscar_dunes",
+   "x": 1090,
+   "z": 60,
+   "r": 85,
+   "levels": [
+    29,
+    33
+   ],
+   "purpose": "Caravan city: expeditions, water, bounty board, the one city beside a dungeon.",
+   "people": [
+    {
+     "name": "Dunya",
+     "trade": "water seller",
+     "voice": "haggles everything, counts on fingers, superstitious"
+    },
+    {
+     "name": "Captain Rusk",
+     "trade": "expedition master",
+     "voice": "clipped military reports, numbers and times, no small talk"
+    },
+    {
+     "name": "Old Pim",
+     "trade": "bone digger",
+     "voice": "rambling tall tales, loses the thread, laughs at himself"
+    }
+   ],
+   "services": [
+    "rest",
+    "storage",
+    "beast_swap",
+    "bounty_board",
+    "expedition_outfitter",
+    "trader",
+    "quick_travel"
+   ],
+   "unlock": "walk the road past the Long Sleeper",
+   "look": "mud brick towers, striped awnings, a deep well"
+  },
+  {
+   "id": "cinderforge",
+   "name": "Cinderforge",
+   "tier": "city",
+   "land": "cinderlands",
+   "x": 370,
+   "z": -680,
+   "r": 80,
+   "levels": [
+    29,
+    33
+   ],
+   "purpose": "Forge city: the best bondstones and gear, made from what you bring.",
+   "people": [
+    {
+     "name": "Master Oruk",
+     "trade": "bondstone smith",
+     "voice": "deep, patient, speaks of heat and timing only"
+    },
+    {
+     "name": "Tansy",
+     "trade": "bellows hand",
+     "voice": "cheerful complainer, food on her mind"
+    },
+    {
+     "name": "The Ledger",
+     "trade": "quartermaster",
+     "voice": "flat bureaucrat, form numbers, unmoved by heroics"
+    }
+   ],
+   "services": [
+    "rest",
+    "storage",
+    "beast_swap",
+    "master_forge",
+    "gear_upgrade",
+    "healer",
+    "quick_travel"
+   ],
+   "unlock": "take the dunes road north from Saltwell; the Hollow Deep road is the short, dangerous way",
+   "look": "black basalt halls, red forge light, chimneys"
+  },
+  {
+   "id": "reedholm",
+   "name": "Reedholm",
+   "tier": "town",
+   "land": "mirror_lakes",
+   "x": -390,
+   "z": 360,
+   "r": 50,
+   "levels": [
+    15,
+    19
+   ],
+   "purpose": "Fishing town: bait and lures that change what comes to you.",
+   "people": [
+    {
+     "name": "Meg Ferrier",
+     "trade": "boatwright",
+     "voice": "practical, mutters while working, changes subject to weather"
+    },
+    {
+     "name": "Lio",
+     "trade": "fisher",
+     "voice": "lazy drawl, tells the same story twice"
+    }
+   ],
+   "services": [
+    "rest",
+    "storage",
+    "beast_swap",
+    "bait_shop",
+    "fishing",
+    "quick_travel"
+   ],
+   "unlock": "walk the west road",
+   "look": "stilted sheds, drying nets, lanterns on posts"
+  },
+  {
+   "id": "stiltmoor",
+   "name": "Stiltmoor",
+   "tier": "town",
+   "land": "gloomfen",
+   "x": -880,
+   "z": 220,
+   "r": 50,
+   "levels": [
+    22,
+    26
+   ],
+   "purpose": "Brew town: antidotes and tonics; needed to work the fen.",
+   "people": [
+    {
+     "name": "Mother Quill",
+     "trade": "brewer",
+     "voice": "sharp and motherly, orders you to sit, names herbs"
+    },
+    {
+     "name": "Deke",
+     "trade": "eel man",
+     "voice": "suspicious, short, warms up after you buy twice"
+    }
+   ],
+   "services": [
+    "rest",
+    "storage",
+    "beast_swap",
+    "brewer",
+    "healer",
+    "quick_travel"
+   ],
+   "unlock": "walk the west road past Ferry Cross",
+   "look": "boardwalks, reed roofs, green lamps"
+  },
+  {
+   "id": "galecrest",
+   "name": "Galecrest",
+   "tier": "town",
+   "land": "stormcrest",
+   "x": -160,
+   "z": -410,
+   "r": 45,
+   "levels": [
+    22,
+    26
+   ],
+   "purpose": "Climbers' town: riding gear and ways up to high dens.",
+   "people": [
+    {
+     "name": "Wren",
+     "trade": "rope maker",
+     "voice": "fast, excitable, talks in instructions"
+    },
+    {
+     "name": "Bastian",
+     "trade": "old climber",
+     "voice": "stubborn, boastful, contradicts Wren"
+    }
+   ],
+   "services": [
+    "rest",
+    "storage",
+    "beast_swap",
+    "riding_gear",
+    "climbing_gear",
+    "quick_travel"
+   ],
+   "unlock": "walk the north-west road past the Humming Masts",
+   "look": "low stone huts, chained roofs, wind flags"
+  },
+  {
+   "id": "snowhold",
+   "name": "Snowhold",
+   "tier": "town",
+   "land": "frostveil",
+   "x": -440,
+   "z": -880,
+   "r": 50,
+   "levels": [
+    36,
+    40
+   ],
+   "purpose": "Last warm place north: hot springs, furs, retired wardens who teach beast skills.",
+   "people": [
+    {
+     "name": "Grandfather Ivo",
+     "trade": "retired warden",
+     "voice": "quiet, sad, speaks of beasts he lost, no lessons attached"
+    },
+    {
+     "name": "Kesi",
+     "trade": "furrier",
+     "voice": "dry and practical, prices first, kindness after"
+    }
+   ],
+   "services": [
+    "rest",
+    "storage",
+    "beast_swap",
+    "skill_teacher",
+    "warm_gear",
+    "hot_spring",
+    "quick_travel"
+   ],
+   "unlock": "climb beyond Cairn Camp",
+   "look": "long half-buried lodges, steam, carved posts"
+  },
+  {
+   "id": "fork_camp",
+   "name": "Fork Camp",
+   "tier": "camp",
+   "land": "verdant_vale",
+   "x": 180,
+   "z": 180,
+   "r": 25,
+   "levels": [
+    8,
+    12
+   ],
+   "purpose": "Crossroads signpost and first task board.",
+   "people": [
+    {
+     "name": "Bo",
+     "trade": "signpost mender",
+     "voice": "shy, stammers a little, very literal"
+    }
+   ],
+   "services": [
+    "rest",
+    "storage",
+    "beast_swap",
+    "task_board"
+   ],
+   "unlock": "walk there; leave from it, never travel to it",
+   "look": "one tent, a painted signpost"
+  },
+  {
+   "id": "hollybank",
+   "name": "Hollybank",
+   "tier": "camp",
+   "land": "whisperwood",
+   "x": 340,
+   "z": 470,
+   "r": 25,
+   "levels": [
+    8,
+    12
+   ],
+   "purpose": "Foragers: cooking and feed that wins beasts over.",
+   "people": [
+    {
+     "name": "Juniper",
+     "trade": "forager",
+     "voice": "dreamy, talks to plants, forgets your name"
+    }
+   ],
+   "services": [
+    "rest",
+    "storage",
+    "beast_swap",
+    "cooking",
+    "feed"
+   ],
+   "unlock": "walk there; leave from it, never travel to it",
+   "look": "hammocks, berry racks"
+  },
+  {
+   "id": "shell_steps",
+   "name": "Shell Steps",
+   "tier": "camp",
+   "land": "sunken_coast",
+   "x": 76,
+   "z": 824,
+   "r": 25,
+   "levels": [
+    15,
+    19
+   ],
+   "purpose": "Last stop before the coast; warns about the drowned grounds.",
+   "people": [
+    {
+     "name": "Cob",
+     "trade": "carter",
+     "voice": "cheerful gossip about Amberquay prices"
+    }
+   ],
+   "services": [
+    "rest",
+    "storage",
+    "beast_swap",
+    "trader"
+   ],
+   "unlock": "walk there; leave from it, never travel to it",
+   "look": "cart ring, shell heaps"
+  },
+  {
+   "id": "ferry_cross",
+   "name": "Ferry Cross",
+   "tier": "camp",
+   "land": "mirror_lakes",
+   "x": -660,
+   "z": 330,
+   "r": 25,
+   "levels": [
+    22,
+    26
+   ],
+   "purpose": "Lake crossing and fen guide.",
+   "people": [
+    {
+     "name": "Nell",
+     "trade": "fen guide",
+     "voice": "whispers, superstitious, never names beasts aloud"
+    }
+   ],
+   "services": [
+    "rest",
+    "storage",
+    "beast_swap",
+    "guide"
+   ],
+   "unlock": "walk there; leave from it, never travel to it",
+   "look": "jetty, two skiffs"
+  },
+  {
+   "id": "rib_camp",
+   "name": "Rib Camp",
+   "tier": "camp",
+   "land": "sunscar_dunes",
+   "x": 910,
+   "z": 270,
+   "r": 25,
+   "levels": [
+    22,
+    26
+   ],
+   "purpose": "Water stop under the great ribs; digger contracts.",
+   "people": [
+    {
+     "name": "Sami",
+     "trade": "digger",
+     "voice": "sunburnt, cheerful, talks about finds and blisters"
+    }
+   ],
+   "services": [
+    "rest",
+    "storage",
+    "beast_swap",
+    "water",
+    "dig_contracts"
+   ],
+   "unlock": "walk there; leave from it, never travel to it",
+   "look": "sailcloth shade between bones"
+  },
+  {
+   "id": "mast_camp",
+   "name": "Mast Camp",
+   "tier": "camp",
+   "land": "stormcrest",
+   "x": -72,
+   "z": -304,
+   "r": 25,
+   "levels": [
+    16,
+    18
+   ],
+   "purpose": "Storm watchers: tells you when charged beasts come out.",
+   "people": [
+    {
+     "name": "Volta",
+     "trade": "watcher",
+     "voice": "precise, distracted, interrupts to check the sky"
+    }
+   ],
+   "services": [
+    "rest",
+    "storage",
+    "beast_swap",
+    "weather_forecast"
+   ],
+   "unlock": "walk there; leave from it, never travel to it",
+   "look": "copper-roofed lean-to on a levelled pad"
+  },
+  {
+   "id": "cairn_camp",
+   "name": "Cairn Camp",
+   "tier": "camp",
+   "land": "frostveil",
+   "x": -370,
+   "z": -670,
+   "r": 25,
+   "levels": [
+    29,
+    33
+   ],
+   "purpose": "Warden way station: warmth and rare-beast sightings.",
+   "people": [
+    {
+     "name": "Orrin",
+     "trade": "warden",
+     "voice": "tired, matter of fact, asks for news"
+    }
+   ],
+   "services": [
+    "rest",
+    "storage",
+    "beast_swap",
+    "sighting_log"
+   ],
+   "unlock": "walk there; leave from it, never travel to it",
+   "look": "stone windbreak, prayer flags"
+  },
+  {
+   "id": "ringward_gate",
+   "name": "Ringward Gate",
+   "tier": "camp",
+   "land": "hollow_deep",
+   "x": 330,
+   "z": -54,
+   "r": 30,
+   "levels": [
+    14,
+    18
+   ],
+   "purpose": "Manned gate before the Hollow ring: warns you, never stops you.",
+   "people": [
+    {
+     "name": "Sergeant Brask",
+     "trade": "gate warden",
+     "voice": "stern and repetitive, counts who went in and who came out"
+    },
+    {
+     "name": "Dilly",
+     "trade": "gate cook",
+     "voice": "chirpy, offers soup whatever you say"
+    }
+   ],
+   "services": [
+    "rest",
+    "storage",
+    "beast_swap",
+    "warning_post"
+   ],
+   "unlock": "walk there; leave from it, never travel to it",
+   "look": "timber gate, red waystones, open door"
+  },
+  {
+   "id": "stair_camp",
+   "name": "Stair Camp",
+   "tier": "camp",
+   "land": "hollow_deep",
+   "x": 430,
+   "z": -370,
+   "r": 25,
+   "levels": [
+    48,
+    52
+   ],
+   "purpose": "Deep camp: light, repairs, cave maps.",
+   "people": [
+    {
+     "name": "Mote",
+     "trade": "lamp runner",
+     "voice": "quiet, odd, answers a question late"
+    }
+   ],
+   "services": [
+    "rest",
+    "storage",
+    "beast_swap",
+    "lamps",
+    "repairs"
+   ],
+   "unlock": "walk there; leave from it, never travel to it",
+   "look": "crystal lamps around a low fire"
+  },
+  {
+   "id": "slag_rest",
+   "name": "Slag Rest",
+   "tier": "camp",
+   "land": "cinderlands",
+   "x": 416,
+   "z": -792,
+   "r": 25,
+   "levels": [
+    29,
+    33
+   ],
+   "purpose": "Miners' halt below the summit altar.",
+   "people": [
+    {
+     "name": "Hetty",
+     "trade": "ore boss",
+     "voice": "hoarse, swears by her boots, short tempered"
+    }
+   ],
+   "services": [
+    "rest",
+    "storage",
+    "beast_swap",
+    "ore_buyer"
+   ],
+   "unlock": "walk there; leave from it, never travel to it",
+   "look": "slab roofs, ore carts"
+  },
+  {
+   "id": "osier_halt",
+   "name": "Osier Halt",
+   "tier": "camp",
+   "land": "mirror_lakes",
+   "x": -420,
+   "z": 790,
+   "r": 25,
+   "levels": [
+    15,
+    19
+   ],
+   "purpose": "Halfway on the south-west ring: basket traps and net work.",
+   "people": [
+    {
+     "name": "Teal",
+     "trade": "basket weaver",
+     "voice": "soft, unhurried, counts stitches aloud"
+    }
+   ],
+   "services": [
+    "rest",
+    "storage",
+    "beast_swap",
+    "traps"
+   ],
+   "unlock": "walk there; leave from it, never travel to it",
+   "look": "willow frames by the water"
+  },
+  {
+   "id": "tidewatch",
+   "name": "Tidewatch",
+   "tier": "camp",
+   "land": "whisperwood",
+   "x": 560,
+   "z": 780,
+   "r": 25,
+   "levels": [
+    15,
+    19
+   ],
+   "purpose": "Halfway on the south-east ring: lookout over coast and wood.",
+   "people": [
+    {
+     "name": "Juno",
+     "trade": "lookout",
+     "voice": "bored, frank, delighted by company"
+    }
+   ],
+   "services": [
+    "rest",
+    "storage",
+    "beast_swap",
+    "spyglass"
+   ],
+   "unlock": "walk there; leave from it, never travel to it",
+   "look": "tall ladder tower, one hut"
+  }
+ ],
+ "roads": [
+  {
+   "from": "hearthwall",
+   "to": "reedholm",
+   "via": [
+    [
+     -200,
+     345
+    ]
+   ],
+   "note": "existing west road"
+  },
+  {
+   "from": "reedholm",
+   "to": "ferry_cross",
+   "via": [
+    [
+     -520,
+     330
+    ]
+   ],
+   "note": "existing"
+  },
+  {
+   "from": "ferry_cross",
+   "to": "stiltmoor",
+   "via": [
+    [
+     -800,
+     290
+    ]
+   ],
+   "note": "existing road, short spur to town"
+  },
+  {
+   "from": "hearthwall",
+   "to": "lanternford",
+   "via": [
+    [
+     200,
+     400
+    ],
+    [
+     340,
+     450
+    ],
+    [
+     500,
+     500
+    ]
+   ],
+   "note": "existing east road, passes Hollybank"
+  },
+  {
+   "from": "lanternford",
+   "to": "saltwell",
+   "via": [
+    [
+     760,
+     450
+    ],
+    [
+     910,
+     270
+    ],
+    [
+     1000,
+     150
+    ]
+   ],
+   "note": "existing road via Rib Camp; bands 12,16,20,24"
+  },
+  {
+   "from": "hearthwall",
+   "to": "fork_camp",
+   "via": [
+    [
+     90,
+     270
+    ]
+   ],
+   "note": "existing"
+  },
+  {
+   "from": "hearthwall",
+   "to": "amberquay",
+   "via": [
+    [
+     20,
+     600
+    ],
+    [
+     76,
+     824
+    ]
+   ],
+   "note": "existing south road, via Shell Steps"
+  },
+  {
+   "from": "fork_camp",
+   "to": "mast_camp",
+   "via": [
+    [
+     60,
+     0
+    ],
+    [
+     -40,
+     -200
+    ]
+   ],
+   "note": "existing north-west road"
+  },
+  {
+   "from": "mast_camp",
+   "to": "galecrest",
+   "via": [
+    [
+     -126,
+     -360
+    ]
+   ],
+   "note": "existing"
+  },
+  {
+   "from": "galecrest",
+   "to": "snowhold",
+   "via": [
+    [
+     -300,
+     -540
+    ],
+    [
+     -370,
+     -670
+    ]
+   ],
+   "note": "existing road via Cairn Camp"
+  },
+  {
+   "from": "fork_camp",
+   "to": "ringward_gate",
+   "via": [
+    [
+     250,
+     60
+    ]
+   ],
+   "note": "existing north-east road"
+  },
+  {
+   "from": "ringward_gate",
+   "to": "stair_camp",
+   "via": [
+    [
+     470,
+     -260
+    ]
+   ],
+   "note": "existing road through Hollow Deep"
+  },
+  {
+   "from": "stair_camp",
+   "to": "cinderforge",
+   "via": [
+    [
+     420,
+     -500
+    ],
+    [
+     420,
+     -660
+    ]
+   ],
+   "note": "existing, short spur to city"
+  },
+  {
+   "from": "cinderforge",
+   "to": "slag_rest",
+   "via": [
+    [
+     420,
+     -690
+    ]
+   ],
+   "note": "existing"
+  },
+  {
+   "from": "reedholm",
+   "to": "amberquay",
+   "via": [
+    [
+     -424,
+     424
+    ],
+    [
+     -456,
+     520
+    ],
+    [
+     -464,
+     616
+    ],
+    [
+     -464,
+     712
+    ],
+    [
+     -420,
+     790
+    ],
+    [
+     -312,
+     888
+    ],
+    [
+     -216,
+     952
+    ],
+    [
+     -120,
+     960
+    ],
+    [
+     -24,
+     1008
+    ]
+   ],
+   "note": "NEW south-west ring; route around water"
+  },
+  {
+   "from": "lanternford",
+   "to": "amberquay",
+   "via": [
+    [
+     680,
+     560
+    ],
+    [
+     648,
+     656
+    ],
+    [
+     560,
+     780
+    ],
+    [
+     496,
+     792
+    ],
+    [
+     400,
+     872
+    ],
+    [
+     304,
+     928
+    ],
+    [
+     208,
+     1000
+    ],
+    [
+     112,
+     1016
+    ]
+   ],
+   "note": "NEW south-east ring"
+  },
+  {
+   "from": "saltwell",
+   "to": "cinderforge",
+   "via": [
+    [
+     1016,
+     -16
+    ],
+    [
+     920,
+     -112
+    ],
+    [
+     888,
+     -224
+    ],
+    [
+     840,
+     -336
+    ],
+    [
+     768,
+     -448
+    ],
+    [
+     656,
+     -544
+    ],
+    [
+     544,
+     -560
+    ],
+    [
+     432,
+     -600
+    ]
+   ],
+   "note": "NEW north road round the Hollow ring, the safe way to Cinderforge; walk-test it"
+  }
+ ],
+ "build_order": [
+  "beast swap anywhere, including mid fight; storage swap at camps and towns",
+  "level by place: ground bands with name and number on entry; road safety rule (30 m no aggressors, 20 m low half)",
+  "minimap with settlements, roads, grounds and waystones",
+  "Ringward Gate and the Hollow ring cliff with posted levels",
+  "Hearthwall voices rewritten, Fork Camp, Hollybank, Lanternford",
+  "Reedholm, Shell Steps, Amberquay; then both ring roads",
+  "Ferry Cross, Stiltmoor, Rib Camp, Saltwell, quick travel",
+  "Mast Camp, Galecrest, Cairn Camp, Snowhold",
+  "Stair Camp, Saltwell to Cinderforge road, Cinderforge, Slag Rest, Osier Halt, Tidewatch"
+ ]
+}

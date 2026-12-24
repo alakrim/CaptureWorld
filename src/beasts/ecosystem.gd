@@ -48,12 +48,38 @@ func near_fire(p: Vector3) -> bool: return fires.any(func(f): return f.distance_
 func abundance(id: String) -> float: return float(Game.P.abundance.get(id, 1.0))
 func shift_abundance(id: String, d: float) -> void: Game.P.abundance[id] = clampf(abundance(id) + d, 0.12, 1.4)
 
+## Hunted ground: every beast felled or befriended leaves its place empty until the ground's own time has passed (respawn_min
+## in data/zones.json), so a hunt thins a ground out and a walk elsewhere finds it full again.
+var _gone := {}               # ground -> when each of its beasts went, in seconds
+func hunted(p: Vector3) -> void:
+	var Z := Atlas.at(p.x, p.z); if not _gone.has(Z.id): _gone[Z.id] = []
+	_gone[Z.id].append(Time.get_ticks_msec() * 0.001)
+	if missing(p) == QUIET: Game.toast.emit("%s grows quiet. Its beasts return in about %d minutes" % [Z.name, int(Z.get("respawn_min", 4))], Color("#cfe0c8"))
+const QUIET := 8
+func missing(p: Vector3) -> int:
+	var Z := Atlas.at(p.x, p.z); if not _gone.has(Z.id): return 0
+	var since: float = Time.get_ticks_msec() * 0.001 - float(Z.get("respawn_min", 4)) * 60.0
+	_gone[Z.id] = _gone[Z.id].filter(func(t): return t > since); return _gone[Z.id].size()
+## A road runs here or within 20 m: nothing that attacks lies in wait on it, and only the weaker half of the ground.
+func by_road(p: Vector3) -> bool:
+	for o in [Vector2.ZERO, Vector2(20, 0), Vector2(-20, 0), Vector2(0, 20), Vector2(0, -20)]: if Game.world.trodden(p.x + o.x, p.z + o.y) > 0.4: return true
+	return false
+
 func weight(id: String, biome: String) -> float:
 	var d: Dictionary = DB.beasts[id]; var w: float = Rules.RARITY_WEIGHT[d.rarity] * abundance(id) * (1.0 if d.habitat.biomes[0] == biome else 0.4) * [1.0, 0.45, 0.16][d.stage - 1]
 	if not Game.active_now(d.habitat.active): w *= 0.22
 	var wx: Array = d.habitat.weather
 	if wx.size() > 0: w *= 1.6 if Game.weather_in(biome) in wx else 0.45
 	return w
+## Who comes to a spot: the beasts of that hunting ground, its rare ones seldom; in the water whoever swims there.
+func pick_at(p: Vector3, biome: String, water: bool) -> String:
+	var Z := Atlas.at(p.x, p.z); var c := {}; var tot := 0.0
+	for id in Z.beasts + Z.rare:
+		if DB.beasts.has(id) and (DB.beasts[id].ecology.locomotion == "water") == water: c[id] = weight(id, biome) * (1.0 if id in Z.beasts else 0.5); tot += c[id]
+	if tot <= 0.0: return "" if not water and not Z.beasts.is_empty() else pick(biome, water)
+	var r := rng.randf() * tot
+	for id in c: r -= c[id]; if r <= 0.0: return id
+	return c.keys()[0]
 func pick(biome: String, water: bool) -> String:
 	var tot := 0.0; var c := {}
 	for id in DB.by_biome[biome]: if (DB.beasts[id].ecology.locomotion == "water") == water: c[id] = weight(id, biome); tot += c[id]
@@ -62,6 +88,8 @@ func pick(biome: String, water: bool) -> String:
 	for id in c: r -= c[id]; if r <= 0.0: return id
 	return c.keys()[0]
 func level_for(id: String, biome: String, p: Vector3) -> int:
+	var Z := Atlas.at(p.x, p.z)
+	if not Z.beasts.is_empty(): return rng.randi_range(int(Z.levels[0]), int(Z.levels[1]))      # the ground decides, not the kind
 	var L: Array = DB.beasts[id].habitat.level_range; var v := rng.randi_range(L[0], L[1])
 	if biome != DB.beasts[id].habitat.biomes[0]:   # visitors match the danger of where they are found
 		var lo := 99; var hi := 1
@@ -74,7 +102,7 @@ func level_for(id: String, biome: String, p: Vector3) -> int:
 const GENTLE := 140.0
 func fits(id: String, level: int, p: Vector3) -> bool:
 	var d: Dictionary = DB.beasts[id]
-	if int(d.stage) > 1 and level < int(d.habitat.level_range[0]) and d.habitat.biomes[0] == "verdant_vale": return false
+	if int(d.stage) > 1 and level < int(d.habitat.level_range[0]) - 6: return false
 	return p.distance_to(Game.world.site_pos("hearthwall")) > GENTLE or int(d.stage) == 1 and d.ecology.temperament in ["docile", "skittish", "curious"]
 func spawn(id: String, level: int, p: Vector3, herd := 0, echo := false) -> Beast:
 	var b := Beast.new(); b.echo = echo; b.nid = _next; _next += 1; b.herd = herd; add_child(b); p.y = Game.world.height_at(p.x, p.z); b.setup(Rules.new_beast(id, level, rng), Beast.WILD, p); if echo: b.data.hp = b.max_hp()
@@ -86,7 +114,7 @@ func try_spawn(around: Vector3, first := false) -> int:
 	if absf(p.x) > 1580 or absf(p.z) > 1580: return 0
 	var h := W.height_at(p.x, p.z); var water := h < -1.0
 	if not water and (h < 0.3 or W.normal_at(p.x, p.z).y < 0.8) or W.site_near(p, 30.0) == "hearthwall": return 0
-	var bio := W.biome_at(p.x, p.z); var id := pick(bio, water); if id == "": return 0
+	var bio := W.biome_at(p.x, p.z); var id := pick_at(p, bio, water); if id == "": return 0
 	var d: Dictionary = DB.beasts[id]
 	var n := rng.randi_range(d.ecology.group_size[0], d.ecology.group_size[1]); n = mini(n, 6); _herd += 1
 	# of a few spots about there, the one its page describes: ledges for the climbers, reeds for the waders
@@ -94,9 +122,12 @@ func try_spawn(around: Vector3, first := false) -> int:
 	for i in 4:
 		if here >= 1.0: break
 		var o: Vector3 = p + Vector3(rng.randf_range(-22, 22), 0, rng.randf_range(-22, 22)); var oh := W.height_at(o.x, o.z)
-		if (oh < -1.0) != water or not water and (oh < 0.3 or W.normal_at(o.x, o.z).y < 0.72) or W.biome_at(o.x, o.z) != bio or not (first or unseen) and o.distance_to(around) < SPAWN_MIN: continue
+		if (oh < -1.0) != water or not water and (oh < 0.3 or W.normal_at(o.x, o.z).y < 0.72) or W.biome_at(o.x, o.z) != bio or Atlas.at(o.x, o.z).id != Atlas.at(p.x, p.z).id or not (first or unseen) and o.distance_to(around) < SPAWN_MIN: continue
 		var s := Nature.suits(id, o); if s > here: here = s; p = o
 	var lv := level_for(id, bio, p)
+	if by_road(p):
+		if d.ecology.temperament in ["aggressive", "apex"]: return 0
+		var Z := Atlas.at(p.x, p.z); if not Z.beasts.is_empty(): lv = mini(lv, (int(Z.levels[0]) + int(Z.levels[1])) / 2)
 	if not fits(id, lv, p): return 0
 	for i in n:
 		var q: Vector3 = p + Vector3(rng.randf_range(-1, 1), 0, rng.randf_range(-1, 1)) * (1.5 + d.visual.size * 1.6) * (1.0 if i else 0.0); var hh := W.height_at(q.x, q.z)
@@ -112,6 +143,8 @@ func _process(dt: float) -> void:
 	for b in beasts:
 		if b.kind != Beast.WILD or b.echo or b.bonding: continue
 		var q := nearest_person(b.global_position); if q == null or q.global_position.distance_to(b.global_position) > DESPAWN: b.queue_free()
-	for q in ps: var c := near(q.global_position, 130.0).filter(func(b): return b.kind == Beast.WILD).size(); if c < MAX[Game.quality]: try_spawn(q.global_position)
+	for q in ps: var c := near(q.global_position, 130.0).filter(func(b): return b.kind == Beast.WILD).size(); if c < maxi(4, MAX[Game.quality] - missing(q.global_position)): try_spawn(q.global_position)
 	if rng.randf() < 0.05: for id in Game.P.abundance.keys(): Game.P.abundance[id] = move_toward(float(Game.P.abundance[id]), 1.0, 0.01)
-func _on_fell(b: Beast, by: Beast) -> void: Game.world.main.beast_fell(b, by)
+func _on_fell(b: Beast, by: Beast) -> void:
+	if b.kind == Beast.WILD and not b.echo: hunted(b.global_position)
+	Game.world.main.beast_fell(b, by)

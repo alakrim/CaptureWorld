@@ -1,13 +1,15 @@
 class_name VillageTalk extends Control
 ## The villagers' passing remarks, in small parchment bubbles over their heads.
 
+# E Maren, S Tovik, C Iselle, H Anselm (see Voices for how each of them speaks)
+const WHO := {"E": "npc_elder", "S": "npc_smith", "C": "npc_scout", "H": "npc_healer"}
 const LINES := {
-	"morning": [["Slept well?", "Till the hens began."], ["Cold hands today.", "Stand by my forge."]],
-	"forenoon": [["Mind the sparks.", "You never warn twice."], ["Anything past the wall?", "Tracks. Big ones."]],
-	"midday": [["Stew again?", "Stew forever."], ["Sit. Spare your knees.", "My knees thank no one."]],
-	"afternoon": [["Herbs are coming in well.", "Save me the bitter ones."]],
-	"evening": [["Any grazers near today?", "One eyed the planter."], ["Tell the river one again.", "Tomorrow. It needs rest."], ["Quiet night, I hope.", "Say it softly."]],
-	"rain": [["Good for the herbs.", "Bad for the bones."], ["Bring the washing in!", "What washing?"]]}
+	"morning": [["E", "Did everyone sleep? I didn't.", "S", "No."], ["C", "Morning! I've been up for hours.", "H", "Is that wise?"], ["E", "Porridge or porridge?", "C", "Ooh. Porridge."], ["H", "Good morning. You look pale.", "S", "It's flour."]],
+	"forenoon": [["H", "Could you mind the sparks, please?", "S", "Could you move?"], ["C", "Tracks by the gate! Big ones!", "E", "That's the goat, dear."], ["C", "Can you fix my knife?", "S", "Again?"], ["E", "Has anybody seen my glasses?", "H", "They're on your head, Maren."]],
+	"midday": [["E", "Eat something, Tovik.", "S", "Did. Yesterday."], ["C", "Is that stew?", "E", "It was going to be soup."], ["H", "Please wash your hands first.", "C", "They ARE washed."], ["S", "Salt.", "H", "Too much salt is bad for you."]],
+	"afternoon": [["H", "The mint is doing nicely.", "E", "Lovely. What's it for?"], ["C", "I could beat you in a race.", "S", "Yes."], ["E", "Nice weather for a nap.", "H", "I could move a chair for you."], ["S", "Who took my tongs?", "C", "Define took."]],
+	"evening": [["C", "So there I was, no rope...", "S", "You had rope."], ["E", "Tell the one about the river!", "C", "Which one? I've got nine."], ["H", "I think I left a window open.", "E", "You checked, dear. Twice."], ["E", "Are you warm enough?", "S", "I'm a smith."]],
+	"rain": [["E", "My washing!", "C", "I'll get it! ... Most of it!"], ["H", "You'll catch a cold.", "S", "Never have."], ["C", "I love rain.", "H", "You're standing in a puddle."]]}
 
 var life: VillageLife
 var _said: Array = []          # {who, text, t}
@@ -42,8 +44,11 @@ func _chat() -> void:
 			if b == a or b.indoors or b.walking() or a.global_position.distance_to(b.global_position) > 7.0: continue
 			var ph := "rain" if VillageLife.rainy() else VillageLife.phase(a.look, Game.P.clock)
 			if not LINES.has(ph): return
-			var pair: Array = LINES[ph][_turn % LINES[ph].size()]
-			_said = [{"who": a, "text": pair[0], "t": -0.01}, {"who": b, "text": pair[1], "t": -2.2}]
+			var me: String = ids[(i + _turn) % ids.size()]
+			var fits: Array = LINES[ph].filter(func(l): return WHO[l[0]] == me and WHO[l[2]] == id)
+			if fits.is_empty(): continue
+			var pair: Array = fits[_turn % fits.size()]
+			_said = [{"who": a, "text": pair[1], "t": -0.01}, {"who": b, "text": pair[3], "t": -2.2}]
 			_turn += 1; _next = 16.0
 			return
 

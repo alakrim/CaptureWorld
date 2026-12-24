@@ -65,10 +65,14 @@ func _ready() -> void:
 			rec.set_recording_active(false); rec.get_recording().save_to_wav(a[0]); get_tree().quit(); return
 		"wild", "photo": Game.world.eco.set_process(false); for b in Game.world.eco.beasts: if b.kind == Beast.WILD: b.queue_free()
 		"menu", "pages": for id in DB.order.slice(0, 60): Game.see(id)
+	if OS.has_environment("PARTY"):      # PARTY=sowkin,ewerlin : more beasts at the Warden's side; SWAP=1 calls the second out once the fight is on
+		for id in OS.get_environment("PARTY").split(","): Game.P.party.append(Rules.new_beast(id, 6))
 	match a[1]:
 		"wild", "fight", "bond":
 			tp(95, 260, -0.7); var f := foe("flora_grazor", 14, 9.0, 1.0); f.yaw = M.player.cam_yaw + PI * 0.8; await w(3); M.player.set_lock(f)
-			if a[1] == "fight": M.order_toggle(); await w(75)
+			if a[1] == "fight":
+				M.order_toggle(); await w(75)
+				if OS.has_environment("SWAP"): M.hud.act("p0"); await w(40); print("swapped to %s, its foe %s" % [Game.active_beast().id, is_instance_valid(M.player.companion.order_target)])
 			elif a[1] == "bond": f.data.hp *= 0.2; f.add_status("sleep", 30.0); M.throw_stone("stone_rough"); await w(50); if arg == "tap": await tap_ring()
 			if a[1] == "bond" and arg in ["win", "lose"]: M.hud.visible = false; var bd: Bonding = M.find_children("*", "Bonding", true, false)[0] if not M.find_children("*", "Bonding", true, false).is_empty() else Game.world.find_children("*", "Bonding", true, false)[0]; bd.phase = "end"; bd.settle(arg == "win", bd.beast.data); await w(int(a[3]) if a.size() > 3 else 16)
 			else: f.set_process(false); f.model.pose = "alert"; for k in 14: f.model.animate(0.05); await w(1)

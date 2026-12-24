@@ -7,6 +7,7 @@ global uniform vec3 foe_pos;     // the beast held in a fight, and how wide it i
 global uniform float foe_size;
 uniform float near_limit = 0.0;
 uniform float far_limit = 1000.0;
+uniform float soft = 0.92;       // full size from here on, as a share of far_limit; 1 = handed over by a far shape that stays until it is all there
 uniform float sway = 1.0;
 uniform float height_sway = 1.0;   // 0 for buildings: only what is marked in UV.y moves
 uniform vec4 tint : source_color = vec4(1.0);
@@ -18,11 +19,12 @@ uniform sampler2D noise_tex : filter_linear, repeat_enable, hint_default_white; 
 uniform sampler2D ground_tex : filter_linear, repeat_disable, hint_default_transparent;
 // UV2 (see tools/art/prop_kit.py): x > 0 cut-out card from the leaf atlas, x < 0 painted grain,
 // x = 0 and y > 0 flower petals, coloured per patch; x = 0 and y < 0 "ground cover" (moss, tufts at a rock's foot): takes the colour of the land it stands on
-varying float glow; varying vec3 wv; varying flat vec3 origin; varying vec3 op; varying vec3 on; varying float card; varying float cloud; varying float front;
+varying float glow; varying vec3 wv; varying flat vec3 origin; varying vec3 op; varying vec3 on; varying float card; varying float cloud; varying float front; varying float fresh;
 void vertex() {
 	op = VERTEX; on = NORMAL; card = step(0.0001, UV2.x); front = 0.0;
 	vec3 o = MODEL_MATRIX[3].xyz; origin = o; float d = distance(o.xz, player_pos.xz);
-	float k = step(near_limit, d) * smoothstep(far_limit, far_limit * 0.92, d);
+	bool handed = soft > 0.99; fresh = handed ? smoothstep(far_limit, far_limit * 0.9, d) : 1.0;
+	float k = step(near_limit, d) * (handed ? step(d, far_limit) : smoothstep(far_limit, far_limit * soft, d));
 	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	cloud = mix(0.66, 1.0, smoothstep(0.40, 0.56, textureLod(noise_tex, w.xz * 0.00115 - cloud_off, 0.0).r));
 	// the trunk leans with the gust where it stands; boughs follow a little later, each clump in its own time;
@@ -87,6 +89,7 @@ void fragment() {
 	}
 
 #ifndef SOLID
+	if (fresh < 0.999 && fresh <= fract(52.98 * fract(dot(floor(FRAGCOORD.xy), vec2(0.06711056, 0.00583715))))) discard;
 	float near = smoothstep(0.0, 1.0, (length(q) - clamp(length(ax) * 0.42, 1.6, 6.5)) / 2.2);
 	// what lies below the lens hides nothing: leave bushes and flowers whole
 	near = max(near, smoothstep(0.2, 1.4, CAMERA_POSITION_WORLD.y - wv.y));

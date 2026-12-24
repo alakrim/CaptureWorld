@@ -30,6 +30,9 @@ var _status: HudStatus
 var _quest: HudQuest
 var _sky: HudSky
 var _compass: HudCompass
+var _chart: HudMap
+var _mates: Array = []        # which of the party the small faces show, by their place in it
+var swap_t := 0.0              # seconds until the next change of beast, in a fight
 var _plate: HudPlate
 var _strip: HudStrip
 var _marks: CombatMarks
@@ -54,6 +57,8 @@ var _fight := 0.0              # seconds the controls stay bright after danger
 var _last_hp := 0.0
 
 const BANNER_ICONS := {"Verdance": "pin", "Morning": "campfire", "Rested": "campfire", "You wake by the fire": "campfire", "You fall": "heart", "The echo rests": "altar"}
+const MATES := ["p0", "p1", "p2", "p3"]
+const SWAP_WAIT := 6.0
 const VERBS := {"npc": "talk", "altar": "altar", "pick": "hand", "prop": "gather"}
 
 func _ready() -> void:
@@ -90,6 +95,8 @@ func _ready() -> void:
 	_compass.set_anchors_and_offsets_preset(PRESET_TOP_WIDE)
 	_compass.offset_bottom = 90
 	_world.add_child(_compass)
+	_chart = HudMap.new()
+	_world.add_child(_chart)
 	_world.add_child(_rest)
 	_plate = HudPlate.new()
 	_plate.visible = false
@@ -104,8 +111,8 @@ func _ready() -> void:
 	_touchp = HudTouch.new()
 	_touchp.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_rest.add_child(_touchp)
-	for k in ["beast", "m0", "m1", "m2", "m3", "throw", "bait", "lock", "jump", "dodge", "crouch", "ride", "tonic", "menu", "photo"]:
-		var b: HudButton = HudCompanion.new() if k == "beast" else HudButton.new()
+	for k in ["beast", "m0", "m1", "m2", "m3", "throw", "bait", "lock", "jump", "dodge", "crouch", "ride", "tonic", "menu", "photo", "p0", "p1", "p2", "p3"]:
+		var b: HudButton = HudCompanion.new() if k == "beast" else (HudMate.new() if k in MATES else HudButton.new())
 		b.visible = false
 		_rest.add_child(b)
 		_b[k] = b
@@ -139,6 +146,9 @@ func _on_toast(t: String, c: Color) -> void:
 ## A big moment from outside the HUD.
 func announce(title: String, over: String, icon: String, portrait := "") -> void:
 	_banner.push(title, over, icon, UI.GOOD, portrait)
+
+func name_ground(title: String, over: String, hard: bool) -> void:
+	_banner.push(title, over, "paw", Color("#ff8f78") if hard else UI.BRASS)
 
 func _on_journal(ev: String, target: String, _amount: float, _info: Dictionary) -> void:
 	if ev == "discover" and DB.biomes.has(target): _new_land = DB.biomes[target].name
@@ -180,6 +190,8 @@ func _layout() -> void:
 		"jump": B.call(-42, -268, 27.0), "dodge": B.call(-108, -266, 23.0), "crouch": B.call(-176, -262, 21.0),
 		"ride": B.call(-42, -334, 22.0), "tonic": B.call(-252, -266, 25.0), "menu": {"pos": Vector2(size.x - 42, 38), "r": 24.0},
 		"photo": {"pos": Vector2(size.x - 42, 94), "r": 21.0}})
+	# the rest of the party, one under the other at the edge above the thumb
+	for i in 4: btns["p%d" % i] = {"pos": Vector2(size.x - 38, 152 + i * 51), "r": 21.0}
 	# left-handed: the action cluster changes sides, the satchel stays in its corner
 	var flip := Game.lefty()
 	if flip: for k in btns: if not k in ["menu", "photo"]: btns[k].pos.x = size.x - btns[k].pos.x
@@ -233,6 +245,9 @@ func _process(dt: float) -> void:
 	_quest.position.y = move_toward(_quest.position.y, 132.0 if Game.lefty() or not _status.calm else 82.0, dt * 500.0)
 	_compass.refresh(main, pl, dt)
 	_sky.refresh(_status.calm and not _war)
+	_chart.visible = Game.P.settings.get("chart", true)
+	_chart.position = Vector2(size.x - 76.0 - HudMap.R * 2.0, 12)
+	if _chart.visible: _chart.refresh(main, pl, dt)
 	_plate.refresh(pl, size, dt)
 	_strip.refresh(pl, stone, size, size.x - (230.0 if Game.lefty() else 318.0), 318.0 if Game.lefty() else 230.0, bonding != null and is_instance_valid(bonding))
 	if is_instance_valid(_toasts): _toasts.lift = _strip.size.y + (48.0 if hints.current == "bond" else 4.0) if _strip.visible else 0.0      # a throwing tag stands in between
@@ -390,6 +405,20 @@ func _feed_buttons(dt: float) -> void:
 	_put("dodge", {"icon": "dodge", "tint": UI.INK, "on": danger, "next": _beat() if danger else -1.0}, dt, _war)
 	_put("crouch", {"icon": "crouch", "tint": UI.INK, "on": pl.crouching}, dt, _wild or pl.crouching)
 	_put("menu", {"icon": "satchel", "tint": UI.INK}, dt)
+	swap_t = maxf(0.0, swap_t - dt)
+	_mates = range(P.party.size()).filter(func(i): return i != int(P.active)).slice(0, 4)
+	for i in 4:
+		if i >= _mates.size():
+			_b[MATES[i]].visible = false
+			continue
+		var m: Dictionary = P.party[_mates[i]]
+		var n: HudMate = _b[MATES[i]]
+		var tex := UI.head(m.id)
+		if n.tex != tex:
+			n.tex = tex
+			n.queue_redraw()
+		_put(MATES[i], {"level": int(m.level), "tint": DB.el_color(DB.beasts[m.id].elements[0]), "hp": snappedf(m.hp / float(Rules.stat(m, "hp")), 0.02), "dim": m.hp <= 0.0,
+			"cd": swap_t / SWAP_WAIT, "cap": str(i + 5) if hints.device == "keys" else ""}, dt)
 	# a small camera once the Warden has stood still a moment, out of any fight
 	_stood = _stood + dt if not _war and pl.grounded and not pl.riding and not pl.swimming and not pl.climbing and pl.speed_now < 0.1 else 0.0
 	_put("photo", {"icon": "camera", "tint": UI.INK}, dt, _stood > 1.2)
@@ -451,7 +480,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		if held_now and not _pulled.get(e.axis, false): act("ride" if e.axis == JOY_AXIS_TRIGGER_LEFT else "info")
 		_pulled[e.axis] = held_now
 	elif e is InputEventKey and not e.echo:
-		var k: String = {KEY_SPACE: "jump", KEY_1: "m0", KEY_2: "m1", KEY_3: "m2", KEY_4: "m3", KEY_F: "throw", KEY_E: "use", KEY_Q: "lock", KEY_C: "crouch", KEY_R: "ride", KEY_TAB: "menu", KEY_M: "map", KEY_ESCAPE: "menu", KEY_X: "beast", KEY_B: "bait", KEY_T: "tonic", KEY_CTRL: "dodge", KEY_ALT: "dodge"}.get(e.physical_keycode, "")
+		var k: String = {KEY_SPACE: "jump", KEY_1: "m0", KEY_2: "m1", KEY_3: "m2", KEY_4: "m3", KEY_5: "p0", KEY_6: "p1", KEY_7: "p2", KEY_8: "p3", KEY_F: "throw", KEY_E: "use", KEY_Q: "lock", KEY_C: "crouch", KEY_R: "ride", KEY_TAB: "menu", KEY_M: "map", KEY_ESCAPE: "menu", KEY_X: "beast", KEY_B: "bait", KEY_T: "tonic", KEY_CTRL: "dodge", KEY_ALT: "dodge"}.get(e.physical_keycode, "")
 		if k == "jump": pl.jump_held = e.pressed
 		if k != "" and e.pressed: act(k)
 func _touch(i: int, p: Vector2, down: bool) -> void:
@@ -532,4 +561,7 @@ func act(k: String) -> void:
 		"tonic":
 			if _b.tonic.visible and Game.use_on(Game.active_beast(), "clear_tonic"): main.sync_companion()
 		"beast": main.order_toggle()
+		"p0", "p1", "p2", "p3":
+			var i := int(k[1])
+			if i < _mates.size() and swap_t <= 0.0 and main.swap(_mates[i]): swap_t = SWAP_WAIT if _war else 0.8
 		"m0", "m1", "m2", "m3": main.order_move(int(k[1]))

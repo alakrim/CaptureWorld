@@ -1,0 +1,1906 @@
+{
+ "zones": [
+  {
+   "id": "vv_mill",
+   "name": "Mill Meadows",
+   "land": "verdant_vale",
+   "x": -140,
+   "z": 390,
+   "r": 150,
+   "levels": [
+    1,
+    5
+   ],
+   "kind": "meadow",
+   "beasts": [
+    "nubbin",
+    "piffinch",
+    "daisel",
+    "ewerlin",
+    "sowkin"
+   ],
+   "rare": [
+    "ignis"
+   ],
+   "mark": "low drystone walls and the turning mill",
+   "why": "Ignis is the rare sight here",
+   "respawn_min": 3
+  },
+  {
+   "id": "vv_hearth",
+   "name": "Hearth Fields",
+   "land": "verdant_vale",
+   "x": 120,
+   "z": 420,
+   "r": 150,
+   "levels": [
+    1,
+    5
+   ],
+   "kind": "meadow",
+   "beasts": [
+    "nubbin",
+    "piffinch",
+    "daisel",
+    "sowkin",
+    "ewerlin"
+   ],
+   "rare": [
+    "ignis"
+   ],
+   "mark": "hay ricks and painted fence posts",
+   "why": "Ignis is the rare sight here",
+   "respawn_min": 3
+  },
+  {
+   "id": "vv_standing",
+   "name": "Standing Grass",
+   "land": "verdant_vale",
+   "x": -4,
+   "z": 98,
+   "r": 150,
+   "levels": [
+    8,
+    12
+   ],
+   "kind": "meadow",
+   "beasts": [
+    "daisel",
+    "ewerlin",
+    "bramlet",
+    "ignis",
+    "piffinch"
+   ],
+   "rare": [
+    "vaultail"
+   ],
+   "mark": "waist-high grass and two leaning stones",
+   "why": "Vaultail is the rare sight here",
+   "respawn_min": 4
+  },
+  {
+   "id": "vv_altarfoot",
+   "name": "Altar Green",
+   "land": "verdant_vale",
+   "x": 202,
+   "z": 175,
+   "r": 150,
+   "levels": [
+    8,
+    12
+   ],
+   "kind": "meadow",
+   "beasts": [
+    "bramlet",
+    "teelo",
+    "vaultail",
+    "wispen",
+    "hushling"
+   ],
+   "rare": [
+    "flora_grazor"
+   ],
+   "mark": "white flower ring round the altar hill",
+   "why": "Flora-Grazor is the rare sight here",
+   "respawn_min": 4
+  },
+  {
+   "id": "vv_eastbank",
+   "name": "Eastbank Copse",
+   "land": "verdant_vale",
+   "x": 362,
+   "z": 343,
+   "r": 150,
+   "levels": [
+    8,
+    12
+   ],
+   "kind": "wood",
+   "beasts": [
+    "bramlet",
+    "teelo",
+    "ewerlin",
+    "vaultail",
+    "hushling"
+   ],
+   "rare": [
+    "amphorel"
+   ],
+   "mark": "a line of pollard willows",
+   "why": "Amphorel is the rare sight here",
+   "respawn_min": 4
+  },
+  {
+   "id": "vv_downs",
+   "name": "South Downs",
+   "land": "verdant_vale",
+   "x": 127,
+   "z": 735,
+   "r": 150,
+   "levels": [
+    8,
+    12
+   ],
+   "kind": "meadow",
+   "beasts": [
+    "vaultail",
+    "warrenok",
+    "harrowell",
+    "umbrel",
+    "wispen"
+   ],
+   "rare": [
+    "ignirath"
+   ],
+   "mark": "chalk cuttings on the slopes",
+   "why": "Ignirath is the rare sight here",
+   "respawn_min": 4
+  },
+  {
+   "id": "vv_ledges",
+   "name": "Mesa Ledges",
+   "land": "verdant_vale",
+   "x": 182,
+   "z": -74,
+   "r": 150,
+   "levels": [
+    15,
+    19
+   ],
+   "kind": "highland",
+   "beasts": [
+    "vaultail",
+    "warrenok",
+    "flora_grazor",
+    "umbrel",
+    "hushling"
+   ],
+   "rare": [
+    "ignirath",
+    "amphorel"
+   ],
+   "mark": "the mesa waterfall and red ledges",
+   "why": "Ignirath is the rare sight here",
+   "respawn_min": 5
+  },
+  {
+   "id": "vv_cistern",
+   "name": "Old Cistern Heights",
+   "land": "verdant_vale",
+   "x": 222,
+   "z": -198,
+   "r": 93,
+   "levels": [
+    21,
+    25
+   ],
+   "kind": "highland",
+   "beasts": [
+    "umbrel",
+    "granavel",
+    "hushling",
+    "wispen"
+   ],
+   "rare": [
+    "cisternel",
+    "ignavarr"
+   ],
+   "mark": "broken aqueduct arches",
+   "why": "Cisternel is the rare sight here",
+   "respawn_min": 5
+  },
+  {
+   "id": "ml_eastmere",
+   "name": "East Mere",
+   "land": "mirror_lakes",
+   "x": -310,
+   "z": 511,
+   "r": 150,
+   "levels": [
+    8,
+    12
+   ],
+   "kind": "shore",
+   "beasts": [
+    "silgrit",
+    "teelo",
+    "zimmer",
+    "shinglop",
+    "glubbit"
+   ],
+   "rare": [
+    "dabble"
+   ],
+   "mark": "reed beds and the ferrier lamps",
+   "why": "Dabble is the rare sight here",
+   "respawn_min": 3
+  },
+  {
+   "id": "ml_shallows",
+   "name": "Bell Shallows",
+   "land": "mirror_lakes",
+   "x": -506,
+   "z": 273,
+   "r": 150,
+   "levels": [
+    15,
+    19
+   ],
+   "kind": "shore",
+   "beasts": [
+    "silgrit",
+    "glubbit",
+    "zimmer",
+    "dabble",
+    "salvine"
+   ],
+   "rare": [
+    "amphorel",
+    "veyla"
+   ],
+   "mark": "the drowned bell tower",
+   "why": "Amphorel is the rare sight here",
+   "respawn_min": 4
+  },
+  {
+   "id": "ml_ferry",
+   "name": "Ferry Flats",
+   "land": "mirror_lakes",
+   "x": -761,
+   "z": 361,
+   "r": 150,
+   "levels": [
+    22,
+    26
+   ],
+   "kind": "marsh",
+   "beasts": [
+    "raskjaw",
+    "vellaquin",
+    "basaltide"
+   ],
+   "rare": [
+    "veyla"
+   ],
+   "mark": "mooring posts with blue rags",
+   "why": "Veyla is the rare sight here",
+   "respawn_min": 4
+  },
+  {
+   "id": "ml_northmere",
+   "name": "North Mere",
+   "land": "mirror_lakes",
+   "x": -473,
+   "z": 74,
+   "r": 150,
+   "levels": [
+    15,
+    19
+   ],
+   "kind": "shore",
+   "beasts": [
+    "dabble",
+    "salvine",
+    "raskjaw",
+    "skarne",
+    "basaltide"
+   ],
+   "rare": [
+    "vellaquin"
+   ],
+   "mark": "black basalt steps into the water",
+   "why": "Vellaquin is the rare sight here",
+   "respawn_min": 5
+  },
+  {
+   "id": "ml_farshore",
+   "name": "Panacea Banks",
+   "land": "mirror_lakes",
+   "x": -782,
+   "z": 650,
+   "r": 150,
+   "levels": [
+    22,
+    26
+   ],
+   "kind": "marsh",
+   "beasts": [
+    "veyla",
+    "raskjaw",
+    "skarne",
+    "basaltide",
+    "vellaquin"
+   ],
+   "rare": [
+    "panacell",
+    "cisternel"
+   ],
+   "mark": "healing-moss banks, green glow at night",
+   "why": "Panacell is the rare sight here",
+   "respawn_min": 5
+  },
+  {
+   "id": "ml_glass",
+   "name": "The Glass Flats",
+   "land": "mirror_lakes",
+   "x": -747,
+   "z": 909,
+   "r": 150,
+   "levels": [
+    22,
+    26
+   ],
+   "kind": "shore",
+   "beasts": [
+    "skarne",
+    "basaltide",
+    "vellaquin",
+    "veyla",
+    "raskjaw"
+   ],
+   "rare": [
+    "glassvane",
+    "panacell"
+   ],
+   "mark": "mirror-flat mud with standing crystals",
+   "why": "Glassvane is the rare sight here",
+   "respawn_min": 6
+  },
+  {
+   "id": "ww_birchgate",
+   "name": "Birch Gate",
+   "land": "whisperwood",
+   "x": 346,
+   "z": 543,
+   "r": 150,
+   "levels": [
+    8,
+    12
+   ],
+   "kind": "wood",
+   "beasts": [
+    "dampling",
+    "gribble",
+    "knockell",
+    "wispen",
+    "sonnel"
+   ],
+   "rare": [
+    "umbrel"
+   ],
+   "mark": "two leaning birches over the road",
+   "why": "Umbrel is the rare sight here",
+   "respawn_min": 3
+  },
+  {
+   "id": "ww_hollowlog",
+   "name": "Sleeper Glade",
+   "land": "whisperwood",
+   "x": 594,
+   "z": 652,
+   "r": 150,
+   "levels": [
+    15,
+    19
+   ],
+   "kind": "wood",
+   "beasts": [
+    "dampling",
+    "gribble",
+    "knockell",
+    "hushling",
+    "sonnel"
+   ],
+   "rare": [
+    "nettix"
+   ],
+   "mark": "the fallen giant tree",
+   "why": "Nettix is the rare sight here",
+   "respawn_min": 4
+  },
+  {
+   "id": "ww_bough",
+   "name": "Lantern Walk",
+   "land": "whisperwood",
+   "x": 932,
+   "z": 430,
+   "r": 150,
+   "levels": [
+    22,
+    26
+   ],
+   "kind": "wood",
+   "beasts": [
+    "hushling",
+    "nettix",
+    "umbrel",
+    "wispen",
+    "trunkcoil"
+   ],
+   "rare": [
+    "slimarch"
+   ],
+   "mark": "lamps hung in the branches",
+   "why": "Slimarch is the rare sight here",
+   "respawn_min": 4
+  },
+  {
+   "id": "ww_mossway",
+   "name": "Mossway",
+   "land": "whisperwood",
+   "x": 649,
+   "z": 344,
+   "r": 150,
+   "levels": [
+    15,
+    19
+   ],
+   "kind": "wood",
+   "beasts": [
+    "knockell",
+    "nettix",
+    "umbrel",
+    "hushling",
+    "slimarch"
+   ],
+   "rare": [
+    "trunkcoil"
+   ],
+   "mark": "moss arches and a dry stream bed",
+   "why": "Trunkcoil is the rare sight here",
+   "respawn_min": 4
+  },
+  {
+   "id": "ww_websedge",
+   "name": "Webbed Rise",
+   "land": "whisperwood",
+   "x": 435,
+   "z": 154,
+   "r": 150,
+   "levels": [
+    15,
+    19
+   ],
+   "kind": "deepwood",
+   "beasts": [
+    "nettix",
+    "umbrel",
+    "slimarch",
+    "trunkcoil",
+    "hushling"
+   ],
+   "rare": [
+    "eldroot",
+    "sonnavar"
+   ],
+   "mark": "silk strung between dead pines",
+   "why": "Eldroot is the rare sight here",
+   "respawn_min": 5
+  },
+  {
+   "id": "ww_underring",
+   "name": "Ringshade",
+   "land": "whisperwood",
+   "x": 626,
+   "z": 67,
+   "r": 150,
+   "levels": [
+    22,
+    26
+   ],
+   "kind": "deepwood",
+   "beasts": [
+    "trunkcoil",
+    "slimarch",
+    "nettix",
+    "vashqar",
+    "umbrel"
+   ],
+   "rare": [
+    "morwarden",
+    "sonnavar"
+   ],
+   "mark": "black-trunked trees under the ring cliff",
+   "why": "Morwarden is the rare sight here",
+   "respawn_min": 6
+  },
+  {
+   "id": "ww_rootdeep",
+   "name": "Rootdeep",
+   "land": "whisperwood",
+   "x": 767,
+   "z": 897,
+   "r": 150,
+   "levels": [
+    22,
+    26
+   ],
+   "kind": "deepwood",
+   "beasts": [
+    "umbrel",
+    "slimarch",
+    "trunkcoil",
+    "hushling",
+    "nettix"
+   ],
+   "rare": [
+    "eldroot",
+    "sonnavar"
+   ],
+   "mark": "roots arching higher than a person",
+   "why": "Eldroot is the rare sight here",
+   "respawn_min": 5
+  },
+  {
+   "id": "sk_shellsteps",
+   "name": "Shell Steps",
+   "land": "sunken_coast",
+   "x": 26,
+   "z": 921,
+   "r": 150,
+   "levels": [
+    15,
+    19
+   ],
+   "kind": "shore",
+   "beasts": [
+    "cobblet",
+    "squibb",
+    "medupe",
+    "paddon"
+   ],
+   "rare": [
+    "flickit"
+   ],
+   "mark": "a stair of bleached shells",
+   "why": "Flickit is the rare sight here",
+   "respawn_min": 3
+  },
+  {
+   "id": "sk_harbour",
+   "name": "Harbour Sands",
+   "land": "sunken_coast",
+   "x": 211,
+   "z": 1175,
+   "r": 150,
+   "levels": [
+    22,
+    26
+   ],
+   "kind": "shore",
+   "beasts": [
+    "squibb",
+    "flickit",
+    "medupe",
+    "paddon",
+    "zallus"
+   ],
+   "rare": [
+    "sailbrim",
+    "cobblet"
+   ],
+   "mark": "striped mooring poles",
+   "why": "Sailbrim is the rare sight here",
+   "respawn_min": 4
+  },
+  {
+   "id": "sk_saltpans",
+   "name": "Salt Pans",
+   "land": "sunken_coast",
+   "x": -152,
+   "z": 1164,
+   "r": 150,
+   "levels": [
+    15,
+    19
+   ],
+   "kind": "shore",
+   "beasts": [
+    "paddon",
+    "medupe",
+    "squibb",
+    "cobblet"
+   ],
+   "rare": [
+    "flickit"
+   ],
+   "mark": "white evaporation squares",
+   "why": "Flickit is the rare sight here",
+   "respawn_min": 5
+  },
+  {
+   "id": "sk_gull",
+   "name": "Gullwrack",
+   "land": "sunken_coast",
+   "x": 425,
+   "z": 991,
+   "r": 150,
+   "levels": [
+    15,
+    19
+   ],
+   "kind": "shore",
+   "beasts": [
+    "squibb",
+    "cobblet",
+    "flickit",
+    "medupe"
+   ],
+   "rare": [
+    "paddon"
+   ],
+   "mark": "heaps of broken hulls",
+   "why": "Paddon is the rare sight here",
+   "respawn_min": 5
+  },
+  {
+   "id": "sk_breakers",
+   "name": "Breaker Shelf",
+   "land": "sunken_coast",
+   "x": -527,
+   "z": 1093,
+   "r": 150,
+   "levels": [
+    15,
+    19
+   ],
+   "kind": "reef",
+   "beasts": [
+    "cobblet",
+    "squibb",
+    "flickit",
+    "medupe"
+   ],
+   "rare": [
+    "paddon"
+   ],
+   "mark": "a tide channel crossed on stones",
+   "why": "Paddon is the rare sight here",
+   "respawn_min": 5
+  },
+  {
+   "id": "sk_eastreef",
+   "name": "Atoll Reach",
+   "land": "sunken_coast",
+   "x": 244,
+   "z": 1352,
+   "r": 105,
+   "levels": [
+    29,
+    33
+   ],
+   "kind": "reef",
+   "beasts": [
+    "clangour",
+    "marauk",
+    "reefknock",
+    "archelisk",
+    "zallus"
+   ],
+   "rare": [
+    "curiole"
+   ],
+   "mark": "a green-lit line of coral stacks",
+   "why": "Curiole is the rare sight here",
+   "respawn_min": 6
+  },
+  {
+   "id": "sk_drowned",
+   "name": "Drowned Quarter",
+   "land": "sunken_coast",
+   "x": 233,
+   "z": 1357,
+   "r": 65,
+   "levels": [
+    36,
+    40
+   ],
+   "kind": "reef",
+   "beasts": [
+    "marauk",
+    "reefknock",
+    "archelisk",
+    "clangour",
+    "zallus"
+   ],
+   "rare": [
+    "campanox",
+    "atollar"
+   ],
+   "mark": "roof ridges and bell posts above the mud",
+   "why": "Campanox is the rare sight here",
+   "respawn_min": 6
+  },
+  {
+   "id": "gf_stilt",
+   "name": "Stiltfields",
+   "land": "gloomfen",
+   "x": -893,
+   "z": 169,
+   "r": 150,
+   "levels": [
+    22,
+    26
+   ],
+   "kind": "marsh",
+   "beasts": [
+    "blorp",
+    "sluve",
+    "whindle",
+    "mudpin",
+    "nettix"
+   ],
+   "rare": [
+    "mimbry"
+   ],
+   "mark": "stilt walks and fish traps",
+   "why": "Mimbry is the rare sight here",
+   "respawn_min": 3
+  },
+  {
+   "id": "gf_leanlight",
+   "name": "Lampmire",
+   "land": "gloomfen",
+   "x": -1120,
+   "z": 41,
+   "r": 150,
+   "levels": [
+    29,
+    33
+   ],
+   "kind": "marsh",
+   "beasts": [
+    "sluve",
+    "whindle",
+    "mudpin",
+    "mimbry",
+    "snagrel"
+   ],
+   "rare": [
+    "gauntle"
+   ],
+   "mark": "a chain of green marsh lamps",
+   "why": "Gauntle is the rare sight here",
+   "respawn_min": 4
+  },
+  {
+   "id": "gf_sunkrow",
+   "name": "Sunken Row",
+   "land": "gloomfen",
+   "x": -751,
+   "z": -147,
+   "r": 150,
+   "levels": [
+    22,
+    26
+   ],
+   "kind": "marsh",
+   "beasts": [
+    "mimbry",
+    "snagrel",
+    "gauntle",
+    "bellurk",
+    "whindle"
+   ],
+   "rare": [
+    "sluve"
+   ],
+   "mark": "crooked grave posts",
+   "why": "Sluve is the rare sight here",
+   "respawn_min": 5
+  },
+  {
+   "id": "gf_rot",
+   "name": "Rotwood",
+   "land": "gloomfen",
+   "x": -1196,
+   "z": -214,
+   "r": 150,
+   "levels": [
+    36,
+    40
+   ],
+   "kind": "deadwood",
+   "beasts": [
+    "gauntle",
+    "bellurk",
+    "sluvereth",
+    "quagclaw",
+    "snagrel",
+    "hollavoc",
+    "miasmaw"
+   ],
+   "rare": [
+    "grimharn",
+    "morblight"
+   ],
+   "mark": "white dead trees, all leaning one way",
+   "why": "Grimharn is the rare sight here",
+   "respawn_min": 5
+  },
+  {
+   "id": "gf_blackmaw",
+   "name": "Blackmaw Reach",
+   "land": "gloomfen",
+   "x": -1018,
+   "z": -426,
+   "r": 150,
+   "levels": [
+    29,
+    33
+   ],
+   "kind": "deadwood",
+   "beasts": [
+    "sluvereth",
+    "quagclaw",
+    "grimharn",
+    "morblight",
+    "bellurk"
+   ],
+   "rare": [
+    "snagrel"
+   ],
+   "mark": "yellow haze and bone stakes",
+   "why": "Snagrel is the rare sight here",
+   "respawn_min": 6
+  },
+  {
+   "id": "sd_ribs",
+   "name": "Rib Sands",
+   "land": "sunscar_dunes",
+   "x": 929,
+   "z": 202,
+   "r": 150,
+   "levels": [
+    22,
+    26
+   ],
+   "kind": "dune",
+   "beasts": [
+    "jerrik",
+    "rollek",
+    "prickwin",
+    "lurrik",
+    "mirrit"
+   ],
+   "rare": [
+    "humra"
+   ],
+   "mark": "the giant ribs",
+   "why": "Humra is the rare sight here",
+   "respawn_min": 3
+  },
+  {
+   "id": "sd_glassrise",
+   "name": "Orrery Flats",
+   "land": "sunscar_dunes",
+   "x": 862,
+   "z": -27,
+   "r": 150,
+   "levels": [
+    22,
+    26
+   ],
+   "kind": "dune",
+   "beasts": [
+    "prickwin",
+    "lurrik",
+    "mirrit",
+    "humra",
+    "carrog"
+   ],
+   "rare": [
+    "sandrel"
+   ],
+   "mark": "the sunk observatory lens",
+   "why": "Sandrel is the rare sight here",
+   "respawn_min": 4
+  },
+  {
+   "id": "sd_cairnwadi",
+   "name": "Dry Wadi",
+   "land": "sunscar_dunes",
+   "x": 1263,
+   "z": 341,
+   "r": 150,
+   "levels": [
+    29,
+    33
+   ],
+   "kind": "canyon",
+   "beasts": [
+    "prickwin",
+    "humra",
+    "carrog",
+    "lurrik",
+    "tumbarok"
+   ],
+   "rare": [
+    "sandrel"
+   ],
+   "mark": "a dry riverbed with red flags",
+   "why": "Sandrel is the rare sight here",
+   "respawn_min": 4
+  },
+  {
+   "id": "sd_sunwell",
+   "name": "Sunwell Pans",
+   "land": "sunscar_dunes",
+   "x": 1204,
+   "z": 40,
+   "r": 150,
+   "levels": [
+    29,
+    33
+   ],
+   "kind": "dune",
+   "beasts": [
+    "mirrit",
+    "humra",
+    "carrog",
+    "sandrel",
+    "tumbarok"
+   ],
+   "rare": [
+    "jerrakan"
+   ],
+   "mark": "cracked white pan with well poles",
+   "why": "Jerrakan is the rare sight here",
+   "respawn_min": 4
+  },
+  {
+   "id": "sd_obelisk",
+   "name": "Obelisk Field",
+   "land": "sunscar_dunes",
+   "x": 1238,
+   "z": -238,
+   "r": 150,
+   "levels": [
+    29,
+    33
+   ],
+   "kind": "dune",
+   "beasts": [
+    "sandrel",
+    "tumbarok",
+    "jerrakan",
+    "basqira",
+    "carrog"
+   ],
+   "rare": [
+    "miravel",
+    "vaultorn"
+   ],
+   "mark": "half-buried obelisks",
+   "why": "Miravel is the rare sight here",
+   "respawn_min": 5
+  },
+  {
+   "id": "sd_kingsdry",
+   "name": "The Burnt Erg",
+   "land": "sunscar_dunes",
+   "x": 901,
+   "z": -327,
+   "r": 150,
+   "levels": [
+    29,
+    33
+   ],
+   "kind": "dune",
+   "beasts": [
+    "basqira",
+    "miravel",
+    "tumbarok",
+    "sandrel",
+    "carrog"
+   ],
+   "rare": [
+    "vaultorn"
+   ],
+   "mark": "black sand streaks and dead palms",
+   "why": "Vaultorn is the rare sight here",
+   "respawn_min": 6
+  },
+  {
+   "id": "sc_mast",
+   "name": "Mast Slopes",
+   "land": "stormcrest",
+   "x": -82,
+   "z": -209,
+   "r": 150,
+   "levels": [
+    16,
+    18
+   ],
+   "kind": "highland",
+   "beasts": [
+    "vaultail",
+    "skarne",
+    "vashqar"
+   ],
+   "rare": [
+    "skarne"
+   ],
+   "mark": "the humming masts",
+   "why": "first crag beasts; charged ore",
+   "respawn_min": 4
+  },
+  {
+   "id": "sc_spark",
+   "name": "Sparkfields",
+   "land": "stormcrest",
+   "x": 118,
+   "z": -445,
+   "r": 150,
+   "levels": [
+    22,
+    26
+   ],
+   "kind": "highland",
+   "beasts": [
+    "skirl",
+    "tiklet",
+    "flurra",
+    "hollopip",
+    "kettlit"
+   ],
+   "rare": [
+    "zappeg"
+   ],
+   "mark": "lightning-split trees",
+   "why": "Zappeg is the rare sight here",
+   "respawn_min": 4
+  },
+  {
+   "id": "sc_gale",
+   "name": "Galecrest Shoulder",
+   "land": "stormcrest",
+   "x": -141,
+   "z": -565,
+   "r": 150,
+   "levels": [
+    22,
+    26
+   ],
+   "kind": "highland",
+   "beasts": [
+    "flurra",
+    "hollopip",
+    "kettlit",
+    "gustle",
+    "skirl"
+   ],
+   "rare": [
+    "zappeg"
+   ],
+   "mark": "red wind socks on poles",
+   "why": "Zappeg is the rare sight here",
+   "respawn_min": 4
+  },
+  {
+   "id": "sc_westcrag",
+   "name": "Ravock Crags",
+   "land": "stormcrest",
+   "x": -454,
+   "z": -254,
+   "r": 150,
+   "levels": [
+    22,
+    26
+   ],
+   "kind": "crag",
+   "beasts": [
+    "tiklet",
+    "kettlit",
+    "gustle",
+    "skirl",
+    "flurra"
+   ],
+   "rare": [
+    "vashqar"
+   ],
+   "mark": "black nest ledges",
+   "why": "Vashqar is the rare sight here",
+   "respawn_min": 4
+  },
+  {
+   "id": "sc_skyroad",
+   "name": "Sky Road Heights",
+   "land": "stormcrest",
+   "x": -171,
+   "z": -763,
+   "r": 99,
+   "levels": [
+    29,
+    33
+   ],
+   "kind": "crag",
+   "beasts": [
+    "ravock",
+    "tarrigan",
+    "skirlamar",
+    "gustle",
+    "kettlit"
+   ],
+   "rare": [
+    "nimbray"
+   ],
+   "mark": "the broken bridge",
+   "why": "Nimbray is the rare sight here",
+   "respawn_min": 5
+  },
+  {
+   "id": "sc_anvil",
+   "name": "The Anvil",
+   "land": "stormcrest",
+   "x": -167,
+   "z": -768,
+   "r": 59,
+   "levels": [
+    44,
+    48
+   ],
+   "kind": "peak",
+   "beasts": [
+    "skirlamar",
+    "dynashell",
+    "ravock",
+    "squeel"
+   ],
+   "rare": [
+    "fulmigor",
+    "vantorix"
+   ],
+   "mark": "bare scorched rock and standing rods",
+   "why": "Fulmigor is the rare sight here",
+   "respawn_min": 6
+  },
+  {
+   "id": "fv_cairn",
+   "name": "Cairn Fields",
+   "land": "frostveil",
+   "x": -401,
+   "z": -619,
+   "r": 150,
+   "levels": [
+    29,
+    33
+   ],
+   "kind": "snow",
+   "beasts": [
+    "rimeburr",
+    "gelipeep",
+    "ringlit",
+    "rimelid",
+    "furrowmaw"
+   ],
+   "rare": [
+    "narvisk"
+   ],
+   "mark": "stone cairns with flags",
+   "why": "Narvisk is the rare sight here",
+   "respawn_min": 3
+  },
+  {
+   "id": "fv_bluewood",
+   "name": "Bluepine Hollow",
+   "land": "frostveil",
+   "x": -688,
+   "z": -510,
+   "r": 150,
+   "levels": [
+    29,
+    33
+   ],
+   "kind": "snow",
+   "beasts": [
+    "ringlit",
+    "rimelid",
+    "furrowmaw",
+    "narvisk",
+    "borealin"
+   ],
+   "rare": [
+    "rimeburr"
+   ],
+   "mark": "blue pines and sled runners",
+   "why": "Rimeburr is the rare sight here",
+   "respawn_min": 4
+  },
+  {
+   "id": "fv_stillfall",
+   "name": "Still Cascade",
+   "land": "frostveil",
+   "x": -535,
+   "z": -848,
+   "r": 150,
+   "levels": [
+    36,
+    40
+   ],
+   "kind": "ice",
+   "beasts": [
+    "narvisk",
+    "borealin",
+    "niveth",
+    "floestoke",
+    "tethrane"
+   ],
+   "rare": [
+    "thawbok"
+   ],
+   "mark": "the frozen fall",
+   "why": "Thawbok is the rare sight here",
+   "respawn_min": 4
+  },
+  {
+   "id": "fv_hollowice",
+   "name": "Whitebacks",
+   "land": "frostveil",
+   "x": -176,
+   "z": -957,
+   "r": 150,
+   "levels": [
+    36,
+    40
+   ],
+   "kind": "ice",
+   "beasts": [
+    "tethrane",
+    "thawbok",
+    "niveth",
+    "borealin",
+    "furrowmaw"
+   ],
+   "rare": [
+    "rimelid"
+   ],
+   "mark": "a ridge of blue ice teeth",
+   "why": "Rimelid is the rare sight here",
+   "respawn_min": 5
+  },
+  {
+   "id": "fv_highshrine",
+   "name": "Snowhold Heights",
+   "land": "frostveil",
+   "x": -547,
+   "z": -1111,
+   "r": 150,
+   "levels": [
+    43,
+    47
+   ],
+   "kind": "peak",
+   "beasts": [
+    "thawbok",
+    "tethrane",
+    "auroweft",
+    "floestoke",
+    "narvisk"
+   ],
+   "rare": [
+    "glacimaw",
+    "morrayne"
+   ],
+   "mark": "tall prayer poles",
+   "why": "Glacimaw is the rare sight here",
+   "respawn_min": 6
+  },
+  {
+   "id": "fv_farice",
+   "name": "The Last Shelf",
+   "land": "frostveil",
+   "x": -946,
+   "z": -814,
+   "r": 150,
+   "levels": [
+    36,
+    40
+   ],
+   "kind": "ice",
+   "beasts": [
+    "thawbok",
+    "tethrane",
+    "furrowmaw",
+    "rimelid",
+    "narvisk"
+   ],
+   "rare": [
+    "borealin"
+   ],
+   "mark": "a wall of cracked ice with one stair",
+   "why": "Borealin is the rare sight here",
+   "respawn_min": 6
+  },
+  {
+   "id": "cl_embergate",
+   "name": "Ember Gate Flats",
+   "land": "cinderlands",
+   "x": 318,
+   "z": -696,
+   "r": 150,
+   "levels": [
+    29,
+    33
+   ],
+   "kind": "ash",
+   "beasts": [
+    "flowlet",
+    "pumiro",
+    "sootick"
+   ],
+   "rare": [
+    "ignavarr"
+   ],
+   "mark": "a line of warden braziers",
+   "why": "Ignavarr is the rare sight here",
+   "respawn_min": 3
+  },
+  {
+   "id": "cl_slag",
+   "name": "Slag Run",
+   "land": "cinderlands",
+   "x": 749,
+   "z": -581,
+   "r": 150,
+   "levels": [
+    36,
+    40
+   ],
+   "kind": "lava",
+   "beasts": [
+    "ashmaw",
+    "cindle",
+    "porpyre",
+    "slagor",
+    "flowlet"
+   ],
+   "rare": [
+    "fumara"
+   ],
+   "mark": "cooled flows like rope",
+   "why": "Fumara is the rare sight here",
+   "respawn_min": 5
+  },
+  {
+   "id": "cl_forge",
+   "name": "Forge Road",
+   "land": "cinderlands",
+   "x": 372,
+   "z": -1047,
+   "r": 150,
+   "levels": [
+    36,
+    40
+   ],
+   "kind": "ash",
+   "beasts": [
+    "porpyre",
+    "slagor",
+    "fumara",
+    "flowlet",
+    "pumiro"
+   ],
+   "rare": [
+    "sootick"
+   ],
+   "mark": "toppled iron statues",
+   "why": "Sootick is the rare sight here",
+   "respawn_min": 5
+  },
+  {
+   "id": "cl_calder",
+   "name": "Ringfire",
+   "land": "cinderlands",
+   "x": 978,
+   "z": -984,
+   "r": 102,
+   "levels": [
+    50,
+    54
+   ],
+   "kind": "lava",
+   "beasts": [
+    "slagor",
+    "obsidune",
+    "cindrel",
+    "forgrun",
+    "porpyre"
+   ],
+   "rare": [
+    "pyrelle",
+    "calderax"
+   ],
+   "mark": "a ring of broken rock lit orange from within",
+   "why": "Pyrelle is the rare sight here",
+   "respawn_min": 6
+  },
+  {
+   "id": "cl_northburn",
+   "name": "The White Burn",
+   "land": "cinderlands",
+   "x": 984,
+   "z": -985,
+   "r": 61,
+   "levels": [
+    54,
+    58
+   ],
+   "kind": "ash",
+   "beasts": [
+    "slagor",
+    "obsidune",
+    "forgrun",
+    "cindrel",
+    "pyrelle"
+   ],
+   "rare": [
+    "calderax"
+   ],
+   "mark": "bone-white ash and charred masts",
+   "why": "Calderax is the rare sight here",
+   "respawn_min": 6
+  },
+  {
+   "id": "hd_gatefloor",
+   "name": "Glowmouth",
+   "land": "hollow_deep",
+   "x": 314,
+   "z": -97,
+   "r": 150,
+   "levels": [
+    41,
+    45
+   ],
+   "kind": "cavern",
+   "beasts": [
+    "delvin",
+    "squeel",
+    "lumlet",
+    "prismet",
+    "delvarok"
+   ],
+   "rare": [
+    "palefin"
+   ],
+   "mark": "the warden gate in the ring cliff",
+   "why": "Palefin is the rare sight here",
+   "respawn_min": 3
+  },
+  {
+   "id": "hd_organ",
+   "name": "Organ Galleries",
+   "land": "hollow_deep",
+   "x": 540,
+   "z": -136,
+   "r": 150,
+   "levels": [
+    45,
+    49
+   ],
+   "kind": "cavern",
+   "beasts": [
+    "squeel",
+    "lumlet",
+    "prismet",
+    "palefin",
+    "delvarok"
+   ],
+   "rare": [
+    "somnyx",
+    "dirgebell"
+   ],
+   "mark": "the crystal organ",
+   "why": "Somnyx is the rare sight here",
+   "respawn_min": 5
+  },
+  {
+   "id": "hd_stair",
+   "name": "Stair Shelf",
+   "land": "hollow_deep",
+   "x": 385,
+   "z": -347,
+   "r": 150,
+   "levels": [
+    48,
+    52
+   ],
+   "kind": "cavern",
+   "beasts": [
+    "delvarok",
+    "somnyx",
+    "dirgebell",
+    "prismet",
+    "lumivra"
+   ],
+   "rare": [
+    "skulkrab"
+   ],
+   "mark": "the winding stair",
+   "why": "Skulkrab is the rare sight here",
+   "respawn_min": 5
+  },
+  {
+   "id": "hd_mirrorpool",
+   "name": "Blind Lake",
+   "land": "hollow_deep",
+   "x": 576,
+   "z": -375,
+   "r": 150,
+   "levels": [
+    52,
+    56
+   ],
+   "kind": "cavern",
+   "beasts": [
+    "delvarok",
+    "dirgebell",
+    "skulkrab",
+    "lumivra",
+    "prismarch",
+    "gravemaul"
+   ],
+   "rare": [
+    "aubade",
+    "umbrant"
+   ],
+   "mark": "a still black lake",
+   "why": "Aubade is the rare sight here",
+   "respawn_min": 6
+  },
+  {
+   "id": "vv_fallows",
+   "name": "Long Fallows",
+   "land": "verdant_vale",
+   "x": -243,
+   "z": 126,
+   "r": 150,
+   "levels": [
+    8,
+    12
+   ],
+   "kind": "meadow",
+   "beasts": [
+    "bramlet",
+    "ignis",
+    "vaultail",
+    "ewerlin",
+    "sowkin"
+   ],
+   "rare": [
+    "flora_grazor"
+   ],
+   "mark": "grass grown over old furrows",
+   "why": "wide hunting room with space to circle a beast",
+   "respawn_min": 5
+  },
+  {
+   "id": "ww_eastdeep",
+   "name": "Eastern Deeps",
+   "land": "whisperwood",
+   "x": 1030,
+   "z": 664,
+   "r": 150,
+   "levels": [
+    22,
+    26
+   ],
+   "kind": "deepwood",
+   "beasts": [
+    "trunkcoil",
+    "slimarch",
+    "umbrel",
+    "nettix",
+    "hushling"
+   ],
+   "rare": [
+    "eldroot"
+   ],
+   "mark": "trunks wrapped in pale moss",
+   "why": "wide hunting room with space to circle a beast",
+   "respawn_min": 5
+  },
+  {
+   "id": "ml_reedsea",
+   "name": "Reed Sea",
+   "land": "mirror_lakes",
+   "x": -1033,
+   "z": 652,
+   "r": 150,
+   "levels": [
+    27,
+    31
+   ],
+   "kind": "marsh",
+   "beasts": [
+    "vellaquin",
+    "basaltide",
+    "glassvane"
+   ],
+   "rare": [
+    "panacell"
+   ],
+   "mark": "reeds taller than a person",
+   "why": "wide hunting room with space to circle a beast",
+   "respawn_min": 5
+  },
+  {
+   "id": "ml_southwater",
+   "name": "Southwater Isles",
+   "land": "mirror_lakes",
+   "x": -513,
+   "z": 641,
+   "r": 150,
+   "levels": [
+    15,
+    19
+   ],
+   "kind": "shore",
+   "beasts": [
+    "raskjaw",
+    "salvine",
+    "dabble",
+    "basaltide",
+    "glubbit"
+   ],
+   "rare": [
+    "amphorel"
+   ],
+   "mark": "a chain of small green islands",
+   "why": "wide hunting room with space to circle a beast",
+   "respawn_min": 5
+  },
+  {
+   "id": "sk_westsand",
+   "name": "Westing Sands",
+   "land": "sunken_coast",
+   "x": -298,
+   "z": 864,
+   "r": 150,
+   "levels": [
+    9,
+    11
+   ],
+   "kind": "shore",
+   "beasts": [
+    "cobblet",
+    "squibb",
+    "flickit"
+   ],
+   "rare": [
+    "medupe"
+   ],
+   "mark": "a line of salt-bleached posts",
+   "why": "wide hunting room with space to circle a beast",
+   "respawn_min": 5
+  },
+  {
+   "id": "sd_south",
+   "name": "Caravan Skirts",
+   "land": "sunscar_dunes",
+   "x": 1140,
+   "z": -527,
+   "r": 150,
+   "levels": [
+    36,
+    40
+   ],
+   "kind": "dune",
+   "beasts": [
+    "basqira",
+    "jerrakan",
+    "tumbarok",
+    "carrog",
+    "humra"
+   ],
+   "rare": [
+    "obeliskar"
+   ],
+   "mark": "abandoned cart tracks",
+   "why": "wide hunting room with space to circle a beast",
+   "respawn_min": 5
+  },
+  {
+   "id": "gf_southsink",
+   "name": "South Sink",
+   "land": "gloomfen",
+   "x": -1141,
+   "z": 399,
+   "r": 150,
+   "levels": [
+    29,
+    33
+   ],
+   "kind": "marsh",
+   "beasts": [
+    "bellurk",
+    "snagrel",
+    "gauntle",
+    "mimbry",
+    "sluvereth"
+   ],
+   "rare": [
+    "grimharn"
+   ],
+   "mark": "drowned fence running into black water",
+   "why": "wide hunting room with space to circle a beast",
+   "respawn_min": 5
+  },
+  {
+   "id": "fv_westfell",
+   "name": "Longdrift",
+   "land": "frostveil",
+   "x": -44,
+   "z": -1241,
+   "r": 150,
+   "levels": [
+    43,
+    47
+   ],
+   "kind": "snow",
+   "beasts": [
+    "tethrane",
+    "thawbok",
+    "floestoke",
+    "narvisk",
+    "furrowmaw"
+   ],
+   "rare": [
+    "niveth"
+   ],
+   "mark": "wind-carved drifts and marker poles",
+   "why": "wide hunting room with space to circle a beast",
+   "respawn_min": 5
+  },
+  {
+   "id": "cl_sootfield",
+   "name": "Soot Terraces",
+   "land": "cinderlands",
+   "x": 876,
+   "z": -894,
+   "r": 150,
+   "levels": [
+    43,
+    47
+   ],
+   "kind": "ash",
+   "beasts": [
+    "porpyre",
+    "braidarm",
+    "ashmaw",
+    "cindle",
+    "slagor"
+   ],
+   "rare": [
+    "fumara"
+   ],
+   "mark": "stepped grey terraces",
+   "why": "wide hunting room with space to circle a beast",
+   "respawn_min": 5
+  },
+  {
+   "id": "sc_westfoot",
+   "name": "Wethertop",
+   "land": "stormcrest",
+   "x": -384,
+   "z": -43,
+   "r": 150,
+   "levels": [
+    16,
+    18
+   ],
+   "kind": "highland",
+   "beasts": [
+    "vaultail",
+    "skarne",
+    "vashqar"
+   ],
+   "rare": [
+    "skarne"
+   ],
+   "mark": "prayer ropes strung between rocks",
+   "why": "wide hunting room with space to circle a beast",
+   "respawn_min": 5
+  }
+ ],
+ "borders": [
+  {
+   "a": "cl_embergate",
+   "b": "hd_stair",
+   "what": "the Hollow ring cliff",
+   "natural": true
+  },
+  {
+   "a": "cl_slag",
+   "b": "hd_mirrorpool",
+   "what": "the Hollow ring cliff",
+   "natural": true
+  },
+  {
+   "a": "sc_spark",
+   "b": "hd_stair",
+   "what": "the Hollow ring cliff",
+   "natural": true
+  },
+  {
+   "a": "sd_kingsdry",
+   "b": "hd_mirrorpool",
+   "what": "the Hollow ring cliff",
+   "natural": true
+  },
+  {
+   "a": "sc_spark",
+   "b": "hd_gatefloor",
+   "what": "the Hollow ring cliff",
+   "natural": true
+  },
+  {
+   "a": "sd_kingsdry",
+   "b": "hd_organ",
+   "what": "the Hollow ring cliff",
+   "natural": true
+  },
+  {
+   "a": "vv_cistern",
+   "b": "hd_gatefloor",
+   "what": "the Hollow ring cliff",
+   "natural": true
+  },
+  {
+   "a": "sd_glassrise",
+   "b": "hd_organ",
+   "what": "the Hollow ring cliff",
+   "natural": true
+  },
+  {
+   "a": "vv_ledges",
+   "b": "hd_gatefloor",
+   "what": "the Hollow ring cliff",
+   "natural": true
+  },
+  {
+   "a": "ww_underring",
+   "b": "hd_organ",
+   "what": "the Hollow ring cliff",
+   "natural": true
+  },
+  {
+   "a": "cl_embergate",
+   "b": "hd_mirrorpool",
+   "what": "the Hollow ring cliff",
+   "natural": true
+  },
+  {
+   "a": "ww_websedge",
+   "b": "hd_gatefloor",
+   "what": "the Hollow ring cliff",
+   "natural": true
+  },
+  {
+   "a": "ww_websedge",
+   "b": "hd_organ",
+   "what": "the Hollow ring cliff",
+   "natural": true
+  }
+ ]
+}

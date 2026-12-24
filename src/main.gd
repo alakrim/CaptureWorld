@@ -126,6 +126,18 @@ func summon() -> void:
 	if player.companion and is_instance_valid(player.companion): player.companion.queue_free()
 	player.companion = null; var b := Game.active_beast(); if b.is_empty() or b.hp <= 0.0: return
 	var c := Beast.new(); c.owner_id = Net.me(); c.nid = -1000000; W.eco.add_child(c); var p := player.global_position + player.model.global_basis.x * (1.4 + float(DB.beasts[b.id].visual.size) * 0.62) - player.model.global_basis.z * (0.6 + maxf(0.0, float(DB.beasts[b.id].visual.size) - 1.6) * 1.1); p.y = W.height_at(p.x, p.z); c.setup(b, Beast.COMPANION, p); c.yaw = player.yaw; c.fell.connect(func(_a, _b): Game.toast.emit("%s cannot go on" % Game.bname(b), Color("#ffa090")); Game.add_bond(b, -2.0); _next_beast()); W.eco.beasts.append(c); player.companion = c; _arrive(c)
+## Another beast of the party takes over, in the middle of a fight too: it goes for the same foe. False when it cannot.
+func swap(i: int) -> bool:
+	if i < 0 or i >= Game.P.party.size() or i == int(Game.P.active) or player.busy or player.downed: return false
+	var b: Dictionary = Game.P.party[i]
+	if b.hp <= 0.0: Game.toast.emit("%s must rest first" % Game.bname(b), Color("#ffc0a0")); return false
+	if player.riding: player.dismount()
+	var was := player.companion; var foe: Beast = was.order_target if was and is_instance_valid(was) and is_instance_valid(was.order_target) else null
+	if was and is_instance_valid(was) and FX.one.on: FX.one.burst(was.mid(), Color(FXElements.COL[was.def.elements[0]][0]), 14, 1.2, 1.0)
+	Game.P.active = i; summon(); Sfx.play("whistle", 1.0, -8); player.gesture("point")
+	if foe and player.companion: _point(player.companion, foe)
+	Game.party_changed.emit()
+	return true
 # A companion steps out of light.
 func _arrive(c: Beast) -> void:
 	if not FX.one.on: return
@@ -203,6 +215,7 @@ func _process(dt: float) -> void:
 		if _biome_seen != "": banner(DB.biomes[b].name); Sfx.play("place_name", 1.0, -9)
 		_biome_seen = b
 		if not Game.P.biomes.has(b): Game.P.biomes[b] = true; Game.journal.emit("discover", b, 1, {}); Game.gain_xp(60)
+	_enter_ground(p)
 	if Game.altar != "" and not Game.altar in Game.P.get("altars", []): Game.P["altars"] = Game.P.get("altars", []) + [Game.altar]; Game.toast.emit("The altar notices you", Color("#a0fff0"))
 	if Game.altar != "": Game.journal.emit("reach", Game.altar, 1, {})
 	if Game.P.has("way") and Vector2(p.x - float(Game.P.way[0]), p.z - float(Game.P.way[1])).length() < 10.0:
@@ -210,6 +223,20 @@ func _process(dt: float) -> void:
 	var mark := Landmarks.near(p); if mark != "" and Game.find_landmark(mark): Game.toast.emit(Landmarks.by_id(mark).lore, Color("#f4e4c0"))
 	_find_use(p); _forage(p); _tutor()
 	for q in W.eco.near(p, 24.0): if q.kind != Beast.COMPANION and not Game.P.seen.has(q.data.id): Game.see(q.data.id)
+## A new hunting ground says its name and how strong its beasts are, once the Warden is well inside it.
+var _ground := ""
+var _ground_t := 0
+var _told := {}               # ground -> when it was last named
+func _enter_ground(p: Vector3) -> void:
+	var z := Atlas.at(p.x, p.z)
+	if z.id == _ground or z.id == "": _ground_t = 0; return
+	_ground_t += 1; if _ground_t < 6: return
+	var first := _ground == ""; _ground = z.id; _ground_t = 0
+	if first or W.headless or Time.get_ticks_msec() - int(_told.get(z.id, -200000)) < 120000: return
+	_told[z.id] = Time.get_ticks_msec(); var best := 1; for b in Game.P.party: best = maxi(best, int(b.level))
+	var hard := int(z.levels[0]) > best + 6
+	hud.name_ground(z.name, "Beasts of level %d to %d" % [int(z.levels[0]), int(z.levels[1])], hard)
+	if hard: Game.toast.emit("The beasts here are far stronger than yours", Color("#ff9c84")); Sfx.play("p_chase", 0.8, -14)
 func _find_use(p: Vector3) -> void:
 	_use = {}; hud.hint = ""; if player.busy or player.riding: return
 	if worn_out():      # beside a fire with nobody standing, the fire comes before conversation
@@ -306,11 +333,11 @@ func _talk(n: Dictionary) -> void:
 	if n.id == "npc_trader":
 		var line: String = Trade.LATE if Game.P.clock > Trade.UNTIL - 0.04 else Trade.GREET[(int(Game.P.day) / Trade.EVERY) % Trade.GREET.size()]
 		dialog.say(who, line, [["Barter", func(): menu.open("Trade")], ["Farewell"]]); return
-	for id in Game.P.quests: var q: Dictionary = DB.quest_by_id[id]; if q.giver == n.id and Game.quest_complete(id): dialog.say(who, q.done if q.done != "" else "Good. I had a feeling about you, and I am rarely glad about those.", [["Thank you", func(): Game.quest_turn_in(id)]], q.reward); return
+	for id in Game.P.quests: var q: Dictionary = DB.quest_by_id[id]; if q.giver == n.id and Game.quest_complete(id): dialog.say(who, q.done if q.done != "" else "Thank you!", [["Thank you", func(): Game.quest_turn_in(id)]], q.reward); return
 	for q in DB.quests: if q.giver == n.id and Game.quest_available(q): dialog.say(who, q.intro, [["I will do it", func(): Game.quest_start(q.id)], ["Not now"]]); return
-	for id in Game.P.quests: var q: Dictionary = DB.quest_by_id[id]; if q.giver == n.id: dialog.say(who, "Still working on \"%s\"? Take your time. The beasts do." % q.name, [["On my way"]]); return
-	if knocked: dialog.say(who, "Late to be knocking, Warden. Speak low, the village sleeps.", [["Good night"]]); return
-	dialog.say(who, {"npc_elder": "Sit by the fire a while. Things come closer when you stop chasing them.", "npc_smith": "Ore from the peaks, wood from the vale. Bring both and use my forge.", "npc_scout": "Storm on the crest means the big fliers are down low. Just so you know.", "npc_healer": "Feed them what they like. It is most of medicine."}[n.id], [["Farewell"]])
+	for id in Game.P.quests: var q: Dictionary = DB.quest_by_id[id]; if q.giver == n.id: dialog.say(who, Voices.waiting(n.id) % q.name, [["On my way"]]); return
+	if knocked: dialog.say(who, Voices.KNOCK[n.id], [["Good night"]]); return
+	dialog.say(who, Voices.small_talk(n.id), [["Farewell"]])
 func _altar() -> void:
 	var s := Game.altar; if Game.offer_at_altar(s): return
 	var boss := false; for id in Game.P.quests: var q: Dictionary = DB.quest_by_id[id]; for i in q.steps.size(): if q.steps[i].type == "echo" and q.steps[i].target == s and Game.P.quests[id].prog[i] < 1 and q.steps.slice(0, i).all(func(x): return Game.P.quests[id].prog[q.steps.find(x)] >= x.count): boss = true

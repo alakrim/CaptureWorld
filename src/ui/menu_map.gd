@@ -245,6 +245,23 @@ class Chart extends Control:
 			if kind == "task": words.append([p, "%d m" % int(q[0].distance_to(_xz(main.player.global_position))), 14, UI.bold()])
 			elif kind == "home" and not MenuMap.whole: words.append([p, "Hearthwall", 15, UI.display()])
 			elif kind == "found" and not MenuMap.whole: words.append([p, q[1], 14, UI.display()])
+		# the hunting grounds: how strong the beasts on each are, green, amber or red against the Warden's best, and its name close up
+		var best := 1
+		for b in Game.P.party: best = maxi(best, int(b.level))
+		for z in Atlas.all():
+			var gp := to(Vector2(z.x, z.z))
+			if not all.grow(-24).has_point(gp): continue
+			var lv := "%d-%d" % [int(z.levels[0]), int(z.levels[1])]
+			var col := Color("#2f6b2c") if int(z.levels[1]) <= best + 4 else (Color("#8a5a10") if int(z.levels[0]) <= best + 6 else Color("#9c2f22"))
+			var near: bool = not MenuMap.whole and Game.P.biomes.has(z.land)
+			var lsz := 17 if near else 13
+			var lw := UI.bold().get_string_size(lv, HORIZONTAL_ALIGNMENT_LEFT, -1, lsz).x
+			var nw: float = UI.body().get_string_size(z.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x if near else 0.0
+			var r := Rect2(gp - Vector2(maxf(lw, nw) * 0.5, 14), Vector2(maxf(lw, nw), 32 if near else 15))
+			if said.any(func(o): return o.intersects(r)): continue
+			said.append(r)
+			_word(gp, lv, lsz, col, UI.bold())
+			if near: _word(gp + Vector2(0, 15), z.name, 13, ink, UI.body())
 		# land names, spread out like a hand-lettered chart, stepping aside for the marks
 		var spaced := FontVariation.new()
 		spaced.base_font = UI.display()

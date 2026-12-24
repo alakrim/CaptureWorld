@@ -468,9 +468,10 @@ func _steer() -> Vector3:
 				if clear != Vector3.ZERO: return clear * rs * 0.8
 			# the place beside them turns only while they walk, so looking around does not send the companion circling
 			var way: float = target.model.global_basis.orthonormalized().get_euler().y
+			var pace: float = target.speed_now if "speed_now" in target else 0.0      # just called out in a fight it may still look to its foe
 			if _heel == INF: _heel = way
-			elif target.speed_now > 0.7: _heel = lerp_angle(_heel, way, minf(1.0, _dt * 2.6))
-			var fb := Basis(Vector3.UP, _heel); var tp: Vector3 = target.global_position + fb.x * (1.9 + model.radius() * 1.1) - fb.z * (0.6 + model.radius() * 0.8 + maxf(0.0, model.radius() - 1.1) * 1.6 + minf(target.speed_now, 8.0) * 0.16); var lens := get_viewport().get_camera_3d() if target is Player and owner_id == Net.me() else null
+			elif pace > 0.7: _heel = lerp_angle(_heel, way, minf(1.0, _dt * 2.6))
+			var fb := Basis(Vector3.UP, _heel); var tp: Vector3 = target.global_position + fb.x * (1.9 + model.radius() * 1.1) - fb.z * (0.6 + model.radius() * 0.8 + maxf(0.0, model.radius() - 1.1) * 1.6 + minf(pace, 8.0) * 0.16); var lens := get_viewport().get_camera_3d() if target is Player and owner_id == Net.me() else null
 			if lens:
 				# seen from the lens its place is beside the Warden or beyond, on the side away from the buttons
 				var fwd := Vector3(-lens.global_basis.z.x, 0, -lens.global_basis.z.z).normalized(); var right := fwd.cross(Vector3.UP)

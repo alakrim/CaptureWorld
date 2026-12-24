@@ -12,6 +12,7 @@ uniform sampler2D rockp_tex : filter_linear_mipmap, repeat_enable;
 uniform sampler2D height_tex : filter_nearest, repeat_disable;
 uniform float near_limit = 0.0;
 uniform float far_limit = 4000.0;
+uniform float soft = 0.92;     // as in prop_body
 uniform float moss = 0.0;      // wet rocks by the falls
 uniform float boulder = 0.0;   // 1: vertex colour is only light, turf creeps over the top by itself
 #include "res://shaders/hash.gdshaderinc"
@@ -23,7 +24,7 @@ float ground(vec2 xz) {
 	return mix(mix(hgt(i), hgt(i + ivec2(1, 0)), f.x), mix(hgt(i + ivec2(0, 1)), hgt(i + ivec2(1, 1)), f.x), f.y);
 }
 void vertex() {
-	vec3 o = MODEL_MATRIX[3].xyz; float d = distance(o.xz, player_pos.xz); VERTEX *= step(near_limit, d) * smoothstep(far_limit, far_limit * 0.92, d);
+	vec3 o = MODEL_MATRIX[3].xyz; float d = distance(o.xz, player_pos.xz); VERTEX *= step(near_limit, d) * (soft > 0.99 ? step(d, far_limit) : smoothstep(far_limit, far_limit * soft, d));
 	gn = normalize(mat3(MODELVIEW_MATRIX) * NORMAL); wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; wn = normalize(mat3(MODEL_MATRIX) * NORMAL); vc = COLOR;
 	vec2 uv = (wp.xz + 1600.0) / 3202.0 + 0.5 / 1601.0; grass = textureLod(ground_tex, uv, 0.0).rgb; stone = textureLod(rock_tex, uv, 0.0).rgb; soaked = textureLod(rock_tex, uv, 0.0).a;
 	ly = wp.y - o.y;     // height above the stone's own foot

@@ -20,6 +20,8 @@ const REGIONAL := {"rock_b": {"sunscar_dunes": ["sandrock_b"], "sunken_coast": [
 	"oak": {"mirror_lakes": ["silverwillow"], "whisperwood": ["mossoak"]}, "oak_b": {"mirror_lakes": ["silverwillow"], "whisperwood": ["mossoak"]}, "oak_c": {"mirror_lakes": ["silverwillow"], "whisperwood": ["mossoak"]}}
 const BUSHY := ["bush", "drybush", "bones", "charstump", "slabs", "toadstool", "mossroot", "lupine", "bogpod", "mossstump", "heather", "slate", "fulgurite", "rimebush", "snowmound", "cairn", "marram", "hibiscus", "fancoral", "glowfrond", "geode", "sporepod"]   # the low shapes of the middle distance
 const SMALL := ["footgrass", "moorgrass", "marram", "hibiscus", "fancoral", "glowfrond", "geode", "sporepod", "scree", "heather", "slate", "fulgurite", "rimebush", "snowmound", "cairn", "drytuft", "lupine", "bogpod", "mossstump", "drybush", "bones", "charstump", "slabs", "toadstool", "mossroot", "bush", "reeds", "fern", "berrybush", "flowerpatch", "coral", "oreknob", "rock_a"]
+## these have no far shape of their own: their own light one stands in the middle distance
+const MIDWAY := ["crystal", "coral", "oreknob", "berrybush"]
 const HAS_FAR := ["icespire", "oak", "birch", "pine", "giant", "mushtree", "palm", "cactus", "deadtree", "snowpine", "charred", "stormpine"]
 ## stones and low things that also dot the middle distance of these lands
 const DRESSED := ["verdant_vale", "mirror_lakes", "sunscar_dunes", "cinderlands", "whisperwood", "gloomfen", "stormcrest", "frostveil", "sunken_coast", "hollow_deep"]
@@ -303,7 +305,7 @@ func _prop_lod(m: Mesh) -> Mesh:
 	if low.size() >= (full.size() if mid.is_empty() else mid.size()): low.clear()
 	if mid.is_empty() and low.is_empty(): return m
 	var lods := {}
-	if not mid.is_empty(): lods[0.05] = mid
+	if not mid.is_empty(): lods[0.075] = mid
 	if not low.is_empty(): lods[0.2] = low
 	a[Mesh.ARRAY_INDEX] = full; var out := ArrayMesh.new(); out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], lods); return out
 # A shader with discard stops a phone's chip from rejecting hidden pixels, so rock and plain props are drawn by the
@@ -363,17 +365,17 @@ func _unhide() -> void:
 func prop_mat(kind: String) -> ShaderMaterial:
 	if not _mats.has(kind):
 		if kind.begins_with("rock"):
-			var rk := _mat("rock"); rk.set_shader_parameter("boulder", 1.0); rk.set_shader_parameter("near_limit" if kind == "rockfar" else "far_limit", NEAR); if kind == "rockfar": rk.set_shader_parameter("far_limit", [340.0, 520.0, 760.0][Game.quality])
+			var rk := _mat("rock"); rk.set_shader_parameter("boulder", 1.0); rk.set_shader_parameter("near_limit" if kind == "rockfar" else "far_limit", NEAR * 0.9 if kind == "rockfar" else NEAR); rk.set_shader_parameter("soft", {"rockfar": 0.92, "rocknear": 1.0}.get(kind, 0.62)); if kind == "rockfar": rk.set_shader_parameter("far_limit", [340.0, 520.0, 760.0][Game.quality])
 			_mats[kind] = rk; return rk
 		var m := ShaderMaterial.new(); m.shader = load("res://shaders/prop.gdshader"); var far: float = [340.0, 520.0, 760.0][Game.quality]
 		m.set_shader_parameter("leaf_tex", load("res://assets/props/foliage.png")); m.set_shader_parameter("paint_tex", load("res://assets/props/paint.png"))
 		if _tex.has("ground"): m.set_shader_parameter("ground_tex", _tex.ground); m.set_shader_parameter("noise_tex", _tex.noise)
 		if kind.ends_with("_still"): m.set_shader_parameter("height_sway", 0.0)
 		match kind.trim_suffix("_still"):
-			"near": m.set_shader_parameter("far_limit", NEAR)
-			"small": m.set_shader_parameter("far_limit", [55.0, 80.0, 100.0][Game.quality])
-			"far": m.set_shader_parameter("near_limit", NEAR); m.set_shader_parameter("far_limit", far)
-			"fbush": m.set_shader_parameter("near_limit", NEAR); m.set_shader_parameter("far_limit", [200.0, 280.0, 360.0][Game.quality])
+			"near": m.set_shader_parameter("far_limit", NEAR); m.set_shader_parameter("soft", 1.0)
+			"small": m.set_shader_parameter("far_limit", NEAR + 8.0); m.set_shader_parameter("soft", 0.6)      # inside the tiles that are loaded, or a whole tile of flowers appears at once
+			"far": m.set_shader_parameter("near_limit", NEAR * 0.9); m.set_shader_parameter("far_limit", far)
+			"fbush": m.set_shader_parameter("soft", 0.8); m.set_shader_parameter("near_limit", NEAR * 0.9); m.set_shader_parameter("far_limit", [200.0, 280.0, 360.0][Game.quality])
 			"solid": m.set_shader_parameter("far_limit", 900.0); m.set_shader_parameter("height_sway", 0.0)   # walls stand, cloth and vines move
 			"land", "landfar": m.set_shader_parameter("far_limit", 1e5); m.set_shader_parameter("height_sway", 0.0)
 		_mats[kind] = m
@@ -481,7 +483,7 @@ func _make_props(cs: Array, far: bool) -> Dictionary:
 	var node := Node3D.new(); add_child(node); var by := {}; var all := []
 	for c in cs:
 		for q in chunk_props(c):
-			if far and not q.type in HAS_FAR and not (q.type in ["bush", "rock_b", "rock_c"] and biome_at(q.pos.x, q.pos.z) in DRESSED): continue
+			if far and not q.type in HAS_FAR and not q.type in MIDWAY and not (q.type in ["bush", "rock_b", "rock_c"] and biome_at(q.pos.x, q.pos.z) in DRESSED): continue
 			var t: String = q.type
 			# three habits of oak, one to each stretch of country: variety without another draw call in a tile
 			if t == "oak": t = ["oak", "oak_b", "oak_c"][(int((q.pos.x + HALF) / 256.0) + 2 * int((q.pos.z + HALF) / 256.0)) % 3]
@@ -492,9 +494,9 @@ func _make_props(cs: Array, far: bool) -> Dictionary:
 			by[t].append(q); all.append(q)
 		if not far: _lip(c, by); _poles(c, by); _roots(c, by)
 	for t in by:
-		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = prop_mesh(t + "_far" if far else t); mm.instance_count = by[t].size()
+		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = prop_mesh(t + "_far" if far and ResourceLoader.exists("res://assets/props/%s_far.glb" % t) else t); mm.instance_count = by[t].size()
 		for i in by[t].size(): var q: Dictionary = by[t][i]; q["mm"] = mm; q["mi"] = i; mm.set_instance_transform(i, _xf(q))
-		var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.material_override = prop_mat("fbush" if far and t in BUSHY else (("rock" if t.begins_with("rock_") else "") + ("far" if far else ("small" if t in SMALL and not (t in BUSHY and biome_at(by[t][0].pos.x, by[t][0].pos.z) in DRESSED) else "near")) + ("_still" if not t.begins_with("rock_") and _stony(t) else ""))); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if far or t in ["fern", "reeds", "flowerpatch", "drytuft", "scree", "marram", "moorgrass", "glowfrond", "drift"] or (Game.quality == 0 and t in SMALL) else GeometryInstance3D.SHADOW_CASTING_SETTING_ON; node.add_child(mi); watch(mi)
+		var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.material_override = prop_mat("fbush" if far and (t in BUSHY or t in MIDWAY) else (("rock" if t.begins_with("rock_") else "") + ("far" if far else ("small" if t in SMALL and not t in MIDWAY and not (t in BUSHY and biome_at(by[t][0].pos.x, by[t][0].pos.z) in DRESSED) else "near")) + ("_still" if not t.begins_with("rock_") and _stony(t) else ""))); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if far or t in ["fern", "reeds", "flowerpatch", "drytuft", "scree", "marram", "moorgrass", "glowfrond", "drift"] or (Game.quality == 0 and t in SMALL) else GeometryInstance3D.SHADOW_CASTING_SETTING_ON; node.add_child(mi); watch(mi)
 	return {"node": node, "props": all}
 ## Stone and crystal never lean with the wind.
 func _stony(t: String) -> bool:
