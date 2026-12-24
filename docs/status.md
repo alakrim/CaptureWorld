@@ -47,6 +47,8 @@ The goal is the picture in `docs/art/style_reference.jpg`. Compare with `tools/p
 - Look at people with `SPAN=.62 EYE=1.58 tools/sheet.sh out.png 4 warden@180 ...`; `SHUT=1` closes their eyes.
 
 ## Next up
+**First: movement and people** (`docs/PEOPLE_AND_MOVEMENT.md`): a new skeleton, steering with weight, real clips with starts, stops and pivots, then the people maker. Outside files only after the player's yes. The cities need these people, so they come before the towns.
+
 From the player's own test up to level 5:
 1. **Build the plan of the island** (`docs/WORLD_PLAN.md`): Ringward Gate, Fork Camp, Hollybank and Lanternford (the first city) first, each with the caves, ruins and secrets beside it; then Reedholm, Shell Steps and Amberquay (the capital). Every new person gets a voice of their own (`people` in `docs/world/settlements.json`, rules in `src/core/voices.gd`).
 2. **Chests, caches and named beasts** on timers: what is needed for the 40 secrets and the 10 named beasts.
