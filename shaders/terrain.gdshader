@@ -8,6 +8,7 @@ uniform vec4 fall_pools[3];      // the pools under the falls: x, z, radius, lev
 uniform sampler2D height_tex : filter_nearest, repeat_disable;
 uniform sampler2D ground_tex : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D normal_tex : filter_linear_mipmap, repeat_disable;
+uniform vec3 paved = vec3(0.0);      // x, z and reach of a town whose ways are laid with stone
 uniform sampler2D aux_tex : filter_linear_mipmap, repeat_disable;   // grass, lava, trodden path, how sandy the path is
 uniform sampler2D rock_tex : source_color, filter_linear, repeat_disable;
 uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
@@ -69,7 +70,8 @@ void fragment() {
 	float front = wind_front(wind_gust(wp.xz + (s2.rg - 0.5) * 6.0)) * (1.0 - smoothstep(140.0, 340.0, d));
 	g *= mix(vec3(1.0), vec3(1.27, 1.23, 1.02), front * ax.r * lush) * (1.0 + front * sand * 0.10);
 	// trodden earth with a ragged grassy edge
-	float m = aux.b + (s1.r - 0.5) * 0.42 * near + (s2.g - 0.5) * 0.30; float path = smoothstep(0.44, 0.56, m);
+	float city = paved.z > 0.0 ? smoothstep(0.0, -4.0, distance(wp.xz, paved.xy) - paved.z) : 0.0;      // here the ways are laid with stone
+	float m = aux.b + ((s1.r - 0.5) * 0.42 * near + (s2.g - 0.5) * 0.30) * (1.0 - city * 0.75); float path = smoothstep(0.44, 0.56, m);
 	vec3 e = mix(g0 * 0.80 + vec3(0.07, 0.06, 0.05), vec3(0.93, 0.82, 0.60), ax.a) * (1.0 + (s1.g - 0.5) * 0.42 * near + (s2.g - 0.5) * 0.46); 
 	float verge = smoothstep(0.12, 0.44, m) * (1.0 - path) * ax.a;     // beside the way the turf is worn down to the sand, with broken blades lying in it
 	g = mix(g, e * vec3(0.90, 0.93, 0.82), verge * clamp(0.35 + (s2.g - 0.5) * 1.4 + (s1.r - 0.5) * 0.9, 0.0, 0.9));
@@ -77,9 +79,15 @@ void fragment() {
 	float frost = smoothstep(0.50, 0.64, min(g0.r, g0.g)) * smoothstep(-0.02, 0.01, g0.b - g0.r);
 	float run = (1.0 - smoothstep(0.018, 0.050, abs(aux.b + (s2.g - 0.5) * 0.04 - 0.80))) * frost;
 	e = mix(e, mix(vec3(0.80, 0.84, 0.93), vec3(0.95, 0.93, 0.90), smoothstep(0.35, 0.65, s2.g + (s1.r - 0.5) * 0.5 * near)), frost);
+	if (city > 0.0 && path > 0.0) {
+		vec2 q = wp.xz + (s1.rg - 0.5) * 0.10; float row = floor(q.y / 0.86); float fy = q.y - row * 0.86; float wide = 0.95 + 0.75 * fract(row * 0.377 + 0.13); float qx = q.x + fract(row * 0.618) * 7.0; float col = floor(qx / wide); float fx = qx - col * wide;
+		float joint = min(min(fy, 0.86 - fy), min(fx, wide - fx)); float one = fract(fract(row * 0.271 + 0.37) * 7.13 + fract(col * 0.437 + 0.11) * 5.71);
+		vec3 slab = mix(mix(vec3(0.80, 0.70, 0.55), vec3(0.90, 0.80, 0.63), smoothstep(0.2, 0.7, one)), vec3(0.70, 0.65, 0.57), step(0.82, one)) * (1.0 + (s1.g - 0.5) * 0.20 * near + (s2.g - 0.5) * 0.24);
+		slab *= 1.0 - 0.36 * smoothstep(0.050, 0.018, joint) * (1.0 - smoothstep(14.0, 46.0, d)); slab *= 1.0 + 0.07 * smoothstep(0.10, 0.05, joint) * smoothstep(0.03, 0.05, joint) * (1.0 - smoothstep(8.0, 22.0, d)); e = mix(e, slab, city);
+	}
 	g = mix(g, e, path); g *= 1.0 - 0.10 * smoothstep(0.30, 0.46, m) * smoothstep(0.62, 0.50, m);
 	g = mix(g, vec3(0.58, 0.69, 0.90), run * (1.0 - smoothstep(60.0, 160.0, d)) * 0.85); g = mix(g, vec3(1.0, 0.98, 0.95), (1.0 - smoothstep(0.015, 0.035, abs(aux.b + (s2.g - 0.5) * 0.04 - 0.735))) * frost * 0.7);
-	float walk = (1.0 - smoothstep(22.0, 40.0, d)) * (1.0 - frost);
+	float walk = (1.0 - smoothstep(22.0, 40.0, d)) * (1.0 - frost) * (1.0 - city);
 	if (walk > 0.0 && m > 0.12) {
 		float edge = smoothstep(0.95, 0.70, m) * smoothstep(0.24, 0.46, m);     // pebbles are kicked to the sides
 		for (int k = 0; k < 2; k++) {

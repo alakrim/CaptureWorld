@@ -624,6 +624,553 @@
     "Ferrier's jetty, east. Good for sitting. I sat there once from Friday.",
     "There's a creel going round in the water east somewhere. Or a squeal. Lio said one of them."
    ]
+  },
+  "teal": {
+   "name": "Teal",
+   "title": "basket weaver",
+   "town": "osier_halt",
+   "land": "mirror_lakes",
+   "service": "bait",
+   "hello": "Hello. One moment. Twenty-two, twenty-three. There. I'm Teal. I make the traps and the baskets.",
+   "small": [
+    "Over, under, over. Four, five, six.",
+    "The willow's a bit dry this week. I've put it to soak.",
+    "I had a biscuit at ten. I'm thinking about another one.",
+    "Thirty-one, thirty-two... sorry, did you say something?",
+    "That one came out lopsided. It's for potatoes now.",
+    "My hands smell of river. I don't mind it.",
+    "Corin talks while I count. He's very good at picking the moment.",
+    "Nearly the bottom of this one. Then there's the sides, and the sides are long."
+   ],
+   "waiting": "How far along is \"%s\"? I'll count to a hundred while you think. One, two.",
+   "knock": "Mm. It's late. Leave it on the step, whatever it is.",
+   "after": {
+    "t21": [
+     "The traps have stayed shut three days. Three. I counted twice."
+    ]
+   },
+   "service_line": "Lures, if you'd like. I weave the cage and pack it. Gently with the lid.",
+   "hints": [
+    "North west there's a ring of birches. Good for bark. Something's under the middle of it.",
+    "A long way due west there's a shine in the rock. I don't dig. It's bad for the fingers.",
+    "South of here, a long walk, there's a white cave. My cousin went for salt and came back talking."
+   ]
+  },
+  "corin": {
+   "name": "Corin",
+   "title": "lad of the halt",
+   "town": "osier_halt",
+   "land": "mirror_lakes",
+   "service": "board",
+   "hello": "Oh! A traveller! Are you from Amberquay? Have you been? Is it true the houses have upstairs on top of their upstairs? I'm Corin.",
+   "small": [
+    "I've heard in Lanternford they've got a lamp so big you can stand in it. Is that right? Don't say if it isn't.",
+    "I'm going to be a diver. I can hold my breath to nearly seven.",
+    "Teal says I ask too many questions. Do I? How many is too many?",
+    "A whale is a kind of very old boat, a man told me. So that's that.",
+    "I've walked to the end of the reeds and back, loads of times.",
+    "What do people eat at Hearthwall? Is it stone soup? Because of the wall?",
+    "The mail man said he'd bring me a map. That was last harvest. He might be drawing it.",
+    "You've got mud on you from somewhere else. That's brilliant."
+   ],
+   "waiting": "Have you done \"%s\"? Was it brilliant? Tell it slowly.",
+   "knock": "Is it a bandit? Is it a traveller? Come in! No, Mum says don't.",
+   "after": {
+    "t22": [
+     "Upstairs on upstairs! I knew it. And a lamp man who shouts? That's even better than I had it."
+    ]
+   },
+   "service_line": "These are real tasks off real people. I pinned them up straight.",
+   "hints": [
+    "West a long way there's a rock that glitters. I think it's a king's crown that's got stuck.",
+    "There's a ring of white trees up north west. Teal says birches. I say ghost soldiers.",
+    "Due south there's a salt cave. If you lick the wall it's true."
+   ]
+  },
+  "nell": {
+   "name": "Nell",
+   "title": "fen guide",
+   "town": "ferry_cross",
+   "land": "mirror_lakes",
+   "service": "lamps",
+   "hello": "Shh. Not so loud by the water. I'm Nell. I take people over, and I tell them what not to say.",
+   "small": [
+    "Don't whistle. My aunt whistled and lost a boot.",
+    "Saw the long one in the shallows. I didn't look. Well, once.",
+    "Touch the post before you go. Both times. Yes, both.",
+    "That's three crows. No, one's a rag. Two. Two is all right.",
+    "I don't say its name. Him with the jaw. You know.",
+    "Salt in your left pocket. Not the right, the right's for bread.",
+    "It went quiet just now. Did you hear it go quiet?",
+    "I had soup. Never stir it backwards."
+   ],
+   "waiting": "Is \"%s\" done? Don't tell me out loud if it went badly.",
+   "knock": "Who knocks twice? Knock once more. Three. All right.",
+   "after": {
+    "t23": [
+     "You didn't ring it. Good. Don't tell me what it looked like."
+    ]
+   },
+   "service_line": "Say where. Quietly. The lamps will do the rest.",
+   "hints": [
+    "East and south, under the bank, there's a drowned place. They went down with candles. I'm not saying who.",
+    "Far west, past the reeds, somebody left a box out for the fen. Take from it if you like. I wouldn't.",
+    "East, a bit north. The tower in the water. If the bell goes and nobody's there, walk the other way."
+   ]
+  },
+  "barnaby": {
+   "name": "Barnaby Stoat",
+   "title": "ferryman",
+   "town": "ferry_cross",
+   "land": "mirror_lakes",
+   "service": "cook",
+   "hello": "Morning! Lovely one. Sank on Tuesday, up again Wednesday, can't complain. Barnaby. I do the boat and the fish stew.",
+   "small": [
+    "Roof blew off last night. Saw stars. First rate.",
+    "Lost an oar, but I've still got its friend. Round and round we go.",
+    "The stew caught. That's flavour, that is. That's free flavour.",
+    "Had a tooth out with a fishing line. Very reasonable.",
+    "Nell says we're cursed. Could be worse. Could be cursed and hungry.",
+    "Water in the bed again. Saves getting up to wash.",
+    "Something bit the bottom out of the small skiff. Lucky! It was the ugly one.",
+    "Grand day. Bit of hail. Smashing."
+   ],
+   "waiting": "Done \"%s\" yet? No? Lovely, something to look forward to.",
+   "knock": "Ha! A visitor in the pitch black. Could be a robber. Marvellous. Come in the morning.",
+   "after": {
+    "t24": [
+     "Landing's up! It's already got a split in it. Gives it character."
+    ]
+   },
+   "service_line": "Fish stew. Some of it's fish.",
+   "hints": [
+    "My old rowlock dropped off somewhere east of the tower. Gone for good. Good riddance.",
+    "Flooded cellar south east of us, full of things that'd have your arm off. Cracking day out.",
+    "Fen's west and north. There's a hole up that way that swallowed a whole cart. What a sight!"
+   ],
+   "soup_done": "One bowl a day! Two and you'd sink the boat. Which I'd enjoy, but no."
+  },
+  "cob": {
+   "name": "Cob",
+   "title": "carter",
+   "town": "shell_steps",
+   "land": "sunken_coast",
+   "service": "bondstall",
+   "hello": "Well hello! Cob, carter, stones on the side. You'll never guess what they're asking for an onion down in Amberquay. Go on. Guess.",
+   "small": [
+    "Onions, three turnips each! Each! I nearly sat down.",
+    "Down the quay a bucket's gone to five nails. It was three at midsummer.",
+    "Big Nan called me a barnacle. Very fond, she is.",
+    "I'm taking salt up and string down. Or string up. I'll look in the cart.",
+    "The clerk down there wrote my donkey in a book. Under goods.",
+    "My off wheel's got a wobble. I like it, keeps me awake.",
+    "Fish is cheap today. Smells it, too.",
+    "A woman at the fry stall gave me extra. I've been thinking about it since Friday."
+   ],
+   "waiting": "Any luck with \"%s\"? Only prices are moving while we stand here!",
+   "knock": "If that's about the cart, she's not for sale after dark. Ask me at breakfast.",
+   "after": {
+    "t25": [
+     "Five nails a bucket and I've got forty buckets. I'm a rich man till about noon."
+    ]
+   },
+   "service_line": "Stones! Better than quay prices. Slightly. Some days.",
+   "hints": [
+    "Box in an old arch south west of here, behind a slab. Too heavy for me. I've got a donkey's back and no donkey's strength.",
+    "East of here there's a garden come up out of a wreck. Berries. Free! I couldn't believe it.",
+    "Past Amberquay, right down south, there's a big ship on her side. Grey Heron. Picked clean, they say. They say."
+   ]
+  },
+  "winnie": {
+   "name": "Winnie Salt",
+   "title": "keeper of the fire",
+   "town": "shell_steps",
+   "land": "sunken_coast",
+   "service": "cook",
+   "hello": "Feet. Off the shells. I'm Winnie. Soup's there.",
+   "small": [
+    "It's not sand, it's grit. Different.",
+    "Cob talks. I let him.",
+    "That's not how you sit on a log.",
+    "My hip says rain.",
+    "Gulls had the bread. All of it. Rats with hats on.",
+    "You're letting the smoke go that way. Stand there.",
+    "My daughter writes. Twice a year. Short, like me.",
+    "Too much salt. Don't tell me. I know."
+   ],
+   "waiting": "\"%s\". Well?",
+   "knock": "No.",
+   "after": {
+    "t26": [
+     "Quiet. Lovely. Here, have the crust."
+    ]
+   },
+   "service_line": "Bowl's clean enough.",
+   "hints": [
+    "Gulls go east to the wreck berries. Go and annoy them there.",
+    "There's a slab in the old arch, south west. Something behind it. Not my business.",
+    "Don't go past the quay at low water. Or do. The pool south of it's got things in."
+   ],
+   "soup_done": "Had yours. Shoo."
+  },
+  "juno": {
+   "name": "Juno",
+   "title": "lookout",
+   "town": "tidewatch",
+   "land": "whisperwood",
+   "service": "board",
+   "hello": "A person! A real one, with a face. Sit down. I'm Juno. I look at the sea. That's it, that's the job.",
+   "small": [
+    "Saw a boat on Sunday. I've been going over it ever since.",
+    "Forty-six rungs up, forty-six down, and nothing at the top but more of the same.",
+    "Honestly? The view's fine. You get over it in about a morning.",
+    "Pettit made porridge for supper. He thinks it's morning. I didn't have the heart.",
+    "I've named the gulls. I don't like any of them.",
+    "Stay a bit. You don't have to say anything interesting. Look at me, I never do.",
+    "My relief was due at midsummer. I don't think there is a relief.",
+    "I plaited my own bootlaces out of boredom. They're worse."
+   ],
+   "waiting": "Done \"%s\"? Take your time. Or come and tell me about taking your time.",
+   "knock": "Oh thank goodness. Something's happening. What's happening?",
+   "after": {
+    "t27": [
+     "Smoke, a lamp tree and a full report. Best week I've had. Say it all again."
+    ]
+   },
+   "service_line": "Papers. People walk up, pin one on, walk off without chatting. Rude.",
+   "hints": [
+    "Straight north there's a line of old lamps nobody lights. I've watched them not be lit for a year.",
+    "East, a long look through the glass, there's something that shines only at night. Might be flowers. Might be a sock.",
+    "South west there's a wreck gone green. I'd walk over, but then who'd be bored up here?"
+   ]
+  },
+  "pettit": {
+   "name": "Mr. Pettit",
+   "title": "guest",
+   "town": "tidewatch",
+   "land": "whisperwood",
+   "service": "cook",
+   "hello": "Oh, I do beg your pardon. Pettit. I'm only stopping the one night. I came in the year of the big frost.",
+   "small": [
+    "Forgive me, have I offered you porridge? I have? Then forgive me for that.",
+    "I shall be going on tomorrow. I've said so to the boots.",
+    "I'm afraid I've put the spoon somewhere. There were two. I'm afraid I've put them both somewhere.",
+    "Good evening. Good morning? I do apologise to whichever it is.",
+    "The young lady is so patient. She rolls her eyes ever so patiently.",
+    "I had a house, you know. It had a door. Green, or it may have been a door at my sister's.",
+    "One mustn't complain about the ladder. I don't go up it, so I've no grounds.",
+    "Do excuse the pot. It and I had a disagreement."
+   ],
+   "waiting": "I hate to press, but \"%s\"? Unless it was someone else I asked. I do beg your pardon.",
+   "knock": "So sorry, we're not receiving. It isn't my house. So sorry.",
+   "after": {
+    "t28": [
+     "How very kind. I shall take it with me when I leave tomorrow."
+    ]
+   },
+   "service_line": "May I tempt you to porridge? It is today's, I'm almost certain.",
+   "hints": [
+    "I came by a glade north of here with a row of lamps. Or I shall. One loses track.",
+    "Miss Juno says there's a shining to the east after dark. I'm in bed. I take her word.",
+    "North of here lies a great fallen tree one can walk through. I did so twice, by mistake."
+   ],
+   "soup_done": "I believe you've had yours. Or I had yours. Either way, I'm so sorry."
+  },
+  "ode": {
+   "name": "Registrar Ode",
+   "title": "clerk of the rank trials",
+   "town": "amberquay",
+   "land": "sunken_coast",
+   "service": "trials",
+   "hello": "Good day. I am Registrar Ode. Rank trials are held under the Quay Rules, all nineteen of them. Please do not be nervous. I shall be, on your behalf.",
+   "small": [
+    "Rule four: no feeding during a trial. Rule four (b) concerns biscuits.",
+    "I have sharpened six pencils. One trial requires one pencil.",
+    "The office opens at seven. I arrive at half past six, to be on time.",
+    "Big Nan refers to me as the Inkwell. I have not lodged a complaint. Yet.",
+    "Your footwear is not covered by the Rules. It might usefully be.",
+    "Lunch is at noon. It is a boiled egg. It has been a boiled egg since I took this post.",
+    "I am not permitted to wish applicants luck. I am merely standing here with my fingers like this.",
+    "A form has blown into the harbour. Form two. I watched it go."
+   ],
+   "waiting": "I note that \"%s\" remains open. There is no time limit. I have checked. Twice.",
+   "knock": "The office is closed. I am not the office. However, I am also closed.",
+   "after": {
+    "t29": [
+     "Entered in ink. In ink! I do not use ink lightly."
+    ]
+   },
+   "service_line": "If you wish to stand for a rank, say so clearly and spell your name.",
+   "hints": [
+    "The archive records a beacon on a stack at the far southern point. I am obliged to mention it is not on a path.",
+    "A tide eddy lies to the south west. Salvage from it need not be declared. Rule eleven.",
+    "I am informed of a salt cavern due west. Entry is at the applicant's own risk. Do take a lamp. Please."
+   ],
+   "trials": {
+    "no_rank": "Our records show no rank against your name. That is perfectly usual. Rule one: everybody starts somewhere, and it is here.",
+    "before": "Rules, briefly. No food, no running away, no biscuits. Sign there. Are you ready? Take a breath. That is not a rule. Do it anyway.",
+    "won": "Passed. Passed! I mean: the applicant has met the standard. Excuse me, something in my eye. Ink.",
+    "lost": "I must record this as not passed. I am recording it in pencil. You may stand again when you like, and I rather hope you will.",
+    "next": "Your rank is entered. The next one asks more: stronger beasts, on better terms with you. I have left a space under your name."
+   }
+  },
+  "big_nan": {
+   "name": "Big Nan",
+   "title": "dock boss",
+   "town": "amberquay",
+   "land": "sunken_coast",
+   "service": "board",
+   "hello": "OI. New one. Look at you, built like a wet bootlace. I'm Nan. I run these docks. Don't fall off 'em, I'm not fishing you out twice.",
+   "small": [
+    "MOVE that crate, you lump! Lovely lad. Useless.",
+    "Who tied this? A crab? Was it a crab?",
+    "Eat something. You're all elbows.",
+    "Thirty barrels in, twenty-nine counted. Somebody's sitting on my barrel.",
+    "Ode wants a form for unloading. I gave her a fish.",
+    "My feet are killing me. Both of the traitors.",
+    "Fitch! Out of the water, your lips have gone blue, you daft sprat!",
+    "I'd retire, but who'd shout at them?"
+   ],
+   "waiting": "\"%s\", sunshine. Done? Or were you having a little sit down?",
+   "knock": "If the harbour's on fire, throw water on it. If it isn't, clear off, poppet.",
+   "after": {
+    "t30": [
+     "Cranes are up and nobody's hair's stood on end all week. Not bad, bootlace. Not bad at all."
+    ]
+   },
+   "service_line": "Jobs on the board. Take one. Break it and I'll know.",
+   "hints": [
+    "Right down south past the quay there's a wreck, the Grey Heron. My gran sailed on her. Don't nick her brass.",
+    "Gulls all go to a pool south and a bit east. Where gulls go there's muck, and where there's muck there's stuff.",
+    "North, old arch, great slab of stone in it. Take something big. Not me. I'm busy."
+   ]
+  },
+  "fitch": {
+   "name": "Fitch",
+   "title": "diver",
+   "town": "amberquay",
+   "land": "sunken_coast",
+   "service": "none",
+   "hello": "Oh! Hi, I was just, I'm still wet, sorry. Fitch. I dive. I found a, well it was nearly a, anyway. Hi.",
+   "small": [
+    "So down by the third tower there's this window, and in the window, no wait, start with the fish.",
+    "Twenty-nine counts today! Nearly thirty. I'd have done thirty only my nose.",
+    "Nan says I'll grow gills. Can you? Because I'd, not that I'd, but.",
+    "Got water in my ear since, what's today, anyway the left one.",
+    "There's a whole street down there, with a, you know, a post thing, for letters.",
+    "Mum thinks I'm gutting fish. Don't, if she asks, just, I'm gutting fish.",
+    "I found a spoon! It's a really good, I mean it's bent, but.",
+    "Cold today. Not cold cold. Cold like, the bottom bit."
+   ],
+   "waiting": "Did you do the, \"%s\", did you? Because if, no, carry on.",
+   "knock": "Wha, I wasn't diving! I was asleep! Honest!",
+   "after": {
+    "t31": [
+     "You went IN? Right in? Was it all sparkly and, and did your ears go?"
+    ]
+   },
+   "service_line": "I don't sell, I just, I show people things.",
+   "hints": [
+    "There's this wreck, south, big one, the Heron, and if you go round the back where the, well, go round.",
+    "West, ages west, past everything, there's a cave that's all white and it, it sort of squeaks.",
+    "South west there's a swirl in the water where stuff comes up, boots and, once, a whole chair."
+   ]
+  },
+  "sava": {
+   "name": "Sava",
+   "title": "archivist",
+   "town": "amberquay",
+   "land": "sunken_coast",
+   "service": "none",
+   "hello": "You are new. Where did you walk in from? What was the last beast you saw on the way? I'm Sava. I write them down.",
+   "small": [
+    "How many legs would you say a Paddon uses at once? Have you watched?",
+    "What did your grandmother call a Gribble? Did she call it anything?",
+    "I have three accounts of the same storm. Which would you believe, the cook's or the priest's?",
+    "Is that ink on my chin? Don't be polite.",
+    "Somebody returned a book with a kipper in it. As a marker, I assume. Would you?",
+    "Do you dream about the old streets? People here do. Do you?",
+    "Is it a list if it only has one thing on it?",
+    "You keep looking at the door. Are you hungry, or bored?"
+   ],
+   "waiting": "Where have you got to with \"%s\"? What was it like?",
+   "knock": "Is it something that will not be there tomorrow? No? Then why now?",
+   "after": {
+    "t32": [
+     "So the beacon is still dry inside. What did it smell of? Wait, let me find a pen."
+    ]
+   },
+   "service_line": "I have nothing for sale. What have you got to tell?",
+   "hints": [
+    "Have you been as far as the stack at the southern tip? Who do you suppose lit it last?",
+    "Do you know the eddy off to the south west? What do you think sorts the things that come up?",
+    "There is an arch to the north with a stone shoved across it. Why would a person do that?"
+   ]
+  },
+  "lovell": {
+   "name": "Mr. Lovell",
+   "title": "master of the exchange",
+   "town": "amberquay",
+   "land": "sunken_coast",
+   "service": "exchange",
+   "hello": "Welcome to the Amberquay Exchange. Ten sorts of goods, weighed fair. Please don't touch the scales. Please don't breathe on the scales. Lovell.",
+   "small": [
+    "Somebody has put resin in the honey bay. I shall be calm about this.",
+    "Item: one crate of rope. Contents: not rope.",
+    "I count the hides on Monday and the feathers on Tuesday. On Wednesday I count Monday again.",
+    "A sticky thumb on my ledger. Page sixty-two. I know whose.",
+    "My wife says I label things at home. I label one shelf in five. That is restraint.",
+    "Ore goes on the left. It has always gone on the left.",
+    "I dislike wet goods. It is a harbour. I have made my peace with very little of it.",
+    "Cheese for lunch, fifty-five grams. Fifty-four. Someone has been at it."
+   ],
+   "waiting": "Regarding \"%s\": outstanding. I have it in the outstanding column.",
+   "knock": "The Exchange is shut. The scales are under their cloth. Goodnight.",
+   "after": {},
+   "service_line": "State your goods and have them dry, please.",
+   "hints": [
+    "A crate went overboard off the south west shore last spring. I have it listed as pending.",
+    "The wreck of the Grey Heron lies south. Her manifest says brass. I would like that brass entered.",
+    "A berry garden grows from a hull east of the town. Nobody has declared a single berry."
+   ]
+  },
+  "obi": {
+   "name": "Doctor Obi",
+   "title": "healer",
+   "town": "amberquay",
+   "land": "sunken_coast",
+   "service": "healer",
+   "hello": "Come in, come in! Doctor Obi. Whatever it is, I've seen a worse one, and I'll tell you about it while I look.",
+   "small": [
+    "Had a man in with a limpet up his nose. Ha! Still won't say how.",
+    "Jelly stings all week. Vinegar, vinegar, vinegar. I smell like a pickle.",
+    "Your colour's good. Your posture is dreadful. Ha!",
+    "I fainted once at a splinter. My own. Don't spread it about.",
+    "Big Nan won't let me see her foot. Twelve years I've been trying.",
+    "Lovely rash on the baker this morning. Lovely. Like a little map.",
+    "Somebody paid me in kippers. Again. I'm running out of places to put kippers.",
+    "Fitch comes in with a cut a day. I've started a tally on the wall."
+   ],
+   "waiting": "And \"%s\"? Any swelling? Ha! Only asking.",
+   "knock": "Coming! Is anything hanging off? No? Still coming, I'm nosy.",
+   "after": {},
+   "service_line": "Up on the couch, the lot of you. Yes, the big one too.",
+   "hints": [
+    "The salt cave out west does wonders for a chest. Also people get lost in it. Swings and roundabouts.",
+    "Gull Pool, south and a bit east. I've had three patients off those rocks. Watch your step.",
+    "There's berries off a wreck to the east. One family ate the lot. What a night I had!"
+   ],
+   "well": "Fit as fiddles, all of you. Ha! Go on, you're putting me out of work."
+  },
+  "pargeter": {
+   "name": "Mrs. Pargeter",
+   "title": "keeper of the Dry Berth",
+   "town": "amberquay",
+   "land": "sunken_coast",
+   "service": "none",
+   "hello": "Boots. Boots off, please, before the mat, not on it. Mrs. Pargeter. The Dry Berth. It's called that for a reason.",
+   "small": [
+    "I change the sheets on Fridays and when I've seen a diver.",
+    "There's a ring on my table. A wet ring. I shan't ask.",
+    "Sand. In the sugar. How.",
+    "No beasts on the beds. I say it kindly the first time.",
+    "I've aired that pillow twice and it still smells of Cob.",
+    "Breakfast is at seven. At quarter past it is compost.",
+    "My late husband folded towels in thirds. I've never recovered from the men who do halves.",
+    "That window sticks. Don't force it. You forced it."
+   ],
+   "waiting": "Have you finished \"%s\"? I do like a thing put away when it's done with.",
+   "knock": "Do you know what time it is? Wipe your feet and tell me in here.",
+   "after": {},
+   "service_line": "A bed. Clean. Please keep it that way.",
+   "hints": [
+    "A guest tells me there's a pool south where the gulls sit. He brought most of it in on his socks.",
+    "There's a berry garden on a wreck, east. Lovely berries. Terrible stains.",
+    "Due west there's a salt cave. Shake yourself out before you come back in here."
+   ],
+   "bed": true
+  },
+  "sid": {
+   "name": "Sid Frye",
+   "title": "fish fryer",
+   "town": "amberquay",
+   "land": "sunken_coast",
+   "service": "cook",
+   "hello": "HOT fish! Hot fish! Hello! Sid! Was you the two with extra crisps? No? You want to be!",
+   "small": [
+    "HOT! FISH! Sorry, habit. Hello.",
+    "Who had the one without salt? Nobody? It's got salt.",
+    "Burnt me thumb. Other thumb. That's the set.",
+    "Cob's sweet on me batter. Just the batter. Is it just the batter?",
+    "Six orders in me head and I've lost five.",
+    "Nan has three! Three! Calls 'em a snack!",
+    "Fat's smoking. That's ready. Or that's trouble.",
+    "Wrap it in paper, tuck it in your shirt, keeps you warm both ways!"
+   ],
+   "waiting": "Order up, \"%s\"! No? Still cooking? Right you are!",
+   "knock": "SHUT! Fryer's cold! Come back at noon, sweetheart!",
+   "after": {},
+   "service_line": "What's yours? Fish? Good choice. It's the only one.",
+   "hints": [
+    "Berries east of here, growing out an old hull! I tried 'em in batter. Don't.",
+    "Gull Pool, south. Them gulls nick me chips and take 'em there, the little devils.",
+    "Salt cave west! Free salt! Too far! Story of me life!"
+   ],
+   "soup_done": "You've had yours! Queue's for them that ain't!"
+  },
+  "odile": {
+   "name": "Odile",
+   "title": "bondstone seller",
+   "town": "amberquay",
+   "land": "sunken_coast",
+   "service": "bondstall",
+   "hello": "Stones. Rough, carved, runed. Hello, I suppose. Odile. Look if you want to.",
+   "small": [
+    "Is it still only morning?",
+    "A man picked up every stone and bought none. I watched all of it.",
+    "I could not care less which one you have. The one on the left is nicer. Hm.",
+    "My mother had this stall. She loved it. No idea why.",
+    "I've been doing my nails with a bondstone. Don't tell.",
+    "That tower's leaned more since breakfast. Or I have.",
+    "Sid keeps shouting. Hot fish. We know.",
+    "Ask me anything about stones. Actually don't."
+   ],
+   "waiting": "Oh. \"%s\". Did you? Didn't you? Either's fine.",
+   "knock": "Mm, no.",
+   "after": {},
+   "service_line": "Point at what you want.",
+   "hints": [
+    "People say there's a slab in the north arch with something behind. People say lots.",
+    "That eddy south west throws up junk. I got a comb. Not a good one.",
+    "The beacon, right down south. You can see it from here if you can be bothered."
+   ]
+  },
+  "amos": {
+   "name": "Amos Reade",
+   "title": "lamp man",
+   "town": "amberquay",
+   "land": "sunken_coast",
+   "service": "lamps",
+   "hello": "Evening. It's morning? Well. Amos. I trim the lamps and I mind the signpost, and the cat minds me.",
+   "small": [
+    "High water at twenty past. She'll be up to the third step.",
+    "The cat's had a fish off Sid. Very pleased with herself.",
+    "Twelve wicks on the north side. Thirteen if you count the one that never takes.",
+    "I was a sailor a fortnight. Didn't suit.",
+    "She sleeps in the oil crate. The cat. I've given up on the crate.",
+    "Low tide you can see the old roofs. I wave. Silly, really.",
+    "My daughter's up at Lanternford. Sends me candles. Candles! In a lamp man's house.",
+    "Kettle's on. It's generally on."
+   ],
+   "waiting": "No hurry on \"%s\". Tide'll come in either way.",
+   "knock": "Who's up? Is it the cat? You're not the cat.",
+   "after": {},
+   "service_line": "Say which road and mind the second arm, it swings.",
+   "hints": [
+    "Stack Beacon, far south. My old dad lit it. It's not been lit since, far as I see.",
+    "There's a swirl off south west at half tide. Things go round and round in it till somebody fishes.",
+    "The old arch up north has had a stone across it since before the cat."
+   ]
   }
  },
  "strangers": {
@@ -1146,6 +1693,304 @@
     "mood": "proud",
     "line": "Caught an eel as long as my arm and I've long arms."
    }
+  ],
+  "ferry_cross": [
+   {
+    "mood": "busy",
+    "line": "If the skiff's going, I'm in it."
+   },
+   {
+    "mood": "friendly",
+    "line": "The dry end of the jetty's that one. Mostly."
+   },
+   {
+    "mood": "grumpy",
+    "line": "Waited since dawn and he's been mending a mug."
+   },
+   {
+    "mood": "shy",
+    "line": "Is it safe, do you know? The water?"
+   },
+   {
+    "mood": "chatty",
+    "line": "My brother-in-law swears he rowed across asleep, and he did wake up over there, on his face."
+   },
+   {
+    "mood": "bored",
+    "line": "Plop. That was a good one."
+   },
+   {
+    "mood": "worried",
+    "line": "She told me not to say eel. I've just said it."
+   },
+   {
+    "mood": "proud",
+    "line": "Seen the fen twice. Came back both times."
+   }
+  ],
+  "osier_halt": [
+   {
+    "mood": "busy",
+    "line": "Willow won't cut itself."
+   },
+   {
+    "mood": "friendly",
+    "line": "Sit by the fire. Mind the half a basket."
+   },
+   {
+    "mood": "grumpy",
+    "line": "Teal's counting. Don't say any numbers."
+   },
+   {
+    "mood": "shy",
+    "line": "I only came for a trap."
+   },
+   {
+    "mood": "chatty",
+    "line": "I tried weaving once and made a sort of hat, which my brother still wears, poor thing."
+   },
+   {
+    "mood": "bored",
+    "line": "Nothing comes past here but weather."
+   },
+   {
+    "mood": "worried",
+    "line": "I left my pot on. At home. Two days ago."
+   },
+   {
+    "mood": "proud",
+    "line": "Caught six in one basket. Five were weed."
+   }
+  ],
+  "shell_steps": [
+   {
+    "mood": "busy",
+    "line": "Cart to load. Excuse my elbows."
+   },
+   {
+    "mood": "friendly",
+    "line": "There's room on this step. Brush the shells off."
+   },
+   {
+    "mood": "grumpy",
+    "line": "Shells in my shoes. Shells in my bread."
+   },
+   {
+    "mood": "shy",
+    "line": "I'm waiting for the next cart. Or the one after."
+   },
+   {
+    "mood": "chatty",
+    "line": "I paid two nails for a comb in Amberquay and my neighbour got the same comb for one, I can't sleep."
+   },
+   {
+    "mood": "bored",
+    "line": "I've made a pile of white ones and a pile of other ones."
+   },
+   {
+    "mood": "worried",
+    "line": "They say don't paddle down there. I've already paddled."
+   },
+   {
+    "mood": "proud",
+    "line": "Walked from Hearthwall without stopping. Much."
+   }
+  ],
+  "tidewatch": [
+   {
+    "mood": "busy",
+    "line": "Just dropping off lamp oil. Heavy stuff."
+   },
+   {
+    "mood": "friendly",
+    "line": "Go up the ladder if you like. Hold the sides."
+   },
+   {
+    "mood": "grumpy",
+    "line": "All this way and she only wants to chat."
+   },
+   {
+    "mood": "shy",
+    "line": "I don't like heights. I'm stood down here."
+   },
+   {
+    "mood": "chatty",
+    "line": "The old gent asked me the time, then the day, then the year, then did I want porridge."
+   },
+   {
+    "mood": "bored",
+    "line": "Sea's still there. Checked."
+   },
+   {
+    "mood": "worried",
+    "line": "Is that ladder meant to creak like that?"
+   },
+   {
+    "mood": "proud",
+    "line": "I got to the top with a pie and the pie survived."
+   }
+  ],
+  "amberquay": [
+   {
+    "mood": "busy",
+    "line": "Can't stop, the tide's doing that thing."
+   },
+   {
+    "mood": "busy",
+    "line": "Forty sacks to shift and I've done six."
+   },
+   {
+    "mood": "busy",
+    "line": "Watch the rope! Watch the other rope!"
+   },
+   {
+    "mood": "busy",
+    "line": "I'm late for Ode. Nobody's late for Ode twice."
+   },
+   {
+    "mood": "busy",
+    "line": "Ice is melting. Out of the way of the ice."
+   },
+   {
+    "mood": "busy",
+    "line": "If a man in a green hat asks, the boat's gone."
+   },
+   {
+    "mood": "busy",
+    "line": "Two more loads and then I'm having a lie down on something."
+   },
+   {
+    "mood": "busy",
+    "line": "Sorry, counting. Fifty-one, fifty-two."
+   },
+   {
+    "mood": "friendly",
+    "line": "First time on the quay? Mind the third step, it's green."
+   },
+   {
+    "mood": "friendly",
+    "line": "Sid does a good fish. Don't ask him what kind."
+   },
+   {
+    "mood": "friendly",
+    "line": "Doctor Obi's past the barrels. You'll hear the laughing."
+   },
+   {
+    "mood": "friendly",
+    "line": "You can have half this bun. I sat on the other half."
+   },
+   {
+    "mood": "friendly",
+    "line": "That beast of yours is a looker. Do you brush it?"
+   },
+   {
+    "mood": "friendly",
+    "line": "If you need a bed, the Dry Berth. Take your boots off."
+   },
+   {
+    "mood": "friendly",
+    "line": "Lovely day for it. Whatever you're doing."
+   },
+   {
+    "mood": "friendly",
+    "line": "Lost? Head for the leaning tower and turn round."
+   },
+   {
+    "mood": "grumpy",
+    "line": "Fish. Fish for tea, fish on my pillow. Fish."
+   },
+   {
+    "mood": "grumpy",
+    "line": "Somebody's beast has been on my drying net."
+   },
+   {
+    "mood": "grumpy",
+    "line": "Exchange weighed my rope and said it was wet. It's a harbour!"
+   },
+   {
+    "mood": "grumpy",
+    "line": "I've been stuck behind that cart since breakfast."
+   },
+   {
+    "mood": "grumpy",
+    "line": "Gulls took my lunch. All of it, and the cloth."
+   },
+   {
+    "mood": "grumpy",
+    "line": "Stop there. You're dripping on the flour."
+   },
+   {
+    "mood": "grumpy",
+    "line": "Divers. Leaving wet footprints on everybody's everything."
+   },
+   {
+    "mood": "grumpy",
+    "line": "My shoes have been damp since spring."
+   },
+   {
+    "mood": "shy",
+    "line": "Oh. I was only looking at the boats."
+   },
+   {
+    "mood": "shy",
+    "line": "Could you, um. You're standing on my string."
+   },
+   {
+    "mood": "shy",
+    "line": "I've never talked to a Warden. Is this all right?"
+   },
+   {
+    "mood": "shy",
+    "line": "I wrote a form for Ode. I haven't handed it in."
+   },
+   {
+    "mood": "chatty",
+    "line": "You know the baker? No? Well, she's got a rash, and the whole street's heard."
+   },
+   {
+    "mood": "chatty",
+    "line": "I had a dream I walked about down there, shops and all, and the fishmonger was a fish."
+   },
+   {
+    "mood": "chatty",
+    "line": "My cousin went to Saltwell and came back brown and unbearable."
+   },
+   {
+    "mood": "chatty",
+    "line": "There's two kinds of eel, the kind you eat and the kind that eats you, and they look the same to me."
+   },
+   {
+    "mood": "bored",
+    "line": "I'm watching that rope. It isn't doing anything."
+   },
+   {
+    "mood": "bored",
+    "line": "Is it lunch? It isn't lunch."
+   },
+   {
+    "mood": "bored",
+    "line": "The tower leans. There, that's the news."
+   },
+   {
+    "mood": "worried",
+    "line": "My husband's boat was due at noon. It's only one. It's fine."
+   },
+   {
+    "mood": "worried",
+    "line": "Did you hear a bell under the water just now?"
+   },
+   {
+    "mood": "worried",
+    "line": "The barrels are stacked funny. I don't like how they're stacked."
+   },
+   {
+    "mood": "proud",
+    "line": "I've got the biggest bollard on the quay. Ask anyone."
+   },
+   {
+    "mood": "proud",
+    "line": "My girl passed a rank trial. She's insufferable."
+   }
   ]
  },
  "chatter": {
@@ -1658,6 +2503,308 @@
     [
      "A",
      "Still."
+    ]
+   ]
+  ],
+  "ferry_cross": [
+   [
+    [
+     "A",
+     "Is he taking us over or not?"
+    ],
+    [
+     "B",
+     "He says after stew."
+    ],
+    [
+     "A",
+     "Which stew?"
+    ]
+   ],
+   [
+    [
+     "A",
+     "Did you just whistle?"
+    ],
+    [
+     "B",
+     "I coughed."
+    ],
+    [
+     "A",
+     "It was a tune."
+    ]
+   ]
+  ],
+  "osier_halt": [
+   [
+    [
+     "A",
+     "How many's that?"
+    ],
+    [
+     "B",
+     "I had it. Then you asked."
+    ],
+    [
+     "A",
+     "Sorry."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Fancy a swim?"
+    ],
+    [
+     "B",
+     "In that?"
+    ],
+    [
+     "A",
+     "Fair."
+    ]
+   ]
+  ],
+  "shell_steps": [
+   [
+    [
+     "A",
+     "Cob says string's gone up."
+    ],
+    [
+     "B",
+     "I don't need string."
+    ],
+    [
+     "A",
+     "You will at that price."
+    ]
+   ],
+   [
+    [
+     "A",
+     "What's in the pot?"
+    ],
+    [
+     "B",
+     "Don't ask her."
+    ],
+    [
+     "A",
+     "I wasn't going to."
+    ]
+   ]
+  ],
+  "tidewatch": [
+   [
+    [
+     "A",
+     "See anything up there?"
+    ],
+    [
+     "B",
+     "A cloud."
+    ],
+    [
+     "A",
+     "Any good?"
+    ]
+   ],
+   [
+    [
+     "A",
+     "He offered me porridge again."
+    ],
+    [
+     "B",
+     "Did you take it?"
+    ],
+    [
+     "A",
+     "Third bowl."
+    ]
+   ]
+  ],
+  "amberquay": [
+   [
+    [
+     "A",
+     "Did you hand that form in?"
+    ],
+    [
+     "B",
+     "Which form?"
+    ],
+    [
+     "A",
+     "The one that says you handed in the other form."
+    ]
+   ],
+   [
+    [
+     "A",
+     "How much was the fish?"
+    ],
+    [
+     "B",
+     "Two turnips."
+    ],
+    [
+     "A",
+     "For that? It's mostly head."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Nan called me a mooring post."
+    ],
+    [
+     "B",
+     "Oh, she likes you."
+    ],
+    [
+     "A",
+     "She does?"
+    ]
+   ],
+   [
+    [
+     "A",
+     "My boy wants to dive."
+    ],
+    [
+     "B",
+     "Can he swim?"
+    ],
+    [
+     "A",
+     "We're getting to that."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Your roof still leaking?"
+    ],
+    [
+     "B",
+     "Only when it rains."
+    ],
+    [
+     "A",
+     "It's always raining."
+    ],
+    [
+     "B",
+     "Then yes."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Where's my bucket?"
+    ],
+    [
+     "B",
+     "The one with a hole?"
+    ],
+    [
+     "A",
+     "I've only got the one."
+    ],
+    [
+     "B",
+     "Then yes, the one with a hole."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Sid's doing crisps again."
+    ],
+    [
+     "B",
+     "Real ones?"
+    ],
+    [
+     "A",
+     "Define real."
+    ]
+   ],
+   [
+    [
+     "A",
+     "I'm thinking of growing a beard."
+    ],
+    [
+     "B",
+     "Why?"
+    ],
+    [
+     "A",
+     "Warmth."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Saw you at the Dry Berth."
+    ],
+    [
+     "B",
+     "I was taking my boots off."
+    ],
+    [
+     "A",
+     "For an hour?"
+    ],
+    [
+     "B",
+     "She had notes."
+    ]
+   ],
+   [
+    [
+     "A",
+     "What day is it?"
+    ],
+    [
+     "B",
+     "Fish day."
+    ],
+    [
+     "A",
+     "They're all fish day."
+    ]
+   ],
+   [
+    [
+     "A",
+     "The tower's leaning more."
+    ],
+    [
+     "B",
+     "You said that last year."
+    ],
+    [
+     "A",
+     "And was I wrong?"
+    ]
+   ],
+   [
+    [
+     "A",
+     "Can I borrow a needle?"
+    ],
+    [
+     "B",
+     "You've still got my last needle."
+    ],
+    [
+     "A",
+     "Then you know I look after them."
     ]
    ]
   ]
@@ -2555,6 +3702,402 @@
      }
     }
    }
+  ],
+  "ferry_cross": [
+   {
+    "id": "fy01",
+    "text": "Big flat stone beast lying across my channel again. Three of them. Marvellous.",
+    "from": "Barnaby",
+    "type": "defeat",
+    "target": "basaltide",
+    "count": 3,
+    "ground": "ml_ferry",
+    "level": 23,
+    "reward": {
+     "xp": 640,
+     "items": {
+      "stone_runed": 1,
+      "salve": 4
+     }
+    }
+   },
+   {
+    "id": "fy02",
+    "text": "Four of those floating ones, the sails, you know. Don't write it down. I've written it down.",
+    "from": "N.",
+    "type": "defeat",
+    "target": "vellaquin",
+    "count": 4,
+    "ground": "ml_ferry",
+    "level": 24,
+    "reward": {
+     "xp": 680,
+     "items": {
+      "deep_salve": 3
+     }
+    }
+   },
+   {
+    "id": "fy03",
+    "text": "Eight river minnows for the stew. Any size. Flavour is flavour.",
+    "from": "Barnaby",
+    "type": "gather",
+    "target": "river_minnow",
+    "count": 8,
+    "ground": "",
+    "level": 22,
+    "reward": {
+     "xp": 520,
+     "items": {
+      "trail_stew": 3
+     }
+    }
+   }
+  ],
+  "osier_halt": [
+   {
+    "id": "oh01",
+    "text": "Six of leaf fibre for the lids. Green ones bend better. Six, not seven.",
+    "from": "Teal",
+    "type": "gather",
+    "target": "leaf_fibre",
+    "count": 6,
+    "ground": "",
+    "level": 15,
+    "reward": {
+     "xp": 300,
+     "items": {
+      "salve": 3
+     }
+    }
+   },
+   {
+    "id": "oh02",
+    "text": "Raskjaws keep opening the traps and eating the eels out. 4 of them. I HATE them.",
+    "from": "Corin",
+    "type": "defeat",
+    "target": "raskjaw",
+    "count": 4,
+    "ground": "ml_southwater",
+    "level": 17,
+    "reward": {
+     "xp": 420,
+     "items": {
+      "stone_carved": 3
+     }
+    }
+   },
+   {
+    "id": "oh03",
+    "text": "Would a kind person shift five Glubbits out of the soaking pool. They're sweet but they're in it.",
+    "from": "Teal",
+    "type": "defeat",
+    "target": "glubbit",
+    "count": 5,
+    "ground": "ml_southwater",
+    "level": 15,
+    "reward": {
+     "xp": 330,
+     "items": {
+      "honey_comb": 3
+     }
+    }
+   }
+  ],
+  "shell_steps": [
+   {
+    "id": "ss01",
+    "text": "Cobblets in my cart, under my cart, one in my hat. Five gone would be grand.",
+    "from": "Cob",
+    "type": "defeat",
+    "target": "cobblet",
+    "count": 5,
+    "ground": "sk_shellsteps",
+    "level": 15,
+    "reward": {
+     "xp": 330,
+     "items": {
+      "stone_rough": 4
+     }
+    }
+   },
+   {
+    "id": "ss02",
+    "text": "Eight clams.",
+    "from": "Winnie",
+    "type": "gather",
+    "target": "pearl_clam",
+    "count": 8,
+    "ground": "",
+    "level": 15,
+    "reward": {
+     "xp": 300,
+     "items": {
+      "roast": 2
+     }
+    }
+   },
+   {
+    "id": "ss03",
+    "text": "Old man wants a Harrowell to turn his bit of garden. One. Gentle, if it comes like that.",
+    "from": "a neighbour",
+    "type": "capture",
+    "target": "harrowell",
+    "count": 1,
+    "ground": "vv_downs",
+    "level": 12,
+    "reward": {
+     "xp": 260,
+     "items": {
+      "honey_comb": 3
+     }
+    }
+   }
+  ],
+  "tidewatch": [
+   {
+    "id": "tw01",
+    "text": "Gribbles clicking under the floor. I can't tell them from the porridge. Four less.",
+    "from": "Mr. Pettit",
+    "type": "defeat",
+    "target": "gribble",
+    "count": 4,
+    "ground": "ww_hollowlog",
+    "level": 15,
+    "reward": {
+     "xp": 330,
+     "items": {
+      "salve": 4
+     }
+    }
+   },
+   {
+    "id": "tw02",
+    "text": "Twelve wood for the ladder. Rung nineteen is a suggestion.",
+    "from": "Juno",
+    "type": "gather",
+    "target": "wood",
+    "count": 12,
+    "ground": "",
+    "level": 15,
+    "reward": {
+     "xp": 300,
+     "items": {
+      "stone_carved": 2
+     }
+    }
+   },
+   {
+    "id": "tw03",
+    "text": "Gulls aren't the worst. Squibbs are. They've had my spyglass cap. Five.",
+    "from": "Juno",
+    "type": "defeat",
+    "target": "squibb",
+    "count": 5,
+    "ground": "sk_gull",
+    "level": 17,
+    "reward": {
+     "xp": 420,
+     "items": {
+      "honey_comb": 4
+     }
+    }
+   }
+  ],
+  "amberquay": [
+   {
+    "id": "aq01",
+    "text": "SQUIBBS. ON MY BARRELS. FIVE OF THEM. GET RID.",
+    "from": "Big Nan",
+    "type": "defeat",
+    "target": "squibb",
+    "count": 5,
+    "ground": "sk_shellsteps",
+    "level": 15,
+    "reward": {
+     "xp": 330,
+     "items": {
+      "salve": 4
+     }
+    }
+   },
+   {
+    "id": "aq02",
+    "text": "Cobblets have walked off with the cups again. Four of the ringleaders, if you please.",
+    "from": "the Three Keels tavern",
+    "type": "defeat",
+    "target": "cobblet",
+    "count": 4,
+    "ground": "sk_shellsteps",
+    "level": 15,
+    "reward": {
+     "xp": 320,
+     "items": {
+      "honey_comb": 3
+     }
+    }
+   },
+   {
+    "id": "aq03",
+    "text": "Ten clams for the fryer. Shut ones. If they're open they've had a think and it's too late.",
+    "from": "Sid",
+    "type": "gather",
+    "target": "pearl_clam",
+    "count": 10,
+    "ground": "",
+    "level": 15,
+    "reward": {
+     "xp": 330,
+     "items": {
+      "roast": 3
+     }
+    }
+   },
+   {
+    "id": "aq04",
+    "text": "Stung four times wading the pans. Medupes. Thin them out, five will do.",
+    "from": "a salter",
+    "type": "defeat",
+    "target": "medupe",
+    "count": 5,
+    "ground": "sk_saltpans",
+    "level": 16,
+    "reward": {
+     "xp": 370,
+     "items": {
+      "deep_salve": 2
+     }
+    }
+   },
+   {
+    "id": "aq05",
+    "text": "Item: Paddon, one, live, for the purpose of establishing what a Paddon weighs.",
+    "from": "Mr. Lovell",
+    "type": "capture",
+    "target": "paddon",
+    "count": 1,
+    "ground": "sk_saltpans",
+    "level": 17,
+    "reward": {
+     "xp": 400,
+     "items": {
+      "stone_carved": 3
+     }
+    }
+   },
+   {
+    "id": "aq06",
+    "text": "I'd love to draw a Flickit and they will not stay still. Bond one and hold it for me?",
+    "from": "Sava",
+    "type": "capture",
+    "target": "flickit",
+    "count": 1,
+    "ground": "sk_shellsteps",
+    "level": 16,
+    "reward": {
+     "xp": 380,
+     "items": {
+      "dream_petal": 2
+     }
+    }
+   },
+   {
+    "id": "aq07",
+    "text": "Wanted, eight resin for the hull of the Patience. She is running out of it.",
+    "from": "shipwright Coll",
+    "type": "gather",
+    "target": "resin",
+    "count": 8,
+    "ground": "",
+    "level": 17,
+    "reward": {
+     "xp": 370,
+     "items": {
+      "ingot": 3
+     }
+    }
+   },
+   {
+    "id": "aq08",
+    "text": "Six ore. The third crane's pin went in the drink and I'm not saying who.",
+    "from": "a crane man",
+    "type": "gather",
+    "target": "ore",
+    "count": 6,
+    "ground": "",
+    "level": 17,
+    "reward": {
+     "xp": 360,
+     "items": {
+      "stone_carved": 2
+     }
+    }
+   },
+   {
+    "id": "aq09",
+    "text": "Paddons sleeping all over the salt I raked. Four off, thank you. They are very heavy to roll.",
+    "from": "Mother Brine",
+    "type": "defeat",
+    "target": "paddon",
+    "count": 4,
+    "ground": "sk_saltpans",
+    "level": 18,
+    "reward": {
+     "xp": 430,
+     "items": {
+      "stone_carved": 4
+     }
+    }
+   },
+   {
+    "id": "aq10",
+    "text": "Zallus in the harbour drains. Three of them. Do not paddle. REPEAT do not paddle.",
+    "from": "the Harbour Office",
+    "type": "defeat",
+    "target": "zallus",
+    "count": 3,
+    "ground": "sk_harbour",
+    "level": 23,
+    "reward": {
+     "xp": 640,
+     "items": {
+      "stone_runed": 1,
+      "deep_salve": 2
+     }
+    }
+   },
+   {
+    "id": "aq11",
+    "text": "My boy wants a Squibb. God help me. One squibb, small if they do small.",
+    "from": "a tired father",
+    "type": "capture",
+    "target": "squibb",
+    "count": 1,
+    "ground": "sk_gull",
+    "level": 15,
+    "reward": {
+     "xp": 340,
+     "items": {
+      "salve": 4
+     }
+    }
+   },
+   {
+    "id": "aq12",
+    "text": "Medupes clogging Fitch's dive steps. Five. He says he doesn't mind. I mind.",
+    "from": "Fitch's mum",
+    "type": "defeat",
+    "target": "medupe",
+    "count": 5,
+    "ground": "sk_gull",
+    "level": 18,
+    "reward": {
+     "xp": 440,
+     "items": {
+      "honey_comb": 4
+     }
+    }
+   }
   ]
  },
  "quests": [
@@ -3103,6 +4646,43 @@
    "done": "That's her. Full of weed. So there I was, right, and this pike comes up. Did I tell you?"
   },
   {
+   "id": "t17",
+   "name": "A Pie For Phyllis",
+   "giver": "ottilie",
+   "intro": "My sister, Phyllis, at Ferry Cross, says I can't do pastry, and I've thought about it for a year, and I'm doing her a pie. Cook me the filling and walk it over.",
+   "steps": [
+    {
+     "type": "craft",
+     "target": "roast",
+     "count": 3,
+     "text": "Cook the filling: three fire roasts"
+    },
+    {
+     "type": "place",
+     "target": "ferry_cross",
+     "count": 1,
+     "text": "Carry the pie to Ferry Cross"
+    },
+    {
+     "type": "place",
+     "target": "reedholm",
+     "count": 1,
+     "text": "Come back to Reedholm and tell Ottilie"
+    }
+   ],
+   "reward": {
+    "xp": 1100,
+    "items": {
+     "trail_stew": 4,
+     "honey_comb": 4
+    }
+   },
+   "after": "t15",
+   "main": false,
+   "level": 16,
+   "done": "What did she say, what did her face do, sit down, no, tell me standing, then sit."
+  },
+  {
    "id": "t18",
    "name": "Something To Do With Noll",
    "giver": "dessa",
@@ -3163,6 +4743,439 @@
    "main": false,
    "level": 16,
    "done": "Give it here. Gently. I said gently. That was me, to me."
+  },
+  {
+   "id": "t20",
+   "name": "The Big Clonk",
+   "giver": "hask",
+   "intro": "Eh. The drowned bell. Go and give it a look. And see off them humming things on the way, they set my little bell off. Bring me two ingots for a pin.",
+   "steps": [
+    {
+     "type": "landmark",
+     "target": "ml_belltower",
+     "count": 1,
+     "text": "Visit the Drowned Bell"
+    },
+    {
+     "type": "defeat",
+     "target": "zimmer",
+     "count": 5,
+     "text": "See off five Zimmers"
+    },
+    {
+     "type": "gather",
+     "target": "ingot",
+     "count": 2,
+     "text": "Bring two ingots for the bell pin"
+    }
+   ],
+   "reward": {
+    "xp": 1300,
+    "items": {
+     "stone_carved": 6,
+     "deep_salve": 2
+    }
+   },
+   "after": "t17",
+   "main": false,
+   "level": 17,
+   "done": "Eh? Still there? Good. Good. I'd heard it was still there. From you, just now."
+  },
+  {
+   "id": "t21",
+   "name": "Twenty-Eight Traps",
+   "giver": "teal",
+   "intro": "Something's been opening the traps. All twenty-eight. Twenty-nine. It's Raskjaws. See off six, would you. I'll start counting now.",
+   "steps": [
+    {
+     "type": "defeat",
+     "target": "raskjaw",
+     "count": 6,
+     "text": "See off six Raskjaws from the traps"
+    }
+   ],
+   "reward": {
+    "xp": 1200,
+    "items": {
+     "stone_carved": 5,
+     "honey_comb": 5
+    }
+   },
+   "after": null,
+   "main": false,
+   "level": 16,
+   "done": "Twenty-six, twenty-seven, twenty-eight. All shut. Oh, that's nice. That's very nice."
+  },
+  {
+   "id": "t22",
+   "name": "Is It True Though",
+   "giver": "corin",
+   "intro": "Go to Amberquay and see if the houses are on top of each other. And then Lanternford, and see the big lamp. Then come back and tell me. Don't leave bits out!",
+   "steps": [
+    {
+     "type": "place",
+     "target": "amberquay",
+     "count": 1,
+     "text": "Walk to Amberquay"
+    },
+    {
+     "type": "place",
+     "target": "lanternford",
+     "count": 1,
+     "text": "Walk to Lanternford"
+    },
+    {
+     "type": "place",
+     "target": "osier_halt",
+     "count": 1,
+     "text": "Come back and tell Corin"
+    }
+   ],
+   "reward": {
+    "xp": 1400,
+    "items": {
+     "stone_carved": 6,
+     "trail_stew": 3
+    }
+   },
+   "after": "t21",
+   "main": false,
+   "level": 18,
+   "done": "No big lamp you can stand in? Not one? ...Can I have the other story again, with the upstairs?"
+  },
+  {
+   "id": "t23",
+   "name": "Don't Ring It",
+   "giver": "nell",
+   "intro": "The tower's been on my mind. Go and see it stands. Don't ring it. And bring the one in the reeds, him with the jaw, so I know where he is.",
+   "steps": [
+    {
+     "type": "capture",
+     "target": "raskjaw",
+     "count": 1,
+     "text": "Bond with the one with the jaw, a Raskjaw"
+    },
+    {
+     "type": "landmark",
+     "target": "ml_belltower",
+     "count": 1,
+     "text": "Look at the Drowned Bell, quietly"
+    }
+   ],
+   "reward": {
+    "xp": 1800,
+    "items": {
+     "stone_runed": 2,
+     "deep_salve": 4
+    }
+   },
+   "after": null,
+   "main": false,
+   "level": 23,
+   "done": "So that's him. Keep him that side of the fire. You didn't ring it? Good."
+  },
+  {
+   "id": "t24",
+   "name": "A Landing With No Holes",
+   "giver": "barnaby",
+   "intro": "My landing's gone! Floated off in the night. Beautiful sight. I want twenty wood, ten stone, and a saw-up of hardwood horn, and then we'll have a landing with no holes.",
+   "steps": [
+    {
+     "type": "gather",
+     "target": "wood",
+     "count": 20,
+     "text": "Gather wood for the landing"
+    },
+    {
+     "type": "gather",
+     "target": "stone",
+     "count": 10,
+     "text": "Gather stone for the footings"
+    },
+    {
+     "type": "gather",
+     "target": "hardwood_horn",
+     "count": 3,
+     "text": "Gather hardwood horn for the pegs"
+    }
+   ],
+   "reward": {
+    "xp": 1700,
+    "items": {
+     "stone_runed": 2,
+     "trail_stew": 4
+    }
+   },
+   "after": null,
+   "main": false,
+   "level": 22,
+   "done": "Would you look at that. Straight as anything. I shall miss falling in."
+  },
+  {
+   "id": "t25",
+   "name": "The Bucket Business",
+   "giver": "cob",
+   "intro": "Buckets! Five nails down there. I need salve to sell beside 'em, and a Cobblet to sit on the cart and look charming. Then walk down and check the price.",
+   "steps": [
+    {
+     "type": "craft",
+     "target": "salve",
+     "count": 4,
+     "text": "Make four herb salves"
+    },
+    {
+     "type": "capture",
+     "target": "cobblet",
+     "count": 1,
+     "text": "Bond with a Cobblet"
+    },
+    {
+     "type": "place",
+     "target": "amberquay",
+     "count": 1,
+     "text": "Check the price of buckets in Amberquay"
+    }
+   ],
+   "reward": {
+    "xp": 1100,
+    "items": {
+     "stone_carved": 6,
+     "honey_comb": 3
+    }
+   },
+   "after": null,
+   "main": false,
+   "level": 15,
+   "done": "Three nails? THREE? Since when? ...Well. I've got forty lovely buckets if you want one."
+  },
+  {
+   "id": "t26",
+   "name": "Gulls Is Gulls",
+   "giver": "winnie",
+   "intro": "Squibbs. Eight. Gone. Then clams, five.",
+   "steps": [
+    {
+     "type": "defeat",
+     "target": "squibb",
+     "count": 8,
+     "text": "See off eight Squibbs"
+    },
+    {
+     "type": "gather",
+     "target": "pearl_clam",
+     "count": 5,
+     "text": "Bring five clams"
+    }
+   ],
+   "reward": {
+    "xp": 1200,
+    "items": {
+     "trail_stew": 4,
+     "salve": 6
+    }
+   },
+   "after": null,
+   "main": false,
+   "level": 16,
+   "done": "Good. Sit. That's the best bowl."
+  },
+  {
+   "id": "t27",
+   "name": "Anything At All",
+   "giver": "juno",
+   "intro": "I can see smoke up where the charcoal men were, and a tree with lights in it, and I'm not allowed to leave. Go and look at both and tell me everything. Pad it out.",
+   "steps": [
+    {
+     "type": "landmark",
+     "target": "ww_lanterntree",
+     "count": 1,
+     "text": "Look at Lantern Bough"
+    },
+    {
+     "type": "place",
+     "target": "ruin_lodge",
+     "count": 1,
+     "text": "Look at the old charcoal lodge"
+    },
+    {
+     "type": "place",
+     "target": "tidewatch",
+     "count": 1,
+     "text": "Come back and tell Juno"
+    }
+   ],
+   "reward": {
+    "xp": 1500,
+    "items": {
+     "stone_runed": 2,
+     "dawn_glass": 1
+    }
+   },
+   "after": null,
+   "main": false,
+   "level": 19,
+   "done": "A tin cup? A whole tin cup? Start again, and do the voices."
+  },
+  {
+   "id": "t28",
+   "name": "Before He Goes",
+   "giver": "pettit",
+   "intro": "I shall be leaving tomorrow and I should like to leave the young lady a little something. Two berry mashes, and if it isn't a trouble, something found.",
+   "steps": [
+    {
+     "type": "craft",
+     "target": "berry_mash",
+     "count": 2,
+     "text": "Cook two berry mashes"
+    },
+    {
+     "type": "secret",
+     "target": "any",
+     "count": 1,
+     "text": "Find something hidden"
+    }
+   ],
+   "reward": {
+    "xp": 1000,
+    "items": {
+     "stone_carved": 4,
+     "deep_salve": 2
+    }
+   },
+   "after": null,
+   "main": false,
+   "level": 15,
+   "done": "Splendid. I shall give it to her in the morning. Or I've given it to her. Miss Juno?"
+  },
+  {
+   "id": "t29",
+   "name": "Rule Seven",
+   "giver": "ode",
+   "intro": "Rule seven: an applicant shall be on terms with a beast. A bond of forty, and thirty-five kinds on your record. No rush. Please hurry.",
+   "steps": [
+    {
+     "type": "bond",
+     "target": "any",
+     "count": 40,
+     "text": "Raise one beast's bond to forty"
+    },
+    {
+     "type": "seen",
+     "target": "any",
+     "count": 35,
+     "text": "Record thirty-five kinds of beast"
+    }
+   ],
+   "reward": {
+    "xp": 1600,
+    "items": {
+     "stone_runed": 3,
+     "elder_seed": 1
+    }
+   },
+   "after": null,
+   "main": false,
+   "level": 19,
+   "done": "Thoroughly satisfactory. I have written 'thoroughly'. That is not on the form. I added it."
+  },
+  {
+   "id": "t30",
+   "name": "Hair On End",
+   "giver": "big_nan",
+   "intro": "Three cranes stopped, because them great eels keep zapping the chain! Clear four Zallus and smelt me four ingots for new links, buttercup.",
+   "steps": [
+    {
+     "type": "defeat",
+     "target": "zallus",
+     "count": 4,
+     "text": "See off four Zallus in the harbour"
+    },
+    {
+     "type": "craft",
+     "target": "ingot",
+     "count": 4,
+     "text": "Make four ingots for the chain"
+    }
+   ],
+   "reward": {
+    "xp": 1900,
+    "items": {
+     "stone_runed": 3,
+     "deep_salve": 4
+    }
+   },
+   "after": null,
+   "main": false,
+   "level": 23,
+   "done": "Look at that, they're going up and down like they're paid to. Which they're not. Here."
+  },
+  {
+   "id": "t31",
+   "name": "The White Cave",
+   "giver": "fitch",
+   "intro": "So there's this salt cave, west, and I went to the front and it was, and then Mum, so I didn't. Will you? And I need eight clams or she'll know I haven't been gutting.",
+   "steps": [
+    {
+     "type": "place",
+     "target": "cave_saltcave",
+     "count": 1,
+     "text": "Go into the Salt Cave"
+    },
+    {
+     "type": "gather",
+     "target": "pearl_clam",
+     "count": 8,
+     "text": "Bring clams so Fitch's mum is happy"
+    }
+   ],
+   "reward": {
+    "xp": 1800,
+    "items": {
+     "stone_runed": 2,
+     "tide_pearl": 1
+    }
+   },
+   "after": null,
+   "main": false,
+   "level": 23,
+   "done": "Mum says these are very good clams and have I been washing. So, both, thanks."
+  },
+  {
+   "id": "t32",
+   "name": "Who Lit It",
+   "giver": "sava",
+   "intro": "Would you walk to the beacon at the southern tip? What is it built of? And Echo Grotto, is it true it answers? Bring me six crystal shards, wherever they live.",
+   "steps": [
+    {
+     "type": "landmark",
+     "target": "sk_beacon",
+     "count": 1,
+     "text": "Walk out to the Stack Beacon"
+    },
+    {
+     "type": "place",
+     "target": "cave_echo",
+     "count": 1,
+     "text": "Listen in Echo Grotto"
+    },
+    {
+     "type": "gather",
+     "target": "crystal_shard",
+     "count": 6,
+     "text": "Bring six crystal shards"
+    }
+   ],
+   "reward": {
+    "xp": 1500,
+    "items": {
+     "stone_runed": 2,
+     "dream_shell": 1
+    }
+   },
+   "after": "t29",
+   "main": false,
+   "level": 19,
+   "done": "And did it answer? What did you say to it first? No, don't tidy it up."
   }
  ]
 }

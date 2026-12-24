@@ -270,6 +270,7 @@ func _ready() -> void:
 		m.custom_aabb = AABB(Vector3(0, lo - 14, 0), Vector3(CHUNK, hi - lo + 24, CHUNK)); add_child(m); _chunks.append(m)
 	_merge_far()
 	var falls := PackedVector4Array(); for q in meta.pools: if falls.size() < 3 and Towns.by_id(q.id).is_empty(): falls.append(Vector4(q.x, q.z, q.r, q.y))
+	for t in Towns.all(): if t.has("paved"): _terrain_mat.set_shader_parameter("paved", Vector3(t.x, t.z, float(t.r) + 6.0))
 	_terrain_mat.set_shader_parameter("fall_pools", falls); _terrain_mat.set_shader_parameter("cinder", Vector2(meta.centers.cinderlands[0], meta.centers.cinderlands[1]))
 	var cv: Dictionary = meta.cave; var lit := PackedVector4Array(); for l in cv.lamps: lit.append(Vector4(l[0], l[1], l[2], l[3]))
 	lit.resize(16); _water_mat.set_shader_parameter("lamps", lit)
@@ -415,6 +416,10 @@ func _build_altars() -> void:
 const _PANES := [[Vector3(-1.68, 1.92, -2.05), 2.1, 0.6], [Vector3(1.68, 1.92, -2.05), 2.1, 0.6], [Vector3(-2.52, 1.95, 0.85), 1.8, 0.45], [Vector3(2.52, 1.95, 0.85), 1.8, 0.45], [Vector3(0, 1.95, 2.05), 1.8, 0.45], [Vector3(0.86, 2.1, -2.4), 2.3, 0.7]]
 const _FIRELIGHT := Color(1.0, 0.62, 0.25); const _GLASS := Color(0.32, 0.85, 0.78)      # the lake people burn fish oil behind green glass
 const LAMPS := {"tent": [[Vector3(0.27, 1.5, -1.52), 2.0, 0.6]], "workbench": [[Vector3(0.82, 1.62, 0.3), 1.6, 0.5]], "pen": [[Vector3(1.22, 1.95, 2.96), 2.4, 0.7], [Vector3(0.0, 1.95, 3.2), 2.4, 0.7]], "house": _PANES, "house_b": _PANES, "house_c": _PANES,
+	"quay_house_a": [[Vector3(-0.55, 2.25, -2.66), 2.0, 0.6]], "quay_house_b": [[Vector3(-1.1, 2.35, -3.0), 1.9, 0.6], [Vector3(1.1, 2.35, -3.0), 1.9, 0.6]], "quay_house_c": [[Vector3(1.15, 2.3, -2.8), 2.0, 0.6]], "quay_house_d": [[Vector3(0.35, 2.3, -2.66), 1.9, 0.55]],
+	"quay_corner": [[Vector3(-1.3, 2.4, -4.06), 1.9, 0.6], [Vector3(-4.06, 2.4, -1.3), 1.9, 0.6]], "quay_inn": [[Vector3(-1.3, 2.35, -2.96), 1.9, 0.6], [Vector3(1.3, 2.35, -2.96), 1.9, 0.6]], "quay_hall": [[Vector3(-1.35, 3.6, -4.56), 2.4, 0.7], [Vector3(1.35, 3.6, -4.56), 2.4, 0.7]],
+	"quay_tower": [[Vector3(0, 11.9, 0), 7.5, 1.0]], "quay_arch": [[Vector3(0, 5.3, -1.23), 2.2, 0.7], [Vector3(0, 5.3, 1.23), 2.2, 0.7]], "quay_lamp": [[Vector3(0, 2.98, 0), 3.0, 0.85]], "quay_crane": [[Vector3(0, 3.1, -0.36), 1.8, 0.6]], "quay_awning": [[Vector3(1.45, 1.75, -0.92), 1.6, 0.6]], "quay_ship": [[Vector3(-5.2, 3.55, 0), 2.2, 0.7]],
+	"camp_ferrypost": [[Vector3(0.5, 2.08, 0.18), 1.8, 0.6]], "camp_hut": [[Vector3(1.35, 1.17, -1.25), 1.8, 0.6]],
 	"house_d": [[Vector3(0.84, 2.04, -2.54), 2.0, 0.6]], "house_e": [[Vector3(-2.05, 2.13, -2.85), 1.9, 0.55], [Vector3(0, 2.13, -2.85), 1.9, 0.55], [Vector3(2.05, 2.13, -2.85), 1.9, 0.55]],
 	"hall": [[Vector3(-2.15, 2.23, -5.73), 2.6, 0.7], [Vector3(2.15, 2.23, -5.73), 2.6, 0.7], [Vector3(-1.75, 2.36, -3.9), 2.0, 0.5], [Vector3(1.75, 2.36, -3.9), 2.0, 0.5]],
 	"lake_house_a": [[Vector3(0.12, 1.82, -1.55), 2.0, 0.6]], "lake_house_b": [[Vector3(-0.92, 1.75, -1.6), 2.0, 0.6]], "lake_house_c": [[Vector3(0.28, 1.85, -1.98), 2.0, 0.6]], "lake_shed": [[Vector3(-2.45, 1.85, -2.22), 1.8, 0.55]], "lake_lamp": [[Vector3(0, 2.06, -0.48), 2.6, 0.8]], "stall": [[Vector3(-0.4, 1.55, 0), 1.9, 0.6]], "lamp_tall": [[Vector3(-0.58, 2.32, 0), 2.6, 0.75], [Vector3(0.58, 2.04, 0), 2.6, 0.75]], "board": [[Vector3(1.08, 1.72, -0.1), 1.5, 0.5]], "lean_to": [[Vector3(0, 1.35, -0.76), 1.8, 0.55]],

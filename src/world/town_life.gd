@@ -31,7 +31,7 @@ func setup(all: Towns, town: Dictionary) -> void:
 		var who := "%s/%d" % [t.id, i]; homes[who] = doors[(i * 7 + 2) % doors.size()] if not doors.is_empty() else Vector2(t.spots[i % t.spots.size()][0], t.spots[i % t.spots.size()][1])
 		_makes.append([who, Strangers.make(t.land, i * 3 + 11, t.trades[i % t.trades.size()])])
 	_lines = hash(t.id) + int(Game.P.day) * 5
-	if t.has("deck"): var r := int(t.r) + 8; _grid = AStarGrid2D.new(); _grid.region = Rect2i(-r, -r, r * 2, r * 2); _grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES; _grid.update()
+	if t.has("deck") and t.kind != "camp": var r := int(t.r) + 8; _grid = AStarGrid2D.new(); _grid.region = Rect2i(-r, -r, r * 2, r * 2); _grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES; _grid.update()
 
 func leave() -> void:
 	for id in people:
