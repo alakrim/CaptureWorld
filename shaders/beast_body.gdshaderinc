@@ -1,6 +1,12 @@
 // the body of beast.gdshader (near dither, veil, dissolve) and of beast_solid.gdshader
 #define NIGHT_FADE 0.16
 #include "res://shaders/toon.gdshaderinc"
+#ifdef FOLK
+#include "res://shaders/folk_dye.gdshaderinc"
+#define SKIN dyed
+#else
+#define SKIN COLOR.rgb
+#endif
 uniform vec4 tint : source_color = vec4(1.0);
 uniform vec4 flash : source_color = vec4(1.0, 1.0, 1.0, 0.0);
 uniform float glow_mul = 1.0;
@@ -20,6 +26,9 @@ float vnoise(vec3 p) {
 	return mix(mix(mix(h3(i), h3(i + vec3(1, 0, 0)), f.x), mix(h3(i + vec3(0, 1, 0)), h3(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(h3(i + vec3(0, 0, 1)), h3(i + vec3(1, 0, 1)), f.x), mix(h3(i + vec3(0, 1, 1)), h3(i + vec3(1, 1, 1)), f.x), f.y), f.z);
 }
 void vertex() {
+#ifdef FOLK
+	dyed = dye_of(COLOR, UV2);
+#endif
 	rest = CUSTOM0; rn = NORMAL;
 	float f = UV.y;
 	float t = TIME * 5.0;
@@ -27,7 +36,7 @@ void vertex() {
 	glow = UV.x; lp = VERTEX; cd = length((MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz);
 }
 void fragment() {
-	vec3 c = (OUTPUT_IS_SRGB ? COLOR.rgb : pow(COLOR.rgb, vec3(2.2))) * tint.rgb;
+	vec3 c = (OUTPUT_IS_SRGB ? SKIN : pow(SKIN, vec3(2.2))) * tint.rgb;
 	vec3 n = NORMAL;
 	if (paint.y > 0.0 && rest.w > 0.05) {
 		vec3 w = abs(rn); w *= w; w *= w; w /= w.x + w.y + w.z + 1e-4; vec3 q = rest.xyz * paint.x; vec4 t;

@@ -1,4 +1,7 @@
 // the body of outline.gdshader and outline_solid.gdshader
+#ifdef FOLK
+#include "res://shaders/folk_dye.gdshaderinc"
+#endif
 uniform float width = 1.0;
 uniform float scale_comp = 1.0;
 uniform float fade = 1.0;
@@ -14,7 +17,11 @@ void vertex() {
 	if (COLOR.a < 0.03) VERTEX -= NORMAL * 0.006 / max(scale_comp, 0.3);
 	if (fade < 0.5) VERTEX = vec3(0.0);
 #endif
-	inked = COLOR.a; cd = dist; vc = (OUTPUT_IS_SRGB ? COLOR.rgb : pow(COLOR.rgb, vec3(2.2))) * mix(0.22, 0.60, UV.x);
+	inked = COLOR.a; cd = dist; vec3 own = COLOR.rgb;
+#ifdef FOLK
+	own = dye_of(COLOR, UV2);
+#endif
+	vc = (OUTPUT_IS_SRGB ? own : pow(own, vec3(2.2))) * mix(0.22, 0.60, UV.x);
 }
 void fragment() {
 #ifndef SOLID
