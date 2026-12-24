@@ -11,7 +11,9 @@
 "over": "#3f6f86",
 "over2": "#d8b46a",
 "leg": "#5d5344",
-"shoe": "#6e4a30"
+"shoe": "#6e4a30",
+"hat": "#6a5a3e",
+"accent": "#c8503a"
 },
 "eyes": "calm",
 "brows": "soft",
@@ -22,9 +24,15 @@
 "belt",
 "legs_trousers",
 "shoes_tall",
-"hands"
+"hands",
+"gear_satchel",
+"hat_felt"
 ],
-"body": {},
+"body": {
+"hips": 0.92,
+"thigh": 0.92,
+"calf": 0.95
+},
 "face": {}
 },
 "t_rolled": {
@@ -37,7 +45,8 @@
 "top2": "#8a3a2c",
 "leg": "#4a4a58",
 "shoe": "#4a3428",
-"leather": "#7a4e30"
+"leather": "#7a4e30",
+"accent": "#d8b46a"
 },
 "eyes": "keen",
 "brows": "bushy",
@@ -49,9 +58,21 @@
 "belt",
 "legs_breeches",
 "shoes_work",
-"arms"
+"arms",
+"hose",
+"gear_hammer",
+"hat_band"
 ],
-"body": {},
+"body": {
+"chest": 1.14,
+"shoulder": 0.012,
+"arm": 1.22,
+"fore": 1.18,
+"waist": 1.12,
+"neck": 1.2,
+"hand": 1.1,
+"belly": 0.4
+},
 "face": {}
 },
 "t_short": {
@@ -63,10 +84,10 @@
 "top": "#f2ead8",
 "top2": "#d0705a",
 "over": "#4f7a56",
-"over2": "#e0c070",
+"over2": "#6a9a4a",
 "leg": "#8a4a4a",
 "shoe": "#5a3a28",
-"accent": "#e0c070"
+"accent": "#f0a0b0"
 },
 "eyes": "bright",
 "brows": "fine",
@@ -77,10 +98,26 @@
 "belt",
 "legs_skirt",
 "shoes_low",
-"arms"
+"arms",
+"hat_wreath",
+"gear_earrings"
 ],
-"body": {},
-"face": {}
+"body": {
+"chest": 0.9,
+"shoulder": -0.01,
+"arm": 0.86,
+"fore": 0.9,
+"waist": 0.92,
+"neck": 0.88,
+"bust": 0.6,
+"hand": 0.92,
+"foot": 0.92
+},
+"face": {
+"jaw": -0.5,
+"smile": 0.7,
+"lips": 0.3
+}
 },
 "t_robe": {
 "tall": 1.0,
@@ -98,11 +135,18 @@
 "hair_topknot",
 "beard_long",
 "top_robe",
-"sash_wide",
+"sash",
 "shoes_sandals",
-"hands"
+"hands",
+"gear_staff",
+"gear_glasses"
 ],
-"body": {},
+"body": {
+"chest": 0.94,
+"arm": 0.85,
+"waist": 0.95,
+"neck": 0.9
+},
 "face": {}
 },
 "t_dress": {
@@ -115,7 +159,9 @@
 "top2": "#efe0b8",
 "over": "#c86a4a",
 "over2": "#f0d8a0",
-"shoe": "#6a4430"
+"shoe": "#6a4430",
+"hat": "#e8cc84",
+"accent": "#a03a48"
 },
 "eyes": "gentle",
 "brows": "soft",
@@ -124,10 +170,26 @@
 "top_dress",
 "over_shawl",
 "shoes_ankle",
-"arms"
+"arms",
+"hose",
+"hat_straw"
 ],
-"body": {},
-"face": {}
+"body": {
+"chest": 0.9,
+"shoulder": -0.01,
+"arm": 0.86,
+"fore": 0.9,
+"waist": 0.92,
+"neck": 0.88,
+"bust": 0.6,
+"hand": 0.92,
+"foot": 0.92
+},
+"face": {
+"jaw": -0.5,
+"smile": 0.7,
+"lips": 0.3
+}
 },
 "t_coat": {
 "tall": 1.0,
@@ -140,7 +202,9 @@
 "over": "#46506e",
 "over2": "#c8a05a",
 "leg": "#3c3a40",
-"shoe": "#4a3428"
+"shoe": "#4a3428",
+"hat": "#7a2f3a",
+"accent": "#5a7a5a"
 },
 "eyes": "calm",
 "brows": "strong",
@@ -151,9 +215,15 @@
 "belt",
 "legs_trousers",
 "shoes_boots",
-"gloves"
+"gloves",
+"hat_beret",
+"gear_book"
 ],
-"body": {},
+"body": {
+"hips": 0.92,
+"thigh": 0.92,
+"calf": 0.95
+},
 "face": {}
 },
 "t_fur": {
@@ -168,7 +238,8 @@
 "over2": "#d8b070",
 "leg": "#5a4a3e",
 "shoe": "#7a5a40",
-"accent": "#f0e6d6"
+"accent": "#f0e6d6",
+"hat": "#8a4a3a"
 },
 "eyes": "bright",
 "brows": "soft",
@@ -176,13 +247,28 @@
 "hair_bob",
 "top_jumper",
 "over_furcoat",
-"belt_over",
+"belt",
 "legs_baggy",
 "shoes_fur",
-"gloves"
+"gloves",
+"hat_fur"
 ],
-"body": {},
-"face": {}
+"body": {
+"chest": 0.9,
+"shoulder": -0.01,
+"arm": 0.86,
+"fore": 0.9,
+"waist": 0.92,
+"neck": 0.88,
+"bust": 0.6,
+"hand": 0.92,
+"foot": 0.92
+},
+"face": {
+"jaw": -0.5,
+"smile": 0.7,
+"lips": 0.3
+}
 },
 "t_poncho": {
 "tall": 1.0,
@@ -195,7 +281,8 @@
 "over": "#c89040",
 "over2": "#7a3430",
 "leg": "#e8dcc0",
-"accent": "#c07040"
+"accent": "#c07040",
+"hat": "#e8dcc0"
 },
 "eyes": "calm",
 "brows": "strong",
@@ -205,7 +292,9 @@
 "over_poncho",
 "legs_wide",
 "shoes_sandals",
-"arms"
+"arms",
+"hat_turban",
+"gear_necklace"
 ],
 "body": {},
 "face": {}
@@ -230,15 +319,31 @@
 "hair_tail",
 "top_tunic",
 "over_cape",
-"belt_wide",
+"belt",
 "pouches",
 "legs_trousers",
 "shoes_tall",
 "gloves_half",
-"bracers"
+"bracers",
+"gear_quiver",
+"gear_bow"
 ],
-"body": {},
-"face": {}
+"body": {
+"chest": 0.9,
+"shoulder": -0.01,
+"arm": 0.86,
+"fore": 0.9,
+"waist": 0.92,
+"neck": 0.88,
+"bust": 0.6,
+"hand": 0.92,
+"foot": 0.92
+},
+"face": {
+"jaw": -0.5,
+"smile": 0.7,
+"lips": 0.3
+}
 },
 "t_wrap": {
 "tall": 1.0,
@@ -250,20 +355,38 @@
 "top2": "#a05a7a",
 "accent": "#c87a9a",
 "leg": "#5a4a6a",
-"shoe": "#3a3040"
+"shoe": "#3a3040",
+"hat": "#c87a9a",
+"over2": "#7aa04a"
 },
 "eyes": "gentle",
 "brows": "fine",
 "wear": [
 "hair_bun",
 "top_wrap",
-"sash_wide",
+"sash",
 "legs_wide",
 "shoes_low",
-"arms"
+"arms",
+"hat_headscarf",
+"gear_basket"
 ],
-"body": {},
-"face": {}
+"body": {
+"chest": 0.9,
+"shoulder": -0.01,
+"arm": 0.86,
+"fore": 0.9,
+"waist": 0.92,
+"neck": 0.88,
+"bust": 0.6,
+"hand": 0.92,
+"foot": 0.92
+},
+"face": {
+"jaw": -0.5,
+"smile": 0.7,
+"lips": 0.3
+}
 },
 "t_jacket": {
 "tall": 1.0,
@@ -276,7 +399,8 @@
 "over": "#a8703a",
 "over2": "#5a4030",
 "leg": "#6a7a6a",
-"shoe": "#4a3428"
+"shoe": "#4a3428",
+"accent": "#7a9aa8"
 },
 "eyes": "calm",
 "brows": "strong",
@@ -288,9 +412,15 @@
 "legs_patched",
 "shoes_work",
 "gloves_half",
-"over_scarf"
+"over_scarf",
+"hat_goggles",
+"gear_pack"
 ],
-"body": {},
+"body": {
+"hips": 0.92,
+"thigh": 0.92,
+"calf": 0.95
+},
 "face": {}
 },
 "t_puffed": {
@@ -304,8 +434,9 @@
 "over": "#d8704a",
 "over2": "#f0d8a0",
 "leg": "#4a6a7a",
-"accent": "#efe4c8",
-"shoe": "#6a4430"
+"accent": "#f8c860",
+"shoe": "#6a4430",
+"hat": "#5a4a6a"
 },
 "eyes": "bright",
 "brows": "fine",
@@ -316,10 +447,27 @@
 "legs_kilt",
 "shoes_ankle",
 "wraps",
-"hands"
+"hands",
+"hose",
+"hat_hood",
+"gear_lantern"
 ],
-"body": {},
-"face": {}
+"body": {
+"chest": 0.9,
+"shoulder": -0.01,
+"arm": 0.86,
+"fore": 0.9,
+"waist": 0.92,
+"neck": 0.88,
+"bust": 0.6,
+"hand": 0.92,
+"foot": 0.92
+},
+"face": {
+"jaw": -0.5,
+"smile": 0.7,
+"lips": 0.3
+}
 }
 }
 }

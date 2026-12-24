@@ -86,7 +86,7 @@ def mouth_w(P):
     for i in(0,1): w[:,IX[f"smile{i}"]]=np.where((P[:,0]>0)==(i==1),s,0)
     return w
 def mouth(name="mouth",wide=.0215,curve=.10):
-    p=Piece(name); ribbon(p,HEAD,[(x,1.5238+abs(x)**2*curve/.02) for x in np.linspace(-wide,wide,11)],.0017,("blood","lash"),(.42,.42),face_weights,.0010)
+    p=Piece(name); ribbon(p,HEAD,[(x,1.5238+abs(x)**2*curve/.02) for x in np.linspace(-wide,wide,11)],.0021,("blood","lash"),(.40,.52),face_weights,.0010)
     # the open mouth: a dark bowl with teeth above and a tongue below, folded away until somebody speaks
     P=[];K=[]; rx,ry=.0165,.0150; top=1.5245; z=HEAD.surf(V(0,1.522,-.03),V(0,0,-1),.2)[2]-.0022; N=[]; rows=((.0,),(.55,),(1.,)); seg=16; P.append((0,top-ry*.45,z-.0004)); K.append((.30,.0,.14))
     for r in(.6,.92,1.):

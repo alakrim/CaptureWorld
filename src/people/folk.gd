@@ -5,6 +5,7 @@ class_name Folk
 
 const KIT := "res://assets/people/kit.bin"
 const LODS := [0.012, 0.035]
+const OPEN_HATS := ["hat_goggles", "hat_wreath", "hat_band"]      # these leave the hair as it is
 static var _head := {}
 static var _raw := PackedByteArray()
 static var _base := 0
@@ -28,7 +29,7 @@ static func piece(n: String) -> Dictionary:
 	if not _bank.has(n):
 		var p: Dictionary = _head.pieces[n]; var lod := []
 		for l in p.lod: lod.append(_cut(l[1]).to_int32_array())
-		_bank[n] = {"v": _cut(p.v).to_vector3_array(), "n": _cut(p.nr).to_vector3_array(), "c": _cut(p.c).to_color_array(), "uv": _cut(p.uv).to_vector2_array(), "uv2": _cut(p.uv2).to_vector2_array(), "rest": _cut(p.rest).to_float32_array(), "b": _cut(p.b).to_int32_array(), "w": _cut(p.w).to_float32_array(), "f": _cut(p.f).to_int32_array(), "lod": lod}
+		_bank[n] = {"v": _cut(p.v).to_vector3_array(), "n": _cut(p.nr).to_vector3_array(), "c": _cut(p.c).to_color_array(), "uv": _cut(p.uv).to_vector2_array(), "uv2": _cut(p.uv2).to_vector2_array(), "rest": _cut(p.rest).to_float32_array(), "b": _cut(p.b).to_int32_array(), "w": _cut(p.w).to_float32_array(), "f": _cut(p.f).to_int32_array(), "lod": lod, "hid": p.hid}
 	return _bank[n]
 
 ## One mesh out of all the pieces somebody wears.
@@ -39,14 +40,32 @@ static func dress(wear: Array) -> ArrayMesh:
 	for q: String in wear:
 		if not _head.pieces.has(q): push_warning("no such piece: " + q); continue
 		var p := piece(q); var at := v.size(); v.append_array(p.v); n.append_array(p.n); c.append_array(p.c); uv.append_array(p.uv); uv2.append_array(p.uv2); rest.append_array(p.rest); b.append_array(p.b); w.append_array(p.w)
-		_shift(p.f, at, f)
-		for l in 2: _shift(p.lod[l] if p.lod.size() > l else p.f, at, less[l])
+		var hid := _hidden(p, wear)
+		_shift(p.f, at, f, hid)
+		for l in 2: _shift(p.lod[l] if p.lod.size() > l else p.f, at, less[l], hid)
 	var a := []; a.resize(Mesh.ARRAY_MAX); a[Mesh.ARRAY_VERTEX] = v; a[Mesh.ARRAY_NORMAL] = n; a[Mesh.ARRAY_COLOR] = c; a[Mesh.ARRAY_TEX_UV] = uv; a[Mesh.ARRAY_TEX_UV2] = uv2; a[Mesh.ARRAY_CUSTOM0] = rest; a[Mesh.ARRAY_BONES] = b; a[Mesh.ARRAY_WEIGHTS] = w; a[Mesh.ARRAY_INDEX] = f
 	var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {LODS[0]: less[0], LODS[1]: less[1]}, Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
 	_meshes[key] = m; return m
-static func _shift(f: PackedInt32Array, by: int, to: PackedInt32Array) -> void:
-	var at := to.size(); to.resize(at + f.size())
-	for i in f.size(): to[at + i] = f[i] + by
+## Which corners of a piece lie out of sight under what else is worn: one bit each, noted when the kit was baked.
+static func _hidden(p: Dictionary, wear: Array) -> PackedByteArray:
+	var o := PackedByteArray()
+	for g: String in wear:
+		if not p.hid.has(g): continue
+		var m := _cut(p.hid[g])
+		if o.is_empty(): o = m
+		else: for i in m.size(): o[i] = o[i] | m[i]
+	return o
+static func _shift(f: PackedInt32Array, by: int, to: PackedInt32Array, hid: PackedByteArray) -> void:
+	var at := to.size(); var n := f.size()
+	if hid.is_empty():
+		to.resize(at + n)
+		for i in n: to[at + i] = f[i] + by
+		return
+	var i := 0
+	while i < n:
+		var a := f[i]; var b := f[i + 1]; var c := f[i + 2]; i += 3
+		if hid[a >> 3] >> (a & 7) & hid[b >> 3] >> (b & 7) & hid[c >> 3] >> (c & 7) & 1: continue
+		to.push_back(a + by); to.push_back(b + by); to.push_back(c + by)
 
 ## A person as a node: a Skeleton3D called "Bones" with the dressed body on it.
 static func make(who: Variant) -> Node3D:
@@ -86,7 +105,7 @@ static func build(r: Dictionary) -> Dictionary:
 	put.call("jaw", Vector3(1.0 + h.call("jaw") * 0.30, 1.0 + h.call("chin") * 0.16, 1.0 + h.call("jaw") * 0.06), Vector3(0, -0.006 * h.call("chin"), -0.004 * h.call("chin"))); put.call("nose", Vector3(1.0 + h.call("nose_w") * 0.55, 1.0 + h.call("nose_l") * 0.35, 1.0 + h.call("nose") * 0.45), Vector3(0, -0.004 * h.call("nose_l"), -0.007 * h.call("nose")))
 	put.call("mouth", Vector3(1.0 + h.call("mouth") * 0.30, 1.0 + h.call("lips") * 0.40, 1.0 + h.call("lips") * 0.10), Vector3(0, 0.005 * h.call("mouth_y"), -0.0015 * h.call("lips"))); put.call("gape", Vector3(1.0 + h.call("mouth") * 0.25, 1, 1), Vector3(0, 0.005 * h.call("mouth_y"), 0))
 	for i in 2:
-		var sd := -1.0 if i == 0 else 1.0; put.call("smile%d" % i, Vector3.ONE, Vector3(sd * 0.006 * h.call("mouth"), 0.005 * h.call("mouth_y") + 0.0035 * h.call("smile"), 0)); put.call("cheek%d" % i, Vector3.ONE * (1.0 + h.call("cheek") * 0.16), Vector3(sd * 0.007 * h.call("cheek"), 0.004 * h.call("bones"), -0.003 * h.call("bones")))
+		var sd := -1.0 if i == 0 else 1.0; put.call("smile%d" % i, Vector3.ONE, Vector3(sd * 0.006 * h.call("mouth"), 0.005 * h.call("mouth_y") + 0.0035 * h.call("smile", 0.45), 0)); put.call("cheek%d" % i, Vector3.ONE * (1.0 + h.call("cheek") * 0.16), Vector3(sd * 0.007 * h.call("cheek"), 0.004 * h.call("bones"), -0.003 * h.call("bones")))
 		var e: Vector3 = Vector3.ONE * (1.0 + float(h.call("eye")) * 0.16); e.y *= 1.0 + h.call("eye_h") * 0.14; var em := Vector3(sd * 0.005 * h.call("eye_x"), 0.006 * h.call("eye_y"), 0); put.call("eye%d" % i, e, em); put.call("lid%d" % i, e, em)
 		put.call("brow%d" % i, Vector3(1, 1.0 + h.call("brow") * 0.35, 1.0 + h.call("brow") * 0.08), Vector3(sd * 0.004 * h.call("eye_x"), 0.006 * h.call("brow_y") + 0.004 * h.call("eye_y"), -0.0015 * h.call("brow"))); put.call("ear%d" % i, Vector3.ONE * (1.0 + h.call("ear") * 0.35), Vector3(sd * 0.006 * h.call("wide"), 0, 0))
 	return o
@@ -95,7 +114,16 @@ static func bone_at(n: String) -> Vector3:
 	return Vector3.ZERO
 static func wear(r: Dictionary) -> Array:
 	var w: Array = ["head", "mouth", "eyes_" + r.get("eyes", "calm"), "brows_" + r.get("brows", "soft")]
-	w.append_array(r.get("wear", [])); return w
+	w.append_array(r.get("wear", []))
+	# what one thing asks of another: trousers go into boots, hair lies flat under a hat, a belt goes over what is worn
+	var high := w.any(func(x: String) -> bool: return x in ["shoes_tall", "shoes_fur"]); var hat := w.any(func(x: String) -> bool: return x.begins_with("hat_") and not x in OPEN_HATS)
+	var over := w.any(func(x: String) -> bool: return x in ["over_vest", "over_jacket", "over_coat", "over_furcoat"]); var wide := w.any(func(x: String) -> bool: return x in ["top_tunic", "top_robe", "top_dress", "top_wrap"])
+	for i in w.size():
+		var x: String = w[i]
+		if high and _head.pieces.has(x + "_in"): w[i] = x + "_in"
+		elif hat and x.begins_with("hair_"): w[i] = x + "_hat"
+		elif x in ["belt", "sash"]: w[i] = x + ("_over" if over else "_wide" if wide else "")
+	return w
 
 ## The colours somebody is dyed in, and the skin's own blood.
 static func paint(r: Dictionary) -> ShaderMaterial:
@@ -116,5 +144,5 @@ static func paint(r: Dictionary) -> ShaderMaterial:
 		else: c = Color("#8a8478")
 		out.append(Vector3(c.r, c.g, c.b))
 	var a := ShaderMaterial.new(); a.shader = _shader; a.set_shader_parameter("dye", out); BeastModel.dress_skin(a, "human", 1.0 if Game.quality > 0 else 0.0)
-	if Game.quality > 0: var o := ShaderMaterial.new(); o.shader = _ink; o.render_priority = -1; o.set_shader_parameter("width", 0.7); o.set_shader_parameter("dye", out); a.next_pass = o
+	if Game.quality > 0: var o := ShaderMaterial.new(); o.shader = _ink; o.render_priority = -1; o.set_shader_parameter("width", 0.5); o.set_shader_parameter("dye", out); a.next_pass = o
 	return a

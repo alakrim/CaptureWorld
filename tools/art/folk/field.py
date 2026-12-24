@@ -32,7 +32,7 @@ class Field:
     def __call__(s,p): return s.f(p)
     def join(s,o,k=.02):
         def f(p):
-            a,b=s.f(p),o.f(p); h=np.clip(.5+.5*(a-b)/k,0,1); return a*(1-h)+b*h-k*h*(1-h)
+            a,b=s.f(p),o.f(p); j=k(p) if callable(k) else k; h=np.clip(.5+.5*(a-b)/j,0,1); return a*(1-h)+b*h-j*h*(1-h)
         return Field(f,np.minimum(s.lo,o.lo),np.maximum(s.hi,o.hi))
     def __or__(s,o): return s.join(o)
     def cut(s,o,k=.004):
@@ -100,7 +100,7 @@ class Figure:
         a(ell((0,1.262,.004),(.152,.146,.112)),"chest"); a(ell((0,1.100,.004),(.120,.125,.094)),"spine",.06); a(ell((0,.955,.006),(.140,.100,.106)),"root",.05)
         for i,q in enumerate((-1,1)):
             L=limb(i); a(cone((q*.030,1.432,.016),(q*.150,1.352,.008),.046,.054),f"coll{i}",.045); a(ell((q*.068,.920,.050),(.068,.074,.060)),"root",.04)
-            a(cone(L["sho"],L["elb"],.0500,.0405),f"arm{i}",.03); a(cone(L["elb"],mix(L["elb"],L["wri"],.35),.0395,.0415),f"arm{i}b",.02); a(cone(mix(L["elb"],L["wri"],.35),L["wri"],.0415,.0265),f"arm{i}b",.02); a(ell(L["wri"]+V(0,-.055,-.004),(.022,.062,.036)),f"hand{i}",.015)
+            a(cone(L["sho"],L["elb"],.0475,.0380),f"arm{i}",.03); a(cone(L["elb"],mix(L["elb"],L["wri"],.35),.0375,.0390),f"arm{i}b",.02); a(cone(mix(L["elb"],L["wri"],.35),L["wri"],.0390,.0260),f"arm{i}b",.02); a(ell(L["wri"]+V(0,-.055,-.004),(.022,.062,.036)),f"hand{i}",.015)
             a(cone(L["hip"],L["knee"],.0920,.0600),f"leg{i}u",.04); a(cone(L["knee"],L["calf"],.0590,.0610),f"leg{i}l",.03); a(cone(L["calf"],L["ank"],.0610,.0390),f"leg{i}l",.02)
             a(ell(L["ank"]+V(q*.001,-.050,-.020),(.046,.044,.080)),f"foot{i}",.02); a(ell((q*.117,.034,-.115),(.050,.030,.050)),f"toe{i}",.02)
         a(cone((0,1.38,.018),(0,1.54,.012),.058,.050),"neck",.02)
@@ -150,8 +150,20 @@ def march(f,cell,tris=None,keep=2):
     if (np.einsum("ij,ij->i",fn,n_[t[:,0]])>0).mean()<.5: t=t[:,::-1]
     return v,t,n_
 
+class Cover:
+    """what a piece hides from view: its solid shape, sampled, so that it can travel between processes"""
+    def __init__(s,f,cell=.011):
+        s.cell=cell; s.lo=f.lo-cell*2; n=np.ceil((f.hi+cell*2-s.lo)/cell).astype(int)+1; ax=[s.lo[i]+np.arange(n[i])*cell for i in range(3)]; s.vol=np.empty(n,np.float32)
+        for a in range(0,n[0],24): s.vol[a:a+24]=f(np.stack(np.meshgrid(ax[0][a:a+24],ax[1],ax[2],indexing="ij"),-1))
+    def __call__(s,p):
+        from scipy.ndimage import map_coordinates
+        return map_coordinates(s.vol,((p-s.lo)/s.cell).T,order=1,mode="constant",cval=1.)
+    def hides(s,v,n): return (s(v)<-.002)|(s(v-n*.007)<-.003)|(s(v-n*.015)<-.004)
+
 class Piece:
     """one thing from the wardrobe"""
+    layer=0; cover=None
+    def on(s,layer,cover=None): s.layer=layer; s.cover=Cover(cover) if cover is not None else None; return s
     def __init__(s,name): s.name=name; s.v=[];s.n=[];s.c=[];s.w=[];s.f=[];s.dye=[];s.line=[];s.uv=[];s.brush=[]; s.count=0
     def add(s,v,f,n,k,dyes,w,line=1.,glow=0.,flut=0.,brush=1.):
         """k: how much of each dye (1 = the dye itself), one, two or three columns"""
@@ -191,7 +203,12 @@ def write(path,pieces,contexts):
         if len(f)>260:
             for part,err in((.45,.012),(.18,.035)):
                 g=_lod(v,f,part); lod.append([err,put(g[:,::-1].astype("<i4").reshape(-1))])
-        head["pieces"][p.name]=dict(n=len(v),v=put(Q(v,8192)),nr=put(Q(n,127)),c=put(np.c_[Q(c/2,255),Q(line,255)].astype("<f4")),uv=put(Q(uv,64)),uv2=put(np.c_[dye,Q(sh,127)].astype("<f4")),rest=put(np.c_[Q(v,128),Q(br,64)].astype("<f4")),b=put(o.astype("<i4")),w=put(ww.astype("<f4")),f=put(f[:,::-1].astype("<i4").reshape(-1)),lod=lod); total+=len(f)
+        hid={}
+        for g in pieces:
+            if g.cover is None or g.layer<=p.layer or g.name.split("_")[0]==p.name.split("_")[0]: continue
+            h=g.cover.hides(v,n)
+            if h[f].all(1).sum()>=6: hid[g.name]=put(np.packbits(h,bitorder="little"))
+        head["pieces"][p.name]=dict(hid=hid,n=len(v),v=put(Q(v,8192)),nr=put(Q(n,127)),c=put(np.c_[Q(c/2,255),Q(line,255)].astype("<f4")),uv=put(Q(uv,64)),uv2=put(np.c_[dye,Q(sh,127)].astype("<f4")),rest=put(np.c_[Q(v,128),Q(br,64)].astype("<f4")),b=put(o.astype("<i4")),w=put(ww.astype("<f4")),f=put(f[:,::-1].astype("<i4").reshape(-1)),lod=lod); total+=len(f)
     raw=b"".join(blob); js=json.dumps(head,separators=(",",":")).encode(); body=struct.pack("<I",len(js))+js+raw; z=zlib.compress(body,9)
     with open(path,"wb") as o: o.write(struct.pack("<I",len(body))+z)
     return total,len(z)

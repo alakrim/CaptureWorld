@@ -24,14 +24,14 @@ def yoke(p):
     """what lies on the shoulders goes a little way with the arms"""
     a=FIG.weights(p,.03,("chest","spine","root","coll","neck")); b=FIG.weights(p,.03); return a*.72+b*.28
 
-def out(f,a,y,o=(0,0),lift=0.):
+def out(f,a,y,o=(0,0),lift=0.,reach=None):
     """the outermost point of f in direction a at height y, seen from the middle o"""
-    d=V(np.sin(a),0,-np.cos(a)); return f.surf(V(o[0],y,o[1]),d,.62)+d*lift
-SEC=((-1.,-.45),(-.84,.80),(0,1.),(.84,.80),(1.,-.45))
-def strip(p,P,N,width,thick,dye,k=1.,closed=False,w=None,line=.8,edge=.86,brush=1.,sec=SEC,flut=0.):
+    d=V(np.sin(a),0,-np.cos(a)); return f.surf(V(o[0],y,o[1]),d,reach or (.078 if abs(o[0])>.15 else .62))+d*lift
+SEC=((-1.,-.45),(-.80,.85),(.80,.85),(1.,-.45)); FINE=((-1.,-.4),(0,1.),(1.,-.4))
+def strip(p,P,N,width,thick,dye,k=1.,closed=False,w=None,line=.8,edge=.86,brush=1.,sec=None,flut=0.):
     """a band along P with its flat side to N; width and thick may change along it"""
-    P=np.asarray(P,float); N=norm(np.asarray(N,float)); m=len(P); W=np.ones(m)*width; H=np.ones(m)*thick; T=(np.roll(P,-1,0)-np.roll(P,1,0)) if closed else np.gradient(P,axis=0); S=norm(np.cross(norm(T),N)); N=norm(np.cross(S,norm(T))); V_=[];M=[];K=[]; q=len(sec)
-    for x,h in sec: V_.append(P+S*(W*x)[:,None]+N*(H*h)[:,None]); M.append(S*x*.9+N*(.35+max(h,0))); K.append(np.full(m,edge if abs(x)>.7 else 1.))
+    sec=sec or (FINE if np.max(width)<.0088 else SEC); P=np.asarray(P,float); N=norm(np.asarray(N,float)); m=len(P); W=np.ones(m)*width; H=np.ones(m)*thick; T=(np.roll(P,-1,0)-np.roll(P,1,0)) if closed else np.gradient(P,axis=0); S=norm(np.cross(norm(T),N)); N=norm(np.cross(S,norm(T))); V_=[];M=[];K=[]; q=len(sec)
+    for x,h in sec: V_.append(P+S*(W*x)[:,None]+N*(H*h)[:,None]); M.append(S*x*.9+N*(.35+max(h,0))); K.append(np.full(m,edge if abs(x)>.9 else 1.))
     V_=np.stack(V_,1).reshape(-1,3); M=np.stack(M,1).reshape(-1,3); K=np.stack(K,1).reshape(-1)*(k if np.isscalar(k) else np.repeat(k,q)); F=[]
     for i in range(m if closed else m-1):
         for j in range(q-1): a,b=i*q+j,((i+1)%m)*q+j; F+=[(a,a+1,b),(a+1,b+1,b)]
@@ -55,4 +55,8 @@ def knob(p,c,n,r,dye,k=1.,h=.5,seg=8,w=None,line=.35):
     p.add(P,F,M,K,(dye,),(w or FIG.weights)(P) if w is None or callable(w) else w,line=line,brush=.3); return p
 def buckle(p,c,n,up,wd,ht,dye="metal",w=None):
     n=norm(n); u=norm(np.asarray(up)-n*(np.asarray(up)@n)); s=np.cross(u,n); A=np.linspace(0,TAU,12,endpoint=False); sq=lambda x: np.sign(x)*abs(x)**.55; P=[np.asarray(c)+s*wd*sq(np.cos(a))+u*ht*sq(np.sin(a)) for a in A]; strip(p,P,[n]*12,wd*.22,.0035,dye,1.,True,w,line=.4); return p
-def tone(n,a=.0): return (.94+.10*np.clip(n[:,1],-1,1))
+def tone(n,fold=None,v=None):
+    """the painter's hand: lighter on top, darker in the hollow of a fold, a light line along its back"""
+    t=.95+.09*np.clip(n[:,1],-1,1)
+    if fold is not None: o=fold(v); t=t*(1+np.clip(o*34,-.20,.10))
+    return t
