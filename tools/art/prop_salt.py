@@ -32,20 +32,20 @@ def cloth(M,rng,a,b,c,d,col,sag=0.,dirn=(0,0,1),n=4,m=3,stripe=None,sway=0.):
             nn=norm(np.cross(q[1]-q[0],q[3]-q[0])+V(1e-6,0,0))
             if np.dot(nn,dirn)<0: nn=-nn
             cc=(col if stripe is None or i%2==0 else stripe)*(.94+.1*rng.random())
-            face(M,q,nn,cc,CL,both=True,sway=sway*j/m if sway else None)
+            face(M,q,nn,cc,CL,both=True,sway=np.array([j,j,j+1,j+1])*sway/m if sway else None)
 
 def basket_(M,rng,c,r,h,fill=1.,col=None):
     """a woven basket: rings over upright stakes; fill<1 leaves it half made"""
-    c=V(*c); k=10 if not FAR else 5
+    c=V(*c); k=8 if not FAR else 5
     P=lambda i,y,rr: c+V(np.cos(i*2*np.pi/k)*rr,y,np.sin(i*2*np.pi/k)*rr)
-    rows=max(1,int(5*fill))
+    rows=max(1,int(4*fill))
     for j in range(rows):
         y0,y1=h*fill*j/rows,h*fill*(j+1)/rows
         r0,r1=r*(.72+.28*np.sin(np.pi*.7*y0/h+.15)),r*(.72+.28*np.sin(np.pi*.7*y1/h+.15))
         for i in range(k):
             cc=mix(*WILLOW,.9 if (i+j)%2 else .25)
-            face(M,[P(i,y0,r0),P(i+1,y0,r0),P(i+1,y1,r1),P(i,y1,r1)],norm(P(i+.5,y0,1)-c-V(0,y0,0)),cc,BOARD,both=True)
-    face(M,[P(i,.02,r*.74) for i in range(k)],V(0,1,0),WILLOW[0]*.6,BOARD)
+            face(M,[P(i,y0,r0),P(i+1,y0,r0),P(i+1,y1,r1),P(i,y1,r1)],norm(P(i+.5,y0,1)-c-V(0,y0,0)),cc,BOARD,both=fill<1)
+    face(M,[P(i,.02 if fill<1 else h*.8,r*(.74 if fill<1 else .98)) for i in range(k)],V(0,1,0),WILLOW[0]*.6,BOARD)
     if fill<1:
         for i in range(k): strip(M,P(i,y1,r1),P(i,h*1.25,r1*1.45),norm(P(i,0,1)-c),.03,WILLOW[1])
     else:
@@ -125,18 +125,18 @@ def camp_ferrypost(M,rng):
     rope(M,[(.5,2.47,.18),(.5,2.26,.18)],.015,X("#3a3430"))
     lantern(M,(.5,2.08,.18),1.15,.9)
 
-def shell_fan(M,rng,c,r,yaw,pitch,col):
+def shell_fan(M,rng,c,r,yaw,pitch,col,big=True):
     """a ribbed scallop as big as a table top, hinge at c"""
     c=V(*c); f=V(np.sin(yaw)*np.cos(pitch),np.sin(pitch),-np.cos(yaw)*np.cos(pitch))
     s=norm(np.cross(f,V(0,1,0))); up=norm(np.cross(s,f)); up=up if up[1]>0 else -up
-    k=9 if not FAR else 5
+    k=(7 if big else 5) if not FAR else 4
     pt=lambda i,t: c+(f*np.cos((i/k-.5)*2.3)+s*np.sin((i/k-.5)*2.3))*r*t+up*(r*.34*np.sin(np.pi*min(1,t*.85))+(r*.07 if int(round(i*2))%2 else 0))
     for i in range(k):
-        for t0,t1 in ((0,.55),(.55,1.)):
+        for t0,t1 in (((0,.55),(.55,1.)) if big else ((0,1.),)):
             cc=col*(1.06 if t0 else .88)*(.94+.12*rng.random())
             a,b,m0,m1=pt(i,max(t0,.04)),pt(i+1,max(t0,.04)),pt(i+.5,max(t0,.04)),pt(i+.5,t1*1.04)
-            face(M,[a,m0,m1,pt(i,t1)],norm(up-s*.4),cc*1.05,(-.3,1.),both=True)
-            face(M,[m0,b,pt(i+1,t1),m1],norm(up+s*.4),cc*.88,(-.3,1.),both=True)
+            face(M,[a,m0,m1,pt(i,t1)],norm(up-s*.4),cc*1.05,(-.3,1.),both=big)
+            face(M,[m0,b,pt(i+1,t1),m1],norm(up+s*.4),cc*.88,(-.3,1.),both=big)
 
 def shell_cone(M,rng,c,L,r,yaw,tilt,col):
     """a coiled horn shell: rings narrowing to a point, banded"""
@@ -153,7 +153,7 @@ def camp_shellheap(M,rng):
     cols=[X(c) for c in ("#efd9c0","#e6b49a","#d9c4d0","#f2e6d0","#c9a890")]
     for i in range(16):   # the dark core of small stuff
         a=rng.uniform(0,6.28); r=rng.uniform(0,1.0)
-        lump(M,(np.cos(a)*r*1.1,.1+rng.random()*.35*(1.1-r),.3+np.sin(a)*r*.7),rng.uniform(.22,.38),lambda p,d: X("#b9a488")*(1+.25*d[1]),rng,0,.25,0,.65)
+        lump(M,(np.cos(a)*r,.12+rng.random()*.75*(1.15-r),.35+np.sin(a)*r*.6),rng.uniform(.26,.44),lambda p,d: X("#d8bc9c")*(1+.2*d[1]),rng,0,.25,0,.65)
     for i,(x,y,z,r,yaw,pit) in enumerate(((-.9,.15,.1,.85,-.6,.5),(.85,.2,.15,.8,.8,.55),(0,.75,.55,.85,3.14,.75),(-.3,.55,.1,.6,.1,.9),(1.1,.05,-.35,.55,1.7,.25),(-1.25,.05,-.35,.5,-1.9,.2),(.35,.9,.25,.55,.5,.8),(-.75,.3,.8,.7,-2.4,.5),(.8,.3,.85,.65,2.3,.45))):
         shell_fan(M,rng,(x,y,z),r,yaw,pit,cols[i%5])
     shell_cone(M,rng,(.25,1.0,.35),1.0,.3,-.4,.75,X("#e8c8a8"))
@@ -162,7 +162,7 @@ def camp_shellheap(M,rng):
     for i in range(14):
         a=rng.uniform(0,6.28); x,z=np.cos(a)*rng.uniform(1.2,1.75),.25+np.sin(a)*rng.uniform(.8,1.3)
         if z<-.45 and abs(x)<1.: continue
-        shell_fan(M,rng,(x,.02,z),rng.uniform(.16,.3),rng.uniform(0,6.28),rng.uniform(.05,.3),cols[i%5])
+        shell_fan(M,rng,(x,.02,z),rng.uniform(.16,.3),rng.uniform(0,6.28),rng.uniform(.05,.3),cols[i%5],False)
     for x in (-.6,.6): obox(M,(x,.16,-.85),(.16,.16,.22),mix(*DRIFT,.2),yaw=rng.uniform(-.1,.1),paint=BOARD)
     pole(M,[V(-.95,.39,-.86),V(0,.385,-.84),V(.95,.39,-.86)],.09,mix(*DRIFT,.75),7,False,True)
     obox(M,(0,.45,-.85),(.9,.03,.24),mix(*DRIFT,.85),paint=BOARD)

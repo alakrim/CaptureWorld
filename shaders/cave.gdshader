@@ -8,7 +8,7 @@ uniform sampler2D rockp_tex : filter_linear_mipmap, repeat_enable;
 uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
 uniform vec3 day_col = vec3(0.86, 0.94, 1.0);      // what comes in from outside: bright by day, blue and low by night
 varying vec3 at; varying vec3 nm; varying vec4 own; varying vec3 lit;
-vec3 three(float f) { return mod(floor(f / vec3(65536.0, 256.0, 1.0) + vec3(0.001)), 256.0) / 255.0; }
+vec3 three(float f) { float r = floor(f / 65536.0); f -= r * 65536.0; float g = floor(f / 256.0); return vec3(r, g, f - g * 256.0) / 255.0; }
 void vertex() {
 	own = vec4(three(CUSTOM0.x), floor(CUSTOM0.z / 256.0) / 255.0); vec4 q = vec4(three(CUSTOM0.y), mod(CUSTOM0.z, 256.0) / 255.0); q *= q * 2.0; lit = q.rgb + day_col * q.a; nm = NORMAL; at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	if (own.a > 0.98) VERTEX.y += (sin(TIME * 1.1 + at.x * 1.3) + sin(TIME * 0.8 + at.z * 1.7)) * 0.012;
