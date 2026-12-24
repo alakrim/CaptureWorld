@@ -145,7 +145,7 @@ void fragment() {
 		vec3 face = fn * (dot(fn, n) < 0.0 ? -1.0 : 1.0); face = normalize(mix(normalize(vec3(n.x, n.y, n.z)), face, 0.75 * (1.0 - smoothstep(140.0, 320.0, d))));
 		vec2 bump; vec3 plain = rock; rock = rock_paint(wp, face, plain, d, 0.88, bump); if (d < 60.0) { vec2 out_ = wp.xz + face.xz * 1.6; rock = rock_foot(rock, wp, wp.y - hgt(ivec2(round((out_ + 1600.0) / 2.0))), g); }
 		nn = normalize(face + (w2.x > w2.y ? vec3(0.0, 0.0, bump.x) : vec3(bump.x, 0.0, 0.0)) + vec3(0.0, -bump.y * 0.7, 0.0));
-		float cleft = smoothstep(0.82, 0.62, dot(rock, vec3(0.3, 0.55, 0.15)) / max(dot(plain, vec3(0.3, 0.55, 0.15)), 0.05)) * smoothstep(0.50, 0.64, min(g0.r, g0.g)); rock = mix(rock, vec3(0.36, 0.66, 0.95), cleft * 0.65);
+		float cleft = smoothstep(0.82, 0.62, dot(rock, vec3(0.3, 0.55, 0.15)) / max(dot(plain, vec3(0.3, 0.55, 0.15)), 0.05)) * smoothstep(0.50, 0.64, min(g0.r, g0.g)) * smoothstep(0.0, 0.02, g0.b - g0.r); rock = mix(rock, vec3(0.50, 0.68, 0.88), cleft * 0.40);      // blue ice in the clefts of the snow lands only
 		ledge = (dot(rock, vec3(0.3, 0.55, 0.15)) / max(dot(plain, vec3(0.3, 0.55, 0.15)), 0.05) - 0.9) * 0.14;
 	}
 	float r = 1.0 - smoothstep(0.69, 0.75, n.y + ledge * 0.7 + (s2.r - 0.5) * 0.10);

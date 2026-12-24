@@ -86,6 +86,13 @@ void fragment() {
 	ALBEDO *= 1.0 - wk * run * 0.28;     // rain: dark runs down the stone, and a cold sheen where it turns from the eye
 	EMISSION = vec3(0.30, 0.40, 0.58) * wk * (pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0) * 0.30 + run * smoothstep(0.55, 0.80, a.r) * 0.10);
 	EMISSION += ALBEDO * vec3(0.15, 0.14, 0.115) * stony * (1.0 - moonlit) * (1.0 - soaked);     // pale stone throws the day back into its own shade
+	float ba = rock_basalt(stone) * (1.0 - g) * (1.0 - boulder);
+	if (ba > 0.0 && n.y < 0.75) {     // the ground is still hot: embers sit in the seams near the foot, and breathe
+		vec3 cl = basalt_column(side ? wp.z : wp.x, wp.y); float nz = texture(noise_tex, vec2(wp.x + wp.z, wp.y) * 0.045 + 0.3).r; float hot = 1.0 - smoothstep(0.4, 5.5, above + (nz - 0.5) * 14.0);
+		float who = cl.y + step(0.5, cl.x);     // the seam belongs to the column on its right
+		hot *= smoothstep(0.38, 0.62, hash12(vec2(who, 41.0))); float wide = mix(0.03, 0.08, hot); float seam = 1.0 - smoothstep(wide * 0.25, wide, cl.z); float halo = 1.0 - smoothstep(0.0, 0.34, cl.z); float breath = 0.75 + 0.25 * sin(TIME * 0.9 + who * 2.1);
+		EMISSION += (vec3(1.0, 0.36, 0.06) * seam * 1.25 + vec3(0.42, 0.075, 0.015) * halo * 0.75) * hot * ba * breath;
+	}
 	if (wp.y < 1.4 && moss == 0.0) { float foam; ALBEDO = wet_line(ALBEDO, wp, texture(noise_tex, wp.xz * 0.23 + wp.y * 0.1).r, TIME, 1.0, foam); EMISSION += vec3(0.10, 0.11, 0.12) * foam; }
 }
 // stone that the sun only brushes counts as shade: the shadow map would cut steps into it
