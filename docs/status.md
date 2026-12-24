@@ -31,12 +31,11 @@ The goal is the picture in `docs/art/style_reference.jpg`. Compare with `tools/p
 - Stone, props, beasts and people are drawn without discard unless they must dither, for phones that skip hidden pixels.
 - Picture mode, a camp grid with filters, likes that light up when they hold, tonic at hand in a fight, controller in the bonding.
 
-## First: the eyes of the beasts
-Asked for by the owner after playing; goes before everything under "Still open".
-
-- `tools/art/eyes.py` holds the new eyes: eight kinds (bead, almond, bird, soft, facet, gold, glow, doll), set into the head on a smooth bowl, with lids in the colour of the coat. A closed lid lies behind each eye on the bone `lids`, so blinking and sleeping show a real shut eye.
-- Nine beasts wear them as a trial: Ewerlin, Nubbin, Vaultail, Skarne, Jerrakan, Thawbok, Gribble, Morrayne and Clangour. **The other 143 keep their old eyes until the owner has said yes to the trial.**
-- To go on: one line per beast in the table `EYES`, then `tools/art/build_beasts.py <ids>`, import, `tools/shapes.sh`, and the head icons (`src/tools/heads.gd`). Leave alone what already fits: the Ignis line, eyes that are always shut, and the one-eyed.
+## The eyes of the beasts, redrawn
+- `tools/art/eyes.py` holds them: eleven kinds for beasts (bead, almond, bird, soft, facet, gold, glow, dew, fish, lone, doll) and one for people, set into the head on a smooth bowl. The table `EYES` has one line per beast; the head of the file says which kind belongs to which sort of animal.
+- A closed lid lies behind each eye on the bone `lids` and takes the pattern of the coat around it, so blinking and sleeping show a real shut eye. Stone and wood (`stone=1`) have no lid; their light goes out.
+- Eyes on stalks are drawn with `eyes.ball`. Not in the table on purpose: the Ignis line, Pyrrhion, Umbrant and Noctael (eyes of their own), Bramlet, Flora-Grazor, Ysmirel and Palefin (always shut).
+- To change one: edit its line, then `tools/art/build_beasts.py <ids>`, import, `tools/shapes.sh`, and the head icons (`src/tools/heads.gd`; `HEADS_SHUT=1` shows them asleep, `HEADS_DIR` writes elsewhere).
 
 ## The people, rebuilt
 - `tools/art/build_humans.py` builds the body, `tools/art/human_head.py` the head, hair and beard. `BUILD` is the common figure and `build=dict(...)` gives each person their own; all numbers are factors on width, so making everybody stouter is one line.
@@ -46,7 +45,7 @@ Asked for by the owner after playing; goes before everything under "Still open".
 ## Still open
 1. **World**: the border of Vale and Stormcrest at (-144,-128) draws 442k triangles at medium, over the limit of 420k; blue patches on Frostveil's cliffs; Gloomfen's paths, the viaduct's pillars, the icefall, the rock walls of the Cinderlands.
 2. **Beasts**: no beast of the first builder is left untouched; the next pass goes by a contact sheet of all 152. Lumlet half sunk has not been looked at. Beasts at your side crowd the buttons on the right. All three first beasts now have three stages (Cisternel and Granavel were added, 152 beasts).
-3. **Budget**: the village gate (-10.3,452.4) stands at 419k and the square (2.6,372) at 408k of 420k triangles at medium, so nothing more fits there without saving elsewhere (`tools/play.sh out.jpg budget`). `tools/phone_cost.sh` measures a phone's picture.
+3. **Budget**: the village gate (-10.3,452.4) stands at 417k and the square (2.6,372) at 411k of 420k triangles at medium, so nothing more fits there without saving elsewhere (`tools/play.sh out.jpg budget`). `tools/phone_cost.sh` measures a phone's picture.
 4. **First steps**: `tools/newcomer.sh outdir 9` plays the first minutes with stick and buttons only and writes down where it gets stuck; a real stranger has not played yet.
 5. **Real devices**: frame rate, pinch and the on-screen keyboard have not been tried on a phone; no iOS build yet. Nobody has listened to the capture sounds, the panting or the hunting drums.
 6. Windows and Linux builds are old; rebuild them before anyone plays on a computer or handheld.
