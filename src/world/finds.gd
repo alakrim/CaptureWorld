@@ -88,7 +88,7 @@ func _process(dt: float) -> void:
 	if main == null or main.player == null: return
 	_clock += dt; _t -= dt
 	if _t <= 0.0:
-		_t = 0.4; refresh(main.player.global_position)
+		_t = 0.4; refresh(main.player.global_position); _part_grass(main.player.global_position)
 	if FX.one == null or not FX.one.on: return
 	for id in live: _move(live[id], dt)
 func refresh(at: Vector3) -> void:
@@ -98,6 +98,25 @@ func refresh(at: Vector3) -> void:
 			if d > FREE: drop(f.id)
 			else: _state_of(live[f.id])
 		elif d < BUILD: _raise(f)
+## The meadow is pressed down where something lies, or it would never be seen. A fight needs the same, and has it first.
+const PRESSED := {"cache": 1.7, "chest": 1.3, "wall": 2.0, "tablet": 1.5, "lamps": 1.3, "nest": 1.8, "bloom": 1.0, "ore": 1.6, "berry": 1.0}
+var _mown := PackedVector4Array()
+func _part_grass(at: Vector3) -> void:
+	if world.meadow == null or main.player.lock != null: _mown.clear(); return
+	var by := []
+	for id in live:
+		var f: Dictionary = live[id].f
+		if PRESSED.has(f.kind):
+			var d := Vector2(at.x - f.x, at.z - f.z).length()
+			if d < 60.0: by.append([d, f])
+	by.sort_custom(func(a, b): return a[0] < b[0])
+	var spots := PackedVector4Array()
+	for q in by:
+		var f: Dictionary = q[1]
+		for p in (lamp_spots(f) if f.kind == "lamps" else [spot(f)]):
+			if spots.size() < 4: spots.append(Vector4(p.x, p.y, p.z, float(PRESSED[f.kind])))
+	if spots == _mown: return
+	_mown = spots; world.meadow.mow(spots.duplicate())
 func drop(id: String) -> void:
 	if live.has(id): live[id].node.queue_free(); live.erase(id)
 
@@ -117,7 +136,8 @@ static func tris(points: Array, colour: Color) -> ArrayMesh:
 	for i in range(0, points.size(), 3):
 		var a: Vector3 = points[i]; var b: Vector3 = points[i + 1]; var c: Vector3 = points[i + 2]
 		var nn := (c - a).cross(b - a).normalized()
-		if nn.y < 0.0: nn = -nn
+		# wound so that the lit face is the one seen from above, or it comes out black
+		if nn.y < 0.0: nn = -nn; var swap := b; b = c; c = swap
 		for v in [a, b, c]: st.set_color(colour); st.set_normal(nn); st.add_vertex(v)
 	return st.commit()
 func _mesh(n: Node3D, mesh: Mesh, p: Vector3, glow := false, far := 90.0) -> MeshInstance3D:
@@ -206,7 +226,7 @@ func _raise(f: Dictionary) -> void:
 			if mm: mm.reparent(n); mm.visibility_range_end = 80.0
 		"lamps":
 			var lit := state().has(f.id); var spots := lamp_spots(f); var lamps := []
-			for q in spots: lamps.append(_prop(n, "crystal_lamp", q, yaw, 1.35, Color.WHITE if lit else Color(0.2, 0.19, 0.22)))
+			for q in spots: lamps.append(_prop(n, "crystal_lamp", q, yaw, 1.35, Color.WHITE if lit else Color(0.34, 0.33, 0.38)))
 			e["lamps"] = lamps; e["burn"] = [true, true, true] if lit else [false, false, false]
 			if lit:
 				world.place_halos({"crystal_lamp": spots.map(func(q): return Transform3D(Basis().scaled(Vector3.ONE * 1.35), q))}, n)
@@ -236,7 +256,7 @@ func _raise(f: Dictionary) -> void:
 			e["birds"] = _birds(n, 3)
 		"ore":
 			_prop(n, "oreknob", p, yaw, 1.0, stone)
-			_prop(n, "menhir", ground(p - d * 1.7) - Vector3(0, 0.3, 0), yaw + 0.3, 0.44, Color(1.25, 0.72, 0.48) * stone)
+			_prop(n, "menhir", ground(p - d * 1.7) - Vector3(0, 1.1, 0), yaw + 0.3, 0.5, Color(1.25, 0.72, 0.48) * stone)
 			var v := []
 			var at := func(u: float, w: float) -> Vector3:
 				var q := ground(p + d * u + side * (w + sin(u * 2.3) * 0.18)); return q - p + Vector3(0, 0.06, 0)

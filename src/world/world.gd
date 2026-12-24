@@ -441,11 +441,15 @@ func place_many(n: String, at: Array, shadows := true) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = prop_mesh(n); mm.instance_count = at.size()
 	for i in at.size(): mm.set_instance_transform(i, at[i])
 	var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.material_override = prop_mat("solid"); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(mi); watch(mi); return mi
-## A building by itself: out of sight it costs nothing, from 35 m on its plainer stand-in is drawn, from 93 m on the plainest,
+## The bias with which a mesh changes to the shape whose edge length is `edge` once the lens is `metres` away, whatever
+## the screen and the quality. Its other shapes follow in proportion.
+static func lod_from(v: Viewport, metres: float, edge: float) -> float:
+	var s := v.get_visible_rect().size; return metres / edge * v.mesh_lod_threshold * 2.0 * tan(deg_to_rad(27.5)) * (s.x / maxf(1.0, s.y)) / maxf(320.0, s.x)
+## A building by itself: out of sight it costs nothing, from 27 m on its plainer stand-in is drawn, from 72 m on the plainest,
 ## however wide the screen is.
 func place_building(n: String, p: Vector3, rot: float, sc := 1.0, parent: Node = null) -> MeshInstance3D:
 	var m := place_static(n, p, rot, sc, parent); m.visibility_range_end = 900.0
-	if not headless: var v := get_viewport(); m.lod_bias = 35.0 / 0.075 * v.mesh_lod_threshold * 2.0 * tan(deg_to_rad(27.5)) * (v.get_visible_rect().size.x / maxf(1.0, v.get_visible_rect().size.y)) / maxf(320.0, v.get_visible_rect().size.x)
+	if not headless: m.lod_bias = lod_from(get_viewport(), 27.0, 0.075)
 	return m
 func place_static(n: String, p: Vector3, rot: float, sc := 1.0, parent: Node = null) -> MeshInstance3D:
 	var m := MeshInstance3D.new(); m.mesh = prop_mesh(n) if not headless else null; m.material_override = prop_mat("solid") if not headless else null; m.position = p; m.rotation.y = rot; m.scale = Vector3.ONE * sc; (parent if parent else self).add_child(m); watch(m); return m

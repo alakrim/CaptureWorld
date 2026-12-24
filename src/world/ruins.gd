@@ -165,8 +165,9 @@ func _plate_mesh(marks_: int) -> ArrayMesh:
 	var tri := func(list_: Array, c: Color):
 		for k in range(0, list_.size(), 3):
 			var nn: Vector3 = (list_[k + 2] - list_[k]).cross(list_[k + 1] - list_[k]).normalized()
-			if nn.y < 0.0: nn = -nn
-			for j in 3: st.set_color(c); st.set_normal(nn); st.add_vertex(list_[k + j])
+			var order := [0, 1, 2]
+			if nn.y < 0.0: nn = -nn; order = [0, 2, 1]
+			for j in order: st.set_color(c); st.set_normal(nn); st.add_vertex(list_[k + j])
 	tri.call(v, Color("#9b968c"))
 	# the notches, cut deep and dark, along the edge one walks up to
 	for m in marks_:

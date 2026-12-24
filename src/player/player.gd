@@ -67,7 +67,7 @@ var busy := false              # bonding ritual or menu
 var model: Node3D
 
 func _ready() -> void:
-	model = make_human(Game.P.look, self); cam = Camera3D.new(); cam.fov = 55; cam.near = 0.1; cam.far = 2600.0; cam.top_level = true; add_child(cam); cam.make_current(); yaw = 0.0; cam_yaw = -0.10; cam_dist = Game.zoom()
+	model = make_human(Game.P.look, self); (skel.get_node("Body") as MeshInstance3D).lod_bias = World.lod_from(get_viewport(), 1.9, Folk.LODS[0]); cam = Camera3D.new(); cam.fov = 55; cam.near = 0.1; cam.far = 2600.0; cam.top_level = true; add_child(cam); cam.make_current(); yaw = 0.0; cam_yaw = -0.10; cam_dist = Game.zoom()
 func make_human(n: Variant, into: Node3D) -> Node3D:
 	var m := Folk.make(n); into.add_child(m); skel = m.get_node("Bones"); mat = (skel.get_node("Body") as MeshInstance3D).material_override
 	for i in skel.get_bone_count(): _b[skel.get_bone_name(i)] = i; _rest[skel.get_bone_name(i)] = skel.get_bone_rest(i).origin

@@ -62,7 +62,8 @@ func open() -> bool:
 	if not can_open(): return false
 	var pl: Player = main.player
 	var hud: HUD = main.hud
-	_was = {"busy": pl.busy, "hud": hud.visible, "cam": get_viewport().get_camera_3d(), "scale": get_viewport().scaling_3d_scale}
+	_was = {"busy": pl.busy, "hud": hud.visible, "cam": get_viewport().get_camera_3d(), "scale": get_viewport().scaling_3d_scale, "lod": get_viewport().mesh_lod_threshold}
+	get_viewport().mesh_lod_threshold = 0.4      # everything in its finest shape for the picture
 	pl.busy = true
 	pl.move_in = Vector2.ZERO
 	pl.sprint = false
@@ -117,6 +118,7 @@ func close() -> void:
 		_beast.model.look_yaw = w.look
 		_beast.model.tilt = w.tilt
 	_beast = null
+	get_viewport().mesh_lod_threshold = _was.lod
 	pl.busy = _was.busy
 	hud.visible = _was.hud
 	if is_instance_valid(hud._toasts) and _was.has("toasts"): hud._toasts.visible = _was.toasts

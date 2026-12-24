@@ -6,6 +6,7 @@ import numpy as np
 from sculpt import V, norm, mix, smooth, hexc
 from prop_kit import *
 import prop_village as H, prop_town as T
+import prop_lake as PK, prop_quay as PQ
 X=hexc; L=1; NAME=''
 _face,_beam,_rod,_obox,_limb,_lump=H.face,H.beam,H.rod,H.obox,T.limb,T.lump
 ROOF=(-.5,.3); BEAM=(-.55,.18); STONEP=(-.6,1.)
@@ -271,13 +272,13 @@ SWAP=dict(face=face,beam=beam,wall_panel=wall_panel,obox=obox,stone=stone,rod=ro
 @contextmanager
 def far(level):
     global L
-    L=level; T.FAR=level; old=[(m,{k:m.__dict__[k] for k in SWAP if k in m.__dict__}) for m in (H,T)]
+    L=level; T.FAR=PK.FAR=PQ.FAR=level; old=[(m,{k:m.__dict__[k] for k in SWAP if k in m.__dict__}) for m in (H,T,PK,PQ)]
     try:
         for m,keep in old:
             for k in keep: setattr(m,k,SWAP[k])
         yield
     finally:
-        T.FAR=0
+        T.FAR=PK.FAR=PQ.FAR=0
         for m,keep in old:
             for k,v in keep.items(): setattr(m,k,v)
 
@@ -338,9 +339,10 @@ def match(near,F):
 
 STAND=("house","house_b","house_c","house_d","house_e","hall","gate_timber","cave_mouth")
 ONLY_MID=("cave_mouth",)
+STAND+=PK.STAND+PQ.STAND
 
 # what the eye still sees between the two after the materials match (lost timber and crevices): a last trim
-TUNE={'house_e': ((0.976, 0.946, 0.918), (0.883, 0.831, 0.785)), 'hall': ((0.966, 0.937, 0.906), (0.966, 0.931, 0.863)), 'house_b': ((0.973, 0.987, 0.962), (0.92, 0.91, 0.9)), 'gate_timber': ((0.956, 0.976, 0.979), (0.915, 0.954, 0.995)), 'house_c': ((1.017, 0.988, 0.959), (0.986, 0.954, 0.896)), 'house_d': ((0.945, 0.908, 0.871), (0.876, 0.822, 0.763)), 'house': ((0.942, 0.931, 0.916), (0.872, 0.849, 0.811))}
+TUNE={'lake_house_b': ((0.985, 0.975, 0.965), (1.11, 1.09, 1.05)), 'house_e': ((0.976, 0.946, 0.918), (0.883, 0.831, 0.785)), 'hall': ((0.966, 0.937, 0.906), (0.966, 0.931, 0.863)), 'house_b': ((0.973, 0.987, 0.962), (0.92, 0.91, 0.9)), 'gate_timber': ((0.956, 0.976, 0.979), (0.915, 0.954, 0.995)), 'house_c': ((1.017, 0.988, 0.959), (0.986, 0.954, 0.896)), 'house_d': ((0.945, 0.908, 0.871), (0.876, 0.822, 0.763)), 'house': ((0.942, 0.931, 0.916), (0.872, 0.849, 0.811))}
 
 def stand_ins(M,name,fn,ao):
     """append the mid and low levels to the finished near mesh; returns their triangle counts"""

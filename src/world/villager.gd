@@ -26,16 +26,16 @@ func _ready() -> void:
 	model = make_human(recipe if recipe != null else look, self); yaw = home_yaw
 	_line = mat.next_pass
 
-## No ink line beyond 18 m; the lighter shapes for the distance are in the mesh itself.
+## No ink line beyond 14 m; the lighter shapes for the distance are in the mesh itself.
 func _near_or_far() -> void:
 	var cam := get_viewport().get_camera_3d()
 	if cam == null: return
 	var d := cam.global_position.distance_to(global_position)
-	var l := 0 if d < 18.0 else (1 if d < 27.0 else 2)      # nor a shadow beyond 27
+	var l := 0 if d < 14.0 else (1 if d < 25.0 else 2)      # nor a shadow beyond 25
 	if l == _lod: return
 	_lod = l; mat.next_pass = _line if l == 0 else null
 	if _body == null: _body = model.get_node_or_null("Bones/Body")
-	if _body: _body.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if l < 2 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; _body.lod_bias = 0.75
+	if _body: _body.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if l < 2 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; _body.lod_bias = World.lod_from(get_viewport(), 1.5, Folk.LODS[0])
 
 func walking() -> bool: return not route.is_empty()
 
