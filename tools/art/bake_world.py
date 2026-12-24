@@ -202,6 +202,9 @@ h=np.round((up+30)*200)/200-30
 # picks follow one another, and a change here would otherwise deal every tree and stone on the island anew
 uncut=h.copy(); h=np.round((h-np.maximum(h-prof,0)*ss(170,152,hh)+30)*200)/200-30
 np.array(cl,"<f4").tofile(OUT/"cliffs.bin"); print("cliffs",len(cl),np.bincount([int(c[6]) for c in cl]))
+# towns and camps (data/towns.json) are laid out on the finished country: the ground is evened, streets are trodden and a
+# brook may run through. The scatter still reads the country as it was, then whatever stands in the way is taken out
+import bake_towns; wild_w=wetm.copy(); wild_h=h.copy(); TOWN=bake_towns.shape(h,wetm,X,Z,H,S,fine if np.ndim(fine) else fbm(1/7,2,33)); h=TOWN.h; wetm=TOWN.wet
 np.round((h+30)*200).astype("<u2").tofile(OUT/"height.bin"); h=np.round((h+30)*200)/200-30
 # ---- the borders one sees. The ground was shaped by straight-sided regions (W above) and stays as it is; what grows
 # and how it is painted and lit follows borders that wander: warped broadly, reaching along the ridges (the cold and
@@ -264,6 +267,7 @@ house=np.min([np.where(np.cos(ang-a)>0,np.abs(np.sin(ang-a))*vd,99) for a in [i*
 trod=np.maximum(trod,np.maximum(ss(13,8.5,vd+1.6*fine),np.maximum(ss(2.9,1.0,np.abs(vd-17.5+1.2*n2)+.8*fine)*.95,ss(2.6,1.0,house+.7*fine)*ss(25,23,vd))))
 for k,(x,z,R) in SITES.items():
     if k!="hearthwall": trod=np.maximum(trod,ss(9,5,np.hypot(X-x,Z-z)+2*fine)*.9)
+wild_t=trod*(wild_h>.8); wild_t=np.maximum(wild_t,ss(1.55,1.15,wild_w+.45*fine)*.82); trod=np.maximum(trod,TOWN.trod)
 damp=ss(1.75,1.15,wetm+.5*fine); mud=ss(1.45,1.05,wetm+.35*fine)          # pool and stream banks: mud, pebbles, no grass
 col=col*(1-damp[...,None]*.45)+hx("#5f5a3e")*damp[...,None]*.45; col=col*(1-mud[...,None])+(hx("#6d5c40")*(1+.14*fine[...,None]))*mud[...,None]; cold=np.maximum(cold,mud[...,None]*.95)
 trod*=h>.8; trod=np.maximum(trod,ss(1.55,1.15,wetm+.45*fine)*.82); g*=1-ss(1.75,1.35,wetm+.2*fine); g*=1-ss(.34,.62,trod); g*=1-.45*ss(40,34,vd); painted=trod[...,None]*.85
@@ -272,7 +276,7 @@ under=ss(0,-7,h)[...,None]; col=col*(1-under)+hx("#4d8f93")*under; g*=h>.5
 ao=np.clip((h-gaussian_filter(h,5))/7,-1,1)[...,None]; col*=1+.16*ao; shade=1+.05*fine[...,None]
 cracks=.26*np.clip(gaussian_filter(lava,7)*5+ss(.02,.30,fbm(1/70,2,205))*.9,0,1)*ss(.5,.8,W[7])*ss(.80,.92,slope)*(1-trod*.6)*noglow; g=np.maximum(g,.42*FG*(1-patch_(fg_side))*(h>.5)*(1-trod)*(slope>.85)); g=g*(1-.15*W[5]); g=np.maximum(g,W[5]*.32*ss(.66,.76,slope)*(1-ss(.34,.62,trod))*(h>.5)); png(np.stack([g*255,np.maximum(lava,cracks)*255,trod*255,(1-cold[...,0])*255],-1),"aux.bin"); png(np.dstack([rock,W[5]*255])[::4,::4],"rock.bin"); png(W[1][::8,::8]*255,"wood.bin"); bid[::4,::4].astype("u1").tofile(OUT/"biome.bin")
 # ---- scatter:  type table must match src/world/props.gd
-true_=(h,slope); gz_u,gx_u=np.gradient(uncut,S); h,slope=uncut,1/np.sqrt(gx_u**2+gz_u**2+1)
+true_=(h,slope,trod,wetm); gz_u,gx_u=np.gradient(uncut,S); h,slope,trod,wetm=uncut,1/np.sqrt(gx_u**2+gz_u**2+1),wild_t,wild_w
 TY=["oak","birch","pine","giant","mushtree","palm","cactus","deadtree","snowpine","charred","crystal","coral","stormpine","bush","rock_a","rock_b","rock_c","reeds","fern","berrybush","oreknob","flowerpatch","driftwood","marram","footgrass"]
 MIXT=dict(verdant_vale=dict(oak=5,birch=2,bush=7,rock_a=2.2,rock_b=1.6,rock_c=.7,berrybush=1.4),whisperwood=dict(giant=4,oak=6,mushtree=3,fern=12,bush=4,rock_a=1.5,rock_b=1,berrybush=1),mirror_lakes=dict(birch=6,oak=1.5,bush=4,reeds=9,rock_a=2,rock_b=1,berrybush=1),
  sunscar_dunes=dict(cactus=3.2,palm=.7,rock_b=2,rock_c=1.3,deadtree=.6,oreknob=.7),gloomfen=dict(deadtree=6,mushtree=3,reeds=9,fern=5,rock_a=1.5,bush=2),stormcrest=dict(stormpine=5,rock_a=3,rock_b=2.6,rock_c=1.6,bush=2,oreknob=.9),
@@ -447,8 +451,9 @@ for r_ in recs:
     dressed.append(r_)
 recs=dressed
 print("borders: cells re-planted",int(moved.sum()),"props",len(recs))
-h,slope=true_
+h,slope,trod,wetm=true_
 recs=[r_ for r_ in recs if cave_[int((r_[2]+H)/S),int((r_[1]+H)/S)]>5]     # nothing stands in the water
+recs=TOWN.clear(recs,TY)
 # the banks of the deep water are its brightest place: tall caps and crystals lean over it
 cr=np.random.default_rng(480); lamps=[]
 def bank_lamp(x,z):
@@ -513,6 +518,6 @@ rec=np.zeros(len(q),dtype=[("x","<u2"),("z","<u2"),("t","u1"),("s","u1"),("r","u
 rec.tofile(OUT/"props.bin"); off=np.searchsorted(key,np.arange(nc*nc+1)).astype("<u4"); off.tofile(OUT/"props_index.bin")
 # map image
 L=np.clip((nrm@(np.array([-.5,.75,-.45])))/1.0,0,1.2)[...,None]; mp=(gaussian_filter(colm,(2.2,2.2,0))*(1-steep[...,None])+rock*steep[...,None])*(.45+.6*L); wat=(h<0)[...,None]; mp=mp*(1-wat)+(hx("#3f93c8")*(1+np.clip(h[...,None],-14,0)/30))*wat; Image.fromarray(mp.clip(0,255).astype("u1")).resize((800,800),Image.BOX).save(OUT/"map.png")
-json.dump(dict(size=3200,n=N,step=S,chunk=C,biomes=IDS,centers={b[0]:b[1] for b in B},sites=sites,pools=pools,prop_types=TY,cave=dict(x=563,z=-243,r=112,lamps=sorted(lamps,key=lambda l:abs(np.hypot(l[0]-POOL[0],l[1]-POOL[1])-POOL[2]))[:16])),open(OUT/"world.json","w"),indent=1)
+json.dump(dict(size=3200,n=N,step=S,chunk=C,biomes=IDS,centers={b[0]:b[1] for b in B},sites=sites,towns=TOWN.sites,pools=pools+TOWN.pools,prop_types=TY,cave=dict(x=563,z=-243,r=112,lamps=sorted(lamps,key=lambda l:abs(np.hypot(l[0]-POOL[0],l[1]-POOL[1])-POOL[2]))[:16])),open(OUT/"world.json","w"),indent=1)
 print("height",h.min().round(1),h.max().round(1),"props",len(q),{TY[k]:int(v) for k,v in zip(*np.unique(q[:,0].astype(int),return_counts=True))}); print({b:round(float((bid==i)[h>0].mean()*100),1) for i,b in enumerate(IDS)},sites)
 import bake_shore; bake_shore.bake()

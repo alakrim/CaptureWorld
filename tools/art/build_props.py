@@ -120,6 +120,8 @@ JOBS.update(vine_b=G.vine_pillar(False),vine_c=G.vine_pillar(True),great_crystal
  berrybush=T.berrybush,coral=K.coral,shells=K.shells,driftwood=K.driftwood,rock_stack=K.rock_stack,crystal=I.CRYSTAL,ice_crystal=I.ICE,
  altar=Q.altar(""),**{"altar_"+n:Q.altar(n) for n in Q.THEMES},**{n:getattr(H,n) for n in ("house","house_b","house_c","wall","gatepost")},
  **{n:getattr(F,n) for n in ("campfire","workbench","forge","totem","tent","chest","pen","planter","barrels","crates","fence","signpost","lantern_post","flowerpot","well","laundry","haybale","cart","woodpile","bench")},stone_rough=Q.stone_rough,stone_carved=Q.stone_carved,stone_runed=Q.stone_runed,stone_firstborn=Q.stone_firstborn,orb=orb,pickup=pickup,tool_axe=Q.tool("axe"),tool_pick=Q.tool("pick"),tool_hammer=Q.tool("hammer"),glider=glider)
+import prop_town as _PT; JOBS.update({n:getattr(_PT,n) for n in _PT.NAMES})
+AO.update({n:(.55,.9,.6) if n in _PT.BIG else (.6,.55,.35) for n in _PT.NAMES})
 def run(j): return static(j,JOBS[j])
 if __name__=="__main__":
     a=sys.argv[1:]; js=[j for j in JOBS if not a or j in a]

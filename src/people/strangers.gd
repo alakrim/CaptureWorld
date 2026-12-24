@@ -26,6 +26,7 @@ static func make(land: String, number: int, trade := "") -> Dictionary:
 		if x != "" and not x in wear: wear.append(x)
 	var skirt := wear.any(func(x: String) -> bool: return x in ["top_dress", "legs_skirt", "legs_kilt"]); var has := func(k: String) -> bool: return wear.any(func(x: String) -> bool: return x.begins_with(k))
 	if skirt: broad = minf(broad, 0.55)
+	if broad < 0.6 and "top_drape" in wear: wear[wear.find("top_drape")] = "top_sleeveless"
 	wear = _trade(wear, trade, r)
 	# whatever covers a person whole takes the strong colour, and what is worn over it the light one
 	for i in wear.size():

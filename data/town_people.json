@@ -1,0 +1,2492 @@
+{
+ "people": {
+  "bo": {
+   "name": "Bo",
+   "title": "signpost mender",
+   "town": "fork_camp",
+   "land": "verdant_vale",
+   "service": "board",
+   "hello": "Oh. H-hello. I'm Bo. I mend the signpost. It is there. You can read it if you want. Not the bottom arm, that one is still wet.",
+   "small": [
+    "I painted the H again. Three times now.",
+    "A man asked me how long is a piece of string. I m-measured the one I had.",
+    "It rained on the north side of the post. Just the north side looks wet.",
+    "I have nineteen nails. I had twenty. One is in the post.",
+    "Wen says keep an eye out for the wagon. I use both.",
+    "Um. I had cheese for lunch.",
+    "Somebody hung a sock on the Lanternford arm. It isn't my sock.",
+    "I don't know what to say now. I can stand here, though."
+   ],
+   "waiting": "Is \"%s\" finished? It's all right if it isn't. I only need to know for the board.",
+   "knock": "Who is it? I c-can't see you through the door. That is why I'm asking.",
+   "after": {
+    "t01": [
+     "The post is straight now. I checked it with a stone on a string.",
+     "A lady went to Hollybank and got to Hollybank. That's good."
+    ],
+    "t02": [
+     "The mule walked past. I saw all of its legs do it."
+    ]
+   },
+   "service_line": "The papers are on the board. You can take one. P-please put the pin back.",
+   "hints": [
+    "There's water by the red ledges, up north. It falls off a rock. One side sounds hollow. I knocked and ran.",
+    "West and a bit north there's a well. It has a rope. It doesn't have a bucket. I looked twice.",
+    "A ribbon is tied up high, north and east of here. Higher than my head. I don't know who tied it."
+   ]
+  },
+  "wen": {
+   "name": "Wen",
+   "title": "carter's daughter",
+   "town": "fork_camp",
+   "land": "verdant_vale",
+   "service": "none",
+   "hello": "Hello! I'm Wen. Have you seen a wagon? Green, four wheels, well, three and a new one, pulled by a mule called Parsnip? It's two days late. Two and a half.",
+   "small": [
+    "Seven people came past this morning and not one of them was my dad.",
+    "I counted the pegs on the tent. There's twelve, but one's just a stick, so eleven and a half really, and Bo says you can't.",
+    "My left boot lets in water and my right one doesn't, and I got them both on the same day from the same man.",
+    "Dad said Sunday. He didn't say which Sunday, and I've had two of them now.",
+    "There's forty-four berries on that bush. There were forty-six. Was it you?",
+    "Parsnip stops at every gate. Every single one, and there's nine gates.",
+    "Bo's nice. He answered me in only five words yesterday, which for him is a speech.",
+    "My mum packed me six boiled eggs and I've got one left, so that wagon had better hurry up."
+   ],
+   "waiting": "Did you do \"%s\" yet? I'm only asking because I've got nothing else to count.",
+   "knock": "Is that the wagon? No? It's you. That's the fourth not-wagon tonight, counting the owl.",
+   "after": {
+    "t02": [
+     "Parsnip went right past the spot! Didn't even sniff it. Well, he sniffed it twice."
+    ],
+    "t03": [
+     "Dad's here and he's told the Toll House story eight times already. Eight!",
+     "He says next trip he'll be on time. That's the fifth time he's said that."
+    ]
+   },
+   "service_line": "I can't sell you anything, it's all on the wagon. Ha. Sorry.",
+   "hints": [
+    "Dad stops at the old Toll House, west past Hearthwall, the one that's just a chimney now. He weighs things there for fun.",
+    "A carter told me there's warm air coming out of a grate behind the mill, and orange light. He said it four times.",
+    "North of here, by the arches, you can see the top of them from Altar Green, fifteen arches. Or sixteen. I lost my place."
+   ]
+  },
+  "juniper": {
+   "name": "Juniper",
+   "title": "forager",
+   "town": "hollybank",
+   "land": "whisperwood",
+   "service": "none",
+   "hello": "Oh, a visitor. Look, nettle, a visitor. I'm Juniper. What was... no, you hadn't said yet. You can be Robin until you do.",
+   "small": [
+    "These leaves were curled up this morning. I think they had a bad night.",
+    "Good afternoon, Dell. Or is it still morning? The fern isn't telling me.",
+    "I put my spoon down somewhere near a mushroom...",
+    "There, there. I only took a few. You have lots.",
+    "I like the hammock when it creaks. It sounds like somebody's old uncle.",
+    "You were here before, weren't you, Pip? Someone was. Someone with feet.",
+    "The blackberries are shy this year. I don't look straight at them.",
+    "I was going to dry these. Then there was a beetle, and... well. A lovely beetle."
+   ],
+   "waiting": "Have you done the thing, the... \"%s\"? I wrote it on a leaf and the leaf blew off.",
+   "knock": "Mm? Is that the wind, or a person? If you're the wind, carry on.",
+   "after": {
+    "t05": [
+     "My basket came home. Thank you, Wren. You are Wren, aren't you?"
+    ],
+    "t06": [
+     "The little dark one sits by my beans now. I sing to both of them."
+    ]
+   },
+   "service_line": "Help yourself to the racks. The left ones are ripe. Or the right.",
+   "hints": [
+    "There's a flat stone off east that sits facing the wrong way. I turned my back on it too, to be polite.",
+    "Somewhere north and east the air smells of smoke, and nothing's burning. The old charcoal huts. My nose was so puzzled.",
+    "If you go back toward Hearthwall at midday, one tree by the way glitters in its leaves. I think it likes being looked at."
+   ]
+  },
+  "grubb": {
+   "name": "Grubb",
+   "title": "camp cook",
+   "town": "hollybank",
+   "land": "whisperwood",
+   "service": "cook",
+   "hello": "YOU! New face! Grubb. I make the soup. You like soup? Course you like soup. Sit there, not there, that's where the onions go.",
+   "small": [
+    "WHO moved my ladle?",
+    "Needs salt. No. Had salt. Needs less salt. How do I get it OUT?",
+    "Juniper brought me a basket of 'mushrooms'. Half of 'em were pine cones!",
+    "Smell that! No, closer! Get your nose right in!",
+    "Rain's coming. Rain in the pot is thin soup. Somebody hold a lid!",
+    "I had an onion this morning the size of my fist. Beautiful. Gone now. In the pot.",
+    "Don't talk to me, I'm skimming.",
+    "Man from Lanternford says they put soup in BREAD there. Eats the bowl! Savages."
+   ],
+   "waiting": "\"%s\"! Is it done? My pot's not getting any younger!",
+   "knock": "WHAT? It's the middle of the night! Is the pot boiling over? No? THEN SHUSH.",
+   "after": {
+    "t04": [
+     "Best pot this month! Teck had three bowls and only one of 'em came back up."
+    ],
+    "t06": [
+     "That black furry thing gets its own bowl now. Little one. It likes MY soup. Good taste!"
+    ]
+   },
+   "service_line": "Give us your bits and I'll cook 'em. Wash your hands first. BOTH.",
+   "hints": [
+    "Mushrooms! Big 'uns! There's tunnels off east full of the glowing sort. You'll see the bark chewed in a ring by the hole.",
+    "South and east of here there's a row of old lamps with black wicks. Some fool left 'em out. Good spot for a pot if they was lit.",
+    "Miller up Hearthwall way says warm air blows out a grate behind the mill. Warm! For FREE! Think of the simmering."
+   ]
+  },
+  "brask": {
+   "name": "Sergeant Brask",
+   "title": "gate warden",
+   "town": "ringward_gate",
+   "land": "hollow_deep",
+   "service": "warden",
+   "hello": "Halt. Brask, gate warden. Name. Good. You are now on the list. You go in, I mark it. You come out, I mark it. Come out.",
+   "small": [
+    "Forty-one went in this month. Forty came out.",
+    "The gate stays open. Those are my orders. I have read them. I have read them again.",
+    "Red stones mean danger. I will say that again. Red stones mean danger.",
+    "Boots. Water. Light. Check them. Check them again.",
+    "I have eaten soup at seven, at nine and at ten. I did not ask for it.",
+    "Do not tell me you are only looking. They are all only looking.",
+    "The left hinge squeaks. I have reported it. I reported it to myself.",
+    "Sign here if you can write. Make a mark if you cannot. Do not draw a duck."
+   ],
+   "waiting": "\"%s\". Still open on my list. I want it closed.",
+   "knock": "Who goes there? State your name. It is night. State it quietly.",
+   "after": {
+    "t07": [
+     "Forty-one in. Forty-one out. I have ruled a line under it."
+    ],
+    "t09": [
+     "Sallis has signed in and out four times this week. Correctly. I am pleased."
+    ]
+   },
+   "service_line": "Before you pass, read the board. Read it to the bottom.",
+   "hints": [
+    "West of the gate there are scorch marks. A large beast. Level twenty-three. Do not go to see it. I repeat, do not.",
+    "North, past the ring, one man reports flowers that open at night. Level forty and above. Listed as a risk.",
+    "South-west, behind the mesa water, there is a hollow sound on one side of the fall. It is not on my list. It should be."
+   ]
+  },
+  "dilly": {
+   "name": "Dilly",
+   "title": "gate cook",
+   "town": "ringward_gate",
+   "land": "hollow_deep",
+   "service": "cook",
+   "hello": "Ooh, a new one! I'm Dilly. Soup? It's leek. You don't have to say yes, I've already poured it.",
+   "small": [
+    "Cold feet? Soup.",
+    "Ooh, is that a scratch? That's a soup scratch, that is.",
+    "The sergeant says no thank you every time. Then he eats it every time. Bless.",
+    "I put a parsnip in today. Fancy!",
+    "You look peaky. Or is that just your face? Have a bowl anyway.",
+    "I named my pot Bettina. Don't tell Brask, he'll want to write her down.",
+    "Lovely drying weather! I've got all the tea towels out on the gate.",
+    "Two bowls came back clean and one came back with a tooth in. Not mine!"
+   ],
+   "waiting": "Ooh, how's \"%s\" going? Tell me over a bowl!",
+   "knock": "Coming! Who is it? Never mind who, do you want it hot or warm?",
+   "after": {
+    "t08": [
+     "He had seconds! Seconds! I nearly cried in the pot."
+    ],
+    "t09": [
+     "Perrin's peeling my carrots now, to say thank you. Very badly. So sweet."
+    ]
+   },
+   "service_line": "Bowl or mug, sweetpea? Mug's for walking.",
+   "hints": [
+    "Ooh, the sergeant won't say it, but there's a ribbon tied up high on a ledge south of us. I bet there's something nice up there.",
+    "A digger told me about three stones in a triangle, off west and a bit north, by the old masts. He left half his soup to go and look!",
+    "Somebody keeps a lamp burning at a great big hole, far north and east. I'd take them soup, only it's ever so dangerous."
+   ]
+  },
+  "posy": {
+   "name": "Posy",
+   "title": "beast breeder",
+   "town": "lanternford",
+   "land": "whisperwood",
+   "service": "breeder",
+   "hello": "Hello, love! Not you, him. Well, you too. I'm Posy. Who's your little one, what does it eat, and are you walking out with anybody?",
+   "small": [
+    "Five in the last litter, and the runt's the bossy one.",
+    "Oh, love, what have you got in your mouth? Give it here.",
+    "I saw you talking to Harl. Buying something, were you? What did you pay?",
+    "I've not slept. The grey one had her babies at some silly hour and wanted company.",
+    "That's a nice coat. Who mended the elbow? You didn't do it yourself?",
+    "Mirelle says I smell of straw. Well, she smells of vinegar, so.",
+    "You want to brush behind the ears, love. Behind. They never do behind.",
+    "Do you write home? You should write home. I'm only saying."
+   ],
+   "waiting": "And how's \"%s\" going, love? I've been wondering all morning.",
+   "knock": "Who's that? Is it one of mine got out? Oh, it's a person. You'll wake the babies!",
+   "after": {
+    "t13": [
+     "He's back in the basket with his brothers, snoring. Who's a naughty love?"
+    ],
+    "t14": [
+     "Registered! Ferrin put a stamp on the paper and the little love ate the corner."
+    ]
+   },
+   "service_line": "Bring me two of yours that get on, love, and we'll see about a family.",
+   "hints": [
+    "Charcoal huts up north and west of the city, love. You'll smell smoke and see no fire. My Bertie won't walk past them.",
+    "There's a web up north so big you can see it from the road. Don't you dare take your little one near it.",
+    "Far south there's something that shines after dark. My cousin saw it and she doesn't even drink."
+   ]
+  },
+  "harl": {
+   "name": "Harl",
+   "title": "bond stall keeper",
+   "town": "lanternford",
+   "land": "whisperwood",
+   "service": "bondstall",
+   "hello": "Friend! Step up! Harl's Bondstones, finest on the island, possibly the world. You have the look of somebody who knows quality.",
+   "small": [
+    "This stone was cut by a blind master on a mountain. All right, by my nephew. On a stool.",
+    "Three left! Only three! And some more in the box.",
+    "I never say a thing is the best unless I've nearly tried it.",
+    "Slow day. Not one sale. Between you and me, my feet hurt.",
+    "A customer came back yesterday. To complain, but he came back!",
+    "Guaranteed to hold anything up to the size of a house. A small house. A kennel.",
+    "That Posy asked what I paid for my hat. A fortune! Fine, I found it.",
+    "Friend, friend, friend. Look at that shine. That's mostly spit."
+   ],
+   "waiting": "My valued friend! About \"%s\"... any progress? No pressure. Some pressure.",
+   "knock": "We're closed! Unless you're buying. Are you buying? No? Then we're very closed.",
+   "after": {
+    "t14": [
+     "Heard you've been in the naming hall. Did Ferrin mention my stall licence? He did? Ah."
+    ]
+   },
+   "service_line": "Stones, friend! Two sorts, good and very good. All right, they're out of one box.",
+   "hints": [
+    "For you, free: tunnels north-west of the walls, mushrooms glowing like gold. Well, like cheese. Listen for scratching.",
+    "West of here there's a flat stone turned the wrong way. I looked under it for coins. Nothing! I mean, I didn't look.",
+    "North, there's a tree bigger than any tree, with a door in it. I'd go in myself, only I've got a stall. And knees."
+   ]
+  },
+  "ansa": {
+   "name": "Widow Ansa",
+   "title": "lamp keeper",
+   "town": "lanternford",
+   "land": "whisperwood",
+   "service": "lamps",
+   "hello": "...You're new. Ansa. I see to the lamps.",
+   "small": [
+    "Wick's damp.",
+    "Sixty-two lamps. My back knows it.",
+    "...Rain tonight.",
+    "Wat liked the one by the bridge. I do it last.",
+    "Don't touch the glass.",
+    "Had bread. It was stale.",
+    "Moths.",
+    "...No. Nothing."
+   ],
+   "waiting": "...\"%s\". When you can.",
+   "knock": "Lamp's out, is it? ...No. Go to bed.",
+   "after": {
+    "t10": [
+     "They burn clean. ...Good."
+    ],
+    "t12": [
+     "You went. ...Thank you.",
+     "I left one lit for him. Just the one."
+    ]
+   },
+   "service_line": "Light for the road. Take it.",
+   "hints": [
+    "Southwest. Lamps in a row, cold. Somebody should light them.",
+    "Wat burned charcoal. North-west. The huts still smell.",
+    "At night, south. A pale shine on the ground. ...I left it."
+   ]
+  },
+  "ferrin": {
+   "name": "Ferrin",
+   "title": "naming-hall clerk",
+   "town": "lanternford",
+   "land": "whisperwood",
+   "service": "none",
+   "hello": "Good day. Ferrin, clerk of the naming hall. Rule one: visitors shall wipe their feet. You have not. I will wait.",
+   "small": [
+    "Rule eight: no beast shall be named after a serving official. There have been three Ferrins. I have struck out all three.",
+    "Strictly speaking it is not afternoon until the bell has finished.",
+    "Form two was returned to me with jam on it. I have asked for it to be filled in again.",
+    "I have sorted the ink bottles by date of purchase. It has been a full morning.",
+    "Somebody wrote 'Fluffy' in the register. In green. I have opened an inquiry.",
+    "You said 'less beasts'. The word is 'fewer'.",
+    "Rule twenty, part two, forbids soup in the reading room. It was added on my request.",
+    "My chair has one short leg. A request was filed in spring."
+   ],
+   "waiting": "Your entry under \"%s\" remains incomplete. I merely mention it.",
+   "knock": "The hall is closed from sunset to the second bell. It is written on the door you are knocking on.",
+   "after": {
+    "t14": [
+     "The entry is complete, witnessed and blotted. I permitted myself a small biscuit."
+    ]
+   },
+   "service_line": "Services are listed on the board by the door. Paragraph three. You have walked past it.",
+   "hints": [
+    "Register entry 114 records a great grey web north of the city, visible from the road. Visiting is not advised.",
+    "The old map lists a large tree to the north with a door. I have never verified the door. It troubles me.",
+    "A tablet to the west faces the incorrect way. I have written to two people about it."
+   ]
+  },
+  "odo": {
+   "name": "Odo",
+   "title": "night watchman",
+   "town": "lanternford",
+   "land": "whisperwood",
+   "service": "none",
+   "hello": "Oh! Ha. You made me... no you didn't. Odo, night watch. I'm not jumpy. It's a jumpy sort of stick, that's all.",
+   "small": [
+    "Is it getting dark already? Not that it matters. To me. At all.",
+    "I walk the lit streets. Somebody has to check them. Often. The other streets are probably fine.",
+    "Did you hear that? No? Good. Me neither.",
+    "I whistle so the thieves know where I am. It's a kindness to them.",
+    "Twelve hours till morning. About. I'm not counting.",
+    "My mum sent a pie. I'm saving it for when the sun's up.",
+    "It was a bucket. Last night. I'd like it known that I hit it first.",
+    "Would you walk with me to the end of the lane? For your sake, I mean."
+   ],
+   "waiting": "Still doing \"%s\"? You could do some of it here. Next to me. If you like.",
+   "knock": "WHO'S THERE? I've got a stick! Please say you're a person.",
+   "after": {
+    "t11": [
+     "I did the whole east side with that lantern. Even the alley. Twice! Well, once and a half."
+    ]
+   },
+   "service_line": "I can watch your things. In the daytime, ideally.",
+   "hints": [
+    "Don't go north-west after dark. There's scratching under the ground up there. I heard it from very far off, running.",
+    "South-west there's a line of lamps nobody lights. Black wicks. I go the long way. It's better exercise.",
+    "Folk say something glows far south at night. I'm sure it's lovely. I'm not going."
+   ]
+  },
+  "mirelle": {
+   "name": "Mirelle",
+   "title": "healer",
+   "town": "lanternford",
+   "land": "whisperwood",
+   "service": "healer",
+   "hello": "Mirelle. Healer. Where does it hurt? Nowhere? Then why are you standing in my doorway?",
+   "small": [
+    "Sit. Arm.",
+    "That will scar. Next.",
+    "You people drink pond water and then act surprised.",
+    "I was up all night with a man who swallowed a button. He's fine. I want my bed.",
+    "Boil it. Whatever it is, boil it.",
+    "Odo came in again with a bumped head. Walked into a post with his eyes shut.",
+    "Your beast is fat. Feed it less or walk it more.",
+    "I haven't had lunch. Be quick."
+   ],
+   "waiting": "\"%s\". Not finished? Don't come to me with it, I don't treat that.",
+   "knock": "Is it blood or bone? If it's neither, it's morning business.",
+   "after": {
+    "t10": [
+     "The lamp outside my door works. I stitched a thumb by it at midnight."
+    ],
+    "t12": [
+     "Ansa ate a whole meal yesterday. I didn't have to nag."
+    ]
+   },
+   "service_line": "Sit down and hold still. It will sting. Both of you.",
+   "hints": [
+    "If you must go poking about the tunnels north-west, don't eat what glows. I've pumped two stomachs.",
+    "I pick a bloom that only opens at night, far to the south. It goes in my tonics. Don't trample it.",
+    "Big web up north. I had a woman in who touched it. Couldn't use her fork for a week."
+   ]
+  },
+  "tam": {
+   "name": "Tam",
+   "title": "innkeeper",
+   "town": "lanternford",
+   "land": "whisperwood",
+   "service": "none",
+   "hello": "Mm? Oh, welcome. Tam. It's my inn. Are you after a bed? Yes. Or not. Yes, you're quite right.",
+   "small": [
+    "Mm, very cold. Or warm. Whichever you said.",
+    "Sorry, I was resting my eyes. All of them. Both.",
+    "Room two has the soft pillow. Room three has the other pillow.",
+    "Oh, I agree. What was it?",
+    "I made the beds this morning, and then I tested one.",
+    "Someone said the roof leaks and I said yes, it does, and we left it there.",
+    "Harl says my ale is the best in the land. I said yes. Then he didn't pay.",
+    "Is that the breakfast bell? Lovely. Somebody else will get it."
+   ],
+   "waiting": "Mm, \"%s\". Yes. No hurry at all. None.",
+   "knock": "Mm... yes... come in... no, the other side of the door... yes.",
+   "after": {
+    "t12": [
+     "Ansa sat by the fire last night. She said nothing and I agreed."
+    ],
+    "t13": [
+     "Posy's little one was in my laundry first, you know. Lovely and warm."
+    ]
+   },
+   "service_line": "Beds are upstairs. Or I can point from here.",
+   "hints": [
+    "A guest said there's smoke smell north-west and no fire. Old huts. I said yes, that happens.",
+    "Mm, west of town. A stone facing backwards, a fellow told me. I said it must be tired.",
+    "North of here there's a door in a tree, they say. I hope there's a bed behind it."
+   ]
+  }
+ },
+ "strangers": {
+  "lanternford": [
+   {
+    "mood": "busy",
+    "line": "Can't stop, I've left the dough proving."
+   },
+   {
+    "mood": "busy",
+    "line": "Mind your back! These planks are heavier than they look."
+   },
+   {
+    "mood": "busy",
+    "line": "If Ferrin asks, you haven't seen me. I owe him a form."
+   },
+   {
+    "mood": "busy",
+    "line": "Twelve eggs for the inn, and one's already cracked."
+   },
+   {
+    "mood": "busy",
+    "line": "I'm due at the ferry. Ask someone with nothing to do."
+   },
+   {
+    "mood": "busy",
+    "line": "Washing, then the goat, then my sister's washing."
+   },
+   {
+    "mood": "friendly",
+    "line": "Morning! First time? The bread stall by the bridge is the good one."
+   },
+   {
+    "mood": "friendly",
+    "line": "You can leave your pack on my step if it's heavy."
+   },
+   {
+    "mood": "friendly",
+    "line": "That's a handsome beast. Does it like being patted?"
+   },
+   {
+    "mood": "friendly",
+    "line": "The healer's two doors down. She's better than she sounds."
+   },
+   {
+    "mood": "friendly",
+    "line": "We've got a spare onion, if you want it. No? It's a good onion."
+   },
+   {
+    "mood": "friendly",
+    "line": "Careful on the bridge after rain. I went right over on Saturday."
+   },
+   {
+    "mood": "grumpy",
+    "line": "Lamp at every door, and who buys the oil? Me."
+   },
+   {
+    "mood": "grumpy",
+    "line": "Get that animal away from my cabbages."
+   },
+   {
+    "mood": "grumpy",
+    "line": "Harl sold me a stone. It's a pebble. It's a plain pebble."
+   },
+   {
+    "mood": "grumpy",
+    "line": "I liked it here before there were so many people. You're one."
+   },
+   {
+    "mood": "grumpy",
+    "line": "My tooth hurts. Don't tell me to see Mirelle."
+   },
+   {
+    "mood": "grumpy",
+    "line": "Three coats of tar on that roof and it still drips on my chair."
+   },
+   {
+    "mood": "shy",
+    "line": "Oh. Sorry. You go first."
+   },
+   {
+    "mood": "shy",
+    "line": "I'm just waiting for someone. They're not very late."
+   },
+   {
+    "mood": "shy",
+    "line": "Is it all right if your beast looks at me like that?"
+   },
+   {
+    "mood": "shy",
+    "line": "I made this scarf. It's... it's not for showing, really."
+   },
+   {
+    "mood": "shy",
+    "line": "Um, your bootlace."
+   },
+   {
+    "mood": "chatty",
+    "line": "Did you hear about the baker's boy? Got stuck in the flour bin. Legs out!"
+   },
+   {
+    "mood": "chatty",
+    "line": "My sister married a man from Amberquay and now she says 'tide' for everything."
+   },
+   {
+    "mood": "chatty",
+    "line": "Posy asked me how much I weigh. Just like that, over the fence."
+   },
+   {
+    "mood": "chatty",
+    "line": "They say the clerk irons his socks. I've seen them on the line. Flat as fish."
+   },
+   {
+    "mood": "chatty",
+    "line": "I was going for leeks, but then I saw Nan, and Nan had news about her hip."
+   },
+   {
+    "mood": "chatty",
+    "line": "The inn's full Friday, or Tam's asleep and nobody can get in. One or the other."
+   },
+   {
+    "mood": "chatty",
+    "line": "Odo shrieked at a goose last night. My goose. She's very upset."
+   },
+   {
+    "mood": "bored",
+    "line": "Nothing to do till the glue dries."
+   },
+   {
+    "mood": "bored",
+    "line": "I've been watching that leaf go round under the bridge. Since breakfast."
+   },
+   {
+    "mood": "bored",
+    "line": "You wouldn't play pebbles, would you? No. Nobody will."
+   },
+   {
+    "mood": "bored",
+    "line": "Same road, same ducks."
+   },
+   {
+    "mood": "bored",
+    "line": "I counted the planks in the market. Then I forgot and did it again."
+   },
+   {
+    "mood": "worried",
+    "line": "My boy went out after mushrooms and he said he'd be back by noon."
+   },
+   {
+    "mood": "worried",
+    "line": "Does this rash look normal to you? Don't touch it."
+   },
+   {
+    "mood": "worried",
+    "line": "The river's a hand higher than last week. My cellar's low."
+   },
+   {
+    "mood": "worried",
+    "line": "I think I left the pot on. I'm nearly sure I left the pot on."
+   },
+   {
+    "mood": "worried",
+    "line": "Something's been at the hen house. Two nights running."
+   },
+   {
+    "mood": "proud",
+    "line": "See that shutter? I hung that. Level as you like."
+   },
+   {
+    "mood": "proud",
+    "line": "My daughter's been taken on at the naming hall. She stamps things."
+   },
+   {
+    "mood": "proud",
+    "line": "Biggest marrow on the east bank. Mine. Go and look."
+   },
+   {
+    "mood": "proud",
+    "line": "Our lamp's the brightest on the lane. Ansa said 'fine' about it."
+   },
+   {
+    "mood": "proud",
+    "line": "I've had the same boots nineteen years. New soles, new laces, new tops."
+   }
+  ],
+  "fork_camp": [
+   {
+    "mood": "busy",
+    "line": "Just filling my bottle, then I'm off south."
+   },
+   {
+    "mood": "busy",
+    "line": "Hold this strap a second. There. Thanks."
+   },
+   {
+    "mood": "friendly",
+    "line": "Sit if you like. The log's dry at this end."
+   },
+   {
+    "mood": "friendly",
+    "line": "Heading to Lanternford? Take the east arm. Bo fixed it."
+   },
+   {
+    "mood": "grumpy",
+    "line": "Walked all morning and there's no tea. Not a drop."
+   },
+   {
+    "mood": "grumpy",
+    "line": "That tent smells of feet."
+   },
+   {
+    "mood": "shy",
+    "line": "I'm only reading the board. I'm not taking one."
+   },
+   {
+    "mood": "chatty",
+    "line": "I came up from the Downs, and the chalk got all in my socks, look."
+   },
+   {
+    "mood": "bored",
+    "line": "Waiting for my friend. He walks like a cow."
+   },
+   {
+    "mood": "worried",
+    "line": "I saw smoke up north this morning. Big puffs of it."
+   },
+   {
+    "mood": "proud",
+    "line": "Did three jobs off that board this week. Three!"
+   },
+   {
+    "mood": "busy",
+    "line": "No time, got to be at Hearthwall before the gate fire's lit."
+   }
+  ],
+  "hollybank": [
+   {
+    "mood": "busy",
+    "line": "These berries won't sort themselves."
+   },
+   {
+    "mood": "busy",
+    "line": "Shift over, this rack needs to go in the sun."
+   },
+   {
+    "mood": "friendly",
+    "line": "Try one. Not that one, that one's sour."
+   },
+   {
+    "mood": "friendly",
+    "line": "There's a free hammock at the end. The one with the patch."
+   },
+   {
+    "mood": "grumpy",
+    "line": "Grubb woke me up shouting about leeks."
+   },
+   {
+    "mood": "grumpy",
+    "line": "Purple fingers. Purple everything. I'm sick of bramble season."
+   },
+   {
+    "mood": "shy",
+    "line": "I picked these myself. Well, most."
+   },
+   {
+    "mood": "chatty",
+    "line": "Juniper called me four different names before lunch, and one was 'Teapot'."
+   },
+   {
+    "mood": "bored",
+    "line": "I've been stirring this for Grubb so long my arm's gone to sleep."
+   },
+   {
+    "mood": "worried",
+    "line": "Food keeps going missing at night. Not much. Just the good bits."
+   },
+   {
+    "mood": "proud",
+    "line": "I can tell thirty mushrooms apart. Thirty-one on a good day."
+   },
+   {
+    "mood": "chatty",
+    "line": "My nan used to put a beetroot in everything, and I mean the porridge too."
+   }
+  ],
+  "ringward_gate": [
+   {
+    "mood": "busy",
+    "line": "Got to get these ropes coiled before dark."
+   },
+   {
+    "mood": "busy",
+    "line": "Stand aside, cart coming through."
+   },
+   {
+    "mood": "friendly",
+    "line": "First time at the gate? Brask barks. He doesn't bite."
+   },
+   {
+    "mood": "friendly",
+    "line": "You can share our fire. Bring your own stick."
+   },
+   {
+    "mood": "grumpy",
+    "line": "He made me sign twice. My pen blotted, so twice."
+   },
+   {
+    "mood": "grumpy",
+    "line": "If she offers me soup one more time I'm going in the Hollow."
+   },
+   {
+    "mood": "shy",
+    "line": "I haven't been past the gate. I just like to look."
+   },
+   {
+    "mood": "chatty",
+    "line": "I went ten steps in once, heard a sort of drip, and came straight back out."
+   },
+   {
+    "mood": "bored",
+    "line": "Guard duty. Gate's open. Nothing to guard it from shutting."
+   },
+   {
+    "mood": "worried",
+    "line": "My brother went through at dawn. He's usually out by now."
+   },
+   {
+    "mood": "proud",
+    "line": "Been in forty times. Out forty times. Ask the sergeant."
+   },
+   {
+    "mood": "bored",
+    "line": "I've carved this same stick down to nearly nothing."
+   }
+  ],
+  "hearthwall": [
+   {
+    "mood": "busy",
+    "line": "Turf roof wants patching before the rain."
+   },
+   {
+    "mood": "busy",
+    "line": "Can't talk, the hens are out."
+   },
+   {
+    "mood": "busy",
+    "line": "Water to carry. Always water to carry."
+   },
+   {
+    "mood": "friendly",
+    "line": "Morning, Warden. Your boots are looking better."
+   },
+   {
+    "mood": "friendly",
+    "line": "Maren's been baking. Walk past slowly."
+   },
+   {
+    "mood": "friendly",
+    "line": "Is that your beast? It's grown, hasn't it?"
+   },
+   {
+    "mood": "grumpy",
+    "line": "Somebody's beast dug up my beans. Looking at you."
+   },
+   {
+    "mood": "grumpy",
+    "line": "Tovik hammering at dawn. Every dawn."
+   },
+   {
+    "mood": "shy",
+    "line": "Hello. I'll just squeeze past."
+   },
+   {
+    "mood": "shy",
+    "line": "I drew your beast. It's not very good."
+   },
+   {
+    "mood": "chatty",
+    "line": "Iselle says she saw a beast as big as a barn. Last week it was a shed."
+   },
+   {
+    "mood": "chatty",
+    "line": "I had a dream the mill turned backwards, and Anselm asked if I'd eaten cheese."
+   },
+   {
+    "mood": "chatty",
+    "line": "Old Perce's knee says snow. Perce's knee said snow in summer."
+   },
+   {
+    "mood": "bored",
+    "line": "Watching the mill go round. It's doing well."
+   },
+   {
+    "mood": "bored",
+    "line": "I've swept this step. Might sweep it again."
+   },
+   {
+    "mood": "worried",
+    "line": "The little ones keep wandering past the wall."
+   },
+   {
+    "mood": "worried",
+    "line": "My cough's back. Don't tell Anselm, he'll make a list."
+   },
+   {
+    "mood": "proud",
+    "line": "I built that bit of wall. The straight bit."
+   },
+   {
+    "mood": "proud",
+    "line": "Our goat had twins. Both ugly, both mine."
+   },
+   {
+    "mood": "grumpy",
+    "line": "Smoke from that fire goes straight in my window."
+   }
+  ]
+ },
+ "chatter": {
+  "lanternford": [
+   [
+    [
+     "A",
+     "Did you get the oil?"
+    ],
+    [
+     "B",
+     "I got vinegar."
+    ],
+    [
+     "A",
+     "You can't put vinegar in a lamp."
+    ],
+    [
+     "B",
+     "Well, I know that now."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Your Sam's grown."
+    ],
+    [
+     "B",
+     "He eats. That's all he does."
+    ],
+    [
+     "A",
+     "Mine too. Had a whole loaf."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Harl's got a new sign."
+    ],
+    [
+     "B",
+     "What's it say?"
+    ],
+    [
+     "A",
+     "'Finest stones.' He's spelled finest with two n's."
+    ]
+   ],
+   [
+    [
+     "A",
+     "My back's gone again."
+    ],
+    [
+     "B",
+     "Have you been to Mirelle?"
+    ],
+    [
+     "A",
+     "She told me to stop lifting things. I'm a porter."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Are you going to the market?"
+    ],
+    [
+     "B",
+     "After the rain."
+    ],
+    [
+     "A",
+     "It's not raining."
+    ],
+    [
+     "B",
+     "It will be if I hang this washing out."
+    ]
+   ],
+   [
+    [
+     "A",
+     "I heard Odo screaming last night."
+    ],
+    [
+     "B",
+     "He says it was a sneeze."
+    ],
+    [
+     "A",
+     "Long sneeze."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Posy wants to know if we're courting."
+    ],
+    [
+     "B",
+     "What did you tell her?"
+    ],
+    [
+     "A",
+     "Nothing!"
+    ],
+    [
+     "B",
+     "So she thinks we are."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Is Tam's place open?"
+    ],
+    [
+     "B",
+     "Door is. Tam isn't."
+    ],
+    [
+     "A",
+     "I'll just leave the barrel on top of him."
+    ]
+   ],
+   [
+    [
+     "A",
+     "That's a new hat."
+    ],
+    [
+     "B",
+     "It's my old one. I washed it."
+    ],
+    [
+     "A",
+     "Oh. It was brown, then."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Ferrin sent my form back."
+    ],
+    [
+     "B",
+     "What for?"
+    ],
+    [
+     "A",
+     "Wrong sort of blue."
+    ]
+   ],
+   [
+    [
+     "A",
+     "You still owe me two eggs."
+    ],
+    [
+     "B",
+     "I gave you a turnip."
+    ],
+    [
+     "A",
+     "A turnip is not two eggs."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Cold this morning."
+    ],
+    [
+     "B",
+     "Was it? I slept through it."
+    ],
+    [
+     "A",
+     "All right for some."
+    ]
+   ]
+  ],
+  "hearthwall": [
+   [
+    [
+     "A",
+     "Maren gave me biscuits."
+    ],
+    [
+     "B",
+     "Again?"
+    ],
+    [
+     "A",
+     "I'd only gone round to borrow a bucket."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Seen Iselle?"
+    ],
+    [
+     "B",
+     "She was by the gate."
+    ],
+    [
+     "A",
+     "Which gate?"
+    ],
+    [
+     "B",
+     "There's one gate."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Your roof's got a flower on it."
+    ],
+    [
+     "B",
+     "Leave it. It's the nicest thing we own."
+    ],
+    [
+     "A",
+     "It's a dandelion."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Tovik said good morning to me."
+    ],
+    [
+     "B",
+     "He never."
+    ],
+    [
+     "A",
+     "Well, he grunted upward."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Anselm's asking about your cough."
+    ],
+    [
+     "B",
+     "Who told him?"
+    ],
+    [
+     "A",
+     "You did. You coughed on him."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Is the stew yours or ours?"
+    ],
+    [
+     "B",
+     "Yours is the burnt one."
+    ],
+    [
+     "A",
+     "They're both burnt."
+    ]
+   ]
+  ],
+  "fork_camp": [
+   [
+    [
+     "A",
+     "Which way's the well?"
+    ],
+    [
+     "B",
+     "What well?"
+    ],
+    [
+     "A",
+     "There's meant to be a well."
+    ],
+    [
+     "B",
+     "Ask the post fellow. Take a chair, he's slow to start."
+    ]
+   ],
+   [
+    [
+     "A",
+     "That girl's still here."
+    ],
+    [
+     "B",
+     "Waiting on her dad."
+    ],
+    [
+     "A",
+     "She told me how many spoons we've got."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Got any tea?"
+    ],
+    [
+     "B",
+     "Had some yesterday."
+    ],
+    [
+     "A",
+     "That's no use to me."
+    ]
+   ]
+  ],
+  "hollybank": [
+   [
+    [
+     "A",
+     "Grubb wants more wild garlic."
+    ],
+    [
+     "B",
+     "He's got a sackful."
+    ],
+    [
+     "A",
+     "He says it's the wrong sackful."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Did she call you Robin?"
+    ],
+    [
+     "B",
+     "Bramble."
+    ],
+    [
+     "A",
+     "You got a good one."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Something had my cheese."
+    ],
+    [
+     "B",
+     "Was it Teck?"
+    ],
+    [
+     "A",
+     "Teck doesn't leave little paw marks."
+    ]
+   ]
+  ],
+  "ringward_gate": [
+   [
+    [
+     "A",
+     "Sergeant wants your name."
+    ],
+    [
+     "B",
+     "He's had it. Ten times."
+    ],
+    [
+     "A",
+     "He wants it for today."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Soup?"
+    ],
+    [
+     "B",
+     "Is there a choice?"
+    ],
+    [
+     "A",
+     "There's small soup."
+    ]
+   ],
+   [
+    [
+     "A",
+     "You going in?"
+    ],
+    [
+     "B",
+     "Just to the first red stone."
+    ],
+    [
+     "A",
+     "That's what Sallis said."
+    ]
+   ]
+  ]
+ },
+ "tasks": {
+  "fork_camp": [
+   {
+    "id": "fc01",
+    "text": "Them bush things keep frightening my sheep in the tall grass. Shift four of them. You'll know them when the bush moves.",
+    "from": "Hetty, shepherd",
+    "type": "defeat",
+    "target": "bramlet",
+    "count": 4,
+    "ground": "vv_standing",
+    "level": 8,
+    "reward": {
+     "xp": 150,
+     "items": {
+      "salve": 2
+     }
+    }
+   },
+   {
+    "id": "fc02",
+    "text": "I need wood for the post. Twelve. Not sticks. Well, big sticks is all right.",
+    "from": "Bo",
+    "type": "gather",
+    "target": "wood",
+    "count": 12,
+    "ground": "",
+    "level": 8,
+    "reward": {
+     "xp": 140,
+     "items": {
+      "stone_rough": 3
+     }
+    }
+   },
+   {
+    "id": "fc03",
+    "text": "The fluffy birds ate my oats, and I had three hundred and something, and now I've got none. Five of them, please!",
+    "from": "Wen",
+    "type": "defeat",
+    "target": "piffinch",
+    "count": 5,
+    "ground": "vv_standing",
+    "level": 8,
+    "reward": {
+     "xp": 150,
+     "items": {
+      "sweet_berry": 8
+     }
+    }
+   },
+   {
+    "id": "fc04",
+    "text": "Berries wanted. Ten. Will trade. Leave at the tent with the blue flap, not the other flap.",
+    "from": "anonymous",
+    "type": "gather",
+    "target": "sweet_berry",
+    "count": 10,
+    "ground": "",
+    "level": 8,
+    "reward": {
+     "xp": 130,
+     "items": {
+      "salve": 2
+     }
+    }
+   },
+   {
+    "id": "fc05",
+    "text": "My hands ache something dreadful. I'm told a Daisel helps. Would somebody bond one and walk it by? Mornings are worst.",
+    "from": "Old Fenn",
+    "type": "capture",
+    "target": "daisel",
+    "count": 1,
+    "ground": "vv_standing",
+    "level": 9,
+    "reward": {
+     "xp": 180,
+     "items": {
+      "honey_comb": 2
+     }
+    }
+   },
+   {
+    "id": "fc06",
+    "text": "EWERLINS IN THE WILLOWS. Muddied the drinking spot again. Four should do it. R. Cobb.",
+    "from": "R. Cobb",
+    "type": "defeat",
+    "target": "ewerlin",
+    "count": 4,
+    "ground": "vv_eastbank",
+    "level": 9,
+    "reward": {
+     "xp": 180,
+     "items": {
+      "stone_rough": 4
+     }
+    }
+   },
+   {
+    "id": "fc07",
+    "text": "Tent's split. Bring me fibre, twelve good handfuls, before it pours. I'm sleeping half outside.",
+    "from": "Mags",
+    "type": "gather",
+    "target": "fibre",
+    "count": 12,
+    "ground": "",
+    "level": 9,
+    "reward": {
+     "xp": 170,
+     "items": {
+      "cloth": 2
+     }
+    }
+   },
+   {
+    "id": "fc08",
+    "text": "Feed your beasts where I can watch! Five feeds. I'm keeping a tally and it's very short of entries.",
+    "from": "Wen",
+    "type": "feed",
+    "target": "any",
+    "count": 5,
+    "ground": "",
+    "level": 9,
+    "reward": {
+     "xp": 170,
+     "items": {
+      "sweet_berry": 10
+     }
+    }
+   },
+   {
+    "id": "fc09",
+    "text": "I've been thinking. If they won't leave off, I'll have one on my side. Bond a bush thing for me to look at.",
+    "from": "Hetty, shepherd",
+    "type": "capture",
+    "target": "bramlet",
+    "count": 1,
+    "ground": "vv_altarfoot",
+    "level": 10,
+    "reward": {
+     "xp": 210,
+     "items": {
+      "stone_carved": 2
+     }
+    }
+   },
+   {
+    "id": "fc10",
+    "text": "Something with big ears landed on my parcels. Flat parcels. Three of them beasts in the Fallows, if you'd be so good.",
+    "from": "Dob the carrier",
+    "type": "defeat",
+    "target": "vaultail",
+    "count": 3,
+    "ground": "vv_fallows",
+    "level": 10,
+    "reward": {
+     "xp": 220,
+     "items": {
+      "salve": 3
+     }
+    }
+   },
+   {
+    "id": "fc11",
+    "text": "Feathers for a pillow. Five. My neck can't take another night on a boot.",
+    "from": "Lil",
+    "type": "gather",
+    "target": "feather",
+    "count": 5,
+    "ground": "",
+    "level": 10,
+    "reward": {
+     "xp": 210,
+     "items": {
+      "cloth": 3
+     }
+    }
+   },
+   {
+    "id": "fc12",
+    "text": "The little water fliers squabble over the offering bowls. We would be grateful if four were moved along. Gently, where possible.",
+    "from": "Brother of the Altar",
+    "type": "defeat",
+    "target": "teelo",
+    "count": 4,
+    "ground": "vv_altarfoot",
+    "level": 11,
+    "reward": {
+     "xp": 230,
+     "items": {
+      "deep_salve": 1
+     }
+    }
+   },
+   {
+    "id": "fc13",
+    "text": "THREE small black things. By the white flowers. They LOOK at me when I go for a wee at night.",
+    "from": "Nervous Ned",
+    "type": "defeat",
+    "target": "hushling",
+    "count": 3,
+    "ground": "vv_altarfoot",
+    "level": 11,
+    "reward": {
+     "xp": 240,
+     "items": {
+      "wake_draught": 1
+     }
+    }
+   },
+   {
+    "id": "fc14",
+    "text": "Good leaf fibre, six bundles, off the beasts. The bush stuff won't do for rope. I've tried. I fell.",
+    "from": "Mags",
+    "type": "gather",
+    "target": "leaf_fibre",
+    "count": 6,
+    "ground": "",
+    "level": 12,
+    "reward": {
+     "xp": 250,
+     "items": {
+      "stone_carved": 2
+     }
+    }
+   }
+  ],
+  "lanternford": [
+   {
+    "id": "lf01",
+    "text": "Them bubbling lumps have been all over my clean sheets. Five of 'em. Sleeper Glade. I'm not washing it all twice.",
+    "from": "Aggie the washer",
+    "type": "defeat",
+    "target": "dampling",
+    "count": 5,
+    "ground": "ww_hollowlog",
+    "level": 15,
+    "reward": {
+     "xp": 330,
+     "items": {
+      "salve": 4
+     }
+    }
+   },
+   {
+    "id": "lf02",
+    "text": "Barrels leaking. Need resin, six lumps. Quick as you can, there's cider in two of them.",
+    "from": "Cooper Ames",
+    "type": "gather",
+    "target": "resin",
+    "count": 6,
+    "ground": "",
+    "level": 15,
+    "reward": {
+     "xp": 330,
+     "items": {
+      "ingot": 2
+     }
+    }
+   },
+   {
+    "id": "lf03",
+    "text": "The clickers are all over the big fallen tree where I fetch my kindling, and I can't hear myself think. Five, dear.",
+    "from": "Old Nan",
+    "type": "defeat",
+    "target": "gribble",
+    "count": 5,
+    "ground": "ww_hollowlog",
+    "level": 15,
+    "reward": {
+     "xp": 340,
+     "items": {
+      "honey_comb": 3
+     }
+    }
+   },
+   {
+    "id": "lf04",
+    "text": "Mm. A guest can't sleep. Says a Sonnel would hum him off. Yes. So one of those, please. No hurry.",
+    "from": "Tam",
+    "type": "capture",
+    "target": "sonnel",
+    "count": 1,
+    "ground": "ww_hollowlog",
+    "level": 16,
+    "reward": {
+     "xp": 370,
+     "items": {
+      "dream_petal": 2
+     }
+    }
+   },
+   {
+    "id": "lf05",
+    "text": "Knockells are knocking my tiles off and hiding them. Four of the culprits. I want my tiles.",
+    "from": "Jory Tiler",
+    "type": "defeat",
+    "target": "knockell",
+    "count": 4,
+    "ground": "ww_mossway",
+    "level": 16,
+    "reward": {
+     "xp": 370,
+     "items": {
+      "stone_carved": 3
+     }
+    }
+   },
+   {
+    "id": "lf06",
+    "text": "Ten glow mushrooms. Whole ones. If you sit on them I can't use them. M.",
+    "from": "Mirelle",
+    "type": "gather",
+    "target": "glow_mushroom",
+    "count": 10,
+    "ground": "",
+    "level": 16,
+    "reward": {
+     "xp": 360,
+     "items": {
+      "deep_salve": 2
+     }
+    }
+   },
+   {
+    "id": "lf07",
+    "text": "Stinging vines on the Webbed Rise side. They got the horse on the nose. Five. Wear gloves.",
+    "from": "Hal the carter",
+    "type": "defeat",
+    "target": "nettix",
+    "count": 5,
+    "ground": "ww_websedge",
+    "level": 17,
+    "reward": {
+     "xp": 400,
+     "items": {
+      "clear_tonic": 2
+     }
+    }
+   },
+   {
+    "id": "lf08",
+    "text": "Loves! Anyone willing to feed up their little ones where mine can see? Mine are being fussy. Eight feeds, and tell me everything.",
+    "from": "Posy",
+    "type": "feed",
+    "target": "any",
+    "count": 8,
+    "ground": "",
+    "level": 17,
+    "reward": {
+     "xp": 390,
+     "items": {
+      "salve": 4
+     }
+    }
+   },
+   {
+    "id": "lf09",
+    "text": "Four of the hanging ones over the dry stream. It is not that they bother me. It is a matter of public safety. O.",
+    "from": "Odo",
+    "type": "defeat",
+    "target": "umbrel",
+    "count": 4,
+    "ground": "ww_mossway",
+    "level": 18,
+    "reward": {
+     "xp": 420,
+     "items": {
+      "deep_salve": 2
+     }
+    }
+   },
+   {
+    "id": "lf10",
+    "text": "Shadow silk wanted, five skeins, for a wedding shawl. The wedding has been moved once already.",
+    "from": "Mistress Quill",
+    "type": "gather",
+    "target": "shadow_silk",
+    "count": 5,
+    "ground": "",
+    "level": 18,
+    "reward": {
+     "xp": 430,
+     "items": {
+      "cloth": 6
+     }
+    }
+   },
+   {
+    "id": "lf11",
+    "text": "My old logs want eating. A Slimarch would do it. Bring one by and I'll show it where to start.",
+    "from": "Gardener Pim",
+    "type": "capture",
+    "target": "slimarch",
+    "count": 1,
+    "ground": "ww_mossway",
+    "level": 19,
+    "reward": {
+     "xp": 460,
+     "items": {
+      "stone_runed": 1
+     }
+    }
+   },
+   {
+    "id": "lf12",
+    "text": "Notice. Six Hushlings, precisely six, have removed registry string from the premises. Restitution is sought.",
+    "from": "Ferrin",
+    "type": "defeat",
+    "target": "hushling",
+    "count": 6,
+    "ground": "ww_websedge",
+    "level": 19,
+    "reward": {
+     "xp": 450,
+     "items": {
+      "stone_carved": 4
+     }
+    }
+   },
+   {
+    "id": "lf13",
+    "text": "Five venom sacs for tonic. Do not carry them in your lunch bag. I shouldn't have to write that.",
+    "from": "Mirelle",
+    "type": "gather",
+    "target": "venom_sac",
+    "count": 5,
+    "ground": "",
+    "level": 20,
+    "reward": {
+     "xp": 490,
+     "items": {
+      "clear_tonic": 3
+     }
+    }
+   },
+   {
+    "id": "lf14",
+    "text": "Trunkcoils are climbing the hung lamps on Lantern Walk. Four to be seen off before another one comes down.",
+    "from": "The Lamp Guild",
+    "type": "defeat",
+    "target": "trunkcoil",
+    "count": 4,
+    "ground": "ww_bough",
+    "level": 23,
+    "reward": {
+     "xp": 580,
+     "items": {
+      "stone_runed": 1,
+      "salve": 4
+     }
+    }
+   },
+   {
+    "id": "lf15",
+    "text": "WANTED: one Nettix, lively, for an honest business purpose. Generous reward! Fair reward. A reward.",
+    "from": "Harl",
+    "type": "capture",
+    "target": "nettix",
+    "count": 1,
+    "ground": "ww_rootdeep",
+    "level": 23,
+    "reward": {
+     "xp": 590,
+     "items": {
+      "stone_runed": 2
+     }
+    }
+   },
+   {
+    "id": "lf16",
+    "text": "The pale moss trees are being chewed hollow faster than they can heal. Six, out east. I'd go, but it's my knee.",
+    "from": "Woodward Sorrel",
+    "type": "defeat",
+    "target": "slimarch",
+    "count": 6,
+    "ground": "ww_eastdeep",
+    "level": 25,
+    "reward": {
+     "xp": 650,
+     "items": {
+      "stone_runed": 2,
+      "deep_salve": 2
+     }
+    }
+   }
+  ],
+  "hollybank": [
+   {
+    "id": "hb01",
+    "text": "BERRIES! TWELVE! For a SAUCE! Don't ask!",
+    "from": "Grubb",
+    "type": "gather",
+    "target": "sweet_berry",
+    "count": 12,
+    "ground": "",
+    "level": 8,
+    "reward": {
+     "xp": 140,
+     "items": {
+      "berry_mash": 3
+     }
+    }
+   },
+   {
+    "id": "hb02",
+    "text": "Four of them bubbly things sat in the berry patch by the leaning birches. Now it all smells. Please.",
+    "from": "Sukey",
+    "type": "defeat",
+    "target": "dampling",
+    "count": 4,
+    "ground": "ww_birchgate",
+    "level": 8,
+    "reward": {
+     "xp": 160,
+     "items": {
+      "salve": 2
+     }
+    }
+   },
+   {
+    "id": "hb03",
+    "text": "Honey... five, or a few. Please ask the bees nicely first, they were upset with me.",
+    "from": "Juniper",
+    "type": "gather",
+    "target": "honey_comb",
+    "count": 5,
+    "ground": "",
+    "level": 9,
+    "reward": {
+     "xp": 180,
+     "items": {
+      "sweet_berry": 10
+     }
+    }
+   },
+   {
+    "id": "hb04",
+    "text": "Clickers in the bark by Birch Gate. Click click all night. Four less would be lovely. I mean fewer. Whatever.",
+    "from": "Teck",
+    "type": "defeat",
+    "target": "gribble",
+    "count": 4,
+    "ground": "ww_birchgate",
+    "level": 9,
+    "reward": {
+     "xp": 180,
+     "items": {
+      "stone_rough": 4
+     }
+    }
+   },
+   {
+    "id": "hb05",
+    "text": "I want to see a Teelo close up. Mum says I can look but not keep. Please bring one to look at.",
+    "from": "Little Posie Ann",
+    "type": "capture",
+    "target": "teelo",
+    "count": 1,
+    "ground": "vv_eastbank",
+    "level": 10,
+    "reward": {
+     "xp": 210,
+     "items": {
+      "honey_comb": 3
+     }
+    }
+   },
+   {
+    "id": "hb06",
+    "text": "Nut thieves! Five Knockells! I had a whole sack for winter and now it's in forty holes!",
+    "from": "Grubb",
+    "type": "defeat",
+    "target": "knockell",
+    "count": 5,
+    "ground": "ww_birchgate",
+    "level": 10,
+    "reward": {
+     "xp": 220,
+     "items": {
+      "trail_stew": 2
+     }
+    }
+   },
+   {
+    "id": "hb07",
+    "text": "Six glowing caps for drying. I'd pick my own but the stooping's finished me.",
+    "from": "Widow Sweet",
+    "type": "gather",
+    "target": "glow_mushroom",
+    "count": 6,
+    "ground": "",
+    "level": 11,
+    "reward": {
+     "xp": 230,
+     "items": {
+      "deep_salve": 1
+     }
+    }
+   },
+   {
+    "id": "hb08",
+    "text": "Six bush-beasts in the pollard willows. I picked a berry off one by mistake. It did not care for that.",
+    "from": "Sukey",
+    "type": "defeat",
+    "target": "bramlet",
+    "count": 6,
+    "ground": "vv_eastbank",
+    "level": 12,
+    "reward": {
+     "xp": 260,
+     "items": {
+      "stone_carved": 2
+     }
+    }
+   }
+  ],
+  "ringward_gate": [
+   {
+    "id": "rg01",
+    "text": "Notice. Vaultails on the Mesa Ledges are jumping on travellers. Remove five. Report the number. The correct number.",
+    "from": "Sergeant Brask",
+    "type": "defeat",
+    "target": "vaultail",
+    "count": 5,
+    "ground": "vv_ledges",
+    "level": 15,
+    "reward": {
+     "xp": 330,
+     "items": {
+      "salve": 4
+     }
+    }
+   },
+   {
+    "id": "rg02",
+    "text": "Ooh, meat for the pot! Six bits. Turnip soup is lovely but they're starting to talk.",
+    "from": "Dilly",
+    "type": "gather",
+    "target": "raw_meat",
+    "count": 6,
+    "ground": "",
+    "level": 15,
+    "reward": {
+     "xp": 320,
+     "items": {
+      "trail_stew": 2
+     }
+    }
+   },
+   {
+    "id": "rg03",
+    "text": "Four spiky diggers have their backsides stuck in my rope store doorways. Well, holes near it. Move them.",
+    "from": "Rope-maker Isa",
+    "type": "defeat",
+    "target": "warrenok",
+    "count": 4,
+    "ground": "vv_ledges",
+    "level": 16,
+    "reward": {
+     "xp": 370,
+     "items": {
+      "deep_salve": 2
+     }
+    }
+   },
+   {
+    "id": "rg04",
+    "text": "Fifteen stones for the waystone footings. Flat ones. A round stone is not a footing.",
+    "from": "Sergeant Brask",
+    "type": "gather",
+    "target": "stone",
+    "count": 15,
+    "ground": "",
+    "level": 14,
+    "reward": {
+     "xp": 300,
+     "items": {
+      "stone_carved": 2
+     }
+    }
+   },
+   {
+    "id": "rg05",
+    "text": "Them fishing birds by the masts went for my head. Twice. Four of them, and watch your hat.",
+    "from": "Porter Gil",
+    "type": "defeat",
+    "target": "skarne",
+    "count": 4,
+    "ground": "sc_mast",
+    "level": 17,
+    "reward": {
+     "xp": 390,
+     "items": {
+      "wake_draught": 2
+     }
+    }
+   },
+   {
+    "id": "rg06",
+    "text": "Night watch is long. Bond me a Vaultail to keep me company. I'll pay. Don't tell the sergeant it's for company.",
+    "from": "Guard Anwen",
+    "type": "capture",
+    "target": "vaultail",
+    "count": 1,
+    "ground": "sc_mast",
+    "level": 17,
+    "reward": {
+     "xp": 400,
+     "items": {
+      "stone_carved": 4
+     }
+    }
+   },
+   {
+    "id": "rg07",
+    "text": "Umbrels up on the Cistern Heights are swooping the night patrol. Five. I have stopped looking up.",
+    "from": "Guard Anwen",
+    "type": "defeat",
+    "target": "umbrel",
+    "count": 5,
+    "ground": "vv_cistern",
+    "level": 21,
+    "reward": {
+     "xp": 540,
+     "items": {
+      "stone_runed": 1
+     }
+    }
+   },
+   {
+    "id": "rg08",
+    "text": "Gate chain wants a new link. Ten lumps of raw ore and my master will stop shouting at me.",
+    "from": "Smith's runner",
+    "type": "gather",
+    "target": "ore",
+    "count": 10,
+    "ground": "",
+    "level": 18,
+    "reward": {
+     "xp": 420,
+     "items": {
+      "ingot": 3
+     }
+    }
+   }
+  ]
+ },
+ "quests": [
+  {
+   "id": "t01",
+   "name": "Which Way Is East",
+   "giver": "bo",
+   "intro": "The wagon hit the post. Not Wen's wagon. A different one. Now the Hollybank arm points at the sky. Nobody can walk there. I need wood and stones. Then please walk to Hollybank and see that it is still where I wrote.",
+   "steps": [
+    {
+     "type": "gather",
+     "target": "wood",
+     "count": 12,
+     "text": "Gather wood for the post"
+    },
+    {
+     "type": "gather",
+     "target": "stone",
+     "count": 6,
+     "text": "Gather stones to wedge it"
+    },
+    {
+     "type": "place",
+     "target": "hollybank",
+     "count": 1,
+     "text": "Walk to Hollybank and check"
+    }
+   ],
+   "reward": {
+    "xp": 400,
+    "items": {
+     "stone_carved": 2,
+     "salve": 3
+    }
+   },
+   "after": null,
+   "main": false,
+   "level": 8,
+   "done": "It was there? G-good. Was it that way? Good. Then I don't have to move it. I mean the arm."
+  },
+  {
+   "id": "t02",
+   "name": "Parsnip Won't Pass",
+   "giver": "wen",
+   "intro": "A man says Dad's wagon is stuck down the road, because a bush got up and Parsnip saw it, and now he won't go past any bush, and there's loads of bushes. Could you clear the Bramlets? And get fibre, Dad's load always comes untied.",
+   "steps": [
+    {
+     "type": "defeat",
+     "target": "bramlet",
+     "count": 4,
+     "text": "See off four Bramlets"
+    },
+    {
+     "type": "gather",
+     "target": "fibre",
+     "count": 10,
+     "text": "Gather fibre for the ropes"
+    }
+   ],
+   "reward": {
+    "xp": 500,
+    "items": {
+     "honey_comb": 4,
+     "stone_carved": 3
+    }
+   },
+   "after": "t01",
+   "main": false,
+   "level": 9,
+   "done": "He's moving! Well, the man says he was moving. Yesterday. Dad's probably stopped to talk to somebody."
+  },
+  {
+   "id": "t03",
+   "name": "Three Wheels and a Story",
+   "giver": "wen",
+   "intro": "Still no wagon! Dad always stops at the old Toll House to weigh things. And he hides a tin of mule treats somewhere on the way, he's got loads of hiding spots. Have a look? I've got one egg left and I'm getting cross.",
+   "steps": [
+    {
+     "type": "place",
+     "target": "ruin_toll",
+     "count": 1,
+     "text": "Look for Hob at the Old Toll House"
+    },
+    {
+     "type": "secret",
+     "target": "any",
+     "count": 1,
+     "text": "Find a hidden cache"
+    }
+   ],
+   "reward": {
+    "xp": 650,
+    "items": {
+     "stone_carved": 4,
+     "deep_salve": 2
+    }
+   },
+   "after": "t02",
+   "main": false,
+   "level": 10,
+   "done": "He was weighing a cheese! Two days, weighing one cheese, and telling a man about it. He's on the road now. I'm counting his wheels in."
+  },
+  {
+   "id": "t04",
+   "name": "The Big Pot",
+   "giver": "grubb",
+   "intro": "It's Feast Night and my pot's EMPTY. Well, it's got water. Water's not soup! Mushrooms, the glowing ones. Berries for the tang. And one decent meal cooked on a fire so I know you're not useless.",
+   "steps": [
+    {
+     "type": "gather",
+     "target": "glow_mushroom",
+     "count": 6,
+     "text": "Gather glow mushrooms"
+    },
+    {
+     "type": "gather",
+     "target": "sweet_berry",
+     "count": 10,
+     "text": "Gather sweet berries"
+    },
+    {
+     "type": "craft",
+     "target": "berry_mash",
+     "count": 1,
+     "text": "Cook a berry mash"
+    }
+   ],
+   "reward": {
+    "xp": 400,
+    "items": {
+     "trail_stew": 3,
+     "honey_comb": 2
+    }
+   },
+   "after": null,
+   "main": false,
+   "level": 8,
+   "done": "Ha! Tastes of something! Don't know what. SOMETHING. Sit down, you're having a bowl."
+  },
+  {
+   "id": "t05",
+   "name": "Where the Basket Went",
+   "giver": "juniper",
+   "intro": "I've lost my basket, Robin. I was somewhere warm, with a grate... behind a mill? And a clicking thing followed me. Perhaps it saw. Would you go and look, and bring one of the clickers? I'd like to ask it.",
+   "steps": [
+    {
+     "type": "place",
+     "target": "cave_millcellar",
+     "count": 1,
+     "text": "Look in the Mill Cellar"
+    },
+    {
+     "type": "capture",
+     "target": "gribble",
+     "count": 1,
+     "text": "Bond with a Gribble"
+    },
+    {
+     "type": "gather",
+     "target": "honey_comb",
+     "count": 4,
+     "text": "Bring honeycomb to say sorry"
+    }
+   ],
+   "reward": {
+    "xp": 650,
+    "items": {
+     "stone_carved": 5,
+     "dream_petal": 2
+    }
+   },
+   "after": "t04",
+   "main": false,
+   "level": 10,
+   "done": "There's my basket. It was full of onions? Those aren't mine... oh, Grubb's. Don't tell him. Hello, little clicker."
+  },
+  {
+   "id": "t06",
+   "name": "The Soup Thief",
+   "giver": "grubb",
+   "intro": "SOMEBODY is at my pot! Every night! Lid on the floor, little paw marks, soup gone down two fingers. Juniper says it's a shy black thing from over by the willows. Catch it. And show me what it eats besides MY SUPPER.",
+   "steps": [
+    {
+     "type": "capture",
+     "target": "hushling",
+     "count": 1,
+     "text": "Bond with a Hushling"
+    },
+    {
+     "type": "feed",
+     "target": "any",
+     "count": 3,
+     "text": "Feed your beasts"
+    }
+   ],
+   "reward": {
+    "xp": 750,
+    "items": {
+     "stone_carved": 4,
+     "trail_stew": 4
+    }
+   },
+   "after": "t05",
+   "main": false,
+   "level": 12,
+   "done": "That's him? That little scrap? Drinking MY soup? ...He had seconds, you know. Nobody here has seconds. Give him here."
+  },
+  {
+   "id": "t07",
+   "name": "One Short",
+   "giver": "brask",
+   "intro": "Forty-one in. Forty out. The one is Perrin Sallis, digger, green cap. He asked about the water behind the mesa. Go to the grotto. Vaultails hunt the ledges on the way. Deal with them. Then he can walk back.",
+   "steps": [
+    {
+     "type": "defeat",
+     "target": "vaultail",
+     "count": 4,
+     "text": "Clear Vaultails from the ledges"
+    },
+    {
+     "type": "place",
+     "target": "cave_echo",
+     "count": 1,
+     "text": "Search Echo Grotto for Perrin"
+    }
+   ],
+   "reward": {
+    "xp": 1100,
+    "items": {
+     "stone_carved": 6,
+     "deep_salve": 3
+    }
+   },
+   "after": null,
+   "main": false,
+   "level": 15,
+   "done": "Sallis is out. Twisted ankle, one boot, very hungry. I have marked him. I have also marked you. Well done."
+  },
+  {
+   "id": "t08",
+   "name": "Get Him Fed",
+   "giver": "dilly",
+   "intro": "Ooh, poor Perrin! Three days on a damp ledge eating nothing but his own cap string. This is not a soup job, sweetpea. This is a STEW job. Meat, mushrooms, the lot. Would you?",
+   "steps": [
+    {
+     "type": "gather",
+     "target": "raw_meat",
+     "count": 4,
+     "text": "Gather raw meat"
+    },
+    {
+     "type": "gather",
+     "target": "glow_mushroom",
+     "count": 2,
+     "text": "Gather glow mushrooms"
+    },
+    {
+     "type": "craft",
+     "target": "trail_stew",
+     "count": 2,
+     "text": "Cook two trail stews"
+    }
+   ],
+   "reward": {
+    "xp": 1200,
+    "items": {
+     "salve": 6,
+     "wake_draught": 3
+    }
+   },
+   "after": "t07",
+   "main": false,
+   "level": 16,
+   "done": "He's got colour again! Bit green, but colour. He says he went looking for his gran's things. Ooh, he's such a sausage."
+  },
+  {
+   "id": "t09",
+   "name": "His Gran's Things",
+   "giver": "brask",
+   "intro": "Sallis says his grandmother hid things about the island. He will go back for them. He cannot walk. So you will look. Also the diggers on the ledges must be moved, or someone else falls down a hole. I do not want forty out of forty-one again.",
+   "steps": [
+    {
+     "type": "defeat",
+     "target": "warrenok",
+     "count": 5,
+     "text": "Move five Warrenoks off the ledges"
+    },
+    {
+     "type": "secret",
+     "target": "any",
+     "count": 2,
+     "text": "Find two hidden caches"
+    },
+    {
+     "type": "place",
+     "target": "ringward_gate",
+     "count": 1,
+     "text": "Report back to the gate"
+    }
+   ],
+   "reward": {
+    "xp": 1400,
+    "items": {
+     "stone_runed": 2,
+     "deep_salve": 4
+    }
+   },
+   "after": "t08",
+   "main": false,
+   "level": 18,
+   "done": "Noted. Two found. Sallis cried a little. I did not write that down."
+  },
+  {
+   "id": "t10",
+   "name": "Oil and Wick",
+   "giver": "ansa",
+   "intro": "Lamps are low. My knees are bad. Resin for the oil. Fibre for wicks. ...Please.",
+   "steps": [
+    {
+     "type": "gather",
+     "target": "resin",
+     "count": 6,
+     "text": "Gather resin for lamp oil"
+    },
+    {
+     "type": "gather",
+     "target": "fibre",
+     "count": 12,
+     "text": "Gather fibre for wicks"
+    }
+   ],
+   "reward": {
+    "xp": 1000,
+    "items": {
+     "stone_carved": 5,
+     "salve": 5
+    }
+   },
+   "after": null,
+   "main": false,
+   "level": 15,
+   "done": "That will do the month. ...Sit a minute, if you like."
+  },
+  {
+   "id": "t11",
+   "name": "Not Scared",
+   "giver": "odo",
+   "intro": "Ansa lights the doors. She doesn't light the back lanes. Not that I mind! But a thing hangs there and looks at people. Other people. Could you shift a few of those, and make a lantern I can carry? For the other people.",
+   "steps": [
+    {
+     "type": "defeat",
+     "target": "umbrel",
+     "count": 4,
+     "text": "Chase off four Umbrels"
+    },
+    {
+     "type": "gather",
+     "target": "light_dust",
+     "count": 4,
+     "text": "Gather light dust"
+    },
+    {
+     "type": "craft",
+     "target": "lantern",
+     "count": 1,
+     "text": "Make a Wisp Lantern"
+    }
+   ],
+   "reward": {
+    "xp": 1300,
+    "items": {
+     "stone_runed": 2,
+     "deep_salve": 3
+    }
+   },
+   "after": "t10",
+   "main": false,
+   "level": 17,
+   "done": "Oh, that's bright. Look at all that lane! It was only barrels. Did you know it was only barrels? I did. Obviously."
+  },
+  {
+   "id": "t12",
+   "name": "The Last Lamp",
+   "giver": "ansa",
+   "intro": "Wat burned charcoal. The lodge, north-west. I hear the vines have it now. His tin cup is there. ...I can't walk that far.",
+   "steps": [
+    {
+     "type": "defeat",
+     "target": "nettix",
+     "count": 5,
+     "text": "Clear five Nettix"
+    },
+    {
+     "type": "place",
+     "target": "ruin_lodge",
+     "count": 1,
+     "text": "Go to the Charcoal Burners Lodge"
+    }
+   ],
+   "reward": {
+    "xp": 1500,
+    "items": {
+     "stone_runed": 3,
+     "dawn_glass": 1
+    }
+   },
+   "after": "t11",
+   "main": false,
+   "level": 19,
+   "done": "...That's his. See the dent. He dropped it on the step, our first week. ...Thank you."
+  },
+  {
+   "id": "t13",
+   "name": "The One That Got Out",
+   "giver": "posy",
+   "intro": "Oh love, my littlest has gone! He was after shiny things and off he trotted up toward the glowing tunnels. Have a look, would you? Make friends with a big Knockell first, he'll come to one of his own. And fill your pockets.",
+   "steps": [
+    {
+     "type": "capture",
+     "target": "knockell",
+     "count": 1,
+     "text": "Bond with a Knockell"
+    },
+    {
+     "type": "place",
+     "target": "cave_gribble",
+     "count": 1,
+     "text": "Search Gribble Warren"
+    },
+    {
+     "type": "feed",
+     "target": "any",
+     "count": 4,
+     "text": "Feed your beasts"
+    }
+   ],
+   "reward": {
+    "xp": 1200,
+    "items": {
+     "stone_carved": 6,
+     "honey_comb": 5
+    }
+   },
+   "after": null,
+   "main": false,
+   "level": 16,
+   "done": "There he is! Look at the state of you, love! He's got a spoon. Whose spoon is that? Never mind, he's home."
+  },
+  {
+   "id": "t14",
+   "name": "Form Seven",
+   "giver": "ferrin",
+   "intro": "Posy has submitted a birth notice for one Knockell, named 'Biscuit'. Form seven requires a witness who has seen no fewer than thirty kinds of beast, and a specimen Trunkcoil, for page four, which is out of date. You may begin.",
+   "steps": [
+    {
+     "type": "seen",
+     "target": "any",
+     "count": 30,
+     "text": "Record thirty kinds of beast"
+    },
+    {
+     "type": "capture",
+     "target": "trunkcoil",
+     "count": 1,
+     "text": "Bond with a Trunkcoil"
+    }
+   ],
+   "reward": {
+    "xp": 1500,
+    "items": {
+     "stone_runed": 3,
+     "elder_seed": 1
+    }
+   },
+   "after": "t13",
+   "main": false,
+   "level": 18,
+   "done": "Witnessed. Stamped. Filed under B. I objected to 'Biscuit' on principle and was overruled. It is rather a good name."
+  }
+ ]
+}
