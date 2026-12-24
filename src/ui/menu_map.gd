@@ -149,6 +149,7 @@ class Chart extends Control:
 				var to_: Vector3 = main.place_of(st)
 				if to_ != Vector3.INF: places.append([_xz(Caves.on_map(to_)), "Your task", "task"])
 		places.append([_xz(Game.world.site_pos("hearthwall")), "Hearthwall", "home"])
+		for m in Finds.marks(): places.append([m[0], m[1], "found"])
 		for id in Game.P.get("towns", []):
 			var t := Towns.by_id(id)
 			if not t.is_empty(): places.append([Vector2(t.x, t.z), t.name, "town"])

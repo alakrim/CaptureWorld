@@ -536,6 +536,7 @@ func place_of(s: Dictionary) -> Vector3:
 	if s.type == "place":
 		if not Towns.by_id(s.target).is_empty(): return town_door(s.target)
 		if not Caves.by_id(s.target).is_empty(): return caves.lead(s.target)
+		if Ruins.data().has(s.target): return finds.ruins.centre(s.target)
 	elif s.get("ground", "") != "" and Atlas.by_id.has(s.ground) and Atlas.at(player.global_position.x, player.global_position.z).id != s.ground: var z: Dictionary = Atlas.by_id[s.ground]; return Vector3(z.x, W.height_at(z.x, z.z), z.z)
 	return Vector3.INF
 ## No beast is left that can stand: nothing else matters until they have rested.

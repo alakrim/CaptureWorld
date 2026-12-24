@@ -984,7 +984,7 @@ func towns() -> void:
 	for q in DB.quests:
 		if not q.id.begins_with("t"): continue
 		ok(not Towns.person(q.giver).is_empty(), q.id + " giver " + q.giver)
-		for s in q.steps: if s.type == "place": ok(not Towns.by_id(s.target).is_empty() or not Caves.by_id(s.target).is_empty() or s.target == "hearthwall", q.id + " place " + s.target); await goto(0, 360); ok(M.place_of(s) != Vector3.INF or s.target == "hearthwall", q.id + " can be shown on the map")
+		for s in q.steps: if s.type == "place": ok(not Towns.by_id(s.target).is_empty() or not Caves.by_id(s.target).is_empty() or Ruins.data().has(s.target) or s.target == "hearthwall", q.id + " place " + s.target); await goto(0, 360); ok(M.place_of(s) != Vector3.INF or s.target == "hearthwall", q.id + " can be shown on the map")
 	# nothing wild lives in a town, however long one stands there
 	var l: Dictionary = Towns.by_id("lanternford"); await goto(l.x, l.z); W.eco.set_process(true); await frames(240)
 	for b in W.eco.beasts: if is_instance_valid(b) and b.kind == Beast.WILD: ok(not Towns.inside(b.global_position, -6.0), b.data.id + " keeps out of Lanternford")
@@ -1048,3 +1048,105 @@ func caves() -> void:
 		ok(C.via(W.site_pos("hearthwall")).distance_to(M.player.global_position) > 0.5, "the marker leads out")
 		C._busy = 0.0; var end := Caves.place(c, 0, 9.4); await goto(end.x, end.z); await frames(3); ok(C.here.is_empty() and not Game.indoors, "and out of " + c.name); ok(M.player.global_position.distance_to(Caves.door(c, 0, -7.0)) < 3.0, "before its mouth")
 	calm()
+
+var heard := []
+
+## Forty hidden things and two ruins: each can be found, used and remembered; both puzzles forgive a wrong answer.
+func finds() -> void:
+	await boot(); calm(); var P: Dictionary = Game.P; var W: World = Game.world; var F: Finds = M.finds
+	var secrets: Array = JSON.parse_string(FileAccess.get_file_as_string("res://docs/world/places.json")).secrets
+	ok(Finds.list().size() == 40 and secrets.size() == 40, "forty hidden things")
+	for s in secrets: ok(not Finds.by_id(s.id).is_empty(), s.id + " is in the game")
+	for f in Finds.list():
+		ok(W.biome_at(f.x, f.z) == f.land, f.id + " lies in its land"); ok(not Towns.inside(Vector3(f.x, 0, f.z), 8.0) and not Landmarks.covers(f.x, f.z, 8.0), f.id + " is off the beaten places")
+		ok(f.kind == "eddy" or W.height_at(f.x, f.z) > 0.5, f.id + " is dry")
+		for b in Finds.data().loot.get(f.kind, []): for i in b: ok(DB.items.has(i), f.id + " loot " + i)
+	Game.journal.connect(func(e: String, id: String, _n: float, _i: Dictionary): heard.append([e, id]))
+	var big := ""; for id in DB.order: if big == "" and float(DB.beasts[id].visual.size) >= 1.3: big = id
+	var small := ""; for id in DB.order: if small == "" and float(DB.beasts[id].visual.size) < 1.0: small = id
+	for f in Finds.list():
+		var at: Vector3 = F.spot(f); var from: Vector3 = at + Finds.forward(f) * (2.0 if f.kind == "wall" else 1.2)
+		if f.kind == "eddy": from = Vector3(f.shore[0], 0, f.shore[1])
+		from.y = W.height_at(from.x, from.z) if f.kind != "eddy" else maxf(0.0, W.height_at(from.x, from.z))
+		if f.has("y"): from.y = at.y
+		M.player.global_position = from; P.clock = 0.0 if f.kind == "bloom" else 0.45; F.refresh(from); ok(F.live.has(f.id), f.id + " is built when near")
+		if f.kind == "bloom": P.clock = 0.45; ok(F.near(from).is_empty(), f.id + " hides by day"); P.clock = 0.0
+		var u: Dictionary = F.near(from); ok(not u.is_empty() and u.v.get("id", "") == f.id, f.id + " can be used from beside it (%s)" % [u.get("hint", "nothing")])
+		if u.is_empty(): continue
+		ok(u.hint == Finds.data().kinds[f.kind].word, f.id + " word " + u.hint)
+		if f.kind == "wall":
+			P.party = [Rules.new_beast(small, 20)]; P.active = 0; M.summon(); await frames(1); M.player.global_position = from; F.use(f); ok(not Finds.state().has(f.id), f.id + " will not move for a small one")
+			P.party = [Rules.new_beast(big, 20)]; M.summon(); await frames(1); M.player.global_position = from; M.player.companion.global_position = from + Vector3(1, 0, 1)
+		if f.kind == "ore": P.inv.erase("pick"); F.use(f); ok(not Finds.state().has(f.id), f.id + " needs a pick"); P.inv["pick"] = 1
+		var xp: int = P.level * 100000 + P.xp; var before: Dictionary = P.inv.duplicate(); heard.clear(); var beasts: int = W.eco.beasts.size()
+		F.use(f); await frames(1)
+		ok(Finds.state().has(f.id), f.id + " is remembered"); ok(P.level * 100000 + P.xp > xp, f.id + " teaches something"); ok(heard.count(["secret", f.id]) == 1, f.id + " counts as a secret found")
+		if f.kind in ["cache", "chest", "wall", "berry", "bloom", "eddy", "ore", "nest"]: ok(P.inv.hash() != before.hash(), f.id + " gives something")
+		if f.kind == "nest": ok(W.eco.beasts.size() > beasts, f.id + " brings a rare one"); calm()
+		if f.kind == "tablet":
+			ok(M.dialog.visible, f.id + " opens a page"); M.dialog.visible = false; M.player.busy = false; var x2: int = P.xp; F.use(f); ok(P.xp == x2, f.id + " pays once"); ok(F.near(from).get("hint", "") == "Read", f.id + " can be read again"); M.dialog.visible = false; M.player.busy = false
+		elif f.kind == "lamps": await frames(50); F.refresh(from); ok(F.near(from).get("hint", "") == "Rest", f.id + " is a resting place")
+		else:
+			ok(F.near(from).get("v", {}).get("id", "") != f.id, f.id + " is empty once taken")
+			var days: int = Finds.repeat_days(f); P.day = int(P.day) + maxi(days, 1); M.player.global_position = from
+			ok((F.near(from).get("v", {}).get("id", "") == f.id) == (days > 0), f.id + (" comes back" if days > 0 else " is once only"))
+			if days > 0: heard.clear(); F.use(f); ok(heard.count(["secret", f.id]) == 0, f.id + " is a secret only the first time")
+	ok(Finds.marks().size() == 40, "all found places are on the map")
+	await finds_ruins()
+	Game.save(); var copy: int = Finds.state().size(); ok(Game.load_save() and Finds.state().size() == copy and Ruins.state().has("toll"), "what was found is saved")
+
+func finds_stand(at: Vector3) -> Dictionary: at.y = Game.world.height_at(at.x, at.z); M.player.global_position = at; M.finds.ruins.refresh(at); return M.finds.near(at)
+func finds_ruins() -> void:
+	var P: Dictionary = Game.P; var W: World = Game.world; var F: Finds = M.finds; var R: Ruins = F.ruins
+	# the toll house
+	heard.clear(); finds_stand(R.centre("ruin_toll") + Vector3(3, 0, 0)); ok(heard.has(["place", "ruin_toll"]), "coming to the toll house is said"); ok(Ruins.state().has("seen_ruin_toll"), "and remembered")
+	finds_stand(R.centre("ruin_toll") + Vector3(60, 0, 0)); heard.clear(); finds_stand(R.centre("ruin_toll")); ok(heard.has(["place", "ruin_toll"]), "and said again on the next visit")
+	var u := finds_stand(R.at("ruin_toll", Ruins.TOLL_DESK)); ok(u.get("hint", "") == "Read", "a notice on the counter"); F.use(u.v); ok(M.dialog.visible, "it opens"); M.dialog.visible = false; M.player.busy = false
+	u = finds_stand(R.at("ruin_toll", Ruins.TOLL_BOX)); ok(u.get("hint", "") == "Open", "the chest can be tried"); F.use(u.v); ok(not Ruins.state().has("toll"), "but is locked")
+	for order in [[0, 1, 2], [2, 1, 0]]:      # first every weight on the wrong end, then heaviest pays least
+		var stones: Dictionary = P.inv.duplicate()
+		for i in 3:
+			var w: int = order[i]
+			u = finds_stand(R.weight_spot(w)); ok(u.get("hint", "") == "Lift" and int(u.v.i) == w, "weight %d can be lifted (%s)" % [w, u.get("hint", "")]); F.use(u.v); ok(R.carried == w, "and is carried")
+			u = finds_stand(R.plate_spot(i) + Vector3(0, 0, 0.1)); ok(u.get("hint", "") == "Set it on the plate", "plate %d takes it" % i); F.use(u.v)
+		await frames(60)
+		if order == [0, 1, 2]: ok(R.plates == [-1, -1, -1] and not Ruins.state().has("toll") and P.inv.hash() == stones.hash(), "wrong: the plates rise and nothing is lost")
+		else: ok(Ruins.state().has("toll") and P.inv.hash() != stones.hash(), "right: the strong room opens")
+	ok(finds_stand(R.at("ruin_toll", Ruins.TOLL_BOX)).is_empty(), "the chest pays once")
+	# the lodge
+	heard.clear(); finds_stand(R.centre("ruin_lodge") + Vector3(2, 0, 0)); ok(heard.has(["place", "ruin_lodge"]), "coming to the lodge is said")
+	Wind.dir = Vector2(1, 0.3).normalized(); P.clock = 0.5
+	var order := [0, 1, 2]; order.sort_custom(func(a, b): return R.reach_of(a) < R.reach_of(b))
+	var fires: int = W.eco.fires.size()
+	u = finds_stand(R.mouth(order[0])); ok(u.get("hint", "") == "Light", "a cold kiln can be lit"); F.use(u.v); ok(R.lit == [order[0]], "the first one catches")
+	u = finds_stand(R.mouth(order[2])); F.use(u.v); ok(R.lit.is_empty() and W.eco.fires.size() == fires, "wrong order: the wind puts them out")
+	var things: Dictionary = P.inv.duplicate(); var xp: int = P.level * 100000 + P.xp
+	for i in order: u = finds_stand(R.mouth(i)); ok(u.get("hint", "") == "Light", "kiln %d offered" % i); F.use(u.v)
+	ok(Ruins.burning() and W.eco.fires.size() == fires + 3 and W.smoke.size() > 0, "all three draw: warmth and smoke"); ok(W.eco.near_fire(R.centre("ruin_lodge")), "it counts as a fire")
+	ok(P.inv.hash() != things.hash() and P.level * 100000 + P.xp > xp, "and the chest opens")
+	P.clock = 0.99; await frames(3); ok(Ruins.burning(), "still warm at night"); Game.advance_clock(0.02); P.clock = 0.2; ok(Ruins.burning(), "and before dawn"); P.clock = 0.3; await frames(3); ok(not Ruins.burning() and W.eco.fires.size() == fires, "cold in the morning")
+	ok(finds_stand(R.mouth(order[0])).is_empty(), "not again so soon"); P.day = int(P.day) + Ruins.RELIGHT_DAYS; u = finds_stand(R.mouth(order[0])); ok(u.get("hint", "") == "Light", "but after some days")
+	for i in order: u = finds_stand(R.mouth(i)); F.use(u.v)
+	ok(Ruins.burning(), "lit a second time")
+	finds_stand(Vector3(0, 0, 360)); F.refresh(M.player.global_position); ok(R.live.is_empty(), "the ruins are put away when far")
+
+## walks and climbs at each ledge chest from the low side
+func finds_ledges() -> void:
+	await boot(); calm(); var W: World = Game.world; var F: Finds = M.finds
+	for f in Finds.list():
+		if f.kind != "chest": continue
+		var at: Vector3 = F.spot(f); var got := false; var best := 1e9
+		for k in 24:
+			var a := k * TAU / 24.0; var from := Vector3(at.x + cos(a) * 14.0, 0, at.z + sin(a) * 14.0); from.y = W.height_at(from.x, from.z)
+			if from.y > at.y - 4.0: continue
+			M.player.global_position = from; M.player.vel = Vector3.ZERO; Game.P.hp = 1e6
+			var low := 1e9
+			for i in 400:
+				var d := at - M.player.global_position; M.player.cam_yaw = atan2(-d.x, -d.z); M.player.stick_test = Vector2(0, -1); Game.P.stamina = maxf(Game.P.stamina, 60.0); finds_hp()
+				await frames(1)
+				var dd := Vector2(d.x, d.z).length() + absf(d.y); low = minf(low, dd)
+				if Vector2(d.x, d.z).length() < 1.9 and absf(d.y) < 2.0: got = true; break
+			M.player.stick_test = Vector2.ZERO; best = minf(best, low)
+			if got: print("   ", f.id, " reached from bearing ", int(rad_to_deg(a)), " climbing ", snappedf(at.y - from.y, 0.1), " m"); break
+		ok(got, f.id + " can be got to (closest %.1f)" % best)
+func finds_hp() -> void: Game.P.hp = Game.max_hp(); M.player.downed = false
