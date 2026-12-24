@@ -229,4 +229,197 @@ def old_lantern(M,rng):
     rod(M,c+V(0,.11,0),c+V(0,.15,0),.105,.07,X("#8a6a30"),8,paint=(0,0))
     rod(M,c+V(0,.15,0),c+V(0,.2,0),.04,.02,iron,6,paint=(0,0))
 
-NAMES=("basket","ice_spire","salt_cluster","glass_shard","root_curtain","arc_vein","kiva_post","drip_stone","candle_ledge","rope_ladder","old_lantern")
+# ---------------- the mouths, one dress for each land
+# Every one is prop_town.cave_mouth with the same opening, foot and lamp; only rock, props and dressing differ.
+def _col(M,x,z,y0,y1,r,c,sides=6,a0=0.,paint=(-.55,1.),taper=.94,glow=0.):
+    """a flat-sided standing column"""
+    a=[a0+k*2*np.pi/sides for k in range(sides)]
+    lo=[V(x+np.cos(t)*r,y0,z+np.sin(t)*r) for t in a]; hi=[V(x+np.cos(t)*r*taper,y1,z+np.sin(t)*r*taper) for t in a]
+    for k in range(sides):
+        j=(k+1)%sides; n=norm(V(np.cos(a[k]+np.pi/sides),0,np.sin(a[k]+np.pi/sides)))
+        face(M,[lo[k],lo[j],hi[j],hi[k]],n,c*(.86+.28*max(0.,-n[2])),paint,glow=glow)
+    face(M,hi,V(0,1,0),np.clip(c*1.3,0,1),paint,glow=glow)
+
+def _jambs(M,g,far,c0,c1,h=2.74,x=1.66,z=-3.04,half=(.24,.3),n=6):
+    """stacked dressed stones where the timber posts stand in the first mouth"""
+    n=3 if far else n
+    for s in (-1,1):
+        for i in range(n):
+            obox(M,(s*x+g.uniform(-.03,.03),h*(i+.5)/n,z),(half[0]*g.uniform(.92,1.1),h/n/2-.012,half[1]),mix(c0,c1,g.random()),yaw=g.uniform(-.05,.05),paint=(-.7,1.),jit=.08,rng=g)
+
+def _line(M,pts,w,c,glow,z=None):
+    """a flat zigzag that faces the front: a crack, a vein"""
+    pts=[V(*p) for p in pts]
+    for i,(a,b) in enumerate(zip(pts,pts[1:])):
+        d=norm(b-a); o=V(-d[1],d[0],0)*w*(1-.55*i/len(pts))
+        poly(M,[a-o,b-o*.8,b+o*.8,a+o],V(0,0,-1),c,glow)
+
+def _sand(M,g,far):
+    a,b=X("#b4703c"),X("#dc9c58"); pale=X("#eccb8c"); red=X("#a3402c"); blue=X("#2f7f86"); dark=X("#4a2a1e")
+    _jambs(M,g,far,a,b)
+    for s in (-1,1):   # a carved step cap on each jamb, and a foot stone
+        obox(M,(s*1.66,2.83,-3.12),(.34,.1,.4),pale,paint=(-.7,1.)); obox(M,(s*1.72,.12,-3.2),(.36,.13,.42),a,paint=(-.7,1.))
+    obox(M,(0,3.27,-3.24),(2.16,.36,.3),b,paint=(-.7,1.),jit=.04,rng=g)
+    obox(M,(0,3.7,-3.24),(1.7,.09,.34),pale,paint=(-.7,1.)); obox(M,(0,3.86,-3.18),(1.15,.09,.3),a,paint=(-.7,1.))
+    z=-3.548
+    poly(M,[V(-2.1,3.06,z),V(2.1,3.06,z),V(2.1,3.48,z),V(-2.1,3.48,z)],V(0,0,-1),red,0.,both=False)
+    n=7 if far else 13
+    for i in range(n):   # the painted band: teeth of pale and blue
+        x0=-2.04+i*4.08/n; x1=x0+4.08/n; up=i%2==0
+        poly(M,[V(x0,3.1 if up else 3.44,z-.006),V(x1,3.1 if up else 3.44,z-.006),V((x0+x1)/2,3.42 if up else 3.12,z-.006)],V(0,0,-1),pale if up else blue,0.)
+    for y in (3.02,3.53): obox(M,(0,y,-3.5),(2.16,.035,.08),dark,paint=(0,0))
+    if far: return
+    for s in (-1,1):   # a carved spiral of steps on each jamb
+        for k,(w,h) in enumerate(((.15,.3),(.1,.2),(.05,.1))):
+            obox(M,(s*1.66,1.55,-3.35-.02*k),(w,h,.025),dark if k%2==0 else b,paint=(0,0))
+
+def _ice(M,g,far):
+    snow=X("#f4f9ff"); shade=X("#c2d8f0"); cols=(X("#3f9fe0"),X("#8fd2f6"),X("#eaffff"))
+    for c,r in (((0,5.35,-1.9),(1.9,.42,1.1)),((-2.4,4.55,-2.4),(1.0,.34,.8)),((2.45,4.2,-2.3),(1.05,.34,.85)),((.5,5.75,-.4),(1.6,.4,1.3)),((-1.5,5.3,.6),(1.3,.36,1.1))):
+        lump(M,c,V(*r),lambda p,d: mix(shade,snow,np.clip(d[1]+.4,0,1)),g,0 if far else 1,.1)
+    for i in range(7 if far else 19):   # icicles off the brow
+        x=-2.2+i*(4.4/(6 if far else 18))+g.uniform(-.08,.08); L=g.uniform(.25,.85)*(1.25 if abs(x)>1.2 else .7); y=3.62-.1*(x/2.2)**2
+        shaft(M,(x,y,-3.42),(g.uniform(-.04,.04),-1,0),L,.075,4,cols,(.2,.3,.6),1.4)
+    for s in (-1,1):
+        for dx,h,r in ((0,1.25,.19),(.36,.8,.14),(-.2,.55,.1)):
+            shaft(M,(s*(2.0+dx),-.05,-3.55+abs(dx)*.4),(s*(.12+dx*.4),1,-.08),h,r,5,cols,(.25,.3,.55),1.2,twist=g.random())
+    for s in (-1,1): lump(M,(s*2.6,.05,-3.3),V(.9,.3,.65),lambda p,d: mix(shade,snow,np.clip(d[1]+.4,0,1)),g,0 if far else 1,.12)
+
+def _ember(M,g,far):
+    c0,c1=X("#221c24"),X("#453a46"); hot=X("#ff6a1c"); core=X("#ffc24a")
+    for s in (-1,1):
+        for x,z,h,r in ((1.68,-3.3,2.85,.3),(2.14,-3.62,2.15,.29),(2.62,-3.5,3.55,.33),(3.12,-3.75,1.35,.31),(2.6,-4.0,.7,.28),(3.62,-3.35,2.6,.35),(3.55,-3.95,.5,.26)):
+            _col(M,s*x+g.uniform(-.04,.04),z,0,h*g.uniform(.93,1.07),r,mix(c0,c1,g.random()),a0=g.uniform(0,1))
+    for i,x in enumerate((-1.62,-1.08,-.54,0,.54,1.08,1.62)):   # short columns hang as the lintel
+        _col(M,x,-3.18,3.0+.06*(i%2)+.12*(abs(x)<.3),3.85+.2*((i*5)%3)/2,.3,mix(c0,c1,g.random()),a0=.5,taper=1.)
+        if not far: poly(M,[V(x-.16,3.0+.06*(i%2)+.12*(abs(x)<.3),-3.4),V(x+.16,3.0+.06*(i%2)+.12*(abs(x)<.3),-3.4),V(x,2.96+.06*(i%2),-3.18)],V(0,-1,-.4),hot,.75,both=True)
+    for pts,w in ((((-1.72,.05,-3.63),(-1.6,.6,-3.63),(-1.76,1.1,-3.63),(-1.63,1.55,-3.63)),.05),(((2.7,.3,-3.86),(2.55,.95,-3.86),(2.74,1.5,-3.86),(2.56,2.3,-3.86),(2.66,2.8,-3.86)),.06),
+                  (((-2.45,1.1,-3.86),(-2.68,1.7,-3.86),(-2.55,2.2,-3.86),(-2.68,2.9,-3.86)),.055),(((.55,3.1,-3.5),(.42,3.4,-3.5),(.6,3.62,-3.5),(.5,3.9,-3.5)),.04),(((2.2,.2,-3.94),(2.05,.7,-3.94),(2.18,1.2,-3.94)),.04)):
+        _line(M,pts,w*1.7,hot,.6); _line(M,[(p[0],p[1],p[2]-.008) for p in pts],w*.7,core,1.)
+    if far: return
+    for x,z in ((-1.95,-3.85),(2.0,-3.95),(2.3,-3.8),(-2.85,-3.9),(-1.55,-3.7)): bead(M,(x,.06,z),.09,hot,g,.3,.6,glow=.85)
+
+def _salt(M,g,far):
+    cols=(X("#e9dccb"),X("#d9b6a8"),X("#f6efe2"),X("#c6a596"))
+    for s in (-1,1):   # beds of pale rock, each a little off the one below
+        y=0.; k=0
+        while y<2.72:
+            h=min((.34,.2,.46,.24)[k%4],2.76-y)
+            obox(M,(s*(1.7+.06*(k%2))+g.uniform(-.04,.04),y+h/2,-3.02),(.3+.1*(k%3==0),h/2-.006,.36+.05*(k%2)),cols[(k+(s>0))%4],yaw=g.uniform(-.09,.09),paint=(-.5,.3),jit=.09,rng=g); y+=h; k+=1
+        for k,(y,w) in enumerate(((.16,1.0),(.46,.78),(.72,.5))):
+            obox(M,(s*(2.75+.06*k),y,-3.3+.05*k),(w,.14,.5-.08*k),cols[(k*2+1)%4],yaw=s*.1*(k-1),paint=(-.5,.3),jit=.12,rng=g)
+    obox(M,(0,3.14,-3.14),(2.0,.2,.34),cols[1],roll=.015,paint=(-.5,.3),jit=.07,rng=g); obox(M,(.05,3.46,-3.16),(1.72,.13,.36),cols[2],roll=-.012,paint=(-.5,.3),jit=.09,rng=g)
+    crust=X("#fdfaf6"); pink=X("#f3b8c0")
+    for i in range(5 if far else 26):   # the salt crust: little cubes where water ran and dried
+        x=g.uniform(-2.2,2.2); y=3.62+g.uniform(-.05,.08) if i%2 else 3.0+g.uniform(-.02,.04); r=g.uniform(.05,.12)*(2 if far else 1)
+        obox(M,(x,y,-3.42),(r,r*.8,r),mix(crust,pink,g.random()*.7),yaw=g.uniform(0,3),pitch=g.uniform(-.5,.5),paint=(0,0),glow=.1)
+    for s in (-1,1):
+        for dx,z,r in ((2.0,-3.62,.2),(2.3,-3.85,.13),(1.85,-3.9,.09),(2.9,-3.95,.17)):
+            obox(M,(s*dx,r*.8,z),(r,r,r),mix(crust,pink,g.random()*.6),yaw=g.uniform(0,3),pitch=g.uniform(-.4,.4),roll=g.uniform(-.4,.4),paint=(0,0),glow=.14)
+        if far: continue
+        for k in range(8):   # icicles of salt
+            x=s*(.3+k*.24); shaft(M,(x,2.96,-3.4),(0,-1,0),g.uniform(.1,.34),.035,4,(X("#e8d4d0"),crust,crust),(.08,.1,.2),2.)
+    for x,y,z,r,a in ((-1.72,1.9,-3.44,.19,.25),(1.75,1.2,-3.46,.17,-.3),(-.9,3.46,-3.56,.15,-.1),(.55,3.14,-3.53,.13,.4),(2.6,.75,-3.86,.2,-.2),(-2.75,.5,-3.88,.17,.5),(1.7,2.35,-3.46,.12,.1)):
+        if far: break
+        fan=[V(x+np.cos(t+a)*r,y+np.sin(t+a)*r,z) for t in np.linspace(0,np.pi,7)]; hub=V(x,y-r*.12,z-.05)
+        for i in range(6): face(M,[hub,fan[i],fan[i+1]],V(0,0,-1),X("#f0a890") if i%2 else X("#fbe0cc"),both=True)
+
+def _fen(M,g,far):
+    soil=(X("#3c2c1e"),X("#64492c")); turf=(X("#3f5f28"),X("#86a83e"))
+    def mound(c,r,cols): lump(M,c,V(*r),lambda p,d: mix(cols[0],cols[1],np.clip(d[1]*.8+.35+.2*np.sin(p[0]*5+p[2]*3),0,1)),g,0 if far else 1,.16)
+    for s in (-1,1):   # the ground has come up round it: banks of earth with turf on them
+        for x,y,z,r in ((3.15,.3,-2.9,(1.25,.95,1.1)),(3.75,.5,-.9,(1.2,1.25,1.5)),(3.55,.35,1.3,(1.3,1.05,1.5)),(2.45,.05,-3.6,(.8,.5,.6))):
+            mound((s*x,y-.15,z),r,soil); mound((s*x,y+r[1]*.55,z),(r[0]*.86,r[1]*.45,r[2]*.86),turf)
+    for c,r in (((0,5.45,-1.6),(2.2,.42,1.5)),((-2.3,4.6,-1.9),(1.15,.36,1.1)),((2.35,4.25,-1.7),(1.15,.36,1.1)),((.4,5.7,.4),(2.0,.42,1.6))): mound(c,r,turf)
+    bark=lambda p,o: mix(X("#4a3524"),X("#96724a"),np.clip(o[1]*.5+.4,0,1))
+    for pts,r in ((((-.6,5.4,-2.4),(-1.3,4.5,-3.35),(-1.9,3.4,-3.55),(-1.78,1.9,-3.45),(-2.05,.7,-3.6),(-2.4,-.05,-3.9)),.17),
+                  (((.9,5.45,-2.3),(1.75,4.2,-3.45),(1.72,2.9,-3.55),(2.1,1.6,-3.5),(1.86,.5,-3.66),(2.0,-.05,-3.95)),.15),
+                  (((-1.3,4.5,-3.35),(-.45,3.7,-3.55),(.55,3.55,-3.58),(1.5,3.9,-3.5)),.1),
+                  (((-2.3,4.7,-2.6),(-2.9,3.2,-3.4),(-2.75,1.5,-3.6),(-3.1,.0,-3.7)),.12),(((2.4,4.4,-2.4),(3.0,3.0,-3.3),(3.3,1.2,-3.4)),.11)):
+        path=pts if far else spline(pts,3*len(pts))
+        limb(M,path,list(np.linspace(r,r*.35,len(path))),bark,4 if far else 6)
+    if far: return
+    for x,L in ((-1.35,.9),(-.8,.45),(-.15,.7),(.4,.35),(.95,.8),(1.4,.5)):
+        limb(M,[V(x,3.55,-3.5),V(x+g.uniform(-.1,.1),3.55-L*.55,-3.52),V(x+g.uniform(-.18,.18),3.55-L,-3.46)],[.045,.028,.008],bark,4)
+    for x,y,z in ((-3.2,1.05,-3.3),(3.1,1.1,-3.2),(-2.4,.45,-3.9),(2.6,.5,-3.9),(0,5.8,-2.0),(-1.2,5.75,-1.6),(1.4,5.7,-1.3),(-3.6,1.7,-1.2),(3.6,1.6,-1.0),(-2.2,4.95,-2.1),(2.3,4.6,-1.9)): blades_(M,g,(x,y,z),9)
+
+def _storm(M,g,far):
+    a,b=X("#2e3242"),X("#596074")
+    def plate(c,half,roll,yaw=0.): obox(M,c,half,mix(a,b,g.random()),yaw=yaw+g.uniform(-.08,.08),roll=roll,paint=(-.7,1.),jit=.14,rng=g)
+    for s in (-1,1):   # thin slabs on end, leaning in
+        plate((s*1.72,1.42,-3.02),(.2,1.5,.34),s*.04)
+        plate((s*2.22,1.15,-3.22),(.16,1.3,.3),s*.2,s*.2)
+        plate((s*2.75,1.6,-3.1),(.24,1.85,.34),s*.13,-s*.15)
+        plate((s*3.4,.95,-3.3),(.17,1.15,.36),s*.34,s*.3)
+    plate((-.1,3.2,-3.22),(2.35,.19,.38),.035); plate((.25,3.6,-3.1),(1.9,.14,.42),-.06); plate((-.5,3.94,-2.9),(1.35,.12,.45),.1)
+    pts=((-2.62,.35),(-2.86,1.15),(-2.55,1.5),(-2.9,2.35),(-2.3,3.14),(-1.5,3.3),(-1.15,3.1),(-.3,3.28),(.15,3.12),(.9,3.34),(1.3,3.55),(2.05,3.7))
+    zs=(-3.56,-3.56,-3.56,-3.56,-3.62,-3.62,-3.62,-3.62,-3.62,-3.62,-3.55,-3.55)
+    for w,dz,c,gl in ((.13,0,X("#2a4a8a"),.35),(.06,-.008,X("#8fd0ff"),.85),(.022,-.016,X("#f4ffff"),1.)):
+        _line(M,[(x,y,z+dz) for (x,y),z in zip(pts,zs)],w,c,gl)
+    if far: return
+    for x,y,z,hx,yaw in ((-2.9,.14,-3.95,.55,.4),(2.7,.12,-3.9,.6,-.5),(2.1,.3,-3.75,.4,.3)): obox(M,(x,y,z),(hx,.09,.32),mix(a,b,g.random()),yaw=yaw,roll=g.uniform(-.2,.2),paint=(-.7,1.),jit=.16,rng=g)
+
+def _deep(M,g,far):
+    a,b=X("#4a4466"),X("#7a70a0"); cols=(X("#7a4ad0"),X("#b88cff"),X("#f0e4ff")); blue=(X("#2f6fc0"),X("#74c4f0"),X("#e4fbff"))
+    _jambs(M,g,far,a,b,half=(.27,.32),n=4)
+    for k,x in enumerate((-1.45,-.72,0,.72,1.45)):   # a pointed vault of dressed violet stone
+        obox(M,(x,3.02+.34*(1-abs(x)/1.45),-3.14),(.37,.24,.34),mix(a,b,g.random()),roll=-np.sign(x)*.22,paint=(-.7,1.),jit=.08,rng=g)
+    def cluster(x,y,z,s,c,ax=(0,1,0)):
+        for dx,dz,h,r,lean in ((0,0,1.0,.17,0),(.22,.04,.66,.12,.4),(-.21,.03,.74,.13,-.36),(.05,-.14,.44,.09,.15),(-.08,-.11,.3,.07,-.6))[:2 if far else 5]:
+            shaft(M,(x+dx*s,y,z+dz*s),(ax[0]+lean,ax[1],ax[2]-.18),h*s,r*s,6,c,(.22,.45,.85),1.0,twist=g.random())
+    cluster(-2.45,-.05,-3.55,1.9,cols,(-.25,1,0)); cluster(2.35,-.05,-3.6,1.35,cols,(.2,1,0)); cluster(3.2,.6,-3.2,1.0,blue,(.6,1,-.1)); cluster(-3.3,1.9,-3.0,.9,blue,(-.7,1,-.1))
+    cluster(2.55,3.7,-3.0,1.05,cols,(.5,1,-.3)); cluster(-.2,3.64,-3.35,.75,blue,(-.1,1,-.3)); cluster(-2.1,4.25,-2.8,.8,cols,(-.4,1,-.3))
+    if far: return
+    for x,y in ((-1.66,.7),(-1.66,1.75),(1.66,1.2),(1.66,2.15)):   # a small light set in each jamb
+        poly(M,[V(x,y+.15,-3.375),V(x-.08,y,-3.375),V(x,y-.15,-3.375),V(x+.08,y,-3.375)],V(0,0,-1),X("#cfa8ff"),.9)
+
+def _lake(M,g,far):
+    st=(X("#9c968c"),X("#cfc4ae")); moss=(X("#4a6a3c"),X("#86a458"))
+    def stn(c,half,yaw=0.,roll=0.,green=0.):
+        col=mix(*st,g.uniform(.1,.95))
+        if g.random()<green: col=mix(col,mix(*moss,g.random()),.6)
+        obox(M,c,half,col,yaw=yaw+g.uniform(-.04,.04),roll=roll,paint=(-.7,1.),jit=.07,rng=g)
+    n=4 if far else 8
+    for s in (-1,1):   # jambs of squared stones, long and short
+        for i in range(n):
+            w=.34 if i%2 else .25
+            stn((s*(1.45+w),2.4*(i+.5)/n,-3.06),(w,2.4/n/2-.014,.36),green=.5 if i==0 else .05)
+        stn((s*1.68,2.48,-3.12),(.38,.09,.44))   # the impost
+    m=5 if far else 11
+    for i in range(m):   # a round arch with its keystone
+        t=np.pi*(i+.5)/m; key=i==m//2
+        c=(-np.cos(t)*1.82,2.52+np.sin(t)*1.12,-3.14-(.06 if key else 0))
+        stn(c,(1.95*np.pi/m/2*.8,.26+(.09 if key else 0),.34),roll=np.pi/2-t)
+    for y,x0,x1 in ((2.75,2.15,3.6),(3.08,2.3,3.3),(3.41,2.25,2.85),(.15,2.2,3.9),(.47,2.3,3.4)):   # what is left of the wall
+        for s in (-1,1):
+            if s<0 and y>3.2: continue
+            x=x0
+            while x<x1:
+                w=min(g.uniform(.45,.75),x1-x+.1); stn((s*(x+w/2),y,-3.16),(w/2-.012,.152,.26),green=.3 if y<.5 else .1); x+=w
+    stn((-.4,4.04,-3.12),(.9,.09,.42),roll=.04)
+    for s in (-1,1):
+        for x,z in ((2.25,-3.9),(2.9,-3.8),(3.55,-3.95),(4.15,-3.3),(1.95,-4.25),(3.2,-4.35))[:2 if far else 6]:
+            for k in range(3 if far else 9):
+                a=g.uniform(0,6.3); b=V(s*x+np.cos(a)*.18,0,z+np.sin(a)*.14); h=g.uniform(1.2,2.3); o=V(np.cos(a),0,np.sin(a)); side=V(-o[2],0,o[0])*(.06 if far else .028)
+                tip=b+o*h*.18+V(0,h,0)
+                face(M,[b-side,b+side,tip],norm(V(o[0]*.3,.3,-1)),[X("#4f6a30"),X("#4f6a30"),X("#b4c25c")],both=True,sway=[0,0,.5])
+                if not far and k%4==0:
+                    top=b+V(o[0]*.05,h*1.08,o[2]*.05); rod(M,b,top,.012,.01,X("#7a8a3c"),4); rod(M,top,top+V(0,.2,0),.04,.035,X("#7a4a28"),5)
+
+def _mouth(th):
+    return lambda M,rng: cave_mouth(M,rng,th)
+_GREY=lambda a,b: (X(a),X(b))
+MOUTHS=dict(
+    cave_mouth_sand=dict(rock=_GREY("#8a5232","#d09058"),stone=("#8c4c2c","#c07c46","#e8b878",5.5,"#d89a5c"),moss=_GREY("#c09858","#e0c488"),bandmoss=.1,turf=None,timber=None,green=False,dress=_sand),
+    cave_mouth_ice=dict(rock=_GREY("#5c708c","#a8bcd4"),stone=("#5a6c8c","#93aac6","#d8eaf8",5.5,"#a4bcd8"),moss=_GREY("#dcebf8","#ffffff"),bandmoss=.55,turf=(X("#cfe2f6"),X("#fbfdff"),(0.,0.)),
+        rim=(X("#4fb4ff"),.9,.22),timber=(X("#5c4030"),X("#4a3226"),X("#66483a")),green=False,dress=_ice),
+    cave_mouth_ember=dict(rock=_GREY("#1c181e","#4a3e48"),stone=("#141016","#322a34","#5c5058",5.5,"#40303a"),moss=_GREY("#3a2a30","#54383a"),bandmoss=.15,turf=None,rim=(X("#ff5a1a"),.45,.2),timber=None,green=False,dress=_ember),
+    cave_mouth_salt=dict(rock=_GREY("#b09a92","#eadfd0"),stone=("#a88e88","#d8c4b4","#f4ece0",2.2,"#e0b8a8"),moss=_GREY("#f0e4de","#ffffff"),bandmoss=.45,turf=(X("#ead8d2"),X("#fdfaf5"),(0.,0.)),
+        timber=(X("#9a8670"),X("#7c6a58"),X("#a8947c")),green=False,dress=_salt),
+    cave_mouth_fen=dict(rock=_GREY("#3e3a2e","#6e6650"),stone=("#38362c","#5c5744","#8a8260",5.5,"#685a3c"),moss=_GREY("#3f5a28","#789040"),bandmoss=.6,timber=(X("#54402a"),X("#3e2e20"),X("#5c4830")),dress=_fen),
+    cave_mouth_storm=dict(rock=_GREY("#2a2e3c","#5e6476"),stone=("#22263a","#474d62","#7c8498",5.5,"#545868"),moss=_GREY("#3c4a48","#56685c"),bandmoss=.15,turf=None,timber=None,green=False,dress=_storm),
+    cave_mouth_deep=dict(rock=_GREY("#3a3456","#776a98"),stone=("#322c50","#5a5080","#9488b8",5.5,"#6a5a8c"),moss=_GREY("#3c6a80","#62a0a8"),bandmoss=.2,turf=None,rim=(X("#9a6aff"),.4,.14),timber=None,green=False,dress=_deep),
+    cave_mouth_lake=dict(rock=_GREY("#5c6460","#9aa294"),stone=("#4c585a","#7c8880","#b4baa4",5.5,"#8a9078"),timber=None,green=True,dress=_lake))
+for _n,_th in MOUTHS.items(): globals()[_n]=_mouth(_th)
+
+NAMES=("basket","ice_spire","salt_cluster","glass_shard","root_curtain","arc_vein","kiva_post","drip_stone","candle_ledge","rope_ladder","old_lantern")+tuple(MOUTHS)

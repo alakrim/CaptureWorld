@@ -27,7 +27,7 @@ def trial_ring(M,rng):
                         if k: p0,p1=(u+g,u+(v-u)*.34-g) if q==0 else (u+(v-u)*.34+g,v-g)
                         c=mix(*ASHLAR,rng.random())*(.86 if k==0 and s<0 else 1.)
                         face(M,[P(r,p0,ya),P(r,p1,ya),P(r,p1,yb),P(r,p0,yb)],out*s,[c*.92,c*.92,c*1.05,c*1.05],SP)
-            for r,s_ in ((R+.03,-1),(R+TH-.03,1)): face(M,[P(r,u,-.5),P(r,v,-.5),P(r,v,H-.05),P(r,u,H-.05)],out*s_,ASHLAR[0]*.6,SP)      # mortar
+            for r,s_ in ((R+.13,-1),(R+TH-.05,1)): face(M,[P(r,u,-.5),P(r,v,-.5),P(r,v,H-.05),P(r,u,H-.05)],out*s_,ASHLAR[0]*.6,SP)      # mortar
             c=mix(TRIM,ASHLAR[1],.2+.45*(i%2)); a,b=u+.002,v-.002; o=.09   # coping
             face(M,[P(R-o,a,H),P(R-o,b,H),P(R+TH+o,b,H),P(R+TH+o,a,H)],V(0,1,0),c,SP)
             face(M,[P(R-o,a,H-.16),P(R-o,b,H-.16),P(R-o,b,H),P(R-o,a,H)],-out,c*.92,SP)

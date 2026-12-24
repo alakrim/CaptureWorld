@@ -32,7 +32,7 @@ static func _bin(c: Dictionary) -> Dictionary:
 	if _open.has(c.id): return _open[c.id]
 	var b := FileAccess.get_file_as_bytes("res://assets/world/caves/%s.bin" % c.id); var all_ := b.slice(4).decompress(b.decode_u32(0), FileAccess.COMPRESSION_DEFLATE); var n := all_.decode_u32(0)
 	var h: Dictionary = JSON.parse_string(all_.slice(4, 4 + n).get_string_from_utf8()); var cut := func(r: Array) -> PackedByteArray: return all_.slice(4 + n + int(r[0]), 4 + n + int(r[0]) + int(r[1]))
-	var o := {"nx": int(h.nx), "nz": int(h.nz), "x": float(c.at[0]) + float(h.lo[0]), "z": float(c.at[2]) + float(h.lo[2]), "y": float(c.at[1]), "k": 1.0 / float(h.cell), "floor": cut.call(h.floor), "walk": cut.call(h.walk), "roof": cut.call(h.roof), "bright": cut.call(h.bright), "secs": h.secs, "pools": h.pools, "raw": all_, "from": 4 + n}
+	var o := {"nx": int(h.nx), "nz": int(h.nz), "x": float(c.at[0]) + float(h.lo[0]), "z": float(c.at[2]) + float(h.lo[2]), "y": float(c.at[1]), "k": 1.0 / float(h.cell), "floor": cut.call(h.floor), "walk": cut.call(h.walk), "air": cut.call(h.get("air", h.walk)), "roof": cut.call(h.roof), "bright": cut.call(h.bright), "secs": h.secs, "pools": h.pools, "raw": all_, "from": 4 + n}
 	_open[c.id] = o; return o
 static func _cell(o: Dictionary, x: float, z: float) -> Array:
 	var u := clampf((x - float(o.x)) * float(o.k), 0.0, float(o.nx) - 1.001); var v := clampf((z - float(o.z)) * float(o.k), 0.0, float(o.nz) - 1.001); var i := int(u); var j := int(v)
@@ -48,6 +48,10 @@ static func floor_at(x: float, z: float) -> float:
 static func room(x: float, z: float) -> float:
 	var c := at(x, z); if c.is_empty(): return -8.0
 	var o := _bin(c); return (_byte(o.walk, o, x, z) - 128.0) / 16.0
+## The same, but only rock counts: not the drop of a ledge or the bank of a liquid. For what flies, as the lens does.
+static func space(x: float, z: float) -> float:
+	var c := at(x, z); if c.is_empty(): return -8.0
+	var o := _bin(c); return (_byte(o.air, o, x, z) - 128.0) / 16.0
 ## How high the roof hangs over the floor.
 static func roof_at(x: float, z: float) -> float:
 	var c := at(x, z); if c.is_empty(): return 0.0
@@ -70,7 +74,7 @@ static func hold(p: Vector3, r: float) -> Vector3:
 	return p
 ## Is there air here, with r to spare?
 static func clear(p: Vector3, r: float) -> bool:
-	var up := p.y - floor_at(p.x, p.z); return room(p.x, p.z) > r and up > r * 0.3 and up < roof_at(p.x, p.z) - r
+	var up := p.y - floor_at(p.x, p.z); return space(p.x, p.z) > r and up > r * 0.3 and up < roof_at(p.x, p.z) - r
 static func water_at(x: float, z: float) -> float:
 	var c := at(x, z); if c.is_empty(): return -1000.0
 	for q in _bin(c).pools: if Vector2((x - float(c.at[0]) - q[0]) / q[2], (z - float(c.at[2]) - q[1]) / q[3]).length() < 1.2: return float(q[5]) + float(c.at[1])
@@ -97,6 +101,7 @@ var world: World
 var here := {}                 # the cave the Warden is in
 var view: Node3D               # its walls and all that stands in it
 var _mat: ShaderMaterial
+var _fall: ShaderMaterial      # rain and light falling through a hole in a roof
 var _ores: Array = []          # what can be mined or picked: like World's own props, with ids of their own
 var _nodes := {}               # ore id -> node
 var _lairs := {}               # "cave:n" -> when it was last found empty, in seconds
@@ -117,7 +122,7 @@ func build(m: Main) -> void:
 		for s in Towns.data().kinds.cave_mouth.solids: var q := f * Vector3(s[0], 0, s[1]); q.y = world.height_at(q.x, q.z); world.solids.append([q, s[2]])
 		var w := door(c, 3.9, -4.6); world.solids.append([w, 0.45])
 		if world.headless: continue
-		world.place_building("cave_mouth", f.origin, f.basis.get_euler().y, 1.0, self)
+		world.place_building(c.get("mouth", "cave_mouth"), f.origin, f.basis.get_euler().y, 1.0, self)   # every dress keeps the same opening, foot and lamp
 		world.place_halos({"cave_mouth": [f]}, self)
 		var stone := Transform3D(Basis(Vector3.UP, deg_to_rad(c.door.yaw) - 0.35), w); world.place_static("waystone", w, stone.basis.get_euler().y, 1.0, self).visibility_range_end = 220.0
 		var l := Label3D.new(); l.text = "%d" % int(c.levels[0]); l.font_size = 96; l.pixel_size = 0.0042; l.modulate = Color("#5a1f18"); l.outline_modulate = Color("#f0d8b0", 0.5); l.outline_size = 10; l.shaded = false; l.font = UI.display(); l.transform = stone * Transform3D(Basis(Vector3.UP, PI), Vector3(0, 0.85, -0.115)); l.visibility_range_end = 60.0; add_child(l)
@@ -165,11 +170,12 @@ func _follow() -> void:
 	if world.headless: return
 	var o := _bin(c); var raw: PackedByteArray = o.raw; var from: int = o.from
 	if _mat == null: _mat = ShaderMaterial.new(); _mat.shader = load("res://shaders/cave.gdshader"); _mat.set_shader_parameter("rockp_tex", world._tex.rockp); _mat.set_shader_parameter("noise_tex", world._tex.noise)
+	if _fall == null: _fall = ShaderMaterial.new(); _fall.shader = load("res://shaders/shaft.gdshader")
 	for s in o.secs:
 		var cut := func(r: Array) -> PackedByteArray: return raw.slice(from + int(r[0]), from + int(r[0]) + int(r[1]))
 		var a := []; a.resize(Mesh.ARRAY_MAX); a[Mesh.ARRAY_VERTEX] = cut.call(s.v).to_vector3_array(); a[Mesh.ARRAY_NORMAL] = cut.call(s.nr).to_vector3_array(); a[Mesh.ARRAY_CUSTOM0] = cut.call(s.own).to_float32_array(); a[Mesh.ARRAY_INDEX] = cut.call(s.f).to_int32_array()
 		var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
-		var mi := MeshInstance3D.new(); mi.mesh = m; mi.material_override = _mat; mi.visibility_range_end = float(c.look.sight) + 16.0; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; view.add_child(mi)
+		var mi := MeshInstance3D.new(); mi.mesh = m; mi.material_override = _fall if s.has("fx") else _mat; mi.visibility_range_end = float(c.look.sight) + 16.0; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; view.add_child(mi)
 	for q in _ores: var n := world.place_static(q.type, q.pos, q.rot, q.scale, null); n.reparent(view); _nodes[q.i] = n; n.visible = not Game.P.harvest.has(q.i)
 	_halos(c); _boxes(c); _chart(c)
 
@@ -199,7 +205,7 @@ func air(dt: float) -> void:
 	RenderingServer.global_shader_parameter_set("moonlit", 0.0); RenderingServer.global_shader_parameter_set("glow_far", 1.0)
 	world.sun.look_at_from_position(Vector3(_lean.x, 1.15, _lean.y).normalized() * 10.0, Vector3.ZERO, Vector3.RIGHT); var top := maxf(0.05, _lamp.v); world.sun.light_color = _lamp / top; world.sun.light_energy = clampf(top * 0.85, 0.06, 0.95); world.sun.shadow_opacity = 0.8
 	var fog := Color(here.look.fog); world.env.background_color = fog; world.env.fog_light_color = fog; world.env.fog_density = 1.0; world.env.fog_depth_begin = 7.0; world.env.fog_depth_end = float(here.look.sight); world.env.ambient_light_color = amb
-	_mat.set_shader_parameter("day_col", Vector3(day.r, day.g, day.b))
+	_mat.set_shader_parameter("day_col", Vector3(day.r, day.g, day.b)); if _fall: _fall.set_shader_parameter("day_col", Vector3(day.r, day.g, day.b))
 
 # ---- finding the way ----
 static var _grids := {}

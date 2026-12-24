@@ -46,15 +46,29 @@ The goal is the picture in `docs/art/style_reference.jpg`. Compare with `tools/p
 - The Warden now stands slightly broader than the figure in `docs/art/style_reference.jpg` at the same height.
 - Look at people with `SPAN=.62 EYE=1.58 tools/sheet.sh out.png 4 warden@180 ...`; `SHUT=1` closes their eyes.
 
-## Next up
-**First: movement and people** (`docs/PEOPLE_AND_MOVEMENT.md`): the new skeleton and the steering with weight are built, with starts, stops and pivots of our own; next the people maker. Outside files only after the player's yes. The cities need these people, so they come before the towns.
+## The island, as it stands
+| Place | x, z | What is there |
+|---|---|---|
+| Fork Camp, Hollybank, Ringward Gate | 168,203 · 338,467 · 324,-48 | the first camps |
+| Lanternford | 628,503 | first city, lamps and timber houses |
+| Reedholm | -532,320 | town on decks over the lake; lures that call rare beasts |
+| Ferry Cross, Osier Halt, Shell Steps, Tidewatch | -786,284 · -410,752 · 80,846 · 561,925 | camps with board, signpost and people |
+| Amberquay | 124,1176 | the harbour capital: dug basin (`dig`), stone ways (`paved`), 39 houses, seven people |
+| Trial ring | 190,1240 | eight rank trials (`src/world/trials.gd`, `data/trials.json`); a rank counts as one more level when a bond is offered |
+| Coast altar, The Grey Heron, Gull Pool | 40,1285 · -14,1316 · 188,1354 | moved to make room for the city |
 
-From the player's own test up to level 5:
-1. **Build the plan of the island** (`docs/WORLD_PLAN.md`): Ringward Gate, Fork Camp, Hollybank and Lanternford (the first city) first, each with the caves, ruins and secrets beside it; then Reedholm, Shell Steps and Amberquay (the capital). Every new person gets a voice of their own (`people` in `docs/world/settlements.json`, rules in `src/core/voices.gd`).
-2. **Chests, caches and named beasts** on timers: what is needed for the 40 secrets and the 10 named beasts.
-3. **Play the new levels**: the 70 grounds, the empty places after a hunt and the title on entering are checked by numbers and tests only, nobody has played through them; changing beasts was tried by script, not with a finger. Settlement levels in the plan follow the grounds; a road over the Hollow Deep (41 to 52) has to be led round it.
-4. **Text**: item, move and trait descriptions still have one voice; the people, the beast book and the landmarks are done.
-5. **Controller**: there is no button yet to change beasts (keys 5 to 8 and taps work).
+Twelve caves with mouths that fit their land (`docs/CAVES.md`), forty finds, two ruins, 32 tasks from the townsfolk.
+The towns are laid out by the scripts in `tools/world/` (run one, then `tools/art/bake_world.py`, then import).
+
+## Next up
+1. **Weigh the trials**: rules, winning and losing are tested; how hard each rank is has not been measured yet. `WHO=0,1 tests/run.sh trials_worth` fights each rank three times without a player and prints how it went (slow, start it in the background).
+2. **Make Amberquay lighter**: its street views draw 490k to 530k triangles, the limit is 420k. Lighter houses are half done in `tools/art/wip/`; compare pictures from 8 m before taking them in.
+3. **Saltwell**: the building kit is finished (`tools/art/prop_salt.py`, `salt_*`), the city is not laid out; the altar of the dunes stands on its place and has to move first. Then Stiltmoor and Galecrest (no kits yet), Cinderforge, Snowhold and five camps.
+4. **People of those ten places**: a list of 44 characters is in `docs/world/people_next.md`; lines, tasks and looks are not written, and the services in the list are unchecked.
+5. **Play it**: nobody has walked these towns, caves and trials with a finger on a phone yet. The web and Android builds are older than this work and have to be made again.
+6. `docs/WORLD_PLAN.md` and `docs/world/*.json` still show the first, planned coordinates; the table above is right.
+7. **Outside files** for movement and bodies (`docs/PEOPLE_AND_MOVEMENT.md`) only after the player's yes.
+8. **Text**: item, move and trait descriptions still have one voice. **Controller**: no button yet to change beasts.
 
 ## Still open
 1. **World**: the border of Vale and Stormcrest at (-144,-128) draws 458k triangles at medium (479k with beasts), over the limit of 420k; Whisperwood (600,420) 300k (342k with beasts).

@@ -843,8 +843,11 @@ def noise3(p,seed=0.):
     x,y,z=p
     return (np.sin(x*1.9+seed)*np.sin(y*2.3+z*.9+seed*2)+np.sin(z*2.7+x*1.3+seed*3)*np.sin(y*1.7-x*.8)+.6*np.sin(x*4.1+y*3.3)*np.sin(z*3.7-y*2.9+seed))/2.6
 
-def cave_mouth(M,rng):
-    far=FAR; K=13 if far else 23; t=np.linspace(0,1,K)
+def cave_mouth(M,rng,th={}):
+    """th dresses the same opening, foot and lamp for another land (prop_caves.py): rock (lit, pale), moss (dark, light),
+    bandmoss, rim=(colour, how much, glow), stone, turf=(dark, light, uv2) or None, timber=(post, brace) or None, green, dress(M,rng,far)"""
+    far=FAR; K=13 if far else 23; t=np.linspace(0,1,K); ROCK_=th.get("rock",ROCK); MOSS_=th.get("moss",MOSS); rimc=th.get("rim")
+    wood=th.get("timber",(HONEY[0]*.85,DHONEY,HONEY[0]*.9)); green=th.get("green",True)
     def arch(w,hw,top,z,y_low=0.):
         """profile from the left foot over the top to the right foot"""
         out=[]
@@ -864,7 +867,7 @@ def cave_mouth(M,rng):
     inner=[rough(arch(w,0,h,z,-.1),a,s) for w,h,z,a,s in ((1.62,3.2,2.3,.1,1),(1.82,3.55,1.1,.24,2),(1.7,3.35,-.2,.22,3),(1.92,3.68,-1.5,.2,4),(1.78,3.5,-2.5,.14,5),(1.74,3.46,-3.0,.06,6))]
     if far: inner=[inner[i] for i in (0,2,3,5)]
     rim=rough(arch(2.5,0,4.3,-3.08,-.1),.16,7)
-    def band(A,B,tone,centre,inside,moss):
+    def band(A,B,tone,centre,inside,moss,lip=0.):
         for i in range(K-1):
             for tri in ((A[i],A[i+1],B[i+1]),(A[i],B[i+1],B[i])):
                 q=np.array(tri); m=q.mean(0); n=norm(np.cross(q[1]-q[0],q[2]-q[0]))
@@ -872,41 +875,46 @@ def cave_mouth(M,rng):
                 if centre is not None: ref=centre
                 if np.dot(n,ref)<0: n=-n
                 strata=.5+.3*np.sin(m[1]*3.4+noise3(m,3)*3)
-                col=mix(*ROCK,np.clip(strata+rng.uniform(-.14,.14),0,1))*tone
-                if moss: col=mix(col,mix(*MOSS,rng.random()),min(1,smooth(.42,.8,n[1])*smooth(1.2,2.8,m[1])*moss))
-                face(M,q,n,np.clip(col,0,1),(-.75,1.))
-    for k,(A,B) in enumerate(zip(inner,inner[1:])): band(A,B,((.13,.4,.8) if far else (.13,.25,.4,.58,.8))[k],None,True,0)
-    band(inner[-1],rim,1.04,NF,False,.3)
+                col=mix(*ROCK_,np.clip(strata+rng.uniform(-.14,.14),0,1))*tone
+                if moss: col=mix(col,mix(*MOSS_,rng.random()),min(1,smooth(.42,.8,n[1])*smooth(1.2,2.8,m[1])*moss))
+                if lip: col=mix(col,rimc[0],rimc[1]*lip)
+                face(M,q,n,np.clip(col,0,1),(-.75,1.),glow=rimc[2]*lip if lip else 0.)
+    for k,(A,B) in enumerate(zip(inner,inner[1:])): band(A,B,((.13,.4,.8) if far else (.13,.25,.4,.58,.8))[k],None,True,0,(.75 if k==len(inner)-2 else 0.) if rimc else 0.)
+    band(inner[-1],rim,1.04,NF,False,th.get("bandmoss",.3),1. if rimc else 0.)
     # the dark at the end: flat and unlit
     black=X("#07070b"); end=inner[0]
     for i in range(K-1):
         face(M,[V(0,-.12,2.2),V(end[i][0]*1.02,end[i][1]*1.02,2.2),V(end[i+1][0]*1.02,end[i+1][1]*1.02,2.2)],NF,black,occ=0)
     face(M,[V(-1.75,.012,-3.0),V(1.75,.012,-3.0),V(1.7,.012,0),V(-1.7,.012,0)],V(0,1,0),[EARTH[1]*.85,EARTH[1]*.85,EARTH[0]*.45,EARTH[0]*.45],(-.8,1.))
     face(M,[V(-1.7,.012,0),V(1.7,.012,0),V(1.6,.012,2.2),V(-1.6,.012,2.2)],V(0,1,0),[EARTH[0]*.45,EARTH[0]*.45,black,black],(-.3,1.))
-    cave_rocks(M,rng)
+    cave_rocks(M,rng,th)
     # old timber props
-    for s in (-1,1):
+    for s in ((-1,1) if wood else ()):
         stone(M,(s*1.55,.08,-2.95),(.26,.16,.26),rng,moss=.3,yaw=0.)
-        beam(M,[V(s*1.56,0,-2.98),V(s*1.5,1.3,-2.96),V(s*1.47,2.72,-2.95)],.27,HONEY[0]*.85,rng)
-        beam(M,[V(s*1.5,2.1,-3.0),V(s*1.15,2.55,-3.02),V(s*.75,2.82,-3.02)],.15,DHONEY,rng)
-        beam(M,[V(s*1.55,0,-1.2),V(s*1.42,2.65,-1.2)],.2,DHONEY*.7,rng)
+        beam(M,[V(s*1.56,0,-2.98),V(s*1.5,1.3,-2.96),V(s*1.47,2.72,-2.95)],.27,wood[0],rng)
+        beam(M,[V(s*1.5,2.1,-3.0),V(s*1.15,2.55,-3.02),V(s*.75,2.82,-3.02)],.15,wood[1],rng)
+        beam(M,[V(s*1.55,0,-1.2),V(s*1.42,2.65,-1.2)],.2,wood[1]*.7,rng)
         obox(M,(s*1.47,2.6,-3.1),(.16,.06,.04),IRON[0],paint=(0,0))
-    beam(M,[V(-1.92,2.86,-3.0),V(0,2.96,-3.05),V(1.92,2.88,-3.0)],.3,HONEY[0]*.9,rng)
-    beam(M,[V(-1.55,2.72,-1.2),V(0,2.78,-1.2),V(1.55,2.72,-1.2)],.2,DHONEY*.7,rng)
-    beam(M,[V(-.4,2.98,-3.14),V(.35,3.02,-3.14)],.06,IRON[1],rng)
+    if wood:
+        beam(M,[V(-1.92,2.86,-3.0),V(0,2.96,-3.05),V(1.92,2.88,-3.0)],.3,wood[2],rng)
+        beam(M,[V(-1.55,2.72,-1.2),V(0,2.78,-1.2),V(1.55,2.72,-1.2)],.2,wood[1]*.7,rng)
+        beam(M,[V(-.4,2.98,-3.14),V(.35,3.02,-3.14)],.06,IRON[1],rng)
     beam(M,[V(-1.47,2.38,-3.05),V(-1.18,2.42,-3.3)],.05,IRON[0],rng); lantern(M,(-1.18,2.12,-3.3),.95)
     # roots hanging from the lip of the capstone, and a little ivy on the shoulders
     g=np.random.default_rng(5)
     for x,L in ((-1.95,1.15),(-1.55,.6),(-.7,.75),(-.25,.4),(.55,.95),(.95,.5),(1.75,1.3),(2.1,.7)):
+        if not green: break
         top=V(x,3.62+g.uniform(-.08,.08),-3.56); pts=[top+V(g.uniform(-.1,.1)*k,-L*k/4,-.1*np.sin(k*.8)) for k in range(5)]
         rc=X("#7a5838")*g.uniform(.75,1.1); limb(M,pts,np.linspace(.059,.012,5),lambda p,o,c=rc: c,3)
         limb(M,[pts[2],pts[2]+V(g.uniform(-.3,.3),-L*.3,0)],[.03,.008],lambda p,o,c=rc: c*1.1,3)
-    for x0,x1,y,z in ((-3.3,-2.3,3.6,-3.45),(2.1,3.1,3.2,-3.35)):
+    for x0,x1,y,z in (((-3.3,-2.3,3.6,-3.45),(2.1,3.1,3.2,-3.35)) if green else ()):
         ivy(M,rng,[V(x0,y+.25,z+.2),V((x0+x1)/2,y,z),V(x1,y-.55,z)],22,.44)
-    for x,z in ((-2.6,-3.75),(2.7,-3.7),(-4.0,.0),(3.95,-.4),(-1.85,-3.6),(1.9,-3.55),(3.3,3.4),(-3.4,3.6),(.3,4.75)): blades_(M,rng,(x,0,z),7)
+    for x,z in ((-2.6,-3.75),(2.7,-3.7),(-4.0,.0),(3.95,-.4),(-1.85,-3.6),(1.9,-3.55),(3.3,3.4),(-3.4,3.6),(.3,4.75)):
+        if green: blades_(M,rng,(x,0,z),7)
+    if "dress" in th: th["dress"](M,np.random.default_rng(311),far)
 
 FAR=0   # set by the stand-in pass
-def cushion(M,g,v,f,seg=11,rings=(.5,.83,1.),th=.34):
+def cushion(M,g,v,f,seg=11,rings=(.5,.83,1.),th=.34,turf=None):
     """a thick pad of moss lying on the top of a rock, following it, its edge hanging over"""
     T_=v[f]; fn=np.cross(T_[:,1]-T_[:,0],T_[:,2]-T_[:,0]); area=np.linalg.norm(fn,axis=1); ny=np.abs(fn[:,1])/(area+1e-9)
     a,b,c=T_[:,0],T_[:,1],T_[:,2]
@@ -922,7 +930,7 @@ def cushion(M,g,v,f,seg=11,rings=(.5,.83,1.),th=.34):
     o=(T_[up].mean(1)*area[up][:,None]).sum(0)/area[up].sum()
     P=[];C=[]; y0,_=top(o[0],o[2])
     if y0 is None: return
-    g0,g1=X("#42602a"),X("#7a9a3a")
+    g0,g1,cover=turf or (X("#42602a"),X("#7a9a3a"),_RK.COVER)
     P.append(V(o[0],y0+th*1.15,o[2])); C.append(mix(g0,g1,.9))
     reach=[]
     for k in range(seg):
@@ -948,14 +956,15 @@ def cushion(M,g,v,f,seg=11,rings=(.5,.83,1.),th=.34):
     P=np.array(P); F=np.array(F); N=np.zeros_like(P)
     fnn=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]); fnn*=np.where(np.einsum("ij,ij->i",fnn,P[F].mean(1)-(o-V(0,.6,0)))<0,-1,1)[:,None]
     for i in range(3): np.add.at(N,F[:,i],fnn)
-    N=norm(N); M.add(P,M._orient(P,F,N),N,C,(0,0),uv2=_RK.COVER)
+    N=norm(N); M.add(P,M._orient(P,F,N),N,C,(0,0),uv2=cover)
 
-def cave_rocks(M,rng):
+def cave_rocks(M,rng,th={}):
     """big rounded boulders and shelves round the passage, as rock_a..c are built, moss and grass on top"""
-    stonec=_RK.stone("#55586a","#8d897f","#bdb6a0",5.5,"#a89a80")
+    stonec=_RK.stone(*th.get("stone",("#55586a","#8d897f","#bdb6a0",5.5,"#a89a80")))
+    turf=th.get("turf",(X("#42602a"),X("#7a9a3a"),_RK.COVER)); MOSS_=th.get("moss",MOSS)
     def col(p,n):
         q=stonec(p,n)
-        q=mix(q,mix(*MOSS,.5+.5*np.sin(p[0]*2.1+p[2]*1.7)),smooth(.55,.9,n[1])*smooth(.8,2.,p[1])*.55)
+        q=mix(q,mix(*MOSS_,.5+.5*np.sin(p[0]*2.1+p[2]*1.7)),smooth(.55,.9,n[1])*smooth(.8,2.,p[1])*.55)
         if abs(p[0])<2.5 and p[1]<4.0 and -2.95<p[2]<2.4: q=q*np.interp(p[2],[-2.95,-1.5,.5,2.4],[.8,.45,.2,.13])
         return q
     g=np.random.default_rng(41); pg=np.random.default_rng(7)
@@ -979,17 +988,17 @@ def cave_rocks(M,rng):
         f=worn(half,big) if faces is None else faces
         if not FAR:
             i=len(M.v); n0=M.count; _RK.block(M,V(*c),half,g,col,yaw,pitch,roll,bevel=.46,cuts=cuts,paint=(-.75,1.),faces=f)
-            if pad: cushion(M,pg,M.v[i],M.f[i]-n0)
+            if pad and turf: cushion(M,pg,M.v[i],M.f[i]-n0,turf=turf)
             return
         R=_RK._rot(yaw,pitch,roll)
         for n,on in f:   # flat faces when far; the tops take the green of the turf they lose
             w=on@R.T+np.asarray(c,float); nn=R@n; q=np.clip([col(p,nn) for p in w],0,1)
-            if nn[1]>.62 and c[1]>1 and not pad: q=np.array([mix(x,X("#557628"),.6*min(1.,moss*2)) for x in q])
+            if nn[1]>.62 and c[1]>1 and not pad and turf: q=np.array([mix(x,mix(turf[0],turf[1],.4) if "turf" in th else X("#557628"),.6*min(1.,moss*2)) for x in q])
             face(M,w,nn,q,(-.75,1.))
-        if pad and pad!=2:
+        if pad and pad!=2 and turf:
             v=np.concatenate([on@R.T+np.asarray(c,float) for n,on in f]); F=[]; k=0
             for n,on in f: F+=[(k,k+i,k+i+1) for i in range(1,len(on)-1)]; k+=len(on)
-            cushion(M,pg,v,np.array(F),7,(.6,1.),.4)
+            cushion(M,pg,v,np.array(F),7,(.6,1.),.4,turf=turf)
     # two great boulders a side, leaning on each other, and the capstone across them
     put((-3.0,1.75,-2.0),(1.24,2.4,1.5),.1,-.08,.4,big=True)
     put((-3.0,1.3,.7),(1.22,1.95,1.9),-.14,-.05,.4,big=True)

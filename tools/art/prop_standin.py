@@ -339,6 +339,8 @@ def match(near,F):
 
 STAND=("house","house_b","house_c","house_d","house_e","hall","gate_timber","cave_mouth")
 ONLY_MID=("cave_mouth",)
+import prop_caves as PC
+STAND+=tuple(PC.MOUTHS); ONLY_MID+=tuple(PC.MOUTHS)
 STAND+=PK.STAND+PQ.STAND+PSA.STAND
 
 # what the eye still sees between the two after the materials match (lost timber and crevices): a last trim
