@@ -1,0 +1,1750 @@
+diff --git a/docs/PERFORMANCE.md b/docs/PERFORMANCE.md
+new file mode 100644
+index 0000000..8e49548
+--- /dev/null
++++ b/docs/PERFORMANCE.md
+@@ -0,0 +1,119 @@
++# Making the game light without making it look poorer
++
++The rule: a step is only taken in when pictures from before and after cannot be told apart at arm's length on a phone, and
++when its number is met. Nothing here lowers a setting; it removes work whose result nobody sees.
++
++Tools: `tools/perf.sh` (`MODE=shadow` counts one view and its dearest parts, `MODE=walk` measures stutter, `MODE=load` the start
++and memory, `MODE=pixels` what each shader costs), `tools/phone_cost.sh` (scripts per frame, `HUDPARTS=1` for the interface).
++
++## Where it stood (medium quality, 844 x 390, commit df32100)
++| View | Triangles | of these shadows | Draws |
++|---|---|---|---|
++| Hearthwall | 301k | 65k | 545 |
++| Lanternford | 355k | 86k | 538 |
++| Whisperwood | 353k | 70k | 513 |
++| Border of Vale and Stormcrest | 457k | 97k | 545 |
++| Amberquay, main street | 470k | 127k | 386 |
++
++- **Interface**: 120 more draws on a walk, 210 in a fight; 164 of them are the round touch buttons.
++- **Grass** 59k to 166k triangles, more than half of it behind the lens or in places where nothing grows.
++- **The Warden and one beast**: 67k in every view (body, outline and shadow, each at the same fineness).
++- **Effects**: 11.8k triangles although nothing is happening.
++- **Ground** 78 to 101 draws, **trees and stones** 170 to 250, **cliffs** 30 to 57: the same few meshes, handed over tile by tile.
++- **Stutter while walking**: single steps of 15 to 44 ms on this machine when new land comes into sight (a phone needs three to four times that).
++- **Scripts**: 2.3 ms in a village, 5 ms in a city, 4 to 9 ms in a fight (`combat_marks.gd` up to 5, `ecosystem.gd` 2.5 near a border, `town_life.gd` 2.2).
++- **Start** 1.8 to 2.5 s here; memory 208 MB, video memory 130 MB.
++
++## Goals
++| | was | goal |
++|---|---|---|
++| Triangles, worst view | 470k | 260k |
++| Triangles, usual view | 350k | 200k |
++| Draws, world | 545 | 220 |
++| Draws, interface in a fight | 210 | 60 |
++| Longest step while walking | 44 ms | 4 ms |
++| Scripts in a fight | 4 to 9 ms | 2.5 ms |
++| Scripts in a city | 4.8 ms | 2 ms |
++
++## The steps
++### 1. Nothing for nothing
++- `fx.gd`: the three rings of sprites are drawn in full although empty. Keep the time the last sprite ends for each ring and hide the
++  node when it has passed; show it again in `put`.
++- Small things cast no shadow: whatever stands lower than 0.45 m.
++- `combat_marks.gd`: ask the height of the ground once per beast and frame at 12 points of its rim and at the middle, and lay all
++  rings of that beast over these; no more `height_at` per corner. Do not rebuild the mesh when nothing moved.
++- `ecosystem.gd`: the check every 0.6 s is spread over several frames; `town_life.gd`: a third of the townspeople each frame, those behind
++  the lens or beyond 40 m every sixth; `village_life.gd` likewise.
++
++### 2. Grass only where it is seen
++The blades keep their places and their shader, so the meadow looks the same to the pixel.
++- The tuft meshes get an index list (a blade has 5 points, not 9): a third fewer points to move.
++- The blades of a layer are sorted by cells of the layer's square (8 x 8). Each frame in which the lens moved 0.5 m or turned 2 degrees, the
++  cells are chosen that can be seen: the cell wrapped round the middle the shader uses (`ctr`), tested as a square against the wedge of the
++  view (see 4), against the round edge of the layer, and against the paint that says where grass grows (`aux.r`, coarse and generous: a cell counts
++  as bare only if every sample in it and one metre round it is below the threshold). A cell cut by the wrap counts in all its places.
++- The chosen cells' slices of the instance buffer are put one after another into the MultiMesh; the same choice as last time uploads nothing.
++  `_share` and `thin` take their share of every slice. Give the MultiMesh a `custom_aabb`, or it measures itself anew at each upload.
++
++### 3. Shadows from stand-ins
++Shadow texels are 3 cm wide; nobody sees a door handle in them.
++- Buildings, trees and rocks: the thing itself stops casting; a stand-in that is only shadow (`SHADOW_CASTING_SETTING_SHADOWS_ONLY`) casts
++  for it: the `_far` shape where there is one, else its lightest shape whose edge error is under 6 cm. Leaves need their cut-outs, so
++  crowns keep the leaf material; everything else uses the solid one. Watch for light leaking where a stand-in is smaller than the thing, and
++  for a thing shading itself wrongly (grow bias before giving up).
++- Beasts and people take no shadows from the map (`shadows_disabled`), so a coarse caster cannot spoil them. Their caster is a small skinned
++  mesh with only the points it needs (see 5).
++
++### 4. One hand-over for each kind of thing
++A new class `Packs` (`src/world/packs.gd`). A pack is a mesh, a material and a list of cells; a cell is a square on the map and a
++`PackedFloat32Array` of transforms. When the lens has moved a metre or turned 2 degrees, the cells in sight are put together into one MultiMesh,
++so a kind of thing costs one draw however many tiles it stands on.
++- What is in sight: the wedge between the left and right edge of the view on the map, widened by 6 degrees and by the cell's radius
++  (two dot products for each cell). The angle comes from the four corner rays laid flat; when the lens looks so steeply that the wedge is no longer
++  one (a corner ray within 15 degrees of straight up or down), everything round about counts.
++- The engine picks the fineness of a MultiMesh by its nearest point, so a pack that reaches round the lens would always be drawn at its finest.
++  Therefore packs are kept by ring of distance, and an outer ring has the coarser index list as its own mesh (from
++  `RenderingServer.mesh_get_surface(...).lods`). The rings change where the tiles changed until now.
++- Order: ground first (all tiles of one fineness = one pack; about 100 draws become 6), then cliffs (57 become 6), then trees, stones and plants
++  near and far, then the scattered parts of towns.
++- Gathering and shaking address one instance: a thing knows its cell and place in it; change the cell's array, and the drawn MultiMesh if the
++  cell is in it.
++- `watch` swaps a node to the material that opens the view to the Warden. With packs it swaps the pack while one of its things
++  stands between; test the things of the nearest cells, not the pack's box.
++- Shadow casters behind the lens still throw shadows into the picture: casters (3) have packs of their own, chosen by distance only.
++
++### 5. Small meshes for far beasts and people
++The engine moves every point of a skinned mesh by its bones, also when only a tenth of the faces is drawn. Beyond 14 m (medium; 9 m low)
++a beast changes to a mesh that holds only the points of its third or fourth fineness. It is put together once per kind, when first needed,
++from the index lists the import has made, and never in the same frame as anything else heavy. The same mesh, one step coarser, is the shadow caster.
++Beyond 30 m the outline goes (it is thinner than a pixel there) and the bones move every second frame, beyond 60 m every fourth.
++
++### 6. Land that arrives quietly
++`_stream` makes all new tiles at once. Instead it writes down what is missing, nearest first, and `_process` works on the list for at most 1.5 ms a frame (at least one
++piece). The rim starts one tile earlier, so that nothing is seen to appear. A piece is one tile of 64 m: its things, then `_lip`, `_poles` and `_roots`, each
++its own piece; `_poles` and `_roots` ask first whether their land is anywhere on the tile. After a jump of more than 40 m (a door, an altar) everything near is made at once, as
++now, behind the dark picture. Other makers of hitches: `_measure`, `paint_tex` and models loaded for the first time: load what a land needs when
++the Warden is 150 m from its border (`ResourceLoader.load_threaded_request`).
++
++### 7. The interface in one stroke
++The round buttons and panels each change texture several times (disc, rim, icon, digit, shadow). Put discs, rims and icons into one atlas
++picture, draw all grounds first, then all icons, then all writing, each group from one node. Nothing is redrawn while it has not changed.
++
++### 8. Even pace
++A choice in the options: 30, 60 or as fast as the screen. Phones start at 60, menus and dialogs run at 30, a phone that cannot hold 50 for ten seconds at its
++lowest sharpness goes to a steady 30, which feels better than a wandering 40. Saves the battery and the hand.
++
++### 9. Shaders
++Share of a picture's work (software renderer, so only the order counts): forest: leaves 35 %, ground 19 %, grass 12 %; city: ground 35 %, walls 33 %.
++- Done: things that stand far off have their own shader (`prop_far`, `prop_far_solid`): without the dots that open the view to the Warden, without the
++  trembling of single leaves and with one gust for a whole tree. Pictures differ only by the phase of the sway.
++- Tried and left: a second ground shader for tiles without sand, snow, lava, forest floor, heather or paving. Only 250 of the 1523 tiles of land qualify
++  (Vale and Mirror Lakes), and a real graphics chip skips those layers anyway.
++- To be measured on a phone: the ground asks some fourteen pictures for every point; the strokes (`groundp`) and the clouds (`noise`) could share one.
++
++## How a step is proved
++1. `tests/run.sh` groups that touch it, all green.
++2. `tools/same.sh` (to be made with step 1): twelve fixed views (six places by day, three at night, two caves, one fight) from the old and the
++   new state at 1600 x 740 with the clock and the wind stopped; prints for each the mean difference and the worst 32 x 32 patch, and lays the three
++   worst side by side. Up to 1.0 of 255 on the mean is the noise of the dither. Anything above is looked at with the eye.
++3. `MODE=shadow` and `MODE=walk` before and after, written into the table above.
+diff --git a/scenes/same.tscn b/scenes/same.tscn
+new file mode 100644
+index 0000000..372e998
+--- /dev/null
++++ b/scenes/same.tscn
+@@ -0,0 +1,6 @@
++[gd_scene load_steps=2 format=3]
++
++[ext_resource type="Script" path="res://src/tools/same.gd" id="1"]
++
++[node name="Same" type="Node"]
++script = ExtResource("1")
+diff --git a/scenes/zz_prof.tscn b/scenes/zz_prof.tscn
+new file mode 100644
+index 0000000..b0d3c0f
+--- /dev/null
++++ b/scenes/zz_prof.tscn
+@@ -0,0 +1,6 @@
++[gd_scene load_steps=2 format=3]
++
++[ext_resource type="Script" path="res://src/tools/zz_prof.gd" id="1"]
++
++[node name="Same" type="Node"]
++script = ExtResource("1")
+diff --git a/src/beasts/beast.gd b/src/beasts/beast.gd
+index 5232b5e..2e4a7a2 100644
+--- a/src/beasts/beast.gd
++++ b/src/beasts/beast.gd
+@@ -604,10 +604,11 @@ func _move(want: Vector3, dt: float) -> void:
+ 	if veil != _veiled:
+ 		_veiled = move_toward(_veiled, veil, dt * 4.0)
+ 		model.mat.set_shader_parameter("veil", _veiled)
+-	if model.outline: model.mat.next_pass = model.outline if cd < 2500.0 and _veiled < 0.25 else null
++	if model.outline: model.mat.next_pass = model.outline if cd < 900.0 and _veiled < 0.25 else null
+ 	model.motion.near = cd < 1000.0
+ 	if cd < 900.0 and not dead and FX.one.on: FXElements.aura(FX.one, self, dt, 1.0 if kind == COMPANION else 0.5)
+-	if cd < 4900.0 or (cd < 22500.0 and Engine.get_process_frames() % 3 == posmod(nid, 3)): model.animate(dt if cd < 4900.0 else dt * 3.0)
++	var every := 1 if cd < 900.0 else (2 if cd < 3600.0 else 4)      # beyond 30 m the bones move every second frame, beyond 60 m every fourth
++	if cd < 22500.0 and Engine.get_process_frames() % every == posmod(nid, every): model.animate(dt * every)
+ # Leans the body into the hillside, so all feet touch the ground. Upright bodies stay mostly upright.
+ func _slope(W: World, p: Vector3) -> void:
+ 	var r := maxf(0.5, model.radius() * 0.9); var f := facing() * r; var sd := Vector3(-f.z, 0, f.x); var k := 0.25 if model.body in BeastMotion.UPRIGHT or model.legs.size() == 2 else 0.9
+diff --git a/src/beasts/beast_model.gd b/src/beasts/beast_model.gd
+index 5e9c6af..9b9f10f 100644
+--- a/src/beasts/beast_model.gd
++++ b/src/beasts/beast_model.gd
+@@ -62,6 +62,8 @@ func setup(beast_id: String) -> void:
+ 	dress_skin(mat, body, size if Game.quality > 0 else 0.0)
+ 	if Game.quality > 0: outline = ShaderMaterial.new(); outline.shader = _osh; outline.render_priority = -1; outline.set_shader_parameter("scale_comp", size); mat.next_pass = outline
+ 	for m: MeshInstance3D in _inner.find_children("*", "MeshInstance3D", true, false): m.material_override = mat; m.visibility_range_end = 190.0; m.extra_cull_margin = size * 1.5; m.lod_bias = [0.25, 0.35, 1.0][Game.quality]     # herds were drawn in full forty metres off, three times over
++	_body_mi = null
++	for m: MeshInstance3D in _inner.find_children("*", "MeshInstance3D", true, false): if m.mesh and m.skin: _body_mi = m; _full = m.mesh
+ 	var b := {}
+ 	for i in skel.get_bone_count(): b[skel.get_bone_name(i)] = i
+ 	b_root = b.root; b_chest = b.get("chest", -1); b_neck = b.get("neck", -1); b_head = b.get("head", -1); b_jaw = b.get("jaw", -1); b_eyes = b.get("eyes", -1); b_lids = b.get("lids", -1); b_orbit = b.get("orbit", -1); b_orbit2 = b.get("orbit2", -1)
+@@ -183,8 +185,65 @@ func _process(_dt: float) -> void:
+ 	var cam := get_viewport().get_camera_3d(); if cam == null: return
+ 	var v = mat.get_shader_parameter("veil"); var d = mat.get_shader_parameter("dissolve"); var f = mat.get_shader_parameter("near_fade")
+ 	var r := maxf(radius(), height())
++	var d_lens := cam.global_position.distance_to(global_position); _detail(d_lens)
+ 	_cut((v != null and v > 0.0) or (d != null and d > 0.0) or cam.global_position.distance_to(global_position + Vector3(0, height() * 0.5, 0)) - r < 2.6 * (1.0 if f == null else float(f)))
+ 
++## The engine moves every point of a skinned mesh by its bones, also when only a tenth of the faces is drawn. A beast
++## far off therefore wears a mesh that holds only the points of its second fineness and coarser: the same faces the
++## engine would pick there, without the points nobody uses. Put together once for each kind, one kind a frame.
++const FAR := 24.0            # metres from the lens (16 on the smallest devices); nearer the engine still picks the finest shape
++static var _fars := {}       # full mesh -> its far one
++static var _built := -1      # the frame a far mesh was last put together
++var _body_mi: MeshInstance3D
++var _full: Mesh
++func _detail(d: float) -> void:
++	if _body_mi == null: return
++	var at := 16.0 if Game.quality == 0 else FAR
++	var far := d > (at if _body_mi.mesh == _full else at - 1.0)      # a metre of play, so that it does not flicker between the two
++	var want := _full
++	if far:
++		if not _fars.has(_full):
++			if _built == Engine.get_process_frames(): return
++			_built = Engine.get_process_frames(); _fars[_full] = _thin(_full)
++		want = _fars[_full]
++	if _body_mi.mesh != want: _body_mi.mesh = want
++## The same mesh without the points that only its finest shape uses; `full` itself when there is nothing to leave out.
++static func _thin(full: Mesh) -> Mesh:
++	if not full is ArrayMesh or full.get_surface_count() != 1 or (full as ArrayMesh).get_blend_shape_count() > 0: return full
++	var data := RenderingServer.mesh_get_surface(full.get_rid(), 0)
++	var lods: Array = data.get("lods", [])
++	if lods.is_empty(): return full
++	var a := full.surface_get_arrays(0); var count: int = (a[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
++	var lists: Array = []
++	for l in lods:
++		var raw: PackedByteArray = l.index_data; var ix := PackedInt32Array()
++		if count <= 65536:
++			ix.resize(raw.size() / 2); for i in ix.size(): ix[i] = raw.decode_u16(i * 2)
++		else: ix = raw.to_int32_array()
++		lists.append([l.edge_length, ix])
++	var number := PackedInt32Array(); number.resize(count); number.fill(-1); var kept := PackedInt32Array()
++	for l in lists.size():
++		var ix: PackedInt32Array = lists[l][1]
++		for i in ix.size():
++			var v := ix[i]
++			if number[v] < 0: number[v] = kept.size(); kept.append(v)
++			ix[i] = number[v]
++		lists[l][1] = ix
++	var out := []; out.resize(Mesh.ARRAY_MAX)
++	for k in Mesh.ARRAY_MAX:
++		if a[k] == null or k == Mesh.ARRAY_INDEX: continue
++		var from = a[k]; var per: int = from.size() / count; var to = from.duplicate(); to.resize(kept.size() * per)
++		for i in kept.size():
++			for j in per: to[i * per + j] = from[kept[i] * per + j]
++		out[k] = to
++	out[Mesh.ARRAY_INDEX] = lists[0][1]
++	var more := {}
++	for l in range(1, lists.size()): more[lists[l][0]] = lists[l][1]
++	var fmt := (full as ArrayMesh).surface_get_format(0)
++	var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, out, [], more, fmt)
++	m.custom_aabb = full.get_aabb()
++	return m
++
+ func set_dissolve(v: float) -> void:
+ 	if v > 0.0: _cut(true)
+ 	mat.set_shader_parameter("dissolve", v)
+diff --git a/src/beasts/combat_marks.gd b/src/beasts/combat_marks.gd
+index 0f26677..3c19ff9 100644
+--- a/src/beasts/combat_marks.gd
++++ b/src/beasts/combat_marks.gd
+@@ -13,6 +13,10 @@ var _held: Beast
+ var _grow := 0.0
+ var _lift := 0.0              # extra height for marks that must show over the grass
+ var _mown := {}               # beast id -> how far its patch of grass has been pressed down, 0..1
++const RIM := 12               # points round a beast at which the ground is asked; all its rings are laid over these
++var _lie := {}                # beast id -> the ground about it this frame: middle, how far out, heights
++var _now: Array               # the one of those that is being drawn on
++var _was := 0                 # what the mesh on screen was built from
+ 
+ func _ready() -> void:
+ 	top_level = true
+@@ -41,8 +45,8 @@ static func attackers(p: Player) -> Array:
+ 	return out
+ 
+ func _process(dt: float) -> void:
+-	_mesh.clear_surfaces()
+ 	if pl == null or not is_instance_valid(pl) or not Game.world.main.hud.visible:
++		_wipe()
+ 		if not _mown.is_empty() and Game.world.meadow: _mown = {}; Game.world.meadow.mow(PackedVector4Array())
+ 		return
+ 	_clock += dt
+@@ -59,7 +63,13 @@ func _process(dt: float) -> void:
+ 		_grow = 0.0
+ 	_grow = minf(1.0, _grow + dt / 0.18)
+ 	_mow(lock, c, foes, dt)
+-	if lock == null and foes.is_empty() and _trail <= 0.0: return
++	if lock == null and foes.is_empty() and _trail <= 0.0:
++		_wipe()
++		return
++	var sign := _sign(lock, c, foes, order)
++	if sign == _was: return
++	_was = sign; _lie.clear()
++	_mesh.clear_surfaces()
+ 	_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+ 	_mesh.surface_add_vertex(Vector3.ZERO)          # a surface may not be empty
+ 	_mesh.surface_add_vertex(Vector3.ZERO)
+@@ -67,20 +77,24 @@ func _process(dt: float) -> void:
+ 	if lock and not lock.dead:
+ 		var col := HudPlate.danger_color(lock.data.level, Game.P.level).lightened(0.2)
+ 		var r := _radius(lock) * lerpf(1.5, 1.0, ease(_grow, -2.0))
++		_about(lock, _radius(lock))
+ 		_band(lock.global_position, r - 0.16 - r * 0.035, r, Color(col, 0.95))
+ 		_band(lock.global_position, r, r + 0.05, Color(0.02, 0.08, 0.06, 0.6))
+ 		for i in 4: _notch(lock.global_position, r, i * PI / 2 + _clock * 0.5, col)
+ 	for b in foes:
+ 		var r := _radius(b) * (1.0 if b != lock else 0.86)
+ 		var red := Color("#ff5a40")
++		_about(b, _radius(b))
+ 		if b != lock: _band(b.global_position, r - 0.13, r, Color(red, 0.85))
+ 		if b._cast > 0.0 and b.cast_move != "":
+ 			var k := 1.0 - clampf(b._cast / maxf(0.05, float(DB.moves[b.cast_move].windup)), 0.0, 1.0)
+ 			_timing(b, k)
++			_about(b, _radius(b))
+ 			_band(b.global_position, 0.0, r * k, Color(red, 0.22 + 0.2 * k))
+ 			_band(b.global_position, r * k - 0.08, r * k, Color(1.0, 0.75, 0.6, 0.9))
+ 	if c and not c.dead and (lock or not foes.is_empty()):
+ 		var r := _radius(c) * 0.8
++		_about(c, r)
+ 		_band(c.global_position, r - 0.07, r, Color(0.72, 0.98, 0.92, 0.75))
+ 	if _trail > 0.0 and order:
+ 		var from := c.global_position
+@@ -93,13 +107,27 @@ func _process(dt: float) -> void:
+ 			var at := _radius(c) + fmod(_clock * 3.0, 0.9)
+ 			while at < _radius(c) + length:
+ 				var a := clampf(_trail * 2.0, 0.0, 1.0) * 0.9
+-				var tip := from + f * (at + 0.26)
++				var tip := _ground(from + f * (at + 0.26)); var nick := _ground(from + f * (at + 0.12))
+ 				var col := Color(1.0, 0.86, 0.45, a)
+ 				for s in [-1.0, 1.0]:
+-					_quad(tip, tip - f * 0.14, from + f * (at - 0.14) + side * s * 0.3, from + f * at + side * s * 0.3, col)
++					_quad(tip, nick, _ground(from + f * (at - 0.14) + side * s * 0.3), _ground(from + f * at + side * s * 0.3), col)
+ 				at += 0.9
+ 	_mesh.surface_end()
+ 
++func _wipe() -> void:
++	if _was != 0: _was = 0; _mesh.clear_surfaces()
++
++## Everything the drawing hangs on. The same again means the mesh on screen is still right.
++func _sign(lock: Beast, c: Beast, foes: Array, order: Beast) -> int:
++	var all: Array = [_grow]
++	if lock: all.append_array([lock.get_instance_id(), lock.global_position, lock.dead, _clock])      # its notches turn
++	for b in foes:
++		all.append_array([b.get_instance_id(), b.global_position, b._cast, b.cast_move])
++		if b._cast > 0.0 and b.target != null and is_instance_valid(b.target): all.append(b.target.global_position)
++	if c: all.append_array([c.get_instance_id(), c.global_position, c.dead])
++	if _trail > 0.0 and order: all.append_array([_clock, order.global_position])
++	return hash(all)
++
+ # A ring closes on whoever the blow is meant for and turns white as it meets the inner one: move now.
+ func _timing(b: Beast, k: float) -> void:
+ 	var t: Node3D = b.target
+@@ -108,6 +136,7 @@ func _timing(b: Beast, k: float) -> void:
+ 	var col := Color(1.0, 0.95, 0.85, 1.0) if k > 0.7 else Color(1.0, 0.42, 0.25, 0.9)
+ 	var dark := Color(0.02, 0.07, 0.06, 0.75)
+ 	var at := t.global_position
++	_about(t, inner * 1.6)
+ 	_lift = 0.42                                  # over the grass blades, edged dark so it reads on pale green
+ 	_band(at, inner - 0.09, inner - 0.04, dark)
+ 	_band(at, inner - 0.04, inner + 0.04, Color(col, 0.75))
+@@ -142,22 +171,43 @@ func _mow(lock: Beast, c: Beast, foes: Array, dt: float) -> void:
+ func _radius(b: Beast) -> float:
+ 	return b.model.radius() * 1.2 + 0.35
+ 
++## The ground about one beast (or whoever is aimed at), asked once a frame at its middle and round its rim.
++func _about(n: Node3D, r: float) -> void:
++	var id := n.get_instance_id()
++	if not _lie.has(id):
++		var at := n.global_position
++		var h := PackedFloat32Array(); h.resize(RIM + 1)
++		for i in RIM: h[i] = _height(at.x + cos(i * TAU / RIM) * r, at.z + sin(i * TAU / RIM) * r)
++		h[RIM] = _height(at.x, at.z)
++		_lie[id] = [at.x, at.z, r, h]
++	_now = _lie[id]
++
++func _height(x: float, z: float) -> float: return maxf(Game.world.height_at(x, z), 0.02)
++
++## A point laid on that ground: between the middle and the rim, and on beyond it by the same slope.
++func _on(x: float, z: float) -> Vector3:
++	var dx: float = x - float(_now[0]); var dz: float = z - float(_now[1]); var h: PackedFloat32Array = _now[3]
++	var u := fposmod(atan2(dz, dx) / TAU, 1.0) * RIM; var i := int(u) % RIM
++	var rim := lerpf(h[i], h[(i + 1) % RIM], u - int(u))
++	return Vector3(x, lerpf(h[RIM], rim, sqrt(dx * dx + dz * dz) / float(_now[2])) + 0.18 + _lift, z)
++
+ func _ground(p: Vector3) -> Vector3:
+-	return Vector3(p.x, maxf(Game.world.height_at(p.x, p.z), 0.02) + 0.18 + _lift, p.z)
++	return Vector3(p.x, _height(p.x, p.z) + 0.18 + _lift, p.z)
+ 
++## The corners come already laid on the ground.
+ func _quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, col: Color) -> void:
+ 	_mesh.surface_set_color(col)
+-	for v in [a, b, c, a, c, d]: _mesh.surface_add_vertex(_ground(v))
++	for v in [a, b, c, a, c, d]: _mesh.surface_add_vertex(v)
+ 
+ func _band(at: Vector3, r0: float, r1: float, col: Color) -> void:
+ 	if r1 <= 0.02: return
+ 	r0 = maxf(r0, 0.0)
+-	# the ground is asked once per point of the two rims, not once per corner of every triangle
+ 	var was_in := Vector3.ZERO; var was_out := Vector3.ZERO
+ 	_mesh.surface_set_color(col)
+ 	for i in SEG + 1:
+ 		var way := Vector3(cos(i * TAU / SEG), 0, sin(i * TAU / SEG))
+-		var into := _ground(at + way * r0); var out := _ground(at + way * r1)
++		var a := at + way * r0; var b := at + way * r1
++		var into := _on(a.x, a.z); var out := _on(b.x, b.z)
+ 		if i > 0:
+ 			for v in [was_in, was_out, out, was_in, out, into]: _mesh.surface_add_vertex(v)
+ 		was_in = into; was_out = out
+@@ -166,4 +216,5 @@ func _notch(at: Vector3, r: float, angle: float, col: Color) -> void:
+ 	var f := Vector3(cos(angle), 0, sin(angle))
+ 	var side := Vector3(-f.z, 0, f.x) * 0.17
+ 	var p := at + f * r
+-	_quad(p - f * 0.34, p + side, p + f * 0.14, p - side, Color(col.lightened(0.3), 0.95))
++	var a := p - f * 0.34; var b := p + side; var c := p + f * 0.14; var d := p - side
++	_quad(_on(a.x, a.z), _on(b.x, b.z), _on(c.x, c.z), _on(d.x, d.z), Color(col.lightened(0.3), 0.95))
+diff --git a/src/beasts/ecosystem.gd b/src/beasts/ecosystem.gd
+index ea4ab84..75a1d0c 100644
+--- a/src/beasts/ecosystem.gd
++++ b/src/beasts/ecosystem.gd
+@@ -130,7 +130,8 @@ func spawn(id: String, level: int, p: Vector3, herd := 0, echo := false) -> Beas
+ 	var b := Beast.new(); b.echo = echo; b.nid = _next; _next += 1; b.herd = herd; add_child(b); p.y = Game.world.height_at(p.x, p.z); b.setup(Rules.new_beast(id, level, rng), Beast.WILD, p); if echo: b.data.hp = b.max_hp()
+ 	b.fell.connect(_on_fell); beasts.append(b); if b.loco == "flying" and rng.randf() < 0.6: b.alt = rng.randf_range(8, 18); b.alt_goal = b.alt; b.state = "wander"; b.goal = p + Vector3(rng.randf_range(-40, 40), 0, rng.randf_range(-40, 40)); b._st = 8.0
+ 	return b
+-func try_spawn(around: Vector3, first := false) -> int:
++## `later` puts the herd on the waiting list instead: one of them comes into the world each frame.
++func try_spawn(around: Vector3, first := false, later := false) -> int:
+ 	var W: World = Game.world; var a := rng.randf() * TAU; var dir := Vector3(cos(a), 0, sin(a)); var cam := W.get_viewport().get_camera_3d(); var unseen := cam != null and dir.dot(-cam.global_basis.z) < 0.2
+ 	var r := rng.randf_range(26.0 if unseen or first else SPAWN_MIN, SPAWN_MAX if not first else 80.0); var p := around + dir * r
+ 	if absf(p.x) > 1580 or absf(p.z) > 1580: return 0
+@@ -154,22 +155,41 @@ func try_spawn(around: Vector3, first := false) -> int:
+ 	for i in n:
+ 		var q: Vector3 = p + Vector3(rng.randf_range(-1, 1), 0, rng.randf_range(-1, 1)) * (1.5 + d.visual.size * 1.6) * (1.0 if i else 0.0); var hh := W.height_at(q.x, q.z)
+ 		if (hh < -0.8) != water or W.site_near(q, 30.0) == "hearthwall" or Towns.inside(q, 4.0): continue
+-		spawn(id, maxi(1, lv - (rng.randi_range(0, 2) if i else 0)), q, _herd if n > 1 else 0)
++		var kin := [id, maxi(1, lv - (rng.randi_range(0, 2) if i else 0)), q, _herd if n > 1 else 0]
++		if later: _born.append(kin)
++		else: spawn(kin[0], kin[1], kin[2], kin[3])
+ 	return n
++## The check every 0.6 s, a little of it each frame: first who has strayed too far, then round one Warden after another.
++var _born: Array = []         # herd members waiting to come into the world
++var _round: Array = []        # Wardens this round has still to look after
++var _strays := -1             # next beast to be looked at for leaving, -1 when that is done
++const PER_FRAME := 8
+ func _process(dt: float) -> void:
+ 	_t -= dt
+ 	for q in baits.duplicate():
+ 		q.t -= dt
+ 		if q.t <= 0.0: eat_bait(q)
+ 		elif q.has("left") and Net.is_authority(): _call_rare(q, dt)
+-	if _t > 0.0: return
+-	_t = 0.6; beasts = beasts.filter(func(b): return is_instance_valid(b)); var ps := people()
+-	if not Net.is_authority() or quiet: return
+-	for b in beasts:
+-		if b.kind != Beast.WILD or b.echo or b.bonding: continue
+-		var q := nearest_person(b.global_position); if q == null or q.global_position.distance_to(b.global_position) > DESPAWN: b.queue_free()
+-	for q in ps: var c := near(q.global_position, 130.0).filter(func(b): return b.kind == Beast.WILD).size(); if c < maxi(4, MAX[Game.quality] - missing(q.global_position)): try_spawn(q.global_position)
+-	if rng.randf() < 0.05: for id in Game.P.abundance.keys(): Game.P.abundance[id] = move_toward(float(Game.P.abundance[id]), 1.0, 0.01)
++	if _t <= 0.0:
++		_t = 0.6; beasts = beasts.filter(func(b): return is_instance_valid(b))
++		if not Net.is_authority() or quiet: _born.clear(); _round.clear(); _strays = -1; return
++		_round = people(); _strays = 0
++		if rng.randf() < 0.05: for id in Game.P.abundance.keys(): Game.P.abundance[id] = move_toward(float(Game.P.abundance[id]), 1.0, 0.01)
++		return
++	if _strays >= 0:
++		for i in range(_strays, mini(_strays + PER_FRAME, beasts.size())):
++			var b := beasts[i]
++			if not is_instance_valid(b) or b.kind != Beast.WILD or b.echo or b.bonding: continue
++			var q := nearest_person(b.global_position); if q == null or q.global_position.distance_to(b.global_position) > DESPAWN: b.queue_free()
++		_strays += PER_FRAME
++		if _strays >= beasts.size(): _strays = -1
++	elif not _born.is_empty():
++		if quiet: _born.clear(); return
++		var k: Array = _born.pop_front(); spawn(k[0], k[1], k[2], k[3])
++	elif not _round.is_empty():
++		var q: Node3D = _round.pop_back()
++		if quiet or not is_instance_valid(q): return
++		var c := near(q.global_position, 130.0).filter(func(b): return b.kind == Beast.WILD).size(); if c < maxi(4, MAX[Game.quality] - missing(q.global_position)): try_spawn(q.global_position, false, true)
+ func _on_fell(b: Beast, by: Beast) -> void:
+ 	if b.kind == Beast.WILD and not b.echo and not b.trial: hunted(b.global_position)
+ 	Game.world.main.beast_fell(b, by)
+diff --git a/src/beasts/fx.gd b/src/beasts/fx.gd
+index 72aeade..58b1e72 100644
+--- a/src/beasts/fx.gd
++++ b/src/beasts/fx.gd
+@@ -30,6 +30,8 @@ var _later: Array = []         # [time, callable]
+ var _flash: OmniLight3D
+ var _flash_e := 0.0
+ var _has_ground := false
++var _rings: Array[MultiMeshInstance3D] = []      # the sprites, the ground marks and the footprints
++var _till: Array[float] = [0.0, 0.0, 0.0]        # when the last sprite of each ring is over: an empty ring is not drawn
+ 
+ func _init() -> void: one = self
+ func _ready() -> void:
+@@ -47,6 +49,7 @@ func _ready() -> void:
+ 	_pmat = gm.duplicate() as ShaderMaterial; _pmat.set_shader_parameter("strength", 0.7); _pmat.render_priority = 0
+ 	var fp := MultiMeshInstance3D.new(); fp.multimesh = _pm; fp.material_override = _pmat; fp.custom_aabb = m.custom_aabb; fp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(fp)
+ 	for i in PRINTS: _clear(_pm, i)
++	_rings = [m, g, fp]; _till = [clock + 0.05, clock + 0.05, clock + 0.05]      # drawn once at the start, so that the shaders are ready before the first fight
+ 	if Game.quality > 0: _flash = OmniLight3D.new(); _flash.omni_range = 9.0; _flash.light_energy = 0.0; _flash.visible = false; add_child(_flash)
+ 
+ func _clear(m: MultiMesh, i: int) -> void: m.set_instance_transform(i, Transform3D(Basis(Vector3.ZERO, Vector3(0, 0, -99), Vector3(0.01, 0, 0)), Vector3.ZERO)); m.set_instance_color(i, Color.BLACK); m.set_instance_custom_data(i, Color.BLACK)
+@@ -55,8 +58,12 @@ func put(sprite: int, p: Vector3, v: Vector3, life: float, s0: float, s1: float,
+ 	if not on: return
+ 	var drape := sprite >= FLAT and sprite < ALONG and maxf(s0, s1) > 0.5 and p.y - maxf(Game.world.height_at(p.x, p.z), 0.0) < 0.45; var m := _gm if drape else _mm; var i := _gi if drape else _i
+ 	m.set_instance_transform(i, Transform3D(Basis(v, Vector3(s0, s1, clock + delay), Vector3(life, grav, drag)), p)); m.set_instance_color(i, Color(c.r, c.g, c.b, add)); m.set_instance_custom_data(i, Color(sprite, spin, stretch, angle))
++	_hold(1 if drape else 0, clock + delay + life)
+ 	if drape: _gi = (_gi + 1) % GROUND
+ 	else: _i = (_i + 1) % _cap
++## Keeps a ring drawn until `until` at least.
++func _hold(k: int, until: float) -> void:
++	_till[k] = maxf(_till[k], until); _rings[k].visible = true
+ func count(n: float) -> int: return maxi(1, int(ceil(n * _rich)))
+ func seen(p: Vector3, far := 95.0) -> bool:
+ 	if not on: return false
+@@ -69,6 +76,7 @@ func _process(dt: float) -> void:
+ 	if on:
+ 		_mat.set_shader_parameter("now", clock); _gmat.set_shader_parameter("now", clock); _pmat.set_shader_parameter("now", clock)
+ 		if not _has_ground and Game.world._tex.has("height"): _has_ground = true; _gmat.set_shader_parameter("height_tex", Game.world._tex.height); _pmat.set_shader_parameter("height_tex", Game.world._tex.height)
++		for k in 3: if _rings[k].visible and clock >= _till[k]: _rings[k].visible = false
+ 		if _flash and _flash.visible: _flash_e = maxf(0.0, _flash_e - dt * 9.0); _flash.light_energy = _flash_e; _flash.visible = _flash_e > 0.0
+ 	if not _later.is_empty():
+ 		for q in _later.duplicate(): if clock >= q[0]: _later.erase(q); if q[1].is_valid(): q[1].call()
+@@ -78,6 +86,7 @@ func _process(dt: float) -> void:
+ # Large clock values lose precision in the shader, so it starts over now and then.
+ func _rewind() -> void:
+ 	clock = 1.0; if not on: return
++	_till = [0.0, 0.0, 0.0]
+ 	for i in _cap: _clear(_mm, i)
+ 	for i in GROUND: _clear(_gm, i)
+ 	for i in PRINTS: _clear(_pm, i)
+@@ -257,7 +266,7 @@ func _print(p: Vector3, d: Vector3, size: float, kind: String) -> void:
+ 	_foot = -_foot; var at := p + Vector3(-d.z, 0, d.x) * 0.11 * size * _foot; at.y = Game.world.height_at(at.x, at.z) + 0.02
+ 	var c := Color("#8ba2c8") if kind == "snow" else Color("#a8763f")
+ 	var sz := 0.10 * size
+-	_pm.set_instance_transform(_pi, Transform3D(Basis(Vector3.ZERO, Vector3(sz, sz, clock), Vector3(16.0, 0, 0)), at)); _pm.set_instance_color(_pi, Color(c.r, c.g, c.b, 0.0)); _pm.set_instance_custom_data(_pi, Color(FLAT + DOT, 0.0, 1.7, atan2(-d.x, -d.z))); _pi = (_pi + 1) % PRINTS
++	_pm.set_instance_transform(_pi, Transform3D(Basis(Vector3.ZERO, Vector3(sz, sz, clock), Vector3(16.0, 0, 0)), at)); _pm.set_instance_color(_pi, Color(c.r, c.g, c.b, 0.0)); _pm.set_instance_custom_data(_pi, Color(FLAT + DOT, 0.0, 1.7, atan2(-d.x, -d.z))); _hold(2, clock + 16.0); _pi = (_pi + 1) % PRINTS
+ 
+ ## Rings that spread from whoever swims there.
+ func ripple(p: Vector3, sz: float) -> void:
+diff --git a/src/core/game.gd b/src/core/game.gd
+index 2610f36..25a38c4 100644
+--- a/src/core/game.gd
++++ b/src/core/game.gd
+@@ -46,11 +46,31 @@ func safe_edges() -> Vector4:
+ func safe_pad() -> Vector2:
+ 	var e := safe_edges()
+ 	return Vector2(e.x, e.z)
++var free_run := false      # tools that measure: no cap on the frame rate
++var steady := false        # this device could not hold 50 even at its lowest sharpness: it keeps to 30
++var _low := 0.0            # seconds spent below 50 at the lowest sharpness
++## The most frames a second the player has asked for: 30, 60, or 0 for whatever the screen does. Phones start at 60.
++func frame_cap() -> int: return int(P.get("settings", {}).get("fps", 60 if touch() else 0))
++## Holds an even pace, which saves the battery too. Menus and dialogs need no more than 30.
++func pace() -> void:
++	var cap := 0
++	if not free_run and DisplayServer.get_name() != "headless":
++		cap = frame_cap()
++		if steady: cap = 30
++		var main: Node = world.main if world else null
++		if (touch() or cap > 0) and main and ((main.menu and main.menu.visible) or (main.dialog and main.dialog.visible)): cap = 30
++	if Engine.max_fps != cap: Engine.max_fps = cap
++func _resting() -> bool: return Engine.max_fps == 30 and not steady and frame_cap() != 30      # a menu is up: its pace says nothing
+ func adapt(dt: float) -> void:
+ 	## Holds the frame rate on slower devices by lowering 3D resolution first, then grass.
+ 	_fps_t += dt
+ 	if _fps_t < 1.0 or world == null or not touch(): return
+-	_fps_t = 0.0; var f := Engine.get_frames_per_second(); _slow = _slow + 1 if f < 33 else 0; _fast = _fast + 1 if f > 54 else 0
++	_fps_t = 0.0; var f := Engine.get_frames_per_second()
++	if _resting(): _slow = 0; _fast = 0; return
++	var aim := Engine.max_fps if Engine.max_fps > 0 else 60
++	_low = _low + 1.0 if f < 50 and render_scale <= 0.5 and aim > 30 else 0.0
++	if _low >= 10.0 and frame_cap() != 30: steady = true
++	_slow = _slow + 1 if f < minf(33.0, aim * 0.9) else 0; _fast = _fast + 1 if f > minf(54.0, aim * 0.95) else 0
+ 	if _slow >= 3:
+ 		_slow = 0
+ 		if render_scale > 0.5: _cap = render_scale - 0.05; render_scale = maxf(0.5, render_scale - 0.1)
+@@ -95,6 +115,7 @@ func _notification(w: int) -> void:
+ 	if w in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_CLOSE_REQUEST] and world: save()
+ 
+ func _process(dt: float) -> void:
++	pace()
+ 	if world == null: return
+ 	if Net.is_authority() and not get_tree().paused: advance_clock(dt / DAY_SECONDS)
+ 	_save_t += dt
+diff --git a/src/tools/perf.gd b/src/tools/perf.gd
+index 082ef2d..8918a8b 100644
+--- a/src/tools/perf.gd
++++ b/src/tools/perf.gd
+@@ -2,6 +2,7 @@ extends "res://src/tools/play.gd"
+ ## Where time and memory go: starting the game, walking (stutter while the land is streamed in), and what is held.
+ ## MODE=load | walk | shadow, ROUTE="x,z;x,z"; run by tools/perf.sh
+ func _ready() -> void:
++	Game.free_run = true
+ 	var mode := OS.get_environment("MODE"); Game.quality = int(OS.get_environment("QUALITY")) if OS.has_environment("QUALITY") else 1; seed(12345)
+ 	var t0 := Time.get_ticks_msec(); var scene: PackedScene = load("res://scenes/main.tscn"); var t1 := Time.get_ticks_msec()
+ 	M = scene.instantiate(); Game.new_profile("Aren", "ignis"); var t2 := Time.get_ticks_msec(); add_child(M); var t3 := Time.get_ticks_msec(); M.start(); var t4 := Time.get_ticks_msec()
+@@ -10,13 +11,15 @@ func _ready() -> void:
+ 	print("perf memory: static %.0f MB, video %.0f MB, textures %.0f MB, buffers %.0f MB, objects %d, nodes %d, resources %d" % [OS.get_static_memory_usage() / 1e6, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1e6, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED) / 1e6, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_BUFFER_MEM_USED) / 1e6, Performance.get_monitor(Performance.OBJECT_COUNT), Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)])
+ 	if mode == "walk":
+ 		var W = Game.world; var pts: Array = Array(OS.get_environment("ROUTE").split(";")).map(func(s): return Vector2(float(s.split(",")[0]), float(s.split(",")[1])))
+-		var all: Array = []; var at: Vector2 = pts[0]; W._last = Vector3(9e9, 0, 0); W.update_focus(Vector3(at.x, 0, at.y)); var worst: Array = []
++		var all: Array = []; var at: Vector2 = pts[0]; W._last = Vector3(9e9, 0, 0); W.update_focus(Vector3(at.x, 0, at.y)); var worst: Array = []; var late := 0
+ 		for k in range(1, pts.size()):
+ 			while at.distance_to(pts[k]) > 1.0:
+ 				at = at.move_toward(pts[k], 0.3); var p := Vector3(at.x, 0, at.y); var a := Time.get_ticks_usec(); W.update_focus(p); if W.has_method("stream_step"): W.stream_step(1.0 / 30.0)
+ 				var ms := (Time.get_ticks_usec() - a) / 1000.0; all.append(ms); worst.append([ms, "%d,%d" % [at.x, at.y]])
++				if W.has_method("late") and W.late() > 0: late += 1
+ 		all.sort(); worst.sort_custom(func(a, b): return a[0] > b[0]); var n := all.size(); var over := all.filter(func(x): return x > 4.0).size()
+ 		print("perf walk: %d steps, mean %.3f ms, 99%% %.1f, worst %.1f; steps over 4 ms: %d; worst at %s" % [n, all.reduce(func(a, b): return a + b, 0.0) / n, all[int(n * 0.99)], all[-1], over, str(worst.slice(0, 6))])
++		if W.has_method("late"): print("perf walk: steps with a tile in sight still in the making: %d" % late)
+ 		print("perf memory after: static %.0f MB, video %.0f MB" % [OS.get_static_memory_usage() / 1e6, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1e6])
+ 	if mode == "shadow":
+ 		get_viewport().scaling_3d_scale = 0.25; Game.render_scale = 0.25      # what is drawn does not hang on the sharpness, only how long the picture takes
+diff --git a/src/tools/same.gd b/src/tools/same.gd
+new file mode 100644
+index 0000000..ebb93f7
+--- /dev/null
++++ b/src/tools/same.gd
+@@ -0,0 +1,55 @@
++extends "res://src/tools/play.gd"
++## Fixed views with the clock and the wind stopped, so that two states of the game can be laid over each other: six places by
++## day, three at night, two caves and one fight. run by tools/same.sh; args: folder. VIEWS=name,name picks some.
++const VIEWS := [
++	["village", 3.0, 392.0, 0.0, 0.40], ["lantern", 628.0, 520.0, 0.0, 0.40], ["wood", 600.0, 420.0, 0.0, 0.40], ["border", -144.0, -128.0, 0.0, 0.40], ["amber", 121.0, 1122.0, 3.14, 0.40], ["frost", -480.0, -900.0, 0.6, 0.40],
++	["village_night", 3.0, 392.0, 0.0, 0.93], ["lantern_night", 628.0, 520.0, 0.0, 0.93], ["amber_night", 121.0, 1122.0, 3.14, 0.93],
++	["cellar", "cave_millcellar", 0.4, 0.0, 0.40], ["deepwell", "cave_deepwell", 0.4, 0.0, 0.40], ["fight", 95.0, 260.0, -0.7, 0.40], ["herd", 95.0, 260.0, -0.7, 0.40]]
++func _ready() -> void:
++	var out: String = OS.get_cmdline_user_args()[0]; var only: PackedStringArray = OS.get_environment("VIEWS").split(",", false)
++	Game.quality = int(OS.get_environment("QUALITY")) if OS.has_environment("QUALITY") else 1
++	if OS.get_environment("TOUCH") != "0": Input.emulate_touch_from_mouse = true      # the phone's buttons are part of the picture
++	for v in VIEWS:
++		if not only.is_empty() and not v[0] in only: continue
++		await view(v, out)
++	get_tree().quit()
++## Every view starts from a fresh game, so that none depends on the ones before it.
++func view(v: Array, out: String) -> void:
++	_beat = 0; Engine.time_scale = 1.0; seed(12345)
++	# nothing may hang on how busy the machine is: no sounds (they draw random numbers by what still plays), no easing of the sharpness
++	Sfx._on = false; Sfx.process_mode = Node.PROCESS_MODE_DISABLED; Game._fps_t = -1e9; Game.free_run = true; Game.render_scale = 1.0; get_viewport().scaling_3d_scale = 1.0; Game.sky_test = "clear"
++	M = load("res://scenes/main.tscn").instantiate(); Game.new_profile("Aren", "ignis"); add_child(M); M.start(); await w(2)
++	Game.P.hints = {"move": true, "look": true, "jump": true, "run": true}; M.hud.hints.visible = false; M.hud._still = -1000.0      # the buttons stay lit
++	var eco: Ecosystem = Game.world.eco; eco.set_process(false); eco.rng.seed = 12345
++	for b in eco.beasts.duplicate(): if b.kind == Beast.WILD: eco.beasts.erase(b); b.queue_free()
++	Game.P.clock = v[4]; Game.P.weather = "clear"; Game.P.inv.merge({"warm_cloak": 1, "cool_wrap": 1, "fen_mask": 1})
++	var x: float; var z: float; var yaw := float(v[3])
++	if v[1] is String:
++		var c: Dictionary = Caves.by_id(v[1]); var p := Caves.place(c, v[2], 5.0); x = p.x; z = p.z
++	else: x = v[1]; z = v[2]
++	seed(12345); tp(x, z, yaw); M.player.cam_pitch = -0.12      # the title and the first spawns have drawn their own numbers: start them over
++	if v[0] == "fight":
++		await w(30); seed(99)
++		for q in [["flora_grazor", 9.0, 1.0], ["flora_grazor", 6.0, -3.0]]:
++			var f := foe(q[0], 14, q[1], q[2]); f.yaw = M.player.cam_yaw + PI * 0.8; f.set_process(false); f.state = "fight"; f.target = M.player
++			if M.player.lock == null: M.player.set_lock(f)
++			else: f.cast_move = f.data.moves[0]; f._cast = float(DB.moves[f.cast_move].windup) * 0.5
++	if v[0] == "herd":      # the same kind at several distances: the far shapes and what goes with them
++		seed(99)
++		for q in [[11.0, -3.0], [16.0, 2.0], [24.0, -2.0], [35.0, 5.0], [46.0, -4.0]]:
++			var f := foe("flora_grazor", 14, q[0], q[1]); f.yaw = M.player.cam_yaw + PI * 0.7; f.set_process(false)
++	for k in 150:      # the numbers are dealt afresh each frame, so that one extra draw somewhere does not shift all that follow
++		seed(1000 + k); await w(1); Game.P.clock = v[4]
++	Game.world.meadow.visible = Game.world.meadow.visible and OS.get_environment("GRASS") != "0"
++	# hold everything still: no time for the shaders, one wind, nothing drifting about
++	for n in Game.world.get_children(): if n is Ambience or n is WindLines: n.visible = false
++	for n in M.find_children("*", "CPUParticles3D", true, false) + Game.world.find_children("*", "CPUParticles3D", true, false): n.visible = false
++	M.process_mode = Node.PROCESS_MODE_DISABLED; Engine.time_scale = 0.0
++	RenderingServer.global_shader_parameter_set("wind", 1.0); RenderingServer.global_shader_parameter_set("wind_dir", Vector2(0.88, 0.48))
++	RenderingServer.global_shader_parameter_set("wind_off", Vector2.ZERO); RenderingServer.global_shader_parameter_set("cloud_off", Vector2.ZERO)
++	await grab(); await grab(); var im: Image = await grab()
++	RenderingServer.render_loop_enabled = false; _beat = 0
++	im.save_png("%s/%s.png" % [out, v[0]])
++	print("beasts %s draws %d tris %d touch %s" % [v[0], RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), Game.touch()])
++	M.queue_free(); M = null; Game.world = null
++	for i in 3: await get_tree().process_frame
+diff --git a/src/tools/same.gd.uid b/src/tools/same.gd.uid
+new file mode 100644
+index 0000000..4054579
+--- /dev/null
++++ b/src/tools/same.gd.uid
+@@ -0,0 +1 @@
++uid://dp33wd2pd1twg
+diff --git a/src/tools/zz_prof.gd b/src/tools/zz_prof.gd
+new file mode 100644
+index 0000000..750245d
+--- /dev/null
++++ b/src/tools/zz_prof.gd
+@@ -0,0 +1,35 @@
++extends "res://src/tools/play.gd"
++func every(P: Packs) -> void:
++	var held := {}
++	for g in P._held: for q in P._groups.get(g, []): held[q[1]] = true
++	P._seen.clear(); for p in P._packs.values(): P._fill(p, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, true, true, held)
++func big(P: Packs) -> void:      # both pictures with one choice of fineness, so that only what is left out can differ
++	for p in P._packs.values(): p.node.custom_aabb = AABB(Vector3(-2000, -200, -2000), Vector3(4000, 600, 4000))
++func _ready() -> void:
++	Game.quality = 1; Game.free_run = true; Game.sky_test = "clear"; Sfx._on = false; Input.emulate_touch_from_mouse = true
++	M = load("res://scenes/main.tscn").instantiate(); Game.new_profile("Aren", "ignis"); add_child(M); M.start(); await w(5); Game._fps_t = -1e9
++	var W: World = Game.world; var eco: Ecosystem = W.eco; eco.set_process(false)
++	for b in eco.beasts.duplicate(): if b.kind == Beast.WILD: eco.beasts.erase(b); b.queue_free()
++	for v in [["village", 0.0, 372.0], ["wood", -520.0, 40.0], ["border", 190.0, 1240.0], ["amber", 1013.0, -243.0], ["north", -500.0, -900.0]].slice(int(OS.get_environment("FROM")), int(OS.get_environment("FROM")) + 2):
++		tp(v[1], v[2], 0.0); Engine.time_scale = 1.0; await w(120)
++		Engine.time_scale = 0.0; for n in W.get_children(): if n is Ambience or n is WindLines or n is CPUParticles3D or n is GPUParticles3D: n.visible = false
++		M.hud.set_process(false); M.hud.visible = false
++		var worst := 0; var shots := 0; var on := []
++		for yaw in 6:
++			for pitch in [-0.12, -0.75, 0.3]:
++				M.player.cam_yaw = yaw * TAU / 6.0; M.player.cam_pitch = pitch; await w(4)
++				# the lens turns on by less than the choice is renewed for: the margins must cover it
++				await grab(); M.player.cam_yaw += deg_to_rad(1.9); await w(2)
++				for P in [W.ground, W.scatter]: RenderingServer.frame_pre_draw.disconnect(P._choose); big(P)
++				var a: Image = await grab()
++				for P in [W.ground, W.scatter]: every(P); big(P)
++				var b: Image = await grab()
++				for P in [W.ground, W.scatter]: RenderingServer.frame_pre_draw.connect(P._choose); P.changed = true
++				var da := a.get_data(); var db := b.get_data(); var n := 0
++				for i in range(0, da.size(), 3): if absi(da[i] - db[i]) + absi(da[i + 1] - db[i + 1]) + absi(da[i + 2] - db[i + 2]) > 24: n += 1
++				shots += 1; worst = maxi(worst, n)
++				if n > 0: on.append([yaw, pitch, n])
++				if n > 200: a.save_png("/tmp/claude-0/s/096590082139/scratchpad/L3/e_%s_a.png" % v[0]); b.save_png("/tmp/claude-0/s/096590082139/scratchpad/L3/e_%s_b.png" % v[0])
++		print("budget %s: %d lens positions, worst %d pixels differ %s" % [v[0], shots, worst, on])
++		M.hud.visible = true; M.hud.set_process(true)
++	get_tree().quit()
+diff --git a/src/tools/zz_prof.gd.uid b/src/tools/zz_prof.gd.uid
+new file mode 100644
+index 0000000..8aa0e55
+--- /dev/null
++++ b/src/tools/zz_prof.gd.uid
+@@ -0,0 +1 @@
++uid://cqfloi75kjt
+diff --git a/src/ui/menu_options.gd b/src/ui/menu_options.gd
+index 9b9de2c..ae9e3ba 100644
+--- a/src/ui/menu_options.gd
++++ b/src/ui/menu_options.gd
+@@ -88,6 +88,13 @@ static func settings(col: Node, again: Callable, journey := false) -> void:
+ 			S["quality"] = i
+ 			keep.call()
+ 			again.call())
++	var fps := _row(col, "ride", "Frames a second", "An even pace is kinder to the battery than the most there is.")
++	for z in [["30", 30], ["60", 60], ["Screen", 0]]:
++		_choice(fps, z[0], Game.frame_cap() == z[1], func():
++			S["fps"] = z[1]
++			Game.steady = false
++			keep.call()
++			again.call())
+ 	var u := _row(col, "satchel", "Text and button size")
+ 	for z in [["Small", 1.0], ["Normal", 1.15], ["Large", 1.3], ["Largest", 1.45]]:
+ 		_choice(u, z[0], absf(Game.ui_scale() - z[1]) <= 0.01, func():
+diff --git a/src/ui/moments.gd b/src/ui/moments.gd
+index 730fac1..965e9ed 100644
+--- a/src/ui/moments.gd
++++ b/src/ui/moments.gd
+@@ -235,7 +235,7 @@ class Scene extends Control:
+ 		cam.global_position = _eye(yaw, d * lerpf(1.08, 0.94, smoothstep(0.0, 1.0, u)))
+ 		cam.look_at(at + Vector3(0, h * (0.5 if _low(m) else 0.4), 0))
+ 		# the grass makes room for a small one as it does for the Warden
+-		if _low(m) and not Game.world.headless: RenderingServer.global_shader_parameter_set("player_pos", at)
++		if _low(m) and not Game.world.headless: RenderingServer.global_shader_parameter_set("player_pos", at); Game.world.shader_pos = at
+ 
+ 	func _process(dt: float) -> void:
+ 		if _done: return
+diff --git a/src/ui/style.gd b/src/ui/style.gd
+index 790e5e8..c6bd709 100644
+--- a/src/ui/style.gd
++++ b/src/ui/style.gd
+@@ -18,7 +18,8 @@ const AIR := Color("#6fd0dc")
+ const GOOD := Color("#a9e6a0")
+ const BAD := Color("#ffb09a")
+ 
+-const ATLAS := preload("res://assets/ui/icons.png")
++const ICONS := "res://assets/ui/icons.png"
++const SHAPES := Vector2(0, 1664)      # where the shapes lie in the atlas, under the icons
+ const GLOW := preload("res://assets/ui/glow.png")
+ const VIGNETTE := preload("res://assets/ui/vignette.png")
+ 
+@@ -92,8 +93,8 @@ static func icon(ci: CanvasItem, name: String, p: Vector2, s: float, c := CREAM,
+ 	var src := Rect2((i % IconIndex.COLS) * IconIndex.CELL, (i / IconIndex.COLS) * IconIndex.CELL, IconIndex.CELL, IconIndex.CELL)
+ 	var r := Rect2(p - Vector2(s, s) * 0.5, Vector2(s, s))
+ 	if shadow:
+-		ci.draw_texture_rect_region(ATLAS, Rect2(r.position + Vector2(0, maxf(1.0, s * 0.06)), r.size), src, Color(0, 0.03, 0.02, 0.45 * c.a))
+-	ci.draw_texture_rect_region(ATLAS, r, src, c)
++		ci.draw_texture_rect_region(atlas(), Rect2(r.position + Vector2(0, maxf(1.0, s * 0.06)), r.size), src, Color(0, 0.03, 0.02, 0.45 * c.a))
++	ci.draw_texture_rect_region(atlas(), r, src, c)
+ 
+ ## The camera has no picture in the atlas; it is a box, a hump and a round glass.
+ static func camera(ci: CanvasItem, p: Vector2, s: float, c: Color) -> void:
+@@ -106,14 +107,14 @@ static func camera(ci: CanvasItem, p: Vector2, s: float, c: Color) -> void:
+ static func icon_texture(name: String) -> AtlasTexture:
+ 	var i: int = IconIndex.AT.get(name, IconIndex.AT["diamond"])
+ 	var a := AtlasTexture.new()
+-	a.atlas = ATLAS
++	a.atlas = atlas()
+ 	a.region = Rect2((i % IconIndex.COLS) * IconIndex.CELL, (i / IconIndex.COLS) * IconIndex.CELL, IconIndex.CELL, IconIndex.CELL)
+ 	return a
+ 
+ ## A small standalone copy of a picture, for controls that draw a texture at its own size.
+ static func icon_texture_sized(name: String, s: int) -> ImageTexture:
+ 	var i: int = IconIndex.AT.get(name, IconIndex.AT["diamond"])
+-	var im := ATLAS.get_image().get_region(Rect2i((i % IconIndex.COLS) * IconIndex.CELL, (i / IconIndex.COLS) * IconIndex.CELL, IconIndex.CELL, IconIndex.CELL))
++	var im := atlas().get_image().get_region(Rect2i((i % IconIndex.COLS) * IconIndex.CELL, (i / IconIndex.COLS) * IconIndex.CELL, IconIndex.CELL, IconIndex.CELL))
+ 	if im.is_compressed(): im.decompress()
+ 	im.clear_mipmaps()
+ 	im.resize(s, s, Image.INTERPOLATE_LANCZOS)
+@@ -126,42 +127,35 @@ static func item_icon(ci: CanvasItem, id: String, p: Vector2, s: float, a := 1.0
+ 
+ # ---- shapes ----
+ static func glow(ci: CanvasItem, p: Vector2, rx: float, ry: float, c: Color) -> void:
+-	var sheet := _round_sheet()
+-	if sheet == null: ci.draw_texture_rect(GLOW, Rect2(p - Vector2(rx, ry), Vector2(rx, ry) * 2.0), false, c)
+-	else: ci.draw_texture_rect_region(sheet, Rect2(p - Vector2(rx, ry), Vector2(rx, ry) * 2.0), Rect2(1, 1, 126, 126), c)
++	if not _shapes(): ci.draw_texture_rect(GLOW, Rect2(p - Vector2(rx, ry), Vector2(rx, ry) * 2.0), false, c)
++	else: _cut(ci, Rect2(p - Vector2(rx, ry), Vector2(rx, ry) * 2.0), Rect2(1, 1, 126, 126), c)
+ 
+ ## Filled circles and fine rings as pictures from one sheet with the glow: the renderer draws a run of
+ ## them in one call, where each draw_circle or draw_arc is a call of its own.
+ static func disc(ci: CanvasItem, p: Vector2, r: float, c: Color) -> void:
+-	var sheet := _round_sheet()
+-	if sheet == null: ci.draw_circle(p, r, c)
+-	else: ci.draw_texture_rect_region(sheet, Rect2(p - Vector2(r, r) * 64.0 / 61.0, Vector2(r, r) * 128.0 / 61.0), Rect2(128, 0, 128, 128), c)
++	if not _shapes(): ci.draw_circle(p, r, c)
++	else: _cut(ci, Rect2(p - Vector2(r, r) * 64.0 / 61.0, Vector2(r, r) * 128.0 / 61.0), Rect2(128, 0, 128, 128), c)
+ ## `bold` picks the heavier of the two weights.
+ static func ring(ci: CanvasItem, p: Vector2, r: float, c: Color, bold := false) -> void:
+-	var sheet := _round_sheet()
+-	if sheet == null: ci.draw_arc(p, r, 0, TAU, 48, c, 2.4 if bold else 1.0, true)
+-	else: ci.draw_texture_rect_region(sheet, Rect2(p - Vector2(r, r) * 64.0 / 60.0, Vector2(r, r) * 128.0 / 60.0), Rect2(384 if bold else 256, 0, 128, 128), c)
++	if not _shapes(): ci.draw_arc(p, r, 0, TAU, 48, c, 2.4 if bold else 1.0, true)
++	else: _cut(ci, Rect2(p - Vector2(r, r) * 64.0 / 60.0, Vector2(r, r) * 128.0 / 60.0), Rect2(384 if bold else 256, 0, 128, 128), c)
+ 
+ ## A diamond and a filled rectangle from the same sheet, so they join the run of discs and rings.
+ static func gem(ci: CanvasItem, c: Vector2, r: float, fill: Color, edge := Color(0, 0, 0, 0)) -> void:
+-	var sheet := _round_sheet()
+-	if sheet == null: diamond(ci, c, r, fill, edge); return
++	if not _shapes(): diamond(ci, c, r, fill, edge); return
+ 	var at := Rect2(c - Vector2(r, r) * 64.0 / 60.0, Vector2(r, r) * 128.0 / 60.0)
+-	if fill.a > 0.0: ci.draw_texture_rect_region(sheet, at, Rect2(0, 128, 128, 128), fill)
+-	if edge.a > 0.0: ci.draw_texture_rect_region(sheet, at, Rect2(128, 128, 128, 128), edge)
++	if fill.a > 0.0: _cut(ci, at, Rect2(0, 128, 128, 128), fill)
++	if edge.a > 0.0: _cut(ci, at, Rect2(128, 128, 128, 128), edge)
+ static func block(ci: CanvasItem, r: Rect2, c: Color) -> void:
+-	var sheet := _round_sheet()
+-	if sheet == null: ci.draw_rect(r, c)
+-	else: ci.draw_texture_rect_region(sheet, r, Rect2(288, 160, 64, 64), c)
++	if not _shapes(): ci.draw_rect(r, c)
++	else: _cut(ci, r, Rect2(288, 160, 64, 64), c)
+ ## A hairline from `from`, `len` long (leftward if negative), that fades away at its far end.
+ static func fade_line(ci: CanvasItem, from: Vector2, len: float, c: Color, w := 1.3) -> void:
+-	var sheet := _round_sheet()
+-	if sheet == null: ci.draw_line(from, from + Vector2(len, 0), c, w)
+-	else: ci.draw_texture_rect_region(sheet, Rect2(from + Vector2(0, -w * 0.5), Vector2(len, w)), Rect2(385, 160, 126, 64), c)
++	if not _shapes(): ci.draw_line(from, from + Vector2(len, 0), c, w)
++	else: _cut(ci, Rect2(from + Vector2(0, -w * 0.5), Vector2(len, w)), Rect2(385, 160, 126, 64), c)
+ static func hair_ring(ci: CanvasItem, p: Vector2, r: float, c: Color) -> void:
+-	var sheet := _round_sheet()
+-	if sheet == null: ci.draw_arc(p, r, 0, TAU, 48, c, 1.3, true)
+-	else: ci.draw_texture_rect_region(sheet, Rect2(p - Vector2(r, r) * 64.0 / 60.0, Vector2(r, r) * 128.0 / 60.0), Rect2(512, 128, 128, 128), c)
++	if not _shapes(): ci.draw_arc(p, r, 0, TAU, 48, c, 1.3, true)
++	else: _cut(ci, Rect2(p - Vector2(r, r) * 64.0 / 60.0, Vector2(r, r) * 128.0 / 60.0), Rect2(512, 128, 128, 128), c)
+ ## Several labels at once, [p, text, size, colour, font] each, centred: all the halos first, then all
+ ## the letters, so that labels of one face and size are drawn together.
+ static func labels(ci: CanvasItem, items: Array) -> void:
+@@ -173,11 +167,16 @@ static func labels(ci: CanvasItem, items: Array) -> void:
+ 			if pass_ == 0: ci.draw_string_outline(f, o + Vector2(0, 1), t[1], HORIZONTAL_ALIGNMENT_LEFT, -1, t[2], 4, Color(DEEP, 0.55 * c.a))
+ 			else: ci.draw_string(f, o, t[1], HORIZONTAL_ALIGNMENT_LEFT, -1, t[2], c)
+ 
+-static var _rounds: ImageTexture
+-static func _round_sheet() -> ImageTexture:
+-	if _rounds != null: return _rounds
++static var _all: Texture2D
++static var _has := false
++## One picture for icons and shapes alike: the renderer then draws a run of them in one call, whichever they are.
++static func atlas() -> Texture2D:
++	if _all != null: return _all
++	var icons: Texture2D = load(ICONS)
++	_all = icons
++	var icons_im: Image = icons.get_image()
+ 	var glow_im: Image = GLOW.get_image()
+-	if glow_im == null or glow_im.is_empty(): return null
++	if icons_im == null or icons_im.is_empty() or glow_im == null or glow_im.is_empty(): return _all
+ 	if glow_im.is_compressed(): glow_im.decompress()
+ 	glow_im.convert(Image.FORMAT_RGBA8); glow_im.resize(128, 128, Image.INTERPOLATE_BILINEAR)
+ 	var im := Image.create(640, 256, false, Image.FORMAT_RGBA8); im.fill(Color(1, 1, 1, 0))
+@@ -198,9 +197,21 @@ static func _round_sheet() -> ImageTexture:
+ 			im.set_pixel(256 + x, 128 + y, Color(1, 1, 1, 1))
+ 			im.set_pixel(384 + x, 128 + y, Color(1, 1, 1, clampf((127.0 - x) / 100.0, 0.0, 1.0)))
+ 			im.set_pixel(512 + x, 128 + y, Color(1, 1, 1, clampf((0.9 - absf(q.length() - 60.0)) / 1.4 + 0.3, 0.0, 1.0)))
+-	im.generate_mipmaps()
+-	_rounds = ImageTexture.create_from_image(im)
+-	return _rounds
++	if icons_im.is_compressed(): icons_im.decompress()
++	icons_im.clear_mipmaps(); icons_im.convert(Image.FORMAT_RGBA8)
++	var both := Image.create(maxi(icons_im.get_width(), 640), int(SHAPES.y) + 256, false, Image.FORMAT_RGBA8); both.fill(Color(1, 1, 1, 0))
++	both.blit_rect(icons_im, Rect2i(Vector2i.ZERO, icons_im.get_size()), Vector2i.ZERO)
++	both.blit_rect(im, Rect2i(Vector2i.ZERO, im.get_size()), Vector2i(SHAPES))
++	both.generate_mipmaps()
++	_all = ImageTexture.create_from_image(both); _has = true
++	return _all
++
++static func _shapes() -> bool:
++	atlas()
++	return _has
++
++static func _cut(ci: CanvasItem, to: Rect2, from: Rect2, c: Color) -> void:
++	ci.draw_texture_rect_region(_all, to, Rect2(from.position + SHAPES, from.size), c)
+ 
+ static func _cut_points(r: Rect2, cut: float) -> PackedVector2Array:
+ 	var a := r.position
+diff --git a/src/world/meadow.gd b/src/world/meadow.gd
+index f3ca39c..bf6dbca 100644
+--- a/src/world/meadow.gd
++++ b/src/world/meadow.gd
+@@ -2,6 +2,17 @@ class_name Meadow extends Node3D
+ ## Grass around the Warden in three layers: dense broad blades close by, light tufts further out, and drifts of small flowers.
+ 
+ var layers: Array = []         # MultiMesh of each layer, nearest first
++## Only the blades that can be seen are handed to the card: each layer's square is cut into SIDE x SIDE cells, and the
++## cells that are in the picture, inside the layer's round edge and on ground where something grows are sent, one after
++## another. The blades keep their places, so the picture is the same.
++const SIDE := 8
++const TURF := 8.0             # the width of a square of the note on where something grows
++const EDGE := 0.582           # beyond this share of a layer's width the shader has faded out every blade
++const SLACK := 0.6
++const REACH := 1.5
++var _sets: Array = []         # of each layer: its node, width, bloom and per cell the transforms and the blade numbers
++var _turf := PackedByteArray()      # 0 not looked at yet, else 4 + 1 where grass may grow + 2 where heather may
++var _seen := PackedFloat32Array()   # the view the cells were last chosen for
+ var _ling: MultiMeshInstance3D  # heather tufts, drawn only about the storm heights
+ var _r := RandomNumberGenerator.new()
+ var _bare := true
+@@ -12,7 +23,8 @@ var _wake := PackedVector4Array()   # where the runner has just been: x, z, half
+ var _wake_t := 0.0
+ 
+ func build(W: World) -> void:
+-	_r.seed = 4
++	_r.seed = 4; _turf.resize(400 * 400)
++	RenderingServer.frame_pre_draw.connect(_choose)      # after everything that moves a lens, held game or not
+ 	var Q: int = Game.quality
+ 	#       mesh                          how many                 width of the square
+ 	_layer(W, _tuft(6, true, 0.038), [1000, 4300, 8600][Q], [14.0, 21.5, 27.5][Q], 0.0)
+@@ -67,44 +79,135 @@ func thin() -> void:
+ 
+ func _share(f: float, force := false) -> void:
+ 	if not force and absf(f - _walled) < 0.02: return
+-	_walled = f
+-	for i in layers.size(): layers[i].visible_instance_count = int(_keep[i] * (f if i < 2 else 1.0))
++	_walled = f; _seen.clear()
+ 
+ func _layer(W: World, mesh: Mesh, n: int, a: float, bloom: float) -> void:
+ 	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = mesh; mm.instance_count = n
+ 	var side := int(ceil(sqrt(n))); var ord := range(n)
+ 	for i in range(n - 1, 0, -1): var j := _r.randi() % (i + 1); var o: int = ord[i]; ord[i] = ord[j]; ord[j] = o
++	var placed: Array[Transform3D] = []; placed.resize(n)
+ 	for i in n:
+ 		var at := Vector3(((i % side) + _r.randf()) * a / side - a / 2, 0, ((i / side) + _r.randf()) * a / side - a / 2)
+-		mm.set_instance_transform(ord[i], Transform3D(Basis(Vector3.UP, _r.randf() * TAU).scaled(Vector3.ONE * _r.randf_range(0.8, 1.3)), at))
++		placed[ord[i]] = Transform3D(Basis(Vector3.UP, _r.randf() * TAU).scaled(Vector3.ONE * _r.randf_range(0.8, 1.3)), at)
++	# sorted by cell, and within a cell still by blade number: the first so many of a layer stay the same blades
++	var cells: Array = []; var numbers: Array = []
++	for c in SIDE * SIDE: cells.append(PackedFloat32Array()); numbers.append(PackedInt32Array())
++	for i in n:
++		var t := placed[i]; var c := clampi(int((t.origin.z / a + 0.5) * SIDE), 0, SIDE - 1) * SIDE + clampi(int((t.origin.x / a + 0.5) * SIDE), 0, SIDE - 1)
++		var B := t.basis
++		cells[c].append_array(PackedFloat32Array([B.x.x, B.y.x, B.z.x, t.origin.x, B.x.y, B.y.y, B.z.y, t.origin.y, B.x.z, B.y.z, B.z.z, t.origin.z]))
++		numbers[c].append(i)
++	mm.visible_instance_count = 0; mm.custom_aabb = AABB(Vector3(-2000, -50, -2000), Vector3(4000, 400, 4000))
+ 	var mat: ShaderMaterial = W._mat("grass")
+ 	if Game.quality == 0:      # the smallest devices skip shadows on the blades
+ 		var s := Shader.new(); s.code = mat.shader.code.replace("specular_disabled;", "specular_disabled, shadows_disabled;"); mat.shader = s; for k in W._tex: mat.set_shader_parameter(k + "_tex", W._tex[k])
+ 	mat.set_shader_parameter("area", a); mat.set_shader_parameter("bloom", bloom)
+ 	var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.material_override = mat; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+-	mi.custom_aabb = AABB(Vector3(-2000, -50, -2000), Vector3(4000, 400, 4000)); add_child(mi); layers.append(mm); _keep.append(n)
++	mi.custom_aabb = mm.custom_aabb; add_child(mi); layers.append(mm); _keep.append(n)
++	_sets.append({"node": mi, "a": a, "bloom": bloom, "cells": cells, "numbers": numbers, "sent": PackedInt32Array()})
++
++# Which cells can be seen, and their blades put into the buffers. Nothing is sent while the choice stays the same.
++func _choose() -> void:
++	if not is_visible_in_tree() or Game.world == null: return
++	var cam := get_viewport().get_camera_3d()
++	if cam == null: return
++	# the wedge of the view laid flat: from the heading, how far the corner rays reach to either side
++	var eye := cam.global_position; var z := cam.global_basis.z; var fwd := -Vector2(z.x + 1e-4, z.z + 1e-4).normalized()
++	var lo := 0.0; var hi := 0.0; var all_round := false; var box := get_viewport().get_visible_rect().size
++	for corner in [Vector2.ZERO, Vector2(box.x, 0), Vector2(0, box.y), box]:
++		var ray := cam.project_ray_normal(corner)
++		if absf(ray.y) > 0.966: all_round = true; break      # looking nearly straight up or down
++		var turn := fwd.angle_to(Vector2(ray.x, ray.z)); lo = minf(lo, turn); hi = maxf(hi, turn)
++	lo -= deg_to_rad(6.0); hi += deg_to_rad(6.0)
++	if hi - lo > PI * 0.95: all_round = true
++	var here: Vector3 = Game.world.shader_pos
++	var view := PackedFloat32Array([eye.x, eye.z, fwd.angle(), lo, hi, here.x, here.z, 1.0 if all_round else 0.0, 1.0 if _ling.visible else 0.0])
++	if _seen.size() == view.size() and Vector2(view[0], view[1]).distance_to(Vector2(_seen[0], _seen[1])) < SLACK and Vector2(view[5], view[6]).distance_to(Vector2(_seen[5], _seen[6])) < SLACK \
++		and absf(angle_difference(view[2], _seen[2])) < deg_to_rad(3.0) and absf(view[3] - _seen[3]) < deg_to_rad(1.0) and absf(view[4] - _seen[4]) < deg_to_rad(1.0) and view[7] == _seen[7] and view[8] == _seen[8]: return
++	_seen = view
++	var e := Vector2(eye.x, eye.z); var left := fwd.rotated(lo).rotated(PI * 0.5); var right := fwd.rotated(hi).rotated(-PI * 0.5)      # both point into the wedge
++	for k in _sets.size():
++		var s: Dictionary = _sets[k]
++		if not (s.node as MultiMeshInstance3D).visible: continue
++		var a: float = s.a; var c := a / SIDE; var mm: MultiMesh = layers[k]
++		var ctr := Vector2(here.x, here.z) + fwd * a * lerpf(0.17, 0.30, smoothstep(28.0, 36.0, a))      # the same middle as in grass.gdshader
++		var limit := int(_keep[k] * (_walled if k < 2 else 1.0)); var chosen := PackedInt32Array()
++		var from := ctr - Vector2(a, a) * 0.5; var xs := _strips(from.x, a); var zs := _strips(from.y, a)
++		for i in SIDE * SIDE:
++			var numbers: PackedInt32Array = s.numbers[i]
++			var count := numbers.bsearch(limit)
++			if count > 0 and _in_sight(xs, i % SIDE, zs, i / SIDE, a, ctr, s.bloom, e, left, right, all_round): chosen.append(i); chosen.append(count)
++		if chosen == s.sent: continue
++		s.sent = chosen
++		var buf := PackedFloat32Array(); var total := 0
++		for j in range(0, chosen.size(), 2):
++			var cell: PackedFloat32Array = s.cells[chosen[j]]; var count := chosen[j + 1]
++			buf.append_array(cell if count * 12 == cell.size() else cell.slice(0, count * 12)); total += count
++		if total > 0: buf.resize(mm.instance_count * 12); mm.buffer = buf
++		mm.visible_instance_count = total
++
++## The shader brings every blade to the place nearest the middle, so a column (or row) of cells may lie in two parts
++## about the edges of the layer's square. For each of them: its parts as from, to, from, to (an empty part ends before it starts).
++func _strips(from: float, a: float) -> PackedFloat32Array:
++	var c := a / SIDE; var out := PackedFloat32Array(); out.resize(SIDE * 4)
++	for i in SIDE:
++		var at := i * c - a * 0.5
++		var x0 := at + floorf((from - at) / a) * a      # one period starts at or before the near edge
++		for p in 2:
++			var lo := maxf(x0 + p * a, from - SLACK); var hi := minf(x0 + p * a + c, from + a + SLACK)
++			out[i * 4 + p * 2] = lo; out[i * 4 + p * 2 + 1] = hi
++	return out
++## A cell is seen when any of its parts is.
++func _in_sight(xs: PackedFloat32Array, col: int, zs: PackedFloat32Array, row: int, a: float, ctr: Vector2, bloom: float, eye: Vector2, left: Vector2, right: Vector2, all_round: bool) -> bool:
++	for j in 2:
++		var za := zs[row * 4 + j * 2]; var zb := zs[row * 4 + j * 2 + 1]
++		if za >= zb: continue
++		for i in 2:
++			var xa := xs[col * 4 + i * 2]; var xb := xs[col * 4 + i * 2 + 1]
++			if xa >= xb: continue
++			if Vector2(clampf(ctr.x, xa, xb), clampf(ctr.y, za, zb)).distance_to(ctr) > a * EDGE + SLACK: continue
++			if not all_round:
++				var mid := Vector2(xa + xb, za + zb) * 0.5 - eye; var r := Vector2(xb - xa, zb - za).length() * 0.5 + REACH + SLACK
++				if mid.dot(left) < -r or mid.dot(right) < -r: continue
++			if _grows(xa - SLACK, za - SLACK, xb + SLACK, zb + SLACK, bloom): return true
++	return false
+ 
+-func _mesh(P: PackedVector3Array, N: PackedVector3Array, U: PackedVector2Array, C: PackedColorArray) -> Mesh:
++## Whether the paint of the land lets anything stand in this rectangle; asked generously, square by square.
++func _grows(xa: float, za: float, xb: float, zb: float, bloom: float) -> bool:
++	var want := 2 if bloom > 1.5 else 1
++	for j in range(clampi(int((za + World.HALF) / TURF), 0, 399), clampi(int((zb + World.HALF) / TURF), 0, 399) + 1):
++		for i in range(clampi(int((xa + World.HALF) / TURF), 0, 399), clampi(int((xb + World.HALF) / TURF), 0, 399) + 1):
++			var v := _turf[j * 400 + i]
++			if v == 0: v = Game.world.turf(i * TURF - World.HALF, j * TURF - World.HALF, TURF); _turf[j * 400 + i] = v
++			if v & want: return true
++	return false
++
++func _mesh(P: PackedVector3Array, N: PackedVector3Array, U: PackedVector2Array, C: PackedColorArray, ix := PackedInt32Array()) -> Mesh:
+ 	var a := []; a.resize(Mesh.ARRAY_MAX); a[Mesh.ARRAY_VERTEX] = P; a[Mesh.ARRAY_NORMAL] = N; a[Mesh.ARRAY_TEX_UV] = U; a[Mesh.ARRAY_COLOR] = C
++	if not ix.is_empty(): a[Mesh.ARRAY_INDEX] = ix
+ 	var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a); return m
+ 
+ ## Blades that spring from one root and arch outwards; fine ones have a knee, coarse ones are a single triangle.
+ func _tuft(n: int, fine: bool, w: float) -> Mesh:
+-	var P := PackedVector3Array(); var N := PackedVector3Array(); var U := PackedVector2Array(); var C := PackedColorArray()
++	var P := PackedVector3Array(); var N := PackedVector3Array(); var U := PackedVector2Array(); var C := PackedColorArray(); var ix := PackedInt32Array()
+ 	for i in n:
+ 		var a := i * 2.4 + _r.randf_range(-0.4, 0.4); var out := Vector3(cos(a), 0, sin(a)); var spread := 0.05 + 0.24 * sqrt(float(i) / n) if fine else 0.10 + 0.42 * sqrt(float(i) / n)
+ 		var h := (0.62 if i < 3 else 0.46) * _r.randf_range(0.82, 1.18) * (1.0 if fine else 0.86); var lean := h * _r.randf_range(0.16, 0.52); var hw := w * 0.5 * _r.randf_range(0.8, 1.2)
+ 		var b := out * spread; var knee := b + out * lean * 0.26 + Vector3(0, h * 0.60, 0); var tip := b + out * lean + Vector3(0, h, 0); var c := Color(_r.randf(), 0, 0)
+ 		var g0 := (knee - b).normalized(); var g1 := (tip - knee).normalized(); var gm := (g0 + g1).normalized()
+ 		var put := func(p: Vector3, g: Vector3, s: float, u: float) -> void: P.append(p); N.append(g); U.append(Vector2(s, u)); C.append(c)
++		var first := P.size()
+ 		if fine and i >= 4:       # the two short outer blades are one stiff triangle: nobody sees their missing knee
+ 			g0 = (tip - b).normalized()
+ 			for q in [[b, g0, -hw * 1.25, 0.0], [tip, g0, 0.0, 1.0], [b, g0, hw * 1.25, 0.0]]: put.call(q[0], q[1], q[2], q[3])
+ 		elif fine:
+-			for q in [[b, g0, -hw * 0.8, 0.0], [knee, gm, -hw, 0.55], [b, g0, hw * 0.8, 0.0], [b, g0, hw * 0.8, 0.0], [knee, gm, -hw, 0.55], [knee, gm, hw, 0.55], [knee, gm, -hw, 0.55], [tip, g1, 0.0, 1.0], [knee, gm, hw, 0.55]]: put.call(q[0], q[1], q[2], q[3])
++			for q in [[b, g0, -hw * 0.8, 0.0], [knee, gm, -hw, 0.55], [b, g0, hw * 0.8, 0.0], [knee, gm, hw, 0.55], [tip, g1, 0.0, 1.0]]: put.call(q[0], q[1], q[2], q[3])
++			for j in [0, 1, 2, 2, 1, 3, 1, 4, 3]: ix.append(first + j)
++			continue
+ 		else:
+ 			for q in [[b, g0, -hw, 0.30], [tip, g1, 0.0, 1.0], [b, g0, hw, 0.30]]: put.call(q[0], q[1], q[2], q[3])
+-	return _mesh(P, N, U, C)
++		for j in 3: ix.append(first + j)
++	return _mesh(P, N, U, C, ix)
+ 
+ ## A thin stalk with five petals around a gold heart, and a second smaller bloom beside it.
+ func _flower() -> Mesh:
+diff --git a/src/world/packs.gd b/src/world/packs.gd
+new file mode 100644
+index 0000000..6d0fe8f
+--- /dev/null
++++ b/src/world/packs.gd
+@@ -0,0 +1,130 @@
++class_name Packs extends Node3D
++## One hand-over for each kind of thing: copies of a mesh that stand on many tiles are put together into one draw.
++## A pack is a mesh, a material and a set of cells (squares of the map with the transforms that stand on them). Before a
++## picture is drawn, the cells the lens can see are put into the pack's MultiMesh, nearest first; the same choice as last
++## time is not sent again. Hiding this node takes all of it away.
++
++const WIDEN := 6.0          # degrees added on either side of the view
++const SLACK := 1.0          # metres the lens may move before the choice is made anew
++const TURN := 2.0           # degrees it may turn
++
++class Pack:
++	var node: MultiMeshInstance3D
++	var mm: MultiMesh
++	var cells := {}           # id -> [middle on the map, radius, lowest, highest, transforms as 12 numbers each, group]
++	var sent: Array = []      # the ids in the buffer, in its order
++
++var _packs := {}
++var _view := PackedFloat32Array()
++var _rule := Callable()     # which cells may show at all; none: every one
++var _held := {}             # groups that are not to be seen yet, or no more
++var _groups := {}           # group -> [[pack, id], ...]
++var _seen := {}             # id -> how far off in rings of 64 m, or -1: out of view; filled anew for each choice
++var changed := true         # something in the cells has changed since the last choice
++
++func _ready() -> void:
++	RenderingServer.frame_pre_draw.connect(_choose)      # after everything that moves a lens, held game or not
++
++## The pack of this name; made on first asking.
++func pack(key: String, mesh: Mesh, material: Material) -> Pack:
++	if not _packs.has(key):
++		var p := Pack.new()
++		p.mm = MultiMesh.new(); p.mm.transform_format = MultiMesh.TRANSFORM_3D; p.mm.mesh = mesh
++		p.node = MultiMeshInstance3D.new(); p.node.multimesh = p.mm; p.node.material_override = material; p.node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
++		p.node.visible = false; add_child(p.node); _packs[key] = p
++	return _packs[key]
++
++## Only the cells for which `rule` (their middle on the map, their radius) says yes are drawn, until this is called
++## again; without a rule, all. For a place that shuts the land outside away, such as a city behind its gates.
++func only(rule := Callable()) -> void:
++	_rule = rule; changed = true
++
++## Empties every pack, to be filled again with what stands now.
++func clear() -> void:
++	for p: Pack in _packs.values(): p.cells.clear()
++	_groups.clear(); _held.clear(); changed = true
++
++## Cells put under one group (the tile they were made with) are shown, held back and taken away together.
++func put(p: Pack, id: int, middle: Vector2, radius: float, low: float, high: float, transforms: PackedFloat32Array, group := -1) -> void:
++	p.cells[id] = [middle, radius, low, high, transforms]
++	if group >= 0:
++		if not _groups.has(group): _groups[group] = []
++		_groups[group].append([p, id])
++	changed = true
++
++func show_group(group: int, on: bool) -> void:
++	if on == not _held.has(group): return
++	if on: _held.erase(group)
++	else: _held[group] = true
++	changed = true
++
++func drop_group(group: int) -> void:
++	for q in _groups.get(group, []): (q[0] as Pack).cells.erase(q[1])
++	_groups.erase(group); _held.erase(group); changed = true
++
++## Changes one copy in place (gathered, shaken); nothing happens if its cell has been taken away.
++func set_one(p: Pack, id: int, at: int, t: Transform3D) -> void:
++	var c: Array = p.cells.get(id, [])
++	if c.is_empty() or c[4].size() < (at + 1) * 12: return
++	var data: PackedFloat32Array = c[4]
++	write(data, at * 12, t)
++	c[4] = data; p.sent = []; changed = true
++
++## A transform as a MultiMesh buffer holds it.
++static func write(data: PackedFloat32Array, k: int, t: Transform3D) -> void:
++	var b := t.basis; var o := t.origin
++	data[k] = b.x.x; data[k + 1] = b.y.x; data[k + 2] = b.z.x; data[k + 3] = o.x
++	data[k + 4] = b.x.y; data[k + 5] = b.y.y; data[k + 6] = b.z.y; data[k + 7] = o.y
++	data[k + 8] = b.x.z; data[k + 9] = b.y.z; data[k + 10] = b.z.z; data[k + 11] = o.z
++
++func _choose() -> void:
++	if not is_visible_in_tree(): return
++	var cam := get_viewport().get_camera_3d()
++	if cam == null: return
++	# the wedge of the view laid flat: from the heading, how far the corner rays reach to either side
++	var eye := cam.global_position; var z := cam.global_basis.z; var fwd := -Vector2(z.x + 1e-4, z.z + 1e-4).normalized()
++	var lo := 0.0; var hi := 0.0; var all_round := false; var box := get_viewport().get_visible_rect().size
++	for corner in [Vector2.ZERO, Vector2(box.x, 0), Vector2(0, box.y), box]:
++		var ray := cam.project_ray_normal(corner)
++		if absf(ray.y) > 0.966: all_round = true; break      # looking nearly straight up or down
++		var turn := fwd.angle_to(Vector2(ray.x, ray.z)); lo = minf(lo, turn); hi = maxf(hi, turn)
++	lo -= deg_to_rad(WIDEN); hi += deg_to_rad(WIDEN)
++	if hi - lo > PI * 0.95: all_round = true
++	var view := PackedFloat32Array([eye.x, eye.z, fwd.angle(), lo, hi, 1.0 if all_round else 0.0])
++	if not changed and _view.size() == view.size() and Vector2(eye.x, eye.z).distance_to(Vector2(_view[0], _view[1])) < SLACK and absf(angle_difference(view[2], _view[2])) < deg_to_rad(TURN) \
++		and absf(lo - _view[3]) < deg_to_rad(1.0) and absf(hi - _view[4]) < deg_to_rad(1.0) and view[5] == _view[5]: return
++	var again := changed
++	_view = view; changed = false; _seen.clear()
++	var held := {}
++	for g in _held:
++		for q in _groups.get(g, []): held[q[1]] = true
++	var e := Vector2(eye.x, eye.z); var left := fwd.rotated(lo).rotated(PI * 0.5); var right := fwd.rotated(hi).rotated(-PI * 0.5)      # both point into the wedge
++	for p: Pack in _packs.values(): _fill(p, e, left, right, all_round, again, held)
++
++func _fill(p: Pack, eye: Vector2, left: Vector2, right: Vector2, all_round: bool, again: bool, held: Dictionary) -> void:
++	var rings: Array = []      # ids by distance, so that the near ones are drawn first and hide the far ones
++	var ids: Array = []
++	for id in p.cells:
++		var k: int = _seen.get(id, -2)
++		if k == -2:      # cells of one id stand on one square in every pack: judged once
++			var c: Array = p.cells[id]; var to: Vector2 = c[0] - eye; var r: float = c[1] + SLACK
++			k = -1 if held.has(id) or (not all_round and (to.dot(left) < -r or to.dot(right) < -r)) or (_rule.is_valid() and not _rule.call(c[0], c[1])) else int(to.length() / 64.0)
++			_seen[id] = k
++		if k < 0: continue
++		while rings.size() <= k: rings.append([])
++		rings[k].append(id)
++	for ring in rings: ids.append_array(ring)
++	p.node.visible = not ids.is_empty()
++	if ids == p.sent and not again: return
++	p.sent = ids
++	if ids.is_empty(): return
++	var buf := PackedFloat32Array(); var from := Vector3(INF, INF, INF); var till := -from
++	for id in ids:
++		var c: Array = p.cells[id]; buf.append_array(c[4])
++		var at: Vector2 = c[0]; var r: float = c[1]
++		from = from.min(Vector3(at.x - r, c[2], at.y - r)); till = till.max(Vector3(at.x + r, c[3], at.y + r))
++	var n := buf.size() / 12
++	if p.mm.instance_count < n: p.mm.instance_count = n + 16
++	buf.resize(p.mm.instance_count * 12)
++	p.mm.buffer = buf; p.mm.visible_instance_count = n
++	p.node.custom_aabb = AABB(from, till - from)
+diff --git a/src/world/packs.gd.uid b/src/world/packs.gd.uid
+new file mode 100644
+index 0000000..d67a1db
+--- /dev/null
++++ b/src/world/packs.gd.uid
+@@ -0,0 +1 @@
++uid://vjqrqnpkqxyh
+diff --git a/src/world/town_life.gd b/src/world/town_life.gd
+index 8856cd4..47aba60 100644
+--- a/src/world/town_life.gd
++++ b/src/world/town_life.gd
+@@ -59,17 +59,27 @@ func _weave() -> void:
+ 		if a < b and _web.get_point_position(a).distance_to(_web.get_point_position(b)) < 4.6 and not _web.are_points_connected(a, b): _web.connect_points(a, b)
+ ## A town over the water keeps a grid of a metre: nobody walks through a house or off the edge, and the streets come first.
+ var _grid: AStarGrid2D
+-var _row := 0
+-func _survey(rows: int) -> void:
+-	var W: World = Game.world; var n := _grid.region.size.x; var o := _grid.region.position
+-	for j in rows:
+-		if _row >= n: return
+-		for i in n:
+-			var q := Vector2i(o.x + i, o.y + _row); var x := c.x + q.x; var z := c.z + q.y; var h := W.height_at(x, z)
+-			if h < 0.45 or W.in_stone(Vector3(x, h + 0.6, z), 0.3): _grid.set_point_solid(q)
+-			elif absf(W.height_at(x + 0.6, z) - h) > 0.7 or absf(W.height_at(x, z + 0.6) - h) > 0.7: _grid.set_point_weight_scale(q, 6.0)
+-			elif Vector2(q).distance_to(_web.get_point_position(_web.get_closest_point(Vector2(q)))) > 3.2: _grid.set_point_weight_scale(q, 2.0)
+-		_row += 1
++var _done := 0                # cells of the grid looked at so far
++var _paved := {}              # cells close by a street, noted once before the first of them
++const SURVEY_USEC := 2000     # what a frame may spend on it
++## Looks the grid over, cell by cell, until it is complete or `usec` microseconds have gone (0: all of it now).
++func _survey(usec := 0) -> void:
++	var W: World = Game.world; var n := _grid.region.size.x; var o := _grid.region.position; var all := n * _grid.region.size.y; var t0 := Time.get_ticks_usec()
++	if _done == 0:
++		for id in _web.get_point_ids():
++			var w := _web.get_point_position(id)
++			for y in range(floori(w.y - 3.2), ceili(w.y + 3.2) + 1):
++				for x in range(floori(w.x - 3.2), ceili(w.x + 3.2) + 1):
++					if Vector2(x, y).distance_squared_to(w) <= 3.2 * 3.2: _paved[Vector2i(x, y)] = true
++	while _done < all:
++		var q := Vector2i(o.x + _done % n, o.y + _done / n); var x := c.x + q.x; var z := c.z + q.y; var h := W.height_at(x, z)
++		if h < 0.45 or W.in_stone(Vector3(x, h + 0.6, z), 0.3): _grid.set_point_solid(q)
++		elif absf(W.height_at(x + 0.6, z) - h) > 0.7 or absf(W.height_at(x, z + 0.6) - h) > 0.7: _grid.set_point_weight_scale(q, 6.0)
++		elif not _paved.has(q): _grid.set_point_weight_scale(q, 2.0)
++		_done += 1
++		if usec > 0 and _done % 16 == 0 and Time.get_ticks_usec() - t0 >= usec: return
++	_paved.clear()
++func _surveyed() -> bool: return _done >= _grid.region.size.x * _grid.region.size.y
+ func _free(v: Vector2) -> Vector2i:
+ 	var q := Vector2i(v.round()); var best := q; var far := 99.0
+ 	for i in 81: var p := q + Vector2i(i % 9 - 4, i / 9 - 4); if _grid.is_in_boundsv(p) and not _grid.is_point_solid(p) and v.distance_to(p) < far: far = v.distance_to(p); best = p
+@@ -81,7 +91,7 @@ func _clear(a: Vector2, b: Vector2) -> bool:
+ func path(from: Vector2, to: Vector2) -> Array:
+ 	var out := []
+ 	if _grid:
+-		if _row < _grid.region.size.x: _survey(999)
++		if not _surveyed(): _survey()
+ 		var way := _grid.get_id_path(_free(from), _free(to), true); var at := from; var i := 0
+ 		while i < way.size():
+ 			var j := i; while j + 1 < way.size() and j - i < 14 and _clear(at, Vector2(way[j + 1])): j += 1
+@@ -135,7 +145,7 @@ func _process(dt: float) -> void:
+ 	if main.player == null: return
+ 	_wait -= dt
+ 	if not _makes.is_empty() and _wait <= 0.0: _wait = 0.1; _make()
+-	if _grid and _row < _grid.region.size.x: _survey(2)
++	if _grid and not _surveyed(): _survey(SURVEY_USEC)
+ 	var clock: float = Game.P.clock; var jump: bool = _clock >= 0.0 and absf(wrapf(clock - _clock, -0.5, 0.5)) > 0.01; _clock = clock
+ 	for id in people:
+ 		if main.talking_to == id: continue
+diff --git a/src/world/village_life.gd b/src/world/village_life.gd
+index 2c0f70e..e1d4c53 100644
+--- a/src/world/village_life.gd
++++ b/src/world/village_life.gd
+@@ -19,6 +19,7 @@ var _phase := {}               # id -> phase they were last sent to
+ var _clock := -1.0
+ var _spark := 0.0
+ var _lamp: OmniLight3D
++var _frame := 0
+ 
+ func setup(m: Main, centre: Vector3, gate_angles: Array) -> void:
+ 	main = m; c = centre; gates = gate_angles
+@@ -285,8 +286,13 @@ func _drop_carter() -> void:
+ func _tend_beasts(dt: float, clock: float) -> void:
+ 	if _beasts.is_empty() or main.player.global_position.distance_to(c) > 90.0: return
+ 	var night := clock < 0.235 or clock > 0.80
++	_frame += 1; var cam := main.get_viewport().get_camera_3d(); var turn := 0
+ 	for b in _beasts:
+-		var m: BeastModel = b.m
++		var m: BeastModel = b.m; turn += 1
++		# one that nobody can see is moved on every sixth frame, by all the time that has gone by
++		b["owed"] = float(b.get("owed", 0.0)) + dt
++		if cam and (cam.global_position.distance_squared_to(m.global_position) > 1600.0 or not cam.is_position_in_frustum(m.global_position + Vector3.UP * 0.5) and cam.global_position.distance_squared_to(m.global_position) > 64.0) and (_frame + turn) % 6 != 0: continue
++		var step_t: float = b.owed; b.owed = 0.0
+ 		var at := Vector2(m.global_position.x - c.x, m.global_position.z - c.z)
+ 		var pl := main.player.global_position - m.global_position
+ 		var shy: bool = b.kind == "hen" and Vector2(pl.x, pl.z).length() < 1.6
+@@ -295,14 +301,14 @@ func _tend_beasts(dt: float, clock: float) -> void:
+ 		if shy and step.length() < 0.3: b.goal = b.at + (at - Vector2(main.player.global_position.x - c.x, main.player.global_position.z - c.z)).normalized() * 1.8
+ 		if (not night or shy) and step.length() > 0.15:
+ 			speed = (1.6 if shy else 0.55) if b.kind == "hen" else 0.12
+-			var v := step.normalized() * minf(speed * dt, step.length())
++			var v := step.normalized() * minf(speed * step_t, step.length())
+ 			m.global_position = ground(at + v)
+-			m.rotation.y = lerp_angle(m.rotation.y, atan2(-v.x, -v.y), minf(1.0, dt * 8.0))
++			m.rotation.y = lerp_angle(m.rotation.y, atan2(-v.x, -v.y), minf(1.0, step_t * 8.0))
+ 		else:
+-			b.wait -= dt
++			b.wait -= step_t
+ 			if b.wait <= 0.0:
+ 				b.wait = randf_range(2.0, 6.0) if b.kind == "hen" else randf_range(20.0, 40.0)
+ 				b.goal = b.at + Vector2.from_angle(randf() * TAU) * randf_range(0.3, 1.6)
+ 		m.speed = speed
+ 		m.pose = "sleep" if night or (b.kind == "snail" and speed == 0.0) else ("graze" if speed == 0.0 and fmod(b.wait, 3.0) > 1.2 else "idle")
+-		m.animate(dt)
++		m.animate(step_t)
+diff --git a/src/world/world.gd b/src/world/world.gd
+index fb6f219..96d4e7e 100644
+--- a/src/world/world.gd
++++ b/src/world/world.gd
+@@ -37,6 +37,7 @@ var props_raw: PackedByteArray
+ var props_idx: PackedInt32Array
+ var types: Array = []
+ var focus := Vector3(0, 0, 360)
++var shader_pos := Vector3(0, 0, 360)      # where the shaders take the Warden to be (the lens of a moment may lend it to another)
+ var env: Environment
+ var sun: DirectionalLight3D
+ var sky_mat: ShaderMaterial
+@@ -50,6 +51,8 @@ var _water_mat: ShaderMaterial
+ var pool_mat: ShaderMaterial   # the same water at the level of the pools under the falls
+ var _chunks: Array = []
+ var _lod: PackedByteArray
++var ground: Packs              # the land's tiles, put together
++var scatter: Packs             # what grows and lies on the far tiles, one draw for each kind
+ var _grids: Array[Mesh] = []
+ var _near := {}               # chunk -> {node, props:[{i,type,pos,scale,rot,mm,mi}]}
+ var _far := {}
+@@ -85,6 +88,31 @@ const DUST := {"verdant_vale": "#cfd6a4", "whisperwood": "#b9b98e", "mirror_lake
+ func dust_color(p: Vector3) -> Color: return Color(DUST.get(biome_at(p.x, p.z), "#d6ccac"))
+ var _aux: Image
+ var _shore: Image             # metres to open water * 16
++var _rock: Image              # for its alpha: where heather lies
++## Whether grass (1) or heather (2) may stand anywhere on a square of ground, by the same paint and water the grass
++## shader reads, and generously; 4 is always set, so that the answer is never 0.
++func turf(x: float, z: float, span: float) -> int:
++	if _aux == null or _shore == null: return 7
++	var w := _aux.get_width(); var k := float(w) / (HALF * 2.0); var most := 0.0
++	for j in range(maxi(int((z - 1.0 + HALF) * k) - 1, 0), mini(int((z + span + 1.0 + HALF) * k) + 1, w - 1) + 1):
++		for i in range(maxi(int((x - 1.0 + HALF) * k) - 1, 0), mini(int((x + span + 1.0 + HALF) * k) + 1, w - 1) + 1): most = maxf(most, _aux.get_pixel(i, j).r)
++	var bank := false; var n := _shore.get_width(); var s := float(n) / (HALF * 2.0)
++	for j in range(maxi(int((z - 1.0 + HALF) * s) - 1, 0), mini(int((z + span + 1.0 + HALF) * s) + 1, n - 1) + 1):
++		for i in range(maxi(int((x - 1.0 + HALF) * s) - 1, 0), mini(int((x + span + 1.0 + HALF) * s) + 1, n - 1) + 1):
++			if _shore.get_pixel(i, j).r * 15.94 < 16.0: bank = true
++	if bank:      # turf comes down to the water only on low ground
++		var lowest := INF; var high := -INF
++		for j in int(span / 2.0) + 2:
++			for i in int(span / 2.0) + 2: var h := _land(x - 1.0 + i * 2.0, z - 1.0 + j * 2.0); lowest = minf(lowest, h); high = maxf(high, h)
++		bank = high > 0.2 and lowest < 5.2
++	var heather: bool = _rock != null and most >= 0.02 or bank
++	if heather:
++		var any := false; var r := _rock.get_width(); var q := float(r) / (HALF * 2.0)
++		for j in range(maxi(int((z + HALF) * q) - 1, 0), mini(int((z + span + HALF) * q) + 1, r - 1) + 1):
++			for i in range(maxi(int((x + HALF) * q) - 1, 0), mini(int((x + span + HALF) * q) + 1, r - 1) + 1):
++				if _rock.get_pixel(i, j).a > 0.1: any = true
++		heather = any
++	return 4 + (1 if most >= 0.05 or bank else 0) + (2 if heather else 0)
+ ## How worn the ground is: 0 meadow, 1 middle of a path.
+ func trodden(x: float, z: float) -> float:
+ 	if x > Caves.EAST: return 0.42
+@@ -246,12 +274,14 @@ var movers: Array = []        # the same for people and the trader's cart: these
+ # ---- building the view ----
+ func _ready() -> void:
+ 	headless = DisplayServer.get_name() == "headless"
++	scatter = Packs.new(); add_child(scatter)
+ 	solids.append_array(Landmarks.solids(self)); _index_cliffs()
+ 	if headless: return
+ 	var ht := Image.create_from_data(1601, 1601, false, Image.FORMAT_RG8, h_raw); _tex.height = ImageTexture.create_from_image(ht)
+ 	for n in ["ground", "normal", "aux", "rock", "shore", "wood"]:
+ 		var im := Image.new(); im.load_png_from_buffer(FileAccess.get_file_as_bytes("res://assets/world/%s.bin" % n)); if n == "aux": _aux = im.duplicate(); _aux.convert(Image.FORMAT_RGB565)     # read for one value only: half the memory
+ 		if n == "shore": _shore = im.duplicate()
++		if n == "rock": _rock = im.duplicate(); _rock.convert(Image.FORMAT_LA8)     # only its alpha is asked for
+ 		if n == "normal": im.convert(Image.FORMAT_RG8)
+ 		im.generate_mipmaps(); _tex[n] = ImageTexture.create_from_image(im)
+ 	for n in ["rockp", "groundp", "clouds"]:
+@@ -262,12 +292,11 @@ func _ready() -> void:
+ 	for s in [2, 4, 8, 16]: _grids.append(_grid(s))
+ 	for s in [8, 16]: _super_mesh.append(_grid(s, 256.0))
+ 	_lod.resize(NC * NC); _lod.fill(255)
++	ground = Packs.new(); add_child(ground)
+ 	for c in NC * NC:
+-		var m := MeshInstance3D.new(); m.position = Vector3((c % NC) * CHUNK - HALF, 0, (c / NC) * CHUNK - HALF); m.material_override = _terrain_mat; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+ 		var lo := 999.0; var hi := -99.0
+-		for a in 9: for b in 9: var v := _h((c % NC) * 32 + a * 4, (c / NC) * 32 + b * 4); lo = minf(lo, v); hi = maxf(hi, v)
+-		if hi < -16.0: _chunks.append(null); m.free(); continue
+-		m.custom_aabb = AABB(Vector3(0, lo - 14, 0), Vector3(CHUNK, hi - lo + 24, CHUNK)); add_child(m); _chunks.append(m)
++		for i in 9: for j in 9: var v := _h((c % NC) * 32 + i * 4, (c / NC) * 32 + j * 4); lo = minf(lo, v); hi = maxf(hi, v)
++		_chunks.append(Vector2(lo - 14.0, hi + 10.0) if hi >= -16.0 else null)
+ 	_merge_far()
+ 	var falls := PackedVector4Array(); for q in meta.pools: if falls.size() < 3 and Towns.by_id(q.id).is_empty(): falls.append(Vector4(q.x, q.z, q.r, q.y))
+ 	for t in Towns.all(): if t.has("paved"): _terrain_mat.set_shader_parameter("paved", Vector3(t.x, t.z, float(t.r) + 6.0))
+@@ -282,13 +311,22 @@ func _ready() -> void:
+ func _merge_far() -> void:
+ 	_slod.resize(169); _slod.fill(255)
+ 	for s in 169:
+-		var box := AABB(); var any := false
++		var span := Vector2(INF, -INF)
+ 		for q in 16:
+ 			var x: int = (s % 13) * 4 + q % 4; var z: int = (s / 13) * 4 + q / 4
+ 			if x >= NC or z >= NC or _chunks[z * NC + x] == null: continue
+-			var b: AABB = _chunks[z * NC + x].custom_aabb; b.position += _chunks[z * NC + x].position; box = box.merge(b) if any else b; any = true
+-		if not any: _super.append(null); continue
+-		var m := MeshInstance3D.new(); m.position = Vector3((s % 13) * 256.0 - HALF, 0, (s / 13) * 256.0 - HALF); m.material_override = _terrain_mat; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; box.position -= m.position; m.custom_aabb = box; m.visible = false; add_child(m); _super.append(m)
++			span.x = minf(span.x, _chunks[z * NC + x].x); span.y = maxf(span.y, _chunks[z * NC + x].y)
++		_super.append(span if span.x < INF else null)
++## The land is one pack for each fineness: a tile is one copy of a flat grid, which the shader lifts.
++func _lay_ground() -> void:
++	ground.clear()
++	for s in 169:
++		if _super[s] != null and _slod[s] < 9: _lay(ground.pack("super%d" % _slod[s], _super_mesh[_slod[s]], _terrain_mat), s, s % 13, s / 13, 256.0, _super[s])
++	for c in NC * NC:
++		if _chunks[c] != null and _lod[c] < 9: _lay(ground.pack("tile%d" % _lod[c], _grids[_lod[c]], _terrain_mat), c, c % NC, c / NC, CHUNK, _chunks[c])
++func _lay(p: Packs.Pack, id: int, i: int, j: int, size: float, span: Vector2) -> void:
++	var x := i * size - HALF; var z := j * size - HALF
++	ground.put(p, id, Vector2(x + size * 0.5, z + size * 0.5), size * 0.7072, span.x, span.y, PackedFloat32Array([1, 0, 0, x, 0, 1, 0, 0, 0, 0, 1, z]))
+ func _mat(n: String) -> ShaderMaterial:
+ 	var m := ShaderMaterial.new(); m.shader = load("res://shaders/%s.gdshader" % n)
+ 	for k in _tex: m.set_shader_parameter(k + "_tex", _tex[k])
+@@ -479,59 +517,182 @@ func _build_weather() -> void:
+ func update_focus(p: Vector3) -> void:
+ 	focus = p
+ 	if headless: return
+-	RenderingServer.global_shader_parameter_set("player_pos", p)
++	RenderingServer.global_shader_parameter_set("player_pos", p); shader_pos = p
+ 	_water.position = Vector3(snappedf(p.x, 40), 0, snappedf(p.z, 40))
+ 	for k in _fx: _fx[k].global_position = p + Vector3(0, 13.0 if k != "motes" else 2.5, 0)
+-	if p.distance_squared_to(_last) > 64.0: _last = p; _stream()
++	if p.distance_squared_to(_last) > 64.0:
++		var jumped := p.distance_squared_to(_last) > 1600.0      # a door, an altar, a new start
++		_last = p; _stream()
++		if jumped: stream_all()
+ func _stream() -> void:
+-	var K: float = [0.7, 1.0, 1.4][Game.quality]
++	var K: float = [0.7, 1.0, 1.4][Game.quality]; var relay := false
+ 	for s in 169:
+ 		if _super[s] == null: continue
+ 		var e := maxf(absf((s % 13 + 0.5) * 256.0 - HALF - focus.x), absf((s / 13 + 0.5) * 256.0 - HALF - focus.z)) - 96.0; var l := 9 if e < 230.0 * K else (0 if e < 480.0 * K else 1)
+-		if l != _slod[s]:
+-			_slod[s] = l; _super[s].visible = l < 9
+-			if l < 9: _super[s].mesh = _super_mesh[l]
++		if l != _slod[s]: _slod[s] = l; relay = true
+ 	for c in NC * NC:
+ 		if _chunks[c] == null: continue
+ 		var big: bool = _slod[(c / NC / 4) * 13 + (c % NC) / 4] < 9
+-		if _chunks[c].visible == big: _chunks[c].visible = not big
+-		if big: continue
++		if big:
++			if _lod[c] != 9: _lod[c] = 9; relay = true
++			continue
+ 		var d := maxf(absf((c % NC + 0.5) * CHUNK - HALF - focus.x), absf((c / NC + 0.5) * CHUNK - HALF - focus.z))
+ 		var l := 0 if d < 110 * K else (1 if d < 230 * K else (2 if d < 480 * K else 3))
+ 		# from inside Hearthwall's walls the land behind the houses is half hidden: the next coarser grid serves
+ 		if l == 0 and Vector2(focus.x, focus.z - 360.0).length() < 40.0 and Vector2(maxf(0.0, absf((c % NC + 0.5) * CHUNK - HALF) - CHUNK * 0.5), maxf(0.0, absf((c / NC + 0.5) * CHUNK - HALF - 360.0) - CHUNK * 0.5)).length() > 20.0: l = 1
+-		if l != _lod[c]: _lod[c] = l; _chunks[c].mesh = _grids[l]
+-	var want := {}; var r := int(ceil((NEAR + 10) / CHUNK)); var cx := int((focus.x + HALF) / CHUNK); var cz := int((focus.z + HALF) / CHUNK)
+-	for j in range(cz - r, cz + r + 1): for i in range(cx - r, cx + r + 1): if i >= 0 and j >= 0 and i < NC and j < NC and Vector2(maxf(0.0, absf((i + 0.5) * CHUNK - HALF - focus.x) - CHUNK * 0.5), maxf(0.0, absf((j + 0.5) * CHUNK - HALF - focus.z) - CHUNK * 0.5)).length() < NEAR + 10.0: want[j * NC + i] = true
+-	for c in _near.keys(): if not want.has(c): _near[c].node.queue_free(); _near.erase(c)
+-	for c in want: if not _near.has(c): _near[c] = _make_props([c], false)
+-	var fw := {}; var F: float = prop_mat("far").get_shader_parameter("far_limit"); var sc := 256.0; var fr := int(ceil(F / sc)); var fx := int((focus.x + HALF) / sc); var fz := int((focus.z + HALF) / sc)
+-	for j in range(fz - fr, fz + fr + 1): for i in range(fx - fr, fx + fr + 1): if i >= 0 and j >= 0 and i < 13 and j < 13 and Vector2((i + .5) * sc - HALF - focus.x, (j + .5) * sc - HALF - focus.z).length() < F + 180: fw[j * 13 + i] = true
+-	for c in _far.keys(): if not fw.has(c): _far[c].node.queue_free(); _far.erase(c)
+-	for c in fw:
+-		if _far.has(c): continue
++		if l != _lod[c]: _lod[c] = l; relay = true
++	if relay: _lay_ground()
++	# what is to be seen now, and what is made ready a little further out, so that nothing is seen to appear
++	var want := {}; var ahead := {}; var R := NEAR + 10.0 + LEAD; var r := int(ceil(R / CHUNK)); var cx := int((focus.x + HALF) / CHUNK); var cz := int((focus.z + HALF) / CHUNK)
++	for j in range(cz - r, cz + r + 1):
++		for i in range(cx - r, cx + r + 1):
++			if i < 0 or j < 0 or i >= NC or j >= NC: continue
++			var d := Vector2(maxf(0.0, absf((i + 0.5) * CHUNK - HALF - focus.x) - CHUNK * 0.5), maxf(0.0, absf((j + 0.5) * CHUNK - HALF - focus.z) - CHUNK * 0.5)).length()
++			if d < R: ahead[j * NC + i] = d
++			if d < NEAR + 10.0: want[j * NC + i] = true
++	_bring(_near, ahead, want, false)
++	var fw := {}; var fa := {}; var F: float = prop_mat("far").get_shader_parameter("far_limit"); var sc := 256.0; var fr := int(ceil((F + 180 + LEAD) / sc)); var fx := int((focus.x + HALF) / sc); var fz := int((focus.z + HALF) / sc)
++	for j in range(fz - fr, fz + fr + 1):
++		for i in range(fx - fr, fx + fr + 1):
++			if i < 0 or j < 0 or i >= 13 or j >= 13: continue
++			var d := Vector2((i + .5) * sc - HALF - focus.x, (j + .5) * sc - HALF - focus.z).length()
++			if d < F + 180 + LEAD: fa[j * 13 + i] = d
++			if d < F + 180: fw[j * 13 + i] = true
++	_bring(_far, fa, fw, true)
++	_jobs.sort_custom(func(u, v): return u.d > v.d)      # the nearest last: it is taken first
++
++## Land arrives quietly: what is missing is written down and made a piece at a time, a little each frame.
++const LEAD := 48.0            # how much further out than it is seen a tile is made
++const PIECE_USEC := 1000      # what a frame spends on it, one piece at least
++var _jobs: Array = []         # {key, far, d, todo, at, by, all, node}
++func _bring(have: Dictionary, ahead: Dictionary, want: Dictionary, far: bool) -> void:
++	for c in have.keys():
++		if not ahead.has(c):
++			have[c].node.queue_free(); have.erase(c)
++			if far and scatter: scatter.drop_group(c)
++		else:
++			have[c].node.visible = want.has(c)
++			if far and scatter: scatter.show_group(c, want.has(c))
++	var coming := {}
++	for j in _jobs.duplicate():
++		if j.far != far: continue
++		if not ahead.has(j.key):
++			if j.node: j.node.queue_free()
++			if far and scatter: scatter.drop_group(j.key)
++			_jobs.erase(j)
++		else: j.d = ahead[j.key]; j.show = want.has(j.key); coming[j.key] = true
++	for c in ahead:
++		if have.has(c) or coming.has(c): continue
+ 		var cs := []
+-		for b in 4: for a in 4: var X: int = (c % 13) * 4 + a; var Z: int = (c / 13) * 4 + b; if X < NC and Z < NC: cs.append(Z * NC + X)
+-		_far[c] = _make_props(cs, true)
+-func _make_props(cs: Array, far: bool) -> Dictionary:
+-	var node := Node3D.new(); add_child(node); var by := {}; var all := []
++		if far:
++			for b in 4: for a in 4: var X: int = (c % 13) * 4 + a; var Z: int = (c / 13) * 4 + b; if X < NC and Z < NC: cs.append(Z * NC + X)
++		else: cs = [c]
++		var job := _job(c, cs, far); job.d = ahead[c]; job.show = want.has(c); _jobs.append(job)
++
++## How many tiles that should be in sight are not there yet (the walk in tools/perf.sh counts them).
++func late() -> int: return _jobs.filter(func(j): return j.show).size()
++## Makes pieces of the waiting land until the frame's share of time is used up.
++func stream_step(_dt := 0.0) -> void:
++	var t0 := Time.get_ticks_usec()
++	while not _jobs.is_empty():
++		var j: Dictionary = _jobs.back()
++		if _piece(j):
++			_jobs.pop_back(); _finish(j)
++		if Time.get_ticks_usec() - t0 >= PIECE_USEC: return
++## Everything waiting, at once: after a jump the picture is dark anyway.
++func stream_all() -> void:
++	while not _jobs.is_empty():
++		var j: Dictionary = _jobs.pop_back()
++		while not _piece(j): pass
++		_finish(j)
++
++func _finish(j: Dictionary) -> void:
++	j.node.visible = j.show; (_far if j.far else _near)[j.key] = {"node": j.node, "props": j.all}
++	if j.far and scatter: scatter.show_group(j.key, j.show)
++
++func _job(key: int, cs: Array, far: bool) -> Dictionary:
++	var todo: Array = []
+ 	for c in cs:
+-		for q in chunk_props(c):
+-			if far and not q.type in HAS_FAR and not q.type in MIDWAY and not (q.type in ["bush", "rock_b", "rock_c"] and biome_at(q.pos.x, q.pos.z) in DRESSED): continue
+-			var t: String = q.type
+-			# three habits of oak, one to each stretch of country: variety without another draw call in a tile
+-			if t == "oak": t = ["oak", "oak_b", "oak_c"][(int((q.pos.x + HALF) / 256.0) + 2 * int((q.pos.z + HALF) / 256.0)) % 3]
+-			if REGIONAL.has(t):
+-				var alt: Array = REGIONAL[t].get(biome_at(q.pos.x, q.pos.z), []); if not alt.is_empty(): t = alt[q.i % alt.size()]
+-			if not far: _litter(q, by)
+-			if not by.has(t): by[t] = []
+-			by[t].append(q); all.append(q)
+-		if not far: _lip(c, by); _poles(c, by); _roots(c, by)
+-	for t in by:
+-		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = prop_mesh(t + "_far" if far and ResourceLoader.exists("res://assets/props/%s_far.glb" % t) else t); mm.instance_count = by[t].size()
+-		for i in by[t].size(): var q: Dictionary = by[t][i]; q["mm"] = mm; q["mi"] = i; mm.set_instance_transform(i, _xf(q))
+-		var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.material_override = prop_mat("fbush" if far and (t in BUSHY or t in MIDWAY) else (("rock" if t.begins_with("rock_") else "") + ("far" if far else ("small" if t in SMALL and not t in MIDWAY and not (t in BUSHY and biome_at(by[t][0].pos.x, by[t][0].pos.z) in DRESSED) else "near")) + ("_still" if not t.begins_with("rock_") and _stony(t) else ""))); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if far or t in ["fern", "reeds", "flowerpatch", "drytuft", "scree", "marram", "moorgrass", "glowfrond", "drift"] or (Game.quality == 0 and t in SMALL) else GeometryInstance3D.SHADOW_CASTING_SETTING_ON; node.add_child(mi); watch(mi)
+-	return {"node": node, "props": all}
++		todo.append(["things", c])
++		if not far: todo.append(["lip", c]); todo.append(["poles", c]); todo.append(["roots", c])
++	todo.append(["sort", 0])
++	return {"key": key, "far": far, "todo": todo, "at": 0, "by": {}, "all": [], "node": null, "d": 0.0, "show": true}
++## One step of making a tile. True when the tile is complete.
++func _piece(j: Dictionary) -> bool:
++	var step: Array = j.todo[j.at]; j.at += 1; var by: Dictionary = j.by
++	match step[0]:
++		"things": _things(step[1], j.far, by, j.all)
++		"lip": _lip(step[1], by)
++		"poles": _poles(step[1], by)
++		"roots": _roots(step[1], by)
++		"sort":      # now the kinds are known: each loads its model, then stands up its copies, one piece apiece
++			j.node = Node3D.new(); j.node.visible = false; add_child(j.node)
++			for t in by:
++				var shape := _shape(t, j.far)
++				if not _meshes.has(shape): j.todo.append(["load", shape])
++				j.todo.append(["stand", t])
++			if j.far and scatter: scatter.show_group(j.key, false)      # not before the tile is whole
++		"load": _has_cards(prop_mesh(step[1]))
++		"stand": _stand(j.node, step[1], by[step[1]], j.far, j.key)
++	if j.at < j.todo.size(): return false
++	for q in j.all: if Game.P.harvest.has(str(q.i)): _set_prop(q, _xf(q))      # gathered while it was in the making
++	return true
++
++func _things(c: int, far: bool, by: Dictionary, all: Array) -> void:
++	for q in chunk_props(c):
++		if far and not q.type in HAS_FAR and not q.type in MIDWAY and not (q.type in ["bush", "rock_b", "rock_c"] and biome_at(q.pos.x, q.pos.z) in DRESSED): continue
++		var t: String = q.type
++		# three habits of oak, one to each stretch of country: variety without another draw call in a tile
++		if t == "oak": t = ["oak", "oak_b", "oak_c"][(int((q.pos.x + HALF) / 256.0) + 2 * int((q.pos.z + HALF) / 256.0)) % 3]
++		if REGIONAL.has(t):
++			var alt: Array = REGIONAL[t].get(biome_at(q.pos.x, q.pos.z), []); if not alt.is_empty(): t = alt[q.i % alt.size()]
++		if not far: _litter(q, by)
++		if not by.has(t): by[t] = []
++		by[t].append(q); all.append(q)
++var _far_shapes := {}         # kind -> the name of its model for the middle distance
++func _shape(t: String, far: bool) -> String:
++	if not far: return t
++	if not _far_shapes.has(t): _far_shapes[t] = t + "_far" if ResourceLoader.exists("res://assets/props/%s_far.glb" % t) else t
++	return _far_shapes[t]
++func _stand(node: Node3D, t: String, L: Array, far: bool, tile := -1) -> void:
++	if far: _strew(t, L, tile); return
++	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = prop_mesh(_shape(t, far)); mm.instance_count = L.size()
++	for i in L.size(): var q: Dictionary = L[i]; q["mm"] = mm; q["mi"] = i; mm.set_instance_transform(i, _xf(q))
++	var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.material_override = prop_mat(_dress(t, L, far)); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if far or t in ["fern", "reeds", "flowerpatch", "drytuft", "scree", "marram", "moorgrass", "glowfrond", "drift"] or (Game.quality == 0 and t in SMALL) else GeometryInstance3D.SHADOW_CASTING_SETTING_ON; node.add_child(mi); watch(mi)
++## Which material a kind wears.
++func _dress(t: String, L: Array, far: bool) -> String:
++	return "fbush" if far and (t in BUSHY or t in MIDWAY) else (("rock" if t.begins_with("rock_") else "") + ("far" if far else ("small" if t in SMALL and not t in MIDWAY and not (t in BUSHY and biome_at(L[0].pos.x, L[0].pos.z) in DRESSED) else "near")) + ("_still" if not t.begins_with("rock_") and _stony(t) else ""))
++## Far tiles have no nodes of their own: their copies go into one pack for each kind and material, by squares of 64 m.
++## Nothing there throws a shadow or ever stands between the lens and the Warden.
++func _strew(t: String, L: Array, tile: int) -> void:
++	var shape := _shape(t, true); var dress := _dress(t, L, true); var mesh := prop_mesh(shape); var key := shape + "|" + dress
++	var p := scatter.pack(key, mesh, prop_mat(dress))
++	if not p.node.has_meta("watched"): p.node.set_meta("watched", true); watch(p.node)      # wears what a tile's copies would wear
++	var box := mesh.get_aabb(); var reach := maxf(maxf(-box.position.x, box.end.x), maxf(-box.position.z, box.end.z)) * 1.42; var squares := {}
++	for q in L:
++		var c := clampi(int((q.pos.z + HALF) / CHUNK), 0, NC - 1) * NC + clampi(int((q.pos.x + HALF) / CHUNK), 0, NC - 1)
++		if not squares.has(c): squares[c] = []
++		squares[c].append(q)
++	for c in squares:
++		var here: Array = squares[c]; var data := PackedFloat32Array(); data.resize(here.size() * 12)
++		var low := 1e9; var high := -1e9; var wide := 0.0
++		for i in here.size():
++			var q: Dictionary = here[i]; var x := _xf(q); Packs.write(data, i * 12, x); q["fp"] = p; q["fc"] = c; q["fa"] = i
++			var sc: float = q.scale
++			low = minf(low, q.pos.y + (box.position.y - 1.0) * sc); high = maxf(high, q.pos.y + box.end.y * sc); wide = maxf(wide, reach * sc)
++		scatter.put(p, c, Vector2((c % NC + 0.5) * CHUNK - HALF, (c / NC + 0.5) * CHUNK - HALF), CHUNK * 0.72 + wide, low, high, data, tile)
++## Puts one prop where it now belongs, on its near tile and on its far one.
++func _set_prop(q: Dictionary, x: Transform3D) -> void:
++	if q.has("mm"): q.mm.set_instance_transform(q.mi, x)
++	if q.has("fp"): scatter.set_one(q.fp, q.fc, q.fa, x)
++## Is the land of this name anywhere on the tile?
++func _has_land(c: int, land: String) -> bool:
++	var want: int = meta.biomes.find(land)
++	var i0 := (c % NC) * 8; var j0 := (c / NC) * 8      # the chart of the lands has a square every 8 m
++	for j in range(j0, mini(j0 + 9, 401)):
++		for i in range(i0, mini(i0 + 9, 401)):
++			if biome_raw[j * 401 + i] == want: return true
++	return false
+ ## Stone and crystal never lean with the wind.
+ func _stony(t: String) -> bool:
+ 	for k in ["crystal", "coral", "cactus", "oreknob", "vent", "rock", "basalt", "shells", "driftwood", "charred", "deadtree", "bones", "charstump", "slabs", "mossroot", "moonstone", "mossstump", "slate", "fulgurite", "snowmound", "cairn", "scree", "fancoral", "geode", "menhir", "drift", "icespire", "pathroot"]:
+@@ -539,6 +700,7 @@ func _stony(t: String) -> bool:
+ 	return false
+ ## Poles with red cloth stand beside the roads over the snow, so that the way is never lost.
+ func _poles(c: int, by: Dictionary) -> void:
++	if not _has_land(c, "frostveil"): return
+ 	var x0 := (c % NC) * CHUNK - HALF; var z0 := (c / NC) * CHUNK - HALF
+ 	for j in 5:
+ 		for i in 5:
+@@ -552,6 +714,7 @@ func _poles(c: int, by: Dictionary) -> void:
+ 				break
+ ## Mossy roots of the old trees lie across the ways through the wood.
+ func _roots(c: int, by: Dictionary) -> void:
++	if not _has_land(c, "whisperwood"): return
+ 	var x0 := (c % NC) * CHUNK - HALF; var z0 := (c / NC) * CHUNK - HALF
+ 	for j in 3:
+ 		for i in 3:
+@@ -607,19 +770,21 @@ func _xf(q: Dictionary) -> Transform3D:
+ 	if Game.P.harvest.has(str(q.i)): return Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), q.pos - Vector3(0, 40, 0))
+ 	return Transform3D(Basis(Vector3.UP, q.rot).scaled(Vector3.ONE * q.scale), q.pos - Vector3(0, 0.05, 0))
+ func refresh_props() -> void:
+-	for d in [_near, _far]: for c in d: for q in d[c].props: q.mm.set_instance_transform(q.mi, _xf(q))
++	stream_all()
++	for d in [_near, _far]: for c in d: for q in d[c].props: _set_prop(q, _xf(q))
+ func hide_prop(i: Variant) -> void:
+ 	if i is String: caves.take_ore(i)
+ 	Game.P.harvest[str(i)] = Game.P.day
+-	for d in [_near, _far]: for c in d: for q in d[c].props: if q.i == i: q.mm.set_instance_transform(q.mi, _xf(q)); break
++	for d in [_near, _far]: for c in d: for q in d[c].props: if q.i == i: _set_prop(q, _xf(q)); break
+ func shake_prop(q: Dictionary) -> void:
+ 	if q.has("cave"): caves.shake(q); return
+-	if q.has("mm"): var tw := create_tween(); tw.tween_method(func(a: float): q.mm.set_instance_transform(q.mi, _xf(q) * Transform3D(Basis(Vector3.FORWARD, sin(a * 30.0) * 0.05 * (1.0 - a)))), 0.0, 1.0, 0.35)
++	if q.has("mm") or q.has("fp"): var tw := create_tween(); tw.tween_method(func(a: float): _set_prop(q, _xf(q) * Transform3D(Basis(Vector3.FORWARD, sin(a * 30.0) * 0.05 * (1.0 - a)))), 0.0, 1.0, 0.35)
+ 
+ var hour := -1.0               # a picture may be lit for another hour than the world is at
+ func _process(dt: float) -> void:
+ 	if headless: return
+ 	if main: _unhide()
++	stream_step(dt)
+ 	Game.adapt(dt)
+ 	_t += dt
+ 	var c: float = hour if hour >= 0.0 else Game.P.clock; var ang := (c - 0.25) * TAU; var alt := sin(ang); var day := smoothstep(-0.16, 0.10, alt); var gold := smoothstep(0.0, 0.75, 1.0 - absf(alt - 0.10) / 0.36)
+diff --git a/tools/same.sh b/tools/same.sh
+new file mode 100755
+index 0000000..8a959ab
+--- /dev/null
++++ b/tools/same.sh
+@@ -0,0 +1,50 @@
++#!/bin/bash
++# Does the picture stay the same? Thirteen fixed views with clock and wind stopped, compared pixel by pixel.
++#   tools/same.sh shots DIR            pictures of this checkout into DIR   (VIEWS="village fight" picks some)
++#   tools/same.sh diff OLD NEW [SHEET] mean difference and worst 32 x 32 patch per view; the three worst side by side
++#   tools/same.sh OLD_CHECKOUT OUT     both: pictures of the other checkout into OUT/old, of this one into OUT/new, then diff
++cd "$(dirname "$0")/.."
++shots() {
++	mkdir -p "$2"; local out v; out=$(cd "$2" && pwd)
++	for v in ${VIEWS:-village lantern wood border amber frost village_night lantern_night amber_night cellar deepwell fight herd}; do      # a fresh start each, so that no view leaks into the next
++		(cd "$1" && export XDG_DATA_HOME=$(mktemp -d) && VIEWS=$v timeout ${TIME:-150} xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --fixed-fps 30 --audio-driver Dummy --resolution ${RES:-1600x740} res://scenes/same.tscn -- "$out" x 2>&1 | grep -E 'SCRIPT|Parse|at:|beasts|ERROR: stalled' | grep -v -E 'vsync|cleanup|clear \(' | head -8; rm -rf "$XDG_DATA_HOME")
++	done
++}
++compare() {
++	python3 - "$1" "$2" "${3:-$2/diff.jpg}" <<'P'
++import sys, os
++import numpy as np
++from PIL import Image
++old, new, sheet = sys.argv[1:4]
++rows = []
++for f in sorted(os.listdir(old)):
++    if not f.endswith('.png') or not os.path.exists(os.path.join(new, f)): continue
++    a = np.asarray(Image.open(os.path.join(old, f)).convert('RGB'), np.float32); b = np.asarray(Image.open(os.path.join(new, f)).convert('RGB'), np.float32)
++    d = np.abs(a - b).mean(axis=2)
++    h, w = d.shape
++    p = d[:h // 32 * 32, :w // 32 * 32].reshape(h // 32, 32, w // 32, 32).mean(axis=(1, 3))
++    y, x = np.unravel_index(p.argmax(), p.shape)
++    rows.append((d.mean(), p.max(), f, x * 32, y * 32))
++    print('%-20s mean %6.3f  worst patch %6.2f at %d,%d' % (f[:-4], d.mean(), p.max(), x * 32, y * 32))
++rows.sort(key=lambda r: (-r[1], -r[0]))
++pics = []
++for r in rows[:3]:
++    a = Image.open(os.path.join(old, r[2])).convert('RGB'); b = Image.open(os.path.join(new, r[2])).convert('RGB')
++    diff = Image.fromarray(np.clip(np.abs(np.asarray(a, np.float32) - np.asarray(b, np.float32)) * 8, 0, 255).astype(np.uint8))
++    s = (a.width // 2, a.height // 2)
++    row = Image.new('RGB', (s[0] * 3 + 8, s[1]), (255, 0, 255))
++    for i, im in enumerate((a, b, diff)): row.paste(im.resize(s), (i * (s[0] + 4), 0))
++    pics.append(row)
++if pics:
++    out = Image.new('RGB', (pics[0].width, sum(p.height + 4 for p in pics)), (255, 0, 255)); y = 0
++    for p in pics: out.paste(p, (0, y)); y += p.height + 4
++    out.save(sheet, quality=92)
++    print('worst three (old, new, difference x8):', sheet, ' ', ', '.join(r[2][:-4] for r in rows[:3]))
++P
++}
++case "$1" in
++	shots) shots . "$2";;
++	diff) compare "$2" "$3" "$4";;
++	*) [ -d "$1" ] && [ -n "$2" ] || { head -6 "$0"; exit 2; }
++		shots "$1" "$2/old"; shots . "$2/new"; compare "$2/old" "$2/new";;
++esac
