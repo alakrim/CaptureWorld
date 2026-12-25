@@ -1653,6 +1653,366 @@
     "The leaning tower, north. I climbed it. To the top. With one hand.",
     "A shrine south where a frog talks. It only talks to me, though."
    ]
+  },
+  "wren": {
+   "name": "Wren",
+   "title": "rope maker",
+   "town": "galecrest",
+   "land": "stormcrest",
+   "service": "board",
+   "hello": "Shut the gate, hook the chain, good. I'm Wren. Don't step over that coil, step round it, round it! Lovely. What do you need?",
+   "small": [
+    "Check your knot, then check it again, then let somebody else check it.",
+    "Feel that. Run your thumb down it. Any fur? Good. Fur means bin it.",
+    "Never coil it wet. Hang it, turn it, hang it again.",
+    "Wind's up, so tie down your hat, your pack and anything small you love.",
+    "Don't listen to him about the old knot. Use the new knot. Watch my hands.",
+    "Forty arm lengths, mark the middle, mark it, or you'll be sorry halfway.",
+    "Eat before you climb! Not on the way up. Before.",
+    "Hold this end, walk backwards, keep going, keep going, stop."
+   ],
+   "waiting": "Quick, tell me: \"%s\", done or not done? If not, off you go.",
+   "knock": "Is somebody hanging off something? No? Then knock in daylight!",
+   "after": {
+    "t44": [
+     "Feel that! No fur, no flat bits. Now coil it. No, the other way round. There."
+    ]
+   },
+   "service_line": "Papers on the nail. Read it, take it, tie your boots, go.",
+   "hints": [
+    "Masts, south east! Stay off them when the sky's dark, stay off them when it's pale, just stay off.",
+    "North west the old road goes out over nothing. Walk the middle. The middle!",
+    "Go north east for red-hot ore from the sky. Gloves on before you touch."
+   ]
+  },
+  "bastian": {
+   "name": "Bastian",
+   "title": "old climber",
+   "town": "galecrest",
+   "land": "stormcrest",
+   "service": "none",
+   "hello": "New knot, she'll have told you. Rubbish. Bastian. I was up the Anvil before her mother was born.",
+   "small": [
+    "Forty arm lengths? I did it on twenty, and ten of those were frayed.",
+    "She says eat first. I never ate first in my life and I've been sick on the best ledges.",
+    "Boots! In my day we went up in one boot and a sock, and liked it.",
+    "That's not wind. I'll tell you when it's wind.",
+    "Nobody ties a knot like mine. Nobody has tried, is the thing.",
+    "My hip's from the north face. Don't let her say it's from the step.",
+    "Ravocks? I wrestled one. It was a small one. It was still a Ravock.",
+    "I could go up there this afternoon if I chose. I don't choose."
+   ],
+   "waiting": "Well, have you done that \"%s\"? I'd have had it done before breakfast.",
+   "knock": "I'm not asleep. I'm resting my eyes, which have seen more than yours.",
+   "after": {
+    "t45": [
+     "So it's still there. Told you. She said it'd have blown down. Go and tell her. Loudly."
+    ]
+   },
+   "service_line": "I don't make papers or rope. I know things. There's no charge, sadly for me.",
+   "hints": [
+    "The black nest, west south west. I've had my hand in it. Most of my hand.",
+    "North west of here, the old way markers. I set two of those. Three.",
+    "Big cave south south west that booms. Booms! I've slept in it."
+   ]
+  },
+  "halla": {
+   "name": "Halla",
+   "title": "saddler",
+   "town": "galecrest",
+   "land": "stormcrest",
+   "service": "saddler",
+   "hello": "Hello. Stand still a moment. ... Long leg, short in the back. I'm Halla. I make saddles.",
+   "small": [
+    "Measure it across, then measure it along, and write both down before you forget.",
+    "I like this bit. The holes all in a row, evenly spaced.",
+    "A hand and three fingers. Yesterday it was a hand and two. The beast has had a good week.",
+    "Good hide takes the oil slowly. You can watch it go in.",
+    "I did that stitch again. Nobody would have seen it, but I did it again.",
+    "Buckles come in two sizes, the wrong one and the one I've run out of.",
+    "It's quiet in the mornings. I get a lot of strap done.",
+    "The girth wants to be snug. You should get one finger under, not two."
+   ],
+   "waiting": "About \"%s\". Take your time. Has any of it been done?",
+   "knock": "Just a moment, I'm on a seam. ... Yes? It's rather late.",
+   "after": {
+    "t46": [
+     "That's good hide. Thick along the back, soft at the edge. I shall enjoy cutting it."
+    ]
+   },
+   "service_line": "Saddles and straps. I'll need to see the beast's middle.",
+   "hints": [
+    "There's a box at the foot of the masts, south east. The strap on it is mine. It was.",
+    "Prayer ropes south south west, up on a perch. About sixty arm lengths of climbing.",
+    "Cairn Camp is north west. A good deal further than the masts."
+   ]
+  },
+  "piet": {
+   "name": "Piet",
+   "title": "cook",
+   "town": "galecrest",
+   "land": "stormcrest",
+   "service": "cook",
+   "hello": "Come in, come in! Piet. Is something burning? Something's burning. Hold on!",
+   "small": [
+    "Barley soup! It was going to be barley soup. It's more of a barley crust now.",
+    "I put the pot on and went to see a man about a goat, and here we are.",
+    "Good news, only the bottom caught.",
+    "I've written POT on my hand. Now what did I write it for?",
+    "Lovely windy day for drying socks, if you can find where they land.",
+    "Did I salt this? I'll salt it. Did I salt it?",
+    "Somebody's left a perfectly good onion in my boot. Oh. Me.",
+    "Dumplings tonight. Probably. If I remember the flour."
+   ],
+   "waiting": "Ha! \"%s\"! How's it going? I'd forgotten all about it, so you're ahead of me.",
+   "knock": "Who's there? Is it the pot? It can't be the pot. Coming!",
+   "after": {},
+   "service_line": "Soup! Have it while it's soup.",
+   "hints": [
+    "South east's the camp by the masts. Good woman there, never burns a thing.",
+    "There's something shiny came down out of the sky north east. Wouldn't fit my pot.",
+    "A sled's cache way up north west in the snow. Tins, they say. I love a tin."
+   ],
+   "soup_done": "You've had a bowl! Or did I eat it? No, you did. Tomorrow.",
+   "bed": true
+  },
+  "ingrid": {
+   "name": "Ingrid",
+   "title": "beast keeper",
+   "town": "galecrest",
+   "land": "stormcrest",
+   "service": "breeder",
+   "hello": "Shh, she's just dropped off. That's Noodle. I'm Ingrid. Noodle's had a morning.",
+   "small": [
+    "Noodle ate half a glove. Not the thumb. She doesn't care for thumbs.",
+    "She sneezed twice at noon. I've put a blanket by.",
+    "Noodle likes the step where the sun gets. So that's her step.",
+    "I was going to tell you something. It was about Noodle.",
+    "Her left ear goes down when it's going to blow. Watch the ear.",
+    "Somebody said she's getting round. That's coat. It's mostly coat.",
+    "We don't go out in thunder, Noodle and me. We've discussed it.",
+    "Look at her feet. No, look. Have you ever seen feet?"
+   ],
+   "waiting": "Noodle wants to know about \"%s\". Well, I do. She's asleep.",
+   "knock": "You'll wake her! What is it? Is it about Noodle?",
+   "after": {
+    "t47": [
+     "Look, she's sniffing him. She likes him! She's sat on him. That means she likes him."
+    ]
+   },
+   "service_line": "I can help you with a young one. Noodle will have opinions.",
+   "hints": [
+    "Noodle found a black nest west south west. She didn't care for it.",
+    "There's a ledge south south west with ropes and ribbons. Noodle ate a ribbon.",
+    "Thunder cave down that way too, south south west. We don't go."
+   ]
+  },
+  "tuck": {
+   "name": "Tuck",
+   "title": "girl",
+   "town": "galecrest",
+   "land": "stormcrest",
+   "service": "none",
+   "hello": "Bet you can't jump from that rock to that rock. I did. Look at my knee. I'm Tuck.",
+   "small": [
+    "This scab's nearly ready. Want to see it come off?",
+    "Dare you to lick the chain when it's cold.",
+    "I've got three scabs and one is shaped like a fish.",
+    "Wren says don't. So I did it when she was coiling.",
+    "First one to the flag! Go! You're not even going.",
+    "Do Wardens have to do dares? You have to if I say.",
+    "I fell off the goat shed. On purpose, the second bit.",
+    "Bastian says he jumped a gap as big as a house. He can't get off his stool."
+   ],
+   "waiting": "Did you do \"%s\"? Bet you were too scared.",
+   "knock": "Is it a dare? If it's not a dare I'm in bed.",
+   "after": {},
+   "service_line": "I don't sell stuff. I swap dares.",
+   "hints": [
+    "Dare you to touch the masts. South east. When it's crackling. No, don't, Mum'd know it was me.",
+    "There's a black nest west-ish, down south a bit. Dare you to look in.",
+    "The broken road north west goes to nothing. I stood right at the end. Nearly."
+   ]
+  },
+  "volta": {
+   "name": "Volta",
+   "title": "watcher",
+   "town": "mast_camp",
+   "land": "stormcrest",
+   "service": "board",
+   "hello": "One moment. ... Cloud base about four hundred. Right. I'm Volta. I watch the masts. You were saying?",
+   "small": [
+    "Pressure's down two marks since noon. Hold on. No, it's a bird.",
+    "The third mast hums a half tone lower before rain.",
+    "I logged seventeen strikes last night. Sixteen. One was a lantern.",
+    "Excuse me. ... Yes. That anvil shape. Carry on.",
+    "Charged beasts come down roughly an hour after the first flash, not before.",
+    "I did have a sandwich. I don't know when. It's gone.",
+    "Wind backing west, seven knots or eight. What did you ask me?",
+    "If your hair lifts, crouch. Don't lie flat. Crouch."
+   ],
+   "waiting": "Your paper, \"%s\". Is it, sorry, was that thunder? Is it complete?",
+   "knock": "If this isn't weather, it's a bad time. Is it weather?",
+   "after": {
+    "t48": [
+     "Readings agree with mine to within a mark. That's very good. Look, a mare's tail."
+    ]
+   },
+   "service_line": "Papers are under the copper roof. Under the stone, so they stay.",
+   "hints": [
+    "The masts themselves, south east, a short walk. Not today. Possibly Thursday.",
+    "Galecrest is north west. Wet in the mornings, I'd take the upper path.",
+    "Something metal fell north north east some years back. It still draws strikes."
+   ]
+  },
+  "orla": {
+   "name": "Orla",
+   "title": "tent keeper",
+   "town": "mast_camp",
+   "land": "stormcrest",
+   "service": "cook",
+   "hello": "Come in, love, wipe off. I'm Orla. I'm on a sleeve, so don't mind the needles.",
+   "small": [
+    "My sister Bett knits tighter than me. Always has. You could carry water in her socks.",
+    "Knit two, purl two. Bett does three and three, to be different.",
+    "She wrote that her roof leaks. She writes that every autumn.",
+    "This is for her boy. He'll have grown past it by the time it's done.",
+    "Bett would have put more salt in. Bett puts salt in tea.",
+    "I dropped a stitch ten rows back. I'm choosing not to know.",
+    "Volta wears the scarf I made. Both ends tucked, the wrong way.",
+    "When we were small she had the bed by the window, and she still mentions it, as if I had a choice."
+   ],
+   "waiting": "Did you get round to \"%s\", love? Bett never gets round to anything.",
+   "knock": "Is that Bett? No, she'd never walk this far. Who is it?",
+   "after": {},
+   "service_line": "There's stew, and a cot if your legs have gone.",
+   "hints": [
+    "Town's up north west. Bett stayed there once and complained of the chains.",
+    "South west there's ropes tied on a high ledge. I'd send Bett.",
+    "Down by the masts, south south east, people have left a box. I left a sock."
+   ],
+   "soup_done": "One bowl, love. There's Volta to feed yet.",
+   "bed": true
+  },
+  "orrin": {
+   "name": "Orrin",
+   "title": "warden",
+   "town": "cairn_camp",
+   "land": "frostveil",
+   "service": "board",
+   "hello": "Evening. Or morning. Orrin. Any news from below?",
+   "small": [
+    "What are they saying down in Galecrest?",
+    "I've written up the log. Not much to put in it.",
+    "Did you pass anybody on the path? How did they look?",
+    "Tired. That's all it is.",
+    "Fog till noon, clear after. Same as the last three days.",
+    "Is the bridge at Lanternford still sound, do you know? I heard it wasn't.",
+    "One sighting since the new moon. A tail, mostly.",
+    "I'll sleep when the relief comes. There isn't a relief."
+   ],
+   "waiting": "You've got \"%s\", haven't you? Any news on it?",
+   "knock": "I'm awake. Is someone hurt? No? Sit down, then, and tell me something.",
+   "after": {
+    "t55": [
+     "The page is nearly full. I'll have to turn it. Thank you."
+    ]
+   },
+   "service_line": "Papers are under the flags. Take what suits you.",
+   "hints": [
+    "Old way markers, just south south east. Count them on the way down.",
+    "Seventh cairn's north north east. Someone's cut letters in it.",
+    "Sled left out west south west, since the big storm. I've not had the time."
+   ]
+  },
+  "signe": {
+   "name": "Signe",
+   "title": "fire keeper",
+   "town": "cairn_camp",
+   "land": "frostveil",
+   "service": "cook",
+   "hello": "Fire's lit. Signe. Don't thank me, sit.",
+   "small": [
+    "Thirty-one logs.",
+    "Thirty. Someone's cold.",
+    "That's green wood. Who brought green wood? Oh, the wind.",
+    "Orrin asks for news. I ask for kindling.",
+    "Stir it or don't.",
+    "Snow in the porridge. Call it milk.",
+    "Two nights a log if you sit close. You won't.",
+    "He says he's not tired. He's asleep while he says it."
+   ],
+   "waiting": "\"%s\". Well?",
+   "knock": "Knocking lets the heat out.",
+   "after": {},
+   "service_line": "One bowl. One blanket. Both warm enough.",
+   "hints": [
+    "Snowhold, north north west. Beds with sides.",
+    "Broken road's south south east. Don't.",
+    "Ice with a room in it, north north east."
+   ],
+   "soup_done": "Had yours. Pot's counted too.",
+   "bed": true
+  },
+  "mote": {
+   "name": "Mote",
+   "title": "lamp runner",
+   "town": "stair_camp",
+   "land": "hollow_deep",
+   "service": "lamps",
+   "hello": "... Yes. You asked if I was here. I am. Mote.",
+   "small": [
+    "The third lamp is older than the others.",
+    "You asked about the water. Blue, mostly.",
+    "I counted the steps. Then they counted differently.",
+    "... Oh. Supper. Yes, I had it, when you said.",
+    "Something down there hums in threes.",
+    "I like the dark between two lamps. It isn't very big.",
+    "Your shoes make a different noise from his.",
+    "Tomorrow was quiet. I mean yesterday."
+   ],
+   "waiting": "\"%s\". ... You asked me something too. No. That was me.",
+   "knock": "... Come in. No, you're outside. Come in.",
+   "after": {
+    "t56": [
+     "They're lit. I saw from here. ... You're welcome. You hadn't said it yet."
+    ]
+   },
+   "service_line": "I can light the way to places you've stood.",
+   "hints": [
+    "West of here there's a gap in the wall. ... It breathes. Slightly.",
+    "The singing crystals are south. They stop when you do.",
+    "East south east there's water with no bottom I've found."
+   ]
+  },
+  "garrick": {
+   "name": "Garrick",
+   "title": "mender",
+   "town": "stair_camp",
+   "land": "hollow_deep",
+   "service": "cook",
+   "hello": "HELLO THERE! Garrick! Got to keep it loud or the quiet gets ideas. Hm-hm-hmm. Soup?",
+   "small": [
+    "Hm-tum-tiddle. That's a buckle done. Hm-tum.",
+    "SPOON! I drop it on purpose some nights, just to hear something.",
+    "Talk up! Whisper down here and you never stop whispering.",
+    "I mend pots, straps, lamp hooks and one tent, over and over, the tent.",
+    "Sing with me! You don't know it. Nor do I, I'm making it.",
+    "Mote and I had a lovely chat on Sunday. He answered on Monday.",
+    "Bang! Good. That's the dent out.",
+    "I'd give a week of dinners for a cockerel."
+   ],
+   "waiting": "HOW'S \"%s\"? Tell it to me big!",
+   "knock": "WHO'S THERE? Oh, thank goodness, somebody with a voice!",
+   "after": {},
+   "service_line": "Stew and a bedroll! I'll hum you off.",
+   "hints": [
+    "The big stair's right there, south west! I shout down it of a morning.",
+    "Forge City's up north! Now there's a racket. Lovely racket.",
+    "Ringed mushrooms south of here. I sang to them. Nothing."
+   ],
+   "soup_done": "YOU'VE HAD IT! I watched! Hm-hm. Tomorrow!",
+   "bed": true
   }
  },
  "strangers": {
@@ -2730,6 +3090,198 @@
    {
     "mood": "proud",
     "line": "That's my eel trap design they're all using."
+   }
+  ],
+  "galecrest": [
+   {
+    "mood": "busy",
+    "line": "Roof chain's slack, can't stop."
+   },
+   {
+    "mood": "busy",
+    "line": "Goats up, washing in, then we'll see."
+   },
+   {
+    "mood": "busy",
+    "line": "Out the way, this flag pole's longer than it looks."
+   },
+   {
+    "mood": "friendly",
+    "line": "Walk close to the wall when it gusts."
+   },
+   {
+    "mood": "friendly",
+    "line": "You'll want thicker socks than those by tonight."
+   },
+   {
+    "mood": "friendly",
+    "line": "Come and sit in the lee, it's the only quiet spot."
+   },
+   {
+    "mood": "friendly",
+    "line": "Heading up? Tell somebody first. Tell me, if you like."
+   },
+   {
+    "mood": "grumpy",
+    "line": "That gate. Were you born in a field?"
+   },
+   {
+    "mood": "grumpy",
+    "line": "I've had that flag slapping my window since midnight."
+   },
+   {
+    "mood": "grumpy",
+    "line": "Climbers. All elbows and no coin."
+   },
+   {
+    "mood": "shy",
+    "line": "The wind took what I was going to say."
+   },
+   {
+    "mood": "shy",
+    "line": "Oh, you're the one. Hello. That's all."
+   },
+   {
+    "mood": "shy",
+    "line": "I'll just hold my hat and look over there."
+   },
+   {
+    "mood": "chatty",
+    "line": "My sister married a man from down in the Vale and she says it's so still there that a candle stands straight up, outdoors, and I don't believe a word."
+   },
+   {
+    "mood": "chatty",
+    "line": "We lost a sheet last week and found it on the third chimney along, and the woman there had already hemmed it."
+   },
+   {
+    "mood": "chatty",
+    "line": "I've got a chilblain on the same toe as last year, you'd think it'd try another one."
+   },
+   {
+    "mood": "bored",
+    "line": "Too windy to go up. Again."
+   },
+   {
+    "mood": "bored",
+    "line": "I've been braiding the same cord all day."
+   },
+   {
+    "mood": "worried",
+    "line": "He said he'd be down by dark."
+   },
+   {
+    "mood": "worried",
+    "line": "That slate's working loose right over the door."
+   },
+   {
+    "mood": "proud",
+    "line": "My chains. Not one roof lost in seven winters."
+   },
+   {
+    "mood": "proud",
+    "line": "I've been to the top twice. Write that down."
+   }
+  ],
+  "mast_camp": [
+   {
+    "mood": "busy",
+    "line": "Got to get these copper strips down before it flashes."
+   },
+   {
+    "mood": "friendly",
+    "line": "Dry patch under the lean-to, help yourself."
+   },
+   {
+    "mood": "grumpy",
+    "line": "If she says hold on one more time."
+   },
+   {
+    "mood": "shy",
+    "line": "I'm only stopping till the sky clears."
+   },
+   {
+    "mood": "chatty",
+    "line": "I came up to sell wicks and it's been three days of weather, and I've eaten most of what I'd have traded."
+   },
+   {
+    "mood": "bored",
+    "line": "Waiting for lightning. That's the work."
+   },
+   {
+    "mood": "worried",
+    "line": "My fillings are buzzing."
+   },
+   {
+    "mood": "proud",
+    "line": "Counted a double strike. Volta missed it."
+   }
+  ],
+  "cairn_camp": [
+   {
+    "mood": "busy",
+    "line": "Flags to re-tie before dusk."
+   },
+   {
+    "mood": "friendly",
+    "line": "Get behind the stones, out of it."
+   },
+   {
+    "mood": "grumpy",
+    "line": "Count the logs, count the logs."
+   },
+   {
+    "mood": "shy",
+    "line": "Just passing, me. Slowly."
+   },
+   {
+    "mood": "chatty",
+    "line": "I set out from Snowhold this morning meaning to be in Galecrest by night and my feet had other ideas about a mile back."
+   },
+   {
+    "mood": "bored",
+    "line": "Watched one cloud for an hour."
+   },
+   {
+    "mood": "worried",
+    "line": "My toes have gone quiet."
+   },
+   {
+    "mood": "proud",
+    "line": "Came up from the masts in one go."
+   }
+  ],
+  "stair_camp": [
+   {
+    "mood": "busy",
+    "line": "Lamp oil to carry, no chatting."
+   },
+   {
+    "mood": "friendly",
+    "line": "Stay inside the light and you'll be fine."
+   },
+   {
+    "mood": "grumpy",
+    "line": "If he hums that again."
+   },
+   {
+    "mood": "shy",
+    "line": "I keep my voice small down here."
+   },
+   {
+    "mood": "chatty",
+    "line": "My brother came down for one afternoon to sell string and he's been here since harvest because he says he can't face the stairs."
+   },
+   {
+    "mood": "bored",
+    "line": "Same dark as this morning, if it was morning."
+   },
+   {
+    "mood": "worried",
+    "line": "Did that echo come back twice?"
+   },
+   {
+    "mood": "proud",
+    "line": "Three days without a lamp going out. My trimming."
    }
   ]
  },
@@ -3833,6 +4385,216 @@
     [
      "A",
      "Couldn't hear. But she started."
+    ]
+   ]
+  ],
+  "galecrest": [
+   [
+    [
+     "A",
+     "Is it going to blow?"
+    ],
+    [
+     "B",
+     "Bastian says no."
+    ],
+    [
+     "A",
+     "I'll fetch the washing, then."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Piet's doing dumplings."
+    ],
+    [
+     "B",
+     "Did he say when?"
+    ],
+    [
+     "A",
+     "He says he'll remember."
+    ]
+   ],
+   [
+    [
+     "A",
+     "How's Noodle?"
+    ],
+    [
+     "B",
+     "Don't ask unless you've got an hour."
+    ]
+   ],
+   [
+    [
+     "A",
+     "My ears are cold."
+    ],
+    [
+     "B",
+     "Where's your hat?"
+    ],
+    [
+     "A",
+     "Somewhere towards the Anvil."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Tuck's eaten a dare."
+    ],
+    [
+     "B",
+     "Eaten one?"
+    ],
+    [
+     "A",
+     "It was a beetle."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Wren and the old man are at it."
+    ],
+    [
+     "B",
+     "Knots?"
+    ],
+    [
+     "A",
+     "Which end of a rope is the front."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Halla measured my dog."
+    ],
+    [
+     "B",
+     "Why?"
+    ],
+    [
+     "A",
+     "I didn't like to ask. She looked so happy."
+    ]
+   ]
+  ],
+  "mast_camp": [
+   [
+    [
+     "A",
+     "Stew's ready."
+    ],
+    [
+     "B",
+     "One moment."
+    ],
+    [
+     "A",
+     "It's been ready a while."
+    ],
+    [
+     "B",
+     "Yes. Hold on."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Who's the scarf for?"
+    ],
+    [
+     "B",
+     "My sister."
+    ],
+    [
+     "A",
+     "Does she like blue?"
+    ],
+    [
+     "B",
+     "No."
+    ]
+   ]
+  ],
+  "cairn_camp": [
+   [
+    [
+     "A",
+     "Any news?"
+    ],
+    [
+     "B",
+     "No."
+    ],
+    [
+     "A",
+     "Nothing at all?"
+    ],
+    [
+     "B",
+     "A log fell over."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Are you asleep?"
+    ],
+    [
+     "B",
+     "No."
+    ],
+    [
+     "A",
+     "Your eyes are shut."
+    ],
+    [
+     "B",
+     "Smoke."
+    ]
+   ]
+  ],
+  "stair_camp": [
+   [
+    [
+     "A",
+     "MOTE! SUPPER!"
+    ],
+    [
+     "B",
+     "..."
+    ],
+    [
+     "A",
+     "SUPPER!"
+    ],
+    [
+     "B",
+     "Yes. You're welcome."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Did you hear that?"
+    ],
+    [
+     "B",
+     "That was me."
+    ],
+    [
+     "A",
+     "Before you."
+    ],
+    [
+     "B",
+     "Oh. No, then."
     ]
    ]
   ]
@@ -5470,6 +6232,286 @@
      }
     }
    }
+  ],
+  "galecrest": [
+   {
+    "id": "gc01",
+    "text": "Skirl practising on hats. Four of them, soon, I am on my last hat.",
+    "from": "a man with one hat",
+    "type": "defeat",
+    "target": "skirl",
+    "count": 4,
+    "ground": "sc_gale",
+    "level": 23,
+    "reward": {
+     "xp": 620,
+     "items": {
+      "salve": 5
+     }
+    }
+   },
+   {
+    "id": "gc02",
+    "text": "Fibre for rope. Twenty. Long and dry. Count before you bring it!",
+    "from": "Wren",
+    "type": "gather",
+    "target": "fibre",
+    "count": 20,
+    "ground": "",
+    "level": 22,
+    "reward": {
+     "xp": 560,
+     "items": {
+      "stone_carved": 3
+     }
+    }
+   },
+   {
+    "id": "gc03",
+    "text": "Static wool wanted, six hanks. Wrap it in something or you will find out why.",
+    "from": "a knitter",
+    "type": "gather",
+    "target": "static_wool",
+    "count": 6,
+    "ground": "",
+    "level": 23,
+    "reward": {
+     "xp": 620,
+     "items": {
+      "deep_salve": 2
+     }
+    }
+   },
+   {
+    "id": "gc04",
+    "text": "Kettlit sitting on the path and snapping. Four need moving.",
+    "from": "the goat man",
+    "type": "defeat",
+    "target": "kettlit",
+    "count": 4,
+    "ground": "sc_gale",
+    "level": 24,
+    "reward": {
+     "xp": 660,
+     "items": {
+      "trail_stew": 4
+     }
+    }
+   },
+   {
+    "id": "gc05",
+    "text": "One Flurra, for company for my mother. A quiet one.",
+    "from": "a daughter",
+    "type": "capture",
+    "target": "flurra",
+    "count": 1,
+    "ground": "sc_gale",
+    "level": 23,
+    "reward": {
+     "xp": 640,
+     "items": {
+      "honey_comb": 4
+     }
+    }
+   },
+   {
+    "id": "gc06",
+    "text": "Tough hide, five. No holes. I do check.",
+    "from": "Halla",
+    "type": "gather",
+    "target": "tough_hide",
+    "count": 5,
+    "ground": "",
+    "level": 24,
+    "reward": {
+     "xp": 650,
+     "items": {
+      "cloth": 4
+     }
+    }
+   },
+   {
+    "id": "gc07",
+    "text": "Hollopip throwing stones at the lower roofs. Five.",
+    "from": "the roof chainer",
+    "type": "defeat",
+    "target": "hollopip",
+    "count": 5,
+    "ground": "sc_gale",
+    "level": 25,
+    "reward": {
+     "xp": 700,
+     "items": {
+      "stone_carved": 4
+     }
+    }
+   },
+   {
+    "id": "gc08",
+    "text": "Please walk a beast past our window and give it something. She likes that. So do I.",
+    "from": "Ingrid",
+    "type": "feed",
+    "target": "any",
+    "count": 3,
+    "ground": "",
+    "level": 22,
+    "reward": {
+     "xp": 500,
+     "items": {
+      "sweet_berry": 8
+     }
+    }
+   }
+  ],
+  "mast_camp": [
+   {
+    "id": "mc01",
+    "text": "Vashqar below the slopes after dark. Two. For the peace of the camp.",
+    "from": "Volta",
+    "type": "defeat",
+    "target": "vashqar",
+    "count": 2,
+    "ground": "sc_mast",
+    "level": 18,
+    "reward": {
+     "xp": 520,
+     "items": {
+      "deep_salve": 2
+     }
+    }
+   },
+   {
+    "id": "mc02",
+    "text": "Wool, love, any you can spare. I'll say five.",
+    "from": "Orla",
+    "type": "gather",
+    "target": "static_wool",
+    "count": 5,
+    "ground": "",
+    "level": 16,
+    "reward": {
+     "xp": 420,
+     "items": {
+      "trail_stew": 3
+     }
+    }
+   },
+   {
+    "id": "mc03",
+    "text": "One Skarne, watched at close quarters. Bond it and bring it past.",
+    "from": "a bird counter",
+    "type": "capture",
+    "target": "skarne",
+    "count": 1,
+    "ground": "sc_mast",
+    "level": 17,
+    "reward": {
+     "xp": 480,
+     "items": {
+      "stone_carved": 3
+     }
+    }
+   }
+  ],
+  "cairn_camp": [
+   {
+    "id": "cc01",
+    "text": "Furrowmaw ploughed up the path. Three, moved along. Gently if they'll have it.",
+    "from": "Orrin",
+    "type": "defeat",
+    "target": "furrowmaw",
+    "count": 3,
+    "ground": "fv_cairn",
+    "level": 31,
+    "reward": {
+     "xp": 920,
+     "items": {
+      "deep_salve": 2
+     }
+    }
+   },
+   {
+    "id": "cc02",
+    "text": "Kindling. Fibre, fifteen.",
+    "from": "Signe",
+    "type": "gather",
+    "target": "fibre",
+    "count": 15,
+    "ground": "",
+    "level": 29,
+    "reward": {
+     "xp": 700,
+     "items": {
+      "trail_stew": 3
+     }
+    }
+   },
+   {
+    "id": "cc03",
+    "text": "A Rimeburr for the log. The warden needs one seen close.",
+    "from": "Orrin",
+    "type": "capture",
+    "target": "rimeburr",
+    "count": 1,
+    "ground": "fv_cairn",
+    "level": 30,
+    "reward": {
+     "xp": 850,
+     "items": {
+      "stone_carved": 4
+     }
+    }
+   }
+  ],
+  "stair_camp": [
+   {
+    "id": "st01",
+    "text": "Somnyx fanning me to sleep on watch! THREE of them, off the stair!",
+    "from": "Garrick",
+    "type": "defeat",
+    "target": "somnyx",
+    "count": 3,
+    "ground": "hd_stair",
+    "level": 49,
+    "reward": {
+     "xp": 2200,
+     "items": {
+      "stone_runed": 2
+     }
+    }
+   },
+   {
+    "id": "st02",
+    "text": "Light dust. Eight. For the lamps. ... Please.",
+    "from": "Mote",
+    "type": "gather",
+    "target": "light_dust",
+    "count": 8,
+    "ground": "",
+    "level": 46,
+    "reward": {
+     "xp": 1900,
+     "items": {
+      "deep_salve": 4
+     }
+    }
+   },
+   {
+    "id": "st03",
+    "text": "One Lumivra, to follow home if the lamps go out. Bond it kindly.",
+    "from": "a cave mapper",
+    "type": "capture",
+    "target": "lumivra",
+    "count": 1,
+    "ground": "hd_stair",
+    "level": 50,
+    "reward": {
+     "xp": 2500,
+     "items": {
+      "stone_runed": 3
+     }
+    }
+   }
   ]
  },
  "quests": [
@@ -6931,6 +7973,253 @@
    "main": false,
    "level": 29,
    "done": "All your fingers? Sit. You're having broth whether you like broth or not."
+  },
+  {
+   "id": "t44",
+   "name": "New Rope",
+   "giver": "wren",
+   "intro": "Old rope goes, new rope comes, that's the rule. Fibre first, lots, then resin for the ends, then walk the end of the old one down to Mast Camp. Off!",
+   "steps": [
+    {
+     "type": "gather",
+     "target": "fibre",
+     "count": 24,
+     "text": "Gather fibre for a new rope"
+    },
+    {
+     "type": "gather",
+     "target": "resin",
+     "count": 6,
+     "text": "Fetch resin for the rope ends"
+    },
+    {
+     "type": "place",
+     "target": "mast_camp",
+     "count": 1,
+     "text": "Take the old line down to Mast Camp"
+    }
+   ],
+   "reward": {
+    "xp": 1800,
+    "items": {
+     "stone_carved": 5,
+     "trail_stew": 4
+    }
+   },
+   "after": null,
+   "main": false,
+   "level": 22,
+   "done": "Done, done and done. You tie a bad knot but you walk fast."
+  },
+  {
+   "id": "t45",
+   "name": "Still Standing",
+   "giver": "bastian",
+   "intro": "I put a marker up where the old road gives out. Over the drop. She says it's blown down. Go and look. And clear the Ravocks off the crag, I'd do it, only my hip.",
+   "steps": [
+    {
+     "type": "landmark",
+     "target": "sc_bridge",
+     "count": 1,
+     "text": "Walk to the end of the Broken Sky Road"
+    },
+    {
+     "type": "defeat",
+     "target": "ravock",
+     "count": 3,
+     "text": "Drive off three Ravock"
+    }
+   ],
+   "reward": {
+    "xp": 2800,
+    "items": {
+     "stone_runed": 3,
+     "deep_salve": 4
+    }
+   },
+   "after": "t44",
+   "main": false,
+   "level": 29,
+   "done": "Ha! Sit down. Sit. I want to hear about the Ravocks, so I can tell you what you did wrong."
+  },
+  {
+   "id": "t46",
+   "name": "A Proper Saddle",
+   "giver": "halla",
+   "intro": "I'd like to make one from the start. Hide, six pieces, two ingots for the buckles, and cloth for the pad. Then I'll show you how it goes together.",
+   "steps": [
+    {
+     "type": "gather",
+     "target": "tough_hide",
+     "count": 6,
+     "text": "Bring six pieces of tough hide"
+    },
+    {
+     "type": "gather",
+     "target": "ingot",
+     "count": 2,
+     "text": "Bring two ingots for buckles"
+    },
+    {
+     "type": "craft",
+     "target": "saddle",
+     "count": 1,
+     "text": "Make a beast saddle"
+    }
+   ],
+   "reward": {
+    "xp": 2100,
+    "items": {
+     "stone_runed": 2,
+     "honey_comb": 5
+    }
+   },
+   "after": null,
+   "main": false,
+   "level": 24,
+   "done": "Look how it sits. No rubbing anywhere. ... I'm very pleased with that."
+  },
+  {
+   "id": "t47",
+   "name": "A Friend for Noodle",
+   "giver": "ingrid",
+   "intro": "Noodle's been sighing. I think she wants somebody. A Gustle, maybe, they're gentle. Bring one, and feed it, so it's full when it meets her. She doesn't share.",
+   "steps": [
+    {
+     "type": "capture",
+     "target": "gustle",
+     "count": 1,
+     "text": "Bond with a Gustle"
+    },
+    {
+     "type": "feed",
+     "target": "any",
+     "count": 5,
+     "text": "Feed your beasts until they are full"
+    }
+   ],
+   "reward": {
+    "xp": 1900,
+    "items": {
+     "stone_carved": 6,
+     "sweet_berry": 10
+    }
+   },
+   "after": null,
+   "main": false,
+   "level": 23,
+   "done": "He can have the second blanket. She's got the first. She's got the third too."
+  },
+  {
+   "id": "t48",
+   "name": "Second Opinion",
+   "giver": "volta",
+   "intro": "I need a second set of eyes on the masts. Walk under them and tell me whether they hum. Then gather six feathers, for the wind vanes. Sorry, is that drizzle?",
+   "steps": [
+    {
+     "type": "landmark",
+     "target": "sc_masts",
+     "count": 1,
+     "text": "Stand under the Humming Masts"
+    },
+    {
+     "type": "gather",
+     "target": "feather",
+     "count": 6,
+     "text": "Gather six feathers for the vanes"
+    },
+    {
+     "type": "place",
+     "target": "galecrest",
+     "count": 1,
+     "text": "Take the readings up to Galecrest"
+    }
+   ],
+   "reward": {
+    "xp": 1300,
+    "items": {
+     "stone_carved": 4,
+     "salve": 5
+    }
+   },
+   "after": null,
+   "main": false,
+   "level": 17,
+   "done": "Humming. I thought so. Thank you. ... Sorry, what's your name?"
+  },
+  {
+   "id": "t55",
+   "name": "The Sighting Log",
+   "giver": "orrin",
+   "intro": "Page is nearly empty. Walk the old markers and put your eyes on the broken road. Say what's about. And see how many kinds you've written down yourself.",
+   "steps": [
+    {
+     "type": "landmark",
+     "target": "fv_cairns",
+     "count": 1,
+     "text": "Walk the Warden's Way"
+    },
+    {
+     "type": "landmark",
+     "target": "sc_bridge",
+     "count": 1,
+     "text": "Look out from the Broken Sky Road"
+    },
+    {
+     "type": "seen",
+     "target": "any",
+     "count": 40,
+     "text": "Write down forty kinds of beast"
+    }
+   ],
+   "reward": {
+    "xp": 2800,
+    "items": {
+     "stone_runed": 3,
+     "dawn_glass": 1
+    }
+   },
+   "after": null,
+   "main": false,
+   "level": 33,
+   "done": "That's a full page. I might even go to bed."
+  },
+  {
+   "id": "t56",
+   "name": "Lamps Down the Stair",
+   "giver": "mote",
+   "intro": "... The lower lamps are out. Crystal shards for them, eight. Look in the niche, the one in the wall. Then walk the stair and come back.",
+   "steps": [
+    {
+     "type": "gather",
+     "target": "crystal_shard",
+     "count": 8,
+     "text": "Bring crystal shards for the lamps"
+    },
+    {
+     "type": "secret",
+     "target": "sec_39",
+     "count": 1,
+     "text": "Find the Stair Niche"
+    },
+    {
+     "type": "landmark",
+     "target": "hd_stair",
+     "count": 1,
+     "text": "Walk down the Winding Stair"
+    }
+   ],
+   "reward": {
+    "xp": 5200,
+    "items": {
+     "stone_runed": 4,
+     "firstborn_shard": 1
+    }
+   },
+   "after": null,
+   "main": false,
+   "level": 48,
+   "done": "... Good. It's less dark in the middle now."
   }
  ]
 }

@@ -852,6 +852,70 @@
      "level": 22
     }
    ]
+  },
+  "halla": {
+   "title": "Halla's bench",
+   "note": "Saddles and straps  ·  she measures first",
+   "offers": [
+    {
+     "id": "ha_saddle",
+     "give": {
+      "tough_hide": 8,
+      "cloth": 4,
+      "ingot": 3
+     },
+     "get": {
+      "saddle": 1
+     },
+     "line": "It will need two weeks to break in. Oil it twice."
+    },
+    {
+     "id": "ha_cloak",
+     "give": {
+      "soft_fur": 8,
+      "cloth": 4,
+      "fibre": 8
+     },
+     "get": {
+      "warm_cloak": 1
+     },
+     "line": "Cut long at the back, so it covers you when you lean forward."
+    },
+    {
+     "id": "ha_glider",
+     "give": {
+      "feather": 8,
+      "cloth": 4,
+      "wood": 10
+     },
+     "get": {
+      "glider": 1
+     },
+     "line": "I stitched every panel twice. Check them anyway."
+    },
+    {
+     "id": "ha_hide",
+     "give": {
+      "static_wool": 4,
+      "fibre": 10
+     },
+     "get": {
+      "tough_hide": 5
+     },
+     "line": "Five pieces. The fourth has a small nick, there."
+    },
+    {
+     "id": "ha_cloth",
+     "give": {
+      "feather": 4,
+      "fibre": 14
+     },
+     "get": {
+      "cloth": 4
+     },
+     "line": "Four lengths, all cut square."
+    }
+   ]
   }
  }
 }

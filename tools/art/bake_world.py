@@ -56,7 +56,7 @@ h=h*(1-vm)+soft_*vm
 h=h+ss(40,22,ang_)*ss(12,40,u_)*(8.*np.exp(-((d_-215+14*n3+v_*.12)/30)**2)+19.*np.exp(-((d_-350-18*n4-v_*.2)/48)**2))
 r=np.hypot(X,Z*1.02)/1500+.09*n1+.05*n3; h=h*(1-ss(.84,1.0,r))+(-22)*ss(.86,1.02,r)
 def place(x,z): return int(round((x+H)/S)),int(round((z+H)/S))
-SITES={"hearthwall":(0,360,46),"verdant_vale":(170,170,20),"whisperwood":(700,520,20),"mirror_lakes":(-690,330,20),"sunscar_dunes":(1215,240,20),"gloomfen":(-1090,100,20),"stormcrest":(-160,-420,20),"frostveil":(-520,-980,20),"cinderlands":(395,-1010,20),"sunken_coast":(40,1285,20),"hollow_deep":(470,-260,20)}
+SITES={"hearthwall":(0,360,46),"verdant_vale":(170,170,20),"whisperwood":(700,520,20),"mirror_lakes":(-690,330,20),"sunscar_dunes":(1215,240,20),"gloomfen":(-1090,100,20),"stormcrest":(-186,-504,20),"frostveil":(-520,-980,20),"cinderlands":(395,-1010,20),"sunken_coast":(40,1285,20),"hollow_deep":(470,-260,20)}
 # waterfalls (the lips match data/landmarks.json): a bowl worn into the ground at the foot, with a stream running out
 FALLS=[dict(id="vale_mesa",x=264.8,z=67.8,dir=(-.55,.83),r=8.,run=52),dict(id="vale_west",x=-190.7,z=395.2,dir=(.26,-.97),r=6.5,run=44),dict(id="storm_step",x=-213.2,z=-554.8,dir=(-.71,.71),r=7.,run=36)]
 sites={}
@@ -64,8 +64,8 @@ for k,(x,z,R) in SITES.items():
     i,j=place(x,z); d=np.hypot(X-x,Z-z); y=max(3.0,float(np.median(h[d<R]))); h=h+(y-h)*ss(R*1.9,R*.8,d); sites[k]=[x,round(y,2),z,R]
 # paths from the village to every altar, bending with noise; the one to the coast ends where Amberquay stands, the one to the dunes at the road gate of Saltwell
 P=np.full_like(h,1e9); vx,vz=0,360
-order=[("hearthwall","verdant_vale"),("hearthwall","whisperwood"),("hearthwall","mirror_lakes"),("hearthwall","sunken_coast"),("mirror_lakes","moor_e"),("moor_w","gloomfen"),("verdant_vale","stormcrest"),("stormcrest","frostveil"),("whisperwood","sunscar_dunes"),("verdant_vale","hollow_deep"),("hollow_deep","cinderlands")]
-ENDS={"moor_e":(-832,249),"moor_w":(-927,196)}      # where a road meets the gates of a town that it passes through
+order=[("hearthwall","verdant_vale"),("hearthwall","whisperwood"),("hearthwall","mirror_lakes"),("hearthwall","sunken_coast"),("mirror_lakes","moor_e"),("moor_w","gloomfen"),("verdant_vale","gale_mid"),("gale_w","stormcrest"),("stormcrest","frostveil"),("whisperwood","sunscar_dunes"),("verdant_vale","hollow_deep"),("hollow_deep","cinderlands")]
+ENDS={"moor_e":(-832,249),"moor_w":(-927,196),"gale_mid":(-160,-420),"gale_w":(-197,-455)}      # where a road meets the gates of a town that it passes through
 vd=np.hypot(X,Z-360); wan=ss(44,150,vd); px=X+30*fbm(1/120,2,140)*wan; pz=Z+30*fbm(1/120,2,150)*wan
 for a,b in order:
     A,Bb=[np.array(ENDS[q] if q in ENDS else {"sunken_coast":(120,1130),"sunscar_dunes":(1029,160)}.get(q,SITES.get(q,(0,0,0))[:2]),float) for q in (a,b)]; d=Bb-A; t=np.clip(((px-A[0])*d[0]+(pz-A[1])*d[1])/(d@d),0,1); P=np.minimum(P,np.hypot(px-A[0]-t*d[0],pz-A[1]-t*d[1]))
@@ -147,6 +147,7 @@ for j,i in cand:
     if taken[j,i]: continue
     dx,dz=-qx[j,i]/qm[j,i],-qz[j,i]/qm[j,i]; x,z=i*S-H,j*S-H; lo=hi=h[j,i]; sb=st=0.
     if any((x-a)**2+(z-b)**2<(R*1.05)**2 for a,b,R in SITES.values()) or wetm[j,i]<1. or vm[j,i]>.25: continue
+    if (x+172)**2+(z+424)**2<34**2: continue        # Galecrest's own terraces are walls and steps, not crags
     for k in range(1,20):
         q=hl_(x+dx*k*.7,z+dz*k*.7)
         if lo-q<.42: break

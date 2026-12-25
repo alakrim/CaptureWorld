@@ -34,6 +34,13 @@ def shape(h,wet,X,Z,H,S,fine):
             else: g=g+(float(np.median(g[e<q[2]*.8]))-g)*ss(q[2]*1.7,q[2]*.95,e)
         for q in t.get("dig",[]):                                                      # a harbour basin: straight sides, the walls stand in front of them
             in_=(x>q[0]+.1)&(x<q[2]-.1)&(z>q[1]+.1)&(z<q[3]-.1); g=np.where(in_,np.minimum(g,q[4]),g)
+        te=t.get("terraces")
+        if te:      # level ground in steps up the slope: a runs along them, b uphill; gentle where a way climbs
+            ux,uz=te["up"]; b_=x*ux+z*uz; a_=-x*uz+z*ux; climb=np.zeros_like(g)
+            for ar in te["ramps"]: climb=np.maximum(climb,ss(4.2,2.6,np.abs(a_-ar)))
+            wide=1.0+4.8*climb; lv_=np.full_like(g,te["levels"][0])
+            for i,e_ in enumerate(te["edges"]): lv_=lv_+(te["levels"][i+1]-te["levels"][i])*ss(e_-wide,e_+wide,b_)
+            m_=ss(te["r"]+12,te["r"],np.hypot(a_*.85,b_))*ss(te["low"]-4,te["low"],b_); g=g*(1-m_)+lv_*m_
         T=np.zeros_like(g); near=np.full_like(g,99.)       # how trodden; how far from anything that needs room
         for s in t["streets"]:
             e,_=line(x,z,soft(s["p"])); w=s["w"]/2; T=np.maximum(T,ss(w+.9,w-.9,e+.9*f)*(1. if s["w"]>4 else .9)); near=np.minimum(near,e-w-.4)
