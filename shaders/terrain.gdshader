@@ -8,7 +8,7 @@ uniform vec4 fall_pools[3];      // the pools under the falls: x, z, radius, lev
 uniform sampler2D height_tex : filter_nearest, repeat_disable;
 uniform sampler2D ground_tex : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D normal_tex : filter_linear_mipmap, repeat_disable;
-uniform vec3 paved = vec3(0.0);      // x, z and reach of a town whose ways are laid with stone
+uniform vec4 paved[4];      // towns whose ways are laid with stone: x, z, reach, and the stone (0 pale flagstones, 1 warm sand-coloured slabs)
 uniform sampler2D aux_tex : filter_linear_mipmap, repeat_disable;   // grass, lava, trodden path, how sandy the path is
 uniform sampler2D rock_tex : source_color, filter_linear, repeat_disable;
 uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
@@ -70,7 +70,8 @@ void fragment() {
 	float front = wind_front(wind_gust(wp.xz + (s2.rg - 0.5) * 6.0)) * (1.0 - smoothstep(140.0, 340.0, d));
 	g *= mix(vec3(1.0), vec3(1.27, 1.23, 1.02), front * ax.r * lush) * (1.0 + front * sand * 0.10);
 	// trodden earth with a ragged grassy edge
-	float city = paved.z > 0.0 ? smoothstep(0.0, -4.0, distance(wp.xz, paved.xy) - paved.z) : 0.0;      // here the ways are laid with stone
+	float city = 0.0; float warm = 0.0;      // here the ways are laid with stone (asked only where there is a way at all)
+	if (aux.b > 0.02) { for (int i = 0; i < 4; i++) { if (paved[i].z <= 0.0) break; float in_ = smoothstep(0.0, -4.0, distance(wp.xz, paved[i].xy) - paved[i].z); if (in_ > city) { city = in_; warm = paved[i].w; } } }
 	float m = aux.b + ((s1.r - 0.5) * 0.42 * near + (s2.g - 0.5) * 0.30) * (1.0 - city * 0.75); float path = smoothstep(0.44, 0.56, m);
 	vec3 e = mix(g0 * 0.80 + vec3(0.07, 0.06, 0.05), vec3(0.93, 0.82, 0.60), ax.a) * (1.0 + (s1.g - 0.5) * 0.42 * near + (s2.g - 0.5) * 0.46); 
 	float verge = smoothstep(0.12, 0.44, m) * (1.0 - path) * ax.a;     // beside the way the turf is worn down to the sand, with broken blades lying in it
@@ -82,7 +83,7 @@ void fragment() {
 	if (city > 0.0 && path > 0.0) {
 		vec2 q = wp.xz + (s1.rg - 0.5) * 0.10; float row = floor(q.y / 0.86); float fy = q.y - row * 0.86; float wide = 0.95 + 0.75 * fract(row * 0.377 + 0.13); float qx = q.x + fract(row * 0.618) * 7.0; float col = floor(qx / wide); float fx = qx - col * wide;
 		float joint = min(min(fy, 0.86 - fy), min(fx, wide - fx)); float one = fract(fract(row * 0.271 + 0.37) * 7.13 + fract(col * 0.437 + 0.11) * 5.71);
-		vec3 slab = mix(mix(vec3(0.80, 0.70, 0.55), vec3(0.90, 0.80, 0.63), smoothstep(0.2, 0.7, one)), vec3(0.70, 0.65, 0.57), step(0.82, one)) * (1.0 + (s1.g - 0.5) * 0.20 * near + (s2.g - 0.5) * 0.24);
+		vec3 slab = mix(mix(mix(vec3(0.80, 0.70, 0.55), vec3(0.89, 0.69, 0.45), warm), mix(vec3(0.90, 0.80, 0.63), vec3(0.96, 0.79, 0.53), warm), smoothstep(0.2, 0.7, one)), mix(vec3(0.70, 0.65, 0.57), vec3(0.80, 0.59, 0.40), warm), step(0.82, one)) * (1.0 + (s1.g - 0.5) * 0.20 * near + (s2.g - 0.5) * 0.24);
 		slab *= 1.0 - 0.36 * smoothstep(0.050, 0.018, joint) * (1.0 - smoothstep(14.0, 46.0, d)); slab *= 1.0 + 0.07 * smoothstep(0.10, 0.05, joint) * smoothstep(0.03, 0.05, joint) * (1.0 - smoothstep(8.0, 22.0, d)); e = mix(e, slab, city);
 	}
 	g = mix(g, e, path); g *= 1.0 - 0.10 * smoothstep(0.30, 0.46, m) * smoothstep(0.62, 0.50, m);

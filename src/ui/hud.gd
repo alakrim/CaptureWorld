@@ -22,6 +22,8 @@ var _world: Control            # fades out while the ritual holds the screen
 var _rest: Control             # all of it but the compass and the task line: sinks back in quiet moments
 var _still := 0.0              # seconds since a finger, a key or a fight
 var _pulled := {}              # which triggers are squeezed
+var _y_held := -1.0            # how long the pad's Y has been down: a tap commands the beast, a hold changes it
+const Y_HOLD := 0.45
 var _stood := 0.0              # seconds the Warden has stood still and at peace
 var _near := false             # something wild is close enough to take a stone or food
 const QUIET_AFTER := 4.0
@@ -204,6 +206,9 @@ func _layout() -> void:
 		btns["use"] = {"pos": at, "r": 34.0, "rect": Rect2(at - Vector2(_touchp.pill_width() * 0.5, 30), Vector2(_touchp.pill_width(), 60))}
 
 func _process(dt: float) -> void:
+	if _y_held >= 0.0:
+		_y_held += dt
+		if _y_held >= Y_HOLD: _y_held = -1.0; act("next")
 	var edge := Game.safe_edges()
 	offset_left = edge.x
 	offset_top = edge.y
@@ -473,7 +478,10 @@ func _unhandled_input(e: InputEvent) -> void:
 			JOY_BUTTON_LEFT_STICK: "bait", JOY_BUTTON_RIGHT_STICK: "crouch", JOY_BUTTON_DPAD_UP: "m0", JOY_BUTTON_DPAD_RIGHT: "m1", JOY_BUTTON_DPAD_DOWN: "m2", JOY_BUTTON_DPAD_LEFT: "m3",
 			JOY_BUTTON_START: "menu", JOY_BUTTON_BACK: "map"}.get(e.button_index, "")
 		if j == "jump": pl.jump_held = e.pressed
-		if j != "" and e.pressed: act(j)
+		if j == "beast":
+			if e.pressed: _y_held = 0.0
+			elif _y_held >= 0.0: _y_held = -1.0; act(j)
+		elif j != "" and e.pressed: act(j)
 	elif e is InputEventJoypadMotion and e.axis in [JOY_AXIS_TRIGGER_LEFT, JOY_AXIS_TRIGGER_RIGHT]:
 		# the triggers: left mounts and dismounts, right opens what is known of the foe
 		var held_now: bool = e.axis_value > 0.5
@@ -561,6 +569,13 @@ func act(k: String) -> void:
 		"tonic":
 			if _b.tonic.visible and Game.use_on(Game.active_beast(), "clear_tonic"): main.sync_companion()
 		"beast": main.order_toggle()
+		"next":      # the next of the party who can stand
+			var n: int = Game.P.party.size()
+			for o in range(1, n):
+				var i := (int(Game.P.active) + o) % n
+				if Game.P.party[i].hp > 0.0:
+					if swap_t <= 0.0 and main.swap(i): swap_t = SWAP_WAIT if _war else 0.8
+					break
 		"p0", "p1", "p2", "p3":
 			var i := int(k[1])
 			if i < _mates.size() and swap_t <= 0.0 and main.swap(_mates[i]): swap_t = SWAP_WAIT if _war else 0.8

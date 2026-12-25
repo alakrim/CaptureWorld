@@ -4,8 +4,8 @@
    "id": "cave_millcellar",
    "name": "Mill Cellar",
    "land": "verdant_vale",
-   "x": -236,
-   "z": 392,
+   "x": -279,
+   "z": 358,
    "levels": [
     9,
     13
@@ -24,8 +24,8 @@
    "id": "cave_gribble",
    "name": "Gribble Warren",
    "land": "whisperwood",
-   "x": 611,
-   "z": 354,
+   "x": 536,
+   "z": 411,
    "levels": [
     15,
     19
@@ -44,8 +44,8 @@
    "id": "cave_echo",
    "name": "Echo Grotto",
    "land": "verdant_vale",
-   "x": 234,
-   "z": 70,
+   "x": 232,
+   "z": 47,
    "levels": [
     16,
     20
@@ -64,8 +64,8 @@
    "id": "cave_cistern",
    "name": "Cistern Under the Vale",
    "land": "verdant_vale",
-   "x": -110,
-   "z": 70,
+   "x": -77,
+   "z": 154,
    "levels": [
     16,
     20
@@ -84,8 +84,8 @@
    "id": "cave_undermere",
    "name": "Mere Undercroft",
    "land": "mirror_lakes",
-   "x": -600,
-   "z": 450,
+   "x": -609,
+   "z": 381,
    "levels": [
     30,
     34
@@ -104,8 +104,8 @@
    "id": "cave_sinkhole",
    "name": "Fen Sinkhole",
    "land": "gloomfen",
-   "x": -951,
-   "z": -41,
+   "x": -993,
+   "z": 19,
    "levels": [
     29,
     33
@@ -124,8 +124,8 @@
    "id": "cave_saltcave",
    "name": "Salt Cave",
    "land": "sunken_coast",
-   "x": -420,
-   "z": 1070,
+   "x": -414,
+   "z": 1061,
    "levels": [
     23,
     27
@@ -144,8 +144,8 @@
    "id": "cave_kiva",
    "name": "Cracked Kiva",
    "land": "sunscar_dunes",
-   "x": 1196,
-   "z": 220,
+   "x": 1097,
+   "z": 226,
    "levels": [
     37,
     41
@@ -164,8 +164,8 @@
    "id": "cave_thunder",
    "name": "Thunder Throat",
    "land": "stormcrest",
-   "x": -259,
-   "z": -224,
+   "x": -289,
+   "z": -149,
    "levels": [
     20,
     22
@@ -184,8 +184,8 @@
    "id": "cave_crevasse",
    "name": "Blue Crevasse",
    "land": "frostveil",
-   "x": -790,
-   "z": -1000,
+   "x": -772,
+   "z": -955,
    "levels": [
     40,
     44
@@ -204,8 +204,8 @@
    "id": "cave_tube",
    "name": "Glass Tube",
    "land": "cinderlands",
-   "x": 726,
-   "z": -1000,
+   "x": 744,
+   "z": -982,
    "levels": [
     47,
     51
@@ -224,8 +224,8 @@
    "id": "cave_deepwell",
    "name": "Deep Well",
    "land": "hollow_deep",
-   "x": 608,
-   "z": -230,
+   "x": 623,
+   "z": -257,
    "levels": [
     53,
     57
@@ -246,8 +246,8 @@
    "id": "ruin_toll",
    "name": "Old Toll House",
    "land": "verdant_vale",
-   "x": -200,
-   "z": 300,
+   "x": -206,
+   "z": 308,
    "levels": [
     1,
     5
@@ -284,8 +284,8 @@
    "id": "ruin_lodge",
    "name": "Charcoal Burners Lodge",
    "land": "whisperwood",
-   "x": 520,
-   "z": 220,
+   "x": 516,
+   "z": 202,
    "levels": [
     15,
     19

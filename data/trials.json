@@ -21,7 +21,7 @@
     [
      [
       "harrowell",
-      19
+      18
      ]
     ]
    ],
@@ -41,11 +41,11 @@
     [
      [
       "vashqar",
-      21
+      25
      ],
      [
       "sonnavar",
-      21
+      25
      ]
     ]
    ],
@@ -65,19 +65,19 @@
     [
      [
       "trunkcoil",
-      25
+      28
      ]
     ],
     [
      [
       "vellaquin",
-      26
+      29
      ]
     ],
     [
      [
       "jerrakan",
-      27
+      30
      ]
     ]
    ],
@@ -98,17 +98,17 @@
     [
      [
       "tumbarok",
-      30
+      32
      ],
      [
       "miravel",
-      30
+      33
      ]
     ],
     [
      [
       "hollavoc",
-      33
+      35
      ]
     ]
    ],
@@ -129,13 +129,19 @@
     [
      [
       "tarrigan",
-      36
+      32
      ]
     ],
     [
      [
       "floestoke",
-      38
+      33
+     ]
+    ],
+    [
+     [
+      "jerrakan",
+      33
      ]
     ]
    ],
@@ -155,25 +161,25 @@
     [
      [
       "fulmigor",
-      43
-     ]
-    ],
-    [
-     [
-      "thawbok",
-      43
-     ]
-    ],
-    [
-     [
-      "braidarm",
       44
      ]
     ],
     [
      [
-      "dirgebell",
+      "thawbok",
+      44
+     ]
+    ],
+    [
+     [
+      "braidarm",
       45
+     ]
+    ],
+    [
+     [
+      "dirgebell",
+      46
      ]
     ]
    ],
@@ -194,17 +200,17 @@
     [
      [
       "obsidune",
-      51
+      64
      ]
     ],
     [
      [
       "pyrelle",
-      51
+      64
      ],
      [
       "prismarch",
-      52
+      65
      ]
     ]
    ],
@@ -224,16 +230,16 @@
     [
      [
       "gravemaul",
-      60,
+      53,
       "Old Breaker"
      ],
      [
       "delvarok",
-      57
+      48
      ],
      [
       "auroweft",
-      57
+      48
      ]
     ]
    ],

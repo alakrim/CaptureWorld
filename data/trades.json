@@ -671,6 +671,80 @@
      "level": 24
     }
    ]
+  },
+  "dunya": {
+   "title": "Dunya's cloth",
+   "note": "Water and barter  ·  every price is the last price",
+   "offers": [
+    {
+     "id": "du_dates",
+     "give": {
+      "fibre": 8,
+      "wood": 4
+     },
+     "get": {
+      "sun_dates": 4
+     },
+     "line": "Four dates. Four! I don't like four. Don't make me say it again."
+    },
+    {
+     "id": "du_salt",
+     "give": {
+      "stone": 14,
+      "scale": 3
+     },
+     "get": {
+      "salt_lick": 3
+     },
+     "line": "Salt. Don't spill it. If you spill it, over the left shoulder, quick."
+    },
+    {
+     "id": "du_cloth",
+     "give": {
+      "fibre": 20
+     },
+     "get": {
+      "cloth": 3
+     },
+     "line": "Three cloths, one, two, three. Three again. Take them before I think."
+    },
+    {
+     "id": "du_scale",
+     "give": {
+      "ore": 8,
+      "stone": 8
+     },
+     "get": {
+      "scale": 6
+     },
+     "line": "Six scales, seven if you count the broken one. I count the broken one."
+    },
+    {
+     "id": "du_tonic",
+     "give": {
+      "beast_bone": 2,
+      "sweet_berry": 8
+     },
+     "get": {
+      "clear_tonic": 2
+     },
+     "line": "Two bottles. Shake seven times. Not eight."
+    },
+    {
+     "id": "du_runed",
+     "give": {
+      "ingot": 3,
+      "crystal": 8,
+      "light_dust": 2,
+      "shadow_silk": 3
+     },
+     "get": {
+      "stone_runed": 2
+     },
+     "line": "A runed pair. Found on a lucky day, so the price is up.",
+     "level": 30
+    }
+   ]
   }
  }
 }

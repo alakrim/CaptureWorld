@@ -270,7 +270,8 @@ func _ready() -> void:
 		m.custom_aabb = AABB(Vector3(0, lo - 14, 0), Vector3(CHUNK, hi - lo + 24, CHUNK)); add_child(m); _chunks.append(m)
 	_merge_far()
 	var falls := PackedVector4Array(); for q in meta.pools: if falls.size() < 3 and Towns.by_id(q.id).is_empty(): falls.append(Vector4(q.x, q.z, q.r, q.y))
-	for t in Towns.all(): if t.has("paved"): _terrain_mat.set_shader_parameter("paved", Vector3(t.x, t.z, float(t.r) + 6.0))
+	var stone := PackedVector4Array(); for t in Towns.all(): if t.has("paved") and stone.size() < 4: stone.append(Vector4(t.x, t.z, float(t.r) + 6.0, float(t.paved) if t.paved is float else 0.0))
+	stone.resize(4); _terrain_mat.set_shader_parameter("paved", stone)
 	_terrain_mat.set_shader_parameter("fall_pools", falls); _terrain_mat.set_shader_parameter("cinder", Vector2(meta.centers.cinderlands[0], meta.centers.cinderlands[1]))
 	var cv: Dictionary = meta.cave; var lit := PackedVector4Array(); for l in cv.lamps: lit.append(Vector4(l[0], l[1], l[2], l[3]))
 	lit.resize(16); _water_mat.set_shader_parameter("lamps", lit)
@@ -414,11 +415,13 @@ func _build_altars() -> void:
 		for i in 7: var a := i * TAU / 7.0 + 0.22; solids.append([p + Vector3(cos(a), 0, sin(a)) * 3.45, 0.45])
 ## where the lit things are on the village props (local position, halo size, strength)
 const _PANES := [[Vector3(-1.68, 1.92, -2.05), 2.1, 0.6], [Vector3(1.68, 1.92, -2.05), 2.1, 0.6], [Vector3(-2.52, 1.95, 0.85), 1.8, 0.45], [Vector3(2.52, 1.95, 0.85), 1.8, 0.45], [Vector3(0, 1.95, 2.05), 1.8, 0.45], [Vector3(0.86, 2.1, -2.4), 2.3, 0.7]]
-const _FIRELIGHT := Color(1.0, 0.62, 0.25); const _GLASS := Color(0.32, 0.85, 0.78)      # the lake people burn fish oil behind green glass
+const _FIRELIGHT := Color(1.0, 0.62, 0.25); const _GLASS := Color(0.32, 0.85, 0.78); const _SALTLIGHT := Color(1.0, 0.77, 0.345)      # the lake people burn fish oil behind green glass
 const LAMPS := {"tent": [[Vector3(0.27, 1.5, -1.52), 2.0, 0.6]], "workbench": [[Vector3(0.82, 1.62, 0.3), 1.6, 0.5]], "pen": [[Vector3(1.22, 1.95, 2.96), 2.4, 0.7], [Vector3(0.0, 1.95, 3.2), 2.4, 0.7]], "house": _PANES, "house_b": _PANES, "house_c": _PANES,
 	"quay_house_a": [[Vector3(-0.55, 2.25, -2.66), 2.0, 0.6]], "quay_house_b": [[Vector3(-1.1, 2.35, -3.0), 1.9, 0.6], [Vector3(1.1, 2.35, -3.0), 1.9, 0.6]], "quay_house_c": [[Vector3(1.15, 2.3, -2.8), 2.0, 0.6]], "quay_house_d": [[Vector3(0.35, 2.3, -2.66), 1.9, 0.55]],
 	"quay_corner": [[Vector3(-1.3, 2.4, -4.06), 1.9, 0.6], [Vector3(-4.06, 2.4, -1.3), 1.9, 0.6]], "quay_inn": [[Vector3(-1.3, 2.35, -2.96), 1.9, 0.6], [Vector3(1.3, 2.35, -2.96), 1.9, 0.6]], "quay_hall": [[Vector3(-1.35, 3.6, -4.56), 2.4, 0.7], [Vector3(1.35, 3.6, -4.56), 2.4, 0.7]],
 	"quay_tower": [[Vector3(0, 11.9, 0), 7.5, 1.0]], "quay_arch": [[Vector3(0, 5.3, -1.23), 2.2, 0.7], [Vector3(0, 5.3, 1.23), 2.2, 0.7]], "quay_lamp": [[Vector3(0, 2.98, 0), 3.0, 0.85]], "quay_crane": [[Vector3(0, 3.1, -0.36), 1.8, 0.6]], "quay_awning": [[Vector3(1.45, 1.75, -0.92), 1.6, 0.6]], "quay_ship": [[Vector3(-5.2, 3.55, 0), 2.2, 0.7]],
+	"salt_house_a": [[Vector3(0.15, 2.05, -2.52), 1.9, 0.6]], "salt_house_b": [[Vector3(2.05, 2.1, -2.72), 1.9, 0.6]], "salt_house_c": [[Vector3(0.95, 2.0, -3.52), 1.9, 0.6]], "salt_house_d": [[Vector3(1.95, 1.95, -1.72), 1.8, 0.55]], "salt_wind": [[Vector3(0.35, 2.1, -1.95), 1.8, 0.55]],
+	"salt_hall": [[Vector3(-1.85, 2.7, -6.55), 2.4, 0.7], [Vector3(1.85, 2.7, -6.55), 2.4, 0.7]], "salt_gate": [[Vector3(0, 4.45, -0.95), 2.2, 0.7], [Vector3(0, 4.45, 0.95), 2.2, 0.7]], "salt_stall": [[Vector3(-1.55, 1.7, -1.22), 1.6, 0.6]], "salt_lamp": [[Vector3(0, 2.16, -0.42), 2.8, 0.85]],
 	"camp_ferrypost": [[Vector3(0.5, 2.08, 0.18), 1.8, 0.6]], "camp_hut": [[Vector3(1.35, 1.17, -1.25), 1.8, 0.6]],
 	"house_d": [[Vector3(0.84, 2.04, -2.54), 2.0, 0.6]], "house_e": [[Vector3(-2.05, 2.13, -2.85), 1.9, 0.55], [Vector3(0, 2.13, -2.85), 1.9, 0.55], [Vector3(2.05, 2.13, -2.85), 1.9, 0.55]],
 	"hall": [[Vector3(-2.15, 2.23, -5.73), 2.6, 0.7], [Vector3(2.15, 2.23, -5.73), 2.6, 0.7], [Vector3(-1.75, 2.36, -3.9), 2.0, 0.5], [Vector3(1.75, 2.36, -3.9), 2.0, 0.5]],
@@ -432,7 +435,7 @@ func place_halos(many: Dictionary, parent: Node = null) -> void:
 	if headless: return
 	_flames(many, parent if parent else self)
 	var at := []
-	for n in many: if LAMPS.has(n): for t in many[n]: for l in LAMPS[n]: at.append([t * (l[0] as Vector3), l[1], l[2], _GLASS if n.begins_with("lake_") else _FIRELIGHT])
+	for n in many: if LAMPS.has(n): for t in many[n]: for l in LAMPS[n]: at.append([t * (l[0] as Vector3), l[1], l[2], _GLASS if n.begins_with("lake_") else _SALTLIGHT if n.begins_with("salt_") else _FIRELIGHT])
 	if at.is_empty(): return
 	var q := QuadMesh.new(); q.size = Vector2.ONE; var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_colors = true; mm.use_custom_data = true; mm.mesh = q; mm.instance_count = at.size()
 	for i in at.size(): mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * at[i][1]), at[i][0])); mm.set_instance_custom_data(i, Color(at[i][2], 0, 0)); mm.set_instance_color(i, at[i][3])

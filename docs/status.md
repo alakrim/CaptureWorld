@@ -4,7 +4,7 @@ The goal is the picture in `docs/art/style_reference.jpg`. Compare with `tools/p
 
 ## In the game
 - Every spot of the island belongs to one of 70 hunting grounds with levels and beasts of its own (`data/zones.json`, `src/world/atlas.gd`); hunted grounds thin out and fill again. A round chart in the corner shows roads, beasts and levels (`src/ui/hud_map.gd`), the map shows all grounds.
-- The other beasts of the party stand as small faces at the edge: a tap (keys 5 to 8) changes them, in a fight too (`swap` in `src/main.gd`).
+- The other beasts of the party stand as small faces at the edge: a tap (keys 5 to 8, or Y held on a controller, which takes the next one) changes them, in a fight too (`swap` in `src/main.gd`).
 - Trees, bushes and flowers fade in over their distant shapes instead of growing out of the ground (`soft` in `shaders/prop_body.gdshaderinc`).
 - Everybody in the village speaks in a way of their own (`src/core/voices.gd`), and the beast book is written by five of them.
 - Meadow of short turf with stands of tall grass and flower drifts; people and beasts cast a dark pool into it. Hollow Deep has its own glowing meadow.
@@ -55,20 +55,22 @@ The goal is the picture in `docs/art/style_reference.jpg`. Compare with `tools/p
 | Ferry Cross, Osier Halt, Shell Steps, Tidewatch | -786,284 · -410,752 · 80,846 · 561,925 | camps with board, signpost and people |
 | Amberquay | 124,1176 | the harbour capital: dug basin (`dig`), stone ways (`paved`), 39 houses, seven people |
 | Trial ring | 190,1240 | eight rank trials (`src/world/trials.gd`, `data/trials.json`); a rank counts as one more level when a bond is offered |
+| Saltwell | 1075,110 | walled oasis city of the dunes: two gates, wall, lanes between house blocks, deep well and domed hall, market under sails, salt pans (`tools/world/saltwell.py`) |
+| Rib Camp | 902,262 | water stop under the great ribs |
+| Dune altar | 1215,240 | moved to make room for Saltwell; the road ends at the city gate |
 | Coast altar, The Grey Heron, Gull Pool | 40,1285 · -14,1316 · 188,1354 | moved to make room for the city |
 
 Twelve caves with mouths that fit their land (`docs/CAVES.md`), forty finds, two ruins, 32 tasks from the townsfolk.
 The towns are laid out by the scripts in `tools/world/` (run one, then `tools/art/bake_world.py`, then import).
 
 ## Next up
-1. **Weigh the trials**: rules, winning and losing are tested; how hard each rank is has not been measured yet. `WHO=0,1 tests/run.sh trials_worth` fights each rank three times without a player and prints how it went (slow, start it in the background).
+1. **Trials** are weighed (`trials_worth`: one in three at the asked level, about three in four four levels above, by eight fights each, so rough).
 2. **Make Amberquay lighter**: its street views draw 490k to 530k triangles, the limit is 420k. Lighter houses are half done in `tools/art/wip/`; compare pictures from 8 m before taking them in.
-3. **Saltwell**: the building kit is finished (`tools/art/prop_salt.py`, `salt_*`), the city is not laid out; the altar of the dunes stands on its place and has to move first. Then Stiltmoor and Galecrest (no kits yet), Cinderforge, Snowhold and five camps.
+3. **Next places**: Stiltmoor and Galecrest, then Cinderforge, Snowhold and four camps. Saltwell from outside the salt gate draws about 465k triangles (gate, square, market are under 420k).
 4. **People of those ten places**: a list of 44 characters is in `docs/world/people_next.md`; lines, tasks and looks are not written, and the services in the list are unchecked.
 5. **Play it**: nobody has walked these towns, caves and trials with a finger on a phone yet. The web and Android builds are older than this work and have to be made again.
-6. `docs/WORLD_PLAN.md` and `docs/world/*.json` still show the first, planned coordinates; the table above is right.
-7. **Outside files** for movement and bodies (`docs/PEOPLE_AND_MOVEMENT.md`) only after the player's yes.
-8. **Text**: item, move and trait descriptions still have one voice. **Controller**: no button yet to change beasts.
+6. **Outside files** for movement and bodies (`docs/PEOPLE_AND_MOVEMENT.md`) only after the player's yes.
+7. **Text**: item, move and trait descriptions still have one voice.
 
 ## Still open
 1. **World**: the border of Vale and Stormcrest at (-144,-128) draws 458k triangles at medium (479k with beasts), over the limit of 420k; Whisperwood (600,420) 300k (342k with beasts).

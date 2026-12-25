@@ -25,24 +25,24 @@ Caves, ruins and secrets go in together with the settlement next to them, dungeo
 
 | Place | Size | Land | Levels around | Why go there |
 |---|---|---|---|---|
-| Amberquay (80, 1050) | capital | Sunken Coast | 15 to 19 | Capital on the drowned city: exchange, rank trials, divers, records of every beast. |
-| Lanternford (680, 500) | city | Whisperwood | 15 to 19 | First city, the first real goal: bond market, breeders, naming hall. |
-| Saltwell (1090, 60) | city | Sunscar Dunes | 29 to 33 | Caravan city: expeditions, water, bounty board, the one city beside a dungeon. |
+| Amberquay (124, 1176) | capital | Sunken Coast | 15 to 19 | Capital on the drowned city: exchange, rank trials, divers, records of every beast. |
+| Lanternford (628, 503) | city | Whisperwood | 15 to 19 | First city, the first real goal: bond market, breeders, naming hall. |
+| Saltwell (1075, 110) | city | Sunscar Dunes | 29 to 33 | Caravan city: expeditions, water, bounty board, the one city beside a dungeon. |
 | Cinderforge (370, -680) | city | Cinderlands | 29 to 33 | Forge city: the best bondstones and gear, made from what you bring. |
 | Hearthwall (0, 360) | town | Verdant Vale | 1 to 8 | Home. Learn to feed, build and bond; keep your beasts. |
-| Reedholm (-390, 360) | town | Mirror Lakes | 15 to 19 | Fishing town: bait and lures that change what comes to you. |
+| Reedholm (-532, 320) | town | Mirror Lakes | 15 to 19 | Fishing town: bait and lures that change what comes to you. |
 | Stiltmoor (-880, 220) | town | Gloomfen | 22 to 26 | Brew town: antidotes and tonics; needed to work the fen. |
 | Galecrest (-160, -410) | town | Stormcrest | 22 to 26 | Climbers' town: riding gear and ways up to high dens. |
 | Snowhold (-440, -880) | town | Frostveil | 36 to 40 | Last warm place north: hot springs, furs, retired wardens who teach beast skills. |
-| Fork Camp (180, 180) | camp | Verdant Vale | 8 to 12 | Crossroads signpost and first task board. |
-| Hollybank (340, 470) | camp | Whisperwood | 8 to 12 | Foragers: cooking and feed that wins beasts over. |
-| Ringward Gate (330, -54) | camp | Hollow Deep | 14 to 18 | Manned gate before the Hollow ring: warns you, never stops you. |
-| Shell Steps (76, 824) | camp | Sunken Coast | 15 to 19 | Last stop before the coast; warns about the drowned grounds. |
-| Osier Halt (-420, 790) | camp | Mirror Lakes | 15 to 19 | Halfway on the south-west ring: basket traps and net work. |
-| Tidewatch (560, 780) | camp | Whisperwood | 15 to 19 | Halfway on the south-east ring: lookout over coast and wood. |
+| Fork Camp (168, 203) | camp | Verdant Vale | 8 to 12 | Crossroads signpost and first task board. |
+| Hollybank (338, 467) | camp | Whisperwood | 8 to 12 | Foragers: cooking and feed that wins beasts over. |
+| Ringward Gate (324, -48) | camp | Hollow Deep | 14 to 18 | Manned gate before the Hollow ring: warns you, never stops you. |
+| Shell Steps (80, 846) | camp | Sunken Coast | 15 to 19 | Last stop before the coast; warns about the drowned grounds. |
+| Osier Halt (-410, 752) | camp | Mirror Lakes | 15 to 19 | Halfway on the south-west ring: basket traps and net work. |
+| Tidewatch (561, 925) | camp | Whisperwood | 15 to 19 | Halfway on the south-east ring: lookout over coast and wood. |
 | Mast Camp (-72, -304) | camp | Stormcrest | 16 to 18 | Storm watchers: tells you when charged beasts come out. |
-| Ferry Cross (-660, 330) | camp | Mirror Lakes | 22 to 26 | Lake crossing and fen guide. |
-| Rib Camp (910, 270) | camp | Sunscar Dunes | 22 to 26 | Water stop under the great ribs; digger contracts. |
+| Ferry Cross (-786, 284) | camp | Mirror Lakes | 22 to 26 | Lake crossing and fen guide. |
+| Rib Camp (902, 262) | camp | Sunscar Dunes | 22 to 26 | Water stop under the great ribs; digger contracts. |
 | Cairn Camp (-370, -670) | camp | Frostveil | 29 to 33 | Warden way station: warmth and rare-beast sightings. |
 | Slag Rest (416, -792) | camp | Cinderlands | 29 to 33 | Miners' halt below the summit altar. |
 | Stair Camp (430, -370) | camp | Hollow Deep | 48 to 52 | Deep camp: light, repairs, cave maps. |
@@ -51,26 +51,26 @@ Caves, ruins and secrets go in together with the settlement next to them, dungeo
 
 | Name | Land | Levels | What is there | How one finds it |
 |---|---|---|---|---|
-| Mill Cellar (-236, 392) | Verdant Vale | 9 to 13 | grain cellars fallen into a warm burrow | warm air and orange light from a grate behind the mill; its level is carved on a waystone at the mouth |
-| Gribble Warren (611, 354) | Whisperwood | 15 to 19 | tight tunnels with glowing fungus | scratching sounds and a ring of chewed bark; its level is carved on a waystone at the mouth |
-| Echo Grotto (234, 70) | Verdant Vale | 16 to 20 | a long chamber behind the mesa water | the waterfall sounds hollow on one side; its level is carved on a waystone at the mouth |
-| Cistern Under the Vale (-110, 70) | Verdant Vale | 16 to 20 | flooded vaults with stepping stones | a well with a rope and no bucket; its level is carved on a waystone at the mouth |
-| Thunder Throat (-259, -224) | Stormcrest | 20 to 22 | a shaft lit by arcs between ore veins | thunder from below on a clear day; its level is carved on a waystone at the mouth |
-| Salt Cave (-420, 1070) | Sunken Coast | 23 to 27 | white galleries that flood on a tide timer | white crust spreading from a crack; its level is carved on a waystone at the mouth |
-| Fen Sinkhole (-951, -41) | Gloomfen | 29 to 33 | a collapsed pit with rope ledges | bubbles and a smell of pitch; its level is carved on a waystone at the mouth |
-| Mere Undercroft (-600, 450) | Mirror Lakes | 30 to 34 | a dry cave under the lake bed, dripping roof | ripples that circle one rock; its level is carved on a waystone at the mouth |
-| Cracked Kiva (1196, 220) | Sunscar Dunes | 37 to 41 | round sunken rooms under the sand | a circle where sand keeps pouring down; its level is carved on a waystone at the mouth |
-| Blue Crevasse (-790, -1000) | Frostveil | 40 to 44 | an ice split going down in ledges | blue light and cold mist at night; its level is carved on a waystone at the mouth |
-| Glass Tube (726, -1000) | Cinderlands | 47 to 51 | a lava tube with cooled side chambers | a vent that glows in rain; its level is carved on a waystone at the mouth |
-| Deep Well (608, -230) | Hollow Deep | 53 to 57 | a spiral shaft full of small grown beasts | a lamp left burning at the lip; its level is carved on a waystone at the mouth |
+| Mill Cellar (-279, 358) | Verdant Vale | 9 to 13 | grain cellars fallen into a warm burrow | warm air and orange light from a grate behind the mill; its level is carved on a waystone at the mouth |
+| Gribble Warren (536, 411) | Whisperwood | 15 to 19 | tight tunnels with glowing fungus | scratching sounds and a ring of chewed bark; its level is carved on a waystone at the mouth |
+| Echo Grotto (232, 47) | Verdant Vale | 16 to 20 | a long chamber behind the mesa water | the waterfall sounds hollow on one side; its level is carved on a waystone at the mouth |
+| Cistern Under the Vale (-77, 154) | Verdant Vale | 16 to 20 | flooded vaults with stepping stones | a well with a rope and no bucket; its level is carved on a waystone at the mouth |
+| Thunder Throat (-289, -149) | Stormcrest | 20 to 22 | a shaft lit by arcs between ore veins | thunder from below on a clear day; its level is carved on a waystone at the mouth |
+| Salt Cave (-414, 1061) | Sunken Coast | 23 to 27 | white galleries that flood on a tide timer | white crust spreading from a crack; its level is carved on a waystone at the mouth |
+| Fen Sinkhole (-993, 19) | Gloomfen | 29 to 33 | a collapsed pit with rope ledges | bubbles and a smell of pitch; its level is carved on a waystone at the mouth |
+| Mere Undercroft (-609, 381) | Mirror Lakes | 30 to 34 | a dry cave under the lake bed, dripping roof | ripples that circle one rock; its level is carved on a waystone at the mouth |
+| Cracked Kiva (1097, 226) | Sunscar Dunes | 37 to 41 | round sunken rooms under the sand | a circle where sand keeps pouring down; its level is carved on a waystone at the mouth |
+| Blue Crevasse (-772, -955) | Frostveil | 40 to 44 | an ice split going down in ledges | blue light and cold mist at night; its level is carved on a waystone at the mouth |
+| Glass Tube (744, -982) | Cinderlands | 47 to 51 | a lava tube with cooled side chambers | a vent that glows in rain; its level is carved on a waystone at the mouth |
+| Deep Well (623, -257) | Hollow Deep | 53 to 57 | a spiral shaft full of small grown beasts | a lamp left burning at the lip; its level is carved on a waystone at the mouth |
 
 ## Ruins
 
 | Name | Land | Levels | What is there | How one finds it |
 |---|---|---|---|---|
-| Old Toll House (-200, 300) | Verdant Vale | 1 to 5 | roofless toll house and weigh stones | a chimney standing alone |
+| Old Toll House (-206, 308) | Verdant Vale | 1 to 5 | roofless toll house and weigh stones | a chimney standing alone |
 | Broken Aqueduct (29, -88) | Verdant Vale | 15 to 19 | arches that once fed Hearthwall | arches on the skyline from Altar Green |
-| Charcoal Burners Lodge (520, 220) | Whisperwood | 15 to 19 | burnt cabins and kilns | smoke smell, no fire |
+| Charcoal Burners Lodge (516, 202) | Whisperwood | 15 to 19 | burnt cabins and kilns | smoke smell, no fire |
 | The Low Village (-520, 700) | Mirror Lakes | 15 to 19 | roofs sticking out of the shallows | chimneys in the water |
 | Keepers Steps (-600, 1100) | Sunken Coast | 15 to 19 | a fallen light and its cellar | a stair that goes into the sea |
 | Storm Relay (80, -508) | Stormcrest | 22 to 26 | a mast station with cable runs | sparks on a wire you can follow |

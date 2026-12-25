@@ -5,9 +5,13 @@ class_name Towns extends Node3D
 const SEEN := 125.0            # people step out when the Warden is this near to the edge of a town ...
 const GONE := 165.0            # ... and are put away beyond this
 const SHARE := [0.5, 0.75, 1.0]      # how many of the strangers a weak phone gets
-const BIG := ["house", "house_b", "house_c", "house_d", "house_e", "hall", "gate_timber", "lookout", "giant", "lake_house_a", "lake_house_b", "lake_house_c", "lake_shed", "lake_deck", "quay_wall", "quay_stairs", "quay_crane", "quay_wall_town"]
+const BIG := ["house", "house_b", "house_c", "house_d", "house_e", "hall", "gate_timber", "lookout", "giant", "lake_house_a", "lake_house_b", "lake_house_c", "lake_shed", "lake_deck", "quay_wall", "quay_stairs", "quay_crane", "quay_wall_town", "salt_wall", "salt_well", "salt_sail"]
+const IN_BLOCKS := ["salt_wall"]
+const BLOCK := 32.0
+const LOW_SEEN := 80.0
 const HOUSES := ["house", "house_b", "house_c", "house_d", "house_e", "hall", "gate_timber", "lake_house_a", "lake_house_b", "lake_house_c", "lake_shed",
-	"quay_house_a", "quay_house_b", "quay_house_c", "quay_house_d", "quay_corner", "quay_inn", "quay_hall", "quay_tower", "quay_arch", "quay_ship", "camp_hut", "camp_ladder"]
+	"quay_house_a", "quay_house_b", "quay_house_c", "quay_house_d", "quay_corner", "quay_inn", "quay_hall", "quay_tower", "quay_arch", "quay_ship", "camp_hut", "camp_ladder",
+	"salt_house_a", "salt_house_b", "salt_house_c", "salt_house_d", "salt_wind", "salt_hall", "salt_gate"]
 const SOLID := {"well": 1.25, "bench": 0.6, "tent": 1.4, "campfire": 0.9, "workbench": 0.8, "forge": 1.1, "signpost": 0.3, "lantern_post": 0.25, "lamp_tall": 0.3,
 	"cart": 1.1, "barrels": 0.6, "crates": 0.6, "woodpile": 0.7, "haybale": 0.9, "waystone": 0.45, "berrybush": 0.6, "giant": 1.9, "nest": 0.5, "strongbox": 0.45, "cache_stones": 0.6, "pen": 0.0, "planter": 0.8}
 const USE := {"campfire": "campfire", "workbench": "workbench", "forge": "forge"}      # these work as a Warden's own do
@@ -96,8 +100,9 @@ func _raise(t: Dictionary) -> void:
 	var many := {}; var kinds: Dictionary = data().kinds
 	var put := func(n: String, x: float, z: float, yaw: float, sc := 1.0, lift := 0.0) -> Transform3D:
 		var p := _ground(t, x, z); p.y += lift
-		if not many.has(n): many[n] = []
-		var f := Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * sc), p); many[n].append(f); return f
+		var key := n if not n in IN_BLOCKS else "%s#%d%s" % [n, floori(x / BLOCK) * 100 + floori(z / BLOCK), "#low" if sc < 1.0 else ""]      # long runs in blocks: what is behind is not drawn, what is far is drawn plainer
+		if not many.has(key): many[key] = []
+		var f := Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * sc), p); many[key].append(f); return f
 	var rng := RandomNumberGenerator.new(); rng.seed = hash(t.id)
 	for q in t.parts:
 		var n: String = q[0]; var yaw := deg_to_rad(q[3]); var sc := float(q[4]) if q.size() > 4 and q[4] is float else 1.0; var lift := 0.0
@@ -124,9 +129,10 @@ func _raise(t: Dictionary) -> void:
 		if n in HOUSES:      # each on its own: out of sight it costs nothing, and far off its stand-in is drawn
 			for f in many[n]: world.place_building(n, f.origin, f.basis.get_euler().y, f.basis.get_scale().x, self)
 			continue
-		var small: bool = not n in BIG
-		var mi := world.place_many(n, many[n], not n in ["flowerpatch", "flowerpot", "fence", "bench", "signpost", "grasstuft", "lamp_line", "float_lamp", "fern"])
+		var kind: String = n.get_slice("#", 0); var small: bool = not kind in BIG
+		var mi := world.place_many(kind, many[n], not kind in ["flowerpatch", "flowerpot", "fence", "bench", "signpost", "grasstuft", "lamp_line", "float_lamp", "fern"])
 		if mi: mi.visibility_range_end = (190.0 if small else 900.0) + float(t.r)
+		if mi and n.ends_with("#low"): mi.visibility_range_end = LOW_SEEN      # garden walls: further off the ring wall hides them
 	world.place_halos(many)
 
 func _level(t: Dictionary) -> float:
@@ -167,7 +173,7 @@ func _green(t: Dictionary, put: Callable, rng: RandomNumberGenerator) -> void:
 					if _busy(t, p, 0.9) or _on_street(t, p) or p.length() > t.r + 4.0: continue
 					var f: Transform3D = put.call("lantern_post", p.x, p.y, atan2(side * -d.y, side * d.x) + PI); world.solids.append([f.origin, 0.25])
 				run -= len
-	if t.has("paved"): return
+	if t.has("paved") or t.land == "sunscar_dunes": return      # no ferns in the sand
 	for i in int(t.r * (3.4 if t.kind == "city" else 2.0)):
 		var p := Vector2.from_angle(rng.randf() * TAU) * float(t.r) * sqrt(rng.randf()) * 0.98; var n: String = ["fern", "grasstuft", "flowerpatch", "grasstuft", "bush", "fern"][i % 6]
 		if _on_street(t, p, 0.9) or _busy(t, p, 1.2) or world.trodden(t.x + p.x, t.z + p.y) > 0.15 or world.pool_level(t.x + p.x, t.z + p.y) != 0.0 or world.height_at(t.x + p.x, t.z + p.y) < 0.6 or deck_at(t.x + p.x, t.z + p.y) > -90.0: continue

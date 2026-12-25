@@ -1233,24 +1233,36 @@ func trials() -> void:
 		for b in T.now.foes: if is_instance_valid(b) and not b.dead: b.hit(9999.0, pl.companion)
 	ok(Trials.rank() == 1 and Trials.title() == "Cork", "the rank of Cork"); ok(Game.count("stone_carved") > stones and P.xp + P.level * 100000 > xp, "and something in the hand"); _shut()
 
-## How hard each rank is for a grown team that only its own wits lead: OS variable WHO picks ranks, e.g. WHO=0,1
+## How hard each rank is for a grown team that only its own wits lead. One fight is printed at a time, so that several
+## processes can be run side by side and a cut-off run still tells something:
+## WHO=0,1 picks ranks (from 0), GAP=0,4 how far the team stands above the level asked, ROUNDS how many fights of each.
 func _shut() -> void: M.dialog.visible = false; M.player.busy = false; M.hud.visible = true
 func trials_worth() -> void:
 	await boot(); calm(); var T: Trials = M.trials; var pl := M.player; var P: Dictionary = Game.P; P["gentle"] = false
+	Engine.physics_ticks_per_second = 20
+	# only the fighting is wanted: what draws the world about it stands still, which makes a fight several times quicker
+	for q in Game.world.get_children(): if q is Meadow or q is Ambience or q is WindLines or q is Landmarks: q.process_mode = Node.PROCESS_MODE_DISABLED
+	Game.world.set_process(false); M.hud.set_process(false); M.towns.process_mode = Node.PROCESS_MODE_DISABLED
 	var teams := [["ignirath", "harrowell", "amphorel"], ["ignavarr", "granavel", "cisternel"], ["ignavarr", "granavel", "cisternel", "fulmigor"], ["ignavarr", "glacimaw", "cisternel", "fulmigor", "gravemaul"]]
-	for k in Array(OS.get_environment("WHO").split(",")).map(func(q): return int(q)):
-		for gap in [0, 4]:
-			var won := 0; var text := ""
-			for round in 3:
+	var env := func(n: String, other: String) -> Array: return Array((OS.get_environment(n) if OS.has_environment(n) else other).split(",")).map(func(q): return int(q))
+	var rounds: int = env.call("ROUNDS", "4")[0]
+	for k: int in env.call("WHO", "0,1,2,3,4,5,6,7"):
+		for gap: int in env.call("GAP", "0,4"):
+			var won := 0; var times := []; var name_: String = Trials.ranks()[k].name
+			for i in rounds:
+				seed(1000 * k + 100 * gap + i + 7)
 				P.level = 70; P.party = []; for id in teams[clampi(k / 2, 0, 3)]: var b := Rules.new_beast(id, int(Trials.ranks()[k].level) + gap); b.bond = 60.0; P.party.append(b)
-				P.active = 0; P["rank"] = 0; T.start(k); await frames(2); var n := 0; var party: Array = P.party
-				while T.on() and n < 20 * 300:
+				P.active = 0; P["rank"] = k; T.start(k); await frames(2); var n := 0; var party: Array = P.party; var down := 0
+				while T.on() and n < 20 * 200:
 					n += 1; await frames(1); P.hp = Game.max_hp(); var c := pl.companion; pl.global_position = Trials.centre() + Vector3(-10.5, 0.1, 0)
-					if n % 10 == 0 and c and is_instance_valid(c) and c.order_target == null and pl.lock: c.order_target = pl.lock
-					if n % 40 == 0 and c and is_instance_valid(c): M.order_move(randi() % c.data.moves.size())
-				var up := party.filter(func(b): return b.hp > 0).size(); if T.on(): T.finish(false)
-				_shut(); won += int(Trials.rank() > 0 or int(Game.P.get("rank", 0)) > 0); text += " %.0f s %s" % [n / 20.0, "won" if P.rank == k + 1 or P.rank > 0 else "lost"]; await frames(3)
-			print("   %s, team %+d: %d of 3 (%s )" % [Trials.ranks()[k].name, gap, won, text])
+					if not is_instance_valid(c): continue
+					if n % 10 == 0 and c.order_target == null and pl.lock: c.order_target = pl.lock
+					if n % 40 == 0: M.order_move(randi() % c.data.moves.size())
+					down = maxi(down, party.filter(func(b): return b.hp <= 0).size())
+				var win: bool = int(P.rank) == k + 1; if T.on(): T.finish(false)
+				_shut(); won += int(win); times.append(n / 20.0)
+				print("   %s %+d  fight %d: %s after %.0f s, %d of %d fainted" % [name_, gap, i + 1, "won" if win else "lost", n / 20.0, down, party.size()]); await frames(45)
+			print("   == %s, team %+d: %d of %d, %.0f to %.0f s" % [name_, gap, won, rounds, times.min(), times.max()])
 	ok(true, "measured")
 
 ## The people maker: everybody builds, stands on the ground, is no heavier than allowed, wears nothing far from the
