@@ -71,7 +71,7 @@ func _arrive() -> void:
 	if here.get("id", "") == _wanted.get("id", ""): return
 	if not here.is_empty():
 		_let_go(false); _stand(false); here = {}
-		for i in 6: if world.eco.beasts.size() < world.eco.MAX[Game.quality]: world.eco.try_spawn(main.player.global_position)
+		if Net.is_authority(): for i in 6: if world.eco.beasts.size() < world.eco.MAX[Game.quality]: world.eco.try_spawn(main.player.global_position)
 	here = _wanted
 	if here.is_empty(): return
 	_begin(here); while not _todo.is_empty(): _step()

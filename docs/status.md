@@ -3,6 +3,10 @@
 The goal is the picture in `docs/art/style_reference.jpg`. Compare with `tools/play.sh out.jpg poster 95,262,-0.7`.
 
 ## In the game
+- Ten houses can be entered (`src/world/rooms.gd`, `data/rooms.json`): six in Hearthwall, one of them the Warden's own, four in Amberquay. People are home at night; one can rest, cook, craft, read, trade.
+- Amberquay, Lanternford and Saltwell are areas of their own (`src/world/city.gd`): inside the ring the land far out is let go, finer things and more people come in.
+- A benchmark in the settings runs thirteen scenes from calm to busy (`src/ui/bench.gd`).
+- Not taken in yet: `docs/pending/README.md`.
 - Every spot of the island belongs to one of 70 hunting grounds with levels and beasts of its own (`data/zones.json`, `src/world/atlas.gd`); hunted grounds thin out and fill again. A round chart in the corner shows roads, beasts and levels (`src/ui/hud_map.gd`), the map shows all grounds.
 - The other beasts of the party stand as small faces at the edge: a tap (keys 5 to 8, or Y held on a controller, which takes the next one) changes them, in a fight too (`swap` in `src/main.gd`).
 - Trees, bushes and flowers fade in over their distant shapes instead of growing out of the ground (`soft` in `shaders/prop_body.gdshaderinc`).

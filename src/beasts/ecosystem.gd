@@ -176,6 +176,7 @@ func _process(dt: float) -> void:
 		_round = people(); _strays = 0
 		if rng.randf() < 0.05: for id in Game.P.abundance.keys(): Game.P.abundance[id] = move_toward(float(Game.P.abundance[id]), 1.0, 0.01)
 		return
+	if not Net.is_authority(): _born.clear(); _round.clear(); _strays = -1; return      # a guest since the last check: what was still to be born is the host's business now
 	if _strays >= 0:
 		for i in range(_strays, mini(_strays + PER_FRAME, beasts.size())):
 			var b := beasts[i]
