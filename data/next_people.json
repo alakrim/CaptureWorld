@@ -1,0 +1,4579 @@
+{
+ "people": {
+  "dunya": {
+   "name": "Dunya",
+   "title": "water seller",
+   "town": "saltwell",
+   "land": "sunscar_dunes",
+   "service": "exchange",
+   "hello": "Stop there, don't step on that crack. Good. I'm Dunya. One, I sell water. Two, I swap other things. Three, I don't do favours.",
+   "small": [
+    "One jar for two dates. Two jars for three. No? Then one jar for two dates.",
+    "My left eye has been twitching since breakfast. That's money going out.",
+    "Seven jars. I count them again, still seven. Good. Eight would be worse.",
+    "Somebody set a ladder against my stall. I made him move it and spit.",
+    "That's the last price. All right, it's the one before the last price.",
+    "A camel looked at me twice this morning. I'm not opening the big jar today.",
+    "Your flask's got a dent. A dent takes a mouthful off. Think about that.",
+    "I don't say the well is low. I don't say it. Saying it lowers it."
+   ],
+   "waiting": "About \"%s\". One, is it done? Two, is all of it done? I count.",
+   "knock": "Three knocks? Never three. Go away, knock twice, and then I'll say no.",
+   "after": {
+    "t33": [
+     "Three jars filled and not one cracked. That's a sign. I don't know of what, but I'll take it."
+    ]
+   },
+   "service_line": "Put your goods on the cloth. Not the striped part. The striped part is unlucky.",
+   "hints": [
+    "Ribs in the sand, south west. Don't walk under an odd one. Count them as you go.",
+    "West, a bit south, there's a dome half buried. My mother said never go in on a fourth day.",
+    "Straight south there's a split in the ground, old rooms under it. I wouldn't go. Not for five jars."
+   ]
+  },
+  "rusk": {
+   "name": "Captain Rusk",
+   "title": "expedition master",
+   "town": "saltwell",
+   "land": "sunscar_dunes",
+   "service": "board",
+   "hello": "Rusk. Expeditions. You're new, one Warden, on foot. Noted.",
+   "small": [
+    "Wind north east at dawn. Dropped by the eighth hour.",
+    "Two mules, four water skins, one skin leaking. Replaced.",
+    "Party of three due yesterday, dusk. Arrived today, noon. All fed.",
+    "Cook reports lentils. Fifth day running.",
+    "Boots are to be shaken out before wearing. Both boots.",
+    "Sand in the ledger again. Page sixteen unreadable.",
+    "Sunwell track passable. Obelisk track passable before midday only.",
+    "Breakfast at six. I ate at six. Nothing further."
+   ],
+   "waiting": "Status of \"%s\". Complete or not complete.",
+   "knock": "State your business. If it's lost stock, give the number and the direction.",
+   "after": {
+    "t34": [
+     "Survey received. Dome still standing, door still shut. Good work, Warden."
+    ],
+    "t35": [
+     "Kiva floor confirmed cracked. Entered in the book under today."
+    ]
+   },
+   "service_line": "Current papers are on the board. Sign out, sign back in.",
+   "hints": [
+    "Sunk Observatory. West, slightly south. One dome, no water.",
+    "Kiva, due south. Steps go down. Take a light and two skins.",
+    "Rib Camp, south west on the road. Water and shade. Reliable."
+   ]
+  },
+  "pim": {
+   "name": "Old Pim",
+   "title": "bone digger",
+   "town": "saltwell",
+   "land": "sunscar_dunes",
+   "service": "none",
+   "hello": "Sit, sit, there's room on the sack. Pim. I dig bones. I once dug a tooth so big we had it as a table, did I say Pim? Pim.",
+   "small": [
+    "So there's this skull, big as a house, well, a small house, a shed, and I'm inside it having my bread, and it starts to... where was I.",
+    "My brother says I never found a horn longer than a cart. He wasn't there. He was having his foot seen to. Was it his foot?",
+    "Sixty years digging and my knees sound like a bag of crockery, listen, hear that, no, that's the awning.",
+    "There was a woman sold dates by the north gate, lovely dates, anyway it wasn't her, it was her goat that found the jawbone.",
+    "I lost a whole skeleton once. I put my hat on it to mark the spot and the wind took the hat. Hah! I still miss the hat.",
+    "Now the thing about a rib is you never pull it, you brush, brush, and you talk to it, I don't know why, it helps me.",
+    "A lizard lived in my boot all spring. We had an understanding. What the understanding was, don't ask me, he's gone.",
+    "Listen to this one. No, it's gone. It had a mule in it."
+   ],
+   "waiting": "Have you done that thing, the, it began with a D, or was it \"%s\"? Yes, that one.",
+   "knock": "Who's that? I was asleep. I was digging a lovely big shoulder blade in my sleep and you've covered it up.",
+   "after": {
+    "t36": [
+     "Figs! And the bones! I'll tell you where my father found bones like these, sit down, it starts before he was born..."
+    ]
+   },
+   "service_line": "I've nothing to sell but the truth about bones, and you can have that free, which is lucky.",
+   "hints": [
+    "South by south east there's a fig growing out of nothing, sweet as anything, I slept under it, or was that a different fig.",
+    "North, long way, a chest by the last well, I never got the lid up, my back, you see, the same back I've got now.",
+    "North west the ground goes red in a seam, good picking, take a hat, not my hat, I haven't got it."
+   ]
+  },
+  "farida": {
+   "name": "Farida",
+   "title": "cook",
+   "town": "saltwell",
+   "land": "sunscar_dunes",
+   "service": "cook",
+   "hello": "Ah, sit. Farida. There's lentils and there's onion, and my feet are asking me to sit too.",
+   "small": [
+    "I've chopped onions since before light. My eyes gave up about the tenth one.",
+    "These sandals are new. My feet preferred the old ones and they've told me all day.",
+    "Onions were better last year. Firmer. These go soft in the middle.",
+    "A man asked for soup without onion. I don't know what he thought he'd get.",
+    "It's too hot to stand by a pot. I stand by a pot.",
+    "If I get the weight off this heel I'm all right for a bit.",
+    "The water girl spilled half a jar on the step. It was lovely on my toes.",
+    "Flatbread's done. The end ones caught. Have an end one."
+   ],
+   "waiting": "Have you got anywhere with \"%s\"? Ah well. When you can.",
+   "knock": "We're banked for the night. Is it hunger? Sit on the step, I'll bring the pot end.",
+   "after": {
+    "t37": [
+     "That Humra stood still while I loaded it. Eighteen strings of onions. My feet thank you."
+    ]
+   },
+   "service_line": "Have a bowl. Blow on it, it's hotter than the street.",
+   "hints": [
+    "The traders say the ribs have shade all day, south west. I'd go for that alone.",
+    "My husband picked dates south south east, off one tree on its own. Came home with two and a sunburn.",
+    "There's a red patch in the rock, north west. Diggers come back from it wanting seconds."
+   ],
+   "soup_done": "One bowl each. The bottom of the pot's for tomorrow.",
+   "bed": true
+  },
+  "yusuf": {
+   "name": "Yusuf",
+   "title": "healer",
+   "town": "saltwell",
+   "land": "sunscar_dunes",
+   "service": "healer",
+   "hello": "Have you had water today? How much? I'm Yusuf. Show me your tongue, no, you needn't, but have a drink while I look at you.",
+   "small": [
+    "Did you drink when you got up, or did you tell yourself you would?",
+    "A cup before walking, a cup at the halt. It isn't much to remember, is it?",
+    "Is that a headache? You're holding your eyes like a headache.",
+    "Your beast is panting. Has anybody offered it anything?",
+    "Three people fainted by the well. By the well! How does one manage that?",
+    "Wear the cloth over your neck, please. No, over it, like so.",
+    "I boil the bandages twice. Is once enough? I don't care to find out.",
+    "You've got a blister starting. Left foot, is it? Don't pop it."
+   ],
+   "waiting": "And \"%s\"? Is it done? You did take water with you?",
+   "knock": "Is somebody bleeding or fainted? Yes, come in. No? Then drink something and tell me in the morning.",
+   "after": {
+    "t38": [
+     "Four salves, stoppered and clean. Now, while you're standing there, when did you last drink?"
+    ]
+   },
+   "service_line": "Sit in the shade, please. Shoes off. Beasts too, if they've got any.",
+   "hints": [
+    "The camp under the ribs, south west, has water. Stop there, please, even if you feel fine.",
+    "There's an old dome west of here with no water at all. Fill up before you think of it.",
+    "The cracked rooms to the south are cool inside, which fools people. Drink anyway."
+   ],
+   "well": "Nothing the matter. Drink some water regardless.",
+   "bed": true
+  },
+  "niko": {
+   "name": "Little Niko",
+   "title": "beetle keeper",
+   "town": "saltwell",
+   "land": "sunscar_dunes",
+   "service": "none",
+   "hello": "Are you a Warden? Is that your one? Does it eat beetles? Please don't let it eat beetles. I'm Niko.",
+   "small": [
+    "Do you want to see him? Don't breathe on him. Why are you breathing?",
+    "Has a beetle got ears? Where? How do you know?",
+    "This one's Button. That one was Button too but he walked off.",
+    "Is the sun the same one they have at the sea? Did you check?",
+    "Mum says no beetles in the bed. What about under the pillow? Is that bed?",
+    "I found a shell! In the sand! How did it get here? Did it walk?",
+    "Can you lift that stone? Only a bit. Why not?",
+    "Do you think Haro can talk more than that? Have you ever heard him?"
+   ],
+   "waiting": "Did you do \"%s\"? Was there beetles? Why not?",
+   "knock": "Who is it? Is it about a beetle? Did somebody find one?",
+   "after": {},
+   "service_line": "I don't sell him. Would you sell your one?",
+   "hints": [
+    "Have you seen the big bones? South west! Is it all one animal? Can you find out?",
+    "There's a round roof in the sand, that way, west. Who sat on it? It's sunk!",
+    "The diggers say a chest is up north by a well. Have you got a key? Have you got any key?"
+   ]
+  },
+  "zeb": {
+   "name": "Aunt Zeb",
+   "title": "awning mender",
+   "town": "saltwell",
+   "land": "sunscar_dunes",
+   "service": "none",
+   "hello": "Hold that end for me, would you, it's his fault it tore, him next door with the drying pole. I'm Zeb, everybody's aunt, not his.",
+   "small": [
+    "He beats his rugs on a washing day, my washing day, and then says the wind did it, when there's been no wind since Sunday.",
+    "I lent that man a needle before the winter and what came back was half a needle and a long story about his cousin.",
+    "Blue stripes and yellow stripes, and somebody has patched this with sacking, and I know who, because it's his sacking.",
+    "His hen sits on my step all morning laying nothing and then goes home and lays for him, you can't tell me that's chance.",
+    "He sings. Flat. At the well, at the window, and last night at the moon, which had done nothing to him.",
+    "My fingers are stiff today, so these stitches are wider than I like, and I'll have to hear about it from him.",
+    "He's put his water butt an arm's length over the line, I've measured it with the broom, and then with a better broom.",
+    "Mind you, he brought round soup when I had the cough, too salty, I ate it, I'm not saying anything by that."
+   ],
+   "waiting": "You've not finished \"%s\", have you? I can see it, you've the same face he has when he's not mended the gate.",
+   "knock": "If that's you with the rug again, I've a bucket. Oh. It isn't. Sorry, love, what is it?",
+   "after": {},
+   "service_line": "I mend awnings and tent flaps. I don't mend anything belonging to number six.",
+   "hints": [
+    "My late husband said the ground turns red north west of here, and he was right, which he would have told you.",
+    "There's a hole in the rock by the big ribs, south south west, that a person could put things in, if they had a neighbour like mine.",
+    "South, the old sunk rooms. He says he's been down them. He has not. He's been as far as the top step."
+   ]
+  },
+  "haro": {
+   "name": "Haro",
+   "title": "mule hand",
+   "town": "saltwell",
+   "land": "sunscar_dunes",
+   "service": "none",
+   "hello": "Morning. I'm Haro. Mind the mule.",
+   "small": [
+    "She's called Biscuit.",
+    "Shoes are fine.",
+    "Too hot. Sitting.",
+    "Had some bread.",
+    "Not my cart.",
+    "Ask the captain.",
+    "Mule says no.",
+    "Back went yesterday."
+   ],
+   "waiting": "\"%s\". Done yet?",
+   "knock": "What. Who's dead?",
+   "after": {},
+   "service_line": "Don't sell. Carry.",
+   "hints": [
+    "Bones. South west.",
+    "Figs. South, east-ish.",
+    "Old dome. West."
+   ]
+  },
+  "sami": {
+   "name": "Sami",
+   "title": "digger",
+   "town": "rib_camp",
+   "land": "sunscar_dunes",
+   "service": "board",
+   "hello": "Hey! Mind the pegs. Sami. Look at this blister, no, look, it's a beauty. Oh, and hello.",
+   "small": [
+    "Found a claw this morning! Well, half. Well, it might be a stick.",
+    "Peeled my nose three times this week. There's a whole new one under there.",
+    "Blister on my thumb, blister on my heel, one on top of another one.",
+    "I love it out here. I can't feel my neck but I love it.",
+    "Look, a tooth. Or a pebble with ambitions. No, tooth!",
+    "Slept with a trowel last night. Didn't mean to. Woke up with a dent.",
+    "Somebody's had my hat. Oh. It's on.",
+    "If you dig on the shady side of a rib you last twice as long."
+   ],
+   "waiting": "How'd you go with \"%s\"? Get any blisters?",
+   "knock": "I'm up! I'm up. Did somebody find something?",
+   "after": {
+    "t39": [
+     "That's from the hollow? Ha! Look at it! I've walked past that wall fifty times with my shovel."
+    ]
+   },
+   "service_line": "Digging papers are pinned on the rib. Yes, on the actual rib. It doesn't mind.",
+   "hints": [
+    "East of here there's a bit of wall with a gap behind. I poked it with my shovel and ran out of shift.",
+    "North north east, the old dome. There's a whole roof of it to poke at.",
+    "North, long walk, red stone with something in it. Wear two pairs of socks."
+   ]
+  },
+  "nadim": {
+   "name": "Nadim",
+   "title": "water carrier",
+   "town": "rib_camp",
+   "land": "sunscar_dunes",
+   "service": "cook",
+   "hello": "Come in under. ... That's better. I'm Nadim. I bring the water and then I lie down.",
+   "small": [
+    "Shade moves. ... So I move. That's most of the day.",
+    "I did two trips this morning. I'm thinking about them.",
+    "Sami says dig. I say after.",
+    "Good nap. ... Started another one by mistake.",
+    "The mat by the third rib is the cool one. Don't tell people.",
+    "Jar's full. ... Nothing else to report about it.",
+    "If you're sitting, you might as well lean.",
+    "Wind at noon is like an oven door. ... I shut my eyes for it."
+   ],
+   "waiting": "\"%s\". ... Still going? There's no rush under here.",
+   "knock": "Mm. ... Is it water you want, or me? Water's by the pole.",
+   "after": {},
+   "service_line": "Porridge in the pot, mat on the sand. Help yourself to either.",
+   "hints": [
+    "Tree with figs, east and a bit south. Far. ... I've heard about it lying down.",
+    "Lamps in the branches, off south south west. Somebody else can climb.",
+    "Town's north east. ... You can smell the bread on a good evening."
+   ],
+   "soup_done": "Pot's scraped. ... Tomorrow. After the first nap.",
+   "bed": true
+  },
+  "quill": {
+   "name": "Mother Quill",
+   "title": "brewer",
+   "town": "stiltmoor",
+   "land": "gloomfen",
+   "service": "brewer",
+   "hello": "Sit. No, sit, you're grey round the mouth. I'm Quill. Feet off the wet plank. When did you last have something hot?",
+   "small": [
+    "Boneset for the ache, bitter root for the belly. You'll take what I give you.",
+    "Don't touch the blue jar. Don't look pleased with yourself near it either.",
+    "Wet socks, is it? Off. Hang them by the pot, not over it.",
+    "Meadowsweet's nearly gone and it's barely autumn, so no more headaches, any of you.",
+    "Chew that slowly. I said slowly.",
+    "You've a cough coming. I can hear you not doing it.",
+    "Sage, yarrow, a bit of willow bark. Stir till I tell you, I haven't told you.",
+    "Deke had eel again for breakfast. That man will turn into one and I'll not brew for it."
+   ],
+   "waiting": "Come here. \"%s\". Have you done it, or have you been standing in water?",
+   "knock": "Is it a fever? Bring them in. Is it a rash? Morning.",
+   "after": {
+    "t40": [
+     "There, you see, three good tonics and nobody poisoned. Now drink that one yourself, you look like you need it."
+    ],
+    "t43": [
+     "You wore the mask. I can see the marks on your nose. Good child."
+    ]
+   },
+   "service_line": "Tonics on the shelf. I'll say which, you'll pay for it.",
+   "hints": [
+    "North and a shade west there's the old leaning tower. Go round the soft side. Is there a soft side? All of them.",
+    "West of here somebody hangs lamps in a row over the water. Don't eat anything you find under them.",
+    "Orchids up north, pale things. Smell one if you like, don't chew it."
+   ]
+  },
+  "deke": {
+   "name": "Deke",
+   "title": "eel man",
+   "town": "stiltmoor",
+   "land": "gloomfen",
+   "service": "bait",
+   "hello": "Who sent you? Nobody. Hm. Deke. Don't touch the traps.",
+   "small": [
+    "Counting my traps. Don't talk.",
+    "Saw you looking at that barrel.",
+    "Eels are eels. Price is price.",
+    "Somebody's been at number six. Wet prints.",
+    "You buying, or just breathing on things?",
+    "Had a stranger once. Lost a net.",
+    "Water's up a finger. Don't like it.",
+    "All right. You bought twice. The tall boots by the door are warmer. There."
+   ],
+   "waiting": "\"%s\". Done it? Thought not.",
+   "knock": "Go away. I've got a gaff.",
+   "after": {
+    "t41": [
+     "Huh. You brought the net back. Didn't even cut a bit off for yourself. All right, then."
+    ]
+   },
+   "service_line": "Lures. No looking in the sack.",
+   "hints": [
+    "Box out south west. People leave things in it. Not me.",
+    "Hole in the ground up north north west. Eels don't go in. So I don't.",
+    "Shrine's south. Leave it something. Not my eel."
+   ]
+  },
+  "sorrel": {
+   "name": "Sorrel",
+   "title": "healer",
+   "town": "stiltmoor",
+   "land": "gloomfen",
+   "service": "healer",
+   "hello": "Oh, sorry, I was dozing. Sorry. I'm Sorrel. I didn't sleep much. Is something hurting?",
+   "small": [
+    "Sorry, did you say something? I was looking at the wall.",
+    "The frogs went on till nearly light. I counted some of them.",
+    "I'm sorry about the smell. It's only the poultice. Mostly.",
+    "If I sit down I'll go, so I'm standing.",
+    "I think I washed that cloth twice. Or I washed two cloths once.",
+    "Sorry, that stool's wet. They're all a bit wet.",
+    "I had a lovely dream about a dry pillow.",
+    "Mother Quill gave me something for sleep. I was too worried to take it."
+   ],
+   "waiting": "Sorry to ask, but \"%s\", did you manage? It's fine if not. Sorry.",
+   "knock": "Yes, I'm awake. I'm always awake. Sorry, come in, mind the bucket.",
+   "after": {},
+   "service_line": "I can see to you now, if you don't mind me yawning.",
+   "hints": [
+    "There's a shrine a little way south. I go when I can't sleep. Sorry, that's most nights.",
+    "North there's a tower, leaning. I can see its top from my bed.",
+    "East is Ferry Cross, over the water. They have dry beds, I think. Sorry."
+   ],
+   "well": "You're all right, I think. Sorry you walked over for nothing.",
+   "bed": true
+  },
+  "gummer": {
+   "name": "Gummer",
+   "title": "board walker",
+   "town": "stiltmoor",
+   "land": "gloomfen",
+   "service": "board",
+   "hello": "Now then. Gummer. You're stood on a plank I laid myself. Alder, that one, four nails, and I'll tell you why four.",
+   "small": [
+    "Your alder lasts wet. Your pine doesn't. I've told people and told people about your pine.",
+    "Eight hundred and six planks from the gate to the last hut, not counting the two I don't hold with.",
+    "A nail wants to go in at a slant, see, a slant, because a straight nail lifts, and then where are you.",
+    "That one squeaks. I know it squeaks. It squeaked Tuesday and it'll squeak till I get a wedge in.",
+    "I had a very good hammer until last winter, and now I have a fairly good hammer.",
+    "Green wood or seasoned, people ask me, well, they don't ask, but it's seasoned, and here's the reason.",
+    "Somebody's been dragging a barrel along my walk, you can see the scrape, go on, look, there.",
+    "Tar on the ends. Not the middle. The ends. The middle looks after itself, more or less, within reason."
+   ],
+   "waiting": "Now \"%s\", that paper, have you seen to it, only I've pinned it with a tack I want back.",
+   "knock": "Is it a plank? If a plank's gone I'll get my boots. If it's not a plank I can't see what it'd be.",
+   "after": {
+    "t42": [
+     "Twenty good lengths. Look at the grain on that one. No, look. I'll wait."
+    ]
+   },
+   "service_line": "Papers are on the post by the steps. Second post. The first one's rotten.",
+   "hints": [
+    "East south east you've the drowned lakes, and a cave under the bank, which is no place for timber.",
+    "North north west there's a hole in the ground with no rail round it. No rail. I've written to nobody about it.",
+    "That leaning tower up north, three degrees more since spring. I put a string on it."
+   ]
+  },
+  "ilsabet": {
+   "name": "Ilsabet",
+   "title": "lamp girl",
+   "town": "stiltmoor",
+   "land": "gloomfen",
+   "service": "lamps",
+   "hello": "Oh. Hello. I'm Ilsabet. I do the... the lamps. Sorry, you were going past.",
+   "small": [
+    "The third one keeps going out, and I...",
+    "I like it when they're all lit and nobody's...",
+    "Mother Quill says speak up. So...",
+    "There's oil on my sleeve again. It doesn't...",
+    "Someone waved at me yesterday. I think it was at me, or...",
+    "The green glass is my favourite, only it's silly.",
+    "I was going to say something. About the fog.",
+    "It's nicer at night. Fewer, um."
+   ],
+   "waiting": "Is \"%s\"... did you? Never mind if...",
+   "knock": "Who is it? Is a lamp out? I'll just find my other...",
+   "after": {},
+   "service_line": "The green lamps go all the way. If you want to... I can show you.",
+   "hints": [
+    "South west, past the water, there's a row of old lamps. Nobody lights them. I'd quite like to.",
+    "There's a little shrine south. I put a candle there, once, when...",
+    "West of the big lakes, well, east of us, a bell. It rings and there's no... no one."
+   ]
+  },
+  "nib": {
+   "name": "Nib",
+   "title": "boy",
+   "town": "stiltmoor",
+   "land": "gloomfen",
+   "service": "none",
+   "hello": "I'm Nib. I'm ten. I caught an eel yesterday as long as this whole walkway, only it got away, only I've got the scale.",
+   "small": [
+    "It had teeth like fence posts. I saw them right up close.",
+    "I swam to Ferry Cross and back before breakfast. Mum doesn't know.",
+    "My uncle's a captain. He's got a ship in the fen. It's under it.",
+    "I've seen Miasmaw twice. Three times. It waved.",
+    "Gummer let me count all the planks. There's a million.",
+    "I can hold my breath till the lamps go out. All of them.",
+    "That eel's bigger now. I saw him this morning and he'd had something.",
+    "I wasn't in the water. That's rain. It only rained on my legs."
+   ],
+   "waiting": "You never did \"%s\". I could've done it. I did it last week, twice.",
+   "knock": "I'm not here. That wasn't me on the roof.",
+   "after": {},
+   "service_line": "I'll sell you the biggest scale in the world. Can't show you. It's too big.",
+   "hints": [
+    "There's a hole north of here that goes right down to the other side. I've been.",
+    "The leaning tower, north. I climbed it. To the top. With one hand.",
+    "A shrine south where a frog talks. It only talks to me, though."
+   ]
+  },
+  "wren": {
+   "name": "Wren",
+   "title": "rope maker",
+   "town": "galecrest",
+   "land": "stormcrest",
+   "service": "board",
+   "hello": "Shut the gate, hook the chain, good. I'm Wren. Don't step over that coil, step round it, round it! Lovely. What do you need?",
+   "small": [
+    "Check your knot, then check it again, then let somebody else check it.",
+    "Feel that. Run your thumb down it. Any fur? Good. Fur means bin it.",
+    "Never coil it wet. Hang it, turn it, hang it again.",
+    "Wind's up, so tie down your hat, your pack and anything small you love.",
+    "Don't listen to him about the old knot. Use the new knot. Watch my hands.",
+    "Forty arm lengths, mark the middle, mark it, or you'll be sorry halfway.",
+    "Eat before you climb! Not on the way up. Before.",
+    "Hold this end, walk backwards, keep going, keep going, stop."
+   ],
+   "waiting": "Quick, tell me: \"%s\", done or not done? If not, off you go.",
+   "knock": "Is somebody hanging off something? No? Then knock in daylight!",
+   "after": {
+    "t44": [
+     "Feel that! No fur, no flat bits. Now coil it. No, the other way round. There."
+    ]
+   },
+   "service_line": "Papers on the nail. Read it, take it, tie your boots, go.",
+   "hints": [
+    "Masts, south east! Stay off them when the sky's dark, stay off them when it's pale, just stay off.",
+    "North west the old road goes out over nothing. Walk the middle. The middle!",
+    "Go north east for red-hot ore from the sky. Gloves on before you touch."
+   ]
+  },
+  "bastian": {
+   "name": "Bastian",
+   "title": "old climber",
+   "town": "galecrest",
+   "land": "stormcrest",
+   "service": "none",
+   "hello": "New knot, she'll have told you. Rubbish. Bastian. I was up the Anvil before her mother was born.",
+   "small": [
+    "Forty arm lengths? I did it on twenty, and ten of those were frayed.",
+    "She says eat first. I never ate first in my life and I've been sick on the best ledges.",
+    "Boots! In my day we went up in one boot and a sock, and liked it.",
+    "That's not wind. I'll tell you when it's wind.",
+    "Nobody ties a knot like mine. Nobody has tried, is the thing.",
+    "My hip's from the north face. Don't let her say it's from the step.",
+    "Ravocks? I wrestled one. It was a small one. It was still a Ravock.",
+    "I could go up there this afternoon if I chose. I don't choose."
+   ],
+   "waiting": "Well, have you done that \"%s\"? I'd have had it done before breakfast.",
+   "knock": "I'm not asleep. I'm resting my eyes, which have seen more than yours.",
+   "after": {
+    "t45": [
+     "So it's still there. Told you. She said it'd have blown down. Go and tell her. Loudly."
+    ]
+   },
+   "service_line": "I don't make papers or rope. I know things. There's no charge, sadly for me.",
+   "hints": [
+    "The black nest, west south west. I've had my hand in it. Most of my hand.",
+    "North west of here, the old way markers. I set two of those. Three.",
+    "Big cave south south west that booms. Booms! I've slept in it."
+   ]
+  },
+  "halla": {
+   "name": "Halla",
+   "title": "saddler",
+   "town": "galecrest",
+   "land": "stormcrest",
+   "service": "saddler",
+   "hello": "Hello. Stand still a moment. ... Long leg, short in the back. I'm Halla. I make saddles.",
+   "small": [
+    "Measure it across, then measure it along, and write both down before you forget.",
+    "I like this bit. The holes all in a row, evenly spaced.",
+    "A hand and three fingers. Yesterday it was a hand and two. The beast has had a good week.",
+    "Good hide takes the oil slowly. You can watch it go in.",
+    "I did that stitch again. Nobody would have seen it, but I did it again.",
+    "Buckles come in two sizes, the wrong one and the one I've run out of.",
+    "It's quiet in the mornings. I get a lot of strap done.",
+    "The girth wants to be snug. You should get one finger under, not two."
+   ],
+   "waiting": "About \"%s\". Take your time. Has any of it been done?",
+   "knock": "Just a moment, I'm on a seam. ... Yes? It's rather late.",
+   "after": {
+    "t46": [
+     "That's good hide. Thick along the back, soft at the edge. I shall enjoy cutting it."
+    ]
+   },
+   "service_line": "Saddles and straps. I'll need to see the beast's middle.",
+   "hints": [
+    "There's a box at the foot of the masts, south east. The strap on it is mine. It was.",
+    "Prayer ropes south south west, up on a perch. About sixty arm lengths of climbing.",
+    "Cairn Camp is north west. A good deal further than the masts."
+   ]
+  },
+  "piet": {
+   "name": "Piet",
+   "title": "cook",
+   "town": "galecrest",
+   "land": "stormcrest",
+   "service": "cook",
+   "hello": "Come in, come in! Piet. Is something burning? Something's burning. Hold on!",
+   "small": [
+    "Barley soup! It was going to be barley soup. It's more of a barley crust now.",
+    "I put the pot on and went to see a man about a goat, and here we are.",
+    "Good news, only the bottom caught.",
+    "I've written POT on my hand. Now what did I write it for?",
+    "Lovely windy day for drying socks, if you can find where they land.",
+    "Did I salt this? I'll salt it. Did I salt it?",
+    "Somebody's left a perfectly good onion in my boot. Oh. Me.",
+    "Dumplings tonight. Probably. If I remember the flour."
+   ],
+   "waiting": "Ha! \"%s\"! How's it going? I'd forgotten all about it, so you're ahead of me.",
+   "knock": "Who's there? Is it the pot? It can't be the pot. Coming!",
+   "after": {},
+   "service_line": "Soup! Have it while it's soup.",
+   "hints": [
+    "South east's the camp by the masts. Good woman there, never burns a thing.",
+    "There's something shiny came down out of the sky north east. Wouldn't fit my pot.",
+    "A sled's cache way up north west in the snow. Tins, they say. I love a tin."
+   ],
+   "soup_done": "You've had a bowl! Or did I eat it? No, you did. Tomorrow.",
+   "bed": true
+  },
+  "ingrid": {
+   "name": "Ingrid",
+   "title": "beast keeper",
+   "town": "galecrest",
+   "land": "stormcrest",
+   "service": "breeder",
+   "hello": "Shh, she's just dropped off. That's Noodle. I'm Ingrid. Noodle's had a morning.",
+   "small": [
+    "Noodle ate half a glove. Not the thumb. She doesn't care for thumbs.",
+    "She sneezed twice at noon. I've put a blanket by.",
+    "Noodle likes the step where the sun gets. So that's her step.",
+    "I was going to tell you something. It was about Noodle.",
+    "Her left ear goes down when it's going to blow. Watch the ear.",
+    "Somebody said she's getting round. That's coat. It's mostly coat.",
+    "We don't go out in thunder, Noodle and me. We've discussed it.",
+    "Look at her feet. No, look. Have you ever seen feet?"
+   ],
+   "waiting": "Noodle wants to know about \"%s\". Well, I do. She's asleep.",
+   "knock": "You'll wake her! What is it? Is it about Noodle?",
+   "after": {
+    "t47": [
+     "Look, she's sniffing him. She likes him! She's sat on him. That means she likes him."
+    ]
+   },
+   "service_line": "I can help you with a young one. Noodle will have opinions.",
+   "hints": [
+    "Noodle found a black nest west south west. She didn't care for it.",
+    "There's a ledge south south west with ropes and ribbons. Noodle ate a ribbon.",
+    "Thunder cave down that way too, south south west. We don't go."
+   ]
+  },
+  "tuck": {
+   "name": "Tuck",
+   "title": "girl",
+   "town": "galecrest",
+   "land": "stormcrest",
+   "service": "none",
+   "hello": "Bet you can't jump from that rock to that rock. I did. Look at my knee. I'm Tuck.",
+   "small": [
+    "This scab's nearly ready. Want to see it come off?",
+    "Dare you to lick the chain when it's cold.",
+    "I've got three scabs and one is shaped like a fish.",
+    "Wren says don't. So I did it when she was coiling.",
+    "First one to the flag! Go! You're not even going.",
+    "Do Wardens have to do dares? You have to if I say.",
+    "I fell off the goat shed. On purpose, the second bit.",
+    "Bastian says he jumped a gap as big as a house. He can't get off his stool."
+   ],
+   "waiting": "Did you do \"%s\"? Bet you were too scared.",
+   "knock": "Is it a dare? If it's not a dare I'm in bed.",
+   "after": {},
+   "service_line": "I don't sell stuff. I swap dares.",
+   "hints": [
+    "Dare you to touch the masts. South east. When it's crackling. No, don't, Mum'd know it was me.",
+    "There's a black nest west-ish, down south a bit. Dare you to look in.",
+    "The broken road north west goes to nothing. I stood right at the end. Nearly."
+   ]
+  },
+  "volta": {
+   "name": "Volta",
+   "title": "watcher",
+   "town": "mast_camp",
+   "land": "stormcrest",
+   "service": "board",
+   "hello": "One moment. ... Cloud base about four hundred. Right. I'm Volta. I watch the masts. You were saying?",
+   "small": [
+    "Pressure's down two marks since noon. Hold on. No, it's a bird.",
+    "The third mast hums a half tone lower before rain.",
+    "I logged seventeen strikes last night. Sixteen. One was a lantern.",
+    "Excuse me. ... Yes. That anvil shape. Carry on.",
+    "Charged beasts come down roughly an hour after the first flash, not before.",
+    "I did have a sandwich. I don't know when. It's gone.",
+    "Wind backing west, seven knots or eight. What did you ask me?",
+    "If your hair lifts, crouch. Don't lie flat. Crouch."
+   ],
+   "waiting": "Your paper, \"%s\". Is it, sorry, was that thunder? Is it complete?",
+   "knock": "If this isn't weather, it's a bad time. Is it weather?",
+   "after": {
+    "t48": [
+     "Readings agree with mine to within a mark. That's very good. Look, a mare's tail."
+    ]
+   },
+   "service_line": "Papers are under the copper roof. Under the stone, so they stay.",
+   "hints": [
+    "The masts themselves, south east, a short walk. Not today. Possibly Thursday.",
+    "Galecrest is north west. Wet in the mornings, I'd take the upper path.",
+    "Something metal fell north north east some years back. It still draws strikes."
+   ]
+  },
+  "orla": {
+   "name": "Orla",
+   "title": "tent keeper",
+   "town": "mast_camp",
+   "land": "stormcrest",
+   "service": "cook",
+   "hello": "Come in, love, wipe off. I'm Orla. I'm on a sleeve, so don't mind the needles.",
+   "small": [
+    "My sister Bett knits tighter than me. Always has. You could carry water in her socks.",
+    "Knit two, purl two. Bett does three and three, to be different.",
+    "She wrote that her roof leaks. She writes that every autumn.",
+    "This is for her boy. He'll have grown past it by the time it's done.",
+    "Bett would have put more salt in. Bett puts salt in tea.",
+    "I dropped a stitch ten rows back. I'm choosing not to know.",
+    "Volta wears the scarf I made. Both ends tucked, the wrong way.",
+    "When we were small she had the bed by the window, and she still mentions it, as if I had a choice."
+   ],
+   "waiting": "Did you get round to \"%s\", love? Bett never gets round to anything.",
+   "knock": "Is that Bett? No, she'd never walk this far. Who is it?",
+   "after": {},
+   "service_line": "There's stew, and a cot if your legs have gone.",
+   "hints": [
+    "Town's up north west. Bett stayed there once and complained of the chains.",
+    "South west there's ropes tied on a high ledge. I'd send Bett.",
+    "Down by the masts, south south east, people have left a box. I left a sock."
+   ],
+   "soup_done": "One bowl, love. There's Volta to feed yet.",
+   "bed": true
+  },
+  "oruk": {
+   "name": "Master Oruk",
+   "title": "bondstone smith",
+   "town": "cinderforge",
+   "land": "cinderlands",
+   "service": "smith",
+   "hello": "Wait. ... It is the wrong colour yet. ... Now it is right. I am Oruk. Speak while it cools.",
+   "small": [
+    "Straw colour first. Then cherry. Then you leave it alone.",
+    "The night fire runs hotter. I do not know why. I have stopped asking.",
+    "Too soon and it cracks. Too late and it cracks another way.",
+    "A stone this size wants to the count of ninety. No less.",
+    "The bellows were slow this morning. So the morning was slow.",
+    "I heard it tick. That one will hold.",
+    "It is warm in here. It should be.",
+    "I will look at it after. After it has cooled."
+   ],
+   "waiting": "\"%s\". ... Is it finished, or is it still cooling?",
+   "knock": "The fire is banked. ... If it is a cracked stone, leave it by the door.",
+   "after": {
+    "t49": [
+     "The stone came through whole. I heated it slowly. It took the whole night, and it was a good night."
+    ]
+   },
+   "service_line": "Stones and tools. Choose one. Let it sit a day before you use it.",
+   "hints": [
+    "South, a little east, a row of braziers. One still holds heat.",
+    "There is a seam north north east. Good metal. It rings when struck.",
+    "The tube of glass, north east. Far hotter than my fire. Go briefly."
+   ]
+  },
+  "tansy": {
+   "name": "Tansy",
+   "title": "bellows hand",
+   "town": "cinderforge",
+   "land": "cinderlands",
+   "service": "none",
+   "hello": "Oh, a face! I've been looking at this leather flap since dawn. Tansy. Got anything to eat? No? Typical!",
+   "small": [
+    "My arms are falling off! Both! And it's only just gone noon.",
+    "Ferro's doing dumplings tonight and I've been thinking about them since breakfast, which was also Ferro's.",
+    "Pump, pump, pump. Ask me what I did today. Go on!",
+    "I had a bun put by. Somebody's had it. I've got my eye on Pip.",
+    "It's so hot my cheese sweated. Poor thing.",
+    "He says slower. Then he says faster. There's two arms here, not a weathercock!",
+    "Sausage with the burnt bit on, that's what I want.",
+    "I'm not complaining. All right, I am, but cheerfully."
+   ],
+   "waiting": "Have you done \"%s\"? Did they feed you for it? Because if they did, share!",
+   "knock": "If you've brought supper, come in! If you haven't, whisper.",
+   "after": {},
+   "service_line": "I don't sell anything. I'd buy a pie off you.",
+   "hints": [
+    "There's a big black arch south east of here. I took my lunch there once. Nice and windy!",
+    "Slag Rest's up north north east. Their soup's thin but it's soup.",
+    "Yellow steps west and a bit south. Stinks! Took me off my food, nearly."
+   ]
+  },
+  "ledger": {
+   "name": "The Ledger",
+   "title": "quartermaster",
+   "town": "cinderforge",
+   "land": "cinderlands",
+   "service": "exchange",
+   "hello": "Name. ... Purpose of visit. ... Very well. Quartermaster. You may address me as the Ledger; others do.",
+   "small": [
+    "Form seven covers ore. Form seven B covers ore that is wet.",
+    "Your entry has been made. It cannot be unmade without form twelve.",
+    "Gloves are issued in pairs. A single glove is not a pair.",
+    "Heroics are not a category.",
+    "The window closes at dusk. It is a figure of speech. There is no window.",
+    "One bucket, returned dented. Noted against the borrower.",
+    "I have a cold. It has been recorded.",
+    "Queue on the left of the line. You are on the line."
+   ],
+   "waiting": "Item: \"%s\". Outcome, please. Yes or no.",
+   "knock": "The counter is shut. Deposit your emergency in writing.",
+   "after": {
+    "t50": [
+     "Received, counted, correct. I have no form for surprise, so I will not express it."
+    ]
+   },
+   "service_line": "Exchange rates are posted. They are not a subject for discussion.",
+   "hints": [
+    "Forge gate, due south. Status: cold. Access: unrestricted.",
+    "Stair Camp, south. Distance moderate. No forms required there, regrettably.",
+    "Ore seam, north north east. Claims are filed on form four. Nobody files."
+   ]
+  },
+  "brisa": {
+   "name": "Brisa",
+   "title": "healer",
+   "town": "cinderforge",
+   "land": "cinderlands",
+   "service": "healer",
+   "hello": "Show me the burn. Yes, you've got one, everybody has. Brisa. Hold still.",
+   "small": [
+    "You touched it. It glows and you touched it.",
+    "Cold water, then salve, then stop whining.",
+    "Three smiths this morning, same hand, same tongs.",
+    "Butter is for bread. Don't bring me a buttered thumb.",
+    "It'll blister. Leave it alone. No, alone.",
+    "Sleeves down by the furnace. I'm not saying it again. I am, obviously.",
+    "Eyebrows grow back.",
+    "If you can swear that loudly you're not dying."
+   ],
+   "waiting": "\"%s\". Done? No? Off you go, then.",
+   "knock": "Is it bone or is it blister? Blister can wait till morning.",
+   "after": {},
+   "service_line": "Sit. Arm out.",
+   "hints": [
+    "Sulphur Stair, west south west. Cover your mouth and don't bring me the cough.",
+    "Glass Tube's north east. I've treated its visitors. Feet, mainly.",
+    "Slag Rest, north north east. Their burns are bigger than ours."
+   ],
+   "well": "Nothing on you worth salve. Get out of the light."
+  },
+  "cottle": {
+   "name": "Old Cottle",
+   "title": "retired hammer man",
+   "town": "cinderforge",
+   "land": "cinderlands",
+   "service": "none",
+   "hello": "Eh? Cattle? No cattle here, lad. Cottle. I had the big hammer. Thirty-odd years.",
+   "small": [
+    "Eh? Yes, two sugars.",
+    "What's that about my boots? They're my boots.",
+    "My wife's cousin had a bakery. Since you ask.",
+    "Raining, you say? Never does.",
+    "I can hear perfectly well. It's this mumbling everybody's taken up.",
+    "The north chimney. Now that was a chimney. What did you ask?",
+    "Fish? No, thank you, not on a Monday.",
+    "Speak into this side. No, the other side. Neither's much good."
+   ],
+   "waiting": "Eh? \"%s\"? I thought that was done in the autumn.",
+   "knock": "Who? Oats? I don't want any oats!",
+   "after": {},
+   "service_line": "Sell? Smell? Aye, it's the sulphur.",
+   "hints": [
+    "Arch? South east. Or did you say march? South east for the arch.",
+    "If it's the braziers you're after, south and a touch east. If it's brassieres I can't help.",
+    "Stair Camp's south. I met the lamp lad there. Never answered me, or I never heard."
+   ]
+  },
+  "ferro": {
+   "name": "Ferro",
+   "title": "cook and lodging keeper",
+   "town": "cinderforge",
+   "land": "cinderlands",
+   "service": "cook",
+   "hello": "Come in, little one, you're all soot. I'm Ferro. There's soft bread. Watch the beam, well, you're all right, it's me that doesn't fit.",
+   "small": [
+    "I proved the dough by the chimney and it came up lovely, bless it.",
+    "Tansy's had four dumplings. I made five, so that's all right.",
+    "Soft bread, because half of them have burnt their mouths.",
+    "There's a cot made up by the wall. I warmed it, then remembered where we are.",
+    "A cricket got in the flour. I took him outside and wished him well.",
+    "My hands are too big for the little spoon but I like the little spoon.",
+    "Eat slowly. Nobody's coming for it.",
+    "I hum when it's rising. It doesn't help. I like to."
+   ],
+   "waiting": "Did \"%s\" go all right? No matter if it didn't. There's still supper.",
+   "knock": "Is that somebody out in the dark? Come in, come in, mind your head, or don't, you'll miss it.",
+   "after": {},
+   "service_line": "A bowl and a bed. Both are soft.",
+   "hints": [
+    "The camp north north east gets hungry. If you go, take them a loaf from me.",
+    "Cold gate, south. I sit under it of an evening. It's the one cool stone for miles.",
+    "There's a white nest way up north, past Slag Rest. Don't eat the egg. Please."
+   ],
+   "soup_done": "You've had your bowl, pet. I'll keep the crust for you till morning.",
+   "bed": true
+  },
+  "marn": {
+   "name": "Marn",
+   "title": "board clerk",
+   "town": "cinderforge",
+   "land": "cinderlands",
+   "service": "board",
+   "hello": "Oh. Yes. Papers. I'm Marn. I used to think I'd see Saltwell.",
+   "small": [
+    "Same smoke, same chimney, same man shouting at the same mule.",
+    "Do they really have striped awnings down there? Don't tell me. Tell me.",
+    "I've pinned that one up three times.",
+    "My mother says a forge city's a good steady place. It is. That's the trouble.",
+    "I counted carts again. Out, mostly.",
+    "If I had boots like yours I'd be gone by noon. Probably. Next spring.",
+    "Nothing happens here. Well, a roof fell in.",
+    "I've a bag packed. It's had the same socks in since summer."
+   ],
+   "waiting": "\"%s\", done? It must be nice, going somewhere to do it.",
+   "knock": "We're closed. I'm only still here because I'm always still here.",
+   "after": {
+    "t51": [
+     "Lanternford has lamps at every door? Every one? ... No, carry on, I'm only writing it on my hand."
+    ]
+   },
+   "service_line": "Take one. Take two. It's all the same to me.",
+   "hints": [
+    "Stair Camp's south. That's as far as I've been. Once.",
+    "Black arch, south east. People come a long way to see it. I can't think why. I'd go a long way the other way.",
+    "Over north east there's a tube of glass. I haven't been. Obviously."
+   ]
+  },
+  "pip": {
+   "name": "Pip",
+   "title": "apprentice",
+   "town": "cinderforge",
+   "land": "cinderlands",
+   "service": "none",
+   "hello": "It wasn't me! Well, the bucket was. I'm Pip, I'm learning. Sorry. Hello!",
+   "small": [
+    "I put the tongs back in the wrong place. I'm saying now before anybody finds them.",
+    "I'm allowed to sweep the whole floor this week. The whole one!",
+    "Did you see the sparks? I made some of those.",
+    "I ate Tansy's bun. I'm going to tell her. Soon.",
+    "Master Oruk nodded. I think. It might have been at the fire.",
+    "I burned my apron, only a corner, only two corners.",
+    "I can do the small bellows now if somebody starts them.",
+    "I asked him why it's cherry colour and not plum and he looked at me a long time."
+   ],
+   "waiting": "Have you done \"%s\"? I can help! I'll probably drop it, but I can help.",
+   "knock": "I didn't do it! Oh. It's you. I still didn't.",
+   "after": {},
+   "service_line": "I've got a nail I made. It's not for sale. It's bent.",
+   "hints": [
+    "There's braziers south, a bit east. I tried lighting one. I'm not meant to say.",
+    "Slag Rest is north north east! The ore lady shouted at me. I'd earned it.",
+    "The big gate south, the cold one, I wrote my name by it. Small. Smallish."
+   ]
+  },
+  "hetty": {
+   "name": "Hetty",
+   "title": "ore boss",
+   "town": "slag_rest",
+   "land": "cinderlands",
+   "service": "exchange",
+   "hello": "By my left boot, another one. Hetty. I run the carts. Talk up, my voice has gone and I'm not chasing yours.",
+   "small": [
+    "By both boots, who left that cart on the slope?",
+    "I've shouted since sunup. There's nothing left but the scrape.",
+    "These boots have outlasted two husbands' worth of laces. I had one husband. He went through laces.",
+    "Ore's ore. Don't bring me a pretty rock.",
+    "Chock the wheel! CHOCK it! ... Thank you.",
+    "Boot take it, the tally's short again.",
+    "I'm not angry. This is the face.",
+    "Somebody find me that lozenge tin."
+   ],
+   "waiting": "Is \"%s\" shifted or isn't it? By my boots, I'm asking once.",
+   "knock": "If the roof's on fire, wake me. If it's not, your own roof will be.",
+   "after": {
+    "t52": [
+     "Every cart's back on the road. By my boots. Don't stand there looking pleased, have a seat."
+    ]
+   },
+   "service_line": "I buy what comes out of the ground and I swap what I've got. Be quick.",
+   "hints": [
+    "Seam north north east, rings like a pan. Mind your own toes.",
+    "Fat glass pipe off east north east. My boots wouldn't stand it.",
+    "Yellow steps south west. Stinks worse than Lum's cart beast."
+   ]
+  },
+  "lum": {
+   "name": "Lum",
+   "title": "cart hand",
+   "town": "slag_rest",
+   "land": "cinderlands",
+   "service": "cook",
+   "hello": "Oh, hello there. I'm Lum, and this here's Dumpling, she pulls the cart. We were just thinking about supper.",
+   "small": [
+    "Dumpling had a turnip end at noon and she was ever so pleased.",
+    "I expect it'll be stew. It was stew yesterday, and that was nice.",
+    "She doesn't like the steep bit, so we go round, and that's all right by me.",
+    "Hetty called me a name. I don't think she meant the whole of it.",
+    "I brushed the grit out of her feathers, well, her hair, well, whatever it is she has.",
+    "Onion in the pot tonight, I shouldn't wonder.",
+    "She leans on me when she's tired. I lean back. We manage.",
+    "Lovely warm ground for the feet, if you don't stand in one place."
+   ],
+   "waiting": "Did you get on with \"%s\"? Sit down and tell me over a bowl, if you like.",
+   "knock": "Shh, she's kipping. Is it supper you're after?",
+   "after": {},
+   "service_line": "There's stew, and a sack to lie on that Dumpling isn't using.",
+   "hints": [
+    "There's a white egg nest up north north west. Dumpling turned round, so we didn't look.",
+    "City's south south west. Ferro does a soft loaf there, ever so good.",
+    "Braziers down south. We had our lunch beside the warm one."
+   ],
+   "soup_done": "That was your bowl, that was. Dumpling had the scrapings. Come tomorrow.",
+   "bed": true
+  },
+  "ivo": {
+   "name": "Grandfather Ivo",
+   "title": "retired warden",
+   "town": "snowhold",
+   "land": "frostveil",
+   "service": "board",
+   "hello": "You came up from the cairns. Sit, if you want. Ivo. I had beasts, once.",
+   "small": [
+    "I had a Borealin. It waved back at people.",
+    "The old one liked to sleep across the door.",
+    "Snow again. She liked snow.",
+    "I still put two bowls down some mornings.",
+    "That collar was his. I haven't moved it.",
+    "I lost one on the ice. I don't say where.",
+    "My hands don't close well now.",
+    "It's quiet. It was never quiet with them."
+   ],
+   "waiting": "\"%s\". No hurry about it.",
+   "knock": "Is somebody lost? ... No. Then come back when it's light.",
+   "after": {
+    "t53": [
+     "So they still come up by the fall. Thank you for looking."
+    ]
+   },
+   "service_line": "There are papers by the stove. I put them up. Others do the walking now.",
+   "hints": [
+    "The frozen fall, south south east, close by. We used to stop under it.",
+    "West north west there's a blue split in the ice. I had a friend go in. She came out.",
+    "The seventh cairn, south east. I set a stone on it for each of them."
+   ]
+  },
+  "kesi": {
+   "name": "Kesi",
+   "title": "furrier",
+   "town": "snowhold",
+   "land": "frostveil",
+   "service": "exchange",
+   "hello": "Cloak's eight furs. Boots aren't done. Kesi. Your ears are white, stand by the stove, no charge for the stove.",
+   "small": [
+    "Eight furs, four cloth, two hide. That's a cloak. It was yesterday too.",
+    "Wet fur is worth half. Dry it first.",
+    "I count the stitches per finger. Seven. Less and the wind gets in.",
+    "No credit. Here, have the scarf end. That isn't credit, it's an end.",
+    "Moth in that one. Down by a third.",
+    "Trade first, then I'll ask after your mother.",
+    "That's a thin coat. I'm not saying buy. I'm saying thin.",
+    "Sten wants mittens. Sten can want."
+   ],
+   "waiting": "\"%s\". Finished? Payment's on finishing.",
+   "knock": "Shop's shut. ... Are you frozen? Door's open, then. Price tomorrow.",
+   "after": {},
+   "service_line": "Prices are on the slate. Look first.",
+   "hints": [
+    "Sled cache south west. Whatever's in it, check the seams.",
+    "East there's a window of ice with something behind. Might be saleable.",
+    "Cairn Camp's south south east. Signe owes me two skins. Tell her nothing."
+   ]
+  },
+  "aud": {
+   "name": "Aud",
+   "title": "spring keeper",
+   "town": "snowhold",
+   "land": "frostveil",
+   "service": "healer",
+   "hello": "No rush, the water's not going anywhere. I'm Aud. Boots there. You've heard about the baker, I suppose?",
+   "small": [
+    "Sten sat in an hour and grumbled from start to finish. He was back after supper.",
+    "The furrier bathes with her hat on. Make of that what you like.",
+    "Somebody's been leaving a hair ribbon here, and it's not mine, and Liv says it's not hers.",
+    "Mm. The steam's nice this morning. Where was I. The Halvers. Well.",
+    "Old Ivo comes late, when it's empty. I leave him be.",
+    "Two of them came separately and left separately, a minute apart. You can draw your own picture.",
+    "Test it with your elbow. Lovely.",
+    "I don't repeat what I hear in here. Not to more than a few."
+   ],
+   "waiting": "Now, \"%s\", I heard you were on it. I hear all sorts. Is it true?",
+   "knock": "Bathing's finished for tonight, pet. Unless you've news?",
+   "after": {},
+   "service_line": "In you get. The beasts have the lower pool, they're better behaved.",
+   "hints": [
+    "They say there's lamps along the shelf, out west. The postman says so, in his bath.",
+    "The icefall's just south south east. A certain couple walk there. I'm naming nobody.",
+    "Down at the cairns, south south east, there's a warden camp. Orrin never stops for a soak."
+   ],
+   "well": "There's not a scratch on you. Get in anyway, it does the soul good.",
+   "bed": true
+  },
+  "sten": {
+   "name": "Sten",
+   "title": "cook",
+   "town": "snowhold",
+   "land": "frostveil",
+   "service": "cook",
+   "hello": "Shut the door! Born in a drift, were you? Sten. Soup.",
+   "small": [
+    "Wood pile's down a row. Who's had my row?",
+    "My toes haven't spoken to me since first frost.",
+    "Split it small, I said. Look at the size of that. Call that split?",
+    "Soup's salty. I can taste it. Don't start.",
+    "Three pairs of socks and still cold. Three!",
+    "Aud says have a bath. Aud says that about everything.",
+    "Stew froze on the sill. Had to chip it.",
+    "Snow. Again. Who ordered it."
+   ],
+   "waiting": "Where's \"%s\" got to? Not done? Figures.",
+   "knock": "What! If it's not firewood, go away.",
+   "after": {
+    "t54": [
+     "Now that's a wood pile. Don't think this means I'm pleased. Toes are still cold."
+    ]
+   },
+   "service_line": "Bowl. Spoon. Don't walk off with the spoon.",
+   "hints": [
+    "Sled left out south west with tins on. Somebody careless. Not me.",
+    "Caves west north west. Colder than my feet, which takes doing.",
+    "Ice wall east of here. Looked at it once. Cold. Came home."
+   ],
+   "soup_done": "One each. I'm not made of turnips."
+  },
+  "liv": {
+   "name": "Liv",
+   "title": "beast breeder",
+   "town": "snowhold",
+   "land": "frostveil",
+   "service": "breeder",
+   "hello": "Watch where you tread, I've not mucked that side out. I'm Liv. I breed them.",
+   "small": [
+    "Five in the last litter. Four stood up the first day. One's slow, he'll do.",
+    "Muck out before breakfast or it freezes and then you need a bar.",
+    "She bit the sire. That's a no, then.",
+    "They're not sweet at three in the morning.",
+    "I warmed the runt inside my coat. He wet it.",
+    "Feed goes up when they're carrying. Plan for it.",
+    "That one's in season. Keep yours back unless you mean it.",
+    "Straw, shovel, bucket. That's most of the job."
+   ],
+   "waiting": "Have you done \"%s\"? I can't leave the pens, so I'm asking.",
+   "knock": "If something's whelping I'm up. If nothing's whelping I'm not.",
+   "after": {},
+   "service_line": "Want a young one? Bring two that get on. Not two that don't.",
+   "hints": [
+    "There's a cave west north west. Something dens near the mouth, I've seen the droppings.",
+    "Cairns go south south east. Rimeburr roll about there in the mornings.",
+    "Out west the shelf has old lamps. Keep your beasts close by it."
+   ]
+  },
+  "bram": {
+   "name": "Bram",
+   "title": "child",
+   "town": "snowhold",
+   "land": "frostveil",
+   "service": "none",
+   "hello": "Have you been anywhere hot? Really hot? I'm Bram. Sit here and say.",
+   "small": [
+    "Is it true sand goes in your sandwiches?",
+    "What's a date? Not the day one, the eating one.",
+    "Do they really go out with no coat? At night as well?",
+    "I'm going to the sea when I'm big. Is it bigger than the spring pool?",
+    "Grandfather Ivo told me there's trees with leaves all year. Green ones.",
+    "Draw me a camel. That's not a camel. Is it?",
+    "If you sweat, does it freeze?",
+    "Tell the bit about the warm rain again."
+   ],
+   "waiting": "Did you do \"%s\"? Was it warm where you went?",
+   "knock": "Is it a traveller? Mum, it's a traveller! Can they come in?",
+   "after": {},
+   "service_line": "I've got a stone with a hole. You can look through it for one story.",
+   "hints": [
+    "There's a big water all stopped still, down that way, south south east. Is that what a sea is?",
+    "Steam comes out of the ice over east, Mum says it doesn't, but there's a window in it.",
+    "The man at the cairns has a fire. South south east. He's been to places."
+   ]
+  },
+  "orrin": {
+   "name": "Orrin",
+   "title": "warden",
+   "town": "cairn_camp",
+   "land": "frostveil",
+   "service": "board",
+   "hello": "Evening. Or morning. Orrin. Any news from below?",
+   "small": [
+    "What are they saying down in Galecrest?",
+    "I've written up the log. Not much to put in it.",
+    "Did you pass anybody on the path? How did they look?",
+    "Tired. That's all it is.",
+    "Fog till noon, clear after. Same as the last three days.",
+    "Is the bridge at Lanternford still sound, do you know? I heard it wasn't.",
+    "One sighting since the new moon. A tail, mostly.",
+    "I'll sleep when the relief comes. There isn't a relief."
+   ],
+   "waiting": "You've got \"%s\", haven't you? Any news on it?",
+   "knock": "I'm awake. Is someone hurt? No? Sit down, then, and tell me something.",
+   "after": {
+    "t55": [
+     "The page is nearly full. I'll have to turn it. Thank you."
+    ]
+   },
+   "service_line": "Papers are under the flags. Take what suits you.",
+   "hints": [
+    "Old way markers, just south south east. Count them on the way down.",
+    "Seventh cairn's north north east. Someone's cut letters in it.",
+    "Sled left out west south west, since the big storm. I've not had the time."
+   ]
+  },
+  "signe": {
+   "name": "Signe",
+   "title": "fire keeper",
+   "town": "cairn_camp",
+   "land": "frostveil",
+   "service": "cook",
+   "hello": "Fire's lit. Signe. Don't thank me, sit.",
+   "small": [
+    "Thirty-one logs.",
+    "Thirty. Someone's cold.",
+    "That's green wood. Who brought green wood? Oh, the wind.",
+    "Orrin asks for news. I ask for kindling.",
+    "Stir it or don't.",
+    "Snow in the porridge. Call it milk.",
+    "Two nights a log if you sit close. You won't.",
+    "He says he's not tired. He's asleep while he says it."
+   ],
+   "waiting": "\"%s\". Well?",
+   "knock": "Knocking lets the heat out.",
+   "after": {},
+   "service_line": "One bowl. One blanket. Both warm enough.",
+   "hints": [
+    "Snowhold, north north west. Beds with sides.",
+    "Broken road's south south east. Don't.",
+    "Ice with a room in it, north north east."
+   ],
+   "soup_done": "Had yours. Pot's counted too.",
+   "bed": true
+  },
+  "mote": {
+   "name": "Mote",
+   "title": "lamp runner",
+   "town": "stair_camp",
+   "land": "hollow_deep",
+   "service": "lamps",
+   "hello": "... Yes. You asked if I was here. I am. Mote.",
+   "small": [
+    "The third lamp is older than the others.",
+    "You asked about the water. Blue, mostly.",
+    "I counted the steps. Then they counted differently.",
+    "... Oh. Supper. Yes, I had it, when you said.",
+    "Something down there hums in threes.",
+    "I like the dark between two lamps. It isn't very big.",
+    "Your shoes make a different noise from his.",
+    "Tomorrow was quiet. I mean yesterday."
+   ],
+   "waiting": "\"%s\". ... You asked me something too. No. That was me.",
+   "knock": "... Come in. No, you're outside. Come in.",
+   "after": {
+    "t56": [
+     "They're lit. I saw from here. ... You're welcome. You hadn't said it yet."
+    ]
+   },
+   "service_line": "I can light the way to places you've stood.",
+   "hints": [
+    "West of here there's a gap in the wall. ... It breathes. Slightly.",
+    "The singing crystals are south. They stop when you do.",
+    "East south east there's water with no bottom I've found."
+   ]
+  },
+  "garrick": {
+   "name": "Garrick",
+   "title": "mender",
+   "town": "stair_camp",
+   "land": "hollow_deep",
+   "service": "cook",
+   "hello": "HELLO THERE! Garrick! Got to keep it loud or the quiet gets ideas. Hm-hm-hmm. Soup?",
+   "small": [
+    "Hm-tum-tiddle. That's a buckle done. Hm-tum.",
+    "SPOON! I drop it on purpose some nights, just to hear something.",
+    "Talk up! Whisper down here and you never stop whispering.",
+    "I mend pots, straps, lamp hooks and one tent, over and over, the tent.",
+    "Sing with me! You don't know it. Nor do I, I'm making it.",
+    "Mote and I had a lovely chat on Sunday. He answered on Monday.",
+    "Bang! Good. That's the dent out.",
+    "I'd give a week of dinners for a cockerel."
+   ],
+   "waiting": "HOW'S \"%s\"? Tell it to me big!",
+   "knock": "WHO'S THERE? Oh, thank goodness, somebody with a voice!",
+   "after": {},
+   "service_line": "Stew and a bedroll! I'll hum you off.",
+   "hints": [
+    "The big stair's right there, south west! I shout down it of a morning.",
+    "Forge City's up north! Now there's a racket. Lovely racket.",
+    "Ringed mushrooms south of here. I sang to them. Nothing."
+   ],
+   "soup_done": "YOU'VE HAD IT! I watched! Hm-hm. Tomorrow!",
+   "bed": true
+  }
+ },
+ "strangers": {
+  "saltwell": [
+   {
+    "mood": "busy",
+    "line": "Lift your feet, I've got forty bricks drying along there."
+   },
+   {
+    "mood": "busy",
+    "line": "I can't, the dates go on the roof before the sun's full."
+   },
+   {
+    "mood": "busy",
+    "line": "Shift over, this rope's going past whether you like it or not."
+   },
+   {
+    "mood": "busy",
+    "line": "If you're stopping, stop under somebody else's awning."
+   },
+   {
+    "mood": "busy",
+    "line": "Ten skins to fill and one funnel. Later."
+   },
+   {
+    "mood": "busy",
+    "line": "I've a goat to get out of the dyer's. Excuse me."
+   },
+   {
+    "mood": "friendly",
+    "line": "Stand this side, you get the breeze off the well."
+   },
+   {
+    "mood": "friendly",
+    "line": "You've caught the sun on your nose. There's aloe at the healer's."
+   },
+   {
+    "mood": "friendly",
+    "line": "New, are you? The bread man rings a bell when it's hot."
+   },
+   {
+    "mood": "friendly",
+    "line": "Have a date. No, take two, they stick together anyway."
+   },
+   {
+    "mood": "friendly",
+    "line": "That's a nice beast. Mind its feet on the noon stones."
+   },
+   {
+    "mood": "friendly",
+    "line": "If you're lost, look for the tall tower. I live under it, second door."
+   },
+   {
+    "mood": "friendly",
+    "line": "My boy drew your sort of boots once. He'll be thrilled."
+   },
+   {
+    "mood": "friendly",
+    "line": "We eat on the roofs after dark. You'd be welcome, bring a cushion."
+   },
+   {
+    "mood": "grumpy",
+    "line": "Another one walking about at noon. Daft."
+   },
+   {
+    "mood": "grumpy",
+    "line": "Sand in the butter. Every single day, sand in the butter."
+   },
+   {
+    "mood": "grumpy",
+    "line": "Don't lean on that, it's only mud and hope."
+   },
+   {
+    "mood": "grumpy",
+    "line": "The price of rope. I won't even start."
+   },
+   {
+    "mood": "grumpy",
+    "line": "Your animal's breathing on my laundry."
+   },
+   {
+    "mood": "grumpy",
+    "line": "I came out for shade and you're standing in it."
+   },
+   {
+    "mood": "shy",
+    "line": "Oh, sorry, was this your bit of shade?"
+   },
+   {
+    "mood": "shy",
+    "line": "I don't know where anything is, I only came in Spring."
+   },
+   {
+    "mood": "shy",
+    "line": "Is it, um, is it all right if I walk round you?"
+   },
+   {
+    "mood": "shy",
+    "line": "My sister does the talking. She's at the well."
+   },
+   {
+    "mood": "chatty",
+    "line": "Three nights we had of warm wind and nobody slept, my mother dragged her mat into the yard and lay there complaining."
+   },
+   {
+    "mood": "chatty",
+    "line": "They're saying the well rope wants replacing and they've been saying it since my wedding, which was a while ago now."
+   },
+   {
+    "mood": "chatty",
+    "line": "I had lamb on Friday, a whole shoulder between four of us, and my uncle took the best bit while we were saying thank you."
+   },
+   {
+    "mood": "bored",
+    "line": "Nothing comes in until the evening caravan."
+   },
+   {
+    "mood": "bored",
+    "line": "I've counted the stripes on that awning. Twenty-three."
+   },
+   {
+    "mood": "bored",
+    "line": "Same sky. Same wall. Same fly."
+   },
+   {
+    "mood": "worried",
+    "line": "My husband's out with the survey and it's the third day."
+   },
+   {
+    "mood": "worried",
+    "line": "Does that cloud look brown to you?"
+   },
+   {
+    "mood": "proud",
+    "line": "I whitewashed that whole front myself. Two coats."
+   }
+  ],
+  "rib_camp": [
+   {
+    "mood": "busy",
+    "line": "Don't kick that string, it took all morning to get it straight."
+   },
+   {
+    "mood": "friendly",
+    "line": "Sit between those two ribs, it's cooler than anywhere."
+   },
+   {
+    "mood": "grumpy",
+    "line": "Somebody's used my brush for buttering bread."
+   },
+   {
+    "mood": "shy",
+    "line": "I only hold the other end of the tape."
+   },
+   {
+    "mood": "chatty",
+    "line": "I dreamt about snow, a whole field of it, and then Sami dropped a shovel by my head."
+   },
+   {
+    "mood": "bored",
+    "line": "Sieving. Still sieving."
+   },
+   {
+    "mood": "worried",
+    "line": "The big one creaked in the night. Bones don't creak, do they?"
+   },
+   {
+    "mood": "proud",
+    "line": "See that knuckle bone? Mine. I got it out in one piece."
+   }
+  ],
+  "stiltmoor": [
+   {
+    "mood": "busy",
+    "line": "Watch your step, I've a full bucket and no rail."
+   },
+   {
+    "mood": "busy",
+    "line": "Reeds to cut before the fog sits down."
+   },
+   {
+    "mood": "busy",
+    "line": "Can't chat, the smoke's gone out under the fish."
+   },
+   {
+    "mood": "friendly",
+    "line": "Keep to the boards with the green mark, they're sound."
+   },
+   {
+    "mood": "friendly",
+    "line": "You look perished. Stand by our stove pipe a minute."
+   },
+   {
+    "mood": "friendly",
+    "line": "If you smell peppermint, that's Quill, go the other way or you'll be dosed."
+   },
+   {
+    "mood": "friendly",
+    "line": "Mind the ladder, the fourth rung's gone."
+   },
+   {
+    "mood": "grumpy",
+    "line": "Mud on my clean step. My one clean step."
+   },
+   {
+    "mood": "grumpy",
+    "line": "Frogs all night and then you, stamping."
+   },
+   {
+    "mood": "grumpy",
+    "line": "Everything I own is damp. Everything."
+   },
+   {
+    "mood": "shy",
+    "line": "Sorry. I'll wait till you've crossed."
+   },
+   {
+    "mood": "shy",
+    "line": "I wasn't staring, I was, the boots."
+   },
+   {
+    "mood": "shy",
+    "line": "Good evening. Or is it still afternoon?"
+   },
+   {
+    "mood": "chatty",
+    "line": "My cousin put her washing out on Friday and took it in on Sunday wetter than it went out, and she was surprised, which surprised me."
+   },
+   {
+    "mood": "chatty",
+    "line": "We had a heron stand on our roof the whole of supper and my husband wouldn't eat with it listening."
+   },
+   {
+    "mood": "chatty",
+    "line": "I've got a rash just here, Quill says it's nettles, but I've not been near a nettle, so you tell me."
+   },
+   {
+    "mood": "bored",
+    "line": "Fog. Then more fog."
+   },
+   {
+    "mood": "bored",
+    "line": "I've been watching that bubble a while."
+   },
+   {
+    "mood": "worried",
+    "line": "The little one's not come in off the walk."
+   },
+   {
+    "mood": "worried",
+    "line": "That post wasn't leaning yesterday, was it?"
+   },
+   {
+    "mood": "proud",
+    "line": "Dry floor. All year. Ask anybody."
+   },
+   {
+    "mood": "proud",
+    "line": "That's my eel trap design they're all using."
+   }
+  ],
+  "galecrest": [
+   {
+    "mood": "busy",
+    "line": "Roof chain's slack, can't stop."
+   },
+   {
+    "mood": "busy",
+    "line": "Goats up, washing in, then we'll see."
+   },
+   {
+    "mood": "busy",
+    "line": "Out the way, this flag pole's longer than it looks."
+   },
+   {
+    "mood": "friendly",
+    "line": "Walk close to the wall when it gusts."
+   },
+   {
+    "mood": "friendly",
+    "line": "You'll want thicker socks than those by tonight."
+   },
+   {
+    "mood": "friendly",
+    "line": "Come and sit in the lee, it's the only quiet spot."
+   },
+   {
+    "mood": "friendly",
+    "line": "Heading up? Tell somebody first. Tell me, if you like."
+   },
+   {
+    "mood": "grumpy",
+    "line": "That gate. Were you born in a field?"
+   },
+   {
+    "mood": "grumpy",
+    "line": "I've had that flag slapping my window since midnight."
+   },
+   {
+    "mood": "grumpy",
+    "line": "Climbers. All elbows and no coin."
+   },
+   {
+    "mood": "shy",
+    "line": "The wind took what I was going to say."
+   },
+   {
+    "mood": "shy",
+    "line": "Oh, you're the one. Hello. That's all."
+   },
+   {
+    "mood": "shy",
+    "line": "I'll just hold my hat and look over there."
+   },
+   {
+    "mood": "chatty",
+    "line": "My sister married a man from down in the Vale and she says it's so still there that a candle stands straight up, outdoors, and I don't believe a word."
+   },
+   {
+    "mood": "chatty",
+    "line": "We lost a sheet last week and found it on the third chimney along, and the woman there had already hemmed it."
+   },
+   {
+    "mood": "chatty",
+    "line": "I've got a chilblain on the same toe as last year, you'd think it'd try another one."
+   },
+   {
+    "mood": "bored",
+    "line": "Too windy to go up. Again."
+   },
+   {
+    "mood": "bored",
+    "line": "I've been braiding the same cord all day."
+   },
+   {
+    "mood": "worried",
+    "line": "He said he'd be down by dark."
+   },
+   {
+    "mood": "worried",
+    "line": "That slate's working loose right over the door."
+   },
+   {
+    "mood": "proud",
+    "line": "My chains. Not one roof lost in seven winters."
+   },
+   {
+    "mood": "proud",
+    "line": "I've been to the top twice. Write that down."
+   }
+  ],
+  "mast_camp": [
+   {
+    "mood": "busy",
+    "line": "Got to get these copper strips down before it flashes."
+   },
+   {
+    "mood": "friendly",
+    "line": "Dry patch under the lean-to, help yourself."
+   },
+   {
+    "mood": "grumpy",
+    "line": "If she says hold on one more time."
+   },
+   {
+    "mood": "shy",
+    "line": "I'm only stopping till the sky clears."
+   },
+   {
+    "mood": "chatty",
+    "line": "I came up to sell wicks and it's been three days of weather, and I've eaten most of what I'd have traded."
+   },
+   {
+    "mood": "bored",
+    "line": "Waiting for lightning. That's the work."
+   },
+   {
+    "mood": "worried",
+    "line": "My fillings are buzzing."
+   },
+   {
+    "mood": "proud",
+    "line": "Counted a double strike. Volta missed it."
+   }
+  ],
+  "cinderforge": [
+   {
+    "mood": "busy",
+    "line": "Hot load coming through, shift!"
+   },
+   {
+    "mood": "busy",
+    "line": "Coke won't cart itself."
+   },
+   {
+    "mood": "busy",
+    "line": "Can't stop, the mould's setting."
+   },
+   {
+    "mood": "busy",
+    "line": "Six hinges by dusk. Six."
+   },
+   {
+    "mood": "busy",
+    "line": "Out of my light, please."
+   },
+   {
+    "mood": "busy",
+    "line": "I've to get these tongs back before he counts them."
+   },
+   {
+    "mood": "friendly",
+    "line": "Stand by the trough, the steam's kind to the throat."
+   },
+   {
+    "mood": "friendly",
+    "line": "First time? Don't lean on anything black."
+   },
+   {
+    "mood": "friendly",
+    "line": "Ferro does lodging, the big fellow, you can't miss him."
+   },
+   {
+    "mood": "friendly",
+    "line": "That beast looks warm. There's a cool stone behind the hall."
+   },
+   {
+    "mood": "friendly",
+    "line": "Watch the gutter, it runs hot on casting days."
+   },
+   {
+    "mood": "friendly",
+    "line": "My aunt sells roast chestnuts by the steps, say I sent you."
+   },
+   {
+    "mood": "grumpy",
+    "line": "Soot in my ears, soot in my tea."
+   },
+   {
+    "mood": "grumpy",
+    "line": "They've put my rent up in coal."
+   },
+   {
+    "mood": "grumpy",
+    "line": "Hammering at all hours. All of them."
+   },
+   {
+    "mood": "grumpy",
+    "line": "Don't bring that animal near the quench tub."
+   },
+   {
+    "mood": "shy",
+    "line": "Oh. I only sweep."
+   },
+   {
+    "mood": "shy",
+    "line": "Excuse me, sorry, the broom."
+   },
+   {
+    "mood": "shy",
+    "line": "I'd say hello but my face is filthy."
+   },
+   {
+    "mood": "shy",
+    "line": "Hm? No. Nothing."
+   },
+   {
+    "mood": "chatty",
+    "line": "I've washed this shirt three times and it's come out three greys, and my husband says which is the clean one, and I threw the brush."
+   },
+   {
+    "mood": "chatty",
+    "line": "My boy's apprenticed to the chain maker and comes home every night wanting to link things, he's linked the spoons."
+   },
+   {
+    "mood": "bored",
+    "line": "Pumping's done. Nothing till it cools."
+   },
+   {
+    "mood": "bored",
+    "line": "I've read every notice on that wall."
+   },
+   {
+    "mood": "worried",
+    "line": "The mountain grumbled twice this morning."
+   },
+   {
+    "mood": "worried",
+    "line": "My father's cough's worse in this smoke."
+   },
+   {
+    "mood": "proud",
+    "line": "That gate hinge is mine. Feel it swing."
+   }
+  ],
+  "slag_rest": [
+   {
+    "mood": "busy",
+    "line": "Watch it, loaded cart!"
+   },
+   {
+    "mood": "friendly",
+    "line": "Sit upwind, less grit."
+   },
+   {
+    "mood": "grumpy",
+    "line": "She's had my other glove, the boss."
+   },
+   {
+    "mood": "shy",
+    "line": "I just do the chocks."
+   },
+   {
+    "mood": "chatty",
+    "line": "We had a wheel come off on the long slope and it went all the way down by itself and I swear it took the corner."
+   },
+   {
+    "mood": "bored",
+    "line": "Break's over in a bit. Said that a while ago."
+   },
+   {
+    "mood": "worried",
+    "line": "That slab over the hut's got a new crack."
+   },
+   {
+    "mood": "proud",
+    "line": "Heaviest load of the month. Mine."
+   }
+  ],
+  "snowhold": [
+   {
+    "mood": "busy",
+    "line": "Snow off the roof before it comes in on us."
+   },
+   {
+    "mood": "busy",
+    "line": "Water to fetch before the pail freezes to me."
+   },
+   {
+    "mood": "busy",
+    "line": "Can't stand, you freeze if you stand."
+   },
+   {
+    "mood": "busy",
+    "line": "Peat to get in."
+   },
+   {
+    "mood": "friendly",
+    "line": "Stamp your boots, then come in."
+   },
+   {
+    "mood": "friendly",
+    "line": "The spring's round the back, follow the steam."
+   },
+   {
+    "mood": "friendly",
+    "line": "Tie your ear flaps, love."
+   },
+   {
+    "mood": "friendly",
+    "line": "There's room on the bench nearest the stove."
+   },
+   {
+    "mood": "grumpy",
+    "line": "Door!"
+   },
+   {
+    "mood": "grumpy",
+    "line": "My nose has been numb since autumn."
+   },
+   {
+    "mood": "grumpy",
+    "line": "More travellers, more wet floor."
+   },
+   {
+    "mood": "shy",
+    "line": "Oh. It's cold, isn't it. That's all I had."
+   },
+   {
+    "mood": "shy",
+    "line": "I'll move my mittens."
+   },
+   {
+    "mood": "shy",
+    "line": "Mm, hello, I'm mostly scarf."
+   },
+   {
+    "mood": "chatty",
+    "line": "I knitted him one sleeve longer than the other and he's worn it all winter saying the long arm was warmer, so I've done the next pair uneven on purpose."
+   },
+   {
+    "mood": "chatty",
+    "line": "We had the neighbours in for cards and the cards froze together and we played them as they were."
+   },
+   {
+    "mood": "bored",
+    "line": "Waiting for the thaw. Since last thaw."
+   },
+   {
+    "mood": "bored",
+    "line": "Snow. I've seen it."
+   },
+   {
+    "mood": "worried",
+    "line": "The smoke's stopped from the far lodge."
+   },
+   {
+    "mood": "worried",
+    "line": "He took the sled out before noon."
+   },
+   {
+    "mood": "proud",
+    "line": "I carved that post. The one with the two beasts."
+   }
+  ],
+  "cairn_camp": [
+   {
+    "mood": "busy",
+    "line": "Flags to re-tie before dusk."
+   },
+   {
+    "mood": "friendly",
+    "line": "Get behind the stones, out of it."
+   },
+   {
+    "mood": "grumpy",
+    "line": "Count the logs, count the logs."
+   },
+   {
+    "mood": "shy",
+    "line": "Just passing, me. Slowly."
+   },
+   {
+    "mood": "chatty",
+    "line": "I set out from Snowhold this morning meaning to be in Galecrest by night and my feet had other ideas about a mile back."
+   },
+   {
+    "mood": "bored",
+    "line": "Watched one cloud for an hour."
+   },
+   {
+    "mood": "worried",
+    "line": "My toes have gone quiet."
+   },
+   {
+    "mood": "proud",
+    "line": "Came up from the masts in one go."
+   }
+  ],
+  "stair_camp": [
+   {
+    "mood": "busy",
+    "line": "Lamp oil to carry, no chatting."
+   },
+   {
+    "mood": "friendly",
+    "line": "Stay inside the light and you'll be fine."
+   },
+   {
+    "mood": "grumpy",
+    "line": "If he hums that again."
+   },
+   {
+    "mood": "shy",
+    "line": "I keep my voice small down here."
+   },
+   {
+    "mood": "chatty",
+    "line": "My brother came down for one afternoon to sell string and he's been here since harvest because he says he can't face the stairs."
+   },
+   {
+    "mood": "bored",
+    "line": "Same dark as this morning, if it was morning."
+   },
+   {
+    "mood": "worried",
+    "line": "Did that echo come back twice?"
+   },
+   {
+    "mood": "proud",
+    "line": "Three days without a lamp going out. My trimming."
+   }
+  ]
+ },
+ "chatter": {
+  "saltwell": [
+   [
+    [
+     "A",
+     "Did your dough rise?"
+    ],
+    [
+     "B",
+     "In this? It rose and left."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Is Pim telling the one about the skull?"
+    ],
+    [
+     "B",
+     "He's got as far as the mule."
+    ],
+    [
+     "A",
+     "Which mule?"
+    ],
+    [
+     "B",
+     "He's working that out."
+    ]
+   ],
+   [
+    [
+     "A",
+     "My neck's stiff."
+    ],
+    [
+     "B",
+     "Put a warm stone on it."
+    ],
+    [
+     "A",
+     "Every stone here's warm. I'd have to find a cold one first."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Zeb's not speaking to number six."
+    ],
+    [
+     "B",
+     "Since when?"
+    ],
+    [
+     "A",
+     "Since about an hour ago. It was lovely before."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Niko put a beetle in my cup."
+    ],
+    [
+     "B",
+     "Was there water in it?"
+    ],
+    [
+     "A",
+     "Not by the time I'd thrown it."
+    ]
+   ],
+   [
+    [
+     "A",
+     "The captain smiled."
+    ],
+    [
+     "B",
+     "Did he."
+    ],
+    [
+     "A",
+     "Might have been grit."
+    ]
+   ],
+   [
+    [
+     "A",
+     "What are you cooking tonight?"
+    ],
+    [
+     "B",
+     "Lentils."
+    ],
+    [
+     "A",
+     "Again?"
+    ],
+    [
+     "B",
+     "You're welcome not to come."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Dunya wants three dates a jar now."
+    ],
+    [
+     "B",
+     "She told me two."
+    ],
+    [
+     "A",
+     "Did you tap the jar first? She hates that."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Is your roof leaking?"
+    ],
+    [
+     "B",
+     "How would I know? It's not rained since the spring."
+    ]
+   ],
+   [
+    [
+     "A",
+     "I've sand in my ear."
+    ],
+    [
+     "B",
+     "Lie on your side."
+    ],
+    [
+     "A",
+     "I did. Now it's further in."
+    ]
+   ]
+  ],
+  "rib_camp": [
+   [
+    [
+     "A",
+     "Nadim, water."
+    ],
+    [
+     "B",
+     "It's in the jar."
+    ],
+    [
+     "A",
+     "The jar's over there."
+    ],
+    [
+     "B",
+     "Yes. That's where I put it."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Is this a bone?"
+    ],
+    [
+     "B",
+     "That's bread."
+    ],
+    [
+     "A",
+     "It was under the sand."
+    ],
+    [
+     "B",
+     "That's yesterday's bread."
+    ]
+   ]
+  ],
+  "stiltmoor": [
+   [
+    [
+     "A",
+     "Quill's got you on the bitter stuff?"
+    ],
+    [
+     "B",
+     "Since Monday."
+    ],
+    [
+     "A",
+     "Is it working?"
+    ],
+    [
+     "B",
+     "I daren't say no."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Did you hear something last night?"
+    ],
+    [
+     "B",
+     "Sorrel."
+    ],
+    [
+     "A",
+     "Saying what?"
+    ],
+    [
+     "B",
+     "Sorry. To a bucket."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Gummer wants you."
+    ],
+    [
+     "B",
+     "Is it about planks?"
+    ],
+    [
+     "A",
+     "What do you think."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Deke nodded at me."
+    ],
+    [
+     "B",
+     "Nodded!"
+    ],
+    [
+     "A",
+     "I bought two eels."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Nib says he's seen a horse under the water."
+    ],
+    [
+     "B",
+     "Last week it was a cart."
+    ],
+    [
+     "A",
+     "Maybe it's the same cart. With a horse now."
+    ]
+   ],
+   [
+    [
+     "A",
+     "My boots won't dry."
+    ],
+    [
+     "B",
+     "Stuff them with moss."
+    ],
+    [
+     "A",
+     "The moss is wetter than the boots."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Ilsabet said something today."
+    ],
+    [
+     "B",
+     "What?"
+    ],
+    [
+     "A",
+     "Couldn't hear. But she started."
+    ]
+   ]
+  ],
+  "galecrest": [
+   [
+    [
+     "A",
+     "Is it going to blow?"
+    ],
+    [
+     "B",
+     "Bastian says no."
+    ],
+    [
+     "A",
+     "I'll fetch the washing, then."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Piet's doing dumplings."
+    ],
+    [
+     "B",
+     "Did he say when?"
+    ],
+    [
+     "A",
+     "He says he'll remember."
+    ]
+   ],
+   [
+    [
+     "A",
+     "How's Noodle?"
+    ],
+    [
+     "B",
+     "Don't ask unless you've got an hour."
+    ]
+   ],
+   [
+    [
+     "A",
+     "My ears are cold."
+    ],
+    [
+     "B",
+     "Where's your hat?"
+    ],
+    [
+     "A",
+     "Somewhere towards the Anvil."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Tuck's eaten a dare."
+    ],
+    [
+     "B",
+     "Eaten one?"
+    ],
+    [
+     "A",
+     "It was a beetle."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Wren and the old man are at it."
+    ],
+    [
+     "B",
+     "Knots?"
+    ],
+    [
+     "A",
+     "Which end of a rope is the front."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Halla measured my dog."
+    ],
+    [
+     "B",
+     "Why?"
+    ],
+    [
+     "A",
+     "I didn't like to ask. She looked so happy."
+    ]
+   ]
+  ],
+  "mast_camp": [
+   [
+    [
+     "A",
+     "Stew's ready."
+    ],
+    [
+     "B",
+     "One moment."
+    ],
+    [
+     "A",
+     "It's been ready a while."
+    ],
+    [
+     "B",
+     "Yes. Hold on."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Who's the scarf for?"
+    ],
+    [
+     "B",
+     "My sister."
+    ],
+    [
+     "A",
+     "Does she like blue?"
+    ],
+    [
+     "B",
+     "No."
+    ]
+   ]
+  ],
+  "cinderforge": [
+   [
+    [
+     "A",
+     "Is my axe done?"
+    ],
+    [
+     "B",
+     "He says it's cooling."
+    ],
+    [
+     "A",
+     "He said that Sunday."
+    ],
+    [
+     "B",
+     "It's a very cool axe by now."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Seen Cottle?"
+    ],
+    [
+     "B",
+     "I told him the roof was leaking."
+    ],
+    [
+     "A",
+     "And?"
+    ],
+    [
+     "B",
+     "He thanked me and said he'd had one."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Ferro gave me bread."
+    ],
+    [
+     "B",
+     "Soft?"
+    ],
+    [
+     "A",
+     "Like a pillow."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Pip's confessing again."
+    ],
+    [
+     "B",
+     "What this time?"
+    ],
+    [
+     "A",
+     "Something that hasn't happened yet."
+    ]
+   ],
+   [
+    [
+     "A",
+     "I need a form."
+    ],
+    [
+     "B",
+     "Which?"
+    ],
+    [
+     "A",
+     "I asked which. There's a form for asking."
+    ]
+   ],
+   [
+    [
+     "A",
+     "My throat's full of ash."
+    ],
+    [
+     "B",
+     "Drink something."
+    ],
+    [
+     "A",
+     "That's full of ash and all."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Brisa called me a baby."
+    ],
+    [
+     "B",
+     "Did you cry?"
+    ],
+    [
+     "A",
+     "A bit."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Marn's leaving."
+    ],
+    [
+     "B",
+     "When?"
+    ],
+    [
+     "A",
+     "Same as last year."
+    ]
+   ],
+   [
+    [
+     "A",
+     "It's cold today."
+    ],
+    [
+     "B",
+     "It isn't."
+    ],
+    [
+     "A",
+     "Colder than yesterday."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Who's on the bellows tonight?"
+    ],
+    [
+     "B",
+     "Tansy."
+    ],
+    [
+     "A",
+     "Then feed her first."
+    ]
+   ]
+  ],
+  "slag_rest": [
+   [
+    [
+     "A",
+     "LUM!"
+    ],
+    [
+     "B",
+     "Yes, Hetty."
+    ],
+    [
+     "A",
+     "Where's the tally?"
+    ],
+    [
+     "B",
+     "Dumpling's sat on it."
+    ]
+   ],
+   [
+    [
+     "A",
+     "What's for supper?"
+    ],
+    [
+     "B",
+     "Stew."
+    ],
+    [
+     "A",
+     "Good."
+    ]
+   ]
+  ],
+  "snowhold": [
+   [
+    [
+     "A",
+     "Sten's out of wood."
+    ],
+    [
+     "B",
+     "He told you?"
+    ],
+    [
+     "A",
+     "He told the whole lodge."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Been in the spring?"
+    ],
+    [
+     "B",
+     "Aud told me about you."
+    ],
+    [
+     "A",
+     "What about me?"
+    ],
+    [
+     "B",
+     "Get in and ask her."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Kesi gave me a button."
+    ],
+    [
+     "B",
+     "Gave?"
+    ],
+    [
+     "A",
+     "I'm as surprised as you."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Bram wants to know what a lemon is."
+    ],
+    [
+     "B",
+     "What did you say?"
+    ],
+    [
+     "A",
+     "Yellow. I've only heard."
+    ]
+   ],
+   [
+    [
+     "A",
+     "My fingers won't work."
+    ],
+    [
+     "B",
+     "Put them on the dog."
+    ],
+    [
+     "A",
+     "The dog's moved."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Liv smells of straw."
+    ],
+    [
+     "B",
+     "That isn't straw."
+    ]
+   ]
+  ],
+  "cairn_camp": [
+   [
+    [
+     "A",
+     "Any news?"
+    ],
+    [
+     "B",
+     "No."
+    ],
+    [
+     "A",
+     "Nothing at all?"
+    ],
+    [
+     "B",
+     "A log fell over."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Are you asleep?"
+    ],
+    [
+     "B",
+     "No."
+    ],
+    [
+     "A",
+     "Your eyes are shut."
+    ],
+    [
+     "B",
+     "Smoke."
+    ]
+   ]
+  ],
+  "stair_camp": [
+   [
+    [
+     "A",
+     "MOTE! SUPPER!"
+    ],
+    [
+     "B",
+     "..."
+    ],
+    [
+     "A",
+     "SUPPER!"
+    ],
+    [
+     "B",
+     "Yes. You're welcome."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Did you hear that?"
+    ],
+    [
+     "B",
+     "That was me."
+    ],
+    [
+     "A",
+     "Before you."
+    ],
+    [
+     "B",
+     "Oh. No, then."
+    ]
+   ]
+  ]
+ },
+ "tasks": {
+  "saltwell": [
+   {
+    "id": "sw01",
+    "text": "Carrog keep sitting on the drying racks. Four to be moved off.",
+    "from": "a date dryer",
+    "type": "defeat",
+    "target": "carrog",
+    "count": 4,
+    "ground": "sd_sunwell",
+    "level": 31,
+    "reward": {
+     "xp": 900,
+     "items": {
+      "deep_salve": 2
+     }
+    }
+   },
+   {
+    "id": "sw02",
+    "text": "WANTED, sun dates, ten, not squashed. Ask at the striped stall and do not haggle.",
+    "from": "Dunya",
+    "type": "gather",
+    "target": "sun_dates",
+    "count": 10,
+    "ground": "",
+    "level": 30,
+    "reward": {
+     "xp": 850,
+     "items": {
+      "trail_stew": 3
+     }
+    }
+   },
+   {
+    "id": "sw03",
+    "text": "Survey party requires one Humra, sound of foot. Bond and report.",
+    "from": "Captain Rusk",
+    "type": "capture",
+    "target": "humra",
+    "count": 1,
+    "ground": "sd_sunwell",
+    "level": 30,
+    "reward": {
+     "xp": 950,
+     "items": {
+      "stone_carved": 4
+     }
+    }
+   },
+   {
+    "id": "sw04",
+    "text": "A Sandrel jumped at my mule. She will not walk now. Please, three of them.",
+    "from": "a carter at the south gate",
+    "type": "defeat",
+    "target": "sandrel",
+    "count": 3,
+    "ground": "sd_sunwell",
+    "level": 32,
+    "reward": {
+     "xp": 1000,
+     "items": {
+      "stone_runed": 1,
+      "salve": 4
+     }
+    }
+   },
+   {
+    "id": "sw05",
+    "text": "Bones for the glue pot, six. Clean if you can, I'm not fussy if you can't.",
+    "from": "a glue boiler",
+    "type": "gather",
+    "target": "beast_bone",
+    "count": 6,
+    "ground": "",
+    "level": 30,
+    "reward": {
+     "xp": 850,
+     "items": {
+      "resin": 6
+     }
+    }
+   },
+   {
+    "id": "sw06",
+    "text": "My beetle wall fell down. I need stone. Eight. Mum says ask nicely. Please.",
+    "from": "Niko",
+    "type": "gather",
+    "target": "stone",
+    "count": 8,
+    "ground": "",
+    "level": 29,
+    "reward": {
+     "xp": 700,
+     "items": {
+      "honey_comb": 4
+     }
+    }
+   },
+   {
+    "id": "sw07",
+    "text": "Lurrik along the wadi path at night. Four. Do not stop to look at the lights.",
+    "from": "the night watch",
+    "type": "defeat",
+    "target": "lurrik",
+    "count": 4,
+    "ground": "sd_cairnwadi",
+    "level": 32,
+    "reward": {
+     "xp": 1000,
+     "items": {
+      "deep_salve": 3
+     }
+    }
+   },
+   {
+    "id": "sw08",
+    "text": "I have no beast and I want to see one up close. Would you walk yours round and feed it?",
+    "from": "a girl on the second roof",
+    "type": "feed",
+    "target": "any",
+    "count": 3,
+    "ground": "",
+    "level": 29,
+    "reward": {
+     "xp": 700,
+     "items": {
+      "sweet_berry": 8
+     }
+    }
+   },
+   {
+    "id": "sw09",
+    "text": "Scales for the awning weights, he has had all of mine, eight will do.",
+    "from": "Aunt Zeb",
+    "type": "gather",
+    "target": "scale",
+    "count": 8,
+    "ground": "",
+    "level": 31,
+    "reward": {
+     "xp": 850,
+     "items": {
+      "cloth": 5
+     }
+    }
+   },
+   {
+    "id": "sw10",
+    "text": "Tumbarok building across the obelisk track. Three to be seen off before midday.",
+    "from": "the Caravan Office",
+    "type": "defeat",
+    "target": "tumbarok",
+    "count": 3,
+    "ground": "sd_obelisk",
+    "level": 33,
+    "reward": {
+     "xp": 1100,
+     "items": {
+      "stone_runed": 1,
+      "deep_salve": 2
+     }
+    }
+   }
+  ],
+  "rib_camp": [
+   {
+    "id": "rc01",
+    "text": "Lurrik came up right in the middle of my trench. Get three of them off the sands!",
+    "from": "Sami",
+    "type": "defeat",
+    "target": "lurrik",
+    "count": 3,
+    "ground": "sd_ribs",
+    "level": 24,
+    "reward": {
+     "xp": 650,
+     "items": {
+      "salve": 5
+     }
+    }
+   },
+   {
+    "id": "rc02",
+    "text": "Need pegs. Wood, twelve. Long bits.",
+    "from": "the camp",
+    "type": "gather",
+    "target": "wood",
+    "count": 12,
+    "ground": "",
+    "level": 22,
+    "reward": {
+     "xp": 550,
+     "items": {
+      "sun_dates": 6
+     }
+    }
+   },
+   {
+    "id": "rc03",
+    "text": "A Rollek of our own would save carrying bricks. One. Gentle please.",
+    "from": "a mason passing through",
+    "type": "capture",
+    "target": "rollek",
+    "count": 1,
+    "ground": "sd_ribs",
+    "level": 23,
+    "reward": {
+     "xp": 700,
+     "items": {
+      "stone_carved": 4
+     }
+    }
+   }
+  ],
+  "stiltmoor": [
+   {
+    "id": "sm01",
+    "text": "Blorps sitting on the landing again. Four, please, before somebody gets sneezed on.",
+    "from": "the landing keeper",
+    "type": "defeat",
+    "target": "blorp",
+    "count": 4,
+    "ground": "gf_stilt",
+    "level": 23,
+    "reward": {
+     "xp": 620,
+     "items": {
+      "salve": 5
+     }
+    }
+   },
+   {
+    "id": "sm02",
+    "text": "Bitter root wanted. Six. Washed, and by washed I mean washed.",
+    "from": "Mother Quill",
+    "type": "gather",
+    "target": "bitter_root",
+    "count": 6,
+    "ground": "",
+    "level": 22,
+    "reward": {
+     "xp": 560,
+     "items": {
+      "deep_salve": 2
+     }
+    }
+   },
+   {
+    "id": "sm03",
+    "text": "Whindles by the drying racks. Five of them. Mind your neck.",
+    "from": "a reed cutter",
+    "type": "defeat",
+    "target": "whindle",
+    "count": 5,
+    "ground": "gf_stilt",
+    "level": 25,
+    "reward": {
+     "xp": 700,
+     "items": {
+      "honey_comb": 5
+     }
+    }
+   },
+   {
+    "id": "sm04",
+    "text": "I want one Sluve, for swellings. Alive. Not in my good jar.",
+    "from": "Sorrel",
+    "type": "capture",
+    "target": "sluve",
+    "count": 1,
+    "ground": "gf_stilt",
+    "level": 24,
+    "reward": {
+     "xp": 700,
+     "items": {
+      "wake_draught": 2
+     }
+    }
+   },
+   {
+    "id": "sm05",
+    "text": "Resin for the plank ends. Eight lumps. Gummer. P.S. Lumps, not drips.",
+    "from": "Gummer",
+    "type": "gather",
+    "target": "resin",
+    "count": 8,
+    "ground": "",
+    "level": 22,
+    "reward": {
+     "xp": 540,
+     "items": {
+      "stone_carved": 3
+     }
+    }
+   },
+   {
+    "id": "sm06",
+    "text": "Mudpins pinching ankles under the third walk. Four to go.",
+    "from": "a woman with sore ankles",
+    "type": "defeat",
+    "target": "mudpin",
+    "count": 4,
+    "ground": "gf_stilt",
+    "level": 24,
+    "reward": {
+     "xp": 660,
+     "items": {
+      "clear_tonic": 3
+     }
+    }
+   },
+   {
+    "id": "sm07",
+    "text": "Somebody is picking at number six. It is a Mimbry. Get three. Don't answer them.",
+    "from": "Deke",
+    "type": "defeat",
+    "target": "mimbry",
+    "count": 3,
+    "ground": "gf_sunkrow",
+    "level": 25,
+    "reward": {
+     "xp": 720,
+     "items": {
+      "river_minnow": 8
+     }
+    }
+   },
+   {
+    "id": "sm08",
+    "text": "Glow mushrooms for the lamp shed, um, eight if you... please.",
+    "from": "Ilsabet",
+    "type": "gather",
+    "target": "glow_mushroom",
+    "count": 8,
+    "ground": "",
+    "level": 23,
+    "reward": {
+     "xp": 560,
+     "items": {
+      "resin": 5
+     }
+    }
+   }
+  ],
+  "galecrest": [
+   {
+    "id": "gc01",
+    "text": "Skirl practising on hats. Four of them, soon, I am on my last hat.",
+    "from": "a man with one hat",
+    "type": "defeat",
+    "target": "skirl",
+    "count": 4,
+    "ground": "sc_gale",
+    "level": 23,
+    "reward": {
+     "xp": 620,
+     "items": {
+      "salve": 5
+     }
+    }
+   },
+   {
+    "id": "gc02",
+    "text": "Fibre for rope. Twenty. Long and dry. Count before you bring it!",
+    "from": "Wren",
+    "type": "gather",
+    "target": "fibre",
+    "count": 20,
+    "ground": "",
+    "level": 22,
+    "reward": {
+     "xp": 560,
+     "items": {
+      "stone_carved": 3
+     }
+    }
+   },
+   {
+    "id": "gc03",
+    "text": "Static wool wanted, six hanks. Wrap it in something or you will find out why.",
+    "from": "a knitter",
+    "type": "gather",
+    "target": "static_wool",
+    "count": 6,
+    "ground": "",
+    "level": 23,
+    "reward": {
+     "xp": 620,
+     "items": {
+      "deep_salve": 2
+     }
+    }
+   },
+   {
+    "id": "gc04",
+    "text": "Kettlit sitting on the path and snapping. Four need moving.",
+    "from": "the goat man",
+    "type": "defeat",
+    "target": "kettlit",
+    "count": 4,
+    "ground": "sc_gale",
+    "level": 24,
+    "reward": {
+     "xp": 660,
+     "items": {
+      "trail_stew": 4
+     }
+    }
+   },
+   {
+    "id": "gc05",
+    "text": "One Flurra, for company for my mother. A quiet one.",
+    "from": "a daughter",
+    "type": "capture",
+    "target": "flurra",
+    "count": 1,
+    "ground": "sc_gale",
+    "level": 23,
+    "reward": {
+     "xp": 640,
+     "items": {
+      "honey_comb": 4
+     }
+    }
+   },
+   {
+    "id": "gc06",
+    "text": "Tough hide, five. No holes. I do check.",
+    "from": "Halla",
+    "type": "gather",
+    "target": "tough_hide",
+    "count": 5,
+    "ground": "",
+    "level": 24,
+    "reward": {
+     "xp": 650,
+     "items": {
+      "cloth": 4
+     }
+    }
+   },
+   {
+    "id": "gc07",
+    "text": "Hollopip throwing stones at the lower roofs. Five.",
+    "from": "the roof chainer",
+    "type": "defeat",
+    "target": "hollopip",
+    "count": 5,
+    "ground": "sc_gale",
+    "level": 25,
+    "reward": {
+     "xp": 700,
+     "items": {
+      "stone_carved": 4
+     }
+    }
+   },
+   {
+    "id": "gc08",
+    "text": "Please walk a beast past our window and give it something. She likes that. So do I.",
+    "from": "Ingrid",
+    "type": "feed",
+    "target": "any",
+    "count": 3,
+    "ground": "",
+    "level": 22,
+    "reward": {
+     "xp": 500,
+     "items": {
+      "sweet_berry": 8
+     }
+    }
+   }
+  ],
+  "mast_camp": [
+   {
+    "id": "mc01",
+    "text": "Vashqar below the slopes after dark. Two. For the peace of the camp.",
+    "from": "Volta",
+    "type": "defeat",
+    "target": "vashqar",
+    "count": 2,
+    "ground": "sc_mast",
+    "level": 18,
+    "reward": {
+     "xp": 520,
+     "items": {
+      "deep_salve": 2
+     }
+    }
+   },
+   {
+    "id": "mc02",
+    "text": "Wool, love, any you can spare. I'll say five.",
+    "from": "Orla",
+    "type": "gather",
+    "target": "static_wool",
+    "count": 5,
+    "ground": "",
+    "level": 16,
+    "reward": {
+     "xp": 420,
+     "items": {
+      "trail_stew": 3
+     }
+    }
+   },
+   {
+    "id": "mc03",
+    "text": "One Skarne, watched at close quarters. Bond it and bring it past.",
+    "from": "a bird counter",
+    "type": "capture",
+    "target": "skarne",
+    "count": 1,
+    "ground": "sc_mast",
+    "level": 17,
+    "reward": {
+     "xp": 480,
+     "items": {
+      "stone_carved": 3
+     }
+    }
+   }
+  ],
+  "cinderforge": [
+   {
+    "id": "cf01",
+    "text": "Item: fireproof stock. Sootick in the coke store. Five to be removed.",
+    "from": "the Ledger",
+    "type": "defeat",
+    "target": "sootick",
+    "count": 5,
+    "ground": "cl_embergate",
+    "level": 30,
+    "reward": {
+     "xp": 900,
+     "items": {
+      "ingot": 3
+     }
+    }
+   },
+   {
+    "id": "cf02",
+    "text": "Ore. Fourteen pieces. Washed.",
+    "from": "Master Oruk",
+    "type": "gather",
+    "target": "ore",
+    "count": 14,
+    "ground": "",
+    "level": 30,
+    "reward": {
+     "xp": 860,
+     "items": {
+      "stone_carved": 4
+     }
+    }
+   },
+   {
+    "id": "cf03",
+    "text": "Flowlet on the road tracking hot crust everywhere. Four, please!",
+    "from": "a carter with burnt wheels",
+    "type": "defeat",
+    "target": "flowlet",
+    "count": 4,
+    "ground": "cl_embergate",
+    "level": 31,
+    "reward": {
+     "xp": 940,
+     "items": {
+      "deep_salve": 2
+     }
+    }
+   },
+   {
+    "id": "cf04",
+    "text": "FOOD. Raw meat, eight, for Ferro's pot. Signed, a hungry person. Not Tansy. All right, Tansy.",
+    "from": "Tansy",
+    "type": "gather",
+    "target": "raw_meat",
+    "count": 8,
+    "ground": "",
+    "level": 30,
+    "reward": {
+     "xp": 840,
+     "items": {
+      "trail_stew": 4
+     }
+    }
+   },
+   {
+    "id": "cf05",
+    "text": "A Pumiro wanted for the sick room step. They keep it warm. Gentle one.",
+    "from": "Brisa",
+    "type": "capture",
+    "target": "pumiro",
+    "count": 1,
+    "ground": "cl_embergate",
+    "level": 31,
+    "reward": {
+     "xp": 960,
+     "items": {
+      "wake_draught": 3
+     }
+    }
+   },
+   {
+    "id": "cf06",
+    "text": "Slagor has had my tools. Three of them to be seen to on the Slag Run.",
+    "from": "a tinker",
+    "type": "defeat",
+    "target": "slagor",
+    "count": 3,
+    "ground": "cl_slag",
+    "level": 37,
+    "reward": {
+     "xp": 1350,
+     "items": {
+      "stone_runed": 2
+     }
+    }
+   },
+   {
+    "id": "cf07",
+    "text": "Hide for bellows. Six. No stretching.",
+    "from": "the bellows loft",
+    "type": "gather",
+    "target": "tough_hide",
+    "count": 6,
+    "ground": "",
+    "level": 30,
+    "reward": {
+     "xp": 880,
+     "items": {
+      "resin": 8
+     }
+    }
+   },
+   {
+    "id": "cf08",
+    "text": "Wood! Ten! For the small furnace! I used it all, sorry.",
+    "from": "Pip",
+    "type": "gather",
+    "target": "wood",
+    "count": 10,
+    "ground": "",
+    "level": 29,
+    "reward": {
+     "xp": 700,
+     "items": {
+      "honey_comb": 4
+     }
+    }
+   },
+   {
+    "id": "cf09",
+    "text": "Porpyre jumping near the north road. Three. Stand well back.",
+    "from": "the road gang",
+    "type": "defeat",
+    "target": "porpyre",
+    "count": 3,
+    "ground": "cl_forge",
+    "level": 38,
+    "reward": {
+     "xp": 1400,
+     "items": {
+      "stone_runed": 2,
+      "deep_salve": 2
+     }
+    }
+   },
+   {
+    "id": "cf10",
+    "text": "Crystal shards, ten, for the lamp glass. Any day this month. No rush. I'm here.",
+    "from": "Marn",
+    "type": "gather",
+    "target": "crystal_shard",
+    "count": 10,
+    "ground": "",
+    "level": 31,
+    "reward": {
+     "xp": 900,
+     "items": {
+      "stone_carved": 4
+     }
+    }
+   }
+  ],
+  "slag_rest": [
+   {
+    "id": "sl01",
+    "text": "Cindle out of the vents and into my tea. Four. BOOTS.",
+    "from": "Hetty",
+    "type": "defeat",
+    "target": "cindle",
+    "count": 4,
+    "ground": "cl_slag",
+    "level": 37,
+    "reward": {
+     "xp": 1300,
+     "items": {
+      "ingot": 4
+     }
+    }
+   },
+   {
+    "id": "sl02",
+    "text": "Stone for the chocks, twelve big ones, if it's no bother.",
+    "from": "Lum",
+    "type": "gather",
+    "target": "stone",
+    "count": 12,
+    "ground": "",
+    "level": 29,
+    "reward": {
+     "xp": 700,
+     "items": {
+      "trail_stew": 3
+     }
+    }
+   },
+   {
+    "id": "sl03",
+    "text": "One Flowlet, to warm the night shift. Bond it, walk it up.",
+    "from": "the night shift",
+    "type": "capture",
+    "target": "flowlet",
+    "count": 1,
+    "ground": "cl_embergate",
+    "level": 31,
+    "reward": {
+     "xp": 920,
+     "items": {
+      "stone_carved": 4
+     }
+    }
+   }
+  ],
+  "snowhold": [
+   {
+    "id": "sn01",
+    "text": "Rimelid under the path ice, jumping at ankles. Four. Mine are thin.",
+    "from": "a lodge keeper",
+    "type": "defeat",
+    "target": "rimelid",
+    "count": 4,
+    "ground": "fv_cairn",
+    "level": 32,
+    "reward": {
+     "xp": 960,
+     "items": {
+      "deep_salve": 2
+     }
+    }
+   },
+   {
+    "id": "sn02",
+    "text": "Soft fur, seven, dry. Wet is half.",
+    "from": "Kesi",
+    "type": "gather",
+    "target": "soft_fur",
+    "count": 7,
+    "ground": "",
+    "level": 36,
+    "reward": {
+     "xp": 1150,
+     "items": {
+      "stone_runed": 1
+     }
+    }
+   },
+   {
+    "id": "sn03",
+    "text": "Wood. Twenty. SPLIT SMALL.",
+    "from": "Sten",
+    "type": "gather",
+    "target": "wood",
+    "count": 20,
+    "ground": "",
+    "level": 36,
+    "reward": {
+     "xp": 1100,
+     "items": {
+      "trail_stew": 5
+     }
+    }
+   },
+   {
+    "id": "sn04",
+    "text": "A Ringlit to swim in the lower pool. The bathers would like it.",
+    "from": "Aud",
+    "type": "capture",
+    "target": "ringlit",
+    "count": 1,
+    "ground": "fv_cairn",
+    "level": 31,
+    "reward": {
+     "xp": 920,
+     "items": {
+      "honey_comb": 6
+     }
+    }
+   },
+   {
+    "id": "sn05",
+    "text": "Niveth taking from the pens at night. Three, over at the Cascade.",
+    "from": "Liv",
+    "type": "defeat",
+    "target": "niveth",
+    "count": 3,
+    "ground": "fv_stillfall",
+    "level": 38,
+    "reward": {
+     "xp": 1400,
+     "items": {
+      "stone_runed": 2
+     }
+    }
+   },
+   {
+    "id": "sn06",
+    "text": "I want to see a Gelipeep. A real one. Please bring one to the door.",
+    "from": "Bram",
+    "type": "capture",
+    "target": "gelipeep",
+    "count": 1,
+    "ground": "fv_cairn",
+    "level": 30,
+    "reward": {
+     "xp": 850,
+     "items": {
+      "stone_carved": 4
+     }
+    }
+   },
+   {
+    "id": "sn07",
+    "text": "Frost melons, six. For the bowl by the door.",
+    "from": "Grandfather Ivo",
+    "type": "gather",
+    "target": "frost_melon",
+    "count": 6,
+    "ground": "",
+    "level": 36,
+    "reward": {
+     "xp": 1050,
+     "items": {
+      "wake_draught": 2
+     }
+    }
+   },
+   {
+    "id": "sn08",
+    "text": "Feed whatever you've brought. The lodge likes to watch beasts eat of an evening.",
+    "from": "the long lodge",
+    "type": "feed",
+    "target": "any",
+    "count": 4,
+    "ground": "",
+    "level": 36,
+    "reward": {
+     "xp": 900,
+     "items": {
+      "sweet_berry": 12
+     }
+    }
+   }
+  ],
+  "cairn_camp": [
+   {
+    "id": "cc01",
+    "text": "Furrowmaw ploughed up the path. Three, moved along. Gently if they'll have it.",
+    "from": "Orrin",
+    "type": "defeat",
+    "target": "furrowmaw",
+    "count": 3,
+    "ground": "fv_cairn",
+    "level": 31,
+    "reward": {
+     "xp": 920,
+     "items": {
+      "deep_salve": 2
+     }
+    }
+   },
+   {
+    "id": "cc02",
+    "text": "Kindling. Fibre, fifteen.",
+    "from": "Signe",
+    "type": "gather",
+    "target": "fibre",
+    "count": 15,
+    "ground": "",
+    "level": 29,
+    "reward": {
+     "xp": 700,
+     "items": {
+      "trail_stew": 3
+     }
+    }
+   },
+   {
+    "id": "cc03",
+    "text": "A Rimeburr for the log. The warden needs one seen close.",
+    "from": "Orrin",
+    "type": "capture",
+    "target": "rimeburr",
+    "count": 1,
+    "ground": "fv_cairn",
+    "level": 30,
+    "reward": {
+     "xp": 850,
+     "items": {
+      "stone_carved": 4
+     }
+    }
+   }
+  ],
+  "stair_camp": [
+   {
+    "id": "st01",
+    "text": "Somnyx fanning me to sleep on watch! THREE of them, off the stair!",
+    "from": "Garrick",
+    "type": "defeat",
+    "target": "somnyx",
+    "count": 3,
+    "ground": "hd_stair",
+    "level": 49,
+    "reward": {
+     "xp": 2200,
+     "items": {
+      "stone_runed": 2
+     }
+    }
+   },
+   {
+    "id": "st02",
+    "text": "Light dust. Eight. For the lamps. ... Please.",
+    "from": "Mote",
+    "type": "gather",
+    "target": "light_dust",
+    "count": 8,
+    "ground": "",
+    "level": 46,
+    "reward": {
+     "xp": 1900,
+     "items": {
+      "deep_salve": 4
+     }
+    }
+   },
+   {
+    "id": "st03",
+    "text": "One Lumivra, to follow home if the lamps go out. Bond it kindly.",
+    "from": "a cave mapper",
+    "type": "capture",
+    "target": "lumivra",
+    "count": 1,
+    "ground": "hd_stair",
+    "level": 50,
+    "reward": {
+     "xp": 2500,
+     "items": {
+      "stone_runed": 3
+     }
+    }
+   }
+  ]
+ },
+ "quests": [
+  {
+   "id": "t33",
+   "name": "Three Jars",
+   "giver": "dunya",
+   "intro": "Three jars go to Rib Camp. Three is bad. So you take three jars and you don't call it three. Get me six dates for the road and cloth to wrap them, then walk.",
+   "steps": [
+    {
+     "type": "gather",
+     "target": "sun_dates",
+     "count": 6,
+     "text": "Gather six sun dates for the road"
+    },
+    {
+     "type": "craft",
+     "target": "cloth",
+     "count": 3,
+     "text": "Make cloth to wrap the jars"
+    },
+    {
+     "type": "place",
+     "target": "rib_camp",
+     "count": 1,
+     "text": "Carry the jars to Rib Camp"
+    }
+   ],
+   "reward": {
+    "xp": 2200,
+    "items": {
+     "stone_runed": 2,
+     "deep_salve": 3
+    }
+   },
+   "after": null,
+   "main": false,
+   "level": 29,
+   "done": "Not one broken? Turn round. Good. Now it's safe to say there were three."
+  },
+  {
+   "id": "t34",
+   "name": "Dome Survey",
+   "giver": "rusk",
+   "intro": "Observatory dome, west and slightly south. Last survey two years old. Walk to it. Carrog over the Sunwell Pans, clear four on your way.",
+   "steps": [
+    {
+     "type": "landmark",
+     "target": "sd_observatory",
+     "count": 1,
+     "text": "Walk out to the Sunk Observatory"
+    },
+    {
+     "type": "defeat",
+     "target": "carrog",
+     "count": 4,
+     "text": "Clear four Carrog from the pans"
+    }
+   ],
+   "reward": {
+    "xp": 2300,
+    "items": {
+     "stone_runed": 2,
+     "salve": 6
+    }
+   },
+   "after": null,
+   "main": false,
+   "level": 30,
+   "done": "Dome confirmed. Carrog down four. Your pay."
+  },
+  {
+   "id": "t35",
+   "name": "Under the Kiva",
+   "giver": "rusk",
+   "intro": "Kiva, due south. Floor reported cracked. Confirm. Bring back six scales for the lamp shields. Do not go alone without water.",
+   "steps": [
+    {
+     "type": "place",
+     "target": "cave_kiva",
+     "count": 1,
+     "text": "Go down into the Cracked Kiva"
+    },
+    {
+     "type": "gather",
+     "target": "scale",
+     "count": 6,
+     "text": "Bring back six scales"
+    }
+   ],
+   "reward": {
+    "xp": 3200,
+    "items": {
+     "stone_runed": 3,
+     "dawn_glass": 1
+    }
+   },
+   "after": "t34",
+   "main": false,
+   "level": 37,
+   "done": "Entered. You came back with everything you took. Rare."
+  },
+  {
+   "id": "t36",
+   "name": "The Fig and the Tooth",
+   "giver": "pim",
+   "intro": "My father's fig tree, south south east, he buried a, no, start again. Find what's under the fig. Then look at the Long Sleeper's teeth for me. And bring me bones, five.",
+   "steps": [
+    {
+     "type": "secret",
+     "target": "sec_18",
+     "count": 1,
+     "text": "Look under the Dune Fig"
+    },
+    {
+     "type": "gather",
+     "target": "beast_bone",
+     "count": 5,
+     "text": "Gather five old bones"
+    },
+    {
+     "type": "landmark",
+     "target": "sd_ribs",
+     "count": 1,
+     "text": "Walk under the Long Sleeper"
+    }
+   ],
+   "reward": {
+    "xp": 2400,
+    "items": {
+     "stone_runed": 2,
+     "sun_dates": 8
+    }
+   },
+   "after": null,
+   "main": false,
+   "level": 31,
+   "done": "Five! That reminds me of the time I had five of something. Eggs? It'll come."
+  },
+  {
+   "id": "t37",
+   "name": "Onions on Legs",
+   "giver": "farida",
+   "intro": "My onions are at the far pans and my feet are not going. A Humra could carry them. Bring me one, and meat, and roast it here so I needn't stand.",
+   "steps": [
+    {
+     "type": "gather",
+     "target": "raw_meat",
+     "count": 4,
+     "text": "Gather four cuts of raw meat"
+    },
+    {
+     "type": "craft",
+     "target": "roast",
+     "count": 3,
+     "text": "Roast meat for the pot"
+    },
+    {
+     "type": "capture",
+     "target": "humra",
+     "count": 1,
+     "text": "Bond with a Humra to carry the onions"
+    }
+   ],
+   "reward": {
+    "xp": 2200,
+    "items": {
+     "trail_stew": 5,
+     "stone_carved": 4
+    }
+   },
+   "after": null,
+   "main": false,
+   "level": 29,
+   "done": "Ah, that's done it. I sat down the whole time. Take some supper with you."
+  },
+  {
+   "id": "t38",
+   "name": "Something to Drink From",
+   "giver": "yusuf",
+   "intro": "A Prickwin will give you a mouthful of water if you sing to it. I'd feel better with one near the sick room. Could you? And I'm short of salve.",
+   "steps": [
+    {
+     "type": "capture",
+     "target": "prickwin",
+     "count": 1,
+     "text": "Bond with a Prickwin"
+    },
+    {
+     "type": "craft",
+     "target": "salve",
+     "count": 4,
+     "text": "Make four salves for the sick room"
+    }
+   ],
+   "reward": {
+    "xp": 2300,
+    "items": {
+     "deep_salve": 4,
+     "stone_carved": 4
+    }
+   },
+   "after": null,
+   "main": false,
+   "level": 30,
+   "done": "It's drinking already. Somebody here has some sense. Now you have some water too."
+  },
+  {
+   "id": "t39",
+   "name": "Behind the Wall",
+   "giver": "sami",
+   "intro": "Come and see this. East of the ribs there's a bit of wall, and it sounds empty! Shove it for me, grab some crystal shards, and tell them in Saltwell.",
+   "steps": [
+    {
+     "type": "secret",
+     "target": "sec_17",
+     "count": 1,
+     "text": "Push into the Rib Hollow"
+    },
+    {
+     "type": "gather",
+     "target": "crystal_shard",
+     "count": 4,
+     "text": "Gather four crystal shards"
+    },
+    {
+     "type": "place",
+     "target": "saltwell",
+     "count": 1,
+     "text": "Carry the news to Saltwell"
+    }
+   ],
+   "reward": {
+    "xp": 1900,
+    "items": {
+     "stone_carved": 6,
+     "deep_salve": 2
+    }
+   },
+   "after": null,
+   "main": false,
+   "level": 24,
+   "done": "You did it! I'd hug you but I'm mostly sunburn."
+  },
+  {
+   "id": "t40",
+   "name": "Three Good Tonics",
+   "giver": "quill",
+   "intro": "I'm low on tonic and half the walk's got the gripes. Fetch me venom sacs, don't squeeze them, and sweet berries, and you'll stir it yourself so you learn.",
+   "steps": [
+    {
+     "type": "gather",
+     "target": "venom_sac",
+     "count": 3,
+     "text": "Bring three venom sacs"
+    },
+    {
+     "type": "gather",
+     "target": "sweet_berry",
+     "count": 8,
+     "text": "Gather eight sweet berries"
+    },
+    {
+     "type": "craft",
+     "target": "clear_tonic",
+     "count": 3,
+     "text": "Brew three clear tonics"
+    }
+   ],
+   "reward": {
+    "xp": 1900,
+    "items": {
+     "deep_salve": 4,
+     "stone_carved": 4
+    }
+   },
+   "after": null,
+   "main": false,
+   "level": 23,
+   "done": "Good colour on that. Did you stir the way I said? Don't answer, I can tell you didn't."
+  },
+  {
+   "id": "t41",
+   "name": "Number Six",
+   "giver": "deke",
+   "intro": "Net's gone. My good one. Big lumpy things with fog round them out by Sunken Row. Snagrel. See off three. Bring fibre so I can patch what's left.",
+   "steps": [
+    {
+     "type": "defeat",
+     "target": "snagrel",
+     "count": 3,
+     "text": "See off three Snagrel"
+    },
+    {
+     "type": "gather",
+     "target": "fibre",
+     "count": 18,
+     "text": "Bring fibre to patch the net"
+    }
+   ],
+   "reward": {
+    "xp": 1900,
+    "items": {
+     "stone_runed": 2,
+     "river_minnow": 8
+    }
+   },
+   "after": null,
+   "main": false,
+   "level": 23,
+   "done": "Hm. Take that. Don't tell people I gave you anything."
+  },
+  {
+   "id": "t42",
+   "name": "Sound Timber",
+   "giver": "gummer",
+   "intro": "I've a run of nine planks gone soft by the Sleeping end. I want wood, and hardwood horn for pegs, and then you walk to Ferry Cross and see how theirs are holding.",
+   "steps": [
+    {
+     "type": "gather",
+     "target": "wood",
+     "count": 24,
+     "text": "Cut wood for new planks"
+    },
+    {
+     "type": "gather",
+     "target": "hardwood_horn",
+     "count": 3,
+     "text": "Bring hardwood horn for pegs"
+    },
+    {
+     "type": "place",
+     "target": "ferry_cross",
+     "count": 1,
+     "text": "Look over the boards at Ferry Cross"
+    }
+   ],
+   "reward": {
+    "xp": 2000,
+    "items": {
+     "stone_carved": 6,
+     "trail_stew": 4
+    }
+   },
+   "after": null,
+   "main": false,
+   "level": 24,
+   "done": "And theirs? Pine? Pine! Well, there you are, then. There you are."
+  },
+  {
+   "id": "t43",
+   "name": "Down the Sinkhole",
+   "giver": "quill",
+   "intro": "There's a moss that only grows down the sinkhole. You'll go, you'll wear something over your mouth, and you'll bring me mushrooms while you're out there.",
+   "steps": [
+    {
+     "type": "craft",
+     "target": "fen_mask",
+     "count": 1,
+     "text": "Make a fen mask"
+    },
+    {
+     "type": "place",
+     "target": "cave_sinkhole",
+     "count": 1,
+     "text": "Go down the Fen Sinkhole"
+    },
+    {
+     "type": "gather",
+     "target": "glow_mushroom",
+     "count": 10,
+     "text": "Bring ten glow mushrooms from the fen"
+    }
+   ],
+   "reward": {
+    "xp": 2900,
+    "items": {
+     "stone_runed": 3,
+     "venom_gland": 1
+    }
+   },
+   "after": "t40",
+   "main": false,
+   "level": 29,
+   "done": "All your fingers? Sit. You're having broth whether you like broth or not."
+  },
+  {
+   "id": "t44",
+   "name": "New Rope",
+   "giver": "wren",
+   "intro": "Old rope goes, new rope comes, that's the rule. Fibre first, lots, then resin for the ends, then walk the end of the old one down to Mast Camp. Off!",
+   "steps": [
+    {
+     "type": "gather",
+     "target": "fibre",
+     "count": 24,
+     "text": "Gather fibre for a new rope"
+    },
+    {
+     "type": "gather",
+     "target": "resin",
+     "count": 6,
+     "text": "Fetch resin for the rope ends"
+    },
+    {
+     "type": "place",
+     "target": "mast_camp",
+     "count": 1,
+     "text": "Take the old line down to Mast Camp"
+    }
+   ],
+   "reward": {
+    "xp": 1800,
+    "items": {
+     "stone_carved": 5,
+     "trail_stew": 4
+    }
+   },
+   "after": null,
+   "main": false,
+   "level": 22,
+   "done": "Done, done and done. You tie a bad knot but you walk fast."
+  },
+  {
+   "id": "t45",
+   "name": "Still Standing",
+   "giver": "bastian",
+   "intro": "I put a marker up where the old road gives out. Over the drop. She says it's blown down. Go and look. And clear the Ravocks off the crag, I'd do it, only my hip.",
+   "steps": [
+    {
+     "type": "landmark",
+     "target": "sc_bridge",
+     "count": 1,
+     "text": "Walk to the end of the Broken Sky Road"
+    },
+    {
+     "type": "defeat",
+     "target": "ravock",
+     "count": 3,
+     "text": "Drive off three Ravock"
+    }
+   ],
+   "reward": {
+    "xp": 2800,
+    "items": {
+     "stone_runed": 3,
+     "deep_salve": 4
+    }
+   },
+   "after": "t44",
+   "main": false,
+   "level": 29,
+   "done": "Ha! Sit down. Sit. I want to hear about the Ravocks, so I can tell you what you did wrong."
+  },
+  {
+   "id": "t46",
+   "name": "A Proper Saddle",
+   "giver": "halla",
+   "intro": "I'd like to make one from the start. Hide, six pieces, two ingots for the buckles, and cloth for the pad. Then I'll show you how it goes together.",
+   "steps": [
+    {
+     "type": "gather",
+     "target": "tough_hide",
+     "count": 6,
+     "text": "Bring six pieces of tough hide"
+    },
+    {
+     "type": "gather",
+     "target": "ingot",
+     "count": 2,
+     "text": "Bring two ingots for buckles"
+    },
+    {
+     "type": "craft",
+     "target": "saddle",
+     "count": 1,
+     "text": "Make a beast saddle"
+    }
+   ],
+   "reward": {
+    "xp": 2100,
+    "items": {
+     "stone_runed": 2,
+     "honey_comb": 5
+    }
+   },
+   "after": null,
+   "main": false,
+   "level": 24,
+   "done": "Look how it sits. No rubbing anywhere. ... I'm very pleased with that."
+  },
+  {
+   "id": "t47",
+   "name": "A Friend for Noodle",
+   "giver": "ingrid",
+   "intro": "Noodle's been sighing. I think she wants somebody. A Gustle, maybe, they're gentle. Bring one, and feed it, so it's full when it meets her. She doesn't share.",
+   "steps": [
+    {
+     "type": "capture",
+     "target": "gustle",
+     "count": 1,
+     "text": "Bond with a Gustle"
+    },
+    {
+     "type": "feed",
+     "target": "any",
+     "count": 5,
+     "text": "Feed your beasts until they are full"
+    }
+   ],
+   "reward": {
+    "xp": 1900,
+    "items": {
+     "stone_carved": 6,
+     "sweet_berry": 10
+    }
+   },
+   "after": null,
+   "main": false,
+   "level": 23,
+   "done": "He can have the second blanket. She's got the first. She's got the third too."
+  },
+  {
+   "id": "t48",
+   "name": "Second Opinion",
+   "giver": "volta",
+   "intro": "I need a second set of eyes on the masts. Walk under them and tell me whether they hum. Then gather six feathers, for the wind vanes. Sorry, is that drizzle?",
+   "steps": [
+    {
+     "type": "landmark",
+     "target": "sc_masts",
+     "count": 1,
+     "text": "Stand under the Humming Masts"
+    },
+    {
+     "type": "gather",
+     "target": "feather",
+     "count": 6,
+     "text": "Gather six feathers for the vanes"
+    },
+    {
+     "type": "place",
+     "target": "galecrest",
+     "count": 1,
+     "text": "Take the readings up to Galecrest"
+    }
+   ],
+   "reward": {
+    "xp": 1300,
+    "items": {
+     "stone_carved": 4,
+     "salve": 5
+    }
+   },
+   "after": null,
+   "main": false,
+   "level": 17,
+   "done": "Humming. I thought so. Thank you. ... Sorry, what's your name?"
+  },
+  {
+   "id": "t49",
+   "name": "A Stone Done Properly",
+   "giver": "oruk",
+   "intro": "A good stone begins outside. Ore. Resin. Then crystal and light, in the right order. You will see it glow. Bring them without haste.",
+   "steps": [
+    {
+     "type": "gather",
+     "target": "ore",
+     "count": 12,
+     "text": "Bring ore for the furnace"
+    },
+    {
+     "type": "gather",
+     "target": "resin",
+     "count": 6,
+     "text": "Bring resin to seal the mould"
+    },
+    {
+     "type": "craft",
+     "target": "stone_runed",
+     "count": 1,
+     "text": "Make a runed bondstone"
+    }
+   ],
+   "reward": {
+    "xp": 2400,
+    "items": {
+     "stone_runed": 2,
+     "cinder_core": 1
+    }
+   },
+   "after": null,
+   "main": false,
+   "level": 30,
+   "done": "Listen. ... It ticks evenly. That is a good one. Keep it from water for a day."
+  },
+  {
+   "id": "t50",
+   "name": "Stock Count",
+   "giver": "ledger",
+   "intro": "Audit. Three Ashmaw obstruct the Slag Run. Remove. Retrieve six beast bone for the glue account. Present yourself at Slag Rest for countersignature.",
+   "steps": [
+    {
+     "type": "defeat",
+     "target": "ashmaw",
+     "count": 3,
+     "text": "Remove three Ashmaw"
+    },
+    {
+     "type": "gather",
+     "target": "beast_bone",
+     "count": 6,
+     "text": "Retrieve six beast bone"
+    },
+    {
+     "type": "place",
+     "target": "slag_rest",
+     "count": 1,
+     "text": "Have the count signed at Slag Rest"
+    }
+   ],
+   "reward": {
+    "xp": 3300,
+    "items": {
+     "stone_runed": 3,
+     "deep_salve": 5
+    }
+   },
+   "after": "t49",
+   "main": false,
+   "level": 37,
+   "done": "Three, six, one signature. The account is closed."
+  },
+  {
+   "id": "t51",
+   "name": "Somewhere Else",
+   "giver": "marn",
+   "intro": "You go places. Would you go to one for me? Lanternford. And the black arch, and tell me, is it really black? And bring me three feathers from somewhere that isn't here.",
+   "steps": [
+    {
+     "type": "landmark",
+     "target": "cl_arch",
+     "count": 1,
+     "text": "Stand under the Black Glass Arch"
+    },
+    {
+     "type": "place",
+     "target": "lanternford",
+     "count": 1,
+     "text": "Walk all the way to Lanternford"
+    },
+    {
+     "type": "gather",
+     "target": "feather",
+     "count": 3,
+     "text": "Bring back three feathers"
+    }
+   ],
+   "reward": {
+    "xp": 2500,
+    "items": {
+     "stone_runed": 2,
+     "dream_petal": 3
+    }
+   },
+   "after": null,
+   "main": false,
+   "level": 31,
+   "done": "I'm keeping one in my pocket. The other two can go in the bag with the socks."
+  },
+  {
+   "id": "t52",
+   "name": "Loose Carts",
+   "giver": "hetty",
+   "intro": "Three carts stuck, by my boots. Fumara all over the Forge Road, can't see the wheels. Shift four. Then wood for new chocks, the old ones walked.",
+   "steps": [
+    {
+     "type": "defeat",
+     "target": "fumara",
+     "count": 4,
+     "text": "Clear four Fumara from the Forge Road"
+    },
+    {
+     "type": "gather",
+     "target": "wood",
+     "count": 16,
+     "text": "Cut wood for new chocks"
+    },
+    {
+     "type": "gather",
+     "target": "ore_nugget",
+     "count": 5,
+     "text": "Pick up five spilled ore nuggets"
+    }
+   ],
+   "reward": {
+    "xp": 3000,
+    "items": {
+     "stone_runed": 3,
+     "ingot": 4
+    }
+   },
+   "after": null,
+   "main": false,
+   "level": 37,
+   "done": "Right. Good. Don't expect me to say it louder, I can't."
+  },
+  {
+   "id": "t53",
+   "name": "The One That Waves",
+   "giver": "ivo",
+   "intro": "There was a Borealin that was not mine, but it came to our fire. I'd like to know if they're still up by the Cascade. Go to the fall. Bond one, if it is willing.",
+   "steps": [
+    {
+     "type": "landmark",
+     "target": "fv_icefall",
+     "count": 1,
+     "text": "Go to the Still Cascade"
+    },
+    {
+     "type": "capture",
+     "target": "borealin",
+     "count": 1,
+     "text": "Bond with a Borealin"
+    }
+   ],
+   "reward": {
+    "xp": 3200,
+    "items": {
+     "stone_runed": 3,
+     "rime_crystal": 1
+    }
+   },
+   "after": null,
+   "main": false,
+   "level": 37,
+   "done": "It waved. ... Yes. They do that."
+  },
+  {
+   "id": "t54",
+   "name": "A Proper Wood Pile",
+   "giver": "sten",
+   "intro": "Wood. A lot of it. And ice shards for the cold box, and go tell that warden at the cairns he still has my pot.",
+   "steps": [
+    {
+     "type": "gather",
+     "target": "wood",
+     "count": 30,
+     "text": "Fill the wood pile"
+    },
+    {
+     "type": "gather",
+     "target": "ice_shard",
+     "count": 5,
+     "text": "Bring five ice shards"
+    },
+    {
+     "type": "place",
+     "target": "cairn_camp",
+     "count": 1,
+     "text": "Ask for the pot at Cairn Camp"
+    }
+   ],
+   "reward": {
+    "xp": 3000,
+    "items": {
+     "trail_stew": 8,
+     "stone_runed": 2
+    }
+   },
+   "after": null,
+   "main": false,
+   "level": 36,
+   "done": "He says he's using it? Using it! Sit down. Eat that. Say nothing."
+  },
+  {
+   "id": "t55",
+   "name": "The Sighting Log",
+   "giver": "orrin",
+   "intro": "Page is nearly empty. Walk the old markers and put your eyes on the broken road. Say what's about. And see how many kinds you've written down yourself.",
+   "steps": [
+    {
+     "type": "landmark",
+     "target": "fv_cairns",
+     "count": 1,
+     "text": "Walk the Warden's Way"
+    },
+    {
+     "type": "landmark",
+     "target": "sc_bridge",
+     "count": 1,
+     "text": "Look out from the Broken Sky Road"
+    },
+    {
+     "type": "seen",
+     "target": "any",
+     "count": 40,
+     "text": "Write down forty kinds of beast"
+    }
+   ],
+   "reward": {
+    "xp": 2800,
+    "items": {
+     "stone_runed": 3,
+     "dawn_glass": 1
+    }
+   },
+   "after": null,
+   "main": false,
+   "level": 33,
+   "done": "That's a full page. I might even go to bed."
+  },
+  {
+   "id": "t56",
+   "name": "Lamps Down the Stair",
+   "giver": "mote",
+   "intro": "... The lower lamps are out. Crystal shards for them, eight. Look in the niche, the one in the wall. Then walk the stair and come back.",
+   "steps": [
+    {
+     "type": "gather",
+     "target": "crystal_shard",
+     "count": 8,
+     "text": "Bring crystal shards for the lamps"
+    },
+    {
+     "type": "secret",
+     "target": "sec_39",
+     "count": 1,
+     "text": "Find the Stair Niche"
+    },
+    {
+     "type": "landmark",
+     "target": "hd_stair",
+     "count": 1,
+     "text": "Walk down the Winding Stair"
+    }
+   ],
+   "reward": {
+    "xp": 5200,
+    "items": {
+     "stone_runed": 4,
+     "firstborn_shard": 1
+    }
+   },
+   "after": null,
+   "main": false,
+   "level": 48,
+   "done": "... Good. It's less dark in the middle now."
+  }
+ ]
+}

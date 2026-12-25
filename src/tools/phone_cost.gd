@@ -6,12 +6,18 @@ func _ready() -> void:
 	M = load("res://scenes/main.tscn").instantiate(); Game.new_profile("Aren", "ignis"); add_child(M); M.start(); await w(3)
 	Game.P.clock = 0.40; Game.P.weather = "clear"; var vp := get_viewport().get_viewport_rid(); RenderingServer.viewport_set_measure_render_time(vp, true)
 	var eco = Game.world.eco; eco.set_process(false); eco.rng.seed = 12345
-	for place in ["village", "poster", "fight"]:
+	for place in (OS.get_environment("PLACES").split(",") if OS.has_environment("PLACES") else PackedStringArray(["village", "poster", "fight"])):
 		for b in eco.beasts.duplicate(): if is_instance_valid(b) and b.kind == Beast.WILD: eco.beasts.erase(b); b.queue_free()
 		match place:
 			"village": tp(3.0, 392.0, 0.0)
 			"poster": tp(95.0, 262.0, -0.7)
 			"fight": tp(95.0, 260.0, -0.7)
+			"amber": tp(121.0, 1122.0, PI)
+			"quay": tp(100.0, 1200.0, 2.6)
+			"lantern": tp(628.0, 520.0, 0.0)
+			"reed": tp(-520.0, 335.0, 1.2)
+			"wood": tp(600.0, 420.0, 0.0)
+			"border": tp(-144.0, -128.0, 0.0)
 		M.player.cam_pitch = -0.12; M.summon(); await w(4)
 		if place == "fight":
 			var f := foe("flora_grazor", 14, 9.0, 1.0); f.yaw = M.player.cam_yaw + PI * 0.8; await w(3); M.player.set_lock(f); M.order_toggle(); await w(75)

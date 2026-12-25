@@ -1,0 +1,491 @@
+{
+ "shops": {
+  "dunya": {
+   "title": "Dunya's cloth",
+   "note": "Water and barter  ·  every price is the last price",
+   "offers": [
+    {
+     "id": "du_dates",
+     "give": {
+      "fibre": 8,
+      "wood": 4
+     },
+     "get": {
+      "sun_dates": 4
+     },
+     "line": "Four dates. Four! I don't like four. Don't make me say it again."
+    },
+    {
+     "id": "du_salt",
+     "give": {
+      "stone": 14,
+      "scale": 3
+     },
+     "get": {
+      "salt_lick": 3
+     },
+     "line": "Salt. Don't spill it. If you spill it, over the left shoulder, quick."
+    },
+    {
+     "id": "du_cloth",
+     "give": {
+      "fibre": 20
+     },
+     "get": {
+      "cloth": 3
+     },
+     "line": "Three cloths, one, two, three. Three again. Take them before I think."
+    },
+    {
+     "id": "du_scale",
+     "give": {
+      "ore": 8,
+      "stone": 8
+     },
+     "get": {
+      "scale": 6
+     },
+     "line": "Six scales, seven if you count the broken one. I count the broken one."
+    },
+    {
+     "id": "du_tonic",
+     "give": {
+      "beast_bone": 2,
+      "sweet_berry": 8
+     },
+     "get": {
+      "clear_tonic": 2
+     },
+     "line": "Two bottles. Shake seven times. Not eight."
+    },
+    {
+     "id": "du_runed",
+     "give": {
+      "ingot": 3,
+      "crystal": 8,
+      "light_dust": 2,
+      "shadow_silk": 3
+     },
+     "get": {
+      "stone_runed": 2
+     },
+     "line": "A runed pair. Found on a lucky day, so the price is up.",
+     "level": 30
+    }
+   ]
+  },
+  "quill": {
+   "title": "Mother Quill's shelf",
+   "note": "Tonics and draughts  ·  she says which",
+   "offers": [
+    {
+     "id": "qu_salve",
+     "give": {
+      "fibre": 8,
+      "sweet_berry": 8
+     },
+     "get": {
+      "salve": 3
+     },
+     "line": "Three salves. On the cut, not round it."
+    },
+    {
+     "id": "qu_tonic",
+     "give": {
+      "venom_sac": 3,
+      "sweet_berry": 8
+     },
+     "get": {
+      "clear_tonic": 3
+     },
+     "line": "For the gripes. Hold your nose and get it down."
+    },
+    {
+     "id": "qu_draught",
+     "give": {
+      "bitter_root": 6,
+      "honey_comb": 4
+     },
+     "get": {
+      "wake_draught": 2
+     },
+     "line": "For a beast that's flat out. Two drops. Two."
+    },
+    {
+     "id": "qu_deep",
+     "give": {
+      "resin": 10,
+      "light_dust": 3,
+      "fibre": 16,
+      "sweet_berry": 8
+     },
+     "get": {
+      "deep_salve": 3
+     },
+     "line": "The strong one. Don't waste it on a scratch."
+    },
+    {
+     "id": "qu_mask",
+     "give": {
+      "resin": 8,
+      "leaf_fibre": 8,
+      "cloth": 4
+     },
+     "get": {
+      "fen_mask": 1
+     },
+     "line": "Tie it tight. I'm not nursing a fool.",
+     "level": 24
+    }
+   ]
+  },
+  "deke": {
+   "title": "Deke's sack",
+   "note": "Lures  ·  pay first",
+   "offers": [
+    {
+     "id": "dk_reed",
+     "give": {
+      "river_minnow": 3,
+      "bitter_root": 3
+     },
+     "get": {
+      "reed_lure": 1
+     },
+     "line": "Reed. Works."
+    },
+    {
+     "id": "dk_deep",
+     "give": {
+      "shell_plate": 2,
+      "venom_sac": 4,
+      "fibre": 8
+     },
+     "get": {
+      "deep_lure": 1
+     },
+     "line": "Deep one. Don't drop it.",
+     "level": 18
+    },
+    {
+     "id": "dk_lant",
+     "give": {
+      "glow_mushroom": 6,
+      "resin": 3
+     },
+     "get": {
+      "lantern_lure": 1
+     },
+     "line": "Night only. Don't ask how.",
+     "level": 22
+    }
+   ]
+  },
+  "halla": {
+   "title": "Halla's bench",
+   "note": "Saddles and straps  ·  she measures first",
+   "offers": [
+    {
+     "id": "ha_saddle",
+     "give": {
+      "tough_hide": 8,
+      "cloth": 4,
+      "ingot": 3
+     },
+     "get": {
+      "saddle": 1
+     },
+     "line": "It will need two weeks to break in. Oil it twice."
+    },
+    {
+     "id": "ha_cloak",
+     "give": {
+      "soft_fur": 8,
+      "cloth": 4,
+      "fibre": 8
+     },
+     "get": {
+      "warm_cloak": 1
+     },
+     "line": "Cut long at the back, so it covers you when you lean forward."
+    },
+    {
+     "id": "ha_glider",
+     "give": {
+      "feather": 8,
+      "cloth": 4,
+      "wood": 10
+     },
+     "get": {
+      "glider": 1
+     },
+     "line": "I stitched every panel twice. Check them anyway."
+    },
+    {
+     "id": "ha_hide",
+     "give": {
+      "static_wool": 4,
+      "fibre": 10
+     },
+     "get": {
+      "tough_hide": 5
+     },
+     "line": "Five pieces. The fourth has a small nick, there."
+    },
+    {
+     "id": "ha_cloth",
+     "give": {
+      "feather": 4,
+      "fibre": 14
+     },
+     "get": {
+      "cloth": 4
+     },
+     "line": "Four lengths, all cut square."
+    }
+   ]
+  },
+  "oruk": {
+   "title": "Oruk's anvil",
+   "note": "Stones and tools  ·  let them cool a day",
+   "offers": [
+    {
+     "id": "or_carved",
+     "give": {
+      "stone": 12,
+      "crystal_shard": 6,
+      "resin": 4
+     },
+     "get": {
+      "stone_carved": 3
+     },
+     "line": "Three. Cut across the grain."
+    },
+    {
+     "id": "or_runed",
+     "give": {
+      "ingot": 5,
+      "crystal": 10,
+      "light_dust": 4,
+      "shadow_silk": 4
+     },
+     "get": {
+      "stone_runed": 3
+     },
+     "line": "Three. They were in the fire two nights.",
+     "level": 30
+    },
+    {
+     "id": "or_axe",
+     "give": {
+      "ore": 6,
+      "wood": 8
+     },
+     "get": {
+      "axe": 1
+     },
+     "line": "The edge is straw coloured. Do not overheat it."
+    },
+    {
+     "id": "or_pick",
+     "give": {
+      "ore": 7,
+      "wood": 8
+     },
+     "get": {
+      "pick": 1
+     },
+     "line": "It will ring. If it stops ringing, bring it back."
+    },
+    {
+     "id": "or_lantern",
+     "give": {
+      "ingot": 2,
+      "light_dust": 3,
+      "crystal_shard": 4
+     },
+     "get": {
+      "lantern": 1
+     },
+     "line": "Blown glass, iron cage. Hold it by the ring."
+    }
+   ]
+  },
+  "ledger": {
+   "title": "Quartermaster's counter",
+   "note": "Exchange at posted rates  ·  no discussion",
+   "offers": [
+    {
+     "id": "le_ingot",
+     "give": {
+      "ore": 16,
+      "wood": 10
+     },
+     "get": {
+      "ingot": 4
+     },
+     "line": "Four ingots. Sign here. There is no here. Sign anyway."
+    },
+    {
+     "id": "le_ore",
+     "give": {
+      "ember_tuft": 8,
+      "stone": 10
+     },
+     "get": {
+      "ore": 12
+     },
+     "line": "Ore, twelve, unwashed. Washing is form nine."
+    },
+    {
+     "id": "le_cloth",
+     "give": {
+      "tough_hide": 5,
+      "fibre": 16
+     },
+     "get": {
+      "cloth": 5
+     },
+     "line": "Cloth, five. Issued, not given."
+    },
+    {
+     "id": "le_salve",
+     "give": {
+      "sun_dates": 6,
+      "crystal": 6,
+      "resin": 6
+     },
+     "get": {
+      "deep_salve": 2
+     },
+     "line": "Medical stores, two. State no reason."
+    },
+    {
+     "id": "le_wrap",
+     "give": {
+      "scale": 8,
+      "cloth": 4,
+      "fibre": 6
+     },
+     "get": {
+      "cool_wrap": 1
+     },
+     "line": "Cool wrap, one. Returnable in theory."
+    }
+   ]
+  },
+  "hetty": {
+   "title": "Hetty's scales",
+   "note": "Ore bought, goods swapped  ·  be quick",
+   "offers": [
+    {
+     "id": "he_ore",
+     "give": {
+      "ore": 10
+     },
+     "get": {
+      "stone": 14,
+      "wood": 6
+     },
+     "line": "Stone and timber. Load it yourself."
+    },
+    {
+     "id": "he_ingot",
+     "give": {
+      "ore": 12,
+      "ore_nugget": 4
+     },
+     "get": {
+      "ingot": 3
+     },
+     "line": "Three bars. Still warm. Told you to watch it."
+    },
+    {
+     "id": "he_crystal",
+     "give": {
+      "ore_nugget": 8,
+      "ore": 6
+     },
+     "get": {
+      "crystal": 6
+     },
+     "line": "Six clear ones. Came up with the last load."
+    },
+    {
+     "id": "he_stew",
+     "give": {
+      "beast_bone": 4,
+      "raw_meat": 4
+     },
+     "get": {
+      "trail_stew": 2
+     },
+     "line": "Lum made it. Eat it before I do."
+    }
+   ]
+  },
+  "kesi": {
+   "title": "Kesi's slate",
+   "note": "Furs and warm things  ·  price first",
+   "offers": [
+    {
+     "id": "ke_cloak",
+     "give": {
+      "soft_fur": 8,
+      "cloth": 4,
+      "tough_hide": 2
+     },
+     "get": {
+      "warm_cloak": 1
+     },
+     "line": "Eight fur, four cloth, two hide. Seven stitches to the finger."
+    },
+    {
+     "id": "ke_fur",
+     "give": {
+      "tough_hide": 5,
+      "fibre": 8
+     },
+     "get": {
+      "soft_fur": 5
+     },
+     "line": "Five pelts. Dry. Checked."
+    },
+    {
+     "id": "ke_cloth",
+     "give": {
+      "soft_fur": 6,
+      "fibre": 8
+     },
+     "get": {
+      "cloth": 4
+     },
+     "line": "Four lengths, thick weave."
+    },
+    {
+     "id": "ke_salve",
+     "give": {
+      "frost_melon": 8,
+      "ice_shard": 6,
+      "resin": 4
+     },
+     "get": {
+      "deep_salve": 2
+     },
+     "line": "Salve, two. Keep it off the stove."
+    },
+    {
+     "id": "ke_stew",
+     "give": {
+      "ice_shard": 4,
+      "raw_meat": 6
+     },
+     "get": {
+      "trail_stew": 3
+     },
+     "line": "Three tins. Sten's. Don't tell him the price."
+    }
+   ]
+  }
+ }
+}
