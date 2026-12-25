@@ -1,6 +1,6 @@
 # take_in.py town ... : people, looks, words, shops and quests of these towns out of the writer's files into the game's
-import json,sys
-R='/home/user/CaptureWorld/data/'; T=sys.argv[1:]
+import json,sys, os
+R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','data',''); T=sys.argv[1:]
 def rd(f): return json.load(open(R+f))
 n=rd('next_people.json'); L=rd('next_looks.json'); S=rd('next_shops.json')['shops']; t=rd('town_people.json'); P=rd('people.json'); tr=rd('trades.json')
 mine=[i for i,p in n['people'].items() if p['town'] in T]

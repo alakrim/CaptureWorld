@@ -6,7 +6,7 @@ import numpy as np
 from sculpt import V, norm, mix, smooth, hexc
 from prop_kit import *
 import prop_village as H, prop_town as T
-import prop_lake as PK, prop_quay as PQ, prop_salt as PSA, prop_moor as PM, prop_gale as PG
+import prop_lake as PK, prop_quay as PQ, prop_salt as PSA, prop_moor as PM, prop_gale as PG, prop_cindertown as PCI
 X=hexc; L=1; NAME=''
 _face,_beam,_rod,_obox,_limb,_lump=H.face,H.beam,H.rod,H.obox,T.limb,T.lump
 ROOF=(-.5,.3); BEAM=(-.55,.18); STONEP=(-.6,1.)
@@ -272,13 +272,13 @@ SWAP=dict(face=face,beam=beam,wall_panel=wall_panel,obox=obox,stone=stone,rod=ro
 @contextmanager
 def far(level):
     global L
-    L=level; T.FAR=PK.FAR=PQ.FAR=PSA.FAR=PM.FAR=PG.FAR=level; old=[(m,{k:m.__dict__[k] for k in SWAP if k in m.__dict__}) for m in (H,T,PK,PQ,PSA,PM,PG)]
+    L=level; T.FAR=PK.FAR=PQ.FAR=PSA.FAR=PM.FAR=PG.FAR=PCI.FAR=level; old=[(m,{k:m.__dict__[k] for k in SWAP if k in m.__dict__}) for m in (H,T,PK,PQ,PSA,PM,PG,PCI)]
     try:
         for m,keep in old:
             for k in keep: setattr(m,k,SWAP[k])
         yield
     finally:
-        T.FAR=PK.FAR=PQ.FAR=PSA.FAR=PM.FAR=PG.FAR=0
+        T.FAR=PK.FAR=PQ.FAR=PSA.FAR=PM.FAR=PG.FAR=PCI.FAR=0
         for m,keep in old:
             for k,v in keep.items(): setattr(m,k,v)
 
@@ -341,7 +341,7 @@ STAND=("house","house_b","house_c","house_d","house_e","hall","gate_timber","cav
 ONLY_MID=("cave_mouth",)
 import prop_caves as PC
 STAND+=tuple(PC.MOUTHS); ONLY_MID+=tuple(PC.MOUTHS)
-STAND+=PK.STAND+PQ.STAND+PSA.STAND+PM.STAND+PG.STAND
+STAND+=PK.STAND+PQ.STAND+PSA.STAND+PM.STAND+PG.STAND+PCI.STAND
 
 # what the eye still sees between the two after the materials match (lost timber and crevices): a last trim
 TUNE={'lake_house_b': ((0.985, 0.975, 0.965), (1.11, 1.09, 1.05)), 'house_e': ((0.976, 0.946, 0.918), (0.883, 0.831, 0.785)), 'hall': ((0.966, 0.937, 0.906), (0.966, 0.931, 0.863)), 'house_b': ((0.973, 0.987, 0.962), (0.92, 0.91, 0.9)), 'gate_timber': ((0.956, 0.976, 0.979), (0.915, 0.954, 0.995)), 'house_c': ((1.017, 0.988, 0.959), (0.986, 0.954, 0.896)), 'house_d': ((0.945, 0.908, 0.871), (0.876, 0.822, 0.763)), 'house': ((0.942, 0.931, 0.916), (0.872, 0.849, 0.811)), 'quay_inn': ((1.028, 1.038, 1.05), (0.998, 1.012, 1.035)), 'quay_arch': ((1.003, 1.001, 0.982), (1.007, 0.997, 0.97)), 'quay_ship': ((0.957, 0.974, 1.004), (0.964, 1.0, 1.044)), 'quay_house_a': ((1.025, 1.045, 1.071), (1.003, 1.017, 1.055)), 'quay_hall': ((1.041, 1.049, 1.063), (1.043, 1.052, 1.061)), 'quay_corner': ((1.041, 1.057, 1.085), (1.027, 1.043, 1.082)), 'quay_house_b': ((1.025, 1.037, 1.061), (0.997, 1.016, 1.06)), 'quay_house_c': ((1.022, 1.031, 1.041), (0.998, 1.011, 1.033)), 'quay_tower': ((0.993, 0.992, 0.985), (0.974, 0.979, 0.979)), 'quay_house_d': ((1.026, 1.026, 1.029), (0.991, 0.997, 1.02)), 'salt_hall': ((1.006, 1.015, 1.035), (1.04, 1.053, 1.097)), 'salt_house_d': ((0.999, 0.999, 1.01), (1.012, 1.023, 1.051)), 'salt_gate': ((1.006, 1.007, 1.018), (1.043, 1.045, 1.053)), 'salt_house_a': ((0.998, 1.002, 1.008), (1.001, 1.014, 1.039)), 'salt_house_c': ((1.021, 1.01, 1.002), (1.064, 1.072, 1.067)), 'salt_house_b': ((0.994, 0.997, 1.009), (1.0, 1.014, 1.046)), 'salt_wall': ((0.998, 0.997, 0.999), (1.007, 1.005, 1.027)), 'salt_wind': ((1.015, 1.023, 1.04), (1.006, 1.013, 1.023)), 'salt_well': ((0.98, 0.986, 0.997), (0.981, 1.002, 1.021))}
