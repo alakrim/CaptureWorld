@@ -1199,13 +1199,13 @@
       "wear": [
         "hair_bun",
         "top_jumper",
-        "wrap_shawl",
         "legs_skirt",
         "hose",
         "shoes_fur",
         "gear_glasses",
         "arms",
-        "lines"
+        "lines",
+        "wrap_loose"
       ]
     },
     "oruk": {
@@ -1310,7 +1310,8 @@
         "belt",
         "gloves",
         "arms",
-        "calves"
+        "calves",
+        "scarf_dust"
       ]
     },
     "ledger": {
@@ -1616,7 +1617,8 @@
         "legs_patched",
         "shoes_work",
         "gloves",
-        "arms"
+        "arms",
+        "scarf_dust"
       ]
     },
     "hetty": {
@@ -1671,7 +1673,8 @@
         "belt",
         "gloves",
         "arms",
-        "lines"
+        "lines",
+        "scarf_dust"
       ]
     },
     "lum": {
@@ -1791,7 +1794,7 @@
         "leg": "#4a3e40",
         "shoe": "#3e2e2a",
         "leather": "#7a5436",
-        "accent": "#c8803c",
+        "accent": "#e8dcc8",
         "hat": "#8a4a3a",
         "metal": "#dcb058"
       },
@@ -1814,8 +1817,7 @@
         "chin": 0.1
       },
       "wear": [
-        "hair_braid",
-        "hat_fur",
+        "hair_swept",
         "top_jumper",
         "over_furcoat",
         "legs_trousers",
@@ -1823,7 +1825,8 @@
         "belt",
         "pouches",
         "gear_earrings",
-        "hands"
+        "hat_ruff",
+        "gloves_mitts"
       ]
     },
     "aud": {
@@ -1868,12 +1871,12 @@
         "hair_bun",
         "hat_headscarf",
         "top_rolled",
-        "wrap_shawl",
         "legs_skirt",
         "hose",
         "shoes_fur",
         "arms",
-        "lines"
+        "lines",
+        "wrap_loose"
       ]
     },
     "sten": {
@@ -2028,7 +2031,7 @@
         "legs_trousers",
         "shoes_fur",
         "scarf",
-        "gloves"
+        "gloves_mitts"
       ]
     },
     "orrin": {
@@ -2070,7 +2073,6 @@
       "wear": [
         "hair_swept",
         "beard_short",
-        "hat_hood",
         "top_jumper",
         "over_coat",
         "scarf",
@@ -2079,7 +2081,8 @@
         "belt",
         "gear_quiver",
         "gear_bow",
-        "gloves_half"
+        "gloves_half",
+        "hat_ruff"
       ]
     },
     "signe": {

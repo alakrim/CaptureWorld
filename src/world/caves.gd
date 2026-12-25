@@ -236,7 +236,7 @@ static func way(a: Vector3, b: Vector3) -> Vector3:
 ## Where to head for something: its cave's mouth from outside, the way out for what lies elsewhere, the next bend within.
 func via(to: Vector3) -> Vector3:
 	var p := main.player.global_position; var mine := at(p.x, p.z); var its := at(to.x, to.z)
-	if mine.is_empty(): return door(its, 0, -3.5)
+	if mine.is_empty(): return to if its.is_empty() else door(its, 0, -3.5)
 	if its.get("id", "") != mine.id: to = place(mine, 0, 7.5)
 	return to if open(p, to) else way(p, to)
 func lead(id: String) -> Vector3: var c := by_id(id); return place(c, c.heart[0], c.heart[1])

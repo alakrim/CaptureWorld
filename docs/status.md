@@ -65,7 +65,7 @@ The towns are laid out by the scripts in `tools/world/` (run one, then `tools/ar
 
 ## Next up
 1. **Trials** are weighed (`trials_worth`: one in three at the asked level, about three in four four levels above, by eight fights each, so rough).
-2. **Make Amberquay lighter**: its street views draw 490k to 530k triangles, the limit is 420k. Lighter houses are half done in `tools/art/wip/`; compare pictures from 8 m before taking them in.
+2. **Benchmark**: Settings, then Picture, then Benchmark plays thirteen scenes, calm to busy, and shows frames a second, the slowest one in a hundred, scripts, drawing, triangles and draw calls; the last ten runs are kept to compare. `tools/bench.sh` runs the same without a phone (there only triangles, draw calls, script time and memory mean something).
 3. **Next places**: Stiltmoor and Galecrest, then Cinderforge, Snowhold and four camps. Saltwell from outside the salt gate draws about 465k triangles (gate, square, market are under 420k).
 4. **People of those ten places**: a list of 44 characters is in `docs/world/people_next.md`; lines, tasks and looks are not written, and the services in the list are unchecked.
 5. **Play it**: nobody has walked these towns, caves and trials with a finger on a phone yet. The web and Android builds are older than this work and have to be made again.

@@ -59,7 +59,7 @@ def collar(p,f,h=.034,flare=.012,dye="top",gap=.5,k=1.04,y=1.436,thick=.0055):
 def lapels(p,f,dye,w0=.036,top=1.440,low=1.345,k=1.05,spread=.36):
     """a turned-down collar with points"""
     A=np.linspace(np.pi,.30,9)
-    for q in SIDE: P=[];W=[]; [ (P.append(out(f,q*a,top-.016*smooth(1.6,.3,a),(0,.014),.0165)),W.append(w0*(.62+.38*smooth(np.pi,.9,a)))) for a in A]; P=np.array(P)-V(0,.010,0); N=norm(f.grad(P)+V(0,.45,0)); W=np.array(W); W[-1]*=.35; strip(p,P,N,W*.62,.0062,dye,k,w=trunk,keep=5.)
+    for q in SIDE: P=[];W=[]; [ (P.append(out(f,q*a,top-.016*smooth(1.6,.3,a),(0,.014),.0165)),W.append(w0*(.62+.38*smooth(np.pi,.9,a)))) for a in A]; P=np.array(P)-V(0,.010,0); N=norm(f.grad(P)+V(0,.45,0)); P=P+f.grad(P)*np.maximum(0,.0165-f(P))[:,None]; W=np.array(W); W[-1]*=.35; strip(p,P,N,W*.62,.0062,dye,k,w=trunk,keep=5.)
 def lace(p,f,y0,y1,wide,n=3,dye="leather"):
     for i in range(n):
         ya,yb=np.linspace(y0,y1,n+1)[i:i+2]; g=np.linspace(wide,wide*.45,n+1)
@@ -119,11 +119,12 @@ def overs():
     T=TOP.grow(.0045); B_=top_field(None,ease=.024).join(tube([(y,a+.004,b+.004,c) for y,a,b,c in HIP]),.012)
     def cloth(p,f,tris,dye="over",w=None,cell=.0098,k=None,cut=None): p.clay(f,cell,tris,k or (lambda v,n:tone(n,folds_arm,v)),(dye,),w or trunk,cut)
     # a vest: open in front, bordered, with a pocket
-    edge=lambda y: .11+.30*smooth(1.20,1.44,y)+.10*smooth(1.02,.88,y); SL=join([sleeve(i,1.02,(.012,.013,.016,.012),0.) for i in(0,1)],.001).grow(.0050); arm_cut=lambda f: f.cut(SL,.003)
-    p=new("vest"); body=arm_cut(B_).slab(.900,1.446,.006); wg=wedge(0,edge,.7,1.6); f=body.cut(wg,.004); cloth(p,body,1600,cut=wg); ys=np.linspace(1.425,.912,12)
+    edge=lambda y: .11+.30*smooth(1.20,1.44,y)+.10*smooth(1.02,.88,y); SL=join([sleeve(i,1.02,(.012,.013,.016,.012),0.) for i in(0,1)],.001).grow(.0135); VB=TOP.grow(.0105).join(tube([(y,a+.006,b+.006,c) for y,a,b,c in HIP]),.012)
+    seam=lambda q: (.146-np.abs(q[...,0]))-.25*(q[...,1]-1.35); HOLE=lambda q: np.minimum(SL(q),seam(q)); arm_cut=lambda f: f.cut(Field(HOLE,(-1,.9,-1),(1,1.5,1)),.003)      # the armhole runs straight over the shoulder
+    p=new("vest"); body=arm_cut(VB).slab(.900,1.446,.006); wg=wedge(0,edge,.7,1.6); f=body.cut(wg,.004); cloth(p,body,1600,cut=wg,w=armhole); ys=np.linspace(1.425,.912,12)
     for q in SIDE: path(p,body,[(q*float(edge(np.array(y))),y) for y in ys],.0085,.0050,"over2",n=14,w=trunk)
-    ring(p,body,.910,.0090,.0048,"over2",n=26,a0=.24,a1=TAU-.24,w=trunk); ring(p,body,1.438,.0085,.0050,"over2",n=14,o=(0,.014),a0=.62,a1=TAU-.62,w=trunk); pocket(p,body,.66,1.075,.026,.022,"over"); p.on(5,f)
-    p.clay(Field(lambda q: np.maximum(np.hypot(B_(q)-.001,SL(q)+.001)-.0068,np.maximum(1.16-q[...,1],.075-np.abs(q[...,0]))),(-.32,1.14,-.2),(.32,1.47,.2)),.0062,700,lambda v,n: tone(n),("over2",),trunk)      # a border where the arm comes out
+    ring(p,body,.910,.0090,.0048,"over2",n=26,a0=.24,a1=TAU-.24,w=trunk); ring(p,body,1.438,.0085,.0050,"over2",n=14,o=(0,.014),a0=.62,a1=TAU-.62,w=armhole); pocket(p,body,.66,1.075,.026,.022,"over"); p.on(5,f)
+    p.clay(Field(lambda q: np.maximum(np.hypot(VB(q)-.001,HOLE(q))-.0064,np.maximum(1.16-q[...,1],.075-np.abs(q[...,0]))),(-.32,1.14,-.2),(.32,1.47,.2)),.0062,700,lambda v,n: tone(n),("over2",),armhole)      # a border where the arm comes out
     # a laced bodice
     p=new("bodice"); body=B_.slab(.955,1.265,.006); cloth(p,body,900); ring(p,body,1.258,.0080,.0050,"over2",n=26,tilt=.012,w=trunk); ring(p,body,.962,.0080,.0050,"over2",n=26,w=trunk)
     for q in SIDE: path(p,body,[(q*.13,1.240),(q*.13,.975)],.0060,.0045,"over2",n=6,w=trunk); path(p,TOP.grow(.004),[(q*.62,1.255),(q*.72,1.36),(q*1.3,1.425),(q*2.2,1.40),(q*2.65,1.26)],.0135,.0060,"over",n=12,o=(0,.01),w=yoke)
@@ -198,6 +199,9 @@ def overs():
     # a scarf wound round the neck
     p=new("scarf"); scarf(p)
     return S
+def armhole(p):
+    """a vest goes with the shirt under it where the two meet at the shoulder, or a broad shoulder pushes through"""
+    k=smooth(1.16,1.27,p[:,1])[:,None]; return trunk(p)*(1-k)+FIG.weights(p)*k
 def cape_w(v):
     w=FIG.weights(v,.03,("chest","spine","coll","neck")); t=smooth(1.15,.70,v[:,1])[:,None]; h=np.zeros_like(w); s=smooth(-.09,.09,v[:,0]); h[:,IX["root"]]=.80; h[:,IX["leg0u"]]=.20*(1-s); h[:,IX["leg1u"]]=.20*s; return w*(1-t)+h*t
 def rim(p,g,wd,y0,y1,dye,k=1.04):

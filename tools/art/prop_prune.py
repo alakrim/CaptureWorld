@@ -19,11 +19,11 @@ def prune(M,dirs=160,low=-.6):
         while s<len(dk):
             d=np.repeat(dk[s:s+step],len(P),0); s+=step; step=16; o=np.tile(P,(len(d)//len(P),1))
             p=np.cross(d[:,None,:],e2[None]); det=np.einsum("rtk,tk->rt",p,e1)
-            det=np.where(np.abs(det)<1e-9,1e-9,det)
+            flat=np.abs(det)<=1e-5*np.linalg.norm(p,axis=2)*np.linalg.norm(e1,axis=1); det=np.where(flat,1.,det)      # a ray along a face does not hit it
             tv=o[:,None,:]-a[None]; u=np.einsum("rtk,rtk->rt",tv,p)/det
             q=np.cross(tv,e1[None]); w=np.einsum("rk,rtk->rt",d,q)/det; dist=np.einsum("rtk,tk->rt",q,e2)/det
             hit=(u>-1e-4)&(w>-1e-4)&(u+w<1+1e-4)&(dist>1e-4)
-            hit[:,k]=False
+            hit[:,k]=False; hit&=~flat&(d@fn.T>0)      # a face covers only what lies behind it: from its back it is not drawn
             below=(d[:,1]<0)&(o[:,1]>0)&(o[:,1]+d[:,1]*3.<0)   # would end in the ground close by
             if (~(hit.any(1)|below)).any(): keep[k]=True; break
     n=0

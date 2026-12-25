@@ -32,9 +32,11 @@ var _biome_seen := ""
 
 func _ready() -> void:
 	get_tree().auto_accept_quit = true; ui = CanvasLayer.new(); ui.process_mode = PROCESS_MODE_ALWAYS; add_child(ui); nav = FocusNav.new(); nav.main = self; nav.process_mode = PROCESS_MODE_ALWAYS; add_child(nav); var hold := SoloPause.new(); hold.main = self; add_child(hold)
-	Game.load_save(); Prefs.read(Game.P); Game.quality = int(Game.P.settings.get("quality", Game.quality)); Game.apply_ui()
+	Game.load_save(); Prefs.read(Game.P); Game.quality = int(OS.get_environment("QUALITY")) if OS.get_environment("QUALITY") != "" else int(Game.P.settings.get("quality", Game.quality)); Game.apply_ui()
 	if "--autoplay" in OS.get_cmdline_user_args(): Game.new_profile("Tester", "ignis"); start(); return
-	_title()
+	for a in OS.get_cmdline_user_args(): if a.begins_with("--bench") and a != "--bench-print" and Bench.result.is_empty(): Bench.wanted = true; Bench.only = Array(a.get_slice("=", 1).split(",", false)) if "=" in a else []
+	if Bench.wanted: Bench.wanted = false; Bench.borrow(); start(); var run := Bench.new(); run.main = self; add_child(run); return
+	_title(); if not Bench.result.is_empty(): var r := Bench.result; Bench.result = {}; Bench.page.call_deferred(get_tree(), r)
 func _title() -> void:
 	title = Title.new(); title.main = self; ui.add_child(title)
 # The island and its village; the title raises it early so it can be seen behind the menu.

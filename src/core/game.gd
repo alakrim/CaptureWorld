@@ -16,6 +16,7 @@ var biome := "verdant_vale"
 var altar := ""
 var quality := 1             # 0 low, 1 medium, 2 high
 var dirty := false
+var testing := false         # the benchmark plays a borrowed journey: nothing is saved, the sharpness stays put
 var _save_t := 0.0
 
 func _ready() -> void:
@@ -49,7 +50,7 @@ func safe_pad() -> Vector2:
 func adapt(dt: float) -> void:
 	## Holds the frame rate on slower devices by lowering 3D resolution first, then grass.
 	_fps_t += dt
-	if _fps_t < 1.0 or world == null or not touch(): return
+	if _fps_t < 1.0 or world == null or testing or not touch(): return
 	_fps_t = 0.0; var f := Engine.get_frames_per_second(); _slow = _slow + 1 if f < 33 else 0; _fast = _fast + 1 if f > 54 else 0
 	if _slow >= 3:
 		_slow = 0
@@ -66,7 +67,7 @@ func new_profile(n: String, starter: String) -> void:
 
 func has_save() -> bool: return FileAccess.file_exists(SAVE)
 func save() -> void:
-	if P.party.is_empty(): return
+	if P.party.is_empty() or testing: return
 	var t := SAVE + ".tmp"; var f := FileAccess.open(t, FileAccess.WRITE)
 	if f == null: push_warning("cannot write save"); return
 	var t0 := [P.clock, P.day]; var own := Net.own_time(); P.clock = own[0]; P.day = own[1]

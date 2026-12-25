@@ -95,6 +95,10 @@ static func settings(col: Node, again: Callable, journey := false) -> void:
 			keep.call()
 			Game.apply_ui()
 			again.call())
+	var bench := _row(col, "wx:storm", "Benchmark", "Thirteen short scenes, calm to busy, in about two minutes. Your journey is saved first.")
+	var runs := Bench.kept()
+	if not runs.is_empty(): _choice(bench, "Last result", false, func(): Bench.page(bench.get_tree(), runs[-1]))
+	_choice(bench, "Start", true, func(): Bench.ask(bench.get_tree()))
 	if journey:
 		Kit.heading(col, "Journey")
 		Kit.button(col, "Save now", func():
