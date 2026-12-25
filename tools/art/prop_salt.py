@@ -440,7 +440,7 @@ def shade(M,rng,x0,x1,z0,z1,y,h,col=SAFFRON,col2=SALT,poles=True,drop=.25):
     P=[(x0,y+ys[0],z1),(x1,y+ys[1],z1),(x1,y+ys[2],z0),(x0,y+ys[3],z0)]
     cloth(M,rng,*P,col,.18,(0,-1,0),6,4,col2,.12)
     if poles:
-        for p in P: rod(M,(p[0],y,p[2]),(p[0],p[1]+.1,p[2]),.05,.04,X("#8a6440"),6)
+        for p in P: r=(.05,.075,.165)[FAR]; rod(M,(p[0],y,p[2]),(p[0],p[1]+.1,p[2]),r,r*.8 if not FAR else r,X("#8a6440"),6)
 
 def jar(M,rng,c,s=1.,col=None,lid=False):
     """a big round-bellied water jar"""

@@ -30,6 +30,18 @@ static func blockers(at: Vector3, r: float) -> Array:
 			out.append([s[0].x, s[0].z, s[1] * 0.9, s[0].y, s[0].y + (s[2] if s.size() > 2 else (4.2 if s[1] > 1.5 else 2.2))])
 	return out
 
+## How much of the way from the Warden to the lens is free of houses: it stops short of a wall instead of standing in the room
+## behind it, where shutters and window bars would hang in the air. Slim things and low ones do not count.
+static func indoors(focus: Vector3, want: Vector3) -> float:
+	var a := Vector2(focus.x, focus.z); var way := Vector2(want.x, want.z) - a; var far := way.length(); if far < 0.5: return 1.0
+	var d := way / far; var free := far
+	for s in (Game.world as World).solids_near((focus + want) * 0.5, far * 0.5 + 0.4):
+		var r: float = s[1]; var at: Vector3 = s[0]
+		if s.size() > 2 or r < 1.5 or want.y > at.y + 4.6: continue
+		r += 0.35; var to := Vector2(at.x, at.z) - a; var along := to.dot(d); var off := absf(to.cross(d))
+		if along <= 0.0 or off >= r or to.length() < r: continue
+		free = minf(free, along - sqrt(r * r - off * off))
+	return maxf(free / far, 0.3)
 static func hidden(eye: Vector3, to: Vector3, things: Array) -> bool:
 	var d := Vector2(to.x - eye.x, to.z - eye.z)
 	var a := d.length_squared()
