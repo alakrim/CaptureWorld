@@ -14,6 +14,9 @@ uniform float height_sway = 1.0;   // 0 for buildings: only what is marked in UV
 uniform vec4 tint : source_color = vec4(1.0);
 uniform float glow_mul = 1.0;
 global uniform float glow_far;   // how much of its own light a thing keeps far away: all of it by night or in the dark country, little by day
+#ifdef ROOM
+uniform vec2 room_half = vec2(3.0, 2.5);   // half the room inside, x and z
+#endif
 uniform sampler2D leaf_tex : filter_linear_mipmap, repeat_disable;
 uniform sampler2D paint_tex : filter_linear_mipmap, repeat_enable;
 uniform sampler2D noise_tex : filter_linear, repeat_enable, hint_default_white;   // the clouds that also cross the ground
@@ -22,12 +25,17 @@ uniform sampler2D ground_tex : filter_linear, repeat_disable, hint_default_trans
 // x = 0 and y > 0 flower petals, coloured per patch; x = 0 and y < 0 "ground cover" (moss, tufts at a rock's foot): takes the colour of the land it stands on
 varying float glow; varying vec3 wv; varying flat vec3 origin; varying vec3 op; varying vec3 on; varying float card; varying float cloud; varying float front; varying float fresh;
 void vertex() {
+#ifdef ROOM
+	vec3 eye = (inverse(MODEL_MATRIX) * vec4(CAMERA_POSITION_WORLD, 1.0)).xyz; float wall = floor(UV.y * 4.0 + 0.5);
+	if ((wall == 1.0 && eye.z < -room_half.y) || (wall == 2.0 && eye.z > room_half.y) || (wall == 3.0 && eye.x < -room_half.x) || (wall == 4.0 && eye.x > room_half.x)) VERTEX = vec3(0.0, -0.2, 0.0);
+#endif
 	op = VERTEX; on = NORMAL; card = step(0.0001, UV2.x); front = 0.0;
 	vec3 o = MODEL_MATRIX[3].xyz; origin = o; float d = distance(o.xz, player_pos.xz);
 	bool handed = soft > 0.99; fresh = handed ? smoothstep(far_limit, far_limit * 0.9, d) : 1.0;
 	float k = step(near_limit, d) * (handed ? step(d, far_limit) : smoothstep(far_limit, far_limit * soft, d));
 	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	cloud = mix(0.66, 1.0, smoothstep(0.40, 0.56, textureLod(noise_tex, w.xz * 0.00115 - cloud_off, 0.0).r));
+#ifndef ROOM
 	// the trunk leans with the gust where it stands; boughs follow a little later, each clump in its own time;
 	// the tips of the leaves flutter. Far off the whole crown only nods.
 	float tall = max(w.y - o.y, 0.0); float dist = length(o - CAMERA_POSITION_WORLD);
@@ -60,6 +68,7 @@ void vertex() {
 	push *= still;
 	// into the model's own space (turned and evenly scaled)
 	VERTEX += vec3(dot(MODEL_MATRIX[0].xyz, push), dot(MODEL_MATRIX[1].xyz, push), dot(MODEL_MATRIX[2].xyz, push)) / max(dot(MODEL_MATRIX[0].xyz, MODEL_MATRIX[0].xyz), 0.0001);
+#endif
 	VERTEX *= k; glow = UV.x; wv = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 void fragment() {

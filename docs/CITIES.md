@@ -39,7 +39,15 @@ The city is drawn as now, in its light shapes. Nothing of `data/cities` exists o
   letter (a line or two, in the voice of who lives there), open a chest once, look into the records in the hall.
 - A door without a room says who lives there and that nobody opens. No door does nothing.
 
-## The kit (modelled, `tools/art/prop_room.py`)
-Shells `room_<style>_<size>`; styles `quay`, `wood`, `salt`, `forge`; sizes inside, x by z: s 6 x 5, m 8.5 x 7, l 14 x 10 metres.
-The floor lies at y = 0, the middle of the room is the origin, the door is in the middle of the front wall (-Z), 1.3 m wide;
-one comes in heading +Z. Furniture `in_*`, foot and solids in `tools/world/kinds_room.json`.
+## The kit (modelled: `tools/art/prop_room.py` the shells, `tools/art/prop_inside.py` the furniture)
+- Shells `room_<style>_<size>`; styles `quay`, `wood`, `salt`, `forge`; inside, x by z: s 6 x 5, m 8.5 x 7, l 14 x 10 metres.
+  Floor y = 0, the middle of the room is the origin, the door in the middle of the front wall (-Z), 1.3 m wide, seen with
+  its step and mat from above; one comes in heading +Z. One mesh, one draw call, 1300 to 7400 triangles.
+- `shaders/room.gdshader`: every wall knows its number and folds away while the lens is behind it; set `room_half` (half
+  the inner size, x and z). Furniture uses the usual prop material. What hangs (`wall` in the measurements) must be hidden
+  by the code together with its wall: when the lens is beyond that wall's line.
+- 38 pieces `in_*`, 75 to 3100 triangles. Measurements, solids, what one can do there: `tools/world/kinds_room.json`.
+- `tools/world/rooms.py` writes `data/rooms.json` and checks that nothing overlaps, stands before the door or cannot be
+  reached. `tools/room_sheet.sh out.png tide_house:15:42:11` shows a room as the game's lens sees it; `light()` in
+  `src/tools/room_sheet.gd` holds the light to use in the game.
+- The first four rooms (the inn, a diver's home, a shop, the Hall of Records in Amberquay) are the yardstick for the rest.
