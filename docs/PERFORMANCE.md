@@ -104,7 +104,12 @@ A choice in the options: 30, 60 or as fast as the screen. Phones start at 60, me
 lowest sharpness goes to a steady 30, which feels better than a wandering 40. Saves the battery and the hand.
 
 ### 9. Shaders
-Written down after the pixel measurement.
+Share of a picture's work (software renderer, so only the order counts): forest: leaves 35 %, ground 19 %, grass 12 %; city: ground 35 %, walls 33 %.
+- Done: things that stand far off have their own shader (`prop_far`, `prop_far_solid`): without the dots that open the view to the Warden, without the
+  trembling of single leaves and with one gust for a whole tree. Pictures differ only by the phase of the sway.
+- Tried and left: a second ground shader for tiles without sand, snow, lava, forest floor, heather or paving. Only 250 of the 1523 tiles of land qualify
+  (Vale and Mirror Lakes), and a real graphics chip skips those layers anyway.
+- To be measured on a phone: the ground asks some fourteen pictures for every point; the strokes (`groundp`) and the clouds (`noise`) could share one.
 
 ## How a step is proved
 1. `tests/run.sh` groups that touch it, all green.
