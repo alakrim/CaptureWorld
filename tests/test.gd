@@ -1012,8 +1012,8 @@ func rooms() -> void:
 	for r in Rooms.all():
 		var o := Rooms.origin(r); var h := Rooms.half(r); var d := Rooms.door_of(r); var out := Towns.dir_of(d[1]); ok(Rooms.at(o.x, o.z).id == r.id and Caves.at(o.x, o.z).is_empty(), r.id + " lies on its own floor")
 		var key := "%s/%d" % [r.town, r.door]; ok(not doors.has(key), r.id + " has a door to itself"); doors[key] = true
-		ok(Towns.at(d[0].x, d[0].z, 4.0).get("id", "") == r.town and Towns.by_id(r.town).get("folk", {}).size() > 0, r.id + " is in its town")
-		for id in r.get("folk", {}): ok(int(Towns.by_id(r.town).folk[id].get("house", -1)) == int(r.door), "%s is where %s lives" % [r.id, id])
+		var home: bool = r.town == "hearthwall"; ok(W.site_near(d[0], 40.0) == "hearthwall" if home else Towns.at(d[0].x, d[0].z, 4.0).get("id", "") == r.town, r.id + " is in its town")
+		for id in r.get("folk", {}): ok(int(VillageLife.HOMES[id] if home else Towns.by_id(r.town).folk[id].get("house", -1)) == int(r.door), "%s is where %s lives" % [r.id, id])
 		for k in r.get("texts", {}): ok(r.things.any(func(t): return t[0] == k) and r.texts[k].size() > 1, "%s: something to read in %s" % [r.id, k])
 		for i in r.get("find", {}): ok(DB.items.has(i), "%s holds %s" % [r.id, i])
 		if r.has("keeper"): ok(Trade.data().shops.has(r.keeper) and r.folk.has(r.keeper), r.id + " has a counter and somebody behind it")
@@ -1026,7 +1026,7 @@ func rooms() -> void:
 			ok(Rooms.here.get("id", "") == r.id and Game.indoors, "one goes into " + r.name); if Rooms.here.is_empty(): continue
 			await frames(20); ok(P.get("room", "") == r.id and Rooms.inside(Vector3(P.pos[0], P.pos[1], P.pos[2])), "the journey is kept there"); ok(M.towns.live.has(r.town), "the town waits outside"); ok(is_instance_valid(M.player.companion) and Rooms.at(M.player.companion.global_position.x, M.player.companion.global_position.z).get("id", "") == r.id, "a small beast comes in too")
 			ok(W.eco.beasts.filter(func(b): return is_instance_valid(b) and b.kind == Beast.WILD and Rooms.inside(b.global_position)).is_empty(), "nothing wild in the house"); ok(M.build_spot("campfire")[1] != "", "no camp in the parlour")
-			if night: for id in r.get("folk", {}): var n: Villager = l.people[id]; ok(n.visible and not n.indoors and Rooms.at(n.global_position.x, n.global_position.z).get("id", "") == r.id and M.npcs.any(func(e): return e.id == id and e.pos.distance_to(n.global_position) < 0.5), "%s is at home" % id)
+			if night: for id in r.get("folk", {}): var n: Villager = M.life.people[id] if home else l.people[id]; ok(n.visible and not n.indoors and Rooms.at(n.global_position.x, n.global_position.z).get("id", "") == r.id and M.npcs.any(func(e): return e.id == id and e.pos.distance_to(n.global_position) < 0.5), "%s is at home" % id)
 			else: ok(R._guests.size() + R._folk.size() > 0 or r.get("guests", []).is_empty(), r.id + " has company by day")
 			# nobody walks through the walls or the furniture
 			for i in 80:
@@ -1053,13 +1053,14 @@ func rooms() -> void:
 			await goto(o.x, o.z - h.y + 0.8); R._busy = 0.0; M.player.yaw = 0.0; M.player.cam_yaw = 0.0; M.player.drive = Vector2(0, -1)
 			for i in 160: await frames(1); if Rooms.here.is_empty(): break
 			M.player.drive = Vector2.INF; await frames(4); ok(Rooms.here.is_empty() and not Game.indoors and P.room == "", "and out of " + r.id); ok(M.player.global_position.distance_to(d[0]) < 3.5, "before the door"); ok(not M.npcs.any(func(e): return e.has("room")) and R.view == null, "the room is put away")
+			for id in M.life.people: ok(not M.life.people[id].within and not Rooms.inside(M.life.people[id].global_position), id + " is back in the village")
 			for id in l.people: ok(not l.people[id].within and not Rooms.inside(l.people[id].global_position), "%s is back in %s" % [id, r.town])
 	# a big one waits before the door; a new day behind it finds one's bed
 	P.active = 1; var one: Dictionary = Rooms.all()[0]; var at := Rooms.door_of(one)[0] as Vector3; await goto(at.x, at.z); M.summon(); await frames(2); var big: float = M.player.companion.model.radius(); R.enter(one); for i in 90: await frames(1); if not Rooms.here.is_empty(): break
 	ok((M.player.companion == null) == (big > Rooms.WIDE), "a beast of %.2f m %s" % [big, "waits outside" if big > Rooms.WIDE else "fits"]); R._busy = 0.0; R.leave(); for i in 90: await frames(1); if Rooms.here.is_empty(): break
 	await frames(4); ok(is_instance_valid(M.player.companion), "and is there when one comes out"); calm()
 	# a journey begun in a room: the town outside comes up, its people come home, and the door leads into it
-	var inn: Dictionary = Rooms.all().filter(func(x): return x.get("inn", false))[0]; M.queue_free(); await frames(3); P["room"] = inn.id; P.pos = [Rooms.origin(inn).x, Rooms.FLOOR, Rooms.origin(inn).z]; P.clock = 0.95; P.active = 0
+	var inn: Dictionary = Rooms.all().filter(func(x): return x.get("inn", false) and x.has("folk"))[0]; M.queue_free(); await frames(3); P["room"] = inn.id; P.pos = [Rooms.origin(inn).x, Rooms.FLOOR, Rooms.origin(inn).z]; P.clock = 0.95; P.active = 0
 	M = load("res://scenes/main.tscn").instantiate(); add_child(M); Game.P = P; M.start(); await frames(120); ok(Rooms.here.get("id", "") == inn.id and M.towns.live.has(inn.town), "a journey begins in " + inn.name)
 	ok(M.rooms._folk.size() > 0, "with its people at home"); P.clock = 0.4; await frames(30); ok(M.rooms._folk.all(func(q): return not M.towns.live[inn.town].t.folk.has(q[1])), "who go out to work in the morning"); M.rooms._busy = 0.0; M.rooms.leave(); for i in 90: await frames(1); if Rooms.here.is_empty(): break
 	await frames(4); ok(M.player.global_position.distance_to(Rooms.door_of(inn)[0]) < 3.5 and not Game.indoors, "and steps out into the town"); calm()

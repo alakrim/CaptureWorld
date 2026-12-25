@@ -46,11 +46,12 @@ func _townsfolk() -> Dictionary:
 		var d := Vector2.from_angle(deg_to_rad(deg)); ways.append({"w": 2.0, "p": [[d.x * 6.3, d.y * 6.3], [d.x * 17.4, d.y * 17.4]]})
 	for i in 6: var d := house_dir(i); ways.append({"w": 2.0, "p": [[d.x * 17.4, d.y * 17.4], [d.x * 21.8, d.y * 21.8]]})
 	return {"id": "hearthwall", "x": c.x, "z": c.z, "r": 40, "land": "verdant_vale", "folk": {}, "parts": [], "streets": ways, "squares": [], "strangers": 9, "trades": ["", "cook", "forager", "", "walker", "", "smith", "", "guard"],
-		"doors": [3, 4, 3, 1, 4, 0].map(func(i): return house_dir(i) * 22.3), "spots": SPOTS.map(func(s): return [s[0], s[1], rad_to_deg(face(Vector2(s[0], s[1]), Vector2(s[2], s[3]))), s[4]])}
+		"doors": [4, 4, 4, 1, 4, 0].map(func(i): return house_dir(i) * 22.3), "spots": SPOTS.map(func(s): return [s[0], s[1], rad_to_deg(face(Vector2(s[0], s[1]), Vector2(s[2], s[3]))), s[4]])}
 func _call_folk(d: float) -> void:
 	var T: Towns = main.towns
 	if T == null: return
-	if T.live.has("hearthwall"): if d > Towns.GONE + 40.0: T.live.hearthwall.leave(); T.live.erase("hearthwall")
+	if T.live.has("hearthwall"):
+		if d > Towns.GONE + 40.0: T.live.hearthwall.leave(); T.live.erase("hearthwall")
 	elif d < Towns.SEEN: var l := TownLife.new(); T.add_child(l); T.live["hearthwall"] = l; l.setup(T, _townsfolk())
 
 func ground(at: Vector2) -> Vector3:
@@ -114,14 +115,14 @@ func _process(dt: float) -> void:
 	if main == null or main.player == null: return
 	if bubbles == null and main.hud != null and not Game.world.headless: bubbles = VillageTalk.new(); bubbles.life = self; main.hud.add_child(bubbles)
 	var clock: float = Game.P.clock
-	var p := main.player.global_position; _call_folk(p.distance_to(c))
+	var p := Rooms.on_map(main.player.global_position); _call_folk(p.distance_to(c))
 	# a long sleep, a fresh load or nobody there to see: no walking, everyone is simply where they belong
 	var jump: bool = _clock < 0.0 or absf(wrapf(clock - _clock, -0.5, 0.5)) > 0.01 or p.distance_to(c) > 75.0
 	_clock = clock
 	var rain := rainy()
 	for id in people:
 		var n: Villager = people[id]
-		if main.talking_to == id: continue
+		if main.talking_to == id or n.within: continue      # at home, and the Warden with them: see Rooms
 		var ph := phase(id, clock)
 		var pl := plan(id, ph)
 		var key := "%s %s %s" % [ph, pl.at, rain]

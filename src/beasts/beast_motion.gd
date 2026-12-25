@@ -200,7 +200,8 @@ func step(dt: float) -> void:
 	for i in m.legs.size(): var F: Vector3 = _rest[i].foot; _sweep[i] = ((_lin + Vector3(om * F.z, 0, -om * F.x)) * per).limit_length(far) if freq > 0.0 else Vector3.ZERO
 	var was := phase; phase += dt * freq; var c := phase * TAU; _lift = L * lerpf(0.20, 0.34, run)
 	if m.on_step.is_valid() and mv > 0.5 and not hover and fl < 0.5:
-		if hop: if int(phase + 0.18) != int(was + 0.18): m.on_step.call(run)
+		if hop:
+			if int(phase + 0.18) != int(was + 0.18): m.on_step.call(run)
 		elif int(phase * 2.0) != int(was * 2.0): m.on_step.call(run)
 
 	var pitch := A[0] + rc * 0.22 + _lag.x * 0.35; var y := A[1] * L; var z := A[2] * maxf(L, 0.35) - rc * 0.55; var roll := A[3] + rc * _recoil_side * 0.25; var yaw := A[4]; var chest := A[5]; var chest_y := 0.0; var sq := A[13] + _sq * 0.12

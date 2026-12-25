@@ -12,7 +12,7 @@ const SIZE := {"s": Vector2(3.0, 2.5), "m": Vector2(4.25, 3.5), "l": Vector2(7.0
 const DOOR := 0.65
 const WIDE := 0.85             # a companion broader than this waits before the door
 const HIGH := 1.3              # what is taller and stands against a wall goes with that wall when it folds away
-const LOOK := {"quay": ["#e2ccaa", "#4c3e34", "#ffe8c4"], "wood": ["#e6bd88", "#4a3424", "#ffd8a0"], "salt": ["#e4d0b0", "#584430", "#ffe8c4"], "forge": ["#d8a080", "#4a2c24", "#ffc090"]}
+const LOOK := {"quay": ["#e2ccaa", "#4c3e34", "#ffe8c4"], "wood": ["#e4ccaa", "#4c3a2c", "#ffe4c0"], "salt": ["#e4d0b0", "#584430", "#ffe8c4"], "forge": ["#d8a080", "#4a2c24", "#ffc090"]}
 const LAMPS := {"in_hearth": [Vector3(0, 0.55, -0.55), "#ff9a4a", 1.1, 5.5], "in_stove": [Vector3(0, 0.6, -0.9), "#ff9a4a", 0.55, 3.2], "in_lamp": [Vector3(0, 1.75, 0), "#ffcf86", 0.55, 4.2], "in_workbench": [Vector3(-0.35, 1.35, 0.1), "#ffd08a", 0.34, 2.6], "in_table": [Vector3(-0.26, 1.1, -0.12), "#ffc070", 0.4, 2.2], "in_table_long": [Vector3(-0.45, 1.15, 0), "#ffc070", 0.4, 2.4], "in_desk": [Vector3(0.6, 1.15, 0.1), "#ffc070", 0.4, 2.2]}
 const WORDS := {"sleep": "Rest", "cook": "Cook", "craft": "Craft", "read": "Read", "records": "Look into the records", "open": "Open", "trade": "Trade"}
 
@@ -66,6 +66,7 @@ static func inside(p: Vector3) -> bool: return p.x > EAST
 ## Where the door of a room is in its town, and which way one comes out of it. Doors are counted as the homes of people are.
 static func door_of(r: Dictionary) -> Array:
 	if _doors.has(r.id): return _doors[r.id]
+	if r.town == "hearthwall": var d := VillageLife.house_dir(int(r.door)); var c: Vector3 = Game.world.site_pos("hearthwall") + Vector3(d.x, 0, d.y) * 22.3; c.y = Game.world.height_at(c.x, c.z); _doors[r.id] = [c, atan2(d.x, d.y)]; return _doors[r.id]
 	var t := Towns.by_id(r.town); var kinds: Dictionary = Towns.data().kinds; var n := 0; var out := [Vector3(t.x, 0, t.z), 0.0]
 	for q in t.parts:
 		var k: Dictionary = kinds.get(q[0], {})
@@ -73,6 +74,10 @@ static func door_of(r: Dictionary) -> Array:
 		if n == int(r.door): var v := Vector2(q[1], q[2]) + Towns.turn(Vector2(k.door[0], k.door[1]), deg_to_rad(q[3])); out = [Vector3(t.x + v.x, 0, t.z + v.y), deg_to_rad(q[3])]; break
 		n += 1
 	out[0].y = Game.world.height_at(out[0].x, out[0].z); _doors[r.id] = out; return out
+## The town of a room; the village is not on their list.
+static func town_of(r: Dictionary) -> Dictionary:
+	if r.town != "hearthwall": return Towns.by_id(r.town)
+	var c: Vector3 = Game.world.site_pos("hearthwall"); return {"id": "hearthwall", "land": "verdant_vale", "x": c.x, "z": c.z, "folk": {}, "trades": ["", "cook", "forager", "walker", "", "smith", "guard"]}
 ## Where somebody in a room is on the map of the island: at its door.
 static func on_map(p: Vector3) -> Vector3:
 	var r := at(p.x, p.z); return p if r.is_empty() else door_of(r)[0]
@@ -146,7 +151,10 @@ func _follow() -> void:
 		if LAMPS.has(t[0]) and _fires.size() < 6:
 			var q: Array = LAMPS[t[0]]; var l := OmniLight3D.new(); l.light_color = Color(q[1]); l.light_energy = q[2]; l.omni_range = q[3]; l.light_specular = 0.0; l.omni_attenuation = 1.0; view.add_child(l); l.position = Vector3(t[1], 0, t[2]) + Basis(Vector3.UP, yaw) * (q[0] as Vector3); _fires.append([l, q[2], _fires.size() * 1.7])
 func _empty() -> void:
-	for q in _folk: if is_instance_valid(q[0]): q[0].within = false; var l: TownLife = main.towns.live.get(q[2]); if l: l._hide(q[1], l.homes[q[1]])
+	for q in _folk:
+		if not is_instance_valid(q[0]): continue
+		if VillageLife.HOMES.has(q[1]): _home_again(q[0], q[1]); continue
+		q[0].within = false; var l: TownLife = main.towns.live.get(q[2]); if l: l._hide(q[1], l.homes[q[1]])
 	for q in _guests: if is_instance_valid(q[0]): q[0].queue_free()
 	main.npcs = main.npcs.filter(func(e): return not e.has("room")); _folk = []; _guests = []; _bodies = []; _hung = []; _fires = []
 	if view: view.queue_free(); view = null
@@ -155,17 +163,19 @@ func _empty() -> void:
 ## every second: people come home while the Warden sits there, and go out to their work in the morning.
 var _spots: Array = []         # places nobody has taken yet
 func _people(r: Dictionary) -> void:
-	_spots = r.get("guests", []).duplicate(); _homes(r); var night := TownLife.night(); var town := Towns.by_id(r.town); var o := origin(r)
+	_spots = r.get("guests", []).duplicate(); _homes(r); var night := TownLife.night(); var town := town_of(r); var o := origin(r)
 	for i in r.get("guests", []).size():
 		var s: Array = r.guests[i]; if night and (i % 2 == 1 or not r.get("late", false)) or not s in _spots: continue
 		_spots.erase(s); var n := Villager.new(); n.look = "%s/%d" % [r.id, i]; n.recipe = Strangers.make(town.land, int(r.n) * 7 + i * 3 + 101, s[4] if s.size() > 4 else town.trades[i % town.trades.size()]); world.add_child(n)
 		n.place(o + Vector3(s[0], 0, s[1]), deg_to_rad(s[2])); n.work = s[3] if s.size() > 3 else ""; n.solid = [Villager.AWAY, 0.3]; _guests.append([n, n.look, r.town]); main.npcs.append({"node": n, "id": n.look, "pos": n.global_position, "town": r.town, "stranger": true, "room": true})
 func _homes(r: Dictionary) -> void:
+	if r.town == "hearthwall": _villagers(r)
 	var l: TownLife = main.towns.live.get(r.town); if l == null: return
 	for q in _folk.duplicate():
+		if VillageLife.HOMES.has(q[1]): continue
 		if main.talking_to == q[1] or not is_instance_valid(q[0]) or not l.t.folk.has(q[1]) or l.phase(q[1]) == "night": continue
 		_folk.erase(q); q[0].within = false; l._hide(q[1], l.homes[q[1]])
-	var town := Towns.by_id(r.town); var door: Vector3 = door_of(r)[0]; var o := origin(r)
+	var town := town_of(r); var door: Vector3 = door_of(r)[0]; var o := origin(r)
 	for id in l.people:
 		var n: Villager = l.people[id]; var home: Vector2 = l.homes[id]
 		if not n.indoors or n.within or Vector2(home.x + town.x - door.x, home.y + town.z - door.z).length() > 0.3 or l.t.folk.has(id) and l.phase(id) != "night": continue
@@ -174,6 +184,16 @@ func _homes(r: Dictionary) -> void:
 			if _spots.is_empty(): continue
 			s = _spots.pop_back()
 		n.within = true; n.indoors = false; n.visible = true; n.place(o + Vector3(s[0], 0, s[1]), deg_to_rad(s[2])); n.work = s[3] if s.size() > 3 else ""; _folk.append([n, id, r.town])
+
+## The four of the village have a life of their own to come home from.
+func _villagers(r: Dictionary) -> void:
+	var o := origin(r)
+	for id: String in VillageLife.HOMES:
+		if int(VillageLife.HOMES[id]) != int(r.door) or not r.folk.has(id): continue
+		var n: Villager = main.life.people[id]; var night := VillageLife.phase(id, Game.P.clock) == "night"
+		if n.within and not night and main.talking_to != id: _folk = _folk.filter(func(q): return q[1] != id); _home_again(n, id)
+		elif n.indoors and not n.within and night: var s: Array = r.folk[id]; n.within = true; n.indoors = false; n.visible = true; n.place(o + Vector3(s[0], 0, s[1]), deg_to_rad(s[2])); n.work = s[3]; _folk.append([n, id, r.town])
+func _home_again(n: Villager, id: String) -> void: n.within = false; n.place(main.life.ground(VillageLife.door(id)), 0.0); n.indoors = true; n.visible = false; n.speaking = false
 
 # ---- what one can do there ----
 func near(p: Vector3) -> Dictionary:

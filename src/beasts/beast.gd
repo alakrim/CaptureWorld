@@ -163,7 +163,8 @@ func _kin(by: Node3D) -> void:
 	for b in kin:
 		if b.state == "fight": continue
 		if brave and room > 0: room -= 1; b.target = by; b.state = "fight"; b.enraged = 10.0
-		elif timid: if b.state != "flee": b.state = "flee"; b.target = by; b._st = randf_range(2.6, 4.4); b._startled = b._st
+		elif timid:
+			if b.state != "flee": b.state = "flee"; b.target = by; b._st = randf_range(2.6, 4.4); b._startled = b._st
 		else: b.state = "alert"; b.target = by; b._st = 2.5
 var _startled := 0.0         # runs from a neighbour's trouble, not from a hunter
 var _struck_by: Node3D        # whose blow, or whose poison, it was

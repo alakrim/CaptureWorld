@@ -99,7 +99,11 @@ def in_nest(M,rng):
     n=16
     for j,(r0,y0,r1,y1) in enumerate(((.58,0,.70,.10),(.70,.10,.76,.21),(.76,.21,.75,.30))):
         for i in range(n): a,b=i*TWO/n,(i+1)*TWO/n; m=(a+b)/2; low=.10*(np.sin(m)<-.75)*(j==2); c=mix(X("#a8743c"),X("#e0b06a"),.25+.6*((i+j)%2)); f=lambda t,r,y: V(np.cos(t)*r,y,np.sin(t)*r); face(M,[f(a,r0,y0),f(b,r0,y0),f(b,r1,y1-low),f(a,r1,y1-low)],V(np.cos(m),.1,np.sin(m)),c,WD); face(M,[f(a,r0*.93,y0),f(b,r0*.93,y0),f(b,r1*.93,y1-low),f(a,r1*.93,y1-low)],-V(np.cos(m),-.2,np.sin(m)),c*.7,WD); (face(M,[f(a,r1*.93,y1-low),f(b,r1*.93,y1-low),f(b,r1,y1-low),f(a,r1,y1-low)],up,c*1.15,WD) if j==2 else None)
-    g=lambda u,t: V(np.cos(t)*u*.70,.14+.10*u**3-.02*(1-u),np.sin(t)*u*.70); quilt(M,[[g(u,t) for t in np.linspace(0,TWO,13)] for u in (0.05,.4,.75,1.)],lambda p,q: mix(TEALC*1.1,X("#7ac0b0"),.3+.3*np.sin(np.hypot(p[0],p[2])*16)),CL,lambda p: up); disc=[g(.05,t) for t in np.linspace(0,TWO,9)[:-1]]; face(M,disc,up,OCHC,CL)
+    g=lambda u,t: V(np.cos(t)*u*.70,.15+.15*np.sin(min(u,.86)/.86*1.57)**2*(.72+.28*abs(np.sin(t*4)))-(.07 if u>.95 else 0),np.sin(t)*u*.70); wedge=lambda p: (LIN*.94,REDC*.98,LIN*.94,OCHC*.95)[int((np.arctan2(p[2],p[0])%TWO)/TWO*8)%4]
+    quilt(M,[[g(u,t) for t in np.linspace(0,TWO,25)] for u in (0.05,.3,.55,.78,.92,1.)],lambda p,q: wedge(p)*(.80+.25*min(1,np.hypot(p[0],p[2])/.5)),CL,lambda p: up); disc=[g(.05,t) for t in np.linspace(0,TWO,9)[:-1]]; face(M,disc,up,LIN*.75,CL)
+    way=lambda t: [g(.55,t)+V(0,.03,0),g(.80,t)+V(0,.03,0),V(np.cos(t)*.755,.335,np.sin(t)*.755),V(np.cos(t)*.83,.24+.02*np.sin(t*9),np.sin(t)*.83),V(np.cos(t)*.85,.07+.03*np.sin(t*7),np.sin(t)*.85)]      # a blanket pulled half over the rim
+    B=[way(t) for t in np.linspace(-.55,.55,7)]; out=lambda p: V(p[0],.3,p[2]) if np.hypot(p[0],p[2])>.76 else up
+    quilt(M,B,lambda p,q: mix(TEALC,LIN,.85 if abs(((np.arctan2(p[2],p[0])+.55)*5.5)%2-1)<.35 else .12)*1.05,CL,out)
     [lump(M,(x,.20,z),.05,lambda p,d: LIN*.98,rng,0,.1) for x,z in ((.35,.2),(.40,.12))]; rod(M,(.31,.21,.24),(.44,.21,.08),.022,.022,LIN*.98,5,paint=PLS)
 # ---------------- to sit and eat
 def plate(M,p,food=None,rng=None):

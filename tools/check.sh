@@ -2,7 +2,14 @@
 # Compile every script and report only real problems. Exit 1 if there are any.
 cd "$(dirname "$0")/.." && timeout 100 godot --headless --import > /tmp/check.log 2>&1
 python3 - <<'P'
-import re
+import re,glob
+# "if a: if b: x" with an elif or else beneath: the language hangs it on the second if, which is never what was meant
+for f in glob.glob('src/**/*.gd',recursive=True)+glob.glob('tests/*.gd'):
+    T=open(f).read().split('\n')
+    for i in range(len(T)-1):
+        a,b=T[i],T[i+1]
+        if len(a)-len(a.lstrip('\t'))==len(b)-len(b.lstrip('\t')) and re.match(r'\t*(elif|else)\b',b) and re.match(r'\t*(if|elif)\b.*:\s+(for .*?:\s+)?if\b',a):
+            print(f'{f}:{i+2}  an elif or else that belongs to the second if of the line above'); raise SystemExit(1)
 L=open('/tmp/check.log',errors='replace').read().split('\n'); seen=set()
 for i,l in enumerate(L):
     if re.search(r'SCRIPT ERROR|SHADER ERROR',l) and not re.search(r'depended',l):
