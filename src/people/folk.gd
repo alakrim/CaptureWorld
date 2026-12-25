@@ -139,7 +139,8 @@ static func wear(r: Dictionary) -> Array:
 	elif (full or "legs_breeches" in names or "legs_baggy" in names) and not high and not "calves" in names and not "hose" in names: w.append("hose"); names.append("hose")
 	for i in w.size():
 		var x: String = names[i]; var y := x
-		if high and _head.pieces.has(x + "_in"): y += "_in"
+		if "hat_headwrap" in names and x.begins_with("hair_"): y = "hair_crop_hat"      # under the wrap only the brow is seen
+		elif high and _head.pieces.has(x + "_in"): y += "_in"
 		elif hat and x.begins_with("hair_"): y += "_hat"
 		elif x == "over_apron" and full: y += "_wide"
 		elif x in ["belt", "sash"]: y += "_over" if over else "_wide" if wide else ""

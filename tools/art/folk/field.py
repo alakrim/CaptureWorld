@@ -252,20 +252,26 @@ def shade(piece,context=None,reach=.13):
     return np.clip(dark+low*(1-dark)-hi*.35,-1,1)
 
 LIGHT=(.89,.40,.163,.053)      # how many of its triangles a piece keeps at each distance
-def write(path,pieces,contexts):
-    """one file with everything: a JSON head, then plain arrays, deflated"""
-    import json,struct,zlib
+def write(path,pieces,contexts,memory=None):
+    """one file with everything: a JSON head, then plain arrays, deflated. memory: a file that keeps what was worked out for
+    pieces that have not changed"""
+    import json,struct,zlib,hashlib,pickle
+    old=pickle.loads(memory.read_bytes()) if memory is not None and memory.exists() else {}; new={}
+    mark=lambda *a: hashlib.md5(b"".join(np.ascontiguousarray(x).tobytes() for x in a)).hexdigest()
+    def once(key,work):
+        new[key]=old[key] if key in old else work(); return new[key]
+    cov={g.name: mark(g.cover.vol,g.cover.lo,np.array([g.reach,g.layer])) for g in pieces if g.cover is not None}
     head=dict(bones=[[n,[round(float(x),5) for x in p],NAMES.index(par) if par else -1] for n,(p,par) in B.items()],dyes=DYES,pieces={}); blob=[]; at=0; total=0
     def put(a):
         nonlocal at
         b=a.tobytes(); blob.append(b); r=[at,len(b)]; at+=len(b); return r
     for p in pieces:
-        v,n,c,w,f,dye,line,uv,br=p.arrays(); sh=shade(p,contexts(p.name)); o=np.argsort(-w,1)[:,:4]; ww=np.take_along_axis(w,o,1); ww=np.where(ww<.02,0,ww); ww/=ww.sum(1,keepdims=True); o=np.where(ww>0,o,0)
+        v,n,c,w,f,dye,line,uv,br=p.arrays(); ctx=contexts(p.name); me=mark(v,n,c,w,f,np.concatenate(p.trim),np.concatenate(p.keep)); sh=once(("shade",me,mark(*[x for q in ctx for x in q])),lambda: shade(p,ctx)); o=np.argsort(-w,1)[:,:4]; ww=np.take_along_axis(w,o,1); ww=np.where(ww<.02,0,ww); ww/=ww.sum(1,keepdims=True); o=np.where(ww>0,o,0)
         ww=np.round(ww*255)/255; ww[:,0]+=1-ww.sum(1); Q=lambda a,s: (np.round(a*s)/s).astype("<f4")
         lods=[]
         if len(f)>260:
             face=p.name.split("_")[0] in("head","mouth","lines","eyes","brows")
-            L=thin.levels(v,f,c,[len(f) if face else int(len(f)*LIGHT[0])]+[int(len(f)*x) for x in LIGHT[1:]],(.0035,.010,.022,.055),np.concatenate(p.trim),True); f,lods=L[0],L[1:]
+            L=once(("thin",me,face,LIGHT),lambda: thin.levels(v,f,c,[len(f) if face else int(len(f)*LIGHT[0])]+[int(len(f)*x) for x in LIGHT[1:]],(.0035,.010,.022,.055),np.concatenate(p.trim),True)); f,lods=L[0],L[1:]
             used=np.unique(np.concatenate([g.reshape(-1) for g in L])); to=np.zeros(len(v),int); to[used]=np.arange(len(used)); f=to[f]; lods=[to[g] for g in lods]
         else: used=np.arange(len(v))
         v,n,c,dye,line,uv,br,sh,ww,o=[x[used] for x in(v,n,c,dye,line,uv,br,sh,ww,o)]
@@ -273,9 +279,10 @@ def write(path,pieces,contexts):
         hid={}
         for g in pieces:
             if g.cover is None or g.layer<=p.layer or g.name.split("_")[0]==p.name.split("_")[0]: continue
-            free=np.concatenate(p.keep)[used]<g.layer; H=[g.cover.hides(v,n,t,g.reach)&free[t].all(1) for t in[f]+lods]
+            free=np.concatenate(p.keep)[used]<g.layer; H=once(("hid",me,cov[g.name]),lambda: [g.cover.hides(v,n,t,g.reach)&free[t].all(1) for t in[f]+lods])
             if H[0].sum()>=6: hid[g.name]=[put(np.packbits(h,bitorder="little")) for h in H]
         head["pieces"][p.name]=dict(hid=hid,n=len(v),v=put(Q(v,8192)),nr=put(Q(n,127)),c=put(np.c_[Q(c/2,255),Q(line,255)].astype("<f4")),uv=put(Q(uv,64)),uv2=put(np.c_[dye,Q(sh,127)].astype("<f4")),rest=put(np.c_[Q(v,128),Q(br,64)].astype("<f4")),b=put(o.astype("<i4")),w=put(ww.astype("<f4")),f=put(f[:,::-1].astype("<i4").reshape(-1)),lod=lod); total+=len(f)
     raw=b"".join(blob); js=json.dumps(head,separators=(",",":")).encode(); body=struct.pack("<I",len(js))+js+raw; z=zlib.compress(body,9)
     with open(path,"wb") as o: o.write(struct.pack("<I",len(body))+z)
+    if memory is not None: memory.write_bytes(pickle.dumps(new))
     return total,len(z)

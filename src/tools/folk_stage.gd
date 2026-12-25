@@ -1,7 +1,7 @@
 extends Node3D
 ## People from the maker, side by side: folk.tscn -- out.png <all|name,name,...> [face|full|both] [cell]
 func _ready() -> void:
-	var a := OS.get_cmdline_user_args(); Folk.open(); var names: Array = Array(a[1].split(",")) if a[1] != "all" else Folk.people.named.keys(); var how := a[2] if a.size() > 2 else "both"; var cell := int(a[3]) if a.size() > 3 else 420; RenderingServer.global_shader_parameter_set("foe_size", 0.0)
+	var a := OS.get_cmdline_user_args(); Folk.open(); _more(); var names: Array = Array(a[1].split(",")) if a[1] != "all" else Folk.people.named.keys(); var how := a[2] if a.size() > 2 else "both"; var cell := int(a[3]) if a.size() > 3 else 420; RenderingServer.global_shader_parameter_set("foe_size", 0.0)
 	var shots := []      # [height looked at, height shown, turn]
 	if how != "face": shots.append_array([[0.93, 2.06, 0.0], [0.93, 2.06, -0.62], [0.93, 2.06, PI]])
 	if how != "full": shots.append_array([[1.62, 0.50, 0.0], [1.62, 0.50, -0.62], [1.62, 0.50, -1.45]])
@@ -21,3 +21,7 @@ func _ready() -> void:
 func _pose(p: Node3D) -> void:      # arms a little out, as they hang in the game
 	var sk: Skeleton3D = p.get_node("Bones")
 	for i in 2: sk.set_bone_pose_rotation(sk.find_bone("arm%d" % i), Quaternion(Vector3(0, 0, 1), (-1.0 if i == 0 else 1.0) * 0.10)); sk.set_bone_pose_rotation(sk.find_bone("arm%db" % i), Quaternion(Vector3(1, 0, 0), 0.24))
+## LOOKS=file: also people whose looks are written but not yet in the game
+func _more() -> void:
+	if not OS.has_environment("LOOKS"): return
+	var more: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(OS.get_environment("LOOKS"))); Folk.people.named.merge(more.named, true)

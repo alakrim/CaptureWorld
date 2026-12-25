@@ -330,7 +330,7 @@ var _nearby: Array = []
 func watch(mi: GeometryInstance3D) -> void:
 	var m := mi.material_override as ShaderMaterial; if m == null or m.shader == null: return
 	var path := m.shader.resource_path; var rock := path == "res://shaders/rock.gdshader"
-	if not rock and path != "res://shaders/prop.gdshader": return
+	if not rock and not path in ["res://shaders/prop.gdshader", "res://shaders/prop_far.gdshader"]: return
 	var mesh: Mesh = (mi as MultiMeshInstance3D).multimesh.mesh if mi is MultiMeshInstance3D else (mi as MeshInstance3D).mesh
 	if mesh == null or (not rock and _has_cards(mesh)): return
 	if not _solid.has(m):
@@ -379,7 +379,7 @@ func prop_mat(kind: String) -> ShaderMaterial:
 		if kind.begins_with("rock"):
 			var rk := _mat("rock"); rk.set_shader_parameter("boulder", 1.0); rk.set_shader_parameter("near_limit" if kind == "rockfar" else "far_limit", NEAR * 0.9 if kind == "rockfar" else NEAR); rk.set_shader_parameter("soft", {"rockfar": 0.92, "rocknear": 1.0}.get(kind, 0.62)); if kind == "rockfar": rk.set_shader_parameter("far_limit", [340.0, 520.0, 760.0][Game.quality])
 			_mats[kind] = rk; return rk
-		var m := ShaderMaterial.new(); m.shader = load("res://shaders/prop.gdshader"); var far: float = [340.0, 520.0, 760.0][Game.quality]
+		var m := ShaderMaterial.new(); m.shader = load("res://shaders/prop_far.gdshader" if kind.trim_suffix("_still") in ["far", "fbush", "landfar"] else "res://shaders/prop.gdshader"); var far: float = [340.0, 520.0, 760.0][Game.quality]
 		m.set_shader_parameter("leaf_tex", load("res://assets/props/foliage.png")); m.set_shader_parameter("paint_tex", load("res://assets/props/paint.png"))
 		if _tex.has("ground"): m.set_shader_parameter("ground_tex", _tex.ground); m.set_shader_parameter("noise_tex", _tex.noise)
 		if kind.ends_with("_still"): m.set_shader_parameter("height_sway", 0.0)

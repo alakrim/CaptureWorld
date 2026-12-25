@@ -35,6 +35,52 @@ def sheet(p,y,r0,r1,droop,k=1.,curl=0.,wide=1.,long=1.08,pitch=0.,roll=0.,t=.006
     P=np.array(P);N=np.array(N);F=np.array(F); fn=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]); bad=np.einsum("ij,ij->i",fn,N[F].sum(1))<0; F[bad]=F[bad][:,::-1]; p.add((P-HC)@R.T+HC,F,N@R.T,K,("hat",),_head,line=.5)
 def edge(p,y,r1,droop,wd,dye,k=1.,curl=0.,wide=1.,long=1.08,n=40,pitch=0.,roll=0.):
     A=np.linspace(0,TAU,n,endpoint=False); R=__import__("field")._rot(pitch,0,roll); P=np.array([V(np.sin(a)*r1*wide,y-droop+curl*np.sin(a)**2,-np.cos(a)*r1*long+.004) for a in A]); N=np.array([V(np.sin(a),.2,-np.cos(a)) for a in A]); strip(p,(P-HC)@R.T+HC,N@R.T,wd,.0048,dye,k,True,_head)
+def _tilt(z): return smooth(-.10,.10,z)
+def kerchief(name):
+    """a square of cloth folded over the hair and knotted at the nape: folds run from the brow to the knot, a rolled edge
+    lies over the brow, the point of the cloth hangs out below"""
+    K0=V(0,1.606,.118); rim=lambda z: 1.700-.100*_tilt(z)
+    def full(q): return .013*smooth(-.06,.07,q[...,2])*smooth(1.60,1.70,q[...,1])
+    def fold(q):
+        # full over the hair at the back, close to the head along its edge; the folds gather towards the knot
+        d=q-K0; r=np.linalg.norm(d,axis=-1); a=np.arctan2(d[...,0],d[...,1]+.35*np.maximum(0,-d[...,2])); deep=smooth(.020,.075,r)*mix(.55,1.,smooth(.300,.140,r)); up=q[...,1]-rim(q[...,2])
+        return deep*(.0062*(np.sin(a*8+.8*np.sin(a*3+.7))+.45*np.sin(a*15+1.1)))*smooth(.0,.035,up)+.0024*np.sin(up*185+q[...,0]*30)*smooth(.075,.02,up)*smooth(.04,-.06,q[...,2])
+    def lift(q): return .0035+(.0075+full(q))*smooth(-.002,.034,q[...,1]-rim(q[...,2]))+fold(q)
+    c=SKULL.grow(lift).cut(Field(lambda q: q[...,1]-rim(q[...,2]),(-1,1,-1),(1,1.72,1)),.006); p=Piece("hat_"+name); p.on(8,c)
+    p.clay(c,.0080,1000,lambda v,n: tone(n)*(1+np.clip(fold(v)*30,-.18,.12)),("hat",),_head)
+    A=np.linspace(0,TAU,30,endpoint=False); P=np.array([out(c,a,float(rim(-np.cos(a)*.128))+.007,lift=-.0015) for a in A])      # the edge, turned over itself
+    strip(p,P,c.grad(P),np.array([.0092+.0020*np.sin(a*4+.6) for a in A]),.0058,"accent",np.array([1.+.07*np.sin(a*9) for a in A]),True,_head)
+    k=out(c,np.pi,1.604,lift=.002); w=_nape
+    G=[]      # the point of the cloth, hanging over the nape
+    for i,t in enumerate(np.linspace(0,1,6)):
+        h=mix(.066,.006,t**1.15); G.append([k+V(x*h,-.004-.112*t+.012*abs(x)*(1-t),.003-.030*t-.024*x*x*(1-t)+.0045*np.sin(x*7+1.)*(1-t*.5)) for x in np.linspace(-1,1,7)])
+    board(p,np.array(G),V(0,0,-.0012),"hat",lambda v,n: tone(n)*(.93+.07*np.sin(v[:,0]*160)),w,line=.8)
+    knob(p,k+V(0,.004,.014),(0,-.05,1),.0185,"hat",1.02,.85,9,w=_head)
+    for q,l,o in((-1,.092,.012),(1,.074,.004)): strip(p,[k+V(0,.004,.018),k+V(q*.026,-.014,.020),k+V(q*.041,-.045-.2*o,.008),k+V(q*.047,-l,-.012)],[(q*.2,.35,1),(q*.2,.3,1),(q*.2,.1,1),(q*.2,0,1)],np.array((.0085,.0150,.0185,.0070)),.0048,"hat",np.array((.92,1.,1.06,1.)),w=w)
+    return p
+def _nape(v):
+    w=np.zeros((len(v),len(NAMES))); t=smooth(1.56,1.47,v[:,1])*.7; w[:,IX["head"]]=1-t; w[:,IX["neck"]]=t; return w
+def headwrap(name):
+    """for sun and sand: a loose cloth over the head, held by a twisted cord, falling behind the ears onto the shoulders,
+    one end thrown round the neck"""
+    def folds(q):
+        a=np.arctan2(q[...,0],q[...,2]-.01); low=smooth(1.70,1.56,q[...,1]); return .0065*low*(np.sin(a*9+1.2*np.sin(a*2))+.4*np.sin(a*17+.5))
+    crown=SKULL.grow(lambda q: .013+.007*np.sin(np.arctan2(q[...,0],-q[...,2])*5+q[...,1]*46)*smooth(1.71,1.75,q[...,1])*.45)
+    fall=join([(cone((0,1.665,.022),(0,1.470,.050),.136,.150),.03),(ell((0,1.455,.046),(.172,.075,.128)),.04)]).grow(folds)
+    open_=ell((0,1.580,-.150),(.110,.131,.168)).join(cone((0,1.41,-.185),(0,1.56,-.17),.108,.108),.03)
+    solid=crown.join(fall,.022); o=solid.cut(open_,.008).slab(1.405,1.90,tilt=.10); f=o.cut(SKULL.grow(.0035).join(cone((0,1.36,.012),(0,1.60,.012),.110,.112),.03),.004)
+    p=Piece("hat_"+name); p.on(8,solid.cut(open_,.008).slab(1.44,1.90),.030); p.clay(f,.0092,1900,lambda v,n: tone(n)*(1+np.clip(folds(v)*26,-.17,.12)),("hat",),_wrapw)
+    A=np.linspace(0,TAU,30,endpoint=False)
+    for j,(y,l) in enumerate(((1.716,.000),(1.727,-.001))): P=np.array([out(solid,a,y-.012*np.cos(a)*.6) for a in A]); N=solid.grad(P); strip(p,P+N*l,N,np.array([.0085+.0016*np.sin(a*10+j*np.pi) for a in A]),.0080,"accent",np.array([1.+.14*np.sin(a*10+j*np.pi) for a in A]),True,_head)
+    N0=ell((0,1.452,.006),(.108,.052,.106)).grow(lambda q: .004*np.sin(np.arctan2(q[...,0],-q[...,2])*6+q[...,1]*70))      # thrown round the neck
+    n=N0.cut(cone((0,1.30,.010),(0,1.60,.010),.066,.066),.006); p.clay(n,.0095,620,lambda v,n: tone(n)*(1+.10*np.sin(np.arctan2(v[:,0],-v[:,2])*3+v[:,1]*95)),("hat",),lambda v: _neckw(v))
+    e=out(TOP.grow(.016),.55,1.402); strip(p,[V(.052,1.440,-.098),e+V(.004,.004,-.012),out(TOP.grow(.014),.62,1.330),out(TOP.grow(.012),.60,1.262)],[(.3,.5,-1),(.3,.3,-1),(.3,.1,-1),(.3,0,-1)],np.array((.022,.034,.038,.040)),.0060,"hat",np.array((.94,1.,1.05,1.)),w=trunk)
+    strip(p,[out(TOP.grow(.013),.60,1.272),out(TOP.grow(.0125),.60,1.256)],[(.3,0,-1)]*2,.0405,.0066,"accent",w=trunk)
+    return p
+def _wrapw(v):
+    w=np.zeros((len(v),len(NAMES))); t=smooth(1.56,1.43,v[:,1]); w[:,IX["head"]]=1-t; w[:,IX["neck"]]=t*.45; w[:,IX["chest"]]=t*.55; return w
+def _neckw(v):
+    w=np.zeros((len(v),len(NAMES))); t=smooth(1.46,1.41,v[:,1]); w[:,IX["neck"]]=1-t; w[:,IX["chest"]]=t; return w
 def hats():
     S=[]
     def new(n,cover=None): p=Piece("hat_"+n); p.on(8,cover); S.append(p); return p
@@ -55,8 +101,7 @@ def hats():
     o=ell((0,1.640,.018),(.152,.168,.166)).join(ell((0,1.500,.030),(.128,.110,.120)),.05).join(cone((0,1.76,.10),(0,1.735,.185),.040,.012),.06); f=o.cut(ell((0,1.600,-.150),(.106,.142,.150)),.012).cut(SKULL.grow(.004).join(cone((0,1.42,.01),(0,1.58,.0),.092,.098),.03),.004).slab(1.400,1.90); p=new("hood",o.cut(ell((0,1.600,-.150),(.100,.136,.150)),.012).slab(1.44,1.9)); p.reach=.045
     p.clay(f,.0105,1500,lambda v,n:tone(n),("hat",),lambda v: _hoodw(v)); A=np.linspace(-2.45,2.45,24); P=np.array([V(np.sin(a)*.1085,1.600+np.cos(a)*.146,0) for a in A]); P=np.array([f.surf(q+V(0,0,.02),V(0,0,-1),.3) for q in P]); strip(p,P,[norm(V(0,0,-1)+norm(q-V(0,1.6,q[2]))*.5) for q in P],.0085,.0060,"accent",w=_hoodw)
     # a scarf tied round the hair
-    c=join([(SKULL.grow(.004),.01)]).cut(Field(lambda q: q[...,1]-(1.676-.075*smooth(-.08,.09,q[...,2])),(-1,1,-1),(1,1.7,1)),.006); p=new("headscarf",c); p.clay(c,.0100,700,lambda v,n: tone(n)*(1+.05*np.sin((v[:,1]+v[:,2]*.6)*120)),("hat",),_head); A=np.linspace(0,TAU,28,endpoint=False); P=np.array([out(c,a,1.687-.075*float(smooth(-.08,.09,-np.cos(a)*.13))) for a in A]); strip(p,P,c.grad(P),.0095,.0052,"accent",1.,True,_head); k=out(c,np.pi,1.612,lift=.006); knob(p,k,(0,-.1,1),.020,"hat",.95,.8,9,w=_head)
-    for q in SIDE: strip(p,[k,k+V(q*.020,-.040,.014),k+V(q*.034,-.095,.004)],[(0,.2,1)]*3,np.array((.012,.022,.026)),.0045,"hat",.92,w=_head)
+    p=kerchief("headscarf"); S.append(p); p=headwrap("headwrap"); S.append(p)
     # cloth wound round the head
     c=dome(1.672,.020,.012); p=new("turban",dome(1.672,.045,.020)); p.clay(c.slab(1.70,1.85),.0110,260,lambda v,n:tone(n)*.92,("hat",),_head)
     for i,(y,t,l,k) in enumerate(((1.692,.030,.012,.96),(1.700,-.034,.021,1.04),(1.726,.022,.017,1.),(1.738,-.022,.020,1.05),(1.760,.012,.012,.98))): ring(p,c,y,.0240,.0170,"hat",k,n=28,tilt=t,lift=l-.010,w=_head,sec=((-1.,-.5),(-.6,.75),(.1,1.),(.7,.65),(1.,-.5)))

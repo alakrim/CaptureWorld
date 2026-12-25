@@ -1,4 +1,5 @@
-// the body of prop.gdshader (leaf cut-outs and the dithers that clear the view) and of prop_solid.gdshader
+// the body of prop.gdshader (leaf cut-outs and the dithers that clear the view), of prop_solid.gdshader, and of the two
+// for things that only stand far off (FAR): nothing there can hide the Warden, and nobody sees a single leaf tremble
 #include "res://shaders/toon.gdshaderinc"
 #include "res://shaders/hash.gdshaderinc"
 #include "res://shaders/wind.gdshaderinc"
@@ -40,7 +41,11 @@ void vertex() {
 	front = wind_front(g0) * card;
 	if (UV.y > 0.0) {
 		float ph = dot(op, vec3(0.9, 0.7, 1.1)) + own;
+#ifdef FAR
+		float g1 = g0;
+#else
 		float g1 = wind_gust(w.xz - wind_dir * 3.5);
+#endif
 		float t = TIME * (2.1 + wind * 0.4);
 		// bend by the weight the mesh carries (0 where it is held, 1 at the outermost leaf); cloth carries its own measure
 		float bend = UV.y * mix(0.85, 0.45, step(0.5, height_sway));
@@ -48,7 +53,9 @@ void vertex() {
 		// every clump of leaves nods for itself
 		float clump = smoothstep(0.0, 0.14, UV.y) * card * step(0.5, height_sway);
 		push += (vec3(0.0, sin(TIME * 3.3 + ph * 2.1), 0.0) + across * sin(TIME * 2.6 + ph * 1.7) * 0.7) * clump * (0.035 + 0.055 * g1) * wind;
+#ifndef FAR
 		if (!IN_SHADOW_PASS && dist < 55.0) push += vec3(sin(TIME * 11.0 + dot(op, vec3(9.0, 5.0, 7.0))), sin(TIME * 13.0 + dot(op, vec3(6.0, 11.0, 4.0))), 0.0) * min(UV.y * 4.0, 1.0) * 0.022 * wind * (0.2 + g1);
+#endif
 	}
 	push *= still;
 	// into the model's own space (turned and evenly scaled)
@@ -57,7 +64,9 @@ void vertex() {
 }
 void fragment() {
 	// never let a trunk or canopy hide the Warden: dither away what stands between camera and player
+#ifndef FAR
 	vec3 ax = player_pos + vec3(0.0, 1.2, 0.0) - CAMERA_POSITION_WORLD; vec3 q = wv - CAMERA_POSITION_WORLD; float t = dot(q, ax) / max(dot(ax, ax), 0.01);
+#endif
 	// inside a tree crown: clear everything close to the lens, more so for a camera pulled back behind a big mount
 	vec3 c = COLOR.rgb;
 	if (card > 0.5) {
@@ -88,7 +97,7 @@ void fragment() {
 		if (g.a > 0.5) { g.rgb *= mix(1.0, 0.84, smoothstep(0.50, 0.88, max(g.r, max(g.g, g.b)))); c = g.rgb * clamp(dot(c, vec3(0.3, 0.55, 0.15)) / 0.44, 0.55, 1.3); }
 	}
 
-#ifndef SOLID
+#if !defined(SOLID) && !defined(FAR)
 	if (fresh < 0.999 && fresh <= fract(52.98 * fract(dot(floor(FRAGCOORD.xy), vec2(0.06711056, 0.00583715))))) discard;
 	float near = smoothstep(0.0, 1.0, (length(q) - clamp(length(ax) * 0.42, 1.6, 6.5)) / 2.2);
 	// what lies below the lens hides nothing: leave bushes and flowers whole

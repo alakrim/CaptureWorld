@@ -19,4 +19,4 @@ if __name__=="__main__":
         for m,ps,t in ex.map(group,todo): got[m]=ps; (CACHE/f"{m[0]}_{m[1]}_{stamp(m)}.pkl").write_bytes(pickle.dumps(ps)); print(f"{m[0]} {m[1]}: {len(ps)} pieces, {t:.0f} s")
     allp=[p for m in JOBS for p in got[m]]; ref={}
     body=march(FIG.part(),.012,2600); by={p.name:p for p in allp}; hd=by["head"].arrays(); near=[(body[0],body[1],body[2]),(hd[0],hd[4],hd[1])]
-    OUT.parent.mkdir(parents=True,exist_ok=True); n,z=write(OUT,allp,lambda name: near if name!="head" else near[:1]); print(len(allp),"pieces",n,"triangles",z//1024,"KB;",*[f"{p.name}:{sum(map(len,p.f))}" for p in allp])
+    OUT.parent.mkdir(parents=True,exist_ok=True); n,z=write(OUT,allp,lambda name: near if name!="head" else near[:1],CACHE/"written.pkl"); print(len(allp),"pieces",n,"triangles",z//1024,"KB;",*[f"{p.name}:{sum(map(len,p.f))}" for p in allp])
