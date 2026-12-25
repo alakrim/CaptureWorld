@@ -254,7 +254,8 @@ D=doors()      # everybody goes home to the door nearest their day's place
 for f in F.values(): f["house"]=min(range(len(D)),key=lambda i:math.dist(D[i],f["day"][:2]))
 streets=[{"w":w,"p":[[round(a,1),round(b,1)] for a,b in pts]} for _,w,pts in LANES]
 streets.append({"w":3,"p":[[round(v,1) for v in out(GATE_SALT,R+8,0)],[round(v,1) for v in out(GATE_SALT,92,-2)]]})
-t={"id":"saltwell","name":"Saltwell","kind":"city","x":CX,"z":CZ,"r":R,"land":"sunscar_dunes","paved":1,"flat":0,
+from rings import RING
+t={"id":"saltwell","name":"Saltwell","kind":"city","x":CX,"z":CZ,"r":R,"land":"sunscar_dunes","paved":1,"flat":0,"ring":RING["saltwell"],
  "home":[round(v,1) for v in gate(50,0)],"pads":[[0,0,66,15.2,82,1]],"streets":streets,"squares":[list(SQ),list(BACK)],
  "parts":P,"folk":F,"strangers":16,"trades":["trader","","walker","cook","","digger","","trader","walker"],"spots":spots}
 # ---- Rib Camp: the water stop under the great ribs, sailcloth shade beside the road

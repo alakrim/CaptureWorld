@@ -535,6 +535,7 @@ func _stream() -> void:
 	for s in 169:
 		if _super[s] == null: continue
 		var e := maxf(absf((s % 13 + 0.5) * 256.0 - HALF - focus.x), absf((s / 13 + 0.5) * 256.0 - HALF - focus.z)) - 96.0; var l := 9 if e < 230.0 * K else (0 if e < 480.0 * K else 1)
+		if not _kept(s, 256.0): l = 1
 		if l != _slod[s]: _slod[s] = l; relay = true
 	for c in NC * NC:
 		if _chunks[c] == null: continue
@@ -546,6 +547,7 @@ func _stream() -> void:
 		var l := 0 if d < 110 * K else (1 if d < 230 * K else (2 if d < 480 * K else 3))
 		# from inside Hearthwall's walls the land behind the houses is half hidden: the next coarser grid serves
 		if l == 0 and Vector2(focus.x, focus.z - 360.0).length() < 40.0 and Vector2(maxf(0.0, absf((c % NC + 0.5) * CHUNK - HALF) - CHUNK * 0.5), maxf(0.0, absf((c / NC + 0.5) * CHUNK - HALF - 360.0) - CHUNK * 0.5)).length() > 20.0: l = 1
+		if not _kept(c, CHUNK): l = 3
 		if l != _lod[c]: _lod[c] = l; relay = true
 	if relay: _lay_ground()
 	# what is to be seen now, and what is made ready a little further out, so that nothing is seen to appear
@@ -567,6 +569,22 @@ func _stream() -> void:
 	_bring(_far, fa, fw, true)
 	_jobs.sort_custom(func(u, v): return u.d > v.d)      # the nearest last: it is taken first
 
+# ---- inside a city (City) ----
+var held := Rect2()          # the ground that stays as it is; all beyond it takes its plainest shape and stands bare
+func hold(box: Rect2, forest := false) -> void:
+	if box == held: return
+	held = box; _forest = forest
+	if headless: return
+	_stream()      # which lays the land anew and says what is to be seen
+## Is the tile of this number, `size` metres square, on the ground that is held?
+func _kept(key: int, size: float) -> bool:
+	if not held.has_area(): return true
+	var n := NC if size == CHUNK else 13
+	return held.intersects(Rect2((key % n) * size - HALF, (key / n) * size - HALF, size, size))
+## Trees and rocks of the far field go altogether, unless the city stands in a forest: then the wood about it stays.
+var _forest := false
+func _wooded(key: int, far: bool) -> bool: return not held.has_area() or (_forest and _kept(key, 256.0) if far else _kept(key, CHUNK))
+
 ## Land arrives quietly: what is missing is written down and made a piece at a time, a little each frame.
 const LEAD := 48.0            # how much further out than it is seen a tile is made
 const PIECE_USEC := 1000      # what a frame spends on it, one piece at least
@@ -574,7 +592,7 @@ var _jobs: Array = []         # {key, far, d, todo, at, by, all, node}
 func _bring(have: Dictionary, ahead: Dictionary, want: Dictionary, far: bool) -> void:
 	for c in have.keys():
 		if not ahead.has(c): have[c].node.queue_free(); have.erase(c)
-		else: have[c].node.visible = want.has(c)
+		else: have[c].node.visible = want.has(c) and _wooded(c, far)
 	var coming := {}
 	for j in _jobs.duplicate():
 		if j.far != far: continue
@@ -598,7 +616,7 @@ func stream_step(_dt := 0.0) -> void:
 	while not _jobs.is_empty():
 		var j: Dictionary = _jobs.back()
 		if _piece(j):
-			_jobs.pop_back(); j.node.visible = j.show
+			_jobs.pop_back(); j.node.visible = j.show and _wooded(j.key, j.far)
 			(_far if j.far else _near)[j.key] = {"node": j.node, "props": j.all}
 		if Time.get_ticks_usec() - t0 >= PIECE_USEC: return
 ## Everything waiting, at once: after a jump the picture is dark anyway.
@@ -606,7 +624,7 @@ func stream_all() -> void:
 	while not _jobs.is_empty():
 		var j: Dictionary = _jobs.pop_back()
 		while not _piece(j): pass
-		j.node.visible = j.show; (_far if j.far else _near)[j.key] = {"node": j.node, "props": j.all}
+		j.node.visible = j.show and _wooded(j.key, j.far); (_far if j.far else _near)[j.key] = {"node": j.node, "props": j.all}
 
 func _job(key: int, cs: Array, far: bool) -> Dictionary:
 	var todo: Array = []

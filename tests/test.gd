@@ -1064,6 +1064,59 @@ func rooms() -> void:
 	M = load("res://scenes/main.tscn").instantiate(); add_child(M); Game.P = P; M.start(); await frames(120); ok(Rooms.here.get("id", "") == inn.id and M.towns.live.has(inn.town), "a journey begins in " + inn.name)
 	ok(M.rooms._folk.size() > 0, "with its people at home"); P.clock = 0.4; await frames(30); ok(M.rooms._folk.all(func(q): return not M.towns.live[inn.town].t.folk.has(q[1])), "who go out to work in the morning"); M.rooms._busy = 0.0; M.rooms.leave(); for i in 90: await frames(1); if Rooms.here.is_empty(): break
 	await frames(4); ok(M.player.global_position.distance_to(Rooms.door_of(inn)[0]) < 3.5 and not Game.indoors, "and steps out into the town"); calm()
+## The big cities as areas of their own: in and out every way there is, nothing lost, nothing in the way.
+func cities() -> void:
+	await boot(); calm(); var W: World = Game.world; var C: City = M.city; Game.P.level = 30
+	var bare := func(what: String) -> void:      # everything let go is back
+		ok(City.here.is_empty() and not Game.world.held.has_area() and not M.city._standing and not City.holds(M.player.global_position), what + ": the city is let go")
+		for id in M.towns.nodes: ok(M.towns.nodes[id].all(func(n): return n.visible), what + ": " + id + " is drawn again")
+		for id in M.towns.live: ok(M.towns.live[id]._extra.is_empty(), what + ": the crowd of " + id + " is gone")
+	var walk := func(from: Vector3, to: Vector3) -> void:
+		var n := int(from.distance_to(to) / 3.0) + 1
+		for i in n + 1: var p := from.lerp(to, float(i) / n); M.player.global_position = Vector3(p.x, W.height_at(p.x, p.z), p.z); await frames(1)
+	var spot := func(t: Dictionary, x: float, z: float) -> Vector3: return Vector3(t.x + x, W.height_at(t.x + x, t.z + z), t.z + z)
+	var cities := Towns.all().filter(func(t): return t.has("ring"))
+	ok(cities.size() >= 3, "three cities have a ring (%d)" % cities.size())
+	for t in cities:
+		var inside: Vector3 = spot.call(t, t.home[0], t.home[1]); var outside: Vector3 = spot.call(t, -float(t.r) - 45.0, -float(t.r) - 45.0); var solids := W.solids.size()
+		ok(City.within(t, inside) and not City.within(t, outside, City.BEYOND), t.id + " has its home within the ring")
+		await goto(outside.x, outside.z); await frames(3); bare.call(t.id + " before")
+		# on foot
+		await walk.call(outside, inside); await frames(30)
+		ok(City.here.get("id", "") == t.id and W.held.has_area() and C._standing, t.id + ": one walks in"); ok(W.solids.size() > solids, t.id + ": its goods are in the way")
+		W.eco.set_process(true); await frames(120); W.eco.set_process(false)
+		ok(W.eco.beasts.filter(func(b): return is_instance_valid(b) and b.kind == Beast.WILD and City.within(t, b.global_position)).is_empty(), t.id + ": nothing wild inside")
+		var life: TownLife = M.towns.live[t.id]; ok(life._extra.size() >= int(t.strangers * Towns.SHARE[Game.quality]), t.id + ": twice the strangers (%d)" % life._extra.size())
+		for id in M.towns.nodes: if id != t.id: ok(M.towns.nodes[id].all(func(n): return not n.visible), t.id + ": " + id + " is let go")
+		# nothing in a wall, streets and doors free
+		var d := City.data(t.id); ok(d.parts.size() >= 60 and d.parts.size() <= 120, "%s has %d finer things" % [t.id, d.parts.size()])
+		for q in d.parts: ok(ResourceLoader.exists("res://assets/props/%s.glb" % q[0]), t.id + " inside part " + str(q[0]))
+		for s in d.spots:
+			var p: Vector3 = spot.call(t, s[0], s[1]); ok(W.collide(p, 0.25).distance_to(p) < 0.15, "%s: the place at %s is free" % [t.id, s.slice(0, 2)])
+		for s in C._solids:
+			var at := Vector2(s[0].x - t.x, s[0].z - t.z); var near := 99.0
+			for st in t.streets: for i in st.p.size() - 1: near = minf(near, Geometry2D.get_closest_point_to_segment(at, Vector2(st.p[i][0], st.p[i][1]), Vector2(st.p[i + 1][0], st.p[i + 1][1])).distance_to(at))
+			ok(near - float(s[1]) >= 0.9, "%s: the street is free beside %s (%.2f)" % [t.id, at.snapped(Vector2(0.1, 0.1)), near - float(s[1])])
+			for q in t.parts:
+				var k: Dictionary = Towns.data().kinds.get(q[0], {})
+				if k.has("door"): var door := Vector2(q[1], q[2]) + Towns.turn(Vector2(k.door[0], k.door[1]), deg_to_rad(q[3])); if door.distance_to(at) - float(s[1]) < 0.5: ok(false, "%s: the door of %s is free of %s" % [t.id, q[0], at.snapped(Vector2(0.1, 0.1))])
+		# on foot again, out
+		await walk.call(inside, outside); await frames(5); bare.call(t.id + " walked out"); ok(W.solids.size() == solids, "%s: its goods bar nothing from outside (%d, %d)" % [t.id, W.solids.size(), solids])
+		# on the wing: high over it is outside
+		M.player.global_position = inside + Vector3.UP * 30.0; await frames(1); ok(City.here.is_empty(), t.id + ": flying high over it one is not in it")
+		M.player.global_position = inside + Vector3.UP * 9.0; await frames(1); ok(City.here.get("id", "") == t.id, t.id + ": flying low one is")
+		M.player.global_position = inside + Vector3.UP * 25.0; await frames(1); ok(City.here.is_empty(), t.id + ": and up and away")
+		# by a jump of place
+		await goto(inside.x, inside.z); await frames(2); ok(City.here.get("id", "") == t.id and C._standing, t.id + ": a jump lands inside")
+		await goto(0, 360); await frames(2); bare.call(t.id + " jumped out")
+	# home by signpost from inside, then a journey taken up again inside
+	var a: Dictionary = cities[0]; var home: Vector3 = spot.call(a, a.home[0], a.home[1])
+	Game.P["towns"] = ["hearthwall", a.id]; M._travel(a.id); await frames(3); ok(City.here.get("id", "") == a.id, "a signpost leads inside " + a.id)
+	M.queue_free(); await frames(2); Game.world = null
+	M = load("res://scenes/main.tscn").instantiate(); add_child(M); (M.title.saved if M.title else Game.P).pos = [home.x, home.y, home.z]; M.start(); await frames(4); W = Game.world; C = M.city
+	ok(City.here.get("id", "") == a.id and C._standing and W.held.has_area(), "a journey taken up inside " + a.id + " is inside")
+	M._travel("hearthwall"); await frames(3); bare.call("home from " + a.id)
+
 ## The caves: whole, lived in, worth the walk, and one finds the way out.
 func caves() -> void:
 	await boot(); calm(); var P: Dictionary = Game.P; var W: World = Game.world; var C: Caves = M.caves; P.level = 30; P.party = [Rules.new_beast("ignis", 40)]; P.active = 0; M.summon()

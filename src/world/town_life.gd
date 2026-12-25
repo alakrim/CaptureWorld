@@ -8,6 +8,8 @@ var c := Vector3.ZERO
 var homes := {}                # who -> door, on the town's own plan
 var people := {}               # who -> Villager
 var _makes: Array = []         # still to be made: [who, recipe or name]
+var _doors: Array = []
+var _extra: Array = []         # the strangers who only come when the Warden is inside the walls
 var _wait := 0.0
 var _web := AStar2D.new()      # the streets, as points to walk along
 var _next := {}                # who -> when a stranger moves on
@@ -30,8 +32,30 @@ func setup(all: Towns, town: Dictionary) -> void:
 	for i in n:
 		var who := "%s/%d" % [t.id, i]; homes[who] = doors[(i * 7 + 2) % doors.size()] if not doors.is_empty() else Vector2(t.spots[i % t.spots.size()][0], t.spots[i % t.spots.size()][1])
 		_makes.append([who, Strangers.make(t.land, i * 3 + 11, t.trades[i % t.trades.size()])])
+	_doors = doors
 	_lines = hash(t.id) + int(Game.P.day) * 5
 	if t.has("deck") and t.kind != "camp": var r := int(t.r) + 8; _grid = AStarGrid2D.new(); _grid.region = Rect2i(-r, -r, r * 2, r * 2); _grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES; _grid.update()
+
+## Inside a city's walls twice as many strangers are about, with more places to stand; outside they are gone again.
+func crowd(on: bool, spots: Array) -> void:
+	if on == not _extra.is_empty(): return
+	var main := towns.main
+	if on:
+		var n := int(ceil(float(t.strangers) * Towns.SHARE[Game.quality])); t = t.duplicate(); t.spots = t.spots + spots
+		for i in range(int(t.strangers), int(t.strangers) + n):
+			var who := "%s/%d" % [t.id, i]; homes[who] = _doors[(i * 7 + 2) % _doors.size()]; _extra.append(who)
+			_makes.append([who, Strangers.make(t.land, i * 3 + 11, t.trades[i % t.trades.size()])])
+		if _grid:      # whoever finds a way over the planks goes round the goods too
+			for q in main.city._solids:
+				var at := Vector2(q[0].x - t.x, q[0].z - t.z); var r := float(q[1])
+				for k in 25: var v := Vector2i(at.round()) + Vector2i(k % 5 - 2, k / 5 - 2); if _grid.is_in_boundsv(v) and at.distance_to(v) <= r: _grid.set_point_solid(v)
+		return
+	for who in _extra:
+		if people.has(who): Game.world.movers.erase(people[who].solid); people[who].queue_free(); people.erase(who)
+		homes.erase(who); _spot.erase(who); _next.erase(who)
+	_makes = _makes.filter(func(q): return not q[0] in _extra)
+	main.npcs = main.npcs.filter(func(e): return not e.id in _extra)
+	_extra = []; t = Towns.by_id(t.id)
 
 func leave() -> void:
 	for id in people:
@@ -121,6 +145,7 @@ func _make() -> void:
 	if q[1] == null: _place(id, phase(id), true)
 	elif night() and hash(id) % 5 > 0: _hide(id, homes[id]); _next[id] = randf_range(5.0, 20.0)
 	else: var i := _free_spot(id); if i >= 0: _stand(n, t.spots[i]); _next[id] = randf_range(12.0, 60.0)
+	if q[1] != null and n.global_position == Vector3.ZERO: _hide(id, homes[id]); _next[id] = randf_range(2.0, 15.0)      # no place free yet
 
 func _stand(n: Villager, s: Array) -> void: n.place(ground(Vector2(s[0], s[1])), deg_to_rad(s[2])); n.work = s[3] if s.size() > 3 else ""; n.indoors = false; n.visible = true
 func _hide(id: String, at: Vector2) -> void: var n: Villager = people[id]; n.route = []; n.global_position = ground(at); n.indoors = true; n.visible = false; n.speaking = false; n.solid[0] = Villager.AWAY

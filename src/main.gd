@@ -125,6 +125,7 @@ func _village() -> void:
 	var sp := c + Vector3(-10.6, 0, -16.0); sp.y = W.height_at(sp.x, sp.z); boards.append({"town": "hearthwall", "k": "signpost", "pos": sp}); towns = Towns.new(); add_child(towns); towns.build(self)
 	caves = Caves.new(); W.caves = caves; add_child(caves); caves.build(self); rooms = Rooms.new(); add_child(rooms); rooms.build(self)
 	trials = Trials.new(); trials.main = self; add_child(trials)
+	city = City.new(); add_child(city); city.build(self)
 func _fire(p: Vector3, into: Node) -> void:
 	W.eco.fires.append(p); var l := OmniLight3D.new(); l.light_color = Color("#ff9a4a"); l.light_energy = 0.5; l.omni_range = 9.0; l.position = p + Vector3(0, 1.0, 0); into.add_child(l); _hearths.append(l)
 ## Firelight breathes, and gives way to the sun by day.
@@ -135,6 +136,7 @@ func _tend_fires() -> void:
 		if not is_instance_valid(l): _hearths.erase(l); continue
 		l.light_energy = lerpf(0.42, 1.7, dusk) * (1.0 + 0.07 * sin(t * 9.0) + 0.05 * sin(t * 23.0 + 1.0))
 var talking_to := ""           # villager in conversation
+var city: City
 # ---- companion ----
 func summon() -> void:
 	if player == null: return
@@ -356,17 +358,17 @@ func _tell_growth() -> void:
 
 var _veil: ColorRect
 ## Dips to black while the world is rearranged, so that nothing jumps.
-func dip(then: Callable, hold := 0.3) -> void:
+func dip(then: Callable, hold := 0.3, out := 0.35, back := 0.6, stops := true) -> void:
 	if W.headless: then.call(); return
 	if _veil == null:
 		_veil = ColorRect.new(); _veil.color = Color("#07100c"); _veil.modulate.a = 0.0; _veil.z_index = 60
 		_veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); ui.add_child(_veil)
-	_veil.mouse_filter = Control.MOUSE_FILTER_STOP
+	_veil.mouse_filter = Control.MOUSE_FILTER_STOP if stops else Control.MOUSE_FILTER_IGNORE
 	var tw := _veil.create_tween()
-	tw.tween_property(_veil, "modulate:a", 1.0, 0.35)
+	tw.tween_property(_veil, "modulate:a", 1.0, out)
 	tw.tween_callback(then)
 	tw.tween_interval(hold)
-	tw.tween_property(_veil, "modulate:a", 0.0, 0.6)
+	tw.tween_property(_veil, "modulate:a", 0.0, back)
 	tw.tween_callback(func(): _veil.mouse_filter = Control.MOUSE_FILTER_IGNORE)
 func _forage(p: Vector3) -> void:
 	for q in pickups.duplicate(): if q.pos.distance_to(p) > 90.0: q.node.queue_free(); pickups.erase(q)

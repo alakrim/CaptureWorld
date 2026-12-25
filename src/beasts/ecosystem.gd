@@ -188,7 +188,7 @@ func _process(dt: float) -> void:
 		var k: Array = _born.pop_front(); spawn(k[0], k[1], k[2], k[3])
 	elif not _round.is_empty():
 		var q: Node3D = _round.pop_back()
-		if quiet or not is_instance_valid(q): return
+		if quiet or not is_instance_valid(q) or City.holds(q.global_position): return
 		var c := near(q.global_position, 130.0).filter(func(b): return b.kind == Beast.WILD).size(); if c < maxi(4, MAX[Game.quality] - missing(q.global_position)): try_spawn(q.global_position, false, true)
 func _on_fell(b: Beast, by: Beast) -> void:
 	if b.kind == Beast.WILD and not b.echo and not b.trial: hunted(b.global_position)

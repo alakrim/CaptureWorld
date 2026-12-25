@@ -89,11 +89,25 @@ var main: Main
 var world: World
 var live := {}                 # town id -> TownLife
 var fresh := true
+var nodes := {}                # town id -> what stands of it, so that a city can let the others go
 
 func build(m: Main) -> void:
 	main = m; world = Game.world
-	for t in all(): _raise(t)
+	for t in all():
+		var had := world.get_child_count(); var own := get_child_count(); _raise(t)
+		nodes[t.id] = (world.get_children().slice(had) + get_children().slice(own)).filter(func(n): return n is Node3D)
 	for q in world.meta.pools: if not by_id(q.id).is_empty() and not world.headless: _water(q)
+
+## What of a thing is in the way, added to `into`.
+static func solids_of(n: String, f: Transform3D, sc: float, k: Dictionary, into: Array) -> void:
+	if k.has("solids"):
+		for s in k.solids:
+			var at := f * Vector3(s[0], 0, s[1]); at.y = Game.world.height_at(at.x, at.z); into.append([at, s[2] * sc] if s.size() < 4 else [at, s[2] * sc, s[3]])
+	elif n == "wall": for i in [-2.0, -1.0, 0.0, 1.0, 2.0]: into.append([f * Vector3(i, 0, 0), 0.72, 1.2])
+	elif n == "fence": for i in [-0.9, 0.0, 0.9]: into.append([f * Vector3(i, 0, 0), 0.3, 1.0])
+	elif n == "lamp_line": for i in [-3.0, 3.0]: into.append([f * Vector3(i, 0, 0), 0.18])
+	elif n == "bridge_side": for i in range(-6, 7): into.append([f * Vector3(i * 0.5, 0, 0.0), 0.28, 1.5])
+	elif float(SOLID.get(n, 0.0)) > 0.0: into.append([f.origin, float(SOLID[n]) * sc])
 
 func _ground(t: Dictionary, x: float, z: float) -> Vector3:
 	var p := Vector3(t.x + x, 0, t.z + z); p.y = world.height_at(p.x, p.z); return p
@@ -112,14 +126,7 @@ func _raise(t: Dictionary) -> void:
 		if n in ["float_lamp", "bridge_side"]:
 			var base := _ground(t, q[1], q[2]).y; lift = _level(t) + (0.72 if n == "bridge_side" else 0.02) - base
 		var f: Transform3D = put.call(n, q[1], q[2], yaw, sc, lift); var k: Dictionary = kinds.get(n, {})
-		if k.has("solids"):
-			for s in k.solids:
-				var at := f * Vector3(s[0], 0, s[1]); at.y = world.height_at(at.x, at.z); world.solids.append([at, s[2] * sc] if s.size() < 4 else [at, s[2] * sc, s[3]])
-		elif n == "wall": for i in [-2.0, -1.0, 0.0, 1.0, 2.0]: world.solids.append([f * Vector3(i, 0, 0), 0.72, 1.2])
-		elif n == "fence": for i in [-0.9, 0.0, 0.9]: world.solids.append([f * Vector3(i, 0, 0), 0.3, 1.0])
-		elif n == "lamp_line": for i in [-3.0, 3.0]: world.solids.append([f * Vector3(i, 0, 0), 0.18])
-		elif n == "bridge_side": for i in range(-6, 7): world.solids.append([f * Vector3(i * 0.5, 0, 0.0), 0.28, 1.5])
-		elif float(SOLID.get(n, 0.0)) > 0.0: world.solids.append([f.origin, float(SOLID[n]) * sc])
+		solids_of(n, f, sc, k, world.solids)
 		if k.has("smoke"): world.smoke.append([f * Vector3(k.smoke[0], k.smoke[1], k.smoke[2]), 0.8])
 		if USE.has(n): main.built.append({"node": null, "town": t.id, "data": {"id": USE[n], "x": f.origin.x, "z": f.origin.z, "r": yaw}})
 		if n == "campfire": main._fire(f.origin, world)

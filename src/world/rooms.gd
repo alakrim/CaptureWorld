@@ -110,8 +110,8 @@ func leave() -> void:
 	var d := door_of(here); var out := Towns.dir_of(d[1]); _busy = 1.6; Sfx.play("close", 0.9, -8.0); _pass(d[0] + Vector3(out.x, 0, out.y) * 0.5, d[1], -0.15)
 func _pass(to: Vector3, yaw: float, pitch: float) -> void:
 	var p := main.player; if p.riding: p.dismount()
-	main.dip(func():
-		p.global_position = to; p.vel = Vector3.ZERO; p.yaw = yaw; p.cam_yaw = yaw; p.cam_pitch = pitch; p.set_lock(null); world.update_focus(to); _follow(); main.summon(); fit(); Game.save(), 0.12)
+	main.city.cross(func():
+		p.global_position = to; p.vel = Vector3.ZERO; p.yaw = yaw; p.cam_yaw = yaw; p.cam_pitch = pitch; p.set_lock(null); world.update_focus(to); _follow(); main.summon(); fit(); Game.save())
 ## A big companion does not come through a house door.
 func fit() -> void:
 	var c := main.player.companion
