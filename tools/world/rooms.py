@@ -44,7 +44,7 @@ def check(r):
         if K[t[0]].get("use"):
             fx,fz=K[t[0]]["foot"][:2]; x,z=turn(0,fz-.35,t[3]); ok=near(t[1]+x,t[2]+z,1.05 if t[0]=="in_desk" else .55) or t[0].startswith(("in_bed","in_bunk")) and any(near(t[1]+turn(s*(K[t[0]]["foot"][2]+.4),-.2,t[3])[0],t[2]+turn(s*(K[t[0]]["foot"][2]+.4),-.2,t[3])[1],.45) for s in (-1,1))
             if not ok: bad.append(f"nobody gets to {t[0]} at {t[1:3]}")
-    for k,v in r.d.get("folk",{}).items():
+    for k,v in list(r.d.get("folk",{}).items())+[(f"guest {i}",v) for i,v in enumerate(r.d.get("guests",[]))]:
         if any((v[0]-a)**2+(v[1]-b)**2<(c+.2)**2 for a,b,c,_ in S if not _ in ("in_chair","in_stool","in_settle")): bad.append(f"{k} stands in something")
         if not near(v[0],v[1],2.6): bad.append(f"nobody gets to {k}")
     return bad
@@ -52,25 +52,37 @@ def write():
     n=0
     for r in ROOMS:
         for b in check(r): print(f"{r.d['id']}: {b}"); n+=1
-    out=",\n".join(json.dumps(r.d,separators=(",",":"),ensure_ascii=False) for r in ROOMS); (ROOT/"data/rooms.json").write_text('{"rooms":[\n'+out+'\n]}\n'); print(len(ROOMS),"rooms,",n,"faults"); return n
+    out=",\n".join(json.dumps(r.d,separators=(",",":"),ensure_ascii=False) for r in ROOMS); used={t[0] for r in ROOMS for t in r.d["things"]}; (ROOT/"data/rooms.json").write_text('{"kinds":'+json.dumps({k:K[k] for k in sorted(used)},separators=(",",":"))+',\n"rooms":[\n'+out+'\n]}\n'); print(len(ROOMS),"rooms,",n,"faults"); return n
 
-# ---------------- Amberquay
-r=Room("tide_house","amberquay",0,"quay","l","The Tide House")      # the inn: a long hearth-side evening for whoever comes off a boat
+# ---------------- Amberquay (doors are counted as the homes of its people are: "house" in data/towns.json)
+r=Room("dry_berth","amberquay",1,"quay","l","The Dry Berth",inn=True,late=True,
+    texts=dict(in_books=["The guest book","'Boots. Mud on the third stair. Third. - P.'","'Slept well. The tub is a boat, did you know? - F.'","'Six nights, no draughts, one ghost, very polite.'"]),
+    guests=[[-3.0,-2.75,0,"talk"],[-4.2,-.45,180,"talk"],[2.3,-3.3,-120,"gaze"],[.9,1.2,170,"talk"],[-5.0,1.0,-60,""]])
 r.by("back","in_hearth",0).at("in_rug",0,2.6).at("in_settle",-1.9,2.5,-90).at("in_settle",1.9,2.5,90).by("back","in_books",-2.4).by("back","in_plant",2.0,.1)
-r.by("right","in_kegs",3.0).at("in_counter",4.7,2.2,-90+180).by("right","in_shelf",1.2).by("right","in_shelf",-.6).by("right","in_wall_picture",-2.4)
+r.by("right","in_kegs",3.0).at("in_counter",4.7,2.2,90).by("right","in_shelf",1.2).by("right","in_shelf",-.6).by("right","in_wall_picture",-2.4)
 r.at("in_table_long",-3.6,-1.6,0); [r.at("in_chair",-3.6+x,-1.6+s*.80,0 if s>0 else 180) for x in (-.6,.6) for s in (-1,1)]
 r.at("in_table",3.3,-2.6); [r.at("in_stool",3.3+1.0*math.cos(a),-2.6+1.0*math.sin(a)) for a in (.6,2.7,4.4)]
-r.by("left","in_stairs",2.7).by("left","in_wall_nets",-3.9).by("front","in_plant",-6.3,.1).by("front","in_lamp",6.4,.2).by("front","in_perch",1.7,.15)
-r.at("in_nest",-5.7,-2.6).at("in_rug_long",0,-2.9,90)
+r.by("left","in_stairs",2.7).by("left","in_wall_nets",-3.9).by("front","in_plant",-6.3,.1).by("front","in_lamp",6.4,.2).by("front","in_perch",1.7,.15).at("in_nest",-5.7,-2.6).at("in_rug_long",0,-2.9,90)
+r.by("left","in_bed_big",-.6)
+r.folk(pargeter=(5.55,2.2,90,"tend"))
 
-r=Room("reef_home","amberquay",1,"quay","s","A diver's home")
+r=Room("fitch_home","amberquay",8,"quay","s","Fitch's room",
+    texts=dict(in_chest=["A box of finds","A spoon. Another spoon. Half a bell. A label on each, in very small letters: 'nearly'."]),find=dict(river_minnow=2,pearl_clam=1))
 r.by("back","in_bed",-2.3).by("back","in_stove",.35).by("back","in_wall_shelf",-.95).by("right","in_tank",.9).by("right","in_chest",-.9).by("left","in_wall_nets",-.9).at("in_rug",.3,-.3).at("in_table",-1.75,-1.35).at("in_stool",-1.45,-.45).at("in_stool",-2.55,-.75).by("right","in_lamp",-2.1,.1)
+r.folk(fitch=(.5,.55,160,"talk"))
 
-r=Room("amber_shop","amberquay",2,"quay","m","The Amber Scales")
+r=Room("exchange","amberquay",5,"quay","m","The Exchange",keeper="lovell",late=True,
+    texts=dict(in_books=["The scale book","'Item: one tooth, large. Weighed fair. Item: same tooth, wet. Weighed again.'","'Do not lean on the counter. The counter is also a scale.'"]),
+    guests=[[-1.6,-.5,-150,"talk"],[2.6,-1.4,-90,"tend"]])
 r.at("in_counter",.3,.9).by("back","in_shelf",-.95).by("back","in_shelf",.8).by("right","in_cupboard",.6).by("right","in_workbench",-1.6).by("left","in_books",1.0).by("left","in_settle",-1.7).at("in_rug_long",0,-1.3).by("back","in_plant",-3.2,.2).by("back","in_lamp",3.8,.15).by("front","in_perch",3.7,.2).by("front","in_chest",-3.2).by("right","in_wall_tools",-1.6)
+r.folk(lovell=(.1,1.62,0,"tend"))
 
-r=Room("hall_records","amberquay",3,"quay","l","The Hall of Records")
+r=Room("hall_records","amberquay",0,"quay","l","The Hall of Records",late=True,
+    texts=dict(in_books=["A bound register","'Sowkin, Verdant Vale. Friendly. Ate the pencil this was written with.'","'Sightings near the drowned square: nine. Of those sober: four.'","'Correction to page 112: it was a rock.'"],
+               in_desk=["An open letter","'To the Registrar. My beast is not on your list. I have enclosed a drawing. Please ignore the hat.'","'Quay Rules, nineteenth: nobody reads the first eighteen, so here it is again. Be kind to them.'"]),
+    guests=[[-4.2,.55,180,"tend"],[3.0,2.9,0,"gaze"],[-1.4,-1.6,-160,"talk"],[4.9,-1.7,120,""]])
 r.by("back","in_records",-1.15).by("back","in_records",1.15).by("back","in_books",-3.1).by("back","in_books",3.1).by("left","in_books",0).by("right","in_books",0)
 r.at("in_desk",-4.2,1.4,0).at("in_chair",-4.2,.65,180).at("in_desk",4.2,1.4,0).at("in_chair",4.2,.65,180).at("in_globe",0,0)
 r.by("left","in_settle",-3.2).by("right","in_settle",-3.2).by("front","in_plant",-1.5,.15).by("front","in_plant",1.5,.15).by("back","in_lamp",-6.4,.2).by("back","in_lamp",6.4,.2).by("front","in_wall_cloth",-3.6).by("front","in_wall_cloth",3.6).by("front","in_perch",5.0,.3).by("front","in_screen",-5.6,.1)
+r.folk(ode=(1.2,2.6,180,"tend"))
 if __name__=="__main__": sys.exit(1 if write() else 0)

@@ -38,8 +38,8 @@ func _to(v: Vector3, pl: Player) -> Vector2:
 func refresh(main: Node, pl: Player, dt: float) -> void:
 	_turn = -pl.cam_yaw
 	_me = snappedf(wrapf(-pl.yaw - _turn, -PI, PI), 0.04)
-	var p := pl.global_position
-	var cave: bool = Game.indoors and Game.world.caves.plan_tex != null
+	var p := Rooms.on_map(pl.global_position)
+	var cave: bool = Game.indoors and Rooms.here.is_empty() and Game.world.caves.plan_tex != null
 	_reach = 42.0 if cave else REACH; _mat.set_shader_parameter("cave", 1.0 if cave else 0.0)
 	if cave:
 		var o: Dictionary = Game.world.caves.plan(); _mat.set_shader_parameter("plan", Game.world.caves.plan_tex); _mat.set_shader_parameter("seen", Game.world.caves.seen_tex)

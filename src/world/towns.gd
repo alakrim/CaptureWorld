@@ -217,7 +217,7 @@ func _water(q: Dictionary) -> void:
 
 func _process(_dt: float) -> void:
 	if main == null or main.player == null: return
-	var p := main.player.global_position
+	var p := Rooms.on_map(main.player.global_position)
 	for t in all():
 		var d := Vector2(p.x - t.x, p.z - t.z).length() - float(t.r)
 		if live.has(t.id):

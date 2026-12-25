@@ -26,6 +26,7 @@ static func at(x: float, z: float) -> Dictionary:
 	return {}
 ## Where something under the ground is on the map of the island: at its cave's mouth.
 static func on_map(p: Vector3) -> Vector3:
+	if p.x > Rooms.EAST: return Rooms.on_map(p)
 	var c := at(p.x, p.z); return p if c.is_empty() else Vector3(c.door.x, 0, c.door.z)
 static func inside(p: Vector3) -> bool: return p.x > EAST
 static func _bin(c: Dictionary) -> Dictionary:
@@ -41,19 +42,23 @@ static func _byte(b: PackedByteArray, o: Dictionary, x: float, z: float) -> floa
 	var q := _cell(o, x, z); var i: int = q[0]; var n: int = o.nx
 	return lerpf(lerpf(b[i], b[i + 1], q[1]), lerpf(b[i + n], b[i + n + 1], q[1]), q[2])
 static func floor_at(x: float, z: float) -> float:
+	if x > Rooms.EAST: return Rooms.FLOOR
 	var c := at(x, z); if c.is_empty(): return 60.0
 	var o := _bin(c); var f: PackedByteArray = o.floor; var q := _cell(o, x, z); var i: int = q[0]; var n: int = o.nx
 	return lerpf(lerpf(f.decode_u16(i * 2), f.decode_u16(i * 2 + 2), q[1]), lerpf(f.decode_u16((i + n) * 2), f.decode_u16((i + n) * 2 + 2), q[1]), q[2]) / 200.0 - 100.0 + float(o.y)
 ## How far the nearest wall is; less than nothing inside the stone.
 static func room(x: float, z: float) -> float:
+	if x > Rooms.EAST: return Rooms.gap(x, z)
 	var c := at(x, z); if c.is_empty(): return -8.0
 	var o := _bin(c); return (_byte(o.walk, o, x, z) - 128.0) / 16.0
 ## The same, but only rock counts: not the drop of a ledge or the bank of a liquid. For what flies, as the lens does.
 static func space(x: float, z: float) -> float:
+	if x > Rooms.EAST: return Rooms.gap(x, z)
 	var c := at(x, z); if c.is_empty(): return -8.0
 	var o := _bin(c); return (_byte(o.air, o, x, z) - 128.0) / 16.0
 ## How high the roof hangs over the floor.
 static func roof_at(x: float, z: float) -> float:
+	if x > Rooms.EAST: return 6.0
 	var c := at(x, z); if c.is_empty(): return 0.0
 	var o := _bin(c); var q := _cell(o, x, z); var i: int = q[0]; var n: int = o.nx; var b: PackedByteArray = o.roof
 	return minf(minf(b[i], b[i + 1]), minf(b[i + n], b[i + n + 1])) / 8.0
@@ -65,6 +70,7 @@ static func bright_at(x: float, z: float) -> Array:
 	return [Color(v[0], v[1], v[2]), v[3]]
 ## Pushes a circle out of the stone, the shortest way.
 static func hold(p: Vector3, r: float) -> Vector3:
+	if p.x > Rooms.EAST: return Rooms.hold(p, r)
 	for i in 4:
 		var d := room(p.x, p.z)
 		if d >= r: break
@@ -236,6 +242,7 @@ static func way(a: Vector3, b: Vector3) -> Vector3:
 ## Where to head for something: its cave's mouth from outside, the way out for what lies elsewhere, the next bend within.
 func via(to: Vector3) -> Vector3:
 	var p := main.player.global_position; var mine := at(p.x, p.z); var its := at(to.x, to.z)
+	if p.x > Rooms.EAST: return main.rooms.via(to)
 	if mine.is_empty(): return to if its.is_empty() else door(its, 0, -3.5)
 	if its.get("id", "") != mine.id: to = place(mine, 0, 7.5)
 	return to if open(p, to) else way(p, to)

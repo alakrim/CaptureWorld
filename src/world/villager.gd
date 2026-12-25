@@ -11,6 +11,7 @@ var home_yaw := 0.0
 var route: Array = []          # ground points still to walk
 var work := ""                 # what to do on arrival: hammer tend gaze talk feed
 var indoors := false
+var within := false            # at home, and seen there: the Warden is in the same room (Rooms)
 var pulling := false           # both hands at the cart shafts
 var speaking := false
 var solid: Array = []          # their own entry in World.solids

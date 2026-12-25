@@ -121,7 +121,7 @@ func normal_at(x: float, z: float) -> Vector3:
 	if Towns.deck_at(x, z) > -90.0: return Vector3.UP
 	return Vector3(height_at(x - 1, z) - height_at(x + 1, z), 2.0, height_at(x, z - 1) - height_at(x, z + 1)).normalized()
 func biome_at(x: float, z: float) -> String:
-	if x > Caves.EAST: return Caves.at(x, z).get("land", "verdant_vale")
+	if x > Caves.EAST: return Caves.at(x, z).get("land", "verdant_vale") if x < Rooms.EAST else str(Towns.by_id(Rooms.at(x, z).get("town", "")).get("land", "verdant_vale"))
 	var i := clampi(int((x + HALF) / 8.0), 0, 400); var j := clampi(int((z + HALF) / 8.0), 0, 400); return meta.biomes[biome_raw[j * 401 + i]]
 func site_near(p: Vector3, extra := 0.0) -> String:
 	for s in meta.sites: var q: Array = meta.sites[s]; if Vector2(p.x - q[0], p.z - q[2]).length() < q[3] * 0.5 + extra: return s
@@ -523,6 +523,7 @@ func update_focus(p: Vector3) -> void:
 	focus = p
 	if headless: return
 	RenderingServer.global_shader_parameter_set("player_pos", p); shader_pos = p
+	if p.x > Rooms.EAST: return      # the town outside stays as it is, ready for the way out
 	_water.position = Vector3(snappedf(p.x, 40), 0, snappedf(p.z, 40))
 	for k in _fx: _fx[k].global_position = p + Vector3(0, 13.0 if k != "motes" else 2.5, 0)
 	if p.distance_squared_to(_last) > 64.0:
@@ -781,7 +782,7 @@ func _process(dt: float) -> void:
 	sky_mat.set_shader_parameter("sea", env.fog_light_color.darkened(0.06)); sky_mat.set_shader_parameter("lava_haze", move_toward(float(sky_mat.get_shader_parameter("lava_haze") if sky_mat.get_shader_parameter("lava_haze") != null else 0.0), 1.0 if Game.biome == "cinderlands" else 0.0, k))
 	_wet = move_toward(_wet, 1.0 if weather in ["rain", "storm"] else 0.0, dt * 0.1); _terrain_mat.set_shader_parameter("wet", _wet); _terrain_mat.set_shader_parameter("sky_col", hor); for w in [_water_mat, pool_mat]: w.set_shader_parameter("sky_col", hor); w.set_shader_parameter("sky_top", top); for q in ["cloud_lit", "cloud_dark", "sun_dir", "sun_col", "grey"]: w.set_shader_parameter(q, sky_mat.get_shader_parameter(q))
 	_water_mat.set_shader_parameter("murk", lerpf(_water_mat.get_shader_parameter("murk") if _water_mat.get_shader_parameter("murk") != null else 0.0, 1.0 if Game.biome == "gloomfen" else 0.0, k))
-	if caves: caves.air(dt)
+	if caves: caves.air(dt); main.rooms.air(dt)
 	Wind.advance(dt, c, weather, focus)
 	# what falls from the sky slants with the gust that is passing
 	var air := Wind.at(focus)

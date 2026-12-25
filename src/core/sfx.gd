@@ -93,7 +93,7 @@ func _choose() -> void:
 	var home: Node = Game.world.get_parent() if Game.world else null; var at_title: bool = home != null and is_instance_valid(home.get("title")); var want := ""
 	if at_title or Game.world == null: want = "title"
 	elif _heat > 0.0: want = "battle"
-	elif Game.indoors: want = TRACK["hollow_deep"]
+	elif Game.indoors and Rooms.here.is_empty(): want = TRACK["hollow_deep"]
 	elif Game.is_night(): want = "night" if TRACK.get(Game.biome, "vale") not in ["deep", "ember"] else TRACK[Game.biome]
 	else: want = TRACK.get(Game.biome, "vale")
 	if want != _track:

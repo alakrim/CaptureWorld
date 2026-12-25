@@ -71,5 +71,6 @@ func _draw() -> void:
 		UI.text(self, Vector2(110, 111), st[11], 14, Color("#ffc89a"), 0, UI.bold())
 
 func _place(pl: Player) -> String:
+	if not Rooms.here.is_empty(): return str(Rooms.here.name)
 	if Game.indoors: return str(Caves.at(pl.global_position.x, pl.global_position.z).get("name", ""))
 	return str(DB.biomes[Game.biome].name)

@@ -16,6 +16,7 @@ var boards := []               # task boards and signposts: {town, k, pos}
 var towns: Towns
 var finds: Finds
 var caves: Caves
+var rooms: Rooms
 var trials: Trials
 var built := []                # {node, data}
 var camp_nodes := []
@@ -50,14 +51,14 @@ func start(arrive := false) -> void:
 		for b in W.eco.beasts: b.queue_free()
 		W.eco.beasts.clear(); W.eco.set_process(true); W.refresh_props()
 	make_world()
-	player = Player.new(); W.add_child(player); var p: Array = Game.P.pos; player.global_position = Vector3(p[0], W.height_at(p[0], p[2]), p[2]); W.eco.persons[1] = player; Game.biome = W.biome_at(p[0], p[2])
+	Rooms.settle(Game.P); player = Player.new(); W.add_child(player); var p: Array = Game.P.pos; player.global_position = Vector3(p[0], W.height_at(p[0], p[2]), p[2]); W.eco.persons[1] = player; Game.biome = W.biome_at(p[0], p[2])
 	if finds == null: finds = Finds.new(); finds.main = self; W.add_child(finds)
 	Game.apply_ui(); hud = HUD.new(); hud.main = self; hud.pl = player; hud.process_mode = PROCESS_MODE_PAUSABLE; ui.add_child(hud); menu = GameMenu.new(); menu.main = self; ui.add_child(menu); photo = PhotoMode.new(); photo.main = self; ui.add_child(photo); dialog = Dialog.new(); ui.add_child(dialog); moments = Moments.new(); moments.main = self; add_child(moments); dialog.on_close = func(): player.busy = false; player.talk_with = null; talking_to = ""; hud.visible = true
 	Game.leveled.connect(_on_leveled)
 	Game.journal.connect(func(e: String, _id: String, _n: float, _i: Dictionary): _crafted = _crafted or e == "craft")
 	for s in Game.P.built: _place_built(s)
 	if not _waiting(): summon()
-	camp_beasts(); W.update_focus(player.global_position); for i in 40: W.eco.try_spawn(player.global_position, true) if W.eco.beasts.size() < W.eco.MAX[Game.quality] else 0
+	camp_beasts(); W.update_focus(Rooms.on_map(player.global_position)); for i in 40: W.eco.try_spawn(player.global_position, true) if W.eco.beasts.size() < W.eco.MAX[Game.quality] else 0
 	if arrive: var a := Arrival.new(); a.main = self; ui.add_child(a)
 	elif Game.P.quests.is_empty() and Game.P.done.is_empty(): banner("Verdance")
 func rekey_self() -> void:
@@ -122,7 +123,7 @@ func _village() -> void:
 	for q in [["campfire", 0, 0, 1.0], ["workbench", 7, -4, 0.8], ["forge", -9, 5, 1.1], ["totem", 0, -12, 0.5], ["tent", 13, 7, 1.4], ["chest", -6, -6, 0.6], ["planter", -13, -9, 0.0]]: var p := c + Vector3(q[1], 0, q[2]); p.y = W.height_at(p.x, p.z); W.place_static(q[0], p, atan2(q[1], q[2])); if q[3] > 0: W.solids.append([p, q[3]]); if q[0] in ["campfire", "workbench", "forge"]: built.append({"node": null, "data": {"id": q[0], "x": p.x, "z": p.z, "fixed": true}}); if q[0] == "campfire": _fire(p, W)
 	_gates = gates; life = VillageLife.new(); add_child(life); life.setup(self, c, gates)
 	var sp := c + Vector3(-10.6, 0, -16.0); sp.y = W.height_at(sp.x, sp.z); boards.append({"town": "hearthwall", "k": "signpost", "pos": sp}); towns = Towns.new(); add_child(towns); towns.build(self)
-	caves = Caves.new(); W.caves = caves; add_child(caves); caves.build(self)
+	caves = Caves.new(); W.caves = caves; add_child(caves); caves.build(self); rooms = Rooms.new(); add_child(rooms); rooms.build(self)
 	trials = Trials.new(); trials.main = self; add_child(trials)
 func _fire(p: Vector3, into: Node) -> void:
 	W.eco.fires.append(p); var l := OmniLight3D.new(); l.light_color = Color("#ff9a4a"); l.light_energy = 0.5; l.omni_range = 9.0; l.position = p + Vector3(0, 1.0, 0); into.add_child(l); _hearths.append(l)
@@ -267,6 +268,8 @@ func _enter_town(p: Vector3) -> void:
 		Game.P["towns"] = been + [id]; Game.gain_xp(80); banner(t.name); Sfx.play("place_name", 1.0, -9); Game.toast.emit("Any signpost will bring you back here", Color("#f4e4c0")); Game.save()
 	elif id != "hearthwall" and not first and Time.get_ticks_msec() - int(_told.get(id, -200000)) > 90000: hud.name_ground(t.name, "No beast hunts here", false)
 	_told[id] = Time.get_ticks_msec()
+## How little the Warden means something: far off, or not where they are facing.
+func _aside(q: Vector3) -> float: var v := q - player.global_position; v.y = 0.0; return v.length() + 1.4 * (1.0 - v.normalized().dot(-player.model.global_basis.z.normalized()))
 func _find_use(p: Vector3) -> void:
 	_use = {}; hud.hint = ""; if player.busy or player.riding: return
 	if worn_out():      # beside a fire with nobody standing, the fire comes before conversation
@@ -274,6 +277,8 @@ func _find_use(p: Vector3) -> void:
 	var best := {}
 	for n in npcs:      # somebody with a name before a stranger, the nearer before the further
 		if n.pos.distance_to(p) < 2.8 and not (n.get("stranger", false) and n.node.indoors) and (best.is_empty() or n.pos.distance_to(p) + (2.0 if n.get("stranger", false) else 0.0) < best.pos.distance_to(p) + (2.0 if best.get("stranger", false) else 0.0)): best = n
+	var door := rooms.near(p)      # a door that opens, or a thing to use, before someone asleep behind it or less in the Warden's way
+	if not door.is_empty() and (best.is_empty() or indoors(best.id) or _aside(best.pos) > _aside(door.at)): _use = door; hud.hint = door.hint; return
 	if not best.is_empty(): _use = {"k": "npc", "v": best}; hud.hint = "Knock" if indoors(best.id) else ("Greet" if best.get("stranger", false) else "Talk"); return
 	for s in boards:
 		if Vector2(s.pos.x - p.x, s.pos.z - p.z).length() > 2.5 or s.k == "signpost" and Game.P.get("towns", []).size() < 2: continue
@@ -303,6 +308,7 @@ func interact() -> void:
 		"prop": _gather(_use.v)
 		"find": finds.use(_use.v)
 		"cave_box": caves.use(_use.v)
+		"room": rooms.use(_use.v)
 func _gather(q: Dictionary) -> void:
 	if player.act > 0.25 or Game.P.stamina < 3.0: return
 	var h: Array = World.HARVEST[q.type]; var tool: String = h[3].trim_suffix("!"); if h[3].ends_with("!") and Game.count(tool) < 1: Game.toast.emit("You need a %s" % DB.item_name(tool), Color("#ffc0a0")); return
@@ -667,12 +673,13 @@ func note_carter(coming: bool) -> void:
 
 # ---- camp ----
 func stations() -> Dictionary:
-	var o := {}; for s in built: if Vector2(s.data.x - player.global_position.x, s.data.z - player.global_position.z).length() < 5.5: o[s.data.id] = true
+	var o := {}; for s in rooms.stations(): o[s] = true
+	for s in built: if Vector2(s.data.x - player.global_position.x, s.data.z - player.global_position.z).length() < 5.5: o[s.data.id] = true
 	return {"campfire": true, "workbench": true, "forge": true}.keys().filter(func(k): return o.has(k)).reduce(func(a, k): a[k] = true; return a, {})
 ## Where a structure would go up, and why not there ("" when it can).
 func build_spot(id: String) -> Array:
 	var r: float = 4.6 if id == "pen" else 2.6; var p := player.global_position - player.model.global_basis.z * r; p.y = W.height_at(p.x, p.z)
-	if Game.indoors: return [p, "Nothing can be built under the ground"]
+	if Game.indoors: return [p, "Nothing can be built under the ground" if Rooms.here.is_empty() else "Not in somebody's house"]
 	if W.site_near(p, 24.0) != "" or Towns.inside(p, 6.0): return [p, "Too close to a settlement: step further out"]
 	if p.y < 0.4 or W.normal_at(p.x, p.z).y < 0.86: return [p, "The ground here is too rough: find flat ground"]
 	return [p, ""]

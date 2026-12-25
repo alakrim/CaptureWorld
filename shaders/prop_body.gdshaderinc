@@ -16,6 +16,7 @@ uniform float glow_mul = 1.0;
 global uniform float glow_far;   // how much of its own light a thing keeps far away: all of it by night or in the dark country, little by day
 #ifdef ROOM
 uniform vec2 room_half = vec2(3.0, 2.5);   // half the room inside, x and z
+uniform float night = 0.0;                    // the panes (glow 0.32 and 0.34) go dark with the sky outside
 #endif
 uniform sampler2D leaf_tex : filter_linear_mipmap, repeat_disable;
 uniform sampler2D paint_tex : filter_linear_mipmap, repeat_enable;
@@ -123,6 +124,9 @@ void fragment() {
 			if (1.0 - thin * 0.82 < fract(52.98 * fract(dot(floor(FRAGCOORD.xy), vec2(0.06711056, 0.00583715))))) discard;
 		}
 	}
+#endif
+#ifdef ROOM
+	if (glow > 0.31 && glow < 0.345) c *= mix(vec3(1.0), vec3(0.13, 0.20, 0.42), night);
 #endif
 	c = calm(c); c = (OUTPUT_IS_SRGB ? c : pow(c, vec3(2.2))) * tint.rgb; ALBEDO = c; EMISSION = c * glow * glow_mul * mix(1.0, glow_far, smoothstep(50.0, 190.0, length(wv - CAMERA_POSITION_WORLD))); ROUGHNESS = 1.0;
 }

@@ -149,7 +149,7 @@ func _process(dt: float) -> void:
 	if _grid and not _surveyed(): _survey(SURVEY_USEC)
 	var clock: float = Game.P.clock; var jump: bool = _clock >= 0.0 and absf(wrapf(clock - _clock, -0.5, 0.5)) > 0.01; _clock = clock
 	for id in people:
-		if main.talking_to == id: continue
+		if main.talking_to == id or people[id].within: continue
 		var n: Villager = people[id]
 		if t.folk.has(id):
 			var ph := phase(id)
@@ -208,7 +208,7 @@ func _chat(dt: float) -> void:
 	_talk = 5.0; var p := towns.main.player.global_position; var near := []
 	for id in people:
 		var n: Villager = people[id]
-		if not n.indoors and not n.walking() and n.work != "hammer" and n.global_position.distance_to(p) < 20.0 and homes.has(id) and not t.folk.has(id): near.append(n)
+		if not n.indoors and not n.within and not n.walking() and n.work != "hammer" and n.global_position.distance_to(p) < 20.0 and homes.has(id) and not t.folk.has(id): near.append(n)
 	for a in near: for b in near:
 		if a == b or a.global_position.distance_to(b.global_position) > 3.6: continue
 		var L: Array = Towns.words().chatter.get(t.id, [])

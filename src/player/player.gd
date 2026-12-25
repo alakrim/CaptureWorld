@@ -85,7 +85,7 @@ func _process(dt: float) -> void:
 ## A lantern in the pack lights itself when it grows dark: one small warm light at the hip, no shadows.
 var _lantern: OmniLight3D
 func _carry_light(dt: float) -> void:
-	var dark := Game.count("lantern") > 0 and (Game.indoors or Game.is_night() or int(DB.biomes[Game.biome].get("dark", 0)) > 0)
+	var dark := Game.count("lantern") > 0 and Rooms.here.is_empty() and (Game.indoors or Game.is_night() or int(DB.biomes[Game.biome].get("dark", 0)) > 0)
 	if _lantern == null:
 		if not dark or Game.world.headless: return
 		_lantern = OmniLight3D.new(); _lantern.light_color = Color("#ffcf8a"); _lantern.omni_range = 11.0; _lantern.omni_attenuation = 1.3; _lantern.light_energy = 0.0; _lantern.light_specular = 0.0; add_child(_lantern)
@@ -332,7 +332,7 @@ func dismount() -> void:
 func toggle_ride() -> void:
 	if riding: dismount(); return
 	if companion == null or companion.dead: return
-	if Game.indoors: Game.toast.emit("Too low and narrow to ride in here", Color("#ffc0a0")); return
+	if Game.indoors: Game.toast.emit("Too low and narrow to ride in here" if Rooms.here.is_empty() else "Not in the house", Color("#ffc0a0")); return
 	if Game.sworn: Game.toast.emit("Nobody rides in the ring", Color("#ffc0a0")); return
 	if companion.global_position.distance_to(global_position) > 14.0 + companion.model.radius(): Game.toast.emit("%s is too far away" % Game.bname(companion.data), Color("#ffc0a0")); return
 	if not grounded or climbing or swimming and companion.def.ride == "ground": return
@@ -411,12 +411,18 @@ func _follow(dt: float) -> Vector3:
 	_focus.y = lerpf(_focus.y, at.y, 1.0 - exp(-dt * (7.5 if grounded else (5.0 if vy > 0.0 else 13.0))))
 	_focus.y = minf(_focus.y, at.y + 0.7)      # in a long fall the lens falls along
 	looked += dt
-	if lock == null and not busy and speed_now > 1.0 and looked > 1.1 and move_in != Vector2.ZERO:
+	if lock == null and not busy and speed_now > 1.0 and looked > 1.1 and move_in != Vector2.ZERO and Rooms.here.is_empty():
 		var off := wrapf(atan2(-vel.x, -vel.z) - cam_yaw, -PI, PI); var ease_in := clampf((looked - 1.1) * 1.5, 0.0, 1.0)
 		cam_yaw += sin(off) * ease_in * dt * 0.60 * clampf(speed_now / RUN, 0.0, 1.4)
 		cam_pitch = lerpf(cam_pitch, -0.14, ease_in * (1.0 - exp(-dt * 0.55)))
 	return _focus
+## In a room the lens hangs outside and above and looks down into it; no wall stops it, they fold away before it.
+func _room_lens(dt: float) -> void:
+	var h := Rooms.half(Rooms.here); var c := Rooms.origin(Rooms.here); var at := _follow(dt); cam_pitch = clampf(cam_pitch, -1.05, -0.56); var small := clampf(1.0 - (h.x - 3.0) / 4.0, 0.0, 1.0)
+	var focus := at.lerp(Vector3(c.x, at.y, c.z), 0.15 + 0.35 * small) + Vector3(0, 0.95, 0); var q := Basis.from_euler(Vector3(cam_pitch, cam_yaw, 0)); var back := 6.6 + (cam_dist - 3.6) * 0.8
+	cam.global_position = focus + q.z * back; cam.global_basis = q; cam.fov = lerpf(cam.fov, 50.0, 1.0 - exp(-dt * 6.0)); _room = 1.0; _talk_camera(dt)
 func _camera(dt: float) -> void:
+	if not Rooms.here.is_empty(): _room_lens(dt); return
 	var r := model.position.y; var focus := _follow(dt) + Vector3(0, 1.42 + r * 0.8, 0); var dist := cam_dist + (clampf((companion.model.size - 1.2) * 0.5, 0.0, 1.6) if is_instance_valid(companion) and not riding else 0.0) + ((0.2 + seat_back * 0.8 + clampf(r - 1.5, 0.0, 6.0) * 0.7 + clampf(companion.model.radius() - 1.2, 0.0, 4.0) * 0.4) if riding and companion else 0.0)     # tall, broad mounts need room, or their back fills the view
 	if riding and companion: dist = maxf(dist, 1.0 + cam_dist * 0.25 + minf(companion.model.radius(), 3.2) * 2.3)     # and never more than half its width
 	# at a run the lens hangs back and widens: it comes up by as much, so the Warden keeps their size

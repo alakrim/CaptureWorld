@@ -48,6 +48,20 @@ The city is drawn as now, in its light shapes. Nothing of `data/cities` exists o
   by the code together with its wall: when the lens is beyond that wall's line.
 - 38 pieces `in_*`, 75 to 3100 triangles. Measurements, solids, what one can do there: `tools/world/kinds_room.json`.
 - `tools/world/rooms.py` writes `data/rooms.json` and checks that nothing overlaps, stands before the door or cannot be
-  reached. `tools/room_sheet.sh out.png tide_house:15:42:11` shows a room as the game's lens sees it; `light()` in
+  reached. `tools/room_sheet.sh out.png dry_berth:15:42:11` shows a room as the game's lens sees it; `light()` in
   `src/tools/room_sheet.gd` holds the light to use in the game.
 - The first four rooms (the inn, a diver's home, a shop, the Hall of Records in Amberquay) are the yardstick for the rest.
+
+## How rooms work in the game (`src/world/rooms.gd`, test `rooms`)
+- Room number n stands at x = 3060 + 60 (n mod 16), z = 60 (n / 16 - 4), floor 40; its number may change, saves keep the id.
+  `Caves` hands on every question about floor, walls and light beyond x = 3000, so walking, talking and saving are the same.
+- The town outside stays loaded and awake. Whatever asks "which town, which city is this" must ask with `Rooms.on_map(p)`,
+  the spot before the door.
+- `door` is counted as `house` in a town's `folk` (parts whose kind has a `door`, in the order of `data/towns.json`), so
+  somebody whose `house` it is needs the room. `Rooms` finds them there at night; by day they are at work.
+- An entry may have: `folk` {id: [x, z, yaw, work]}; `guests` [[x, z, yaw, work, trade]] (strangers: all of them by day,
+  every other one at night and only with `late`); `inn` (its beds give rest); `keeper` (who trades over the counter, while in);
+  `texts` {piece: [title, line, line ...]} (one line at a time, anything in the room can carry one); `find` {item: count}
+  (once, in a chest).
+- Stove and hearth count as a campfire, a workbench as a workbench. A beast broader than 0.85 m waits outside.
+- A picture of a room as played: `tools/play.sh out.jpg room <id> [clock] [x,z,yaw,pitch] [clean|door]`.

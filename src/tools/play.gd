@@ -230,6 +230,18 @@ func _ready() -> void:
 			else:
 				M.player.move_in = Vector2(0, -1); await w(70); M.player.move_in = Vector2.ZERO
 			await w(int(OS.get_environment("WAIT")) if OS.has_environment("WAIT") else 40)
+		"room":
+			# room <id> [clock] [x,z,yaw in degrees[,pitch]] [near] : through the real door of a house, then to a spot in it
+			var r := Rooms.by_id(arg); if a.size() > 3: Game.P.clock = float(a[3])
+			Game.P.weather = "clear"; var d := Rooms.door_of(r); var f := Towns.dir_of(d[1]); tp(d[0].x + f.x * 14.0, d[0].z + f.y * 14.0, d[1] + PI); await w(20)
+			tp(d[0].x + f.x * 0.6, d[0].z + f.y * 0.6, d[1] + PI); M.summon(); await w(int(OS.get_environment("STAND")) if OS.has_environment("STAND") else 30); M._find_use(M.player.global_position); print("[0] at the door: ", M.hud.hint)
+			if a.size() > 5 and a[5] == "door": return
+			M.interact(); await w(70); print("[0] in: ", Rooms.here.get("name", "nowhere"), " with ", M.rooms._folk.map(func(q): return q[1]), M.rooms._guests.size())
+			if a.size() > 4: var v: Array = Array(a[4].split(",")).map(func(x): return float(x)); var o := Rooms.origin(r); tp(o.x + v[0], o.z + v[1], deg_to_rad(v[2])); M.player.cam_pitch = v[3] if v.size() > 3 else -0.78; M.rooms.fit()
+			await w(30); M._find_use(M.player.global_position); print("[0] hint: ", M.hud.hint, " ", Game.world.env.background_mode, Game.world.env.background_color)
+			if OS.has_environment("WHAT"): for n in M.find_children("*", "GeometryInstance3D", true, false): if n.is_visible_in_tree() and not M.rooms.is_ancestor_of(n) and (n.global_transform * (n.get_aabb() as AABB)).grow(1.0).intersects(AABB(Rooms.origin(r) - Vector3.ONE * 60.0, Vector3.ONE * 120.0)): print("[0] ", n.get_path(), " ", n.global_transform * (n.get_aabb() as AABB))
+			if OS.has_environment("EVAL"): for q in OS.get_environment("EVAL").split(";"): var x := Expression.new(); x.parse(q); print("[0] ", q, " -> ", x.execute([], M))
+			if a.size() > 5 and a[5] == "clean": M.hud.visible = false
 		"arrive":
 			tp(95, 260, -0.7); await w(20)
 			M.summon(); M.hud.visible = false; await w(int(a[3]) if a.size() > 3 else 6)
