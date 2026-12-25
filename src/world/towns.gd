@@ -5,13 +5,14 @@ class_name Towns extends Node3D
 const SEEN := 125.0            # people step out when the Warden is this near to the edge of a town ...
 const GONE := 165.0            # ... and are put away beyond this
 const SHARE := [0.5, 0.75, 1.0]      # how many of the strangers a weak phone gets
-const BIG := ["house", "house_b", "house_c", "house_d", "house_e", "hall", "gate_timber", "lookout", "giant", "lake_house_a", "lake_house_b", "lake_house_c", "lake_shed", "lake_deck", "quay_wall", "quay_stairs", "quay_crane", "quay_wall_town", "salt_wall", "salt_well", "salt_sail"]
+const BIG := ["house", "house_b", "house_c", "house_d", "house_e", "hall", "gate_timber", "lookout", "giant", "lake_house_a", "lake_house_b", "lake_house_c", "lake_shed", "lake_deck", "quay_wall", "quay_stairs", "quay_crane", "quay_wall_town", "salt_wall", "salt_well", "salt_sail", "moor_walk", "moor_round"]
 const IN_BLOCKS := ["salt_wall"]
 const BLOCK := 32.0
 const LOW_SEEN := 80.0
 const HOUSES := ["house", "house_b", "house_c", "house_d", "house_e", "hall", "gate_timber", "lake_house_a", "lake_house_b", "lake_house_c", "lake_shed",
 	"quay_house_a", "quay_house_b", "quay_house_c", "quay_house_d", "quay_corner", "quay_inn", "quay_hall", "quay_tower", "quay_arch", "quay_ship", "camp_hut", "camp_ladder",
-	"salt_house_a", "salt_house_b", "salt_house_c", "salt_house_d", "salt_wind", "salt_hall", "salt_gate"]
+	"salt_house_a", "salt_house_b", "salt_house_c", "salt_house_d", "salt_wind", "salt_hall", "salt_gate",
+	"moor_house_a", "moor_house_b", "moor_house_c", "moor_brew", "moor_gate"]
 const SOLID := {"well": 1.25, "bench": 0.6, "tent": 1.4, "campfire": 0.9, "workbench": 0.8, "forge": 1.1, "signpost": 0.3, "lantern_post": 0.25, "lamp_tall": 0.3,
 	"cart": 1.1, "barrels": 0.6, "crates": 0.6, "woodpile": 0.7, "haybale": 0.9, "waystone": 0.45, "berrybush": 0.6, "giant": 1.9, "nest": 0.5, "strongbox": 0.45, "cache_stones": 0.6, "pen": 0.0, "planter": 0.8}
 const USE := {"campfire": "campfire", "workbench": "workbench", "forge": "forge"}      # these work as a Warden's own do
@@ -106,7 +107,7 @@ func _raise(t: Dictionary) -> void:
 	var rng := RandomNumberGenerator.new(); rng.seed = hash(t.id)
 	for q in t.parts:
 		var n: String = q[0]; var yaw := deg_to_rad(q[3]); var sc := float(q[4]) if q.size() > 4 and q[4] is float else 1.0; var lift := 0.0
-		if n in ["lake_skiff", "quay_ship", "camp_raft"]: lift = -_ground(t, q[1], q[2]).y + 0.02
+		if n in ["lake_skiff", "quay_ship", "camp_raft", "moor_punt"]: lift = -_ground(t, q[1], q[2]).y + 0.02
 		if n in ["float_lamp", "bridge_side"]:
 			var base := _ground(t, q[1], q[2]).y; lift = _level(t) + (0.72 if n == "bridge_side" else 0.02) - base
 		var f: Transform3D = put.call(n, q[1], q[2], yaw, sc, lift); var k: Dictionary = kinds.get(n, {})

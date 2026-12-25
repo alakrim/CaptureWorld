@@ -745,6 +745,113 @@
      "level": 30
     }
    ]
+  },
+  "quill": {
+   "title": "Mother Quill's shelf",
+   "note": "Tonics and draughts  ·  she says which",
+   "offers": [
+    {
+     "id": "qu_salve",
+     "give": {
+      "fibre": 8,
+      "sweet_berry": 8
+     },
+     "get": {
+      "salve": 3
+     },
+     "line": "Three salves. On the cut, not round it."
+    },
+    {
+     "id": "qu_tonic",
+     "give": {
+      "venom_sac": 3,
+      "sweet_berry": 8
+     },
+     "get": {
+      "clear_tonic": 3
+     },
+     "line": "For the gripes. Hold your nose and get it down."
+    },
+    {
+     "id": "qu_draught",
+     "give": {
+      "bitter_root": 6,
+      "honey_comb": 4
+     },
+     "get": {
+      "wake_draught": 2
+     },
+     "line": "For a beast that's flat out. Two drops. Two."
+    },
+    {
+     "id": "qu_deep",
+     "give": {
+      "resin": 10,
+      "light_dust": 3,
+      "fibre": 16,
+      "sweet_berry": 8
+     },
+     "get": {
+      "deep_salve": 3
+     },
+     "line": "The strong one. Don't waste it on a scratch."
+    },
+    {
+     "id": "qu_mask",
+     "give": {
+      "resin": 8,
+      "leaf_fibre": 8,
+      "cloth": 4
+     },
+     "get": {
+      "fen_mask": 1
+     },
+     "line": "Tie it tight. I'm not nursing a fool.",
+     "level": 24
+    }
+   ]
+  },
+  "deke": {
+   "title": "Deke's sack",
+   "note": "Lures  ·  pay first",
+   "offers": [
+    {
+     "id": "dk_reed",
+     "give": {
+      "river_minnow": 3,
+      "bitter_root": 3
+     },
+     "get": {
+      "reed_lure": 1
+     },
+     "line": "Reed. Works."
+    },
+    {
+     "id": "dk_deep",
+     "give": {
+      "shell_plate": 2,
+      "venom_sac": 4,
+      "fibre": 8
+     },
+     "get": {
+      "deep_lure": 1
+     },
+     "line": "Deep one. Don't drop it.",
+     "level": 18
+    },
+    {
+     "id": "dk_lant",
+     "give": {
+      "glow_mushroom": 6,
+      "resin": 3
+     },
+     "get": {
+      "lantern_lure": 1
+     },
+     "line": "Night only. Don't ask how.",
+     "level": 22
+    }
+   ]
   }
  }
 }

@@ -64,10 +64,11 @@ for k,(x,z,R) in SITES.items():
     i,j=place(x,z); d=np.hypot(X-x,Z-z); y=max(3.0,float(np.median(h[d<R]))); h=h+(y-h)*ss(R*1.9,R*.8,d); sites[k]=[x,round(y,2),z,R]
 # paths from the village to every altar, bending with noise; the one to the coast ends where Amberquay stands, the one to the dunes at the road gate of Saltwell
 P=np.full_like(h,1e9); vx,vz=0,360
-order=[("hearthwall","verdant_vale"),("hearthwall","whisperwood"),("hearthwall","mirror_lakes"),("hearthwall","sunken_coast"),("mirror_lakes","gloomfen"),("verdant_vale","stormcrest"),("stormcrest","frostveil"),("whisperwood","sunscar_dunes"),("verdant_vale","hollow_deep"),("hollow_deep","cinderlands")]
+order=[("hearthwall","verdant_vale"),("hearthwall","whisperwood"),("hearthwall","mirror_lakes"),("hearthwall","sunken_coast"),("mirror_lakes","moor_e"),("moor_w","gloomfen"),("verdant_vale","stormcrest"),("stormcrest","frostveil"),("whisperwood","sunscar_dunes"),("verdant_vale","hollow_deep"),("hollow_deep","cinderlands")]
+ENDS={"moor_e":(-832,249),"moor_w":(-927,196)}      # where a road meets the gates of a town that it passes through
 vd=np.hypot(X,Z-360); wan=ss(44,150,vd); px=X+30*fbm(1/120,2,140)*wan; pz=Z+30*fbm(1/120,2,150)*wan
 for a,b in order:
-    A,Bb=[np.array({"sunken_coast":(120,1130),"sunscar_dunes":(1029,160)}.get(q,SITES[q][:2]),float) for q in (a,b)]; d=Bb-A; t=np.clip(((px-A[0])*d[0]+(pz-A[1])*d[1])/(d@d),0,1); P=np.minimum(P,np.hypot(px-A[0]-t*d[0],pz-A[1]-t*d[1]))
+    A,Bb=[np.array(ENDS[q] if q in ENDS else {"sunken_coast":(120,1130),"sunscar_dunes":(1029,160)}.get(q,SITES.get(q,(0,0,0))[:2]),float) for q in (a,b)]; d=Bb-A; t=np.clip(((px-A[0])*d[0]+(pz-A[1])*d[1])/(d@d),0,1); P=np.minimum(P,np.hypot(px-A[0]-t*d[0],pz-A[1]-t*d[1]))
 # and a track that leaves the road at the first meadow and runs straight down the open valley to the altar
 TRACK=[(84.5,272.),(91.,260.5),(104.,247.),(118.5,229.),(141.,210.),(154.,190.),(170.,170.)]
 for (ax_,az_),(bx2,bz2) in zip(TRACK[:-1],TRACK[1:]):

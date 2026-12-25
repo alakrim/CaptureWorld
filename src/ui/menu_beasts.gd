@@ -268,7 +268,7 @@ static func _nature(m: GameMenu, col: Node, b: Dictionary, d: Dictionary) -> voi
 	Kit.chip(facts, "Loves " + DB.item_name(food), "item:" + food, Color("#e89ab0"))
 	var met: String = b.get("met", "")
 	for g in Rules.gifted(b): Kit.chip(facts, "Gifted: " + g, "star5", Color("#ffe08a"))
-	if met == "nursery": Kit.chip(facts, "Raised in Posy's nursery", "pen", Color("#e8c878"))
+	if met == "nursery": Kit.chip(facts, "Raised in a nursery", "pen", Color("#e8c878"))
 	if met == "hearthwall": Kit.chip(facts, "Chose you at the Hearthwall", "campfire", Color("#e8c878"))
 	elif DB.biomes.has(met): Kit.chip(facts, "Bonded in " + DB.biomes[met].name, "pin", Color("#8fc8a8"))
 	# camp beasts can be set to work

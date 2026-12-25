@@ -77,6 +77,7 @@ func _free(v: Vector2) -> Vector2i:
 func _clear(a: Vector2, b: Vector2) -> bool:
 	var k := int(a.distance_to(b) * 2.0) + 1
 	for i in k + 1: if _grid.is_point_solid(Vector2i(a.lerp(b, float(i) / k).round())) or _grid.get_point_weight_scale(Vector2i(a.lerp(b, float(i) / k).round())) > 1.5: return false
+	for i in k + 1: var q := a.lerp(b, float(i) / k); if Game.world.height_at(c.x + q.x, c.z + q.y) < 0.4: return false      # no short cut over the water beside a narrow walk
 	return true
 func path(from: Vector2, to: Vector2) -> Array:
 	var out := []

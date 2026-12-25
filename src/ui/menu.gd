@@ -5,7 +5,7 @@ class_name GameMenu extends Control
 const TABS := ["Beasts", "Bestiary", "Bag", "Craft", "Build", "Tasks", "Map", "Co-op", "Options"]
 const ICONS := ["paw", "book", "satchel", "hammer", "build", "scroll", "map", "coop", "gear"]
 const TITLES := {"Beasts": "Your beasts", "Bestiary": "Bestiary", "Bag": "Satchel", "Craft": "Craft", "Build": "Camp", "Tasks": "Tasks",
-	"Trade": "Barter", "Board": "Task board", "Nursery": "Posy's nursery", "Map": "The island", "Co-op": "Walk together", "Options": "Options"}
+	"Trade": "Barter", "Board": "Task board", "Nursery": "The nursery", "Map": "The island", "Co-op": "Walk together", "Options": "Options"}
 const RAIL := 76.0
 
 var main: Node

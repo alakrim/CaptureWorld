@@ -1474,6 +1474,185 @@
    ],
    "soup_done": "Pot's scraped. ... Tomorrow. After the first nap.",
    "bed": true
+  },
+  "quill": {
+   "name": "Mother Quill",
+   "title": "brewer",
+   "town": "stiltmoor",
+   "land": "gloomfen",
+   "service": "brewer",
+   "hello": "Sit. No, sit, you're grey round the mouth. I'm Quill. Feet off the wet plank. When did you last have something hot?",
+   "small": [
+    "Boneset for the ache, bitter root for the belly. You'll take what I give you.",
+    "Don't touch the blue jar. Don't look pleased with yourself near it either.",
+    "Wet socks, is it? Off. Hang them by the pot, not over it.",
+    "Meadowsweet's nearly gone and it's barely autumn, so no more headaches, any of you.",
+    "Chew that slowly. I said slowly.",
+    "You've a cough coming. I can hear you not doing it.",
+    "Sage, yarrow, a bit of willow bark. Stir till I tell you, I haven't told you.",
+    "Deke had eel again for breakfast. That man will turn into one and I'll not brew for it."
+   ],
+   "waiting": "Come here. \"%s\". Have you done it, or have you been standing in water?",
+   "knock": "Is it a fever? Bring them in. Is it a rash? Morning.",
+   "after": {
+    "t40": [
+     "There, you see, three good tonics and nobody poisoned. Now drink that one yourself, you look like you need it."
+    ],
+    "t43": [
+     "You wore the mask. I can see the marks on your nose. Good child."
+    ]
+   },
+   "service_line": "Tonics on the shelf. I'll say which, you'll pay for it.",
+   "hints": [
+    "North and a shade west there's the old leaning tower. Go round the soft side. Is there a soft side? All of them.",
+    "West of here somebody hangs lamps in a row over the water. Don't eat anything you find under them.",
+    "Orchids up north, pale things. Smell one if you like, don't chew it."
+   ]
+  },
+  "deke": {
+   "name": "Deke",
+   "title": "eel man",
+   "town": "stiltmoor",
+   "land": "gloomfen",
+   "service": "bait",
+   "hello": "Who sent you? Nobody. Hm. Deke. Don't touch the traps.",
+   "small": [
+    "Counting my traps. Don't talk.",
+    "Saw you looking at that barrel.",
+    "Eels are eels. Price is price.",
+    "Somebody's been at number six. Wet prints.",
+    "You buying, or just breathing on things?",
+    "Had a stranger once. Lost a net.",
+    "Water's up a finger. Don't like it.",
+    "All right. You bought twice. The tall boots by the door are warmer. There."
+   ],
+   "waiting": "\"%s\". Done it? Thought not.",
+   "knock": "Go away. I've got a gaff.",
+   "after": {
+    "t41": [
+     "Huh. You brought the net back. Didn't even cut a bit off for yourself. All right, then."
+    ]
+   },
+   "service_line": "Lures. No looking in the sack.",
+   "hints": [
+    "Box out south west. People leave things in it. Not me.",
+    "Hole in the ground up north north west. Eels don't go in. So I don't.",
+    "Shrine's south. Leave it something. Not my eel."
+   ]
+  },
+  "sorrel": {
+   "name": "Sorrel",
+   "title": "healer",
+   "town": "stiltmoor",
+   "land": "gloomfen",
+   "service": "healer",
+   "hello": "Oh, sorry, I was dozing. Sorry. I'm Sorrel. I didn't sleep much. Is something hurting?",
+   "small": [
+    "Sorry, did you say something? I was looking at the wall.",
+    "The frogs went on till nearly light. I counted some of them.",
+    "I'm sorry about the smell. It's only the poultice. Mostly.",
+    "If I sit down I'll go, so I'm standing.",
+    "I think I washed that cloth twice. Or I washed two cloths once.",
+    "Sorry, that stool's wet. They're all a bit wet.",
+    "I had a lovely dream about a dry pillow.",
+    "Mother Quill gave me something for sleep. I was too worried to take it."
+   ],
+   "waiting": "Sorry to ask, but \"%s\", did you manage? It's fine if not. Sorry.",
+   "knock": "Yes, I'm awake. I'm always awake. Sorry, come in, mind the bucket.",
+   "after": {},
+   "service_line": "I can see to you now, if you don't mind me yawning.",
+   "hints": [
+    "There's a shrine a little way south. I go when I can't sleep. Sorry, that's most nights.",
+    "North there's a tower, leaning. I can see its top from my bed.",
+    "East is Ferry Cross, over the water. They have dry beds, I think. Sorry."
+   ],
+   "well": "You're all right, I think. Sorry you walked over for nothing.",
+   "bed": true
+  },
+  "gummer": {
+   "name": "Gummer",
+   "title": "board walker",
+   "town": "stiltmoor",
+   "land": "gloomfen",
+   "service": "board",
+   "hello": "Now then. Gummer. You're stood on a plank I laid myself. Alder, that one, four nails, and I'll tell you why four.",
+   "small": [
+    "Your alder lasts wet. Your pine doesn't. I've told people and told people about your pine.",
+    "Eight hundred and six planks from the gate to the last hut, not counting the two I don't hold with.",
+    "A nail wants to go in at a slant, see, a slant, because a straight nail lifts, and then where are you.",
+    "That one squeaks. I know it squeaks. It squeaked Tuesday and it'll squeak till I get a wedge in.",
+    "I had a very good hammer until last winter, and now I have a fairly good hammer.",
+    "Green wood or seasoned, people ask me, well, they don't ask, but it's seasoned, and here's the reason.",
+    "Somebody's been dragging a barrel along my walk, you can see the scrape, go on, look, there.",
+    "Tar on the ends. Not the middle. The ends. The middle looks after itself, more or less, within reason."
+   ],
+   "waiting": "Now \"%s\", that paper, have you seen to it, only I've pinned it with a tack I want back.",
+   "knock": "Is it a plank? If a plank's gone I'll get my boots. If it's not a plank I can't see what it'd be.",
+   "after": {
+    "t42": [
+     "Twenty good lengths. Look at the grain on that one. No, look. I'll wait."
+    ]
+   },
+   "service_line": "Papers are on the post by the steps. Second post. The first one's rotten.",
+   "hints": [
+    "East south east you've the drowned lakes, and a cave under the bank, which is no place for timber.",
+    "North north west there's a hole in the ground with no rail round it. No rail. I've written to nobody about it.",
+    "That leaning tower up north, three degrees more since spring. I put a string on it."
+   ]
+  },
+  "ilsabet": {
+   "name": "Ilsabet",
+   "title": "lamp girl",
+   "town": "stiltmoor",
+   "land": "gloomfen",
+   "service": "lamps",
+   "hello": "Oh. Hello. I'm Ilsabet. I do the... the lamps. Sorry, you were going past.",
+   "small": [
+    "The third one keeps going out, and I...",
+    "I like it when they're all lit and nobody's...",
+    "Mother Quill says speak up. So...",
+    "There's oil on my sleeve again. It doesn't...",
+    "Someone waved at me yesterday. I think it was at me, or...",
+    "The green glass is my favourite, only it's silly.",
+    "I was going to say something. About the fog.",
+    "It's nicer at night. Fewer, um."
+   ],
+   "waiting": "Is \"%s\"... did you? Never mind if...",
+   "knock": "Who is it? Is a lamp out? I'll just find my other...",
+   "after": {},
+   "service_line": "The green lamps go all the way. If you want to... I can show you.",
+   "hints": [
+    "South west, past the water, there's a row of old lamps. Nobody lights them. I'd quite like to.",
+    "There's a little shrine south. I put a candle there, once, when...",
+    "West of the big lakes, well, east of us, a bell. It rings and there's no... no one."
+   ]
+  },
+  "nib": {
+   "name": "Nib",
+   "title": "boy",
+   "town": "stiltmoor",
+   "land": "gloomfen",
+   "service": "none",
+   "hello": "I'm Nib. I'm ten. I caught an eel yesterday as long as this whole walkway, only it got away, only I've got the scale.",
+   "small": [
+    "It had teeth like fence posts. I saw them right up close.",
+    "I swam to Ferry Cross and back before breakfast. Mum doesn't know.",
+    "My uncle's a captain. He's got a ship in the fen. It's under it.",
+    "I've seen Miasmaw twice. Three times. It waved.",
+    "Gummer let me count all the planks. There's a million.",
+    "I can hold my breath till the lamps go out. All of them.",
+    "That eel's bigger now. I saw him this morning and he'd had something.",
+    "I wasn't in the water. That's rain. It only rained on my legs."
+   ],
+   "waiting": "You never did \"%s\". I could've done it. I did it last week, twice.",
+   "knock": "I'm not here. That wasn't me on the roof.",
+   "after": {},
+   "service_line": "I'll sell you the biggest scale in the world. Can't show you. It's too big.",
+   "hints": [
+    "There's a hole north of here that goes right down to the other side. I've been.",
+    "The leaning tower, north. I climbed it. To the top. With one hand.",
+    "A shrine south where a frog talks. It only talks to me, though."
+   ]
   }
  },
  "strangers": {
@@ -2461,6 +2640,96 @@
    {
     "mood": "proud",
     "line": "See that knuckle bone? Mine. I got it out in one piece."
+   }
+  ],
+  "stiltmoor": [
+   {
+    "mood": "busy",
+    "line": "Watch your step, I've a full bucket and no rail."
+   },
+   {
+    "mood": "busy",
+    "line": "Reeds to cut before the fog sits down."
+   },
+   {
+    "mood": "busy",
+    "line": "Can't chat, the smoke's gone out under the fish."
+   },
+   {
+    "mood": "friendly",
+    "line": "Keep to the boards with the green mark, they're sound."
+   },
+   {
+    "mood": "friendly",
+    "line": "You look perished. Stand by our stove pipe a minute."
+   },
+   {
+    "mood": "friendly",
+    "line": "If you smell peppermint, that's Quill, go the other way or you'll be dosed."
+   },
+   {
+    "mood": "friendly",
+    "line": "Mind the ladder, the fourth rung's gone."
+   },
+   {
+    "mood": "grumpy",
+    "line": "Mud on my clean step. My one clean step."
+   },
+   {
+    "mood": "grumpy",
+    "line": "Frogs all night and then you, stamping."
+   },
+   {
+    "mood": "grumpy",
+    "line": "Everything I own is damp. Everything."
+   },
+   {
+    "mood": "shy",
+    "line": "Sorry. I'll wait till you've crossed."
+   },
+   {
+    "mood": "shy",
+    "line": "I wasn't staring, I was, the boots."
+   },
+   {
+    "mood": "shy",
+    "line": "Good evening. Or is it still afternoon?"
+   },
+   {
+    "mood": "chatty",
+    "line": "My cousin put her washing out on Friday and took it in on Sunday wetter than it went out, and she was surprised, which surprised me."
+   },
+   {
+    "mood": "chatty",
+    "line": "We had a heron stand on our roof the whole of supper and my husband wouldn't eat with it listening."
+   },
+   {
+    "mood": "chatty",
+    "line": "I've got a rash just here, Quill says it's nettles, but I've not been near a nettle, so you tell me."
+   },
+   {
+    "mood": "bored",
+    "line": "Fog. Then more fog."
+   },
+   {
+    "mood": "bored",
+    "line": "I've been watching that bubble a while."
+   },
+   {
+    "mood": "worried",
+    "line": "The little one's not come in off the walk."
+   },
+   {
+    "mood": "worried",
+    "line": "That post wasn't leaning yesterday, was it?"
+   },
+   {
+    "mood": "proud",
+    "line": "Dry floor. All year. Ask anybody."
+   },
+   {
+    "mood": "proud",
+    "line": "That's my eel trap design they're all using."
    }
   ]
  },
@@ -3458,6 +3727,114 @@
      "That's yesterday's bread."
     ]
    ]
+  ],
+  "stiltmoor": [
+   [
+    [
+     "A",
+     "Quill's got you on the bitter stuff?"
+    ],
+    [
+     "B",
+     "Since Monday."
+    ],
+    [
+     "A",
+     "Is it working?"
+    ],
+    [
+     "B",
+     "I daren't say no."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Did you hear something last night?"
+    ],
+    [
+     "B",
+     "Sorrel."
+    ],
+    [
+     "A",
+     "Saying what?"
+    ],
+    [
+     "B",
+     "Sorry. To a bucket."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Gummer wants you."
+    ],
+    [
+     "B",
+     "Is it about planks?"
+    ],
+    [
+     "A",
+     "What do you think."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Deke nodded at me."
+    ],
+    [
+     "B",
+     "Nodded!"
+    ],
+    [
+     "A",
+     "I bought two eels."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Nib says he's seen a horse under the water."
+    ],
+    [
+     "B",
+     "Last week it was a cart."
+    ],
+    [
+     "A",
+     "Maybe it's the same cart. With a horse now."
+    ]
+   ],
+   [
+    [
+     "A",
+     "My boots won't dry."
+    ],
+    [
+     "B",
+     "Stuff them with moss."
+    ],
+    [
+     "A",
+     "The moss is wetter than the boots."
+    ]
+   ],
+   [
+    [
+     "A",
+     "Ilsabet said something today."
+    ],
+    [
+     "B",
+     "What?"
+    ],
+    [
+     "A",
+     "Couldn't hear. But she started."
+    ]
+   ]
   ]
  },
  "tasks": {
@@ -3465,7 +3842,7 @@
    {
     "id": "fc01",
     "text": "Them bush things keep frightening my sheep in the tall grass. Shift four of them. You'll know them when the bush moves.",
-    "from": "Hetty, shepherd",
+    "from": "Netta, shepherd",
     "type": "defeat",
     "target": "bramlet",
     "count": 4,
@@ -3593,7 +3970,7 @@
    {
     "id": "fc09",
     "text": "I've been thinking. If they won't leave off, I'll have one on my side. Bond a bush thing for me to look at.",
-    "from": "Hetty, shepherd",
+    "from": "Netta, shepherd",
     "type": "capture",
     "target": "bramlet",
     "count": 1,
@@ -4963,6 +5340,136 @@
      }
     }
    }
+  ],
+  "stiltmoor": [
+   {
+    "id": "sm01",
+    "text": "Blorps sitting on the landing again. Four, please, before somebody gets sneezed on.",
+    "from": "the landing keeper",
+    "type": "defeat",
+    "target": "blorp",
+    "count": 4,
+    "ground": "gf_stilt",
+    "level": 23,
+    "reward": {
+     "xp": 620,
+     "items": {
+      "salve": 5
+     }
+    }
+   },
+   {
+    "id": "sm02",
+    "text": "Bitter root wanted. Six. Washed, and by washed I mean washed.",
+    "from": "Mother Quill",
+    "type": "gather",
+    "target": "bitter_root",
+    "count": 6,
+    "ground": "",
+    "level": 22,
+    "reward": {
+     "xp": 560,
+     "items": {
+      "deep_salve": 2
+     }
+    }
+   },
+   {
+    "id": "sm03",
+    "text": "Whindles by the drying racks. Five of them. Mind your neck.",
+    "from": "a reed cutter",
+    "type": "defeat",
+    "target": "whindle",
+    "count": 5,
+    "ground": "gf_stilt",
+    "level": 25,
+    "reward": {
+     "xp": 700,
+     "items": {
+      "honey_comb": 5
+     }
+    }
+   },
+   {
+    "id": "sm04",
+    "text": "I want one Sluve, for swellings. Alive. Not in my good jar.",
+    "from": "Sorrel",
+    "type": "capture",
+    "target": "sluve",
+    "count": 1,
+    "ground": "gf_stilt",
+    "level": 24,
+    "reward": {
+     "xp": 700,
+     "items": {
+      "wake_draught": 2
+     }
+    }
+   },
+   {
+    "id": "sm05",
+    "text": "Resin for the plank ends. Eight lumps. Gummer. P.S. Lumps, not drips.",
+    "from": "Gummer",
+    "type": "gather",
+    "target": "resin",
+    "count": 8,
+    "ground": "",
+    "level": 22,
+    "reward": {
+     "xp": 540,
+     "items": {
+      "stone_carved": 3
+     }
+    }
+   },
+   {
+    "id": "sm06",
+    "text": "Mudpins pinching ankles under the third walk. Four to go.",
+    "from": "a woman with sore ankles",
+    "type": "defeat",
+    "target": "mudpin",
+    "count": 4,
+    "ground": "gf_stilt",
+    "level": 24,
+    "reward": {
+     "xp": 660,
+     "items": {
+      "clear_tonic": 3
+     }
+    }
+   },
+   {
+    "id": "sm07",
+    "text": "Somebody is picking at number six. It is a Mimbry. Get three. Don't answer them.",
+    "from": "Deke",
+    "type": "defeat",
+    "target": "mimbry",
+    "count": 3,
+    "ground": "gf_sunkrow",
+    "level": 25,
+    "reward": {
+     "xp": 720,
+     "items": {
+      "river_minnow": 8
+     }
+    }
+   },
+   {
+    "id": "sm08",
+    "text": "Glow mushrooms for the lamp shed, um, eight if you... please.",
+    "from": "Ilsabet",
+    "type": "gather",
+    "target": "glow_mushroom",
+    "count": 8,
+    "ground": "",
+    "level": 23,
+    "reward": {
+     "xp": 560,
+     "items": {
+      "resin": 5
+     }
+    }
+   }
   ]
  },
  "quests": [
@@ -6282,6 +6789,148 @@
    "main": false,
    "level": 24,
    "done": "You did it! I'd hug you but I'm mostly sunburn."
+  },
+  {
+   "id": "t40",
+   "name": "Three Good Tonics",
+   "giver": "quill",
+   "intro": "I'm low on tonic and half the walk's got the gripes. Fetch me venom sacs, don't squeeze them, and sweet berries, and you'll stir it yourself so you learn.",
+   "steps": [
+    {
+     "type": "gather",
+     "target": "venom_sac",
+     "count": 3,
+     "text": "Bring three venom sacs"
+    },
+    {
+     "type": "gather",
+     "target": "sweet_berry",
+     "count": 8,
+     "text": "Gather eight sweet berries"
+    },
+    {
+     "type": "craft",
+     "target": "clear_tonic",
+     "count": 3,
+     "text": "Brew three clear tonics"
+    }
+   ],
+   "reward": {
+    "xp": 1900,
+    "items": {
+     "deep_salve": 4,
+     "stone_carved": 4
+    }
+   },
+   "after": null,
+   "main": false,
+   "level": 23,
+   "done": "Good colour on that. Did you stir the way I said? Don't answer, I can tell you didn't."
+  },
+  {
+   "id": "t41",
+   "name": "Number Six",
+   "giver": "deke",
+   "intro": "Net's gone. My good one. Big lumpy things with fog round them out by Sunken Row. Snagrel. See off three. Bring fibre so I can patch what's left.",
+   "steps": [
+    {
+     "type": "defeat",
+     "target": "snagrel",
+     "count": 3,
+     "text": "See off three Snagrel"
+    },
+    {
+     "type": "gather",
+     "target": "fibre",
+     "count": 18,
+     "text": "Bring fibre to patch the net"
+    }
+   ],
+   "reward": {
+    "xp": 1900,
+    "items": {
+     "stone_runed": 2,
+     "river_minnow": 8
+    }
+   },
+   "after": null,
+   "main": false,
+   "level": 23,
+   "done": "Hm. Take that. Don't tell people I gave you anything."
+  },
+  {
+   "id": "t42",
+   "name": "Sound Timber",
+   "giver": "gummer",
+   "intro": "I've a run of nine planks gone soft by the Sleeping end. I want wood, and hardwood horn for pegs, and then you walk to Ferry Cross and see how theirs are holding.",
+   "steps": [
+    {
+     "type": "gather",
+     "target": "wood",
+     "count": 24,
+     "text": "Cut wood for new planks"
+    },
+    {
+     "type": "gather",
+     "target": "hardwood_horn",
+     "count": 3,
+     "text": "Bring hardwood horn for pegs"
+    },
+    {
+     "type": "place",
+     "target": "ferry_cross",
+     "count": 1,
+     "text": "Look over the boards at Ferry Cross"
+    }
+   ],
+   "reward": {
+    "xp": 2000,
+    "items": {
+     "stone_carved": 6,
+     "trail_stew": 4
+    }
+   },
+   "after": null,
+   "main": false,
+   "level": 24,
+   "done": "And theirs? Pine? Pine! Well, there you are, then. There you are."
+  },
+  {
+   "id": "t43",
+   "name": "Down the Sinkhole",
+   "giver": "quill",
+   "intro": "There's a moss that only grows down the sinkhole. You'll go, you'll wear something over your mouth, and you'll bring me mushrooms while you're out there.",
+   "steps": [
+    {
+     "type": "craft",
+     "target": "fen_mask",
+     "count": 1,
+     "text": "Make a fen mask"
+    },
+    {
+     "type": "place",
+     "target": "cave_sinkhole",
+     "count": 1,
+     "text": "Go down the Fen Sinkhole"
+    },
+    {
+     "type": "gather",
+     "target": "glow_mushroom",
+     "count": 10,
+     "text": "Bring ten glow mushrooms from the fen"
+    }
+   ],
+   "reward": {
+    "xp": 2900,
+    "items": {
+     "stone_runed": 3,
+     "venom_gland": 1
+    }
+   },
+   "after": "t40",
+   "main": false,
+   "level": 29,
+   "done": "All your fingers? Sit. You're having broth whether you like broth or not."
   }
  ]
 }

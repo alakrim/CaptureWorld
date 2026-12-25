@@ -974,7 +974,7 @@ func towns() -> void:
 	await boot(); calm(); var P: Dictionary = Game.P; var T: Towns = M.towns; var W: World = Game.world
 	Atlas.all()
 	for t in Towns.all():
-		for k: String in t.folk: ok(not Towns.person(k).is_empty(), t.id + " knows " + k)
+		for k: String in t.folk: ok(not Towns.person(k).is_empty(), t.id + " knows " + k); Folk.open(); ok(Folk.people.named.has(k), k + " has a face and clothes of their own")
 		for q in t.get("parts", []): ok(ResourceLoader.exists("res://assets/props/%s.glb" % q[0]), t.id + " part " + str(q[0]))
 		ok(Atlas.at(t.x, t.z).id == "town:" + t.id, t.id + " is a ground of its own"); ok(M.town_door(t.id).y > 0.5, t.id + " stands on dry land")
 		for z in Towns.words().tasks.get(t.id, []):

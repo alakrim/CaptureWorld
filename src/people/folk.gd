@@ -98,7 +98,8 @@ static func make(who: Variant) -> Node3D:
 	sk.set_meta("staff", "gear_staff" in r.get("wear", [])); sk.reset_bone_poses(); sk.set_bone_pose_scale(sk.find_bone("gape"), Vector3(0.6, 0.001, 0.6))
 	var mi := MeshInstance3D.new(); mi.name = "Body"; mi.mesh = dress(wear(r)); mi.skin = skin; sk.add_child(mi); mi.skeleton = NodePath(".."); mi.material_override = paint(r); mi.extra_cull_margin = 0.5
 	root.scale = Vector3.ONE * float(r.get("tall", 1.0)); root.set_meta("recipe", r); return root
-static func recipe(who: String) -> Dictionary: open(); return people.named.get(who, {})
+## Nobody goes about as a bare head: a name without a recipe gets the looks of a stranger, always the same ones.
+static func recipe(who: String) -> Dictionary: open(); return people.named[who] if people.named.has(who) else Strangers.make(str(Towns.by_id(Towns.person(who).get("town", "")).get("land", "verdant_vale")), absi(hash(who)) % 9973)
 
 ## Every joint that is not plain: [how much fuller it is, where it sits, how far its flesh is pushed].
 static func build(r: Dictionary) -> Dictionary:
