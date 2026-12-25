@@ -30,6 +30,8 @@ var _later: Array = []         # [time, callable]
 var _flash: OmniLight3D
 var _flash_e := 0.0
 var _has_ground := false
+var _rings: Array[MultiMeshInstance3D] = []      # the sprites, the ground marks and the footprints
+var _till: Array[float] = [0.0, 0.0, 0.0]        # when the last sprite of each ring is over: an empty ring is not drawn
 
 func _init() -> void: one = self
 func _ready() -> void:
@@ -47,6 +49,7 @@ func _ready() -> void:
 	_pmat = gm.duplicate() as ShaderMaterial; _pmat.set_shader_parameter("strength", 0.7); _pmat.render_priority = 0
 	var fp := MultiMeshInstance3D.new(); fp.multimesh = _pm; fp.material_override = _pmat; fp.custom_aabb = m.custom_aabb; fp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(fp)
 	for i in PRINTS: _clear(_pm, i)
+	_rings = [m, g, fp]; _till = [clock + 0.05, clock + 0.05, clock + 0.05]      # drawn once at the start, so that the shaders are ready before the first fight
 	if Game.quality > 0: _flash = OmniLight3D.new(); _flash.omni_range = 9.0; _flash.light_energy = 0.0; _flash.visible = false; add_child(_flash)
 
 func _clear(m: MultiMesh, i: int) -> void: m.set_instance_transform(i, Transform3D(Basis(Vector3.ZERO, Vector3(0, 0, -99), Vector3(0.01, 0, 0)), Vector3.ZERO)); m.set_instance_color(i, Color.BLACK); m.set_instance_custom_data(i, Color.BLACK)
@@ -55,8 +58,12 @@ func put(sprite: int, p: Vector3, v: Vector3, life: float, s0: float, s1: float,
 	if not on: return
 	var drape := sprite >= FLAT and sprite < ALONG and maxf(s0, s1) > 0.5 and p.y - maxf(Game.world.height_at(p.x, p.z), 0.0) < 0.45; var m := _gm if drape else _mm; var i := _gi if drape else _i
 	m.set_instance_transform(i, Transform3D(Basis(v, Vector3(s0, s1, clock + delay), Vector3(life, grav, drag)), p)); m.set_instance_color(i, Color(c.r, c.g, c.b, add)); m.set_instance_custom_data(i, Color(sprite, spin, stretch, angle))
+	_hold(1 if drape else 0, clock + delay + life)
 	if drape: _gi = (_gi + 1) % GROUND
 	else: _i = (_i + 1) % _cap
+## Keeps a ring drawn until `until` at least.
+func _hold(k: int, until: float) -> void:
+	_till[k] = maxf(_till[k], until); _rings[k].visible = true
 func count(n: float) -> int: return maxi(1, int(ceil(n * _rich)))
 func seen(p: Vector3, far := 95.0) -> bool:
 	if not on: return false
@@ -69,6 +76,7 @@ func _process(dt: float) -> void:
 	if on:
 		_mat.set_shader_parameter("now", clock); _gmat.set_shader_parameter("now", clock); _pmat.set_shader_parameter("now", clock)
 		if not _has_ground and Game.world._tex.has("height"): _has_ground = true; _gmat.set_shader_parameter("height_tex", Game.world._tex.height); _pmat.set_shader_parameter("height_tex", Game.world._tex.height)
+		for k in 3: if _rings[k].visible and clock >= _till[k]: _rings[k].visible = false
 		if _flash and _flash.visible: _flash_e = maxf(0.0, _flash_e - dt * 9.0); _flash.light_energy = _flash_e; _flash.visible = _flash_e > 0.0
 	if not _later.is_empty():
 		for q in _later.duplicate(): if clock >= q[0]: _later.erase(q); if q[1].is_valid(): q[1].call()
@@ -78,6 +86,7 @@ func _process(dt: float) -> void:
 # Large clock values lose precision in the shader, so it starts over now and then.
 func _rewind() -> void:
 	clock = 1.0; if not on: return
+	_till = [0.0, 0.0, 0.0]
 	for i in _cap: _clear(_mm, i)
 	for i in GROUND: _clear(_gm, i)
 	for i in PRINTS: _clear(_pm, i)
@@ -257,7 +266,7 @@ func _print(p: Vector3, d: Vector3, size: float, kind: String) -> void:
 	_foot = -_foot; var at := p + Vector3(-d.z, 0, d.x) * 0.11 * size * _foot; at.y = Game.world.height_at(at.x, at.z) + 0.02
 	var c := Color("#8ba2c8") if kind == "snow" else Color("#a8763f")
 	var sz := 0.10 * size
-	_pm.set_instance_transform(_pi, Transform3D(Basis(Vector3.ZERO, Vector3(sz, sz, clock), Vector3(16.0, 0, 0)), at)); _pm.set_instance_color(_pi, Color(c.r, c.g, c.b, 0.0)); _pm.set_instance_custom_data(_pi, Color(FLAT + DOT, 0.0, 1.7, atan2(-d.x, -d.z))); _pi = (_pi + 1) % PRINTS
+	_pm.set_instance_transform(_pi, Transform3D(Basis(Vector3.ZERO, Vector3(sz, sz, clock), Vector3(16.0, 0, 0)), at)); _pm.set_instance_color(_pi, Color(c.r, c.g, c.b, 0.0)); _pm.set_instance_custom_data(_pi, Color(FLAT + DOT, 0.0, 1.7, atan2(-d.x, -d.z))); _hold(2, clock + 16.0); _pi = (_pi + 1) % PRINTS
 
 ## Rings that spread from whoever swims there.
 func ripple(p: Vector3, sz: float) -> void:

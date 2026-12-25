@@ -130,7 +130,8 @@ func spawn(id: String, level: int, p: Vector3, herd := 0, echo := false) -> Beas
 	var b := Beast.new(); b.echo = echo; b.nid = _next; _next += 1; b.herd = herd; add_child(b); p.y = Game.world.height_at(p.x, p.z); b.setup(Rules.new_beast(id, level, rng), Beast.WILD, p); if echo: b.data.hp = b.max_hp()
 	b.fell.connect(_on_fell); beasts.append(b); if b.loco == "flying" and rng.randf() < 0.6: b.alt = rng.randf_range(8, 18); b.alt_goal = b.alt; b.state = "wander"; b.goal = p + Vector3(rng.randf_range(-40, 40), 0, rng.randf_range(-40, 40)); b._st = 8.0
 	return b
-func try_spawn(around: Vector3, first := false) -> int:
+## `later` puts the herd on the waiting list instead: one of them comes into the world each frame.
+func try_spawn(around: Vector3, first := false, later := false) -> int:
 	var W: World = Game.world; var a := rng.randf() * TAU; var dir := Vector3(cos(a), 0, sin(a)); var cam := W.get_viewport().get_camera_3d(); var unseen := cam != null and dir.dot(-cam.global_basis.z) < 0.2
 	var r := rng.randf_range(26.0 if unseen or first else SPAWN_MIN, SPAWN_MAX if not first else 80.0); var p := around + dir * r
 	if absf(p.x) > 1580 or absf(p.z) > 1580: return 0
@@ -154,22 +155,41 @@ func try_spawn(around: Vector3, first := false) -> int:
 	for i in n:
 		var q: Vector3 = p + Vector3(rng.randf_range(-1, 1), 0, rng.randf_range(-1, 1)) * (1.5 + d.visual.size * 1.6) * (1.0 if i else 0.0); var hh := W.height_at(q.x, q.z)
 		if (hh < -0.8) != water or W.site_near(q, 30.0) == "hearthwall" or Towns.inside(q, 4.0): continue
-		spawn(id, maxi(1, lv - (rng.randi_range(0, 2) if i else 0)), q, _herd if n > 1 else 0)
+		var kin := [id, maxi(1, lv - (rng.randi_range(0, 2) if i else 0)), q, _herd if n > 1 else 0]
+		if later: _born.append(kin)
+		else: spawn(kin[0], kin[1], kin[2], kin[3])
 	return n
+## The check every 0.6 s, a little of it each frame: first who has strayed too far, then round one Warden after another.
+var _born: Array = []         # herd members waiting to come into the world
+var _round: Array = []        # Wardens this round has still to look after
+var _strays := -1             # next beast to be looked at for leaving, -1 when that is done
+const PER_FRAME := 8
 func _process(dt: float) -> void:
 	_t -= dt
 	for q in baits.duplicate():
 		q.t -= dt
 		if q.t <= 0.0: eat_bait(q)
 		elif q.has("left") and Net.is_authority(): _call_rare(q, dt)
-	if _t > 0.0: return
-	_t = 0.6; beasts = beasts.filter(func(b): return is_instance_valid(b)); var ps := people()
-	if not Net.is_authority() or quiet: return
-	for b in beasts:
-		if b.kind != Beast.WILD or b.echo or b.bonding: continue
-		var q := nearest_person(b.global_position); if q == null or q.global_position.distance_to(b.global_position) > DESPAWN: b.queue_free()
-	for q in ps: var c := near(q.global_position, 130.0).filter(func(b): return b.kind == Beast.WILD).size(); if c < maxi(4, MAX[Game.quality] - missing(q.global_position)): try_spawn(q.global_position)
-	if rng.randf() < 0.05: for id in Game.P.abundance.keys(): Game.P.abundance[id] = move_toward(float(Game.P.abundance[id]), 1.0, 0.01)
+	if _t <= 0.0:
+		_t = 0.6; beasts = beasts.filter(func(b): return is_instance_valid(b))
+		if not Net.is_authority() or quiet: _born.clear(); _round.clear(); _strays = -1; return
+		_round = people(); _strays = 0
+		if rng.randf() < 0.05: for id in Game.P.abundance.keys(): Game.P.abundance[id] = move_toward(float(Game.P.abundance[id]), 1.0, 0.01)
+		return
+	if _strays >= 0:
+		for i in range(_strays, mini(_strays + PER_FRAME, beasts.size())):
+			var b := beasts[i]
+			if not is_instance_valid(b) or b.kind != Beast.WILD or b.echo or b.bonding: continue
+			var q := nearest_person(b.global_position); if q == null or q.global_position.distance_to(b.global_position) > DESPAWN: b.queue_free()
+		_strays += PER_FRAME
+		if _strays >= beasts.size(): _strays = -1
+	elif not _born.is_empty():
+		if quiet: _born.clear(); return
+		var k: Array = _born.pop_front(); spawn(k[0], k[1], k[2], k[3])
+	elif not _round.is_empty():
+		var q: Node3D = _round.pop_back()
+		if quiet or not is_instance_valid(q): return
+		var c := near(q.global_position, 130.0).filter(func(b): return b.kind == Beast.WILD).size(); if c < maxi(4, MAX[Game.quality] - missing(q.global_position)): try_spawn(q.global_position, false, true)
 func _on_fell(b: Beast, by: Beast) -> void:
 	if b.kind == Beast.WILD and not b.echo and not b.trial: hunted(b.global_position)
 	Game.world.main.beast_fell(b, by)

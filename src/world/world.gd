@@ -37,6 +37,7 @@ var props_raw: PackedByteArray
 var props_idx: PackedInt32Array
 var types: Array = []
 var focus := Vector3(0, 0, 360)
+var shader_pos := Vector3(0, 0, 360)      # where the shaders take the Warden to be (the lens of a moment may lend it to another)
 var env: Environment
 var sun: DirectionalLight3D
 var sky_mat: ShaderMaterial
@@ -50,6 +51,7 @@ var _water_mat: ShaderMaterial
 var pool_mat: ShaderMaterial   # the same water at the level of the pools under the falls
 var _chunks: Array = []
 var _lod: PackedByteArray
+var ground: Packs              # the land's tiles, put together
 var _grids: Array[Mesh] = []
 var _near := {}               # chunk -> {node, props:[{i,type,pos,scale,rot,mm,mi}]}
 var _far := {}
@@ -85,6 +87,31 @@ const DUST := {"verdant_vale": "#cfd6a4", "whisperwood": "#b9b98e", "mirror_lake
 func dust_color(p: Vector3) -> Color: return Color(DUST.get(biome_at(p.x, p.z), "#d6ccac"))
 var _aux: Image
 var _shore: Image             # metres to open water * 16
+var _rock: Image              # for its alpha: where heather lies
+## Whether grass (1) or heather (2) may stand anywhere on a square of ground, by the same paint and water the grass
+## shader reads, and generously; 4 is always set, so that the answer is never 0.
+func turf(x: float, z: float, span: float) -> int:
+	if _aux == null or _shore == null: return 7
+	var w := _aux.get_width(); var k := float(w) / (HALF * 2.0); var most := 0.0
+	for j in range(maxi(int((z - 1.0 + HALF) * k) - 1, 0), mini(int((z + span + 1.0 + HALF) * k) + 1, w - 1) + 1):
+		for i in range(maxi(int((x - 1.0 + HALF) * k) - 1, 0), mini(int((x + span + 1.0 + HALF) * k) + 1, w - 1) + 1): most = maxf(most, _aux.get_pixel(i, j).r)
+	var bank := false; var n := _shore.get_width(); var s := float(n) / (HALF * 2.0)
+	for j in range(maxi(int((z - 1.0 + HALF) * s) - 1, 0), mini(int((z + span + 1.0 + HALF) * s) + 1, n - 1) + 1):
+		for i in range(maxi(int((x - 1.0 + HALF) * s) - 1, 0), mini(int((x + span + 1.0 + HALF) * s) + 1, n - 1) + 1):
+			if _shore.get_pixel(i, j).r * 15.94 < 16.0: bank = true
+	if bank:      # turf comes down to the water only on low ground
+		var lowest := INF; var high := -INF
+		for j in int(span / 2.0) + 2:
+			for i in int(span / 2.0) + 2: var h := _land(x - 1.0 + i * 2.0, z - 1.0 + j * 2.0); lowest = minf(lowest, h); high = maxf(high, h)
+		bank = high > 0.2 and lowest < 5.2
+	var heather: bool = _rock != null and most >= 0.02 or bank
+	if heather:
+		var any := false; var r := _rock.get_width(); var q := float(r) / (HALF * 2.0)
+		for j in range(maxi(int((z + HALF) * q) - 1, 0), mini(int((z + span + HALF) * q) + 1, r - 1) + 1):
+			for i in range(maxi(int((x + HALF) * q) - 1, 0), mini(int((x + span + HALF) * q) + 1, r - 1) + 1):
+				if _rock.get_pixel(i, j).a > 0.1: any = true
+		heather = any
+	return 4 + (1 if most >= 0.05 or bank else 0) + (2 if heather else 0)
 ## How worn the ground is: 0 meadow, 1 middle of a path.
 func trodden(x: float, z: float) -> float:
 	if x > Caves.EAST: return 0.42
@@ -252,6 +279,7 @@ func _ready() -> void:
 	for n in ["ground", "normal", "aux", "rock", "shore", "wood"]:
 		var im := Image.new(); im.load_png_from_buffer(FileAccess.get_file_as_bytes("res://assets/world/%s.bin" % n)); if n == "aux": _aux = im.duplicate(); _aux.convert(Image.FORMAT_RGB565)     # read for one value only: half the memory
 		if n == "shore": _shore = im.duplicate()
+		if n == "rock": _rock = im.duplicate(); _rock.convert(Image.FORMAT_LA8)     # only its alpha is asked for
 		if n == "normal": im.convert(Image.FORMAT_RG8)
 		im.generate_mipmaps(); _tex[n] = ImageTexture.create_from_image(im)
 	for n in ["rockp", "groundp", "clouds"]:
@@ -262,12 +290,11 @@ func _ready() -> void:
 	for s in [2, 4, 8, 16]: _grids.append(_grid(s))
 	for s in [8, 16]: _super_mesh.append(_grid(s, 256.0))
 	_lod.resize(NC * NC); _lod.fill(255)
+	ground = Packs.new(); add_child(ground)
 	for c in NC * NC:
-		var m := MeshInstance3D.new(); m.position = Vector3((c % NC) * CHUNK - HALF, 0, (c / NC) * CHUNK - HALF); m.material_override = _terrain_mat; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var lo := 999.0; var hi := -99.0
-		for a in 9: for b in 9: var v := _h((c % NC) * 32 + a * 4, (c / NC) * 32 + b * 4); lo = minf(lo, v); hi = maxf(hi, v)
-		if hi < -16.0: _chunks.append(null); m.free(); continue
-		m.custom_aabb = AABB(Vector3(0, lo - 14, 0), Vector3(CHUNK, hi - lo + 24, CHUNK)); add_child(m); _chunks.append(m)
+		for i in 9: for j in 9: var v := _h((c % NC) * 32 + i * 4, (c / NC) * 32 + j * 4); lo = minf(lo, v); hi = maxf(hi, v)
+		_chunks.append(Vector2(lo - 14.0, hi + 10.0) if hi >= -16.0 else null)
 	_merge_far()
 	var falls := PackedVector4Array(); for q in meta.pools: if falls.size() < 3 and Towns.by_id(q.id).is_empty(): falls.append(Vector4(q.x, q.z, q.r, q.y))
 	var stone := PackedVector4Array(); for t in Towns.all(): if t.has("paved") and stone.size() < 4: stone.append(Vector4(t.x, t.z, float(t.r) + 6.0, float(t.paved) if t.paved is float else 0.0))
@@ -283,13 +310,22 @@ func _ready() -> void:
 func _merge_far() -> void:
 	_slod.resize(169); _slod.fill(255)
 	for s in 169:
-		var box := AABB(); var any := false
+		var span := Vector2(INF, -INF)
 		for q in 16:
 			var x: int = (s % 13) * 4 + q % 4; var z: int = (s / 13) * 4 + q / 4
 			if x >= NC or z >= NC or _chunks[z * NC + x] == null: continue
-			var b: AABB = _chunks[z * NC + x].custom_aabb; b.position += _chunks[z * NC + x].position; box = box.merge(b) if any else b; any = true
-		if not any: _super.append(null); continue
-		var m := MeshInstance3D.new(); m.position = Vector3((s % 13) * 256.0 - HALF, 0, (s / 13) * 256.0 - HALF); m.material_override = _terrain_mat; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; box.position -= m.position; m.custom_aabb = box; m.visible = false; add_child(m); _super.append(m)
+			span.x = minf(span.x, _chunks[z * NC + x].x); span.y = maxf(span.y, _chunks[z * NC + x].y)
+		_super.append(span if span.x < INF else null)
+## The land is one pack for each fineness: a tile is one copy of a flat grid, which the shader lifts.
+func _lay_ground() -> void:
+	ground.clear()
+	for s in 169:
+		if _super[s] != null and _slod[s] < 9: _lay(ground.pack("super%d" % _slod[s], _super_mesh[_slod[s]], _terrain_mat), s, s % 13, s / 13, 256.0, _super[s])
+	for c in NC * NC:
+		if _chunks[c] != null and _lod[c] < 9: _lay(ground.pack("tile%d" % _lod[c], _grids[_lod[c]], _terrain_mat), c, c % NC, c / NC, CHUNK, _chunks[c])
+func _lay(p: Packs.Pack, id: int, i: int, j: int, size: float, span: Vector2) -> void:
+	var x := i * size - HALF; var z := j * size - HALF
+	ground.put(p, id, Vector2(x + size * 0.5, z + size * 0.5), size * 0.7072, span.x, span.y, PackedFloat32Array([1, 0, 0, x, 0, 1, 0, 0, 0, 0, 1, z]))
 func _mat(n: String) -> ShaderMaterial:
 	var m := ShaderMaterial.new(); m.shader = load("res://shaders/%s.gdshader" % n)
 	for k in _tex: m.set_shader_parameter(k + "_tex", _tex[k])
@@ -486,59 +522,146 @@ func _build_weather() -> void:
 func update_focus(p: Vector3) -> void:
 	focus = p
 	if headless: return
-	RenderingServer.global_shader_parameter_set("player_pos", p)
+	RenderingServer.global_shader_parameter_set("player_pos", p); shader_pos = p
 	_water.position = Vector3(snappedf(p.x, 40), 0, snappedf(p.z, 40))
 	for k in _fx: _fx[k].global_position = p + Vector3(0, 13.0 if k != "motes" else 2.5, 0)
-	if p.distance_squared_to(_last) > 64.0: _last = p; _stream()
+	if p.distance_squared_to(_last) > 64.0:
+		var jumped := p.distance_squared_to(_last) > 1600.0      # a door, an altar, a new start
+		_last = p; _stream()
+		if jumped: stream_all()
 func _stream() -> void:
-	var K: float = [0.7, 1.0, 1.4][Game.quality]
+	var K: float = [0.7, 1.0, 1.4][Game.quality]; var relay := false
 	for s in 169:
 		if _super[s] == null: continue
 		var e := maxf(absf((s % 13 + 0.5) * 256.0 - HALF - focus.x), absf((s / 13 + 0.5) * 256.0 - HALF - focus.z)) - 96.0; var l := 9 if e < 230.0 * K else (0 if e < 480.0 * K else 1)
-		if l != _slod[s]:
-			_slod[s] = l; _super[s].visible = l < 9
-			if l < 9: _super[s].mesh = _super_mesh[l]
+		if l != _slod[s]: _slod[s] = l; relay = true
 	for c in NC * NC:
 		if _chunks[c] == null: continue
 		var big: bool = _slod[(c / NC / 4) * 13 + (c % NC) / 4] < 9
-		if _chunks[c].visible == big: _chunks[c].visible = not big
-		if big: continue
+		if big:
+			if _lod[c] != 9: _lod[c] = 9; relay = true
+			continue
 		var d := maxf(absf((c % NC + 0.5) * CHUNK - HALF - focus.x), absf((c / NC + 0.5) * CHUNK - HALF - focus.z))
 		var l := 0 if d < 110 * K else (1 if d < 230 * K else (2 if d < 480 * K else 3))
 		# from inside Hearthwall's walls the land behind the houses is half hidden: the next coarser grid serves
 		if l == 0 and Vector2(focus.x, focus.z - 360.0).length() < 40.0 and Vector2(maxf(0.0, absf((c % NC + 0.5) * CHUNK - HALF) - CHUNK * 0.5), maxf(0.0, absf((c / NC + 0.5) * CHUNK - HALF - 360.0) - CHUNK * 0.5)).length() > 20.0: l = 1
-		if l != _lod[c]: _lod[c] = l; _chunks[c].mesh = _grids[l]
-	var want := {}; var r := int(ceil((NEAR + 10) / CHUNK)); var cx := int((focus.x + HALF) / CHUNK); var cz := int((focus.z + HALF) / CHUNK)
-	for j in range(cz - r, cz + r + 1): for i in range(cx - r, cx + r + 1): if i >= 0 and j >= 0 and i < NC and j < NC and Vector2(maxf(0.0, absf((i + 0.5) * CHUNK - HALF - focus.x) - CHUNK * 0.5), maxf(0.0, absf((j + 0.5) * CHUNK - HALF - focus.z) - CHUNK * 0.5)).length() < NEAR + 10.0: want[j * NC + i] = true
-	for c in _near.keys(): if not want.has(c): _near[c].node.queue_free(); _near.erase(c)
-	for c in want: if not _near.has(c): _near[c] = _make_props([c], false)
-	var fw := {}; var F: float = prop_mat("far").get_shader_parameter("far_limit"); var sc := 256.0; var fr := int(ceil(F / sc)); var fx := int((focus.x + HALF) / sc); var fz := int((focus.z + HALF) / sc)
-	for j in range(fz - fr, fz + fr + 1): for i in range(fx - fr, fx + fr + 1): if i >= 0 and j >= 0 and i < 13 and j < 13 and Vector2((i + .5) * sc - HALF - focus.x, (j + .5) * sc - HALF - focus.z).length() < F + 180: fw[j * 13 + i] = true
-	for c in _far.keys(): if not fw.has(c): _far[c].node.queue_free(); _far.erase(c)
-	for c in fw:
-		if _far.has(c): continue
+		if l != _lod[c]: _lod[c] = l; relay = true
+	if relay: _lay_ground()
+	# what is to be seen now, and what is made ready a little further out, so that nothing is seen to appear
+	var want := {}; var ahead := {}; var R := NEAR + 10.0 + LEAD; var r := int(ceil(R / CHUNK)); var cx := int((focus.x + HALF) / CHUNK); var cz := int((focus.z + HALF) / CHUNK)
+	for j in range(cz - r, cz + r + 1):
+		for i in range(cx - r, cx + r + 1):
+			if i < 0 or j < 0 or i >= NC or j >= NC: continue
+			var d := Vector2(maxf(0.0, absf((i + 0.5) * CHUNK - HALF - focus.x) - CHUNK * 0.5), maxf(0.0, absf((j + 0.5) * CHUNK - HALF - focus.z) - CHUNK * 0.5)).length()
+			if d < R: ahead[j * NC + i] = d
+			if d < NEAR + 10.0: want[j * NC + i] = true
+	_bring(_near, ahead, want, false)
+	var fw := {}; var fa := {}; var F: float = prop_mat("far").get_shader_parameter("far_limit"); var sc := 256.0; var fr := int(ceil((F + 180 + LEAD) / sc)); var fx := int((focus.x + HALF) / sc); var fz := int((focus.z + HALF) / sc)
+	for j in range(fz - fr, fz + fr + 1):
+		for i in range(fx - fr, fx + fr + 1):
+			if i < 0 or j < 0 or i >= 13 or j >= 13: continue
+			var d := Vector2((i + .5) * sc - HALF - focus.x, (j + .5) * sc - HALF - focus.z).length()
+			if d < F + 180 + LEAD: fa[j * 13 + i] = d
+			if d < F + 180: fw[j * 13 + i] = true
+	_bring(_far, fa, fw, true)
+	_jobs.sort_custom(func(u, v): return u.d > v.d)      # the nearest last: it is taken first
+
+## Land arrives quietly: what is missing is written down and made a piece at a time, a little each frame.
+const LEAD := 48.0            # how much further out than it is seen a tile is made
+const PIECE_USEC := 1000      # what a frame spends on it, one piece at least
+var _jobs: Array = []         # {key, far, d, todo, at, by, all, node}
+func _bring(have: Dictionary, ahead: Dictionary, want: Dictionary, far: bool) -> void:
+	for c in have.keys():
+		if not ahead.has(c): have[c].node.queue_free(); have.erase(c)
+		else: have[c].node.visible = want.has(c)
+	var coming := {}
+	for j in _jobs.duplicate():
+		if j.far != far: continue
+		if not ahead.has(j.key):
+			if j.node: j.node.queue_free()
+			_jobs.erase(j)
+		else: j.d = ahead[j.key]; j.show = want.has(j.key); coming[j.key] = true
+	for c in ahead:
+		if have.has(c) or coming.has(c): continue
 		var cs := []
-		for b in 4: for a in 4: var X: int = (c % 13) * 4 + a; var Z: int = (c / 13) * 4 + b; if X < NC and Z < NC: cs.append(Z * NC + X)
-		_far[c] = _make_props(cs, true)
-func _make_props(cs: Array, far: bool) -> Dictionary:
-	var node := Node3D.new(); add_child(node); var by := {}; var all := []
+		if far:
+			for b in 4: for a in 4: var X: int = (c % 13) * 4 + a; var Z: int = (c / 13) * 4 + b; if X < NC and Z < NC: cs.append(Z * NC + X)
+		else: cs = [c]
+		var job := _job(c, cs, far); job.d = ahead[c]; job.show = want.has(c); _jobs.append(job)
+
+## How many tiles that should be in sight are not there yet (the walk in tools/perf.sh counts them).
+func late() -> int: return _jobs.filter(func(j): return j.show).size()
+## Makes pieces of the waiting land until the frame's share of time is used up.
+func stream_step(_dt := 0.0) -> void:
+	var t0 := Time.get_ticks_usec()
+	while not _jobs.is_empty():
+		var j: Dictionary = _jobs.back()
+		if _piece(j):
+			_jobs.pop_back(); j.node.visible = j.show
+			(_far if j.far else _near)[j.key] = {"node": j.node, "props": j.all}
+		if Time.get_ticks_usec() - t0 >= PIECE_USEC: return
+## Everything waiting, at once: after a jump the picture is dark anyway.
+func stream_all() -> void:
+	while not _jobs.is_empty():
+		var j: Dictionary = _jobs.pop_back()
+		while not _piece(j): pass
+		j.node.visible = j.show; (_far if j.far else _near)[j.key] = {"node": j.node, "props": j.all}
+
+func _job(key: int, cs: Array, far: bool) -> Dictionary:
+	var todo: Array = []
 	for c in cs:
-		for q in chunk_props(c):
-			if far and not q.type in HAS_FAR and not q.type in MIDWAY and not (q.type in ["bush", "rock_b", "rock_c"] and biome_at(q.pos.x, q.pos.z) in DRESSED): continue
-			var t: String = q.type
-			# three habits of oak, one to each stretch of country: variety without another draw call in a tile
-			if t == "oak": t = ["oak", "oak_b", "oak_c"][(int((q.pos.x + HALF) / 256.0) + 2 * int((q.pos.z + HALF) / 256.0)) % 3]
-			if REGIONAL.has(t):
-				var alt: Array = REGIONAL[t].get(biome_at(q.pos.x, q.pos.z), []); if not alt.is_empty(): t = alt[q.i % alt.size()]
-			if not far: _litter(q, by)
-			if not by.has(t): by[t] = []
-			by[t].append(q); all.append(q)
-		if not far: _lip(c, by); _poles(c, by); _roots(c, by)
-	for t in by:
-		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = prop_mesh(t + "_far" if far and ResourceLoader.exists("res://assets/props/%s_far.glb" % t) else t); mm.instance_count = by[t].size()
-		for i in by[t].size(): var q: Dictionary = by[t][i]; q["mm"] = mm; q["mi"] = i; mm.set_instance_transform(i, _xf(q))
-		var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.material_override = prop_mat("fbush" if far and (t in BUSHY or t in MIDWAY) else (("rock" if t.begins_with("rock_") else "") + ("far" if far else ("small" if t in SMALL and not t in MIDWAY and not (t in BUSHY and biome_at(by[t][0].pos.x, by[t][0].pos.z) in DRESSED) else "near")) + ("_still" if not t.begins_with("rock_") and _stony(t) else ""))); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if far or t in ["fern", "reeds", "flowerpatch", "drytuft", "scree", "marram", "moorgrass", "glowfrond", "drift"] or (Game.quality == 0 and t in SMALL) else GeometryInstance3D.SHADOW_CASTING_SETTING_ON; node.add_child(mi); watch(mi)
-	return {"node": node, "props": all}
+		todo.append(["things", c])
+		if not far: todo.append(["lip", c]); todo.append(["poles", c]); todo.append(["roots", c])
+	todo.append(["sort", 0])
+	return {"key": key, "far": far, "todo": todo, "at": 0, "by": {}, "all": [], "node": null, "d": 0.0, "show": true}
+## One step of making a tile. True when the tile is complete.
+func _piece(j: Dictionary) -> bool:
+	var step: Array = j.todo[j.at]; j.at += 1; var by: Dictionary = j.by
+	match step[0]:
+		"things": _things(step[1], j.far, by, j.all)
+		"lip": _lip(step[1], by)
+		"poles": _poles(step[1], by)
+		"roots": _roots(step[1], by)
+		"sort":      # now the kinds are known: each loads its model, then stands up its copies, one piece apiece
+			j.node = Node3D.new(); j.node.visible = false; add_child(j.node)
+			for t in by:
+				var shape := _shape(t, j.far)
+				if not _meshes.has(shape): j.todo.append(["load", shape])
+				j.todo.append(["stand", t])
+		"load": _has_cards(prop_mesh(step[1]))
+		"stand": _stand(j.node, step[1], by[step[1]], j.far)
+	if j.at < j.todo.size(): return false
+	for q in j.all: if Game.P.harvest.has(str(q.i)): q.mm.set_instance_transform(q.mi, _xf(q))      # gathered while it was in the making
+	return true
+
+func _things(c: int, far: bool, by: Dictionary, all: Array) -> void:
+	for q in chunk_props(c):
+		if far and not q.type in HAS_FAR and not q.type in MIDWAY and not (q.type in ["bush", "rock_b", "rock_c"] and biome_at(q.pos.x, q.pos.z) in DRESSED): continue
+		var t: String = q.type
+		# three habits of oak, one to each stretch of country: variety without another draw call in a tile
+		if t == "oak": t = ["oak", "oak_b", "oak_c"][(int((q.pos.x + HALF) / 256.0) + 2 * int((q.pos.z + HALF) / 256.0)) % 3]
+		if REGIONAL.has(t):
+			var alt: Array = REGIONAL[t].get(biome_at(q.pos.x, q.pos.z), []); if not alt.is_empty(): t = alt[q.i % alt.size()]
+		if not far: _litter(q, by)
+		if not by.has(t): by[t] = []
+		by[t].append(q); all.append(q)
+var _far_shapes := {}         # kind -> the name of its model for the middle distance
+func _shape(t: String, far: bool) -> String:
+	if not far: return t
+	if not _far_shapes.has(t): _far_shapes[t] = t + "_far" if ResourceLoader.exists("res://assets/props/%s_far.glb" % t) else t
+	return _far_shapes[t]
+func _stand(node: Node3D, t: String, L: Array, far: bool) -> void:
+	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = prop_mesh(_shape(t, far)); mm.instance_count = L.size()
+	for i in L.size(): var q: Dictionary = L[i]; q["mm"] = mm; q["mi"] = i; mm.set_instance_transform(i, _xf(q))
+	var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.material_override = prop_mat("fbush" if far and (t in BUSHY or t in MIDWAY) else (("rock" if t.begins_with("rock_") else "") + ("far" if far else ("small" if t in SMALL and not t in MIDWAY and not (t in BUSHY and biome_at(L[0].pos.x, L[0].pos.z) in DRESSED) else "near")) + ("_still" if not t.begins_with("rock_") and _stony(t) else ""))); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if far or t in ["fern", "reeds", "flowerpatch", "drytuft", "scree", "marram", "moorgrass", "glowfrond", "drift"] or (Game.quality == 0 and t in SMALL) else GeometryInstance3D.SHADOW_CASTING_SETTING_ON; node.add_child(mi); watch(mi)
+## Is the land of this name anywhere on the tile?
+func _has_land(c: int, land: String) -> bool:
+	var want: int = meta.biomes.find(land)
+	var i0 := (c % NC) * 8; var j0 := (c / NC) * 8      # the chart of the lands has a square every 8 m
+	for j in range(j0, mini(j0 + 9, 401)):
+		for i in range(i0, mini(i0 + 9, 401)):
+			if biome_raw[j * 401 + i] == want: return true
+	return false
 ## Stone and crystal never lean with the wind.
 func _stony(t: String) -> bool:
 	for k in ["crystal", "coral", "cactus", "oreknob", "vent", "rock", "basalt", "shells", "driftwood", "charred", "deadtree", "bones", "charstump", "slabs", "mossroot", "moonstone", "mossstump", "slate", "fulgurite", "snowmound", "cairn", "scree", "fancoral", "geode", "menhir", "drift", "icespire", "pathroot"]:
@@ -546,6 +669,7 @@ func _stony(t: String) -> bool:
 	return false
 ## Poles with red cloth stand beside the roads over the snow, so that the way is never lost.
 func _poles(c: int, by: Dictionary) -> void:
+	if not _has_land(c, "frostveil"): return
 	var x0 := (c % NC) * CHUNK - HALF; var z0 := (c / NC) * CHUNK - HALF
 	for j in 5:
 		for i in 5:
@@ -559,6 +683,7 @@ func _poles(c: int, by: Dictionary) -> void:
 				break
 ## Mossy roots of the old trees lie across the ways through the wood.
 func _roots(c: int, by: Dictionary) -> void:
+	if not _has_land(c, "whisperwood"): return
 	var x0 := (c % NC) * CHUNK - HALF; var z0 := (c / NC) * CHUNK - HALF
 	for j in 3:
 		for i in 3:
@@ -614,6 +739,7 @@ func _xf(q: Dictionary) -> Transform3D:
 	if Game.P.harvest.has(str(q.i)): return Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), q.pos - Vector3(0, 40, 0))
 	return Transform3D(Basis(Vector3.UP, q.rot).scaled(Vector3.ONE * q.scale), q.pos - Vector3(0, 0.05, 0))
 func refresh_props() -> void:
+	stream_all()
 	for d in [_near, _far]: for c in d: for q in d[c].props: q.mm.set_instance_transform(q.mi, _xf(q))
 func hide_prop(i: Variant) -> void:
 	if i is String: caves.take_ore(i)
@@ -627,6 +753,7 @@ var hour := -1.0               # a picture may be lit for another hour than the 
 func _process(dt: float) -> void:
 	if headless: return
 	if main: _unhide()
+	stream_step(dt)
 	Game.adapt(dt)
 	_t += dt
 	var c: float = hour if hour >= 0.0 else Game.P.clock; var ang := (c - 0.25) * TAU; var alt := sin(ang); var day := smoothstep(-0.16, 0.10, alt); var gold := smoothstep(0.0, 0.75, 1.0 - absf(alt - 0.10) / 0.36)

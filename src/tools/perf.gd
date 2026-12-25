@@ -10,13 +10,15 @@ func _ready() -> void:
 	print("perf memory: static %.0f MB, video %.0f MB, textures %.0f MB, buffers %.0f MB, objects %d, nodes %d, resources %d" % [OS.get_static_memory_usage() / 1e6, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1e6, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED) / 1e6, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_BUFFER_MEM_USED) / 1e6, Performance.get_monitor(Performance.OBJECT_COUNT), Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)])
 	if mode == "walk":
 		var W = Game.world; var pts: Array = Array(OS.get_environment("ROUTE").split(";")).map(func(s): return Vector2(float(s.split(",")[0]), float(s.split(",")[1])))
-		var all: Array = []; var at: Vector2 = pts[0]; W._last = Vector3(9e9, 0, 0); W.update_focus(Vector3(at.x, 0, at.y)); var worst: Array = []
+		var all: Array = []; var at: Vector2 = pts[0]; W._last = Vector3(9e9, 0, 0); W.update_focus(Vector3(at.x, 0, at.y)); var worst: Array = []; var late := 0
 		for k in range(1, pts.size()):
 			while at.distance_to(pts[k]) > 1.0:
 				at = at.move_toward(pts[k], 0.3); var p := Vector3(at.x, 0, at.y); var a := Time.get_ticks_usec(); W.update_focus(p); if W.has_method("stream_step"): W.stream_step(1.0 / 30.0)
 				var ms := (Time.get_ticks_usec() - a) / 1000.0; all.append(ms); worst.append([ms, "%d,%d" % [at.x, at.y]])
+				if W.has_method("late") and W.late() > 0: late += 1
 		all.sort(); worst.sort_custom(func(a, b): return a[0] > b[0]); var n := all.size(); var over := all.filter(func(x): return x > 4.0).size()
 		print("perf walk: %d steps, mean %.3f ms, 99%% %.1f, worst %.1f; steps over 4 ms: %d; worst at %s" % [n, all.reduce(func(a, b): return a + b, 0.0) / n, all[int(n * 0.99)], all[-1], over, str(worst.slice(0, 6))])
+		if W.has_method("late"): print("perf walk: steps with a tile in sight still in the making: %d" % late)
 		print("perf memory after: static %.0f MB, video %.0f MB" % [OS.get_static_memory_usage() / 1e6, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1e6])
 	if mode == "shadow":
 		get_viewport().scaling_3d_scale = 0.25; Game.render_scale = 0.25      # what is drawn does not hang on the sharpness, only how long the picture takes

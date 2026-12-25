@@ -1,12 +1,12 @@
 #!/bin/bash
-# Does the picture stay the same? Twelve fixed views with clock and wind stopped, compared pixel by pixel.
+# Does the picture stay the same? Thirteen fixed views with clock and wind stopped, compared pixel by pixel.
 #   tools/same.sh shots DIR            pictures of this checkout into DIR   (VIEWS="village fight" picks some)
 #   tools/same.sh diff OLD NEW [SHEET] mean difference and worst 32 x 32 patch per view; the three worst side by side
 #   tools/same.sh OLD_CHECKOUT OUT     both: pictures of the other checkout into OUT/old, of this one into OUT/new, then diff
 cd "$(dirname "$0")/.."
 shots() {
 	mkdir -p "$2"; local out v; out=$(cd "$2" && pwd)
-	for v in ${VIEWS:-village lantern wood border amber frost village_night lantern_night amber_night cellar deepwell fight}; do      # a fresh start each, so that no view leaks into the next
+	for v in ${VIEWS:-village lantern wood border amber frost village_night lantern_night amber_night cellar deepwell fight herd}; do      # a fresh start each, so that no view leaks into the next
 		(cd "$1" && export XDG_DATA_HOME=$(mktemp -d) && VIEWS=$v timeout ${TIME:-150} xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --fixed-fps 30 --audio-driver Dummy --resolution ${RES:-1600x740} res://scenes/same.tscn -- "$out" x 2>&1 | grep -E 'SCRIPT|Parse|at:|beasts|ERROR: stalled' | grep -v -E 'vsync|cleanup|clear \(' | head -8; rm -rf "$XDG_DATA_HOME")
 	done
 }

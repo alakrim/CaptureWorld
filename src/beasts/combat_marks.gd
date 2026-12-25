@@ -13,6 +13,10 @@ var _held: Beast
 var _grow := 0.0
 var _lift := 0.0              # extra height for marks that must show over the grass
 var _mown := {}               # beast id -> how far its patch of grass has been pressed down, 0..1
+const RIM := 12               # points round a beast at which the ground is asked; all its rings are laid over these
+var _lie := {}                # beast id -> the ground about it this frame: middle, how far out, heights
+var _now: Array               # the one of those that is being drawn on
+var _was := 0                 # what the mesh on screen was built from
 
 func _ready() -> void:
 	top_level = true
@@ -41,8 +45,8 @@ static func attackers(p: Player) -> Array:
 	return out
 
 func _process(dt: float) -> void:
-	_mesh.clear_surfaces()
 	if pl == null or not is_instance_valid(pl) or not Game.world.main.hud.visible:
+		_wipe()
 		if not _mown.is_empty() and Game.world.meadow: _mown = {}; Game.world.meadow.mow(PackedVector4Array())
 		return
 	_clock += dt
@@ -59,7 +63,13 @@ func _process(dt: float) -> void:
 		_grow = 0.0
 	_grow = minf(1.0, _grow + dt / 0.18)
 	_mow(lock, c, foes, dt)
-	if lock == null and foes.is_empty() and _trail <= 0.0: return
+	if lock == null and foes.is_empty() and _trail <= 0.0:
+		_wipe()
+		return
+	var sign := _sign(lock, c, foes, order)
+	if sign == _was: return
+	_was = sign; _lie.clear()
+	_mesh.clear_surfaces()
 	_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
 	_mesh.surface_add_vertex(Vector3.ZERO)          # a surface may not be empty
 	_mesh.surface_add_vertex(Vector3.ZERO)
@@ -67,20 +77,24 @@ func _process(dt: float) -> void:
 	if lock and not lock.dead:
 		var col := HudPlate.danger_color(lock.data.level, Game.P.level).lightened(0.2)
 		var r := _radius(lock) * lerpf(1.5, 1.0, ease(_grow, -2.0))
+		_about(lock, _radius(lock))
 		_band(lock.global_position, r - 0.16 - r * 0.035, r, Color(col, 0.95))
 		_band(lock.global_position, r, r + 0.05, Color(0.02, 0.08, 0.06, 0.6))
 		for i in 4: _notch(lock.global_position, r, i * PI / 2 + _clock * 0.5, col)
 	for b in foes:
 		var r := _radius(b) * (1.0 if b != lock else 0.86)
 		var red := Color("#ff5a40")
+		_about(b, _radius(b))
 		if b != lock: _band(b.global_position, r - 0.13, r, Color(red, 0.85))
 		if b._cast > 0.0 and b.cast_move != "":
 			var k := 1.0 - clampf(b._cast / maxf(0.05, float(DB.moves[b.cast_move].windup)), 0.0, 1.0)
 			_timing(b, k)
+			_about(b, _radius(b))
 			_band(b.global_position, 0.0, r * k, Color(red, 0.22 + 0.2 * k))
 			_band(b.global_position, r * k - 0.08, r * k, Color(1.0, 0.75, 0.6, 0.9))
 	if c and not c.dead and (lock or not foes.is_empty()):
 		var r := _radius(c) * 0.8
+		_about(c, r)
 		_band(c.global_position, r - 0.07, r, Color(0.72, 0.98, 0.92, 0.75))
 	if _trail > 0.0 and order:
 		var from := c.global_position
@@ -93,12 +107,26 @@ func _process(dt: float) -> void:
 			var at := _radius(c) + fmod(_clock * 3.0, 0.9)
 			while at < _radius(c) + length:
 				var a := clampf(_trail * 2.0, 0.0, 1.0) * 0.9
-				var tip := from + f * (at + 0.26)
+				var tip := _ground(from + f * (at + 0.26)); var nick := _ground(from + f * (at + 0.12))
 				var col := Color(1.0, 0.86, 0.45, a)
 				for s in [-1.0, 1.0]:
-					_quad(tip, tip - f * 0.14, from + f * (at - 0.14) + side * s * 0.3, from + f * at + side * s * 0.3, col)
+					_quad(tip, nick, _ground(from + f * (at - 0.14) + side * s * 0.3), _ground(from + f * at + side * s * 0.3), col)
 				at += 0.9
 	_mesh.surface_end()
+
+func _wipe() -> void:
+	if _was != 0: _was = 0; _mesh.clear_surfaces()
+
+## Everything the drawing hangs on. The same again means the mesh on screen is still right.
+func _sign(lock: Beast, c: Beast, foes: Array, order: Beast) -> int:
+	var all: Array = [_grow]
+	if lock: all.append_array([lock.get_instance_id(), lock.global_position, lock.dead, _clock])      # its notches turn
+	for b in foes:
+		all.append_array([b.get_instance_id(), b.global_position, b._cast, b.cast_move])
+		if b._cast > 0.0 and b.target != null and is_instance_valid(b.target): all.append(b.target.global_position)
+	if c: all.append_array([c.get_instance_id(), c.global_position, c.dead])
+	if _trail > 0.0 and order: all.append_array([_clock, order.global_position])
+	return hash(all)
 
 # A ring closes on whoever the blow is meant for and turns white as it meets the inner one: move now.
 func _timing(b: Beast, k: float) -> void:
@@ -108,6 +136,7 @@ func _timing(b: Beast, k: float) -> void:
 	var col := Color(1.0, 0.95, 0.85, 1.0) if k > 0.7 else Color(1.0, 0.42, 0.25, 0.9)
 	var dark := Color(0.02, 0.07, 0.06, 0.75)
 	var at := t.global_position
+	_about(t, inner * 1.6)
 	_lift = 0.42                                  # over the grass blades, edged dark so it reads on pale green
 	_band(at, inner - 0.09, inner - 0.04, dark)
 	_band(at, inner - 0.04, inner + 0.04, Color(col, 0.75))
@@ -142,22 +171,43 @@ func _mow(lock: Beast, c: Beast, foes: Array, dt: float) -> void:
 func _radius(b: Beast) -> float:
 	return b.model.radius() * 1.2 + 0.35
 
-func _ground(p: Vector3) -> Vector3:
-	return Vector3(p.x, maxf(Game.world.height_at(p.x, p.z), 0.02) + 0.18 + _lift, p.z)
+## The ground about one beast (or whoever is aimed at), asked once a frame at its middle and round its rim.
+func _about(n: Node3D, r: float) -> void:
+	var id := n.get_instance_id()
+	if not _lie.has(id):
+		var at := n.global_position
+		var h := PackedFloat32Array(); h.resize(RIM + 1)
+		for i in RIM: h[i] = _height(at.x + cos(i * TAU / RIM) * r, at.z + sin(i * TAU / RIM) * r)
+		h[RIM] = _height(at.x, at.z)
+		_lie[id] = [at.x, at.z, r, h]
+	_now = _lie[id]
 
+func _height(x: float, z: float) -> float: return maxf(Game.world.height_at(x, z), 0.02)
+
+## A point laid on that ground: between the middle and the rim, and on beyond it by the same slope.
+func _on(x: float, z: float) -> Vector3:
+	var dx: float = x - float(_now[0]); var dz: float = z - float(_now[1]); var h: PackedFloat32Array = _now[3]
+	var u := fposmod(atan2(dz, dx) / TAU, 1.0) * RIM; var i := int(u) % RIM
+	var rim := lerpf(h[i], h[(i + 1) % RIM], u - int(u))
+	return Vector3(x, lerpf(h[RIM], rim, sqrt(dx * dx + dz * dz) / float(_now[2])) + 0.18 + _lift, z)
+
+func _ground(p: Vector3) -> Vector3:
+	return Vector3(p.x, _height(p.x, p.z) + 0.18 + _lift, p.z)
+
+## The corners come already laid on the ground.
 func _quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, col: Color) -> void:
 	_mesh.surface_set_color(col)
-	for v in [a, b, c, a, c, d]: _mesh.surface_add_vertex(_ground(v))
+	for v in [a, b, c, a, c, d]: _mesh.surface_add_vertex(v)
 
 func _band(at: Vector3, r0: float, r1: float, col: Color) -> void:
 	if r1 <= 0.02: return
 	r0 = maxf(r0, 0.0)
-	# the ground is asked once per point of the two rims, not once per corner of every triangle
 	var was_in := Vector3.ZERO; var was_out := Vector3.ZERO
 	_mesh.surface_set_color(col)
 	for i in SEG + 1:
 		var way := Vector3(cos(i * TAU / SEG), 0, sin(i * TAU / SEG))
-		var into := _ground(at + way * r0); var out := _ground(at + way * r1)
+		var a := at + way * r0; var b := at + way * r1
+		var into := _on(a.x, a.z); var out := _on(b.x, b.z)
 		if i > 0:
 			for v in [was_in, was_out, out, was_in, out, into]: _mesh.surface_add_vertex(v)
 		was_in = into; was_out = out
@@ -166,4 +216,5 @@ func _notch(at: Vector3, r: float, angle: float, col: Color) -> void:
 	var f := Vector3(cos(angle), 0, sin(angle))
 	var side := Vector3(-f.z, 0, f.x) * 0.17
 	var p := at + f * r
-	_quad(p - f * 0.34, p + side, p + f * 0.14, p - side, Color(col.lightened(0.3), 0.95))
+	var a := p - f * 0.34; var b := p + side; var c := p + f * 0.14; var d := p - side
+	_quad(_on(a.x, a.z), _on(b.x, b.z), _on(c.x, c.z), _on(d.x, d.z), Color(col.lightened(0.3), 0.95))

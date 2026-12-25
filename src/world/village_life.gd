@@ -19,6 +19,7 @@ var _phase := {}               # id -> phase they were last sent to
 var _clock := -1.0
 var _spark := 0.0
 var _lamp: OmniLight3D
+var _frame := 0
 
 func setup(m: Main, centre: Vector3, gate_angles: Array) -> void:
 	main = m; c = centre; gates = gate_angles
@@ -285,8 +286,13 @@ func _drop_carter() -> void:
 func _tend_beasts(dt: float, clock: float) -> void:
 	if _beasts.is_empty() or main.player.global_position.distance_to(c) > 90.0: return
 	var night := clock < 0.235 or clock > 0.80
+	_frame += 1; var cam := main.get_viewport().get_camera_3d(); var turn := 0
 	for b in _beasts:
-		var m: BeastModel = b.m
+		var m: BeastModel = b.m; turn += 1
+		# one that nobody can see is moved on every sixth frame, by all the time that has gone by
+		b["owed"] = float(b.get("owed", 0.0)) + dt
+		if cam and (cam.global_position.distance_squared_to(m.global_position) > 1600.0 or not cam.is_position_in_frustum(m.global_position + Vector3.UP * 0.5) and cam.global_position.distance_squared_to(m.global_position) > 64.0) and (_frame + turn) % 6 != 0: continue
+		var step_t: float = b.owed; b.owed = 0.0
 		var at := Vector2(m.global_position.x - c.x, m.global_position.z - c.z)
 		var pl := main.player.global_position - m.global_position
 		var shy: bool = b.kind == "hen" and Vector2(pl.x, pl.z).length() < 1.6
@@ -295,14 +301,14 @@ func _tend_beasts(dt: float, clock: float) -> void:
 		if shy and step.length() < 0.3: b.goal = b.at + (at - Vector2(main.player.global_position.x - c.x, main.player.global_position.z - c.z)).normalized() * 1.8
 		if (not night or shy) and step.length() > 0.15:
 			speed = (1.6 if shy else 0.55) if b.kind == "hen" else 0.12
-			var v := step.normalized() * minf(speed * dt, step.length())
+			var v := step.normalized() * minf(speed * step_t, step.length())
 			m.global_position = ground(at + v)
-			m.rotation.y = lerp_angle(m.rotation.y, atan2(-v.x, -v.y), minf(1.0, dt * 8.0))
+			m.rotation.y = lerp_angle(m.rotation.y, atan2(-v.x, -v.y), minf(1.0, step_t * 8.0))
 		else:
-			b.wait -= dt
+			b.wait -= step_t
 			if b.wait <= 0.0:
 				b.wait = randf_range(2.0, 6.0) if b.kind == "hen" else randf_range(20.0, 40.0)
 				b.goal = b.at + Vector2.from_angle(randf() * TAU) * randf_range(0.3, 1.6)
 		m.speed = speed
 		m.pose = "sleep" if night or (b.kind == "snail" and speed == 0.0) else ("graze" if speed == 0.0 and fmod(b.wait, 3.0) > 1.2 else "idle")
-		m.animate(dt)
+		m.animate(step_t)

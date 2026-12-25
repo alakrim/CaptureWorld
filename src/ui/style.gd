@@ -18,7 +18,8 @@ const AIR := Color("#6fd0dc")
 const GOOD := Color("#a9e6a0")
 const BAD := Color("#ffb09a")
 
-const ATLAS := preload("res://assets/ui/icons.png")
+const ICONS := "res://assets/ui/icons.png"
+const SHAPES := Vector2(0, 1664)      # where the shapes lie in the atlas, under the icons
 const GLOW := preload("res://assets/ui/glow.png")
 const VIGNETTE := preload("res://assets/ui/vignette.png")
 
@@ -92,8 +93,8 @@ static func icon(ci: CanvasItem, name: String, p: Vector2, s: float, c := CREAM,
 	var src := Rect2((i % IconIndex.COLS) * IconIndex.CELL, (i / IconIndex.COLS) * IconIndex.CELL, IconIndex.CELL, IconIndex.CELL)
 	var r := Rect2(p - Vector2(s, s) * 0.5, Vector2(s, s))
 	if shadow:
-		ci.draw_texture_rect_region(ATLAS, Rect2(r.position + Vector2(0, maxf(1.0, s * 0.06)), r.size), src, Color(0, 0.03, 0.02, 0.45 * c.a))
-	ci.draw_texture_rect_region(ATLAS, r, src, c)
+		ci.draw_texture_rect_region(atlas(), Rect2(r.position + Vector2(0, maxf(1.0, s * 0.06)), r.size), src, Color(0, 0.03, 0.02, 0.45 * c.a))
+	ci.draw_texture_rect_region(atlas(), r, src, c)
 
 ## The camera has no picture in the atlas; it is a box, a hump and a round glass.
 static func camera(ci: CanvasItem, p: Vector2, s: float, c: Color) -> void:
@@ -106,14 +107,14 @@ static func camera(ci: CanvasItem, p: Vector2, s: float, c: Color) -> void:
 static func icon_texture(name: String) -> AtlasTexture:
 	var i: int = IconIndex.AT.get(name, IconIndex.AT["diamond"])
 	var a := AtlasTexture.new()
-	a.atlas = ATLAS
+	a.atlas = atlas()
 	a.region = Rect2((i % IconIndex.COLS) * IconIndex.CELL, (i / IconIndex.COLS) * IconIndex.CELL, IconIndex.CELL, IconIndex.CELL)
 	return a
 
 ## A small standalone copy of a picture, for controls that draw a texture at its own size.
 static func icon_texture_sized(name: String, s: int) -> ImageTexture:
 	var i: int = IconIndex.AT.get(name, IconIndex.AT["diamond"])
-	var im := ATLAS.get_image().get_region(Rect2i((i % IconIndex.COLS) * IconIndex.CELL, (i / IconIndex.COLS) * IconIndex.CELL, IconIndex.CELL, IconIndex.CELL))
+	var im := atlas().get_image().get_region(Rect2i((i % IconIndex.COLS) * IconIndex.CELL, (i / IconIndex.COLS) * IconIndex.CELL, IconIndex.CELL, IconIndex.CELL))
 	if im.is_compressed(): im.decompress()
 	im.clear_mipmaps()
 	im.resize(s, s, Image.INTERPOLATE_LANCZOS)
@@ -126,42 +127,35 @@ static func item_icon(ci: CanvasItem, id: String, p: Vector2, s: float, a := 1.0
 
 # ---- shapes ----
 static func glow(ci: CanvasItem, p: Vector2, rx: float, ry: float, c: Color) -> void:
-	var sheet := _round_sheet()
-	if sheet == null: ci.draw_texture_rect(GLOW, Rect2(p - Vector2(rx, ry), Vector2(rx, ry) * 2.0), false, c)
-	else: ci.draw_texture_rect_region(sheet, Rect2(p - Vector2(rx, ry), Vector2(rx, ry) * 2.0), Rect2(1, 1, 126, 126), c)
+	if not _shapes(): ci.draw_texture_rect(GLOW, Rect2(p - Vector2(rx, ry), Vector2(rx, ry) * 2.0), false, c)
+	else: _cut(ci, Rect2(p - Vector2(rx, ry), Vector2(rx, ry) * 2.0), Rect2(1, 1, 126, 126), c)
 
 ## Filled circles and fine rings as pictures from one sheet with the glow: the renderer draws a run of
 ## them in one call, where each draw_circle or draw_arc is a call of its own.
 static func disc(ci: CanvasItem, p: Vector2, r: float, c: Color) -> void:
-	var sheet := _round_sheet()
-	if sheet == null: ci.draw_circle(p, r, c)
-	else: ci.draw_texture_rect_region(sheet, Rect2(p - Vector2(r, r) * 64.0 / 61.0, Vector2(r, r) * 128.0 / 61.0), Rect2(128, 0, 128, 128), c)
+	if not _shapes(): ci.draw_circle(p, r, c)
+	else: _cut(ci, Rect2(p - Vector2(r, r) * 64.0 / 61.0, Vector2(r, r) * 128.0 / 61.0), Rect2(128, 0, 128, 128), c)
 ## `bold` picks the heavier of the two weights.
 static func ring(ci: CanvasItem, p: Vector2, r: float, c: Color, bold := false) -> void:
-	var sheet := _round_sheet()
-	if sheet == null: ci.draw_arc(p, r, 0, TAU, 48, c, 2.4 if bold else 1.0, true)
-	else: ci.draw_texture_rect_region(sheet, Rect2(p - Vector2(r, r) * 64.0 / 60.0, Vector2(r, r) * 128.0 / 60.0), Rect2(384 if bold else 256, 0, 128, 128), c)
+	if not _shapes(): ci.draw_arc(p, r, 0, TAU, 48, c, 2.4 if bold else 1.0, true)
+	else: _cut(ci, Rect2(p - Vector2(r, r) * 64.0 / 60.0, Vector2(r, r) * 128.0 / 60.0), Rect2(384 if bold else 256, 0, 128, 128), c)
 
 ## A diamond and a filled rectangle from the same sheet, so they join the run of discs and rings.
 static func gem(ci: CanvasItem, c: Vector2, r: float, fill: Color, edge := Color(0, 0, 0, 0)) -> void:
-	var sheet := _round_sheet()
-	if sheet == null: diamond(ci, c, r, fill, edge); return
+	if not _shapes(): diamond(ci, c, r, fill, edge); return
 	var at := Rect2(c - Vector2(r, r) * 64.0 / 60.0, Vector2(r, r) * 128.0 / 60.0)
-	if fill.a > 0.0: ci.draw_texture_rect_region(sheet, at, Rect2(0, 128, 128, 128), fill)
-	if edge.a > 0.0: ci.draw_texture_rect_region(sheet, at, Rect2(128, 128, 128, 128), edge)
+	if fill.a > 0.0: _cut(ci, at, Rect2(0, 128, 128, 128), fill)
+	if edge.a > 0.0: _cut(ci, at, Rect2(128, 128, 128, 128), edge)
 static func block(ci: CanvasItem, r: Rect2, c: Color) -> void:
-	var sheet := _round_sheet()
-	if sheet == null: ci.draw_rect(r, c)
-	else: ci.draw_texture_rect_region(sheet, r, Rect2(288, 160, 64, 64), c)
+	if not _shapes(): ci.draw_rect(r, c)
+	else: _cut(ci, r, Rect2(288, 160, 64, 64), c)
 ## A hairline from `from`, `len` long (leftward if negative), that fades away at its far end.
 static func fade_line(ci: CanvasItem, from: Vector2, len: float, c: Color, w := 1.3) -> void:
-	var sheet := _round_sheet()
-	if sheet == null: ci.draw_line(from, from + Vector2(len, 0), c, w)
-	else: ci.draw_texture_rect_region(sheet, Rect2(from + Vector2(0, -w * 0.5), Vector2(len, w)), Rect2(385, 160, 126, 64), c)
+	if not _shapes(): ci.draw_line(from, from + Vector2(len, 0), c, w)
+	else: _cut(ci, Rect2(from + Vector2(0, -w * 0.5), Vector2(len, w)), Rect2(385, 160, 126, 64), c)
 static func hair_ring(ci: CanvasItem, p: Vector2, r: float, c: Color) -> void:
-	var sheet := _round_sheet()
-	if sheet == null: ci.draw_arc(p, r, 0, TAU, 48, c, 1.3, true)
-	else: ci.draw_texture_rect_region(sheet, Rect2(p - Vector2(r, r) * 64.0 / 60.0, Vector2(r, r) * 128.0 / 60.0), Rect2(512, 128, 128, 128), c)
+	if not _shapes(): ci.draw_arc(p, r, 0, TAU, 48, c, 1.3, true)
+	else: _cut(ci, Rect2(p - Vector2(r, r) * 64.0 / 60.0, Vector2(r, r) * 128.0 / 60.0), Rect2(512, 128, 128, 128), c)
 ## Several labels at once, [p, text, size, colour, font] each, centred: all the halos first, then all
 ## the letters, so that labels of one face and size are drawn together.
 static func labels(ci: CanvasItem, items: Array) -> void:
@@ -173,11 +167,16 @@ static func labels(ci: CanvasItem, items: Array) -> void:
 			if pass_ == 0: ci.draw_string_outline(f, o + Vector2(0, 1), t[1], HORIZONTAL_ALIGNMENT_LEFT, -1, t[2], 4, Color(DEEP, 0.55 * c.a))
 			else: ci.draw_string(f, o, t[1], HORIZONTAL_ALIGNMENT_LEFT, -1, t[2], c)
 
-static var _rounds: ImageTexture
-static func _round_sheet() -> ImageTexture:
-	if _rounds != null: return _rounds
+static var _all: Texture2D
+static var _has := false
+## One picture for icons and shapes alike: the renderer then draws a run of them in one call, whichever they are.
+static func atlas() -> Texture2D:
+	if _all != null: return _all
+	var icons: Texture2D = load(ICONS)
+	_all = icons
+	var icons_im: Image = icons.get_image()
 	var glow_im: Image = GLOW.get_image()
-	if glow_im == null or glow_im.is_empty(): return null
+	if icons_im == null or icons_im.is_empty() or glow_im == null or glow_im.is_empty(): return _all
 	if glow_im.is_compressed(): glow_im.decompress()
 	glow_im.convert(Image.FORMAT_RGBA8); glow_im.resize(128, 128, Image.INTERPOLATE_BILINEAR)
 	var im := Image.create(640, 256, false, Image.FORMAT_RGBA8); im.fill(Color(1, 1, 1, 0))
@@ -198,9 +197,21 @@ static func _round_sheet() -> ImageTexture:
 			im.set_pixel(256 + x, 128 + y, Color(1, 1, 1, 1))
 			im.set_pixel(384 + x, 128 + y, Color(1, 1, 1, clampf((127.0 - x) / 100.0, 0.0, 1.0)))
 			im.set_pixel(512 + x, 128 + y, Color(1, 1, 1, clampf((0.9 - absf(q.length() - 60.0)) / 1.4 + 0.3, 0.0, 1.0)))
-	im.generate_mipmaps()
-	_rounds = ImageTexture.create_from_image(im)
-	return _rounds
+	if icons_im.is_compressed(): icons_im.decompress()
+	icons_im.clear_mipmaps(); icons_im.convert(Image.FORMAT_RGBA8)
+	var both := Image.create(maxi(icons_im.get_width(), 640), int(SHAPES.y) + 256, false, Image.FORMAT_RGBA8); both.fill(Color(1, 1, 1, 0))
+	both.blit_rect(icons_im, Rect2i(Vector2i.ZERO, icons_im.get_size()), Vector2i.ZERO)
+	both.blit_rect(im, Rect2i(Vector2i.ZERO, im.get_size()), Vector2i(SHAPES))
+	both.generate_mipmaps()
+	_all = ImageTexture.create_from_image(both); _has = true
+	return _all
+
+static func _shapes() -> bool:
+	atlas()
+	return _has
+
+static func _cut(ci: CanvasItem, to: Rect2, from: Rect2, c: Color) -> void:
+	ci.draw_texture_rect_region(_all, to, Rect2(from.position + SHAPES, from.size), c)
 
 static func _cut_points(r: Rect2, cut: float) -> PackedVector2Array:
 	var a := r.position

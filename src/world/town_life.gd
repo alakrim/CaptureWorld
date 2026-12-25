@@ -59,17 +59,27 @@ func _weave() -> void:
 		if a < b and _web.get_point_position(a).distance_to(_web.get_point_position(b)) < 4.6 and not _web.are_points_connected(a, b): _web.connect_points(a, b)
 ## A town over the water keeps a grid of a metre: nobody walks through a house or off the edge, and the streets come first.
 var _grid: AStarGrid2D
-var _row := 0
-func _survey(rows: int) -> void:
-	var W: World = Game.world; var n := _grid.region.size.x; var o := _grid.region.position
-	for j in rows:
-		if _row >= n: return
-		for i in n:
-			var q := Vector2i(o.x + i, o.y + _row); var x := c.x + q.x; var z := c.z + q.y; var h := W.height_at(x, z)
-			if h < 0.45 or W.in_stone(Vector3(x, h + 0.6, z), 0.3): _grid.set_point_solid(q)
-			elif absf(W.height_at(x + 0.6, z) - h) > 0.7 or absf(W.height_at(x, z + 0.6) - h) > 0.7: _grid.set_point_weight_scale(q, 6.0)
-			elif Vector2(q).distance_to(_web.get_point_position(_web.get_closest_point(Vector2(q)))) > 3.2: _grid.set_point_weight_scale(q, 2.0)
-		_row += 1
+var _done := 0                # cells of the grid looked at so far
+var _paved := {}              # cells close by a street, noted once before the first of them
+const SURVEY_USEC := 2000     # what a frame may spend on it
+## Looks the grid over, cell by cell, until it is complete or `usec` microseconds have gone (0: all of it now).
+func _survey(usec := 0) -> void:
+	var W: World = Game.world; var n := _grid.region.size.x; var o := _grid.region.position; var all := n * _grid.region.size.y; var t0 := Time.get_ticks_usec()
+	if _done == 0:
+		for id in _web.get_point_ids():
+			var w := _web.get_point_position(id)
+			for y in range(floori(w.y - 3.2), ceili(w.y + 3.2) + 1):
+				for x in range(floori(w.x - 3.2), ceili(w.x + 3.2) + 1):
+					if Vector2(x, y).distance_squared_to(w) <= 3.2 * 3.2: _paved[Vector2i(x, y)] = true
+	while _done < all:
+		var q := Vector2i(o.x + _done % n, o.y + _done / n); var x := c.x + q.x; var z := c.z + q.y; var h := W.height_at(x, z)
+		if h < 0.45 or W.in_stone(Vector3(x, h + 0.6, z), 0.3): _grid.set_point_solid(q)
+		elif absf(W.height_at(x + 0.6, z) - h) > 0.7 or absf(W.height_at(x, z + 0.6) - h) > 0.7: _grid.set_point_weight_scale(q, 6.0)
+		elif not _paved.has(q): _grid.set_point_weight_scale(q, 2.0)
+		_done += 1
+		if usec > 0 and _done % 16 == 0 and Time.get_ticks_usec() - t0 >= usec: return
+	_paved.clear()
+func _surveyed() -> bool: return _done >= _grid.region.size.x * _grid.region.size.y
 func _free(v: Vector2) -> Vector2i:
 	var q := Vector2i(v.round()); var best := q; var far := 99.0
 	for i in 81: var p := q + Vector2i(i % 9 - 4, i / 9 - 4); if _grid.is_in_boundsv(p) and not _grid.is_point_solid(p) and v.distance_to(p) < far: far = v.distance_to(p); best = p
@@ -82,7 +92,7 @@ func _clear(a: Vector2, b: Vector2) -> bool:
 func path(from: Vector2, to: Vector2) -> Array:
 	var out := []
 	if _grid:
-		if _row < _grid.region.size.x: _survey(999)
+		if not _surveyed(): _survey()
 		var way := _grid.get_id_path(_free(from), _free(to), true); var at := from; var i := 0
 		while i < way.size():
 			var j := i; while j + 1 < way.size() and j - i < 14 and _clear(at, Vector2(way[j + 1])): j += 1
@@ -136,7 +146,7 @@ func _process(dt: float) -> void:
 	if main.player == null: return
 	_wait -= dt
 	if not _makes.is_empty() and _wait <= 0.0: _wait = 0.1; _make()
-	if _grid and _row < _grid.region.size.x: _survey(2)
+	if _grid and not _surveyed(): _survey(SURVEY_USEC)
 	var clock: float = Game.P.clock; var jump: bool = _clock >= 0.0 and absf(wrapf(clock - _clock, -0.5, 0.5)) > 0.01; _clock = clock
 	for id in people:
 		if main.talking_to == id: continue

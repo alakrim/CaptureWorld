@@ -235,7 +235,7 @@ class Scene extends Control:
 		cam.global_position = _eye(yaw, d * lerpf(1.08, 0.94, smoothstep(0.0, 1.0, u)))
 		cam.look_at(at + Vector3(0, h * (0.5 if _low(m) else 0.4), 0))
 		# the grass makes room for a small one as it does for the Warden
-		if _low(m) and not Game.world.headless: RenderingServer.global_shader_parameter_set("player_pos", at)
+		if _low(m) and not Game.world.headless: RenderingServer.global_shader_parameter_set("player_pos", at); Game.world.shader_pos = at
 
 	func _process(dt: float) -> void:
 		if _done: return
