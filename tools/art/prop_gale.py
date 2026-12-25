@@ -416,5 +416,49 @@ def gale_nest(M,rng):
         for i in range(5): x0,x1=-.62+.25*i,-.62+.25*(i+1); c=(REDF,SKYF,BLUF)[i%3]; face(M,[V(x0,.40+.03*np.sin(i*2.),-.45),V(x1,.40+.03*np.sin(i*2.+2),-.45),V(x1,.43,.35),V(x0,.43,.35)],V(0,1,0),c,CL); face(M,[V(x0,.40+.03*np.sin(i*2.),-.45),V(x1,.40+.03*np.sin(i*2.+2),-.45),V(x1,.31,-.62),V(x0,.31,-.62)],V(0,.6,-1),c*.85,CL)
     rod(M,(1.55,0,-.85),(1.55,.16,-.85),.17,.24,X("#a8583a"),8,cap=False); face(M,[V(1.55+np.cos(i*.785)*.21,.13,-.85+np.sin(i*.785)*.21) for i in range(8)],V(0,1,0),X("#6a3a28"))
 
-NAMES=("gale_house_a","gale_house_b","gale_house_c","gale_hall","gale_wall","gale_gate","gale_mast","gale_line","gale_lamp","gale_ropes","gale_saddles","gale_hoist","gale_hearth","gale_nest")
-STAND=("gale_house_a","gale_house_b","gale_house_c","gale_hall","gale_wall","gale_gate","gale_mast","gale_line")
+def spyglass(M,rng,p,yaw,pitch=.35):
+    """a brass spyglass on three legs"""
+    p=V(*p); br=X("#d8a23c"); d=V(-np.sin(yaw)*np.cos(pitch),np.sin(pitch),-np.cos(yaw)*np.cos(pitch)); h=p+V(0,1.3,0)
+    for a in (.4,2.5,4.6): beam(M,[p+V(np.cos(a)*.42,0,np.sin(a)*.42),h],.055,TIMB[0],rng)
+    for a,b,r in ((-.55,-.1,.055),(-.1,.35,.075),(.35,.8,.095)): rod(M,h+d*a,h+d*b,r,r,br,7,paint=(-.3,1.))
+    for t,r in ((-.55,.07),(-.1,.09),(.35,.11),(.8,.115)): rod(M,h+d*(t-.025),h+d*(t+.025),r,r,br*.7,7,paint=(-.3,1.))
+
+def gale_watch(M,rng):
+    """the storm watchers' post: a lean-to under sheets of green copper, three rods that catch the lightning, a spyglass for the clouds"""
+    COP=(X("#3f9484"),X("#86d0b4")); RAW=(X("#9a5230"),X("#e09a5c"))
+    for x in (-1.75,1.75):
+        for z,h in ((-1.05,1.95),(1.1,2.75)): beam(M,[V(x,-.2,z),V(x*1.01,h*.5,z),V(x,h,z)],.17,mix(*TIMB,rng.uniform(.3,.7)),rng)
+        beam(M,[V(x,1.8,-1.4),V(x,2.85,1.35)],.15,mix(*TIMB,.5),rng)
+    n=6 if not FAR else 2
+    for i in range(n):      # copper in long sheets, folded up at the seams, streaked where the rain runs
+        a,b=-2.1+4.2*i/n,-2.1+4.2*(i+1)/n; f=lambda x,t,l=0.: V(x,3.02-1.22*t+l+.04*np.sin(x*3+t*2),1.55-3.15*t); c=mix(*COP,rng.uniform(.2,.95)); k=mix(c,mix(*RAW,.5),rng.uniform(.1,.45))
+        for t0,t1,c0,c1 in ((0,.5,c,c*.96),(.5,1.,c*.96,k)): face(M,[f(a,t0),f(b,t0),f(b,t1),f(a,t1)],norm(V(0,3.15,-1.22)),[c0,c0,c1,c1],(-.3,1.))
+        face(M,[f(a,0,-.05),f(b,0,-.05),f(b,1,-.05),f(a,1,-.05)],norm(V(0,-3.15,1.22)),mix(*RAW,.2)*.7,(-.3,1.)); face(M,[f(a,1,-.05),f(b,1,-.05),f(b,1),f(a,1)],NF,mix(*RAW,.5),(-.3,1.))
+        if not FAR: face(M,[f(a-.025,0,.06),f(a+.025,0,.06),f(a+.025,1,.06),f(a-.025,1,.06)],norm(V(0,3.15,-1.22)),COP[1]*1.1,(-.3,1.)); face(M,[f(a-.025,0,0),f(a-.025,0,.06),f(a-.025,1,.06),f(a-.025,1,0)],V(-1,0,0),COP[0]*.8,(-.3,1.),both=True)
+    stones(M,rng,lambda t: (V(2.0-t,0,1.32),V(0,0,1)),4.,2.35,course=.4,wide=.7,lean=.03,open_=True); stones(M,rng,lambda t: (V(-2.0+t,0,1.18),V(0,0,-1)),4.,2.35,course=.4,wide=.7,lean=-.02,open_=True)
+    stones(M,rng,lambda t: (V(-2.0,0,-.3+1.6*t/1.6),V(-1,0,0)),1.6,1.2,wide=.6,lean=.03,open_=True); stones(M,rng,lambda t: (V(-1.86,0,1.3-t),V(1,0,0)),1.6,1.2,wide=.6,lean=-.02,open_=True)
+    for i in range(3): obox(M,(-1.93,1.25,-.02+.52*i),(.17,.07,.25),mix(*STONEG,.6+.15*i),paint=STP)
+    # rods of raw copper with blue glass between them and the wood
+    for x,z,h in ((-2.5,.9,5.6),(0,1.75,6.6),(2.5,.7,5.1)):
+        for i in range(4): lump(M,(x+np.cos(i*1.6)*.24,.08,z+np.sin(i*1.6)*.24),.22,lambda p,d: mix(*STONEG,.5+.3*d[1]),rng,0,.15,squash=.8)
+        rod(M,(x,0,z),(x,1.5,z),.075,.06,mix(*TIMB,.5),6,paint=BOARD)
+        for y in (1.5,1.66): rod(M,(x,y,z),(x,y+.11,z),.13,.09,X("#4aa8d8"),7,glow=.25)
+        r=(.035,.075,.165)[FAR]; rod(M,(x,1.75,z),(x,h,z),r,r*.5 if not FAR else r,mix(*RAW,.8),5,paint=(-.3,1.)); lump(M,(x,h+.06,z),.13,lambda p,d: RAW[1]*(1+.2*d[1]),rng,0,0,glow=.12)
+        if not FAR:
+            for y in (.45,.72): t=[V(x+np.cos(a)*.24,h*y+.1*np.sin(a*2),z+np.sin(a)*.24) for a in np.linspace(0,TWO,8)]; [rod(M,a,b,.02,.02,RAW[1],3,cap=False) for a,b in zip(t,t[1:])]
+    if FAR<2: rope(M,[(-2.5,3.9,.9),(-1.2,3.6,1.4),(0,4.3,1.75),(1.3,3.5,1.3),(2.5,3.6,.7)],.022,RAW[0])
+    # what a watcher needs: a table with the storm glass, a drum, a bed roll, a lantern
+    obox(M,(.9,.78,.75),(.7,.045,.34),mix(*TIMB,.8),paint=BOARD); [beam(M,[V(x,0,z),V(x,.76,z)],.08,TIMB[0],rng) for x in (.35,1.45) for z in (.5,1.0)]
+    k=8 if not FAR else 4
+    for (y0,r0),(y1,r1),c,g in (((.83,.1),(1.0,.17),X("#3f7fd0"),.35),((1.0,.17),(1.18,.12),X("#a8d8ff"),.5),((1.18,.12),(1.3,.05),X("#dff2ff"),.4)):
+        for i in range(k): a,b=i*TWO/k,(i+1)*TWO/k; face(M,[V(.75+np.cos(t)*r,y,.75+np.sin(t)*r) for t,r,y in ((a,r0,y0),(b,r0,y0),(b,r1,y1),(a,r1,y1))],norm(V(np.cos((a+b)/2),(r0-r1)*2,np.sin((a+b)/2))),c,glow=g)
+    if not FAR:
+        face(M,[V(1.0,.835,.5),V(1.5,.835,.55),V(1.46,.835,.95),V(.98,.835,.9)],V(0,1,0),X("#efe2c0"),CL); strip(M,(1.05,.84,.65),(1.4,.84,.8),(0,1,0),.02,X("#6a4a3a"))
+        for (y0,r0),(y1,r1) in zip(((0,.24),(.28,.32),(.56,.26)),((.28,.32),(.56,.26),(.57,.0))):
+            for i in range(9): a,b=i*TWO/9,(i+1)*TWO/9; face(M,[V(-.55+np.cos(t)*r,y,.75+np.sin(t)*r) for t,r,y in ((a,r0,y0),(b,r0,y0),(b,r1,y1),(a,r1,y1))],norm(V(np.cos((a+b)/2),4 if y0>.5 else 0,np.sin((a+b)/2))),X("#e8d8b4") if y0>.5 else REDF*(.85+.2*(i%2)),CL)
+        rod(M,(-1.45,.14,.35),(-1.45,.14,.95),.13,.13,BLUF,7,paint=CL)
+    storm_lamp(M,(1.45,1.62,-1.15),1.1); chain(M,[(1.45,1.98,-1.15),(1.45,2.12,-1.12)],.05); spyglass(M,rng,(-.9,0,-1.75),.35)
+    pennon(M,rng,(0,5.2,1.75),1.3,.4,SUNF,BLUF)
+
+NAMES=("gale_house_a","gale_house_b","gale_house_c","gale_hall","gale_wall","gale_gate","gale_mast","gale_line","gale_lamp","gale_ropes","gale_saddles","gale_hoist","gale_hearth","gale_nest","gale_watch")
+STAND=("gale_house_a","gale_house_b","gale_house_c","gale_hall","gale_wall","gale_gate","gale_mast","gale_line","gale_watch")
