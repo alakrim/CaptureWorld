@@ -73,7 +73,7 @@ many bundles of dots the chip keeps at work at once: 16 at best, fewer the more 
   near one) takes the shortest that can paint all that may be seen on it: `World.ground_of`, from `assets/world/kinds.bin` (`tools/art/bake_kinds.py`, which
   asks every condition of the shader of the maps). By area without the sea: 8 % green, 39 % open, 6 % stone, 47 % rough.
 - **After a change to a limit in `terrain_body.gdshaderinc` change `bake_kinds.py` too**; after a change to the maps run it (the test `rules` tells).
-- The picture is the same: 15 spots in all ten lands, short paints against the full one in the same frozen frame, at most 34 of 576,000 values differ.
+- The picture is the same: 26 spots over all ten lands, short paints against the full one in the same frozen frame: at most 61 of 576,000 values differ, single dots at far edges.
 - 5 to 15 more draw calls. What it is worth in frames only the phone can say.
 - The benchmark has a column "chip": the time between a finished frame and the next. On a phone the picture is handed over there; 3 to 6 ms a frame were in no column.
 
