@@ -157,6 +157,24 @@ func _ready() -> void:
 			tp(s[0] + float(a[4] if a.size() > 4 else 40), s[1] + 40, float(a[3]) if a.size() > 3 else 0.6)
 			for i in 9: Game.world.eco.try_spawn(M.player.global_position, true)
 			await w(16)
+		"cast":
+			# cast [companion] [ride] : what the Warden and the companion cost in triangles: body, outline and shadow apart
+			tp(95, 260, -0.7); await w(10); if arg != "": Game.P.party[0] = Rules.new_beast(arg, 40); Game.P.party[0].bond = 80.0; Game.P.inv["saddle"] = 1
+			M.summon(); await w(40); if a.size() > 3: M.player.toggle_ride(); await w(16)
+			var eco2 = Game.world.eco; eco2.set_process(false); for b in eco2.beasts: if is_instance_valid(b) and b != M.player.companion: b.visible = false
+			var tris := func() -> int: await grab(); await grab(); return RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
+			M.process_mode = Node.PROCESS_MODE_DISABLED; print("budget whole picture ", await tris.call())
+			if OS.has_environment("SIDE"):      # the Warden from here with the finest mesh and with the next one, beside each other
+				M.hud.visible = false; var wb: MeshInstance3D = M.player.skel.get_node("Body"); var two: Array[Image] = []
+				for k in [50.0, 0.35]: wb.lod_bias = k; await grab(); var im := await grab(); im.convert(Image.FORMAT_RGB8); two.append(im)
+				var both := Image.create(two[0].get_width() * 2, two[0].get_height(), false, Image.FORMAT_RGB8); for k in 2: both.blit_rect(two[k], Rect2i(Vector2i.ZERO, two[k].get_size()), Vector2i(k * two[k].get_width(), 0))
+				both.save_png(a[0]); get_tree().quit(); return
+			for q: MeshInstance3D in [M.player.skel.get_node("Body")] + M.player.companion.model.find_children("*", "MeshInstance3D", true, false):
+				var mt: Material = q.material_override if q.material_override else q.get_active_material(0); var nx: Material = mt.next_pass if mt else null
+				var m0: int = await tris.call(); if mt: mt.next_pass = null
+				var m1: int = await tris.call(); var cs := q.cast_shadow; q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				var m2: int = await tris.call(); q.visible = false; var m3: int = await tris.call(); q.visible = true; q.cast_shadow = cs; if mt: mt.next_pass = nx
+				print("budget %-24s outline %6d shadow %6d body %6d of %6d, lod_bias %.2f, %.1f m" % [str(q.get_path()).right(24), (m0 - m1) / 2, m1 - m2, m2 - m3, q.mesh.surface_get_array_index_len(0) / 3, q.lod_bias, q.global_position.distance_to(M.player.cam.global_position)])      # the engine counts an outline twice, once for a shadow it does not cast
 		"budget":
 			# budget [x,z,yaw ...] : triangles and draws at fixed places, the world alone and then with beasts; same seed every time
 			var places: Array = a.slice(2) if a.size() > 2 else ["-10.3,452.4,0", "1000,140,0.8", "40,1090,-2.96", "480,-270,2.94"]
