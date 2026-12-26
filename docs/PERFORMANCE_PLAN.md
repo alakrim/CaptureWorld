@@ -43,6 +43,43 @@ flagship, steady 30 on a 4 GB phone with eight weak cores, no visible freezes. C
   picture of its own size instead. **Never set `scaling_3d_scale`**; `Land.it.sharp` is the sharpness, `Land.bias` the distance of a lighter shape.
 - That phone drew a third more triangles than the tests here: the engine picks shapes by the dots of the whole screen. `Land.HIGH` makes it the same everywhere.
 
+## Third run on the phone, and the graphics chip (26 Dec, medium)
+Sharpness held at 80 %, so this one compares with the first run.
+
+| scene | fps first | fps third |
+|---|---|---|
+| wood / ride / herd | 43 / 46 / - | 57 / 50 / 59 |
+| Hearthwall / Lanternford / Amberquay | 52 / 49 / 109 | 66 / 72 / 120 |
+| meadow / sea / cave | 61 / 105 / 120 | 77 / 120 / 120 |
+| fights | 44 to 52 | 64 to 74 |
+
+In the turning wood (47): half the sharpness gives +14, no grass +10, no beasts or no interface +1. The chip holds it back, not the processor.
+`tools/adreno/shade.sh` (set up once by `tools/adreno/setup.sh`) has the chip's own driver compile our shaders and say what a dot costs. "Groups" is how
+many bundles of dots the chip keeps at work at once: 16 at best, fewer the more a shader has to remember.
+
+| paint | steps | look-ups | groups |
+|---|---|---|---|
+| the ground as it was, everywhere | 8781 | 114 | 4 |
+| meadow and wood (`terrain_green`) | 2504 | 32 | 10 |
+| other lands, no steep stone (`terrain_open`) | 3686 | 48 | 8 |
+| laid ways, Hearthwall's square (`terrain_town`) | 4278 | 40 | 6 |
+| meadow with steep stone (`terrain_stone`) | 4212 | 61 | 6 |
+| other lands with stone (`terrain_rough`) | 5887 | 83 | 4 |
+| any land with stone, from 60 m on (`terrain_far`) | 3676 | 62 | 6 |
+| cliffs and boulders as they were | 4477 | 60 | 6 |
+| cliff / far cliff / boulder | 3853 / 2695 / 1699 | 46 / 31 / 22 | 6 / 10 / 12 |
+
+- The ground was one recipe for all ten lands, and a chip pays for the length of a recipe even where little of it shows. Now each tile (each quarter of a
+  near one) takes the shortest that can paint all that may be seen on it: `World.ground_of`, from `assets/world/kinds.bin` (`tools/art/bake_kinds.py`, which
+  asks every condition of the shader of the maps). By area without the sea: 8 % green, 39 % open, 6 % stone, 47 % rough.
+- **After a change to a limit in `terrain_body.gdshaderinc` change `bake_kinds.py` too**; after a change to the maps run it (the test `rules` tells).
+- The picture is the same: 15 spots in all ten lands, short paints against the full one in the same frozen frame, at most 34 of 576,000 values differ.
+- 5 to 15 more draw calls. What it is worth in frames only the phone can say.
+- The benchmark has a column "chip": the time between a finished frame and the next. On a phone the picture is handed over there; 3 to 6 ms a frame were in no column.
+
+Next for the chip: the grass. A blade's place, land, wind and shade are worked out anew at each of its corners (2025 steps and 21 look-ups, and 1293 and 13
+in the coarse pass before). Worked out once a blade, or written down by tile, most of that goes. Then `terrain_rough`, by leaving out single lands.
+
 ## Checked and left out
 - Keeping water from discarding: it is blended, so the depth test turns hidden water away before it is painted.
 - Tangents out of the models: four bytes a corner, and only the packed scenes are shipped.
