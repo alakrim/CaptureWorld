@@ -23,7 +23,7 @@ func _ready() -> void:
 	for i in 40: w.go(Vector3.ZERO, dt)
 	var slid := 0.0; var held := 0; var was := [Vector3.INF, Vector3.INF]; var log := ""; var sunk := 0.0; var jolt := 0.0; var hip := 0.0; var hip_v := 0.0; var top := 0.0
 	for part in a[1].split(" ", false):
-		var digits := part.lstrip("abcdefghijklmnopqrstuvwxyz"); var word := part.trim_suffix(digits); var sp: float = {"r": 5.4, "w": 1.9, "s": 8.6, "g": 0.0, "c": 1.0}.get(word[0], 0.0); var way := {"b": Vector3(0, 0, 1), "l": Vector3(-1, 0, 0), "r": Vector3(1, 0, 0), "": Vector3(0, 0, -1)}
+		var digits := part.lstrip("abcdefghijklmnopqrstuvwxyz"); var word := part.trim_suffix(digits); var sp: float = {"r": Steering.RUN, "w": Steering.WALK, "s": Steering.SPRINT, "g": 0.0, "c": 1.0}.get(word[0], 0.0); var way := {"b": Vector3(0, 0, 1), "l": Vector3(-1, 0, 0), "r": Vector3(1, 0, 0), "": Vector3(0, 0, -1)}
 		for i in int(digits):
 			w.go(way[word.substr(1)] * sp, dt); n += 1
 			for f in 2:

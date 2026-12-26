@@ -174,7 +174,7 @@ func _sprint_trail(dt: float) -> void:
 	var W: World = Game.world
 	if W.main == null or W.main.player == null: return
 	var pl: Player = W.main.player
-	if pl.speed_now < 6.5 or not pl.grounded or pl.swimming: _stride = 0.0; return
+	if pl.speed_now < 5.7 or not pl.grounded or pl.swimming: _stride = 0.0; return
 	_stride += pl.speed_now * dt
 	var gap := 1.6 if pl.riding else 1.2
 	if _stride < gap: return

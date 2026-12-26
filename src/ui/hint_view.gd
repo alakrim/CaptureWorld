@@ -77,7 +77,7 @@ func _need() -> Dictionary:
 		# only once the berries are in hand and the beast is where the player is looking
 		"crouch": calm and not pl.crouching and reach > 5.0 and _ahead(near) and (Guide.done("berry") or not quests.has("m01")),
 		"bait": calm and reach < 12.0 and Game.count(hud.bait_i) > 0,
-		"command": hud._war and out and locked and c.order_target == null,
+		"command": hud._war and out and not locked and c.order_target == null,
 		"skill": hud._war and out and c.order_target != null,
 		"chase": locked and pl.lock.state == "flee" and pl.lock.hunted(),
 		"dodge": CombatMarks.attackers(pl).any(func(b): return b.target == pl and b._cast > 0.0),
@@ -93,7 +93,7 @@ func _ahead(b: Beast) -> bool:
 
 ## Where on the screen the hint belongs.
 func _anchor(id: String) -> Array:
-	var button := {"dodge": "dodge", "bond": "throw", "skill": "m0", "command": "beast", "call": "beast", "talk": "use", "crouch": "crouch",
+	var button := {"dodge": "dodge", "bond": "throw", "skill": "m0", "command": "lock", "call": "beast", "talk": "use", "crouch": "crouch",
 		"bait": "bait", "berry": "use", "camp": "menu", "craft": "use", "map": "menu", "rest": "use", "weary": "beast"}
 	if id == "look": return [Vector2(size.x * (0.34 if Game.lefty() else 0.66), size.y * 0.68), 24.0]      # low and small: the middle is for the land
 	if id in ["move", "run", "chase"]: return [Vector2(size.x - 136 if Game.lefty() else 136.0, size.y - 122), 62.0]

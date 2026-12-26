@@ -111,6 +111,38 @@ func rules() -> void:
 		print("   %-9s %5.1f%%  %5.1f%%  %5.1f%%" % [r, 100 * s[0] / n, 100 * s[1] / n, 100 * s[2] / n])
 	for i in DB.items: var it: Dictionary = DB.items[i]; for k in it.recipe: ok(DB.items.has(k), i + " recipe " + k)
 
+## What a device starts with, and how the sharpness follows the pace.
+func pace() -> void:
+	for q in [["Adreno (TM) 750", 11.5, 1], ["Adreno (TM) 660", 7.5, 1], ["Adreno (TM) 610", 5.6, 0], ["Adreno (TM) 619", 7.5, 0], ["Mali-G52 MC2", 5.7, 0], ["Mali-G57 MC2", 7.6, 0], ["Mali-G78 MP14", 7.6, 1], ["Mali-G715-Immortalis MC11", 11.5, 1], ["Mali-G615 MC2", 7.5, 1], ["PowerVR Rogue GE8320", 3.8, 0], ["Samsung Xclipse 940", 7.5, 1], ["Apple A15 GPU", 5.8, 1], ["Adreno (TM) 750", 3.7, 0], ["something new", 7.6, 1], ["something new", 5.6, 0]]:
+		ok(Game.first_quality(q[0], q[1]) == q[2], "%s with %.1f GB starts on %d" % q)
+	var keep := [Game.render_scale, Game.quality]; Game.quality = 1; Game.P.settings["fps"] = 60
+	var again := func(): Game.render_scale = 0.8; Game._slow = 0; Game._fast = 0; Game._was_fps = 0.0; Game._leave = 0.0; Game._cap = 1.0
+	again.call(); for i in 20: Game.steady(43.0)
+	ok(is_equal_approx(Game.render_scale, 0.8), "where fewer pixels win nothing the picture stays sharp (%.2f)" % Game.render_scale)
+	again.call(); for i in 30: Game.steady(43.0 + (0.8 - Game.render_scale) * 90.0)
+	ok(Game.render_scale < 0.75 and Game.render_scale > 0.59, "where they help it gives way, but not far (%.2f)" % Game.render_scale); var low := Game.render_scale
+	for i in 40: Game.steady(60.0)
+	ok(Game.render_scale >= low, "and comes back (%.2f)" % Game.render_scale)
+	again.call(); for i in 40: Game.steady(20.0 + (0.8 - Game.render_scale) * 30.0)
+	ok(is_equal_approx(Game.render_scale, 0.5), "a slow device goes all the way down (%.2f)" % Game.render_scale)
+	Game.render_scale = keep[0]; Game.quality = keep[1]; Game.P.settings.erase("fps")
+	var last := 0.0
+	for spd in range(20, 160, 2): var v := Beast.pace_of(spd); ok(v > last, "more speed is never slower"); last = v
+	ok(Beast.pace_of(40.0) < 0.88 * (4.2 + 40.0 / 24.0) and is_equal_approx(Beast.pace_of(120.0), 4.2 + 5.0), "the quick keep their pace, the others lose an eighth")
+
+## One button holds a foe and sends the companion, another lets go.
+func aiming() -> void:
+	await boot(); calm(); await goto(95, 260); Game.P.level = 14; Game.P.party = [Rules.new_beast("ignis", 14)]; Game.P.active = 0; M.summon(); await frames(2); var pl: Player = M.player; var E: Ecosystem = Game.world.eco
+	var fw := -pl.cam.global_basis.z; fw.y = 0.0; fw = fw.normalized(); var right := fw.cross(Vector3.UP)
+	M.hud.act("lock"); ok(pl.lock == null, "nothing about, nothing held")
+	var a: Beast = E.spawn("bramlet", 5, pl.global_position + fw * 9.0); var b: Beast = E.spawn("bramlet", 5, pl.global_position + fw * 14.0 + right * 3.0); for q in [a, b]: q.set_process(false)
+	await frames(2); M.hud.act("lock"); var first: Beast = pl.lock; ok(first in [a, b], "aiming holds one"); ok(pl.companion.order_target == first, "and the companion goes for it")
+	await frames(2); ok(M.hud._b.unlock.visible, "the button to let go is there")
+	M.hud.act("lock"); ok(pl.lock != first and pl.lock in [a, b] and pl.companion.order_target == pl.lock, "again: the other one, and the companion follows")
+	M.hud.act("unlock"); ok(pl.lock == null and pl.companion.order_target == null and pl.companion.state == "follow", "letting go calls it back"); await frames(2); ok(not M.hud._b.unlock.visible, "and the button is gone")
+	b.queue_free(); await frames(2); M.hud.act("lock"); M.hud.act("lock"); ok(pl.lock == a and pl.companion.order_target == a, "the only one there stays held")
+	M.hud.act("unlock"); a.set_process(true); a.global_position = pl.global_position - fw * 8.0; a._engage(pl); await frames(1); M.hud.act("lock"); ok(pl.lock == a, "whoever attacks from behind can be aimed at")
+
 func shapes() -> void:
 	var stale := []
 	for id in DB.order:
@@ -159,6 +191,33 @@ func fights() -> void:
 		if gap == -3 and fair[0] < 3 and not again: again = true; rounds.push_front(-3); rounds.push_front(-3)
 		W[gap] = W.get(gap, 0) + won; N[gap] = N.get(gap, 0) + n; R[gap] = W[gap] / float(N[gap]); print("   foe %+d levels: won %d of %d, average %.0f s, %.0f%% health left when winning" % [gap, won, n, t / n, 100.0 * left / maxi(1, won)]); ok(t / n < 80.0, "fights end")
 	ok(R[-3] >= R[4], "weaker foes are easier"); ok(fair[0] >= 0.66 * fair[1], "it wins against its equals when they are weaker (%d of %d)" % fair)
+
+## A slow companion that only bites, sent after what runs: nothing it wounds may stay out of its reach for good. The Warden
+## follows as a player would, running, and sprinting while the breath lasts.
+const RUNNERS := ["knockell", "auroweft", "harrowell", "jerrik", "gustle", "zimmer", "nubbin", "piffinch", "flurra", "gauntle", "kettlit", "sootick"]
+func hunt_a() -> void: await hunt(0)
+func hunt_b() -> void: await hunt(1)
+func hunt_c() -> void: await hunt(2)
+func hunt(part := -1) -> void:
+	await boot(); calm(); var pl: Player = M.player; Game.P.level = 14; Game.P["gentle"] = false; var slow := []; var all := 0; var sum := 0.0
+	for id in RUNNERS:
+		if part >= 0 and RUNNERS.find(id) % 3 != part: continue
+		for mate in ["slagor", "skulkrab"]:
+			await goto(95, 260); Game.P.hp = 9999.0; Game.P.stamina = 100.0; pl.downed = false; var mine := Rules.new_beast(mate, 14); mine.moves = ["rock_ram", "ember_bite"]; mine.bond = 40.0; Game.P.party = [mine]; Game.P.active = 0; M.summon(); await frames(2)
+			var f: Beast = Game.world.eco.spawn(id, 14, pl.global_position + Vector3(5, 0, -5)); pl.set_lock(f); await frames(1); var c: Beast = pl.companion; c.order_target = f; var k := 0; var near := 0; var far := 0.0; var fled := 0; var flights := 0; var was := ""; var from := f.global_position
+			while k < 20 * 90 and is_instance_valid(f) and not f.dead:
+				k += 1; mine.hp = c.max_hp(); Game.P.hp = 9999.0; Game.P.food = 100.0
+				if pl.lock == null: pl.set_lock(f)
+				if c.order_target == null and f.global_position.distance_to(pl.global_position) < 40.0: c.order_target = f
+				var to := f.global_position - pl.global_position; to.y = 0.0; pl.cam_yaw = atan2(-to.x, -to.z); pl.drive = Vector2(0, -1) if to.length() > 7.0 else Vector2.ZERO; pl.sprint = to.length() > 9.0 and Game.P.stamina > (2.0 if pl.sprint else 30.0)
+				await frames(1)
+				if not is_instance_valid(f): break
+				var gap := c.global_position.distance_to(f.global_position) - c.model.radius() - f.model.radius(); near += int(gap < 2.7); far = maxf(far, gap); fled += int(f.state == "flee"); flights += int(f.state == "flee" and was != "flee"); was = f.state
+			pl.drive = Vector2.ZERO; pl.sprint = false; var over: bool = not is_instance_valid(f) or f.dead; var s := k / 20.0; all += 1; sum += s
+			print("      %s after %s: %s in %.0f s, in reach %d%%, fled %.0f s in %d flights, farthest %.0f m, %.0f m on, foe %d%%" % [mate, id, "down" if over else "NOT DOWN", s, 100 * near / k, fled / 20.0, flights, far, from.distance_to(f.global_position) if is_instance_valid(f) else 0.0, 100 * f.hp_ratio() if is_instance_valid(f) else 0])
+			if not over: slow.append("%s after %s" % [mate, id])
+			if is_instance_valid(f): f.queue_free()
+	print("   %d hunts, %.0f s each" % [all, sum / all]); ok(slow.is_empty(), "nothing outruns a slow beast for good: " + ", ".join(slow)); ok(sum / all < 45.0, "a hunt has an end (%.0f s)" % [sum / all])
 
 ## The Warden stands at the foot of cliffs and boulders, looking every way, with and without a foe behind the stone: the
 ## lens must not end up inside the rock, nor so close that nothing is seen but a back.

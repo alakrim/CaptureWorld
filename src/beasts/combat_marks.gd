@@ -5,7 +5,10 @@ class_name CombatMarks extends Node3D
 
 const SEG := 32
 var pl: Player
-var _mesh := ImmediateMesh.new()
+var _mesh := ArrayMesh.new()
+var _v := PackedVector3Array()   # the corners and their colours, filled anew when something has moved
+var _c := PackedColorArray()
+static var _ways := PackedVector3Array()      # once round the circle
 var _clock := 0.0
 var _ordered: Beast
 var _trail := 0.0
@@ -69,11 +72,7 @@ func _process(dt: float) -> void:
 	var sign := _sign(lock, c, foes, order)
 	if sign == _was: return
 	_was = sign; _lie.clear()
-	_mesh.clear_surfaces()
-	_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
-	_mesh.surface_add_vertex(Vector3.ZERO)          # a surface may not be empty
-	_mesh.surface_add_vertex(Vector3.ZERO)
-	_mesh.surface_add_vertex(Vector3.ZERO)
+	_v.clear(); _c.clear()
 	if lock and not lock.dead:
 		var col := HudPlate.danger_color(lock.data.level, Game.P.level).lightened(0.2)
 		var r := _radius(lock) * lerpf(1.5, 1.0, ease(_grow, -2.0))
@@ -112,7 +111,10 @@ func _process(dt: float) -> void:
 				for s in [-1.0, 1.0]:
 					_quad(tip, nick, _ground(from + f * (at - 0.14) + side * s * 0.3), _ground(from + f * at + side * s * 0.3), col)
 				at += 0.9
-	_mesh.surface_end()
+	_mesh.clear_surfaces()
+	if _v.is_empty(): return
+	var A := []; A.resize(Mesh.ARRAY_MAX); A[Mesh.ARRAY_VERTEX] = _v; A[Mesh.ARRAY_COLOR] = _c
+	_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A)
 
 func _wipe() -> void:
 	if _was != 0: _was = 0; _mesh.clear_surfaces()
@@ -179,7 +181,9 @@ func _about(n: Node3D, r: float) -> void:
 		var h := PackedFloat32Array(); h.resize(RIM + 1)
 		for i in RIM: h[i] = _height(at.x + cos(i * TAU / RIM) * r, at.z + sin(i * TAU / RIM) * r)
 		h[RIM] = _height(at.x, at.z)
-		_lie[id] = [at.x, at.z, r, h]
+		var rim := PackedFloat32Array(); rim.resize(SEG + 1)      # and as the rings need it, corner by corner
+		for i in SEG + 1: var u := float(i) * RIM / SEG; var k := int(u); rim[i] = lerpf(h[k % RIM], h[(k + 1) % RIM], u - k)
+		_lie[id] = [at.x, at.z, r, h, rim]
 	_now = _lie[id]
 
 func _height(x: float, z: float) -> float: return maxf(Game.world.height_at(x, z), 0.02)
@@ -196,20 +200,23 @@ func _ground(p: Vector3) -> Vector3:
 
 ## The corners come already laid on the ground.
 func _quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, col: Color) -> void:
-	_mesh.surface_set_color(col)
-	for v in [a, b, c, a, c, d]: _mesh.surface_add_vertex(v)
+	_v.append_array([a, b, c, a, c, d])
+	for i in 6: _c.append(col)
 
+## A ring about the middle of whoever `_about` was asked for last.
 func _band(at: Vector3, r0: float, r1: float, col: Color) -> void:
 	if r1 <= 0.02: return
 	r0 = maxf(r0, 0.0)
-	var was_in := Vector3.ZERO; var was_out := Vector3.ZERO
-	_mesh.surface_set_color(col)
+	if _ways.is_empty(): for i in SEG + 1: _ways.append(Vector3(cos(i * TAU / SEG), 0, sin(i * TAU / SEG)))
+	var h: PackedFloat32Array = _now[3]; var rim: PackedFloat32Array = _now[4]; var mid: float = h[RIM]; var k0 := r0 / float(_now[2]); var k1 := r1 / float(_now[2]); var up := 0.18 + _lift
+	var was_in := Vector3.ZERO; var was_out := Vector3.ZERO; var n := _v.size(); _v.resize(n + SEG * 6); _c.resize(n + SEG * 6)
 	for i in SEG + 1:
-		var way := Vector3(cos(i * TAU / SEG), 0, sin(i * TAU / SEG))
-		var a := at + way * r0; var b := at + way * r1
-		var into := _on(a.x, a.z); var out := _on(b.x, b.z)
+		var way := _ways[i]; var rise := rim[i] - mid
+		var into := Vector3(at.x + way.x * r0, mid + rise * k0 + up, at.z + way.z * r0); var out := Vector3(at.x + way.x * r1, mid + rise * k1 + up, at.z + way.z * r1)
 		if i > 0:
-			for v in [was_in, was_out, out, was_in, out, into]: _mesh.surface_add_vertex(v)
+			_v[n] = was_in; _v[n + 1] = was_out; _v[n + 2] = out; _v[n + 3] = was_in; _v[n + 4] = out; _v[n + 5] = into
+			for q in 6: _c[n + q] = col
+			n += 6
 		was_in = into; was_out = out
 
 func _notch(at: Vector3, r: float, angle: float, col: Color) -> void:

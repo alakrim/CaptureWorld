@@ -3,9 +3,9 @@ class_name Steering extends RefCounted
 ## speed grows and shrinks by a steady force, a turn begins and ends softly, and to go back the Warden plants a foot,
 ## sinks into it, comes round and pushes off again.
 
-const WALK := 1.9
-const RUN := 5.4
-const SPRINT := 8.6
+const WALK := 1.7
+const RUN := 4.7
+const SPRINT := 7.5
 const PUSH := 14.0          # metres a second gained each second, up to the run
 const PUSH_ON := 7.5        # and from the run up to the sprint
 const BRAKE := 14.0
@@ -44,12 +44,12 @@ func go(vel: Vector3, want: Vector3, yaw: float, dt: float, sure := true) -> Vec
 		return vel / v * maxf(0.0, v - slow * dt) if v > 0.02 else Vector3.ZERO
 	var at := angle(vel) if v > 0.7 else heading
 	var off := wrapf(heading - at, -PI, PI)
-	if sure and v > 3.2 and absf(off) > BACK:
-		pivot = 0.001; _from = vel; _yaw0 = yaw; _long = lerpf(0.36, 0.50, clampf((v - 3.2) / 5.4, 0.0, 1.0))
+	if sure and v > 2.9 and absf(off) > BACK:
+		pivot = 0.001; _from = vel; _yaw0 = yaw; _long = lerpf(0.36, 0.50, clampf((v - 2.9) / 4.6, 0.0, 1.0))
 		side = prefer if prefer != 0.0 and absf(off) > 2.6 else signf(off)
 		return go(vel, want, yaw, dt, sure)
 	# the course bends: quickly at a walk, in a wider curve the faster it goes
-	var top := lerpf(13.0, 8.0, clampf((v - WALK - 0.4) / 2.0, 0.0, 1.0)) if v < RUN else lerpf(8.0, 5.0, clampf((v - RUN) / 3.2, 0.0, 1.0))
+	var top := lerpf(13.0, 8.0, clampf((v - WALK - 0.4) / 2.0, 0.0, 1.0)) if v < RUN else lerpf(8.0, 5.0, clampf((v - RUN) / 2.8, 0.0, 1.0))
 	_om = move_toward(_om, clampf(off * 11.0, -top, top), 110.0 * dt)
 	at += clampf(_om * dt, -absf(off), absf(off))
 	var most := goal * (1.0 - 0.28 * clampf(absf(off) / 1.6, 0.0, 1.0))

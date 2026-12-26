@@ -23,6 +23,7 @@ var _rest: Control             # all of it but the compass and the task line: si
 var _still := 0.0              # seconds since a finger, a key or a fight
 var _pulled := {}              # which triggers are squeezed
 var _y_held := -1.0            # how long the pad's Y has been down: a tap commands the beast, a hold changes it
+var _lb_held := -1.0
 const Y_HOLD := 0.45
 var _stood := 0.0              # seconds the Warden has stood still and at peace
 var _near := false             # something wild is close enough to take a stone or food
@@ -113,7 +114,7 @@ func _ready() -> void:
 	_touchp = HudTouch.new()
 	_touchp.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_rest.add_child(_touchp)
-	for k in ["beast", "m0", "m1", "m2", "m3", "throw", "bait", "lock", "jump", "dodge", "crouch", "ride", "tonic", "menu", "photo", "p0", "p1", "p2", "p3"]:
+	for k in ["beast", "m0", "m1", "m2", "m3", "throw", "bait", "lock", "unlock", "jump", "dodge", "crouch", "ride", "tonic", "menu", "photo", "p0", "p1", "p2", "p3"]:
 		var b: HudButton = HudCompanion.new() if k == "beast" else (HudMate.new() if k in MATES else HudButton.new())
 		b.visible = false
 		_rest.add_child(b)
@@ -188,7 +189,7 @@ func _layout() -> void:
 		var a := PI + deg_to_rad(36.0 * i + 2.0)
 		var at: Vector2 = P + Vector2.from_angle(a) * 106.0
 		btns["m%d" % i] = B.call(at.x, at.y, 30.0)
-	btns.merge({"throw": B.call(-258, -48, 40.0), "bait": B.call(-268, -140, 25.0), "lock": B.call(-220, -200, 25.0),
+	btns.merge({"throw": B.call(-258, -48, 40.0), "bait": B.call(-268, -140, 25.0), "lock": B.call(-220, -200, 27.0), "unlock": B.call(-286, -208, 23.0),
 		"jump": B.call(-42, -268, 27.0), "dodge": B.call(-108, -266, 23.0), "crouch": B.call(-176, -262, 21.0),
 		"ride": B.call(-42, -334, 22.0), "tonic": B.call(-252, -266, 25.0), "menu": {"pos": Vector2(size.x - 42, 38), "r": 24.0},
 		"photo": {"pos": Vector2(size.x - 42, 94), "r": 21.0}})
@@ -209,6 +210,9 @@ func _process(dt: float) -> void:
 	if _y_held >= 0.0:
 		_y_held += dt
 		if _y_held >= Y_HOLD: _y_held = -1.0; act("next")
+	if _lb_held >= 0.0:
+		_lb_held += dt
+		if _lb_held >= Y_HOLD: _lb_held = -1.0; act("unlock")
 	var edge := Game.safe_edges()
 	offset_left = edge.x
 	offset_top = edge.y
@@ -404,7 +408,8 @@ func _feed_buttons(dt: float) -> void:
 	var ails := _war and not b.is_empty() and Game.count("clear_tonic") > 0 and Game.can_cure(b)
 	_put("tonic", {"icon": "item:clear_tonic", "tint": UI.INK, "count": Game.count("clear_tonic"), "zoom": 1.25, "on": true,
 		"cap": "T" if hints.device == "keys" else ("X" if hints.device == "pad" and not btns.has("use") else "")}, dt, ails)
-	_put("lock", {"icon": "lock", "tint": UI.INK, "on": pl.lock != null}, dt, _wild or _war)
+	_put("lock", {"icon": "lock", "tint": UI.INK, "on": pl.lock != null, "next": _beat() if _war and pl.lock == null else -1.0}, dt, _wild or _war or pl.lock != null)
+	_put("unlock", {"icon": "lock", "tint": UI.INK, "struck": true}, dt, pl.lock != null)
 	_put("jump", {"icon": "jump", "tint": UI.INK}, dt)
 	var danger := CombatMarks.attackers(pl).any(func(b): return b.target == pl and b._cast > 0.0)
 	_put("dodge", {"icon": "dodge", "tint": UI.INK, "on": danger, "next": _beat() if danger else -1.0}, dt, _war)
@@ -481,6 +486,9 @@ func _unhandled_input(e: InputEvent) -> void:
 		if j == "beast":
 			if e.pressed: _y_held = 0.0
 			elif _y_held >= 0.0: _y_held = -1.0; act(j)
+		elif j == "lock":      # held down it lets go
+			if e.pressed: _lb_held = 0.0
+			elif _lb_held >= 0.0: _lb_held = -1.0; act(j)
 		elif j != "" and e.pressed: act(j)
 	elif e is InputEventJoypadMotion and e.axis in [JOY_AXIS_TRIGGER_LEFT, JOY_AXIS_TRIGGER_RIGHT]:
 		# the triggers: left mounts and dismounts, right opens what is known of the foe
@@ -488,7 +496,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		if held_now and not _pulled.get(e.axis, false): act("ride" if e.axis == JOY_AXIS_TRIGGER_LEFT else "info")
 		_pulled[e.axis] = held_now
 	elif e is InputEventKey and not e.echo:
-		var k: String = {KEY_SPACE: "jump", KEY_1: "m0", KEY_2: "m1", KEY_3: "m2", KEY_4: "m3", KEY_5: "p0", KEY_6: "p1", KEY_7: "p2", KEY_8: "p3", KEY_F: "throw", KEY_E: "use", KEY_Q: "lock", KEY_C: "crouch", KEY_R: "ride", KEY_TAB: "menu", KEY_M: "map", KEY_ESCAPE: "menu", KEY_X: "beast", KEY_B: "bait", KEY_T: "tonic", KEY_CTRL: "dodge", KEY_ALT: "dodge"}.get(e.physical_keycode, "")
+		var k: String = {KEY_SPACE: "jump", KEY_1: "m0", KEY_2: "m1", KEY_3: "m2", KEY_4: "m3", KEY_5: "p0", KEY_6: "p1", KEY_7: "p2", KEY_8: "p3", KEY_F: "throw", KEY_E: "use", KEY_Q: "lock", KEY_Z: "unlock", KEY_C: "crouch", KEY_R: "ride", KEY_TAB: "menu", KEY_M: "map", KEY_ESCAPE: "menu", KEY_X: "beast", KEY_B: "bait", KEY_T: "tonic", KEY_CTRL: "dodge", KEY_ALT: "dodge"}.get(e.physical_keycode, "")
 		if k == "jump": pl.jump_held = e.pressed
 		if k != "" and e.pressed: act(k)
 func _touch(i: int, p: Vector2, down: bool) -> void:
@@ -555,7 +563,8 @@ func act(k: String) -> void:
 		"dodge": pl.dodge()
 		"crouch": pl.crouching = not pl.crouching
 		"ride": pl.toggle_ride()
-		"lock": pl.cycle_lock()
+		"lock": main.aim()
+		"unlock": main.unaim()
 		"menu":
 			if not main.menu.visible and Guide.TABS.has(hints.current): main.menu.open(Guide.TABS[hints.current])
 			else: main.menu.toggle()

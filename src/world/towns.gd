@@ -48,6 +48,7 @@ static func whereabouts(id: String) -> Vector3:
 ## Decks, piers and quays: a floor over the water, kept as a grid of half metres so that asking costs next to nothing.
 static var _decks: Array = []      # {x, z, w, h, cells, list: [centre, yaw, half x, half z, height, ramp]}
 static var _laid := false
+static var _planked := PackedByteArray()      # squares of 32 m, 1 where there is any deck
 static func _lay() -> void:
 	_laid = true
 	for t in all():
@@ -67,9 +68,13 @@ static func _lay() -> void:
 				var p: Vector2 = e[0] + turn(Vector2(a, b) * 0.249, e[1]); var at := int((p.y - d.z) * 2.0) * int(d.w) + int((p.x - d.x) * 2.0)
 				if cells[at] == 0 or not (e[5] as Array).is_empty(): cells[at] = i + 1
 		d["cells"] = cells; _decks.append(d)
+	_planked.resize(128 * 128)
+	for d in _decks:
+		for j in range(int(d.z + 2048.0) >> 5, (int(d.z + 2048.0 + d.h * 0.5) >> 5) + 1): for i in range(int(d.x + 2048.0) >> 5, (int(d.x + 2048.0 + d.w * 0.5) >> 5) + 1): _planked[j * 128 + i] = 1
 ## The height of the planks at a spot, or -99.
 static func deck_at(x: float, z: float) -> float:
 	if not _laid: _lay()
+	if absf(x) >= 2048.0 or absf(z) >= 2048.0 or _planked[(int(z + 2048.0) >> 5) * 128 + (int(x + 2048.0) >> 5)] == 0: return -99.0
 	for d in _decks:
 		var i := int((x - d.x) * 2.0); var j := int((z - d.z) * 2.0)
 		if x < d.x or z < d.z or i >= d.w or j >= d.h: continue

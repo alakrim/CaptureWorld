@@ -157,13 +157,17 @@ func _watch() -> void:
 	var at: Node3D = lock if lock else (companion if is_instance_valid(companion) and not riding and speed_now < 0.3 and sin(_t * 0.4) > 0.55 else null); if at == null: motion.look = Vector2.ZERO; return
 	var d := at.global_position - global_position; var h: float = (at as Beast).model.height() * 0.6 - 1.5; motion.look = Vector2(clampf(wrapf(atan2(-d.x, -d.z) - yaw, -PI, PI), -1.2, 1.2), clampf((d.y + h) / maxf(d.length(), 1.0), -0.6, 0.6))
 func set_lock(b: Beast) -> void: lock = b; if b: Game.see(b.data.id)
+## The next beast to hold: the one most in view, those that fight first; with nothing ahead, whoever is attacking from behind.
+## With no other about, the one held already stays.
 func cycle_lock() -> void:
 	var fw := -cam.global_basis.z; var best: Beast = null; var bs := -9.0
 	for b in Game.world.eco.near(global_position, 40.0):
 		if b.kind == Beast.COMPANION or b == lock or b.dead or (b.kind == Beast.PUPPET and b.owner_id != 0): continue
 		var d: Vector3 = b.global_position - global_position; var s := fw.dot(d.normalized()) * 1.4 - d.length() / 40.0 + (0.5 if b.state == "fight" else 0.0)
 		if s > bs and fw.dot(d.normalized()) > 0.1: bs = s; best = b
-	set_lock(best)
+	if best == null:
+		for b: Beast in CombatMarks.attackers(self): if b != lock and (best == null or b.global_position.distance_to(global_position) < best.global_position.distance_to(global_position)): best = b
+	if best: set_lock(best)
 
 func _move(dt: float) -> void:
 	var W: World = Game.world; var P: Dictionary = Game.P; var p := global_position; var g := W.height_at(p.x, p.z); var n := W.normal_at(p.x, p.z) if not _on_ledge else Vector3.UP; _on_ledge = false
@@ -177,7 +181,7 @@ func _move(dt: float) -> void:
 	if mount: rk = companion.def.ride if companion.def.ride else ""; spd = mag * companion.run_speed() * (1.55 if hurry else 1.1) * (1.12 if Traits.id(companion) == "fleet" else 1.0)
 	elif riding: dismount()
 	swimming = g < -1.1 and p.y < 0.1 and not mount
-	if swimming: spd = mag * (4.2 if sprint else 3.0); P.stamina = maxf(0.0, P.stamina - dt * ((8.0 if sprint else 4.0) if mag > 0 else 1.5)); if P.stamina <= 0.0: take_hit(dt * 9.0, null, true)
+	if swimming: spd = mag * (3.7 if sprint else 2.6); P.stamina = maxf(0.0, P.stamina - dt * ((8.0 if sprint else 4.0) if mag > 0 else 1.5)); if P.stamina <= 0.0: take_hit(dt * 9.0, null, true)
 	if roll > 0.0 and not mount: spd = lerpf(5.0, 12.5, roll); if dir == Vector3.ZERO: dir = Vector3(-sin(yaw), 0, -cos(yaw))
 	if gliding: spd = maxf(spd, 6.0) * 1.35; if mag < 0.1: dir = Vector3(-sin(yaw), 0, -cos(yaw))
 	var uphill := -(n.x * dir.x + n.z * dir.z) / maxf(0.2, n.y) / maxf(0.01, dir.length()) if grounded and not mount and not swimming else 0.0; grade = lerpf(grade, clampf(uphill, -1.0, 1.0), minf(1.0, dt * 6.0))
@@ -257,7 +261,7 @@ func _move(dt: float) -> void:
 	model.rotation.y = yaw
 	if mount: companion.global_position = np; companion.yaw = yaw; companion.model.rotation.y = yaw; companion.model.speed = speed_now; companion.alt = 0.0; companion.model.pose = "fly" if rk == "flying" and not grounded else ("swim" if rk == "water" and gh < 0 else "idle"); var st: Vector3 = companion.model.seat(); var bs := companion.model.motion.back_shift(); model.position.y = st.x - 0.72 + bs.y * 0.9; motion.ride_width = clampf(float(companion.model.geo.half) * companion.model.size * 1.1, 0.3, 1.0); model.position = Vector3(0, model.position.y, 0) + Basis(Vector3.UP, yaw) * Vector3(0, 0, st.z); seat_back = st.y - st.z; companion.carried(dt)
 	else: model.position = Vector3.ZERO
-const SNEAK := 2.0; const WALK := Steering.WALK; const RUN := Steering.RUN; const SPRINT := Steering.SPRINT
+const SNEAK := 1.75; const WALK := Steering.WALK; const RUN := Steering.RUN; const SPRINT := Steering.SPRINT
 # what the feet ask about the next moments. Whoever is not steered here simply goes on as before.
 func peek(t: float) -> Array:
 	if afoot: return steer.peek(vel, _want, yaw, t)
@@ -426,7 +430,7 @@ func _camera(dt: float) -> void:
 	var r := model.position.y; var focus := _follow(dt) + Vector3(0, 1.42 + r * 0.8, 0); var dist := cam_dist + (clampf((companion.model.size - 1.2) * 0.5, 0.0, 1.6) if is_instance_valid(companion) and not riding else 0.0) + ((0.2 + seat_back * 0.8 + clampf(r - 1.5, 0.0, 6.0) * 0.7 + clampf(companion.model.radius() - 1.2, 0.0, 4.0) * 0.4) if riding and companion else 0.0)     # tall, broad mounts need room, or their back fills the view
 	if riding and companion: dist = maxf(dist, 1.0 + cam_dist * 0.25 + minf(companion.model.radius(), 3.2) * 2.3)     # and never more than half its width
 	# at a run the lens hangs back and widens: it comes up by as much, so the Warden keeps their size
-	var quick := 0.0 if riding or gliding else 0.45 if swimming else clampf((speed_now - WALK) / (RUN - WALK), 0.0, 1.0) * 0.32 + clampf((speed_now - RUN) / 3.0, 0.0, 1.0) * 0.30
+	var quick := 0.0 if riding or gliding else 0.45 if swimming else clampf((speed_now - WALK) / (RUN - WALK), 0.0, 1.0) * 0.32 + clampf((speed_now - RUN) / 2.6, 0.0, 1.0) * 0.30
 	_near = lerpf(_near, quick, 1.0 - exp(-dt * 2.4)); dist -= _near
 	var duel := _duel_lens(dt); var solo := 1.0 - duel
 	# on a cliff face the lens hangs behind the Warden's back, whatever is held
@@ -446,7 +450,7 @@ func _camera(dt: float) -> void:
 	_room = lerpf(_room, room, 1.0 - exp(-dt * 22.0)) if room < _room else move_toward(_room, room, dt * 0.9)          # in at once, out again without a jolt
 	if _room < 1.0: want = focus.lerp(want, _room); want.y = maxf(want.y + (1.0 - _room) * 0.45, Game.world.height_at(want.x, want.z) + 0.4)
 	if Game.world.height_at(want.x, want.z) < 0.0: want.y = maxf(want.y, 0.55)   # stay above the water line
-	cam.global_position = want; var tr := FX.one.shake * FX.one.shake; cam.global_basis = q * Basis.from_euler(Vector3(sin(_t * 47.0) + sin(_t * 31.0), sin(_t * 41.0 + 1.0) + sin(_t * 27.0), sin(_t * 37.0 + 2.0)) * tr * 0.020); _keep_both(dt); cam.fov = lerpf(cam.fov, lerpf(lerpf(55.0, 61.5, clampf((speed_now - RUN) / 3.0, 0.0, 1.0)), DUEL_FOV, duel), 1.0 - exp(-dt * 3.5))
+	cam.global_position = want; var tr := FX.one.shake * FX.one.shake; cam.global_basis = q * Basis.from_euler(Vector3(sin(_t * 47.0) + sin(_t * 31.0), sin(_t * 41.0 + 1.0) + sin(_t * 27.0), sin(_t * 37.0 + 2.0)) * tr * 0.020); _keep_both(dt); cam.fov = lerpf(cam.fov, lerpf(lerpf(55.0, 61.5, clampf((speed_now - RUN) / 2.6, 0.0, 1.0)), DUEL_FOV, duel), 1.0 - exp(-dt * 3.5))
 	_talk_camera(dt)
 # ---- the duel: seen from fifty degrees beside the line from the Warden to the foe, so that the beasts do not stand one behind the other
 const DUEL_FOV := 40.0; const DUEL_TURN := 0.87; const DUEL_AIM := 0.70

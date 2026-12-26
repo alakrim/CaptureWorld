@@ -1,5 +1,6 @@
 class_name Bench extends CanvasLayer
-## The benchmark: thirteen short scenes, from a quiet meadow to three foes in a storm, measured on the device it runs on.
+## The benchmark: thirteen short scenes, from a quiet meadow to three foes in a storm, measured on the device it runs on. After
+## them the wood once more, each time with something left out: what then runs faster is what holds the device back.
 ## Started from the settings, or with `-- --bench` (also `--bench=meadow,city`). It plays in a borrowed journey; the real
 ## one is saved before and comes back after. The results stay in user://bench.json, the last ten runs of them.
 
@@ -19,6 +20,8 @@ const SCENES := [
 	{"id": "fight", "name": "Three foes at once", "kind": "Busy", "at": [95, 260], "yaw": -0.7, "clock": 0.40, "do": "fight", "foes": ["ignavarr", "flora_grazor", "amphorel"]},
 	{"id": "storm", "name": "Three foes in a storm", "kind": "Busy", "at": [330, -420], "yaw": 0.6, "clock": 0.86, "weather": "storm", "do": "fight", "foes": ["vantorix", "fulmigor", "aerovane"]},
 ]
+const LEFT_OUT := [      # id, what the page calls it
+	["", "As it is"], ["scale", "Half the sharpness"], ["grass", "Without grass"], ["shadow", "Without shadows"], ["hud", "Without the interface"], ["beasts", "Without beasts"], ["order", "Land painted first"], ["cap", "Held at 30 a second"]]
 static var wanted := false          # the next start of the game is a run
 static var only: Array = []         # just these scenes
 static var seconds := 8.0           # how long each one is measured
@@ -34,6 +37,14 @@ var _list: Array = []
 var _last := 0
 var _frames := PackedFloat32Array()
 var _script := 0.0
+var _late := 0.0                    # what scripts have left for the end of the frame
+var _wait := 0.0                    # handing the picture over: the graphics chip or the screen is not ready yet
+var _parts := [0.0, 0.0, 0.0, 0.0]  # the same four of the frame that is running: scripts, late, drawing, waiting
+var _mark := 0
+var _stops: Array = []              # frames that stood out, and what took them so long
+var _nodes := 0
+var _rode := true
+var _saved := {}                    # what a trial has switched off
 var _draw := 0.0
 var _gpu := 0.0
 var _tris := 0
@@ -69,10 +80,13 @@ static func _hand_back() -> void:
 func _ready() -> void:
 	layer = 60; process_mode = Node.PROCESS_MODE_ALWAYS; process_priority = -1000
 	if OS.has_environment("BENCH_SECONDS"): _dry = true; seconds = float(OS.get_environment("BENCH_SECONDS")); get_viewport().scaling_3d_scale = 0.25
-	_list = SCENES.filter(func(s): return only.is_empty() or s.id in only)
+	var wood: Dictionary = scene("wood"); var out: Array = []
+	for q in LEFT_OUT: out.append({"id": "wood_" + (q[0] if q[0] != "" else "all"), "name": q[1], "kind": "The wood", "at": wood.at, "yaw": wood.yaw, "clock": wood.clock, "do": "turn", "out": q[0]})
+	_list = (SCENES + out).filter(func(s): return only.is_empty() or s.id in only or s.has("out") and "wood_" in only)
 	var late := Late.new(); late.of = self; add_child(late)
 	_face = Control.new(); _face.set_anchors_preset(Control.PRESET_FULL_RECT); _face.mouse_filter = Control.MOUSE_FILTER_STOP; _face.draw.connect(_paint); add_child(_face)
 	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
+	RenderingServer.frame_pre_draw.connect(_before_draw); RenderingServer.frame_post_draw.connect(_after_draw); Engine.max_fps = 0
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)      # where the device lets us, past the pace of its screen
 	DisplayServer.screen_set_keep_on(true); _begun = Time.get_ticks_msec()
 
@@ -81,7 +95,13 @@ class Late extends Node:
 	var of: Bench
 	func _ready() -> void: process_mode = Node.PROCESS_MODE_ALWAYS; process_priority = 100000
 	func _process(_dt: float) -> void:
-		if of._phase == "run": of._script += (Time.get_ticks_usec() - of._last) / 1000.0
+		of._mark = Time.get_ticks_usec(); of._parts[0] = (of._mark - of._last) / 1000.0
+
+func _before_draw() -> void:
+	var now := Time.get_ticks_usec(); _parts[1] = (now - _mark) / 1000.0; _mark = now
+func _after_draw() -> void:
+	var vp := get_viewport().get_viewport_rid(); var all := (Time.get_ticks_usec() - _mark) / 1000.0
+	_parts[2] = minf(all, RenderingServer.viewport_get_measured_render_time_cpu(vp) + RenderingServer.get_frame_setup_time_cpu()); _parts[3] = all - _parts[2]
 
 func _input(e: InputEvent) -> void:
 	var press: bool = e is InputEventScreenTouch and e.pressed or e is InputEventMouseButton and e.pressed
@@ -104,18 +124,21 @@ func _process(dt: float) -> void:
 			if _t > 1.8 and _t > 0.0: _phase = "run"; _t = 0.0; _clear()
 		"run":
 			var vp := get_viewport().get_viewport_rid(); var R := RenderingServer
-			_frames.append(ms); _draw += R.viewport_get_measured_render_time_cpu(vp) + R.get_frame_setup_time_cpu(); _gpu += R.viewport_get_measured_render_time_gpu(vp)
+			_frames.append(ms); _script += _parts[0]; _late += _parts[1]; _draw += _parts[2]; _wait += _parts[3]; _gpu += R.viewport_get_measured_render_time_gpu(vp)
 			var p := R.get_rendering_info(R.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME); var d := R.get_rendering_info(R.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
 			_tris += p; _tris_top = maxi(_tris_top, p); _draws += d; _draws_top = maxi(_draws_top, d); _hold(dt)
-			if _t >= seconds: _note(); _next()
+			var nodes := int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
+			if ms > 50.0 and _frames.size() > 1: _stops.append([snappedf(_t, 0.1), roundi(ms), roundi(_parts[0]), roundi(_parts[1]), roundi(_parts[2]), roundi(_parts[3]), nodes - _nodes])
+			_nodes = nodes
+			if _t >= (seconds if not _list[_k].has("out") else minf(seconds, 5.0)): _note(); _next()
 	_face.queue_redraw()
 
 func _clear() -> void:
-	_frames.clear(); _script = 0.0; _draw = 0.0; _gpu = 0.0; _tris = 0; _tris_top = 0; _draws = 0; _draws_top = 0
+	_frames.clear(); _stops = []; _rode = true; _late = 0.0; _wait = 0.0; _nodes = int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)); _script = 0.0; _draw = 0.0; _gpu = 0.0; _tris = 0; _tris_top = 0; _draws = 0; _draws_top = 0
 
 ## Sets the next scene up.
 func _next() -> void:
-	_k += 1; _phase = "settle"; _t = 0.0; _arrive = 0.0
+	_put_back(); _k += 1; _phase = "settle"; _t = 0.0; _arrive = 0.0
 	if _k >= _list.size(): _end(true); return
 	var s: Dictionary = _list[_k]; var W: World = main.W; var pl := main.player
 	for f in _foes: if is_instance_valid(f): W.eco.beasts.erase(f); f.queue_free()
@@ -128,11 +151,36 @@ func _next() -> void:
 	else: x = float(s.at[0]); z = float(s.at[1]); yaw = float(s.yaw)
 	pl.global_position = Vector3(x, W.height_at(x, z), z); pl.vel = Vector3.ZERO; pl.vy = 0.0; pl.cam_yaw = yaw; pl.yaw = yaw; pl.cam_pitch = -0.12; pl.cam.global_position = pl.global_position
 	W.update_focus(pl.global_position); main.caves._follow(); main.summon()
-	if s.has("up"): pl.global_position.y += float(s.up)
+	if s.has("out"): _leave_out(str(s.out))
 	for i in int(s.get("beasts", 0)): W.eco.try_spawn(pl.global_position, true)
 	var ahead := Vector3(-sin(yaw), 0, -cos(yaw)); var i := 0
 	for id in s.get("foes", []):
 		var f: Beast = W.eco.spawn(id, 36, pl.global_position + ahead * (8.0 + i) + ahead.cross(Vector3.UP) * (i - 1) * 5.0); _foes.append(f); i += 1
+
+## The wood with one thing less.
+func _leave_out(what: String) -> void:
+	var W: World = main.W; var vp := get_viewport(); var at := main.player.global_position
+	# the same ten beasts each time, and no others, so that the runs can be held against each other
+	_saved.beasts = W.eco.quiet; W.eco.quiet = true
+	for b in W.eco.beasts: if is_instance_valid(b) and b.kind == Beast.WILD: b.queue_free()
+	if what != "beasts": for i in 10: var way := Vector3.FORWARD.rotated(Vector3.UP, i * TAU / 10.0) * (14.0 + 3.0 * (i % 5)); W.eco.spawn(["bramlet", "jerrik", "sootick", "ignis", "flora_grazor"][i % 5], 12, at + way)
+	match what:
+		"scale": _saved.scale = vp.scaling_3d_scale; vp.scaling_3d_scale *= 0.5
+		"grass": if W.meadow: _saved.grass = W.meadow.visible; W.meadow.visible = false
+		"shadow": _saved.shadow = W.sun.shadow_enabled; W.sun.shadow_enabled = false
+		"hud": _saved.hud = true; main.hud.visible = false; main.hud.process_mode = Node.PROCESS_MODE_DISABLED
+		"order": _saved.order = W._terrain_mat.render_priority; W._terrain_mat.render_priority = 0
+		"cap": _saved.cap = true; Engine.max_fps = 30
+func _put_back() -> void:
+	var W: World = main.W
+	if _saved.has("scale"): get_viewport().scaling_3d_scale = _saved.scale
+	if _saved.has("grass"): W.meadow.visible = _saved.grass
+	if _saved.has("shadow"): W.sun.shadow_enabled = _saved.shadow
+	if _saved.has("hud"): main.hud.visible = true; main.hud.process_mode = Node.PROCESS_MODE_INHERIT
+	if _saved.has("beasts"): W.eco.quiet = _saved.beasts
+	if _saved.has("order"): W._terrain_mat.render_priority = _saved.order
+	if _saved.has("cap"): Engine.max_fps = 0
+	_saved = {}
 
 ## Keeps the scene going whatever the frame rate: the lens turns, the Warden walks, nobody falls.
 func _hold(dt: float) -> void:
@@ -141,7 +189,11 @@ func _hold(dt: float) -> void:
 		"turn": if _phase == "run": pl.cam_yaw += dt * TAU / seconds
 		"walk": pl.drive = Vector2(0, -1); pl.sprint = false
 		"ride":
-			if not pl.riding and _t > 0.4: pl.toggle_ride()
+			# into the saddle on the ground, then up: nobody mounts in mid-air
+			if not pl.riding and _t > 0.4:
+				pl.grounded = true; pl.toggle_ride()
+				if pl.riding and s.has("up"): pl.global_position.y += float(s.up); pl.vy = 0.0; pl.grounded = false
+			if _phase == "run" and not pl.riding: _rode = false
 			pl.drive = Vector2(0, -1); pl.sprint = true; pl.jump_held = s.has("up") and pl.global_position.y < main.W.height_at(pl.global_position.x, pl.global_position.z) + float(s.up)
 		"fight":
 			var c: Beast = pl.companion
@@ -161,12 +213,13 @@ func _note() -> void:
 	for i in few: slow += f[n - 1 - i]
 	var s: Dictionary = _list[_k]; var here := main.player.global_position; var near := func(q): return is_instance_valid(q) and q.global_position.distance_to(here) < 60.0
 	_runs.append({"id": s.id, "fps": n * 1000.0 / sum, "low": few * 1000.0 / slow, "worst": f[-1], "hitch": f.filter(func(x): return x > 50.0 and x > sum / n * 2.5).size(),
-		"script": _script / n, "draw": _draw / n, "gpu": _gpu / n, "tris": _tris / n, "tris_top": _tris_top, "draws": _draws / n, "draws_top": _draws_top, "arrive": _arrive,
+		"script": _script / n, "late": _late / n, "wait": _wait / n, "why": _stops.filter(func(q): return q[1] > sum / n * 2.5).slice(0, 6), "rode": _rode, "alive": main.W.eco.beasts.filter(func(q): return is_instance_valid(q)).size(), "draw": _draw / n, "gpu": _gpu / n, "tris": _tris / n, "tris_top": _tris_top, "draws": _draws / n, "draws_top": _draws_top, "arrive": _arrive,
 		"beasts": main.W.eco.beasts.filter(near).size(), "people": main.npcs.filter(func(e): return near.call(e.node)).size(),
 		"mem": OS.get_static_memory_usage() / 1e6, "video": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1e6})
 
 func _end(whole: bool) -> void:
 	if _phase == "over": return
+	_put_back(); RenderingServer.frame_pre_draw.disconnect(_before_draw); RenderingServer.frame_post_draw.disconnect(_after_draw); Game.apply_fps()
 	_phase = "over"; DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED); DisplayServer.screen_set_keep_on(false)
 	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), false)
 	var px := get_window().size; var hz := DisplayServer.screen_get_refresh_rate()
@@ -189,6 +242,7 @@ static func _keep() -> void:
 	if f: f.store_string(JSON.stringify(all.slice(-10)))
 static func scene(id: String) -> Dictionary:
 	for s in SCENES: if s.id == id: return s
+	for q in LEFT_OUT: if id == "wood_" + (q[0] if q[0] != "" else "all"): return {"id": id, "name": q[1], "kind": "The wood"}
 	return {}
 static func thousands(n: float) -> String: return "%dk" % roundi(n / 1000.0) if n < 1e6 else "%.1fM" % (n / 1e6)
 static func num(ms: float) -> String: return "%.1f" % ms if ms > 0.0 else "–"
@@ -197,8 +251,12 @@ static func num(ms: float) -> String: return "%.1f" % ms if ms > 0.0 else "–"
 static func words(r: Dictionary) -> String:
 	if r.is_empty(): return "no run"
 	var o := "CaptureWorld benchmark %s, build %s\n%s · %s · screen %s at %d Hz · detail %s, sharpness %d%%\n" % [r.when, r.build, r.device, r.chip, r.screen, int(r.hz), ["low", "medium", "high"][int(r.quality)], roundi(r.scale * 100)]
-	o += "%-28s %5s %5s %7s %5s %7s %6s %6s %7s %6s %6s %4s %4s\n" % ["scene", "fps", "1%low", "slowest", "stops", "script", "draw", "gpu", "tris", "calls", "arrive", "bsts", "ppl"]
-	for q in r.runs: o += "%-28s %5d %5d %5dms %5d %5sms %4sms %4sms %7s %6d %4dms %4d %4d\n" % [scene(q.id).get("name", q.id), roundi(q.fps), roundi(q.low), roundi(q.worst), int(q.hitch), num(q.script), num(q.draw), num(q.gpu), thousands(q.tris), int(q.draws), roundi(q.arrive), int(q.beasts), int(q.people)]
+	o += "%-28s %5s %5s %7s %5s %7s %6s %6s %6s %7s %6s %6s %6s %4s\n" % ["scene", "fps", "1%low", "slowest", "stops", "script", "late", "draw", "wait", "tris", "calls", "arrive", "beasts", "ppl"]
+	for q in r.runs:
+		if str(q.id) == "wood_all": o += "the wood, turning, with something left out:\n"
+		o += "%-28s %5d %5d %5dms %5d %5sms %4sms %4sms %4sms %7s %6d %4dms %6s %4d%s\n" % [scene(q.id).get("name", q.id), roundi(q.fps), roundi(q.low), roundi(q.worst), int(q.hitch), num(q.script), num(q.get("late", 0.0)), num(q.draw), num(q.get("wait", 0.0)), thousands(q.tris), int(q.draws), roundi(q.arrive), "%d/%d" % [int(q.beasts), int(q.get("alive", q.beasts))], int(q.people), "" if q.get("rode", true) else "  did not ride: does not count"]
+	for q in r.runs: for w in q.get("why", []): o += "stop: %s, %.1f s in, %d ms: script %d, late %d, draw %d, wait %d, nodes %+d\n" % [scene(q.id).get("name", q.id), w[0], int(w[1]), int(w[2]), int(w[3]), int(w[4]), int(w[5]), int(w[6])]
+	if r.runs.any(func(q): return float(q.gpu) > 0.0): o += "graphics chip, ms: " + ", ".join(r.runs.map(func(q): return num(q.gpu))) + "\n"
 	return o + "memory %d MB, pictures and shapes %d MB" % [roundi(r.runs[-1].mem), roundi(r.runs[-1].video)]
 
 # ---- while it runs ----
@@ -226,14 +284,14 @@ static func page(tree: SceneTree, r: Dictionary) -> void:
 	Kit.button(top, "Close", over.queue_free, true)
 	var older := kept().filter(func(q): return q.when != r.when and int(q.quality) == int(r.quality) and q.device == r.device); var past := {}
 	if not older.is_empty(): for q in older[-1].runs: past[q.id] = q
-	var table := GridContainer.new(); table.columns = 8; table.add_theme_constant_override("h_separation", 18); table.add_theme_constant_override("v_separation", 5); Kit.scroll(v).add_child(table)
+	var table := GridContainer.new(); table.columns = 9; table.add_theme_constant_override("h_separation", 18); table.add_theme_constant_override("v_separation", 5); Kit.scroll(v).add_child(table)
 	table.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	for h in ["Scene", "Frames a second", "Slowest 1%", "Longest frame", "Scripts", "Drawing", "Triangles", "Draw calls"]: _cell(table, h, UI.FADED, 13, h == "Scene")
+	for h in ["Scene", "Frames a second", "Slowest 1%", "Longest frame", "Scripts", "Drawing", "Waiting", "Triangles", "Draw calls"]: _cell(table, h, UI.FADED, 13, h == "Scene")
 	for q in r.runs:
 		var s := scene(q.id); var good := func(f: float) -> Color: return UI.GOOD if f >= 50.0 else (UI.CREAM if f >= 29.0 else UI.BAD)
 		var was: Dictionary = past.get(q.id, {}); var d := roundi(q.fps) - roundi(was.fps) if not was.is_empty() else 0
 		_cell(table, "%s · %s" % [s.get("kind", ""), s.get("name", q.id)], UI.PARCH, 16, true); _cell(table, "%d%s" % [roundi(q.fps), "  (%+d)" % d if d != 0 else ""], good.call(q.fps), 17); _cell(table, "%d" % roundi(q.low), good.call(q.low), 16)
-		_cell(table, "%d ms" % roundi(q.worst), UI.PARCH if q.worst < 60.0 else UI.BAD); _cell(table, num(q.script) + " ms", UI.PARCH); _cell(table, num(maxf(q.draw, q.gpu)) + " ms", UI.PARCH); _cell(table, thousands(q.tris), UI.PARCH); _cell(table, "%d" % int(q.draws), UI.PARCH)
+		_cell(table, "%d ms" % roundi(q.worst), UI.PARCH if q.worst < 60.0 else UI.BAD); _cell(table, num(q.script) + " ms", UI.PARCH); _cell(table, num(q.draw) + " ms", UI.PARCH); _cell(table, num(q.get("wait", 0.0)) + " ms", UI.PARCH); _cell(table, thousands(q.tris), UI.PARCH); _cell(table, "%d" % int(q.draws), UI.PARCH)
 	Kit.label(v, "Memory %d MB, of it pictures and shapes %d MB.%s" % [roundi(r.runs[-1].mem + r.runs[-1].video), roundi(r.runs[-1].video), " In brackets: against the run of %s." % older[-1].when if not older.is_empty() else ""], 13, UI.FADED, null, true)
 
 static func _cell(p: Node, t: String, c: Color, sz := 15, left := false) -> void:

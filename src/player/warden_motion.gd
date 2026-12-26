@@ -71,7 +71,7 @@ func step(dt: float) -> void:
 	var ride := _s("ride", p.riding, dt, 5.0); var swim := _s("swim", p.swimming and not p.riding, dt, 4.0); var air := _s("air", airborne and not p.gliding, dt, 9.0); var gl := _s("glide", p.gliding, dt, 7.0); var cr := _s("crouch", p.crouching and free, dt, 6.0); var climb := _s("climb", p.climbing, dt, 6.0)
 	var still := (1.0 - ride) * (1.0 - swim) * (1.0 - maxf(air, gl)); var mv := _s("move", (v > 0.12 or goal > 0.1) and climb < 0.5, dt, 7.0) * still
 	# whoever wants to run steps off running: the gait follows the wish, only its size follows the speed
-	var pace := v if goal < v else lerpf(v, goal, 0.6); _run = lerpf(_run, smoothstep(2.3, 3.8, pace) if goal > 0.1 or v > 2.6 else _run * 0.9, 1.0 - exp(-dt * 16.0)); var run := _run * (1.0 - cr); var spr := smoothstep(6.0, 8.3, v) * (1.0 - cr)
+	var pace := v if goal < v else lerpf(v, goal, 0.6); _run = lerpf(_run, smoothstep(2.0, 3.3, pace) if goal > 0.1 or v > 2.3 else _run * 0.9, 1.0 - exp(-dt * 16.0)); var run := _run * (1.0 - cr); var spr := smoothstep(5.2, 7.2, v) * (1.0 - cr)
 	var calm := _s("calm", v < 0.15 and p.grounded and not p.climbing and not p.riding and act == "" and not p.crouching and not p.downed and not p.busy and p.lock == null, dt, 1.6)
 	# a foe is held: knees bent, one foot ahead, hands ready
 	_guard = _s("guard", p.lock != null and p.grounded and free and v < 0.8 and act == "" and not p.climbing and not p.crouching and not p.busy and not p.downed, dt, 5.0)
@@ -82,7 +82,7 @@ func step(dt: float) -> void:
 
 	# ---- feet first: everything above follows from where they are in the cycle
 	var turning := smoothstep(0.0, 1.0, _s("turning", p.pivot > 0.0, dt, 7.0))
-	var c := feet.phase + feet.skip; var size := (1.0 - 0.6 * turning) * mv * lerpf(lerpf(0.35, 1.0, clampf(v / 1.6, 0.0, 1.0)), lerpf(0.62, 1.0, clampf(v / 4.6, 0.0, 1.0)), run); var g := func(ch: int) -> float: return Gait.at(ch, c, run, spr) * size
+	var c := feet.phase + feet.skip; var size := (1.0 - 0.6 * turning) * mv * lerpf(lerpf(0.35, 1.0, clampf(v / 1.4, 0.0, 1.0)), lerpf(0.62, 1.0, clampf(v / 4.0, 0.0, 1.0)), run); var g := func(ch: int) -> float: return Gait.at(ch, c, run, spr) * size
 
 	# ---- trunk
 	var hip := Vector3(g.call(Gait.X) + 0.040 * _ease + sin(t * 0.55) * 0.006 * calm, 0.0, 0.0)

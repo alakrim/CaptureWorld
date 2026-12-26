@@ -21,7 +21,7 @@ var _save_t := 0.0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	if OS.has_feature("mobile"): quality = 1 if OS.get_processor_count() >= 8 else 0
+	if OS.has_feature("mobile"): quality = first_quality(RenderingServer.get_video_adapter_name(), float(OS.get_memory_info().get("physical", 0)) / 1e9)
 	journal.connect(_quest_event); apply_ui.call_deferred()
 	if touch(): render_scale = [0.62, 0.8, 1.0][quality]
 	new_profile("Warden", "")
@@ -31,6 +31,9 @@ var render_scale := 1.0
 var _cap := 1.0
 var _slow := 0
 var _fast := 0
+var _was_scale := 1.0
+var _was_fps := 0.0           # what the last step down in sharpness started from; 0 when none is on trial
+var _leave := 0.0             # seconds during which the sharpness is left alone
 var _fps_t := 0.0
 func zoom() -> float: return clampf(float(P.settings.get("zoom", 3.4)), 2.6, 5.0)      # how far the lens stands from the Warden
 func lefty() -> bool: return bool(P.settings.get("lefty", false))
@@ -47,17 +50,45 @@ func safe_edges() -> Vector4:
 func safe_pad() -> Vector2:
 	var e := safe_edges()
 	return Vector2(e.x, e.z)
+## Which detail a phone starts with. The number of cores says nothing: cheap phones have had eight for years. What counts is
+## the chip that draws, and memory. Whoever knows better chooses in the settings.
+static func first_quality(chip: String, gigabytes: float) -> int:
+	var c := chip.to_lower(); var n := 0; var digits := RegEx.create_from_string("[0-9]+")
+	if gigabytes > 0.0 and gigabytes < 4.2: return 0
+	var family := digits.search(c.substr(c.find("adreno")) if "adreno" in c else (c.substr(c.find("-g")) if "mali-g" in c else ""))
+	if family: n = int(family.get_string())
+	if "adreno" in c: return 1 if n >= 630 and n != 702 or n > 0 and n < 100 else 0      # new ones may carry a letter and two figures
+	if "mali" in c: return 1 if n in [68, 76, 77, 78] or n >= 600 else 0
+	if "immortalis" in c or "xclipse" in c or "apple" in c: return 1
+	if "powervr" in c: return 0
+	return 1 if gigabytes >= 7.0 else 0
+
+## How many frames a second are wanted: 60 on a phone unless the settings say otherwise, on a computer as many as its screen shows.
+func goal_fps() -> int: return int(P.settings.get("fps", 60 if touch() else 0)) if not P.is_empty() else 0
+func set_quality(q: int) -> void:
+	if q != quality and touch(): render_scale = [0.62, 0.8, 1.0][q]
+	quality = q
+func apply_fps() -> void: Engine.max_fps = goal_fps()
+
+## Holds that rate on slower devices by lowering the sharpness of the land, a step at a time. A step that wins nothing is
+## taken back: then it is not the number of pixels that holds things up, and the picture need not suffer for it.
 func adapt(dt: float) -> void:
-	## Holds the frame rate on slower devices by lowering 3D resolution first, then grass.
 	_fps_t += dt
 	if _fps_t < 1.0 or world == null or testing or not touch(): return
-	_fps_t = 0.0; var f := Engine.get_frames_per_second(); _slow = _slow + 1 if f < 33 else 0; _fast = _fast + 1 if f > 54 else 0
+	_fps_t = 0.0; steady(Engine.get_frames_per_second())
+	if absf(get_viewport().scaling_3d_scale - render_scale) > 0.01: get_viewport().scaling_3d_scale = render_scale
+func steady(f: float) -> void:
+	var goal := float(goal_fps()); goal = minf(goal, 60.0) if goal > 0.0 else 60.0
+	_leave = maxf(0.0, _leave - 1.0); _slow = _slow + 1 if f < goal * 0.88 else 0; _fast = _fast + 1 if f > goal * 0.96 else 0
+	if f >= goal * 0.88: _was_fps = 0.0
+	var least := 0.5 if f < 33.0 else maxf(0.5, float([0.62, 0.8, 1.0][quality]) - 0.2)
 	if _slow >= 3:
 		_slow = 0
-		if render_scale > 0.5: _cap = render_scale - 0.05; render_scale = maxf(0.5, render_scale - 0.1)
-		elif world.meadow: world.meadow.thin()
-	elif _fast >= 12 and render_scale < _cap: _fast = 0; render_scale = minf(_cap, render_scale + 0.05)
-	if absf(get_viewport().scaling_3d_scale - render_scale) > 0.01: get_viewport().scaling_3d_scale = render_scale
+		if _was_fps > 0.0 and f < _was_fps * 1.04: render_scale = _was_scale; _leave = 90.0
+		_was_fps = 0.0
+		if _leave <= 0.0 and render_scale > least + 0.01: _was_fps = f; _was_scale = render_scale; _cap = render_scale - 0.05; render_scale = maxf(least, render_scale - 0.1)
+		elif f < 33.0 and world and world.meadow: world.meadow.thin()
+	elif _fast >= 12 and render_scale < _cap: _fast = 0; _was_fps = 0.0; render_scale = minf(_cap, render_scale + 0.05)
 
 func new_profile(n: String, starter: String) -> void:
 	P = {"v": 1, "name": n, "look": "warden", "level": 1, "xp": 0, "hp": 100.0, "stamina": 100.0, "food": 100.0, "pos": [0.0, 0.0, 372.0], "home": [0.0, 372.0], "inv": {"stone_rough": 5, "sweet_berry": 4, "salve": 3},

@@ -36,8 +36,8 @@ static func holds(tag: String, p: Vector3, b: Beast = null) -> bool:
 	var brawl := E.near(p, 18.0).any(func(q): return q != b and q.kind != Beast.COMPANION and q.state == "fight" and not q.dead)
 	match tag:
 		"silence": return not brawl and (pl.crouching or pl.speed_now < 0.6) and wx != "storm"
-		"loud_noise": return brawl or wx == "storm" or pl.speed_now > 7.0
-		"sudden_movement": return pl.speed_now > 7.0 or pl.roll > 0.0
+		"loud_noise": return brawl or wx == "storm" or pl.speed_now > 6.1
+		"sudden_movement": return pl.speed_now > 6.1 or pl.roll > 0.0
 		"music": return c != null and Traits.id(c) in ["charm", "toll"]
 		"shiny_things": return (Game.count("lantern") > 0 and holds("darkness", p)) or Game.count("crystal") + Game.count("crystal_shard") >= 4
 	return false

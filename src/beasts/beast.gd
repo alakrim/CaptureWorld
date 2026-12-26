@@ -27,6 +27,8 @@ var enraged := 0.0
 var stagger := 0.0
 var breath := 1.0              # a hunted beast tires: at nothing left it stops, pants and turns to face whoever drove it
 var winded := 0.0
+var _runs := 0                # how often it has been run down of late: each flight is shorter than the one before
+var _sore := 0.0              # seconds until a struck beast begins to mend
 var _pant := 0.0
 var stagger_pool := 0.0
 var home := Vector3.ZERO
@@ -74,7 +76,9 @@ func max_hp() -> float: return float(Rules.stat(data, "hp")) * (4.0 if echo else
 func name_elite(t: String) -> void: title = t; data["name"] = t; data.hp = max_hp(); model.scale = Vector3.ONE * 1.18
 func hp_ratio() -> float: return clampf(data.hp / max_hp(), 0.0, 1.0)
 func mid() -> Vector3: return global_position + Vector3(0, model.height() * 0.55, 0)
-func run_speed() -> float: return (4.2 + Rules.stat(data, "spd") * 0.0 + float(def.stats.spd) / 24.0) * (1.35 if buffs.has("haste") else 1.0) * (0.55 if status.has("chill") else 1.0) * (0.8 if status.has("soak") else 1.0) * (0.5 if winded > 0.0 else 1.0)
+## Metres a second at a run. Only the quick by nature are quick: the others go an eighth slower.
+static func pace_of(spd: float) -> float: return (4.2 + spd / 24.0) * lerpf(0.87, 1.0, smoothstep(75.0, 110.0, spd))
+func run_speed() -> float: return pace_of(float(def.stats.spd)) * (1.35 if buffs.has("haste") else 1.0) * (0.55 if status.has("chill") else 1.0) * (0.8 if status.has("soak") else 1.0) * (0.5 if winded > 0.0 else 1.0)
 func can_act() -> bool: return not dead and not bonding and under <= 0.0 and not status.has("stun") and not status.has("sleep") and stagger <= 0.0
 func asleep() -> bool: return state == "sleep" or status.has("sleep")
 func facing() -> Vector3: return Vector3(-sin(yaw), 0, -cos(yaw))
@@ -131,6 +135,7 @@ func _beside(way: float) -> Vector3:
 func hit(amount: float, by: Node3D, eff := 1.0, crit := false) -> void:
 	if dead or bonding: return
 	if is_instance_valid(by): _struck_by = by
+	_sore = 12.0
 	if status.has("sleep"): status.erase("sleep")
 	data.hp = maxf(0.0, data.hp - amount); model.hurt((global_position - by.global_position).normalized() if is_instance_valid(by) else Vector3.ZERO, clampf(amount / max_hp() * 6.0, 0.15, 1.0)); stagger_pool += amount * eff; if state == "sleep": state = "idle"
 	var ours := kind == COMPANION; var lens := get_viewport().get_camera_3d(); var way := 1.0
@@ -203,7 +208,7 @@ func _process(dt: float) -> void:
 		_call_t -= 1.0
 		if _call_t <= 0.0: _call_t = randf_range(14.0, 50.0); if state not in ["sleep", "down"]: Sfx.voice(self, -17.0)
 		for s in ["burn", "poison", "bleed"]: if status.has(s) and not dead: _dot(max_hp() * {"burn": 0.018, "poison": 0.022, "bleed": 0.015}[s] * (0.4 if echo else 1.0), s)
-		if kind == WILD and state in ["graze", "sleep", "idle"] and data.hp > 0: data.hp = minf(max_hp(), data.hp + max_hp() * 0.006)
+		if kind == WILD and state in ["graze", "sleep", "idle"] and data.hp > 0 and _sore <= 0.0: data.hp = minf(max_hp(), data.hp + max_hp() * 0.006)
 	if not status.is_empty() and not dead:
 		_ail -= dt; if _ail < 0.0: _ail = 0.17; if FX.one.seen(global_position, 45.0): for s in status: FXElements.ailment(FX.one, self, s)
 	fight_t = fight_t + dt if state == "fight" else maxf(0.0, fight_t - dt * 3.0)
@@ -268,16 +273,19 @@ func hunted() -> bool:
 	if state != "flee" or not is_instance_valid(target) or _startled > 0.0: return false
 	if not (target is Player or (target is Beast and target.kind != WILD)): return false
 	var pl: Node3D = Game.world.eco.nearest_person(global_position)
-	if pl and pl.global_position.distance_to(global_position) < 17.0: return true
-	for b in [target, pl.companion if pl is Player else null]: if is_instance_valid(b) and b.global_position.distance_to(global_position) < 15.0: return true
+	if pl and _across(pl) < 17.0: return true
+	for b in [target, pl.companion if pl is Player else null]: if is_instance_valid(b) and _across(b) < 15.0: return true
 	return false
+## How far off over the ground: whoever flies is no safer for being high up.
+func _across(n: Node3D) -> float: return Vector2(n.global_position.x - global_position.x, n.global_position.z - global_position.z).length()
 ## The quick have more breath than the slow, but every flight ends: five to seven seconds with a hunter behind.
 func _breathe(dt: float) -> void:
-	_startled -= dt
+	_startled -= dt; _sore -= dt
+	if _runs > 0 and _sore < -20.0 and winded <= 0.0 and state != "flee": _runs = 0
 	if under > 0.0: return      # it holds its breath down there
 	if winded > 0.0:
 		winded -= dt; _pants(dt)
-		if winded <= 0.0: breath = 0.65; model.motion.pant = 0.0
+		if winded <= 0.0: breath = maxf(0.2, 0.8 - 0.2 * _runs); model.motion.pant = 0.0
 	elif hunted():
 		breath -= dt / (4.0 + float(def.stats.spd) / 42.0)
 		if breath <= 0.0: _spent()
@@ -296,7 +304,8 @@ func _sink() -> void:
 	var pl: Node3D = Game.world.eco.nearest_person(global_position)
 	if not (pl is Player and pl.lock == self): FX.one.number(_beside(1.0) + Vector3(0, 0.5, 0), "winded", Color("#cfe9ff"))      # the locked one says it on its plate
 func _spent() -> void:
-	breath = 0.0; winded = 5.5; vel *= 0.4; _sink()
+	breath = 0.0; winded = 5.5; _runs += 1; _sore = maxf(_sore, 6.0); vel *= 0.4; _sink()
+	if loco == "flying": alt_goal = minf(rest_alt() + 0.4, 1.6)      # and comes down
 	var pl: Node3D = Game.world.eco.nearest_person(global_position)
 	var c: Beast = pl.companion if pl is Player and is_instance_valid(pl.companion) else null
 	target = c if c and not c.dead and c.global_position.distance_to(global_position) < 16.0 else pl; _think = 0.3
@@ -325,9 +334,11 @@ func _decide() -> void:
 		_fight(target); return
 	if state == "flee":
 		if _st <= 0.0 and hunted(): _st = 1.0
+		if loco == "flying" and _st <= 0.0: alt_goal = minf(alt_goal, 6.0)
 		if _st <= 0.0: state = "idle"; home = global_position
 		return
 	if status.has("fear"): state = "flee"; _st = 3.0; target = pl; return
+	if _pressed(pl): return
 	if bait_t > 0.0 and state == "eat": return
 	if state == "eat": bait = ""; state = "idle"
 	var b := W.eco.bait_near(self, 16.0)
@@ -382,7 +393,7 @@ func senses(pl: Node3D, d: float) -> float:
 	if not pl is Player: return 1.0
 	if global_position.x > Caves.EAST and not Caves.open(global_position, pl.global_position): return 0.0      # rock lies between
 	var k := 1.0; if pl.crouching: k *= 0.45
-	if pl.speed_now > 7.0: k *= 1.35
+	if pl.speed_now > 6.1: k *= 1.35
 	if Game.is_night() and def.habitat.active == "day": k *= 0.7
 	if asleep(): k *= 0.25
 	if state in ["graze", "eat"]: k *= 0.7
@@ -390,11 +401,17 @@ func senses(pl: Node3D, d: float) -> float:
 	if pl.riding: k *= 1.2
 	var w: String = Game.weather_in(Game.biome); if w in ["rain", "fog", "storm", "sandstorm"]: k *= 0.8
 	k *= Traits.hush()
-	if pl.speed_now > 7.0 and ("loud_noise" in def.dislikes or "sudden_movement" in def.dislikes): k *= 1.2
+	if pl.speed_now > 6.1 and ("loud_noise" in def.dislikes or "sudden_movement" in def.dislikes): k *= 1.2
 	if pl.crouching and "silence" in def.likes: k *= 0.85
 	if Game.is_night() and def.habitat.active == "night" and def.ecology.temperament in ["aggressive", "territorial"] and Game.count("lantern") > 0: k *= 0.7      # night eyes keep off the light
 	return k if d < 26.0 * k else 0.0
 func _engage(t: Node3D) -> void: target = t; state = "fight"; enraged = 12.0; Sfx.play("roar", clampf(1.4 / sqrt(model.size), 0.5, 1.6))
+## A flyer that has been struck, or that a companion has been sent after, does not sit it out overhead: it runs or it fights.
+func _pressed(pl: Node3D) -> bool:
+	if loco != "flying" or alt < 3.0 or winded > 0.0 or not pl is Player: return false
+	var c: Beast = pl.companion if is_instance_valid(pl.companion) else null
+	if c == null or c.dead or _across(c) > 11.0 or not (c.order_target == self or _sore > 0.0): return false
+	_provoked(c); return true
 func _hunt() -> void:
 	if target == null or not is_instance_valid(target) or target.dead: state = "idle"; return
 	if global_position.distance_to(target.global_position) < 1.2 + model.radius() + target.model.radius():
@@ -479,7 +496,7 @@ func _steer() -> Vector3:
 				var pl: Node3D = Game.world.eco.nearest_person(p)
 				if target != pl and pl and pl.global_position.distance_to(p) < 12.0: to += (p - pl.global_position).normalized() * 0.7
 				to = to.rotated(Vector3.UP, sin(_way + breath * 11.0) * 0.55)      # it swerves, it does not run on a rail
-				if loco in ["flying"]: alt_goal = 16.0
+				if loco == "flying": alt_goal = lerpf(2.0, 11.0, clampf(breath, 0.0, 1.0))      # lower and lower as it tires
 		"approach": if is_instance_valid(target): to = target.global_position - p; sp = rs * 0.3; if to.length() < 4.0: return Vector3.ZERO
 		"hunt": if is_instance_valid(target): to = target.global_position - p; sp = rs * (0.45 if to.length() > 14.0 else 1.12)
 		"alert": if is_instance_valid(target): _face(target.global_position - p, 0.1); return Vector3.ZERO
@@ -488,7 +505,7 @@ func _steer() -> Vector3:
 			to = target.global_position - p; var keep: float = 1.0 + model.radius() + (target.model.radius() if target is Beast else 0.3); keep += _stand_off()
 			if loco == "flying": alt_goal = 1.6
 			var l := Vector2(to.x, to.z).length(); _face(to, 0.12)
-			if l > keep + 0.6: sp = rs * 0.85 if kind != COMPANION or l < keep + 2.5 else maxf(rs * 1.15, 9.4)      # a companion sets after what runs
+			if l > keep + 0.6: sp = rs * 0.85 if kind != COMPANION else (_after(target, rs) if l > keep + 2.5 or _leaving(target) else rs * 0.85)      # a companion sets after what runs
 			elif l < keep - 1.0: to = -to; sp = rs * 0.4
 			else: to = to.cross(Vector3.UP) * (1.0 if nid % 2 else -1.0); sp = rs * 0.16
 			if kind == COMPANION:
@@ -549,6 +566,12 @@ func _veil(cam: Camera3D) -> float:
 	var reach := absf(cam.unproject_position(at + cam.global_basis.x * model.radius()).x - s.x)
 	var over := maxf(reach - s.x, s.x + reach - view.x)          # how far it hangs past a side
 	return clampf(over / maxf(1.0, reach), 0.0, 0.75)
+## Is what it is after getting away from it?
+func _leaving(t: Node3D) -> bool: return t is Beast and not t.dead and t.vel.length() > 1.5 and t.vel.dot(t.global_position - global_position) > 0.0
+## How fast a companion runs after its foe: a fresh runner may well leave it behind, a tiring one never.
+func _after(t: Node3D, rs: float) -> float:
+	var sp := maxf(rs * 1.15, 8.4)
+	return maxf(sp, minf(t.vel.length() * 1.12, 12.5)) if t is Beast and t.breath < 0.6 else sp
 ## A companion that stands between the lens and its foe steps out of the way.
 func _off_the_view(foe: Vector3) -> Vector3:
 	var cam := get_viewport().get_camera_3d()
@@ -608,7 +631,10 @@ func _move(want: Vector3, dt: float) -> void:
 	if model.outline: model.mat.next_pass = model.outline if cd < 2500.0 and _veiled < 0.25 else null
 	model.motion.near = cd < 1000.0
 	if cd < 900.0 and not dead and FX.one.on: FXElements.aura(FX.one, self, dt, 1.0 if kind == COMPANION else 0.5)
-	if cd < 4900.0 or (cd < 22500.0 and Engine.get_process_frames() % 3 == posmod(nid, 3)): model.animate(dt if cd < 4900.0 else dt * 3.0)
+	# the bones move with every frame up close, thirty times a second from 30 m on, twenty from 60 m, ten from 100 m
+	_posed += dt
+	if cd < 900.0 or cd < 22500.0 and _posed >= (0.030 if cd < 3600.0 else (0.045 if cd < 10000.0 else 0.09)): model.animate(minf(_posed, 0.25)); _posed = 0.0
+var _posed := randf() * 0.03
 # Leans the body into the hillside, so all feet touch the ground. Upright bodies stay mostly upright.
 func _slope(W: World, p: Vector3) -> void:
 	var r := maxf(0.5, model.radius() * 0.9); var f := facing() * r; var sd := Vector3(-f.z, 0, f.x); var k := 0.25 if model.body in BeastMotion.UPRIGHT or model.legs.size() == 2 else 0.9

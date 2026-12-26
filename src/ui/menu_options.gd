@@ -88,6 +88,13 @@ static func settings(col: Node, again: Callable, journey := false) -> void:
 			S["quality"] = i
 			keep.call()
 			again.call())
+	var pace := _row(col, "sprint", "Frames a second", "Fewer keep the device cool and the battery full.")
+	for z in [["30", 30], ["60", 60], ["As many as it can", 0]]:
+		_choice(pace, z[0], Game.goal_fps() == z[1], func():
+			S["fps"] = z[1]
+			keep.call()
+			Game.apply_fps()
+			again.call())
 	var u := _row(col, "satchel", "Text and button size")
 	for z in [["Small", 1.0], ["Normal", 1.15], ["Large", 1.3], ["Largest", 1.45]]:
 		_choice(u, z[0], absf(Game.ui_scale() - z[1]) <= 0.01, func():
@@ -95,7 +102,7 @@ static func settings(col: Node, again: Callable, journey := false) -> void:
 			keep.call()
 			Game.apply_ui()
 			again.call())
-	var bench := _row(col, "wx:storm", "Benchmark", "Thirteen short scenes, calm to busy, in about two minutes. Your journey is saved first.")
+	var bench := _row(col, "wx:storm", "Benchmark", "Thirteen short scenes, then the wood with things left out: about three minutes. Your journey is saved first.")
 	var runs := Bench.kept()
 	if not runs.is_empty(): _choice(bench, "Last result", false, func(): Bench.page(bench.get_tree(), runs[-1]))
 	_choice(bench, "Start", true, func(): Bench.ask(bench.get_tree()))
@@ -106,7 +113,7 @@ static func settings(col: Node, again: Callable, journey := false) -> void:
 			Game.toast.emit("Saved", UI.CREAM), true, true, "check").size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	if not Game.touch():
 		var keys := Kit.flow(col, 6)
-		for k in ["WASD move", "Shift run", "Space jump and glide", "C crouch", "Ctrl dodge", "Q lock on", "X send beast", "1–4 moves", "F bondstone", "B bait", "E use", "R ride", "Tab journal"]:
+		for k in ["WASD move", "Shift run", "Space jump and glide", "C crouch", "Ctrl dodge", "Q aim and attack", "Z let go", "X send or call back", "1–4 moves", "F bondstone", "B bait", "E use", "R ride", "Tab journal"]:
 			Kit.chip(keys, k, "", UI.BRASS_DIM, 14)
 
 ## Your name, then the two ways of walking together side by side: open your island, or visit.

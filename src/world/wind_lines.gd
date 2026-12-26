@@ -30,7 +30,7 @@ func wanted(W: World, pl: Player) -> int:
 	if at.y - around > 3.0: n += 2.0                                              # a ridge or a brow
 	if Game.biome in ["sunscar_dunes", "stormcrest", "frostveil"]: n += 1.5
 	if W.props_around(at, 14.0).size() < 3: n += 1.0                              # open meadow
-	if pl.gliding or pl.speed_now > 8.0: n += 3.0
+	if pl.gliding or pl.speed_now > 7.0: n += 3.0
 	n *= clampf(0.5 + 0.5 * Wind.strength, 0.7, 1.6)
 	if Game.quality == 0: n *= 0.6
 	return clampi(int(round(n)), 0, COUNT)

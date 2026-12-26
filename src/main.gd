@@ -33,7 +33,7 @@ var _biome_seen := ""
 
 func _ready() -> void:
 	get_tree().auto_accept_quit = true; ui = CanvasLayer.new(); ui.process_mode = PROCESS_MODE_ALWAYS; add_child(ui); nav = FocusNav.new(); nav.main = self; nav.process_mode = PROCESS_MODE_ALWAYS; add_child(nav); var hold := SoloPause.new(); hold.main = self; add_child(hold)
-	Game.load_save(); Prefs.read(Game.P); Game.quality = int(OS.get_environment("QUALITY")) if OS.get_environment("QUALITY") != "" else int(Game.P.settings.get("quality", Game.quality)); Game.apply_ui()
+	Game.load_save(); Prefs.read(Game.P); Game.set_quality(int(OS.get_environment("QUALITY")) if OS.get_environment("QUALITY") != "" else int(Game.P.settings.get("quality", Game.quality))); Game.apply_ui(); Game.apply_fps()
 	if "--autoplay" in OS.get_cmdline_user_args(): Game.new_profile("Tester", "ignis"); start(); return
 	for a in OS.get_cmdline_user_args(): if a.begins_with("--bench") and a != "--bench-print" and Bench.result.is_empty(): Bench.wanted = true; Bench.only = Array(a.get_slice("=", 1).split(",", false)) if "=" in a else []
 	if Bench.wanted: Bench.wanted = false; Bench.borrow(); start(); var run := Bench.new(); run.main = self; add_child(run); return
@@ -182,6 +182,18 @@ func order_toggle() -> void:
 	if c.order_target: c.order_target = null; c.order_move = ""; c.state = "follow"; Game.toast.emit("Come back", Color.WHITE); Sfx.voice(c, -10.0, 1.1); return
 	if player.lock == null: player.cycle_lock()
 	if player.lock: _point(c, player.lock)
+## Aim: hold the next beast and send the companion at it, in one press.
+func aim() -> void:
+	player.cycle_lock()
+	var c := player.companion; var t := player.lock
+	if t == null: Game.toast.emit("Nothing in sight to aim at", Color.WHITE); return
+	if c == null or not is_instance_valid(c) or c.dead or player.riding or c.order_target == t: return
+	c.order_move = ""; _point(c, t)
+## Let go: nobody is held any more, and the companion comes back.
+func unaim() -> void:
+	player.set_lock(null)
+	var c := player.companion
+	if c and is_instance_valid(c) and c.order_target: c.order_target = null; c.order_move = ""; c.state = "follow"; Sfx.voice(c, -10.0, 1.1)
 func order_move(i: int) -> void:
 	var c := player.companion; if c == null or not is_instance_valid(c) or i >= c.data.moves.size() or player.riding: return
 	if not DB.moves[c.data.moves[i]].kind in ["buff", "heal"]:

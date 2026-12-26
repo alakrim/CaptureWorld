@@ -85,7 +85,7 @@ func _process(dt: float) -> void:
 		# someone running through the flowers puts up the butterflies that sat in them
 		_burst_t -= dt
 		if wings.is_empty(): for i in _fly.size(): _fly[i].p = Vector3(0, -900, 0); _mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * 0.001), _fly[i].p))
-		if not wings.is_empty() and _burst_t <= 0.0 and pl.speed_now > 6.0 and pl.grounded:
+		if not wings.is_empty() and _burst_t <= 0.0 and pl.speed_now > 5.3 and pl.grounded:
 			_burst_t = randf_range(1.6, 3.0); var way := Vector3(pl.vel.x, 0, pl.vel.z).normalized()
 			for j in mini(3, _fly.size()):
 				var i := randi() % _fly.size(); var p: Vector3 = at + way * randf_range(1.5, 3.5) + Vector3(-way.z, 0, way.x) * randf_range(-1.4, 1.4); p.y = maxf(0.2, W.height_at(p.x, p.z)) + 0.35
