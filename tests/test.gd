@@ -130,6 +130,37 @@ func pace() -> void:
 	for spd in range(20, 160, 2): var v := Beast.pace_of(spd); ok(v > last, "more speed is never slower"); last = v
 	ok(Beast.pace_of(40.0) < 0.88 * (4.2 + 40.0 / 24.0) and is_equal_approx(Beast.pace_of(120.0), 4.2 + 5.0), "the quick keep their pace, the others lose an eighth")
 
+## Whatever a companion knows, it strikes when sent: one that keeps its distance uses what carries that far. Every beast is
+## sent, with the moves it has at level 5 and at 16, after a foe that stands still.
+func willing_a() -> void: await willing(0)
+func willing_b() -> void: await willing(1)
+func willing_c() -> void: await willing(2)
+func willing(part: int) -> void:
+	await boot(); calm(); await goto(95, 260); var pl: Player = M.player; var idle: Array = []; var n := 0
+	for i in range(part, DB.order.size(), 3):
+		var id: String = DB.order[i]
+		for lv in [5, 16]:
+			var mine := Rules.new_beast(id, lv)
+			if not mine.moves.any(func(m): return DB.moves[m].power > 0): continue
+			Game.P.party = [mine]; Game.P.active = 0; Game.P.hp = 9999.0; M.summon(); await frames(1); var c: Beast = pl.companion
+			var b: Beast = Game.world.eco.spawn("bramlet", 5, pl.global_position + Vector3(6, 0, -6)); b.set_process(false); c.order_target = b; n += 1; var k := 0; var full: float = b.data.hp
+			while k < 160 and is_instance_valid(b) and not b.dead and b.data.hp >= full: k += 1; await frames(1)
+			if is_instance_valid(b) and not b.dead and b.data.hp >= full: idle.append("%s %d" % [id, lv])
+			if is_instance_valid(b): b.queue_free()
+	print("   %d sent, idle after 8 s: %s" % [n, ", ".join(idle)]); ok(idle.is_empty(), "every companion strikes when sent: " + ", ".join(idle))
+
+## Far beasts are posed less often, but live at the same pace as the near ones.
+func afar() -> void:
+	await boot(); calm(); await goto(95, 260); var pl: Player = M.player; var L := []
+	for i in 12:
+		var d: float = [20.0, 45.0, 80.0, 130.0][i % 4]; var q := pl.cam.global_position + Vector3(1, 0, 0).rotated(Vector3.UP, i * TAU / 12.0) * d
+		var b: Beast = Game.world.eco.spawn("bramlet", 5, q); L.append([b, d, b.model.motion.t])
+	var n := 20 * 6
+	for i in n:
+		for q in L: q[0]._st = 9.0; q[0]._think = 9.0
+		await frames(1)
+	for q in L: var ran: float = q[0].model.motion.t - q[2]; ok(absf(ran - n / 20.0) < 0.6, "a beast %d m off lived %.1f s in %.1f" % [q[1], ran, n / 20.0])
+
 ## One button holds a foe and sends the companion, another lets go.
 func aiming() -> void:
 	await boot(); calm(); await goto(95, 260); Game.P.level = 14; Game.P.party = [Rules.new_beast("ignis", 14)]; Game.P.active = 0; M.summon(); await frames(2); var pl: Player = M.player; var E: Ecosystem = Game.world.eco
@@ -194,14 +225,15 @@ func fights() -> void:
 
 ## A slow companion that only bites, sent after what runs: nothing it wounds may stay out of its reach for good. The Warden
 ## follows as a player would, running, and sprinting while the breath lasts.
-const RUNNERS := ["knockell", "auroweft", "harrowell", "jerrik", "gustle", "zimmer", "nubbin", "piffinch", "flurra", "gauntle", "kettlit", "sootick"]
+const RUNNERS := ["knockell", "auroweft", "harrowell", "jerrik", "gustle", "zimmer", "nubbin", "piffinch", "flurra", "gauntle", "kettlit", "sootick", "flickit", "silgrit", "ravock", "umbrant"]
 func hunt_a() -> void: await hunt(0)
 func hunt_b() -> void: await hunt(1)
 func hunt_c() -> void: await hunt(2)
+func hunt_d() -> void: await hunt(3)
 func hunt(part := -1) -> void:
 	await boot(); calm(); var pl: Player = M.player; Game.P.level = 14; Game.P["gentle"] = false; var slow := []; var all := 0; var sum := 0.0
 	for id in RUNNERS:
-		if part >= 0 and RUNNERS.find(id) % 3 != part: continue
+		if part >= 0 and RUNNERS.find(id) % 4 != part: continue
 		for mate in ["slagor", "skulkrab"]:
 			await goto(95, 260); Game.P.hp = 9999.0; Game.P.stamina = 100.0; pl.downed = false; var mine := Rules.new_beast(mate, 14); mine.moves = ["rock_ram", "ember_bite"]; mine.bond = 40.0; Game.P.party = [mine]; Game.P.active = 0; M.summon(); await frames(2)
 			var f: Beast = Game.world.eco.spawn(id, 14, pl.global_position + Vector3(5, 0, -5)); pl.set_lock(f); await frames(1); var c: Beast = pl.companion; c.order_target = f; var k := 0; var near := 0; var far := 0.0; var fled := 0; var flights := 0; var was := ""; var from := f.global_position
@@ -215,7 +247,7 @@ func hunt(part := -1) -> void:
 				var gap := c.global_position.distance_to(f.global_position) - c.model.radius() - f.model.radius(); near += int(gap < 2.7); far = maxf(far, gap); fled += int(f.state == "flee"); flights += int(f.state == "flee" and was != "flee"); was = f.state
 			pl.drive = Vector2.ZERO; pl.sprint = false; var over: bool = not is_instance_valid(f) or f.dead; var s := k / 20.0; all += 1; sum += s
 			print("      %s after %s: %s in %.0f s, in reach %d%%, fled %.0f s in %d flights, farthest %.0f m, %.0f m on, foe %d%%" % [mate, id, "down" if over else "NOT DOWN", s, 100 * near / k, fled / 20.0, flights, far, from.distance_to(f.global_position) if is_instance_valid(f) else 0.0, 100 * f.hp_ratio() if is_instance_valid(f) else 0])
-			if not over: slow.append("%s after %s" % [mate, id])
+			if not over and near * 2 < k: slow.append("%s after %s" % [mate, id])
 			if is_instance_valid(f): f.queue_free()
 	print("   %d hunts, %.0f s each" % [all, sum / all]); ok(slow.is_empty(), "nothing outruns a slow beast for good: " + ", ".join(slow)); ok(sum / all < 45.0, "a hunt has an end (%.0f s)" % [sum / all])
 

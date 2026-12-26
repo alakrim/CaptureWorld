@@ -273,9 +273,15 @@ func hunted() -> bool:
 	if state != "flee" or not is_instance_valid(target) or _startled > 0.0: return false
 	if not (target is Player or (target is Beast and target.kind != WILD)): return false
 	var pl: Node3D = Game.world.eco.nearest_person(global_position)
-	if pl and _across(pl) < 17.0: return true
+	if pl and _across(pl) < 17.0 or _trailed() < 30.0: return true
 	for b in [target, pl.companion if pl is Player else null]: if is_instance_valid(b) and _across(b) < 15.0: return true
 	return false
+## How far behind the companion is that has been sent after it; 999 when none has.
+func _trailed() -> float:
+	for q in Game.world.eco.people():
+		var c: Beast = q.companion if q is Player and is_instance_valid(q.companion) else null
+		if c and not c.dead and c.order_target == self: return _across(c)
+	return 999.0
 ## How far off over the ground: whoever flies is no safer for being high up.
 func _across(n: Node3D) -> float: return Vector2(n.global_position.x - global_position.x, n.global_position.z - global_position.z).length()
 ## The quick have more breath than the slow, but every flight ends: five to seven seconds with a hunter behind.
@@ -289,7 +295,7 @@ func _breathe(dt: float) -> void:
 	elif hunted():
 		breath -= dt / (4.0 + float(def.stats.spd) / 42.0)
 		if breath <= 0.0: _spent()
-	else: breath = minf(1.0, breath + dt / 11.0)
+	else: breath = minf(1.0, breath + dt / (11.0 if _trailed() > 45.0 else 40.0))      # with somebody on its trail it hardly gets its breath back
 func _pants(dt: float) -> void:
 	_pant -= dt
 	if _pant <= 0.0 and not dead: _pant = 0.62; Sfx.at("pant", global_position, clampf(1.25 / pow(maxf(model.size, 0.2), 0.3), 0.7, 1.5), -9.0, 30.0); var F := FX.one; if F.seen(global_position, 40.0): F.dust(mid() + facing() * model.radius() * 0.95, Color("#f2f6f4"), 1, 0.16 + 0.10 * minf(model.radius(), 1.5), 0.3)
@@ -442,28 +448,30 @@ func _companion() -> void:
 	if order_target and not hold_fire:
 		state = "fight"; target = order_target
 		if order_target.hp_ratio() > 0.0:
-			var basic := _basic()
-			if basic != "" and global_position.distance_to(order_target.global_position) <= float(DB.moves[basic].range) + model.radius() + order_target.model.radius(): Combat.use(self, basic, order_target)
+			var basic := _basic(global_position.distance_to(order_target.global_position) - model.radius() - order_target.model.radius())
+			if basic != "": Combat.use(self, basic, order_target)
 		return
 	state = "follow"; target = pl
 
-## What it does unasked: its quick blows, or, if it knows none, the quickest of the others.
-func _basic() -> String:
+## What it does unasked at this distance: the first of its quick blows that carries so far, or, if it knows none, the quickest
+## of the others. (One that stands off for its long reach must not wait there for a bite to come within range.)
+func _basic(d: float) -> String:
 	var best := ""; var low := 99.0
 	for m in data.moves:
 		var M: Dictionary = DB.moves[m]
 		if M.power <= 0: continue
-		if float(M.cooldown) < 3.0 and not cds.has(m): return m
+		if float(M.cooldown) < 3.0 and not cds.has(m) and d <= float(M.range): return m
 		if float(M.cooldown) < low: low = M.cooldown; best = m
-	return "" if best == "" or low < 3.0 or cds.has(best) else best
+	return "" if best == "" or low < 3.0 or cds.has(best) or d > float(DB.moves[best].range) else best
 ## How far off it stands in a fight. Those who fight with the mind keep their distance while something ready reaches that far,
 ## and come in close for a bite or when told to.
 func _stand_off() -> float:
 	if order_move != "": return clampf(float(DB.moves[order_move].range) * 0.75 - 1.0, 0.0, 4.5)
 	if float(def.stats.focus) <= float(def.stats.atk): return 0.0
-	var near_ready := false
+	# a companion uses only its quick blows unasked: a long charge it waits to be told to make is no reason to stand off
+	var near_ready := false; var quick := kind == COMPANION and known().any(func(m): return DB.moves[m].power > 0 and float(DB.moves[m].cooldown) < 3.0)
 	for m in known():
-		if DB.moves[m].power <= 0 or cds.has(m): continue
+		if DB.moves[m].power <= 0 or cds.has(m) or quick and float(DB.moves[m].cooldown) >= 3.0: continue
 		if float(DB.moves[m].range) >= 5.0: return 4.5
 		near_ready = true
 	return 0.0 if near_ready else 4.5
@@ -535,10 +543,10 @@ func _steer() -> Vector3:
 					_resting = false; if out == Vector3.ZERO: out = right * side
 					return (out + fwd * 0.6).normalized() * maxf(rs * 0.95, 6.0)
 				if (p - target.global_position).dot(fwd) < -1.2: _resting = false
-			to = tp - p; var l2 := Vector2(to.x, to.z).length(); if loco == "flying": alt_goal = rest_alt() if target.speed_now < 1.0 and l2 < 3.0 else 2.2
+			to = tp - p; var l2 := Vector2(to.x, to.z).length(); if loco == "flying": alt_goal = rest_alt() if pace < 1.0 and l2 < 3.0 else 2.2
 			if l2 > 45.0: global_position = tp; return Vector3.ZERO
-			if _resting and (l2 > 2.6 or (target.speed_now > 1.0 and l2 > 1.2)): _resting = false
-			elif not _resting and l2 < 0.6 and target.speed_now < 0.6: _resting = true
+			if _resting and (l2 > 2.6 or (pace > 1.0 and l2 > 1.2)): _resting = false
+			elif not _resting and l2 < 0.6 and pace < 0.6: _resting = true
 			if _resting: return Vector3.ZERO
 			# match the Warden's pace, then close the gap: runs beside, not behind, and eases in
 			var go := Vector3(to.x, 0, to.z) * 1.6 + (Vector3(target.vel.x, 0, target.vel.z) if target is Player else Vector3.ZERO)

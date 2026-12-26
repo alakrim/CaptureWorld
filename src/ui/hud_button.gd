@@ -72,8 +72,8 @@ func _draw() -> void:
 	else: UI.icon(self, ic, c + Vector2(0, lift), s, Color(UI.CREAM, a))
 	if st.get("struck", false):      # the same sign, crossed out: let go
 		var e := Vector2(1, 1).normalized() * r * 0.66
-		draw_line(c - e, c + e, Color(tint, 0.95), 7.0, true)
-		draw_line(c - e, c + e, Color("#ff9a80"), 3.2, true)
+		draw_line(c - e, c + e, Color(tint, 0.95), 5.4, true)
+		draw_line(c - e, c + e, Color("#ff9a80"), 2.6, true)
 	if st.has("count"):
 		UI.text(self, c + Vector2(0, r * 0.78), str(st.count), 14, Color(UI.CREAM, 0.95 if st.count > 0 else 0.5), 1, UI.bold())
 	var cd: float = st.get("cd", 0.0)
