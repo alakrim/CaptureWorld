@@ -39,6 +39,7 @@ void vertex() {
 #ifndef ROOM
 	// the trunk leans with the gust where it stands; boughs follow a little later, each clump in its own time;
 	// the tips of the leaves flutter. Far off the whole crown only nods.
+	if (height_sway > 0.0 || UV.y > 0.0 || card > 0.5) {     // walls and crates stand still
 	float tall = max(w.y - o.y, 0.0); float dist = length(o - CAMERA_POSITION_WORLD);
 	// a small crown far off needs a wider swing to be seen at all
 	float still = (1.0 + 0.55 * smoothstep(18.0, 40.0, dist) - 0.8 * smoothstep(70.0, 220.0, dist)) * sway;
@@ -69,6 +70,7 @@ void vertex() {
 	push *= still;
 	// into the model's own space (turned and evenly scaled)
 	VERTEX += vec3(dot(MODEL_MATRIX[0].xyz, push), dot(MODEL_MATRIX[1].xyz, push), dot(MODEL_MATRIX[2].xyz, push)) / max(dot(MODEL_MATRIX[0].xyz, MODEL_MATRIX[0].xyz), 0.0001);
+	}
 #endif
 	VERTEX *= k; glow = UV.x; wv = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }

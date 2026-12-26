@@ -222,6 +222,7 @@ static func _tilted(ci: CanvasItem, t: Transform2D, to: Rect2, n: int, c: Color,
 	RenderingServer.canvas_item_add_set_transform(id, base * t); _cut(ci, to, n, c, part); RenderingServer.canvas_item_add_set_transform(id, base)
 ## As much of the stroke in the sheet as keeps its proportions, or a short one would be drawn from the blurred small copies.
 static func _stroke(ratio: float) -> Rect2: return Rect2(40, 76, clampf(8.0 * ratio, 1.0, 80.0), 8)
+const SOFT := 1.1      # an outline fades out a little to either side; that much is added to the breadth asked for
 static func line(ci: CanvasItem, a: Vector2, b: Vector2, c: Color, w := 1.4) -> void:
 	var d := b - a; w *= 8.0 / 7.0
 	if absf(d.x) > 0.01 or absf(d.y) > 0.01: _tilted(ci, Transform2D(d.angle(), a), Rect2(0, -w * 0.5, d.length(), w), LINE, c, _stroke(d.length() / w))
@@ -257,23 +258,24 @@ static func plate(ci: CanvasItem, r: Rect2, fill := Color(INK, 0.82), edge := Co
 	_cut(ci, Rect2(a.x - o, a.y - o, m, m), GEM, fill, Rect2(16, 16, 64, 64)); _cut(ci, Rect2(b.x - cut, a.y - o, m, m), GEM, fill, Rect2(80, 16, 64, 64))
 	_cut(ci, Rect2(a.x - o, b.y - cut, m, m), GEM, fill, Rect2(16, 80, 64, 64)); _cut(ci, Rect2(b.x - cut, b.y - cut, m, m), GEM, fill, Rect2(80, 80, 64, 64))
 	if edge.a <= 0.0: return
-	for y in [a.y, b.y]: block(ci, Rect2(a.x + cut, y - 0.6, r.size.x - cut * 2.0, 1.2), edge)
-	for x in [a.x, b.x]: block(ci, Rect2(x - 0.6, a.y + cut, 1.2, r.size.y - cut * 2.0), edge)
-	line(ci, Vector2(a.x, a.y + cut), Vector2(a.x + cut, a.y), edge, 1.2); line(ci, Vector2(b.x - cut, a.y), Vector2(b.x, a.y + cut), edge, 1.2)
-	line(ci, Vector2(b.x, b.y - cut), Vector2(b.x - cut, b.y), edge, 1.2); line(ci, Vector2(a.x + cut, b.y), Vector2(a.x, b.y - cut), edge, 1.2)
+	var w := 1.2 + SOFT
+	for y in [a.y, b.y]: line(ci, Vector2(a.x + cut, y), Vector2(b.x - cut, y), edge, w)
+	for x in [a.x, b.x]: line(ci, Vector2(x, a.y + cut), Vector2(x, b.y - cut), edge, w)
+	line(ci, Vector2(a.x, a.y + cut), Vector2(a.x + cut, a.y), edge, w); line(ci, Vector2(b.x - cut, a.y), Vector2(b.x, a.y + cut), edge, w)
+	line(ci, Vector2(b.x, b.y - cut), Vector2(b.x - cut, b.y), edge, w); line(ci, Vector2(a.x + cut, b.y), Vector2(a.x, b.y - cut), edge, w)
 
 ## A name ribbon with pointed ends.
 static func ribbon(ci: CanvasItem, c: Vector2, w: float, h: float, fill := Color(INK, 0.9), edge := Color(BRASS, 0.6)) -> void:
 	var tip := h * 0.45; _spindle(ci, Rect2(c.x - w * 0.5 - tip, c.y - h * 0.5, w + tip * 2.0, h), tip, fill)
 	for s in [-1.0, 1.0]:
-		block(ci, Rect2(c.x - w * 0.5, c.y + s * h * 0.5 - 0.6, w, 1.2), edge)
-		for q in [-1.0, 1.0]: line(ci, c + Vector2(s * (w * 0.5 + tip), 0), c + Vector2(s * w * 0.5, q * h * 0.5), edge, 1.2)
+		line(ci, c + Vector2(-w * 0.5, s * h * 0.5), c + Vector2(w * 0.5, s * h * 0.5), edge, 1.2 + SOFT)
+		for q in [-1.0, 1.0]: line(ci, c + Vector2(s * (w * 0.5 + tip), 0), c + Vector2(s * w * 0.5, q * h * 0.5), edge, 1.2 + SOFT)
 
 ## A diamond with an edge of a given breadth, however large it is.
 static func diamond(ci: CanvasItem, c: Vector2, r: float, fill: Color, edge := Color(0, 0, 0, 0), lw := 1.4) -> void:
 	if fill.a > 0.0: _round(ci, c, r, GEM, fill)
 	if edge.a <= 0.0: return
-	for i in 4: line(ci, c + Vector2.from_angle(i * PI / 2) * r, c + Vector2.from_angle((i + 1) * PI / 2) * r, edge, lw)
+	for i in 4: line(ci, c + Vector2.from_angle(i * PI / 2) * r, c + Vector2.from_angle((i + 1) * PI / 2) * r, edge, lw + SOFT)
 
 ## A hairline that fades out at both ends, with a diamond in the middle.
 static func rule(ci: CanvasItem, c: Vector2, half: float, col := Color(CREAM, 0.8), gem_ := 4.0) -> void:

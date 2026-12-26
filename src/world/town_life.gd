@@ -174,7 +174,7 @@ func _process(dt: float) -> void:
 	var main := towns.main
 	if main.player == null: return
 	_wait -= dt
-	if not _makes.is_empty() and _wait <= 0.0: _wait = 0.1; _make()
+	if not _makes.is_empty() and _wait <= 0.0 and Folk.ready(_makes[0][1] if _makes[0][1] != null else _makes[0][0]): _wait = 0.1; _make()
 	if _grid and not _surveyed(): _survey(SURVEY_USEC)
 	var clock: float = Game.P.clock; var jump: bool = _clock >= 0.0 and absf(wrapf(clock - _clock, -0.5, 0.5)) > 0.01; _clock = clock
 	# a quarter of them in each frame: who stands about for minutes is in no hurry

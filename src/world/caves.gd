@@ -34,7 +34,10 @@ static func _bin(c: Dictionary) -> Dictionary:
 	var b := FileAccess.get_file_as_bytes("res://assets/world/caves/%s.bin" % c.id); var all_ := b.slice(4).decompress(b.decode_u32(0), FileAccess.COMPRESSION_DEFLATE); var n := all_.decode_u32(0)
 	var h: Dictionary = JSON.parse_string(all_.slice(4, 4 + n).get_string_from_utf8()); var cut := func(r: Array) -> PackedByteArray: return all_.slice(4 + n + int(r[0]), 4 + n + int(r[0]) + int(r[1]))
 	var o := {"nx": int(h.nx), "nz": int(h.nz), "x": float(c.at[0]) + float(h.lo[0]), "z": float(c.at[2]) + float(h.lo[2]), "y": float(c.at[1]), "k": 1.0 / float(h.cell), "floor": cut.call(h.floor), "walk": cut.call(h.walk), "air": cut.call(h.get("air", h.walk)), "roof": cut.call(h.roof), "bright": cut.call(h.bright), "secs": h.secs, "pools": h.pools, "raw": all_, "from": 4 + n}
-	_open[c.id] = o; return o
+	_open[c.id] = o; _forget(_open, c.id); return o
+## Four megabytes for every cave one has been in would add up: the last three stay at hand.
+static func _forget(d: Dictionary, but: String) -> void:
+	while d.size() > 3: for k in d.keys(): if k != but and k != _last.get("id", ""): d.erase(k); break
 static func _cell(o: Dictionary, x: float, z: float) -> Array:
 	var u := clampf((x - float(o.x)) * float(o.k), 0.0, float(o.nx) - 1.001); var v := clampf((z - float(o.z)) * float(o.k), 0.0, float(o.nz) - 1.001); var i := int(u); var j := int(v)
 	return [j * int(o.nx) + i, u - i, v - j]
@@ -198,10 +201,9 @@ func _indoors(on: bool) -> void:
 	for n in world.get_children(): if n is Meadow or n is Ambience or n is WindLines or n is Landmarks: n.visible = not on; n.process_mode = Node.PROCESS_MODE_DISABLED if on else Node.PROCESS_MODE_INHERIT
 	world._water.visible = not on; main.player.cam.far = 150.0 if on else 2600.0
 	world.env.background_mode = Environment.BG_COLOR if on else Environment.BG_SKY
-	# the fog stays on everywhere: switching it off would have every material linked anew at the first door. With it on a sky is
-	# painted whatever the background says, so under a roof there is none to paint
-	if on: world.env.sky = null
-	elif world.env.sky == null: world.env.sky = world.sky
+	# the fog stays on everywhere, and a sky of some kind: without either every material would be linked anew at the first door.
+	# With them on a sky is painted whatever the background says, so under a roof it is one flat colour
+	world.env.sky = world.roof if on else world.sky
 	world.sun.light_angular_distance = 0.0
 	if not on: _lamp = Color.BLACK; world.sun.shadow_opacity = 1.0; if main.city and not City.here.is_empty(): main.city._let_go(true)      # out of a door in a city: its bare ground stays bare
 var _lamp := Color.BLACK
@@ -215,7 +217,7 @@ func air(dt: float) -> void:
 	var up := _lamp * 0.62 + amb * 0.42; RenderingServer.global_shader_parameter_set("sky_fill", Vector3(up.r, up.g, up.b)); var dn := _lamp * 0.34 + amb * 0.30; RenderingServer.global_shader_parameter_set("ground_fill", Vector3(dn.r, dn.g, dn.b))
 	RenderingServer.global_shader_parameter_set("moonlit", 0.0); RenderingServer.global_shader_parameter_set("glow_far", 1.0)
 	world.sun.look_at_from_position(Vector3(_lean.x, 1.15, _lean.y).normalized() * 10.0, Vector3.ZERO, Vector3.RIGHT); var top := maxf(0.05, _lamp.v); world.sun.light_color = _lamp / top; world.sun.light_energy = clampf(top * 0.85, 0.06, 0.95); world.sun.shadow_opacity = 0.8
-	var fog := Color(here.look.fog); world.env.background_color = fog; world.env.fog_light_color = fog; world.env.fog_density = 1.0; world.env.fog_depth_begin = 7.0; world.env.fog_depth_end = float(here.look.sight); world.env.ambient_light_color = amb
+	var fog := Color(here.look.fog); world.backdrop(fog); world.env.fog_light_color = fog; world.env.fog_density = 1.0; world.env.fog_depth_begin = 7.0; world.env.fog_depth_end = float(here.look.sight); world.env.ambient_light_color = amb
 	_mat.set_shader_parameter("day_col", Vector3(day.r, day.g, day.b)); if _fall: _fall.set_shader_parameter("day_col", Vector3(day.r, day.g, day.b))
 
 # ---- finding the way ----
@@ -233,7 +235,7 @@ static func _grid(c: Dictionary) -> AStarGrid2D:
 			var v := w[j * 2 * n + i * 2]
 			if v < 137: g.set_point_solid(Vector2i(i, j))                      # half a metre from the wall
 			elif v < 150: g.set_point_weight_scale(Vector2i(i, j), 2.5)
-	_grids[c.id] = g; return g
+	_grids[c.id] = g; _forget(_grids, c.id); return g
 ## The next spot to head for on the way from a to b along the passages.
 static func way(a: Vector3, b: Vector3) -> Vector3:
 	var c := at(a.x, a.z); if c.is_empty(): return b

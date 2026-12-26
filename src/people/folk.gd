@@ -10,7 +10,10 @@ static var _head := {}
 static var _raw := PackedByteArray()
 static var _base := 0
 static var _bank := {}             # pieces already unpacked
-static var _meshes := {}           # what somebody wears -> the finished mesh
+static var _meshes := {}           # what somebody wears -> the finished mesh, the latest KEPT of them
+const KEPT := 64                   # more than any town holds; half a megabyte each
+static var _sewing := {}           # what somebody wears -> [the task at work on it, [what it made]]
+static var _lock := Mutex.new()    # over _bank
 static var _shader: Shader
 static var _ink: Shader
 static var people := {}
@@ -32,16 +35,37 @@ static func cut(m: ShaderMaterial, near: bool) -> void:
 static func has(who: String) -> bool: return open() and people.named.has(who)
 static func _cut(r: Array) -> PackedByteArray: return _raw.slice(_base + int(r[0]), _base + int(r[0]) + int(r[1]))
 static func piece(n: String) -> Dictionary:
+	_lock.lock(); var p := _piece(n); _lock.unlock(); return p
+static func _piece(n: String) -> Dictionary:
 	if not _bank.has(n):
 		var p: Dictionary = _head.pieces[n]; var lod := []
 		for l in p.lod: lod.append(_cut(l[1]).to_int32_array())
 		_bank[n] = {"v": _cut(p.v).to_vector3_array(), "n": _cut(p.nr).to_vector3_array(), "c": _cut(p.c).to_color_array(), "uv": _cut(p.uv).to_vector2_array(), "uv2": _cut(p.uv2).to_vector2_array(), "rest": _cut(p.rest).to_float32_array(), "b": _cut(p.b).to_int32_array(), "w": _cut(p.w).to_float32_array(), "f": _cut(p.f).to_int32_array(), "lod": lod, "hid": p.hid}
 	return _bank[n]
 
+## Has this person's body sewn beside the game, so that a town fills without a stutter: true once it lies ready.
+static func ready(who: Variant) -> bool:
+	open(); var w := wear(who if who is Dictionary else recipe(who)); var key := ",".join(w)
+	if _meshes.has(key): return true
+	if not _sewing.has(key): var out := [null]; _sewing[key] = [WorkerThreadPool.add_task(func(): out[0] = _sew(w)), out]
+	if not WorkerThreadPool.is_task_completed(_sewing[key][0]): return false
+	dress(w); return true
+## Before the game closes: a task left at work holds the whole program up.
+static func finish() -> void:
+	for k in _sewing: WorkerThreadPool.wait_for_task_completion(_sewing[k][0])
+	_sewing.clear()
 ## One mesh out of all the pieces somebody wears.
 static func dress(wear: Array) -> ArrayMesh:
-	var key := ",".join(wear)
-	if _meshes.has(key): return _meshes[key]
+	var key := ",".join(wear); var m: ArrayMesh = _meshes.get(key)
+	if m: return m
+	var q: Array
+	if _sewing.has(key): WorkerThreadPool.wait_for_task_completion(_sewing[key][0]); q = _sewing[key][1][0]; _sewing.erase(key)
+	else: q = _sew(wear)
+	m = ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, q[0], [], {LODS[0]: q[1][0], LODS[1]: q[1][1], LODS[2]: q[1][2]}, Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
+	_meshes[key] = m
+	if _meshes.size() > KEPT: _meshes.erase(_meshes.keys()[0])      # whoever still wears it keeps it
+	return m
+static func _sew(wear: Array) -> Array:
 	var v := PackedVector3Array(); var n := PackedVector3Array(); var c := PackedColorArray(); var uv := PackedVector2Array(); var uv2 := PackedVector2Array(); var rest := PackedFloat32Array(); var b := PackedInt32Array(); var w := PackedFloat32Array(); var f := PackedInt32Array(); var less := [PackedInt32Array(), PackedInt32Array(), PackedInt32Array()]
 	var bare := wear.map(func(x: String) -> String: return x.get_slice(" ", 0))
 	for full: String in wear:
@@ -52,8 +76,7 @@ static func dress(wear: Array) -> ArrayMesh:
 		for l in 3:
 			var own: bool = p.lod.size() > l; _shift(p.lod[l] if own else p.f, at, less[l], _hidden(p, bare, l + 1 if own else 0))
 	var a := []; a.resize(Mesh.ARRAY_MAX); a[Mesh.ARRAY_VERTEX] = v; a[Mesh.ARRAY_NORMAL] = n; a[Mesh.ARRAY_COLOR] = c; a[Mesh.ARRAY_TEX_UV] = uv; a[Mesh.ARRAY_TEX_UV2] = uv2; a[Mesh.ARRAY_CUSTOM0] = rest; a[Mesh.ARRAY_BONES] = b; a[Mesh.ARRAY_WEIGHTS] = w; a[Mesh.ARRAY_INDEX] = f
-	var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {LODS[0]: less[0], LODS[1]: less[1], LODS[2]: less[2]}, Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
-	_meshes[key] = m; return m
+	return [a, less]
 ## "over_vest over=leather" takes the vest's cloth from another pot than the rest of what is called `over`.
 static func _redyed(uv2: PackedVector2Array, full: String) -> PackedVector2Array:
 	if not full.contains(" "): return uv2

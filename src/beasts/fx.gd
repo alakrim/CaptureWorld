@@ -103,6 +103,10 @@ func light(p: Vector3, c: Color, e := 2.5) -> void:
 # Numbers never pile up: each takes the next free place around its beast, and ticks of the same kind
 # add up in the one already showing.
 var _nums: Array = []        # {l, p, t, slot, sum, col, tw}
+## A word in the air over somebody, always turned to the lens.
+static func word(text: String, c: Color, size: int, k: float) -> Label3D:
+	var l := Label3D.new(); l.text = text; l.modulate = c; l.outline_modulate = Color(c.r * 0.16, c.g * 0.12, c.b * 0.20, 1.0); l.outline_size = 22; l.font_size = size; l.pixel_size = k
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED; l.no_depth_test = true; l.render_priority = 5; l.outline_render_priority = 4; return l
 func number(p: Vector3, text: String, c: Color, big := false) -> void:
 	if not seen(p, 70.0): return
 	var now := Time.get_ticks_msec()
@@ -119,7 +123,7 @@ func number(p: Vector3, text: String, c: Color, big := false) -> void:
 		if now - q.t < 800: taken[q.slot] = true
 	var slot := 0
 	while taken.has(slot): slot += 1
-	var l := Label3D.new(); l.text = text; l.modulate = c; l.outline_modulate = Color(c.r * 0.16, c.g * 0.12, c.b * 0.20, 1.0); l.outline_size = 22; l.font_size = (88 if big else 60) if text.length() < 6 else 52; l.pixel_size = 0.0042 * k; l.billboard = BaseMaterial3D.BILLBOARD_ENABLED; l.no_depth_test = true; l.render_priority = 5; l.outline_render_priority = 4; add_child(l)
+	var l := word(text, c, (88 if big else 60) if text.length() < 6 else 52, 0.0042 * k); add_child(l)
 	# middle first, then right, left, and a row higher
 	var side: Vector3 = cam.global_basis.x * [0.0, 0.8, -0.8][slot % 3] * minf(k, 2.0)
 	var lift := Vector3(0, ((slot / 3) % 3) * 0.55 * minf(k, 2.0), 0)

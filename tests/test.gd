@@ -75,7 +75,14 @@ func steps() -> void:
 			ok(100.0 * slid / held < 0.9, "%s at %d frames: standing feet stand (%.2f cm)" % [look, hz, 100.0 * slid / held]); ok(sunk < (0.12 if hz > 30.0 else 0.15), "%s: legs long enough for the steps (%.2f)" % [look, sunk]); ok(low > -0.03, "%s: no boot under the floor (%.3f)" % [look, low])
 			ok(hips > 0.0, look + ": the hip goes forward with its leg"); ok(chest < 0.0, look + ": and the shoulder against it"); ok(w.speed_now < 0.05 and w.motion.feet.down == [true, true], look + " stands still on both feet at the end"); w.queue_free()
 
+## Every shader of the land is made ready while the title wakes: one left out would stop the game when it is first seen.
+func warmed() -> void:
+	for f in DirAccess.get_files_at("res://shaders"):
+		if not f.ends_with(".gdshader") or FileAccess.get_file_as_string("res://shaders/" + f).begins_with("shader_type sky"): continue
+		ok(Warmup.KINDS.has(f.get_basename()), f + " is warmed up")
+	for k in Warmup.KINDS: ok(ResourceLoader.exists("res://shaders/%s.gdshader" % k), k + " is there to be warmed up")
 func rules() -> void:
+	warmed()
 	landmarks()
 	trade()
 	names()
@@ -1472,6 +1479,14 @@ func trials_worth() -> void:
 ## body, and no layer underneath comes out through the one above it, at rest and moving.
 func people() -> void:
 	Folk.open(); var all := {}; all.merge(Folk.people.named)
+	# sewn beside the game or on the spot, a body is the same; and only so many are kept
+	for n: String in Folk.people.named.keys().slice(0, 4):
+		var w := Folk.wear(Folk.recipe(n)); var there := false
+		for i in 200:
+			there = Folk.ready(n); if there: break
+			OS.delay_msec(5)
+		ok(there, n + " is sewn beside the game"); var q := Folk._sew(w); var b := Folk.dress(w).surface_get_arrays(0)
+		ok(b[Mesh.ARRAY_INDEX] == q[0][Mesh.ARRAY_INDEX] and b[Mesh.ARRAY_VERTEX].size() == q[0][Mesh.ARRAY_VERTEX].size(), n + " is the same body either way")
 	var lands: Array = Folk.people.lands.keys()
 	for i in 60: var land: String = lands[i % lands.size()]; all["%s:%d" % [land, i]] = Strangers.make(land, i)
 	var bones: Array = Folk._head.bones; var most := [18500, 8500, 3800, 1800]; var worst := 0.0; var who := ""; var poses := [{}, {"leg0u": 0.6, "leg1u": -0.5, "leg0l": -0.3, "leg1l": -0.8, "arm0": -0.5, "arm1": 0.5}, {"leg0u": 1.1, "leg1u": 1.1, "leg0l": -1.4, "leg1l": -1.4, "arm0": 1.2, "arm1": 1.2, "arm0b": 0.8, "arm1b": 0.8}]

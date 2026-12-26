@@ -317,20 +317,25 @@ var caves: Caves
 var movers: Array = []        # the same for people and the trader's cart: these entries change place
 
 # ---- building the view ----
+func _unpack(n: String) -> Image:
+	if n == "noise": var nz := FastNoiseLite.new(); nz.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH; nz.frequency = 0.012; nz.fractal_octaves = 4; var ni := nz.get_seamless_image(256, 256); ni.generate_mipmaps(); return ni
+	var im := Image.new(); im.load_png_from_buffer(FileAccess.get_file_as_bytes("res://assets/%s/%s.bin" % ["paint" if n in ["rockp", "groundp", "clouds"] else "world", n]))
+	match n:
+		"aux": _aux = im.duplicate(); _aux.convert(Image.FORMAT_RGB565)     # read for one value only: half the memory
+		"shore": _shore = im.duplicate()
+		"rock": _rock = im.duplicate(); _rock.convert(Image.FORMAT_LA8)     # only its alpha is asked for
+		"normal": im.convert(Image.FORMAT_RG8)
+	im.generate_mipmaps(); return im
 func _ready() -> void:
 	headless = DisplayServer.get_name() == "headless"
 	solids.append_array(Landmarks.solids(self)); _index_cliffs()
 	if headless: return
 	var ht := Image.create_from_data(1601, 1601, false, Image.FORMAT_RG8, h_raw); _tex.height = ImageTexture.create_from_image(ht)
-	for n in ["ground", "normal", "aux", "rock", "shore", "wood"]:
-		var im := Image.new(); im.load_png_from_buffer(FileAccess.get_file_as_bytes("res://assets/world/%s.bin" % n)); if n == "aux": _aux = im.duplicate(); _aux.convert(Image.FORMAT_RGB565)     # read for one value only: half the memory
-		if n == "shore": _shore = im.duplicate()
-		if n == "rock": _rock = im.duplicate(); _rock.convert(Image.FORMAT_LA8)     # only its alpha is asked for
-		if n == "normal": im.convert(Image.FORMAT_RG8)
-		im.generate_mipmaps(); _tex[n] = ImageTexture.create_from_image(im)
-	for n in ["rockp", "groundp", "clouds"]:
-		var im2 := Image.new(); im2.load_png_from_buffer(FileAccess.get_file_as_bytes("res://assets/paint/%s.bin" % n)); im2.generate_mipmaps(); _tex[n] = ImageTexture.create_from_image(im2)
-	var nz := FastNoiseLite.new(); nz.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH; nz.frequency = 0.012; nz.fractal_octaves = 4; var ni := nz.get_seamless_image(256, 256); ni.generate_mipmaps(); _tex.noise = ImageTexture.create_from_image(ni)
+	# unpacked side by side: one after another these pictures were a good part of the wait at the start
+	var maps := ["ground", "normal", "aux", "rock", "shore", "wood", "rockp", "groundp", "clouds", "noise"]; var ims := []; ims.resize(maps.size())
+	var job := WorkerThreadPool.add_group_task(func(i: int) -> void: ims[i] = _unpack(maps[i]), maps.size(), -1, true); WorkerThreadPool.wait_for_group_task_completion(job)
+	for i in maps.size(): _tex[maps[i]] = ImageTexture.create_from_image(ims[i])
+	for n in ["rockp", "groundp"]: BeastModel._paint[n] = _tex[n]      # the beasts are painted from the same two
 	get_viewport().msaa_3d = Viewport.MSAA_2X if Game.quality > 0 else Viewport.MSAA_DISABLED; RenderingServer.directional_shadow_atlas_set_size(2048 if Game.quality > 0 else 1024, true)
 	get_viewport().mesh_lod_threshold = [2.5, 2.0, 1.0][Game.quality]     # lighter meshes as soon as the change is two pixels small
 	_terrain_mat = _mat("terrain"); _terrain_mat.render_priority = 1      # after all that stands on it: what is hidden behind grass, trees and houses is then not painted at all
@@ -564,17 +569,25 @@ func place_building(n: String, p: Vector3, rot: float, sc := 1.0, parent: Node =
 func place_static(n: String, p: Vector3, rot: float, sc := 1.0, parent: Node = null) -> MeshInstance3D:
 	var m := MeshInstance3D.new(); m.mesh = prop_mesh(n) if not headless else null; m.material_override = prop_mat("solid") if not headless else null; m.position = p; m.rotation.y = rot; m.scale = Vector3.ONE * sc; (parent if parent else self).add_child(m); watch(m); return m
 
-var sky: Sky                  # the open one: under a roof the environment has none
+var sky: Sky                  # the open one
+var roof: Sky                 # what stands in for it under a roof: one flat colour
+## The colour of what lies beyond the walls down there.
+func backdrop(c: Color) -> void: env.background_color = c; (roof.sky_material as ShaderMaterial).set_shader_parameter("shade", c)
 func _build_sky() -> void:
 	var we := WorldEnvironment.new(); env = Environment.new(); we.environment = env; add_child(we); sky_mat = ShaderMaterial.new(); sky_mat.shader = load("res://shaders/sky.gdshader"); sky_mat.set_shader_parameter("noise_tex", _tex.noise); sky_mat.set_shader_parameter("cloud_tex", _tex.clouds)
+	roof = Sky.new(); var plain := ShaderMaterial.new(); plain.shader = load("res://shaders/roof.gdshader"); roof.sky_material = plain; roof.radiance_size = Sky.RADIANCE_SIZE_32; roof.process_mode = Sky.PROCESS_MODE_INCREMENTAL
 	var sk := Sky.new(); sky = sk; sk.sky_material = sky_mat; sk.radiance_size = Sky.RADIANCE_SIZE_32; sk.process_mode = Sky.PROCESS_MODE_INCREMENTAL; env.sky = sk; env.background_mode = Environment.BG_SKY; env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	env.fog_enabled = true; env.fog_mode = Environment.FOG_MODE_DEPTH; env.fog_sky_affect = 0.0; env.fog_aerial_perspective = 0.0; env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+	env.adjustment_enabled = Game.touch() and Game.quality == 2     # changes nothing to see: it keeps full sharpness on the programs of the lesser ones, so that a step down links nothing anew
 
 	sun = DirectionalLight3D.new(); sun.shadow_enabled = true; sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if Game.quality < 2 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS; sun.directional_shadow_max_distance = [40.0, 56.0, 110.0][Game.quality]; sun.shadow_bias = 0.06; sun.shadow_normal_bias = 1.5; sun.shadow_opacity = 0.85; add_child(sun)
 func _build_weather() -> void:
 	for d in [["rain", 700, Vector2(0.02, 0.7), Color(0.75, 0.88, 1.0, 0.5), 26.0, 0.9], ["snow", 420, Vector2(0.07, 0.07), Color(1, 1, 1, 0.9), 3.0, 6.0], ["ashfall", 300, Vector2(0.06, 0.06), Color(0.35, 0.3, 0.3, 0.9), 2.0, 7.0], ["sandstorm", 420, Vector2(0.5, 0.03), Color(0.95, 0.82, 0.55, 0.5), 1.0, 1.4], ["motes", 60, Vector2(0.05, 0.05), Color(1, 0.95, 0.6, 0.9), -0.15, 6.0]]:
 		var p := CPUParticles3D.new(); p.amount = int(d[1] * [0.4, 0.75, 1.0][Game.quality]); p.lifetime = d[5]; p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; p.emission_box_extents = Vector3(18, 2 if d[0] != "motes" else 5, 18); p.direction = Vector3(1, 0, 0.3) if d[0] == "sandstorm" else Vector3.DOWN; p.spread = 8.0; p.gravity = Vector3.ZERO; p.initial_velocity_min = absf(d[4]) * (16.0 if d[0] == "sandstorm" else 0.85); p.initial_velocity_max = absf(d[4]) * (22.0 if d[0] == "sandstorm" else 1.1)
 		var q := QuadMesh.new(); q.size = d[2]; var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.albedo_color = d[3]; m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y if d[0] == "rain" else BaseMaterial3D.BILLBOARD_ENABLED; m.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA; m.distance_fade_min_distance = 1.5; m.distance_fade_max_distance = 6.0; q.material = m; p.mesh = q; p.emitting = false; p.position.y = 14.0 if d[0] != "motes" else 2.0; p.preprocess = 2.0; p.local_coords = false; _fx[d[0]] = p; add_child(p)
+
+## The weather's own materials, for the warm-up.
+func airs() -> Array: return _fx.values().map(func(p): return [p.mesh.material, "m"])
 
 # ---- per frame ----
 func update_focus(p: Vector3) -> void:

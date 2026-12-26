@@ -21,9 +21,8 @@ var _lie := {}                # beast id -> the ground about it this frame: midd
 var _now: Array               # the one of those that is being drawn on
 var _was := 0                 # what the mesh on screen was built from
 
-func _ready() -> void:
-	top_level = true
-	# drawn once plainly and once faintly through grass and slopes
+static func paints() -> Array[StandardMaterial3D]:
+	var out: Array[StandardMaterial3D] = []
 	for through in [false, true]:
 		var m := StandardMaterial3D.new()
 		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -33,6 +32,13 @@ func _ready() -> void:
 		m.no_depth_test = through
 		m.albedo_color = Color(1, 1, 1, 0.36 if through else 1.0)
 		m.render_priority = 0 if through else 1
+		out.append(m)
+	return out
+
+func _ready() -> void:
+	top_level = true
+	# drawn once plainly and once faintly through grass and slopes
+	for m in paints():
 		var mi := MeshInstance3D.new()
 		mi.mesh = _mesh
 		mi.material_override = m

@@ -142,6 +142,7 @@ func shade(on: bool) -> void:
 		if on: _umbrella.position = Basis(Vector3.UP, yaw) * Vector3(0.16, 0.0, -0.08)
 
 static var _brolly: ArrayMesh
+static var _cloth: StandardMaterial3D
 static func _make_umbrella() -> Node3D:
 	if _brolly == null:
 		var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -157,8 +158,6 @@ static func _make_umbrella() -> Node3D:
 			var lo := Vector3(cos(a) * 0.018, 1.15, sin(a) * 0.018); var lo2 := Vector3(cos(b) * 0.018, 1.15, sin(b) * 0.018)
 			var up := Vector3(0, 1.17, 0)
 			for v in [lo, lo2, lo + up, lo2, lo2 + up, lo + up]: st.add_vertex(v)
-		st.generate_normals(); _brolly = st.commit()
-	var mi := MeshInstance3D.new(); mi.mesh = _brolly
-	var m := StandardMaterial3D.new(); m.vertex_color_use_as_albedo = true; m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.roughness = 1.0
-	mi.material_override = m
+		st.generate_normals(); _brolly = st.commit(); _cloth = StandardMaterial3D.new(); _cloth.vertex_color_use_as_albedo = true; _cloth.cull_mode = BaseMaterial3D.CULL_DISABLED; _cloth.roughness = 1.0
+	var mi := MeshInstance3D.new(); mi.mesh = _brolly; mi.material_override = _cloth
 	return mi

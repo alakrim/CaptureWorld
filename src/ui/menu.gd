@@ -18,7 +18,7 @@ var _item := ""                  # picked item, recipe, structure or task
 var _renaming := ""           # uid of the beast whose name is being typed
 var _draft := ""
 var _part := 0                   # section of the beast page
-var _land := ""                  # bestiary filter
+var _country := ""                  # bestiary filter
 var _box := false                # the camp's beasts, all at once
 var _find := {"el": "", "land": "", "ride": false, "name": "", "sort": 0}    # how the camp is being looked through
 var _confirm := ""
@@ -37,6 +37,8 @@ func _ready() -> void:
 	theme = UI.theme()
 	visible = false
 	resized.connect(func(): if visible: again())      # turned or resized: the page is laid again
+	visibility_changed.connect(func(): if not visible: _draw_land(true))
+	tree_exiting.connect(_draw_land.bind(true))
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	var bg := ColorRect.new()
 	bg.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -126,6 +128,26 @@ func _refresh() -> void:
 			_dirty = false
 			if visible: show_tab(tab)).call_deferred()
 
+var _shot: SubViewport
+## The land behind the pages is a small still picture, taken as they open. To go on drawing the whole island under so much
+## ink would show nothing and warm the phone: it rests until the journal is shut.
+func _take_shot() -> void:
+	if _shot == null:
+		_shot = SubViewport.new(); _shot.disable_3d = true; _shot.render_target_update_mode = SubViewport.UPDATE_DISABLED; add_child(_shot)
+		var r := ColorRect.new(); r.material = ShaderMaterial.new(); r.material.shader = load("res://src/ui/blur_shot.gdshader")
+		r.material.set_shader_parameter("screen", get_tree().root.get_texture()); r.set_anchors_and_offsets_preset(PRESET_FULL_RECT); _shot.add_child(r)
+		(_bg.material as ShaderMaterial).set_shader_parameter("shot", _shot.get_texture())
+	var s := get_viewport_rect().size; _shot.size = Vector2i(112, maxi(16, roundi(112.0 * s.y / maxf(s.x, 1.0))))
+	await RenderingServer.frame_post_draw      # by now the buttons are gone from the screen and the pages not yet on it
+	_shot.render_target_update_mode = SubViewport.UPDATE_ONCE
+	await RenderingServer.frame_post_draw
+func _rise() -> void:
+	if DisplayServer.get_name() != "headless": await _take_shot()
+	if not visible: return
+	var tw := create_tween(); tw.tween_property(self, "modulate:a", 1.0, 0.16); tw.tween_callback(func(): _draw_land(false))
+func _draw_land(on: bool) -> void:
+	if DisplayServer.get_name() != "headless": get_tree().root.disable_3d = not on and visible
+
 func toggle() -> void:
 	visible = not visible
 	main.player.busy = visible
@@ -135,7 +157,7 @@ func toggle() -> void:
 		if tab in ["Craft", "Build"]: _item = ""      # these open afresh on what is wanted now
 		show_tab(tab)
 		modulate.a = 0.0
-		create_tween().tween_property(self, "modulate:a", 1.0, 0.16)
+		_rise()
 	else:
 		_confirm = ""
 		_renaming = ""

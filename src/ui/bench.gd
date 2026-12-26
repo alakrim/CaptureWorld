@@ -83,13 +83,14 @@ func _ready() -> void:
 	var wood: Dictionary = scene("wood"); var out: Array = []
 	for q in LEFT_OUT: out.append({"id": "wood_" + (q[0] if q[0] != "" else "all"), "name": q[1], "kind": "The wood", "at": wood.at, "yaw": wood.yaw, "clock": wood.clock, "do": "turn", "out": q[0]})
 	_list = (SCENES + out).filter(func(s): return only.is_empty() or s.id in only or s.has("out") and "wood_" in only)
-	var late := Late.new(); late.of = self; add_child(late)
+	var late := Late.new(); late.of = self; add_child(late); _warm = Warmup.begin(self, main.W.airs())      # else the scenes would show the building of shaders
 	_face = Control.new(); _face.set_anchors_preset(Control.PRESET_FULL_RECT); _face.mouse_filter = Control.MOUSE_FILTER_STOP; _face.draw.connect(_paint); add_child(_face)
 	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
 	RenderingServer.frame_pre_draw.connect(_before_draw); RenderingServer.frame_post_draw.connect(_after_draw); Engine.max_fps = 0
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)      # where the device lets us, past the pace of its screen
 	DisplayServer.screen_set_keep_on(true); _begun = Time.get_ticks_msec()
 
+var _warm: Warmup
 ## Runs after every other script of the frame, so that the time between is theirs.
 class Late extends Node:
 	var of: Bench
@@ -117,7 +118,7 @@ func _process(dt: float) -> void:
 	var now := Time.get_ticks_usec(); var ms := (now - _last) / 1000.0; var first := _last == 0; _last = now; _t += dt
 	if first: return
 	match _phase:
-		"wait": if _t > 0.6: _next()
+		"wait": if _t > 0.6 and (not is_instance_valid(_warm) or _warm.done): _next()
 		"settle":
 			_hold(dt); _arrive = maxf(_arrive, ms)
 			if _dry: RenderingServer.render_loop_enabled = _t > 1.7
@@ -141,6 +142,7 @@ func _next() -> void:
 	_put_back(); _k += 1; _phase = "settle"; _t = 0.0; _arrive = 0.0
 	if _k >= _list.size(): _end(true); return
 	var s: Dictionary = _list[_k]; var W: World = main.W; var pl := main.player
+	if _dry: print("[bench] ", s.id)
 	for f in _foes: if is_instance_valid(f): W.eco.beasts.erase(f); f.queue_free()
 	_foes.clear(); pl.set_lock(null); pl.drive = Vector2.ZERO; pl.dismount(); pl.jump_held = false
 	Game.P.clock = float(s.clock); Game.sky_test = str(s.get("weather", "clear")); Game.P.hp = 100.0; Game.P.stamina = 100.0
@@ -220,6 +222,7 @@ func _note() -> void:
 func _end(whole: bool) -> void:
 	if _phase == "over": return
 	_put_back(); RenderingServer.frame_pre_draw.disconnect(_before_draw); RenderingServer.frame_post_draw.disconnect(_after_draw); Game.apply_fps()
+	if _dry: print("[bench] over")
 	_phase = "over"; DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED); DisplayServer.screen_set_keep_on(false)
 	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), false)
 	var px := get_window().size; var hz := DisplayServer.screen_get_refresh_rate()

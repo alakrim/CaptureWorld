@@ -23,7 +23,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	if OS.has_feature("mobile"): quality = first_quality(RenderingServer.get_video_adapter_name(), float(OS.get_memory_info().get("physical", 0)) / 1e9)
 	journal.connect(_quest_event); apply_ui.call_deferred()
-	if touch(): render_scale = [0.62, 0.8, 1.0][quality]
+	if touch(): render_scale = [0.62, 0.8, 1.0][quality]; sharpen()
 	new_profile("Warden", "")
 
 # ---- phones: interface size, screen cut-outs, adaptive resolution ----
@@ -66,9 +66,14 @@ static func first_quality(chip: String, gigabytes: float) -> int:
 ## How many frames a second are wanted: 60 on a phone unless the settings say otherwise, on a computer as many as its screen shows.
 func goal_fps() -> int: return int(P.settings.get("fps", 60 if touch() else 0)) if not P.is_empty() else 0
 func set_quality(q: int) -> void:
-	if q != quality and touch(): render_scale = [0.62, 0.8, 1.0][q]
+	if q != quality and touch(): render_scale = [0.62, 0.8, 1.0][q]; sharpen()
 	quality = q
 func apply_fps() -> void: Engine.max_fps = goal_fps()
+
+## From the first picture on: a picture at full size and a smaller one want every shader linked in two ways.
+func sharpen() -> void:
+	var v := get_tree().root
+	if not testing and absf(v.scaling_3d_scale - render_scale) > 0.01: v.scaling_3d_scale = render_scale
 
 ## Holds that rate on slower devices by lowering the sharpness of the land, a step at a time. A step that wins nothing is
 ## taken back: then it is not the number of pixels that holds things up, and the picture need not suffer for it.
@@ -76,7 +81,7 @@ func adapt(dt: float) -> void:
 	_fps_t += dt
 	if _fps_t < 1.0 or world == null or testing or not touch(): return
 	_fps_t = 0.0; steady(Engine.get_frames_per_second())
-	if absf(get_viewport().scaling_3d_scale - render_scale) > 0.01: get_viewport().scaling_3d_scale = render_scale
+	sharpen()
 func steady(f: float) -> void:
 	var goal := float(goal_fps()); goal = minf(goal, 60.0) if goal > 0.0 else 60.0
 	_leave = maxf(0.0, _leave - 1.0); _slow = _slow + 1 if f < goal * 0.88 else 0; _fast = _fast + 1 if f > goal * 0.96 else 0
@@ -123,6 +128,7 @@ func load_save() -> bool:
 	if old: Guide.did_all()      # someone well on their way needs no first steps
 	_camp_catch_up(); return true
 
+func _exit_tree() -> void: Folk.finish()
 func _notification(w: int) -> void:
 	if w in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_CLOSE_REQUEST] and world: save()
 

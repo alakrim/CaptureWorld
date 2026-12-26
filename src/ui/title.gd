@@ -43,6 +43,8 @@ var _drag := -1.0
 var _beasts := {}                         # id -> {m, home, low, forward}
 var _tags := {}
 var _stage: Node3D
+var _warm: Warmup
+var _waked := 0.0                         # how much of that is done, for the line under the logo
 var _fade := 1.0                          # the calm gradient before the world is ready
 var _ip := "192.168.1."
 
@@ -109,6 +111,13 @@ func _wake() -> void:
 	add_child(cam)
 	_find_stage()
 	_wildlife()
+	# while the veil is up every shader is made ready; a phone does this once, later starts pass through it in a moment
+	_warm = Warmup.begin(self, W.airs()); var since := Time.get_ticks_msec()
+	while is_instance_valid(_warm) and not _warm.done and Time.get_ticks_msec() - since < 20000:
+		_waked = maxf(_waked, _warm.share); _veil.queue_redraw()
+		await get_tree().process_frame
+		if not is_inside_tree() or is_queued_for_deletion(): return
+	_waked = 1.0
 	ready_world = true
 	_ui_show()
 
@@ -583,4 +592,6 @@ func _draw_veil(c: Control) -> void:
 		var w := minf(640.0, W * 0.7)
 		c.draw_texture_rect(LOGO, Rect2(Vector2((W - w) * 0.5, H * 0.36), Vector2(w, w * 0.236)), false, Color(1, 1, 1, a))
 		UI.text(c, Vector2(W * 0.5, H * 0.36 + w * 0.236 + 34), "Waking the island…", 16, Color(UI.PARCH, a * 0.8), 1, null, false)
+		var bar := Vector2(W * 0.5 - 90.0, H * 0.36 + w * 0.236 + 48.0)
+		c.draw_rect(Rect2(bar, Vector2(180, 2)), Color(UI.PARCH, a * 0.18)); c.draw_rect(Rect2(bar, Vector2(180.0 * _waked, 2)), Color(UI.PARCH, a * 0.8))
 	if _dim > 0.0: c.draw_rect(Rect2(Vector2.ZERO, c.size), Color(0.03, 0.08, 0.07, _dim))

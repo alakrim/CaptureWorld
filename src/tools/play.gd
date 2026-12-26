@@ -10,6 +10,7 @@ var _beat := 0
 func _process(_dt: float) -> void: if _beat > 0 and Time.get_ticks_msec() - _beat > 25000: print("ERROR: stalled"); get_tree().quit(1)
 func grab() -> Image:
 	RenderingServer.render_loop_enabled = true; _beat = Time.get_ticks_msec(); for i in 2: await get_tree().process_frame
+	if M and M.menu and M.menu.visible: for i in 24: if M.menu.modulate.a < 1.0 or not get_tree().root.disable_3d: await get_tree().process_frame      # the journal takes its picture of the land, then fades in
 	await RenderingServer.frame_post_draw; return get_viewport().get_texture().get_image()
 func tp(x: float, z: float, yaw := 0.0) -> void: M.player.global_position = Vector3(x, Game.world.height_at(x, z), z); M.player.cam_yaw = yaw; M.player.yaw = yaw; M.player.cam.global_position = M.player.global_position; Game.world.update_focus(M.player.global_position); M.summon()
 func foe(id: String, lv: int, d: float, side := 0.0) -> Beast: var f := Vector3(-sin(M.player.cam_yaw), 0, -cos(M.player.cam_yaw)); return Game.world.eco.spawn(id, lv, M.player.global_position + f * d + f.cross(Vector3.UP) * side)
@@ -139,6 +140,7 @@ func _ready() -> void:
 			if a.size() > 4: M.menu._part = int(a[4])
 			M.menu.show_tab(arg)
 			await w(4)
+			if OS.has_environment("SHUT"): await grab(); M.menu.toggle(); await w(4)      # opened and shut again: the land has to be back
 		"photo":
 			# photo <beast pose> <warden pose> <frame> [hour] [bare] : picture mode in the meadow
 			tp(95, 260, -0.7); for i in ["jump", "look", "move", "run"]: Game.P.hints[i] = true

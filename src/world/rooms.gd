@@ -246,6 +246,6 @@ func air(_dt: float) -> void:
 	if here.is_empty(): return
 	var day := smoothstep(-0.16, 0.10, sin((float(Game.P.clock) - 0.25) * TAU)); var L: Array = LOOK[here.style]; var a := Color(L[0]).lerp(Color(L[0]) * Color("#b89a80"), 1.0 - day); var g := Color(L[1]); var f := lerpf(0.31, 0.38, day)
 	RenderingServer.global_shader_parameter_set("sky_fill", Vector3(a.r, a.g, a.b) * f); RenderingServer.global_shader_parameter_set("ground_fill", Vector3(g.r, g.g, g.b)); RenderingServer.global_shader_parameter_set("moonlit", 0.0); RenderingServer.global_shader_parameter_set("glow_far", 1.0)
-	var dark := Color("#17131a"); world.env.fog_density = 0.0; world.env.background_color = dark; world.env.ambient_light_color = a; world.env.ambient_light_energy = 0.04
+	var dark := Color("#17131a"); world.env.fog_density = 0.0; world.backdrop(dark); world.env.ambient_light_color = a; world.env.ambient_light_energy = 0.04
 	world.sun.rotation = Vector3(deg_to_rad(-62), deg_to_rad(28), 0); world.sun.light_color = Color(L[2]).lerp(Color("#ffc68a"), 1.0 - day); world.sun.light_energy = lerpf(0.30, 0.42, day); world.sun.shadow_opacity = 0.7
 	if _shell: _shell.set_shader_parameter("night", 1.0 - day)
