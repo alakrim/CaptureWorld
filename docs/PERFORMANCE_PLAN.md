@@ -1,0 +1,27 @@
+# The way to a smooth game on phones (26 Dec)
+Drawn from two reviews (`docs/pending/perf/processor.md`, `graphics.md`) and one benchmark on a flagship phone. Goal: steady 60 on a
+flagship, steady 30 on a 4 GB phone with eight weak cores, no visible freezes. Counts were measured; milliseconds on a phone are estimates.
+
+## What we know
+- Script and draw time on the processor explain the order of the scenes; triangles do not. Whether the graphics chip holds us back is NOT known.
+- Beasts are 40 to 60 % of the scripts in the open; a quiet meadow has over 30 alive. About 2.3 ms is there with none at all.
+- The benchmark's "On the wing" measured a fall and a waking in the village: `toggle_ride` refuses in mid-air. Its row counts for nothing.
+- Wild beasts 70 to 150 m away mostly stand frozen or move at three times the pace: two counters of three beat against each other
+  (`beast.gd` `_beat` and the `% 3` at the end of `_move`).
+- Stops come from work in the middle of play: scenery (`stream_all`), people (`Folk.dress`), first use of a shader. The one at the sea is open.
+
+## Order of work, a benchmark on the phone after each step
+1. **Measure right.** Mount before lifting; beasts alive in all; time of scripts, late work and draw apart; each stop with its cause; short
+   runs with 3D scale 0.4, without meadow, HUD, shadow; one capped at 30 to see whether the clock drops.
+2. **Plain faults.** Frozen far beasts; first detail level by graphics chip, not cores; adaptive resolution by frame time against the goal;
+   a frame cap; grid for `Towns.deck_at`; fight rings as ready meshes; terrain drawn last (prove it on the phone).
+3. **Less work a frame.** Beasts and people think and move by distance under a fixed budget, fighters always in full; far props packed
+   (wood 439 -> 319 draws, same picture); HUD in far fewer draws (now 100, in fights 180).
+4. **No building in play.** Warm-up of every shader form under the title; people and scenery ready-made or a slice at a time.
+5. **Weak phones.** Simple terrain, rock, grass and sky for Low only (it costs ruts, pebbles, heather); caches that let go (caves, outfits, props);
+   compressed world textures, never icons or height.
+6. **Native code** for posing, moving and placing, if 1 to 5 are not enough: about 5 times faster a call in a test, 80 times in batches.
+   The web build then needs its own template, and the script version stays as a fallback.
+
+## Not now
+Another renderer (looks pale, may be slower on old phones), tree impostors, a visible set worked out ahead, physics or animation-node tuning.

@@ -1,0 +1,558 @@
+diff --git a/scenes/gpu_probe.tscn b/scenes/gpu_probe.tscn
+new file mode 100644
+index 0000000..357188d
+--- /dev/null
++++ b/scenes/gpu_probe.tscn
+@@ -0,0 +1,4 @@
++[gd_scene load_steps=2 format=3]
++[ext_resource type="Script" path="res://src/tools/gpu_probe.gd" id="1"]
++[node name="Probe" type="Node"]
++script = ExtResource("1")
+diff --git a/shaders/terrain_low.gdshader b/shaders/terrain_low.gdshader
+new file mode 100644
+index 0000000..083f37a
+--- /dev/null
++++ b/shaders/terrain_low.gdshader
+@@ -0,0 +1,61 @@
++shader_type spatial;
++render_mode specular_disabled;
++#include "res://shaders/heather.gdshaderinc"
++#include "res://shaders/toon.gdshaderinc"
++uniform vec2 cinder = vec2(1e6);    // the middle of the Cinderlands: its pale ash is combed by the wind too
++uniform vec3 cave;       // the underground water: no sand about it
++uniform vec4 fall_pools[3];      // the pools under the falls: x, z, radius, level
++uniform sampler2D height_tex : filter_nearest, repeat_disable;
++uniform sampler2D ground_tex : source_color, filter_linear_mipmap, repeat_disable;
++uniform sampler2D normal_tex : filter_linear_mipmap, repeat_disable;
++uniform vec4 paved[4];      // towns whose ways are laid with stone: x, z, reach, and the stone (0 pale flagstones, 1 warm sand-coloured slabs)
++uniform sampler2D aux_tex : filter_linear_mipmap, repeat_disable;   // grass, lava, trodden path, how sandy the path is
++uniform sampler2D rock_tex : source_color, filter_linear, repeat_disable;
++uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
++uniform sampler2D rockp_tex : filter_linear_mipmap, repeat_enable;   // painted blocks: value, crevice, normal
++uniform sampler2D groundp_tex : filter_linear_mipmap, repeat_enable; // painted strokes: grass, earth, pebbles, patches
++uniform float wet = 0.0;
++uniform sampler2D shore_tex : filter_linear_mipmap, repeat_disable;   // metres to open water * 16
++uniform vec3 sky_col : source_color = vec3(0.6, 0.68, 0.74);
++varying vec3 wp; varying float cloud; varying float stony;
++#include "res://shaders/hash.gdshaderinc"
++#include "res://shaders/rockpaint.gdshaderinc"
++#include "res://shaders/wind.gdshaderinc"
++#include "res://shaders/bank.gdshaderinc"
++#include "res://shaders/wetline.gdshaderinc"
++#include "res://shaders/wood.gdshaderinc"
++float hgt(ivec2 p) { vec2 c = texelFetch(height_tex, clamp(p, ivec2(0), ivec2(1600)), 0).rg; return (c.r * 255.0 + c.g * 65280.0) / 200.0 - 30.0; }
++float rnd(vec2 p) { return hash12(p); }
++void vertex() {
++	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
++	w.y = hgt(ivec2(round((w.xz + 1600.0) / 2.0))) - UV.y;
++	wp = w; VERTEX = vec3(VERTEX.x, w.y, VERTEX.z); NORMAL = vec3(0.0, 1.0, 0.0);
++}
++void fragment() {
++	vec2 uv = (wp.xz + 1600.0) / 3202.0 + 0.5 / 1601.0;
++	vec2 nf = texture(normal_tex, uv).rg * 2.0 - 1.0; vec3 n = vec3(nf.x, sqrt(max(1.0 - dot(nf, nf), 0.0)), nf.y);
++	float d = distance(wp, CAMERA_POSITION_WORLD); float near = 1.0 - smoothstep(30.0, 170.0, d);
++	vec4 s1 = texture(groundp_tex, wp.xz * 0.27); vec4 s2 = texture(groundp_tex, wp.zx * 0.059 + 0.37); vec4 ax = texture(aux_tex, uv);
++	vec3 g0 = texture(ground_tex, uv).rgb;
++	vec3 g = g0 * (1.0 + ((s1.r - 0.5) * 0.55 * near + (s2.r - 0.5) * 0.62) * 0.62);
++	float m = ax.b + (s1.r - 0.5) * 0.42 * near + (s2.g - 0.5) * 0.30; float path = smoothstep(0.44, 0.56, m);
++	vec3 e = mix(g0 * 0.80 + vec3(0.07, 0.06, 0.05), vec3(0.93, 0.82, 0.60), ax.a) * (1.0 + (s1.g - 0.5) * 0.42 * near + (s2.g - 0.5) * 0.46);
++	g = mix(g, e, path);
++	float r = 1.0 - smoothstep(0.69, 0.75, n.y + (s2.r - 0.5) * 0.10);
++	if (r > 0.001) { // one painted-block sample from the steeper side
++		vec2 ru = abs(n.x) > abs(n.z) ? vec2(wp.z, -wp.y) : vec2(wp.x, -wp.y);
++		vec4 b = texture(rockp_tex, ru * 0.06);
++		vec3 rock = mix(texture(rock_tex, uv).rgb, g0 * 0.86, smoothstep(0.52, 0.74, n.y) * 0.55) * (0.75 + 0.5 * b.r) * (1.0 - 0.3 * b.g);
++		g = mix(g, rock, r);
++	}
++	float wood = textureLod(wood_tex, uv, 0.0).r;
++	g *= mix(vec3(1.0), vec3(0.72, 0.68, 0.55), wood * (1.0 - path * 0.55));
++	stony = r;
++	ALBEDO = soft_bright(calm(g)) * mix(1.0, 0.72, wet * (1.0 - r * 0.5));
++	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
++	ROUGHNESS = 1.0;
++	cloud = mix(0.60, 1.0, smoothstep(0.40, 0.56, texture(noise_tex, wp.xz * 0.00115 - cloud_off).r));
++}
++// stone that the sun only brushes counts as shade: the shadow map would cut steps into it
++void light() { float att = LIGHT_IS_DIRECTIONAL ? mix(ATTENUATION, mix(1.0, ATTENUATION, 0.35), stony) : ATTENUATION;
++	toon_light(NORMAL, LIGHT, VIEW, min(att, LIGHT_IS_DIRECTIONAL ? smoothstep(0.0, mix(0.12, 0.26, stony), dot(NORMAL, LIGHT)) : 1.0) * cloud, LIGHT_COLOR, ALBEDO, LIGHT_IS_DIRECTIONAL, 0.0, DIFFUSE_LIGHT, SPECULAR_LIGHT); if (LIGHT_IS_DIRECTIONAL) DIFFUSE_LIGHT *= mix(vec3(1.0), rock_sun_tint(NORMAL, LIGHT, att), stony); }
+diff --git a/shaders/terrain_low.gdshader.uid b/shaders/terrain_low.gdshader.uid
+new file mode 100644
+index 0000000..88c0e1f
+--- /dev/null
++++ b/shaders/terrain_low.gdshader.uid
+@@ -0,0 +1 @@
++uid://0yihb1dflf4q
+diff --git a/src/tools/gpu_probe.gd b/src/tools/gpu_probe.gd
+new file mode 100644
+index 0000000..edd5995
+--- /dev/null
++++ b/src/tools/gpu_probe.gd
+@@ -0,0 +1,317 @@
++extends "res://src/tools/play.gd"
++## Probe (review only): what each group of the picture costs. args: outdir. SCENES=wood,city. PARTS=groups,ids,alone
++const S := {
++	"wood": [600.0, 420.0, 0.0, 0.42, ""], "meadow": [40.0, 250.0, 0.4, 0.36, ""], "city": [121.0, 1122.0, 3.14, 0.50, ""],
++	"lant": [628.0, 520.0, 0.0, 0.90, "rain"], "lantday": [628.0, 520.0, 0.0, 0.42, ""], "fight": [95.0, 260.0, -0.7, 0.40, ""], "sea": [100.0, 1200.0, 2.6, 0.45, ""], "village": [3.0, 380.0, 0.0, 0.50, ""]}
++const TREES := ["oak", "birch", "pine", "giant", "mushtree", "palm", "cactus", "deadtree", "snowpine", "charred", "stormpine", "icespire", "mossoak", "silverwillow", "willow"]
++var out := ""
++var hud_dir := ""
++var groups := {}
++var res := {}
++
++func _ready() -> void:
++	out = OS.get_cmdline_user_args()[0]; hud_dir = OS.get_environment("GALLIUM_HUD_DUMP_DIR")
++	Game.quality = int(OS.get_environment("QUALITY")) if OS.has_environment("QUALITY") else 1
++	Input.emulate_touch_from_mouse = true
++	for n in OS.get_environment("SCENES").split(",", false): await scene(n)
++	if OS.has_environment("COUNT"): get_tree().quit(); return
++	var f := FileAccess.open(out + "/probe_%s.json" % OS.get_environment("SCENES").replace(",", "_"), FileAccess.WRITE); f.store_string(JSON.stringify(res, " ")); f.close()
++	get_tree().quit()
++
++func scene(name: String) -> void:
++	var v: Array = S[name]
++	_beat = 0; Engine.time_scale = 1.0; seed(12345)
++	Sfx._on = false; Sfx.process_mode = Node.PROCESS_MODE_DISABLED; Game._fps_t = -1e9; Game.render_scale = 1.0; get_viewport().scaling_3d_scale = 1.0; Game.sky_test = v[4] if v[4] != "" else "clear"
++	M = load("res://scenes/main.tscn").instantiate(); Game.new_profile("Aren", "ignis"); add_child(M); M.start(); await w(2)
++	if OS.has_environment("LODK"): get_viewport().mesh_lod_threshold *= float(OS.get_environment("LODK"))
++	Game.P.hints = {"move": true, "look": true, "jump": true, "run": true}; M.hud.hints.visible = false
++	var eco: Ecosystem = Game.world.eco; eco.rng.seed = 12345
++	Game.P.clock = v[3]; Game.P.level = 40; Game.P.inv.merge({"warm_cloak": 1, "cool_wrap": 1, "fen_mask": 1})
++	seed(12345); tp(v[0], v[1], v[2]); M.player.cam_pitch = -0.12
++	if name == "fight":
++		var k := 0
++		for id in ["ignavarr", "flora_grazor", "amphorel"]:
++			var f := foe(id, 20, 8.0 + k, (k - 1) * 5.0); f.state = "fight"; f.target = M.player; k += 1
++	for k in int(OS.get_environment("WAIT")) if OS.has_environment("WAIT") else 90:
++		seed(1000 + k); await w(1); Game.P.clock = v[3]; Game.P.hp = 100.0
++	M.process_mode = Node.PROCESS_MODE_DISABLED; Engine.time_scale = 0.0
++	RenderingServer.global_shader_parameter_set("wind", 1.0); RenderingServer.global_shader_parameter_set("wind_dir", Vector2(0.88, 0.48))
++	RenderingServer.global_shader_parameter_set("wind_off", Vector2.ZERO); RenderingServer.global_shader_parameter_set("cloud_off", Vector2.ZERO)
++	await grab(); await grab(); var im: Image = await grab()
++	im.save_jpg("%s/%s.jpg" % [out, name], 0.9)
++	if OS.has_environment("PVS"): await pvs(name, v)
++	else: await measure(name)
++	RenderingServer.render_loop_enabled = false; _beat = 0
++	M.queue_free(); M = null; Game.world = null
++	for i in 3: await get_tree().process_frame
++
++## Union of what is seen from a 16 m ground cell (9 spots x 4 headings): the most a baked visible set could drop.
++func pvs(name: String, v: Array) -> void:
++	var frames := []; var all := {}
++	M.hud.visible = false
++	for c in M.get_children(): if c is CanvasLayer: c.visible = false
++	for dx in [0.0, -8.0, 8.0]: for dz in [0.0, -8.0, 8.0]: for q in 4:
++		M.process_mode = Node.PROCESS_MODE_INHERIT; Engine.time_scale = 1.0
++		tp(v[0] + dx, v[1] + dz, v[2] + q * PI / 2.0); M.player.cam_pitch = -0.12
++		for k in 3: await w(1); Game.P.clock = v[3]; Game.P.hp = 100.0
++		M.hud.visible = false
++		M.process_mode = Node.PROCESS_MODE_DISABLED; Engine.time_scale = 0.0
++		collect()
++		var R := {"groups": {}, "seen": {}, "infr": {}}
++		for k in groups: R.groups[k] = {}
++		await idpass(name, R)
++		frames.append([R.seen, R.infr]); all.merge(R.seen)
++		var a := 0; var b := 0; var at := 0; var bt := 0
++		for key in R.infr:
++			a += 1; at += R.infr[key]
++			if all.has(key): b += 1
++		print("pvs %s frame %d infr %d tris %d seen %d" % [name, frames.size(), a, at, R.seen.size()])
++	var tot := {}
++	for f in frames: for key in f[1]:
++		var k: String = key.get_slice("|", 0)
++		if not tot.has(k): tot[k] = [0, 0, 0, 0, 0, 0]
++		var t: Array = tot[k]; var tri: int = f[1][key]
++		t[0] += 1; t[3] += tri
++		if all.has(key): t[1] += 1; t[4] += tri
++		if f[0].has(key): t[2] += 1; t[5] += tri
++	for k in tot: var t: Array = tot[k]; print("pvsres %s | %s | per view: instances drawn %d, visible from somewhere in the cell %d, visible in that view %d | tris %d %d %d" % [name, k, t[0] / frames.size(), t[1] / frames.size(), t[2] / frames.size(), t[3] / frames.size(), t[4] / frames.size(), t[5] / frames.size()])
++
++func info(k: int) -> int: return RenderingServer.get_rendering_info(k)
++func ps() -> int:
++	if hud_dir == "": return 0
++	var t := FileAccess.get_file_as_string(hud_dir + "/ps_invocations").strip_edges().split("\n")
++	return int(float(t[-1])) if t.size() else 0
++var t0 := Time.get_ticks_msec()
++func stat() -> Dictionary:
++	if OS.has_environment("TRACE"): print("t ", Time.get_ticks_msec() - t0, " ps ", ps())
++	var im: Image = await grab()
++	return {"tris": info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), "draws": info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), "ps": ps(), "im": im}
++
++func kind_of(n: Node) -> String:
++	var p := n
++	while p and p != M and p != Game.world:
++		if p == Game.world.ground: return "terrain"
++		if p is Meadow: return "grass"
++		if p is Beast: return "beasts"
++		if p is Player: return "warden+mount"
++		if p is Villager or (p.get_script() and p.get_script().resource_path.ends_with("folk.gd")): return "people"
++		p = p.get_parent()
++	for e in M.npcs: if e.node == n or (e.node as Node).is_ancestor_of(n): return "people"
++	if n is CPUParticles3D or n is GPUParticles3D: return "effects"
++	var mat: Material = n.material_override
++	if mat == null and n is MeshInstance3D and n.mesh and n.mesh.get_surface_count(): mat = n.get_active_material(0)
++	var sh := ""
++	if mat is ShaderMaterial and mat.shader: sh = mat.shader.resource_path.get_file().get_basename()
++	var mesh: Mesh = n.multimesh.mesh if n is MultiMeshInstance3D and n.multimesh else (n.mesh if n is MeshInstance3D else null)
++	var mn := mesh.resource_name if mesh else ""
++	if sh in ["water", "fall", "spray"]: return "water"
++	if sh.begins_with("rock"): return "cliffs" if mn.begins_with("cliff") else "rocks"
++	if sh.begins_with("prop"):
++		for t in TREES: if mn.begins_with(t): return "trees far" if mn.ends_with("_far") else "trees near"
++		if sh.begins_with("prop_far"): return "plants far"
++		var near: ShaderMaterial = null
++		if n is MultiMeshInstance3D:
++			var p2: Node = n.get_parent()
++			for c in Game.world._near: if Game.world._near[c].node == p2: return "plants near"
++		return "buildings+props"
++	if sh.begins_with("folk"): return "people"
++	if sh.begins_with("beast"): return "beasts"
++	if sh in ["halo", "flame", "mist", "shaft", "beacon", "wind_line", "fx", "rainbow", "flutter"]: return "effects"
++	return "other " + (sh if sh != "" else n.get_class())
++
++func collect() -> void:
++	groups.clear()
++	for n in M.find_children("*", "GeometryInstance3D", true, false) + Game.world.find_children("*", "GeometryInstance3D", true, false):
++		if not n.is_visible_in_tree(): continue
++		var k := kind_of(n)
++		if not groups.has(k): groups[k] = {}
++		groups[k][n] = true
++func hide_group(k: String, v: bool) -> void:
++	for n in groups[k]: n.visible = v
++
++func changed(a: Image, b: Image) -> int:
++	var x := a.get_data(); var y := b.get_data(); var n := 0; var step := x.size() / (a.get_width() * a.get_height())
++	for i in range(0, x.size(), step):
++		if absi(x[i] - y[i]) + absi(x[i + 1] - y[i + 1]) + absi(x[i + 2] - y[i + 2]) > 3: n += 1
++	return n
++
++func measure(name: String) -> void:
++	collect()
++	var R := {"groups": {}}; var sun: DirectionalLight3D = Game.world.sun
++	if OS.has_environment("IDONLY"):
++		for k in groups: R.groups[k] = {}
++		M.hud.visible = false
++		for c in M.get_children(): if c is CanvasLayer: c.visible = false
++		res[name] = R; await idpass(name, R); return
++	var full: Dictionary = await stat()
++	var RS := RenderingServer
++	print("mem %s video %.0f textures %.0f buffers %.0f static %.0f" % [name, RS.get_rendering_info(RS.RENDERING_INFO_VIDEO_MEM_USED) / 1e6, RS.get_rendering_info(RS.RENDERING_INFO_TEXTURE_MEM_USED) / 1e6, RS.get_rendering_info(RS.RENDERING_INFO_BUFFER_MEM_USED) / 1e6, OS.get_static_memory_usage() / 1e6])
++	if OS.has_environment("COUNT"):
++		sun.shadow_enabled = false; var fl: Dictionary = await stat(); sun.shadow_enabled = true
++		print("count %s pack=%s full draws %d tris %d noshadow draws %d tris %d ps %d" % [name, OS.get_environment("PACK"), full.draws, full.tris, fl.draws, fl.tris, full.ps]); full.im.save_png("%s/%s_count%s.png" % [out, name, OS.get_environment("PACK")]); return
++	M.hud.visible = false; var nohud: Dictionary = await stat()
++	R.hud = {"draws": full.draws - nohud.draws, "tris": full.tris - nohud.tris, "ps": full.ps - nohud.ps}
++	sun.shadow_enabled = false; var flat: Dictionary = await stat(); sun.shadow_enabled = true
++	R.full = {"draws": full.draws, "tris": full.tris, "ps": full.ps}; R.noshadow = {"draws": flat.draws, "tris": flat.tris, "ps": flat.ps}
++	R.size = [full.im.get_width(), full.im.get_height()]
++	for k in groups:
++		hide_group(k, false)
++		var a: Dictionary = await stat(); sun.shadow_enabled = false; var b: Dictionary = await stat(); sun.shadow_enabled = true
++		hide_group(k, true)
++		var nodes := 0; var inst := 0
++		for n in groups[k]:
++			nodes += 1; inst += (n.multimesh.visible_instance_count if n.multimesh.visible_instance_count >= 0 else n.multimesh.instance_count) if n is MultiMeshInstance3D and n.multimesh else 1
++		R.groups[k] = {"nodes": nodes, "inst": inst, "tris": nohud.tris - a.tris, "draws": nohud.draws - a.draws, "shadow_tris": (nohud.tris - a.tris) - (flat.tris - b.tris), "shadow_draws": (nohud.draws - a.draws) - (flat.draws - b.draws), "ps_delta": flat.ps - b.ps}
++	# outlines are a second pass of the body's material
++	var passes := []
++	for k in ["beasts", "warden+mount", "people"]:
++		for n in groups.get(k, {}):
++			var mats := [n.material_override]
++			if n is MeshInstance3D and n.mesh: for s in n.mesh.get_surface_count(): mats.append(n.get_active_material(s))
++			for m in mats:
++				if m and m.next_pass: passes.append([m, m.next_pass]); m.next_pass = null
++	var a2: Dictionary = await stat(); R.outlines = {"tris": nohud.tris - a2.tris, "draws": nohud.draws - a2.draws}
++	for q in passes: q[0].next_pass = q[1]
++	res[name] = R; print("done groups ", name)
++	await idpass(name, R)
++
++## Every instance gets a colour of its own, the vertex work stays the game's: who owns which pixel.
++var _shaders := {}
++func inject(sh: Shader, mode: String) -> Shader:
++	var key := [sh, mode]
++	if not _shaders.has(key):
++		var code := sh.code
++		while code.find("#include") >= 0:
++			var i := code.find("#include"); var j := code.find("\"", i) + 1; var e := code.find("\"", j)
++			var inc: ShaderInclude = load(code.substr(j, e - j)); code = code.substr(0, i) + inc.code + code.substr(e + 1)
++		code = _expand(code)
++		var add := ["unshaded", "fog_disabled"] + (["blend_add", "depth_test_disabled", "depth_draw_never"] if mode == "over" else [])
++		var at0 := code.find("render_mode ")
++		if at0 >= 0:
++			var end := code.find(";", at0)
++			for m in code.substr(at0 + 12, end - at0 - 12).split(","):
++				var t := m.strip_edges()
++				if t in add or (mode == "over" and (t.begins_with("blend_") or t.begins_with("depth_"))): continue
++				if mode == "id" and t.begins_with("blend_"): continue
++				add.append(t)
++			code = code.substr(0, at0) + "render_mode " + ", ".join(add) + code.substr(end)
++		else: code = code.replace("shader_type spatial;", "shader_type spatial;\nrender_mode " + ", ".join(add) + ";")
++		var head := "uniform float probe_base = 0.0;\nvarying flat float probe_id;\n"
++		var vi := code.find("void vertex()")
++		var out_line := "ALBEDO = (vec3(mod(probe_id, 48.0), mod(floor(probe_id / 48.0), 48.0), floor(probe_id / 2304.0)) * 4.0 + 66.0) / 255.0; EMISSION = vec3(0.0);" if mode == "id" else "ALBEDO = vec3(8.0 / 255.0); EMISSION = vec3(0.0); ALPHA = 1.0;"
++		if vi >= 0:
++			var b := code.find("{", vi); code = code.substr(0, b + 1) + " probe_id = probe_base + float(INSTANCE_ID);" + code.substr(b + 1)
++		else: head += "void vertex() { probe_id = probe_base + float(INSTANCE_ID); }\n"
++		var fi := code.find("void fragment()")
++		if fi >= 0:
++			var b := code.find("{", fi); var depth := 0; var i := b
++			while i < code.length():
++				if code[i] == "{": depth += 1
++				elif code[i] == "}": depth -= 1; if depth == 0: break
++				i += 1
++			code = code.substr(0, i) + " " + out_line + " " + code.substr(i)
++		else: code += "\nvoid fragment() { " + out_line + " }\n"
++		var at := code.find(";", code.find("render_mode ")) + 1
++		code = code.substr(0, at) + "\n" + head + code.substr(at)
++		var s := Shader.new(); s.code = code; _shaders[key] = s
++	return _shaders[key]
++func _expand(code: String) -> String:
++	while code.find("#include") >= 0:
++		var i := code.find("#include"); var j := code.find("\"", i) + 1; var e := code.find("\"", j)
++		var inc: ShaderInclude = load(code.substr(j, e - j)); code = code.substr(0, i) + inc.code + code.substr(e + 1)
++	return code
++
++func idpass(name: String, R: Dictionary) -> void:
++	var env: Environment = Game.world.env; var sun: DirectionalLight3D = Game.world.sun
++	sun.shadow_enabled = false; env.background_mode = Environment.BG_COLOR; env.background_color = Color(0, 0, 0); env.fog_enabled = false
++	get_viewport().msaa_3d = Viewport.MSAA_DISABLED
++	var restore := []; var owners := []; var next := 1      # id 0 = sky
++	var list := []
++	for k in groups: for n in groups[k]:
++		if k == "effects" or k.begins_with("other"): n.visible = false
++		else: list.append([k, n])
++	for mode in (["id"] if R.has("seen") else ["id", "over"]):
++		restore.clear()
++		for q in list:
++			var k: String = q[0]; var n: GeometryInstance3D = q[1]
++			var mats: Array = []
++			if n.material_override: mats.append(["o", -1, n.material_override])
++			elif n is MeshInstance3D and n.mesh: for s in n.mesh.get_surface_count(): mats.append(["s", s, n.get_active_material(s)])
++			var count: int = n.multimesh.instance_count if n is MultiMeshInstance3D else 1
++			var base := next; if mode == "id": next += count; owners.append([base, count, k, n])
++			else: for o in owners: if o[3] == n: base = o[0]
++			for m in mats:
++				var sm: ShaderMaterial = m[2] as ShaderMaterial
++				var nm := ShaderMaterial.new()
++				if sm and sm.shader:
++					nm.shader = inject(sm.shader, mode)
++					for u in sm.shader.get_shader_uniform_list(): nm.set_shader_parameter(u.name, sm.get_shader_parameter(u.name))
++				else:
++					var st := Shader.new(); st.code = "shader_type spatial;\nrender_mode cull_disabled;\nvoid fragment() {}\n"; nm.shader = inject(st, mode)
++					restore.append([n, "v", 0, null]); n.visible = false
++				nm.set_shader_parameter("probe_base", float(base))
++				if m[0] == "o": restore.append([n, "o", -1, n.material_override]); n.material_override = nm
++				else: restore.append([n, "s", m[1], n.get_surface_override_material(m[1])]); n.set_surface_override_material(m[1], nm)
++		await grab(); var im: Image = await grab()
++		im.save_png("%s/%s_%s.png" % [out, name, mode])
++		for q in restore:
++			if q[1] == "v": q[0].visible = true
++			elif q[1] == "o": q[0].material_override = q[3]
++			else: q[0].set_surface_override_material(q[2], q[3])
++		if mode == "id":
++			R.owners = []
++			for o in owners: R.owners.append([o[0], o[1], o[2], str((o[3] as GeometryInstance3D).get_class())])
++			_count(im, owners, R)
++		else:
++			var d := im.get_data(); var step := d.size() / (im.get_width() * im.get_height()); var sum := 0; var deep := 0
++			for i in range(0, d.size(), step): var n := roundi(d[i] / 1.5); sum += n; if n >= 6: deep += 1
++			R.over = {"mean_layers": float(sum) / (im.get_width() * im.get_height()), "px_6plus": float(deep) / (im.get_width() * im.get_height())}
++	for k in groups: for n in groups[k]: if k == "effects" or k.begins_with("other"): n.visible = true
++	env.background_mode = Environment.BG_SKY; env.fog_enabled = true; sun.shadow_enabled = true; get_viewport().msaa_3d = Viewport.MSAA_2X
++
++func _count(im: Image, owners: Array, R: Dictionary) -> void:
++	var d := im.get_data(); var total := im.get_width() * im.get_height(); var step := d.size() / total; var px := {}
++	for i in range(0, d.size(), step):
++		var id := 0 if d[i] < 32 else roundi((d[i] - 66) / 4.0) + roundi((d[i + 1] - 66) / 4.0) * 48 + roundi((d[i + 2] - 66) / 4.0) * 2304
++		px[id] = px.get(id, 0) + 1
++	R.sky_px = float(px.get(0, 0)) / total
++	var stray := 0
++	for id in px:
++		if id != 0 and not owners.any(func(o): return id >= o[0] and id < o[0] + o[1]): stray += px[id]
++	R.stray_px = float(stray) / total
++	for o in owners:
++		var base: int = o[0]; var count: int = o[1]; var k: String = o[2]; var n: GeometryInstance3D = o[3]
++		if not R.groups.has(k): continue
++		var g: Dictionary = R.groups[k]
++		g.px = g.get("px", 0); var shown := count
++		var mesh: Mesh = null
++		if n is MultiMeshInstance3D: mesh = n.multimesh.mesh; if n.multimesh.visible_instance_count >= 0: shown = n.multimesh.visible_instance_count
++		elif n is MeshInstance3D: mesh = n.mesh
++		var tri := 0
++		if mesh is ArrayMesh: for s in mesh.get_surface_count(): tri += (mesh.surface_get_array_index_len(s) if mesh.surface_get_array_index_len(s) > 0 else mesh.surface_get_array_len(s)) / 3
++		var seen := 0; var sum := 0; var infr := 0; var cam := get_viewport().get_camera_3d(); var planes := cam.get_frustum()
++		var ranged := true
++		if n.visibility_range_end > 0.0 or n.visibility_range_begin > 0.0:
++			var dist := cam.global_position.distance_to(n.global_transform * n.get_aabb().get_center())
++			ranged = dist >= n.visibility_range_begin and (n.visibility_range_end <= 0.0 or dist < n.visibility_range_end)
++		for i in shown:
++			var c: int = px.get(base + i, 0); sum += c
++			if c > 0: seen += 1
++			var key := ""
++			if R.has("seen") and k != "grass" and k != "terrain" and mesh:
++				var x2: Transform3D = n.global_transform
++				if n is MultiMeshInstance3D: x2 = x2 * n.multimesh.get_instance_transform(i)
++				key = "%s|%s" % [k, (x2 * mesh.get_aabb().get_center()).snappedf(0.5)]
++				if c > 0: R.seen[key] = tri
++			if ranged and mesh:
++				var xf: Transform3D = n.global_transform
++				if n is MultiMeshInstance3D: xf = xf * n.multimesh.get_instance_transform(i)
++				var box: AABB = xf * mesh.get_aabb(); var inside := xf.basis.x.length() > 0.001
++				if k == "terrain" or k == "grass": inside = c > 0 or k == "grass"
++				for pl in planes:
++					if inside and k != "terrain" and k != "grass" and pl.distance_to(box.get_center()) > box.size.length() * 0.5: inside = false
++				if inside: infr += 1; if key != "": R.infr[key] = tri
++		g.px += sum
++		g.in_frustum = g.get("in_frustum", 0) + infr; g.tris_in_frustum = g.get("tris_in_frustum", 0) + tri * infr; g.inst_all = g.get("inst_all", 0) + shown; g.inst_seen = g.get("inst_seen", 0) + seen
++		g.full_tris_all = g.get("full_tris_all", 0) + tri * shown; g.full_tris_seen = g.get("full_tris_seen", 0) + tri * seen
++	for k in R.groups: R.groups[k].cover = float(R.groups[k].get("px", 0)) / total
+diff --git a/src/tools/gpu_probe.gd.uid b/src/tools/gpu_probe.gd.uid
+new file mode 100644
+index 0000000..4b89837
+--- /dev/null
++++ b/src/tools/gpu_probe.gd.uid
+@@ -0,0 +1 @@
++uid://bwivdv0x6x2of
+diff --git a/src/world/packs.gd b/src/world/packs.gd
+index 44465be..944d3cb 100644
+--- a/src/world/packs.gd
++++ b/src/world/packs.gd
+@@ -35,6 +35,9 @@ func clear() -> void:
+ 	for p: Pack in _packs.values(): p.cells.clear()
+ 	_dirty = true
+ 
++func drop(p: Pack, id: int) -> void:
++	if p.cells.erase(id): _dirty = true
++
+ func put(p: Pack, id: int, middle: Vector2, radius: float, low: float, high: float, transforms: PackedFloat32Array) -> void:
+ 	p.cells[id] = [middle, radius, low, high, transforms]
+ 	_dirty = true
+diff --git a/src/world/world.gd b/src/world/world.gd
+index cb86f08..6d06aba 100644
+--- a/src/world/world.gd
++++ b/src/world/world.gd
+@@ -52,6 +52,9 @@ var pool_mat: ShaderMaterial   # the same water at the level of the pools under
+ var _chunks: Array = []
+ var _lod: PackedByteArray
+ var ground: Packs              # the land's tiles, put together
++var scatter: Packs             # PROTOTYPE: far trees and stones, one pack for each shape and material
++var _strewn := {}              # far tile -> [[pack, square, middle, radius, low, high, data]]
++var packed := OS.get_environment("PACK") == "1"
+ var _grids: Array[Mesh] = []
+ var _near := {}               # chunk -> {node, props:[{i,type,pos,scale,rot,mm,mi}]}
+ var _far := {}
+@@ -286,11 +289,11 @@ func _ready() -> void:
+ 		var im2 := Image.new(); im2.load_png_from_buffer(FileAccess.get_file_as_bytes("res://assets/paint/%s.bin" % n)); im2.generate_mipmaps(); _tex[n] = ImageTexture.create_from_image(im2)
+ 	var nz := FastNoiseLite.new(); nz.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH; nz.frequency = 0.012; nz.fractal_octaves = 4; var ni := nz.get_seamless_image(256, 256); ni.generate_mipmaps(); _tex.noise = ImageTexture.create_from_image(ni)
+ 	get_viewport().mesh_lod_threshold = [2.5, 2.0, 1.0][Game.quality]     # lighter meshes as soon as the change is two pixels small
+-	_terrain_mat = _mat("terrain"); _water_mat = _mat("water"); _water_mat.set_shader_parameter("cloud_tex", _tex.clouds if _tex.has("clouds") else _tex.cloud)
++	_terrain_mat = _mat("terrain_low" if OS.get_environment("SIMPLE") == "1" else "terrain"); _terrain_mat.render_priority = 1 if OS.get_environment("TLAST") == "1" else 0; _water_mat = _mat("water"); _water_mat.set_shader_parameter("cloud_tex", _tex.clouds if _tex.has("clouds") else _tex.cloud)
+ 	for s in [2, 4, 8, 16]: _grids.append(_grid(s))
+ 	for s in [8, 16]: _super_mesh.append(_grid(s, 256.0))
+ 	_lod.resize(NC * NC); _lod.fill(255)
+-	ground = Packs.new(); add_child(ground)
++	ground = Packs.new(); add_child(ground); scatter = Packs.new(); add_child(scatter)
+ 	for c in NC * NC:
+ 		var lo := 999.0; var hi := -99.0
+ 		for i in 9: for j in 9: var v := _h((c % NC) * 32 + i * 4, (c / NC) * 32 + j * 4); lo = minf(lo, v); hi = maxf(hi, v)
+@@ -591,8 +594,12 @@ const PIECE_USEC := 1000      # what a frame spends on it, one piece at least
+ var _jobs: Array = []         # {key, far, d, todo, at, by, all, node}
+ func _bring(have: Dictionary, ahead: Dictionary, want: Dictionary, far: bool) -> void:
+ 	for c in have.keys():
+-		if not ahead.has(c): have[c].node.queue_free(); have.erase(c)
+-		else: have[c].node.visible = want.has(c) and _wooded(c, far)
++		if not ahead.has(c):
++			have[c].node.queue_free(); have.erase(c)
++			if far: _unstrew(c, true)
++		else:
++			have[c].node.visible = want.has(c) and _wooded(c, far)
++			if far: _show_far(c, have[c].node.visible)
+ 	var coming := {}
+ 	for j in _jobs.duplicate():
+ 		if j.far != far: continue
+@@ -617,6 +624,7 @@ func stream_step(_dt := 0.0) -> void:
+ 		var j: Dictionary = _jobs.back()
+ 		if _piece(j):
+ 			_jobs.pop_back(); j.node.visible = j.show and _wooded(j.key, j.far)
++			if j.far: _show_far(j.key, j.node.visible)
+ 			(_far if j.far else _near)[j.key] = {"node": j.node, "props": j.all}
+ 		if Time.get_ticks_usec() - t0 >= PIECE_USEC: return
+ ## Everything waiting, at once: after a jump the picture is dark anyway.
+@@ -624,7 +632,8 @@ func stream_all() -> void:
+ 	while not _jobs.is_empty():
+ 		var j: Dictionary = _jobs.pop_back()
+ 		while not _piece(j): pass
+-		j.node.visible = j.show and _wooded(j.key, j.far); (_far if j.far else _near)[j.key] = {"node": j.node, "props": j.all}
++		j.node.visible = j.show and _wooded(j.key, j.far); if j.far: _show_far(j.key, j.node.visible)
++		(_far if j.far else _near)[j.key] = {"node": j.node, "props": j.all}
+ 
+ func _job(key: int, cs: Array, far: bool) -> Dictionary:
+ 	var todo: Array = []
+@@ -648,9 +657,9 @@ func _piece(j: Dictionary) -> bool:
+ 				if not _meshes.has(shape): j.todo.append(["load", shape])
+ 				j.todo.append(["stand", t])
+ 		"load": _has_cards(prop_mesh(step[1]))
+-		"stand": _stand(j.node, step[1], by[step[1]], j.far)
++		"stand": _stand(j.node, step[1], by[step[1]], j.far, j.key)
+ 	if j.at < j.todo.size(): return false
+-	for q in j.all: if Game.P.harvest.has(str(q.i)): q.mm.set_instance_transform(q.mi, _xf(q))      # gathered while it was in the making
++	for q in j.all: if q.has("mm") and Game.P.harvest.has(str(q.i)): q.mm.set_instance_transform(q.mi, _xf(q))      # gathered while it was in the making
+ 	return true
+ 
+ func _things(c: int, far: bool, by: Dictionary, all: Array) -> void:
+@@ -669,7 +678,31 @@ func _shape(t: String, far: bool) -> String:
+ 	if not far: return t
+ 	if not _far_shapes.has(t): _far_shapes[t] = t + "_far" if ResourceLoader.exists("res://assets/props/%s_far.glb" % t) else t
+ 	return _far_shapes[t]
+-func _stand(node: Node3D, t: String, L: Array, far: bool) -> void:
++func _unstrew(tile: int, forget: bool) -> void:
++	for e in _strewn.get(tile, []): scatter.drop(e[0], e[1])
++	if forget: _strewn.erase(tile)
++func _show_far(tile: int, on: bool) -> void:
++	if not on: _unstrew(tile, false); return
++	for e in _strewn.get(tile, []): if not e[0].cells.has(e[1]): scatter.put(e[0], e[1], e[2], e[3], e[4], e[5], e[6])
++## PROTOTYPE: no shaking and gathering in the far field here (the unfinished patch has it)
++func _strew(t: String, L: Array, tile: int, mat: ShaderMaterial) -> void:
++	var mesh := prop_mesh(_shape(t, true)); var p := scatter.pack("%s|%d" % [mesh.resource_name, mat.get_instance_id()], mesh, mat)
++	if not p.node.has_meta("w"): p.node.set_meta("w", true); watch(p.node)
++	var box := mesh.get_aabb(); var reach := box.size.length(); var squares := {}
++	for q in L:
++		var c := clampi(int((q.pos.z + HALF) / CHUNK), 0, NC - 1) * NC + clampi(int((q.pos.x + HALF) / CHUNK), 0, NC - 1)
++		if not squares.has(c): squares[c] = []
++		squares[c].append(q)
++	if not _strewn.has(tile): _strewn[tile] = []
++	for c in squares:
++		var data := PackedFloat32Array(); var lo := 1e9; var hi := -1e9; var wide := 0.0
++		for q in squares[c]:
++			var x := _xf(q); var B := x.basis; var o := x.origin
++			data.append_array(PackedFloat32Array([B.x.x, B.y.x, B.z.x, o.x, B.x.y, B.y.y, B.z.y, o.y, B.x.z, B.y.z, B.z.z, o.z]))
++			lo = minf(lo, o.y - 2.0); hi = maxf(hi, o.y + box.end.y * q.scale); wide = maxf(wide, reach * q.scale)
++		_strewn[tile].append([p, c, Vector2((c % NC + 0.5) * CHUNK - HALF, (c / NC + 0.5) * CHUNK - HALF), CHUNK * 0.72 + wide, lo, hi, data])
++func _stand(node: Node3D, t: String, L: Array, far: bool, tile := -1) -> void:
++	if far and packed: _strew(t, L, tile, prop_mat("fbush" if (t in BUSHY or t in MIDWAY) else (("rock" if t.begins_with("rock_") else "") + "far" + ("_still" if not t.begins_with("rock_") and _stony(t) else "")))); return
+ 	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = prop_mesh(_shape(t, far)); mm.instance_count = L.size()
+ 	for i in L.size(): var q: Dictionary = L[i]; q["mm"] = mm; q["mi"] = i; mm.set_instance_transform(i, _xf(q))
+ 	var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.material_override = prop_mat("fbush" if far and (t in BUSHY or t in MIDWAY) else (("rock" if t.begins_with("rock_") else "") + ("far" if far else ("small" if t in SMALL and not t in MIDWAY and not (t in BUSHY and biome_at(L[0].pos.x, L[0].pos.z) in DRESSED) else "near")) + ("_still" if not t.begins_with("rock_") and _stony(t) else ""))); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if far or t in ["fern", "reeds", "flowerpatch", "drytuft", "scree", "marram", "moorgrass", "glowfrond", "drift"] or (Game.quality == 0 and t in SMALL) else GeometryInstance3D.SHADOW_CASTING_SETTING_ON; node.add_child(mi); watch(mi)
+@@ -759,11 +792,11 @@ func _xf(q: Dictionary) -> Transform3D:
+ 	return Transform3D(Basis(Vector3.UP, q.rot).scaled(Vector3.ONE * q.scale), q.pos - Vector3(0, 0.05, 0))
+ func refresh_props() -> void:
+ 	stream_all()
+-	for d in [_near, _far]: for c in d: for q in d[c].props: q.mm.set_instance_transform(q.mi, _xf(q))
++	for d in [_near, _far]: for c in d: for q in d[c].props: if q.has("mm"): q.mm.set_instance_transform(q.mi, _xf(q))
+ func hide_prop(i: Variant) -> void:
+ 	if i is String: caves.take_ore(i)
+ 	Game.P.harvest[str(i)] = Game.P.day
+-	for d in [_near, _far]: for c in d: for q in d[c].props: if q.i == i: q.mm.set_instance_transform(q.mi, _xf(q)); break
++	for d in [_near, _far]: for c in d: for q in d[c].props: if q.i == i and q.has("mm"): q.mm.set_instance_transform(q.mi, _xf(q)); break
+ func shake_prop(q: Dictionary) -> void:
+ 	if q.has("cave"): caves.shake(q); return
+ 	if q.has("mm"): var tw := create_tween(); tw.tween_method(func(a: float): q.mm.set_instance_transform(q.mi, _xf(q) * Transform3D(Basis(Vector3.FORWARD, sin(a * 30.0) * 0.05 * (1.0 - a)))), 0.0, 1.0, 0.35)
+diff --git a/tools/gpu_probe.sh b/tools/gpu_probe.sh
+new file mode 100755
+index 0000000..a9f8075
+--- /dev/null
++++ b/tools/gpu_probe.sh
+@@ -0,0 +1,4 @@
++#!/bin/bash
++# tools/gpu_probe.sh OUTDIR scene[,scene]
++cd "$(dirname "$0")/.."; export XDG_DATA_HOME=$(mktemp -d); H=$(mktemp -d); export GALLIUM_HUD=ps-invocations GALLIUM_HUD_DUMP_DIR=$H GALLIUM_HUD_PERIOD=0 GALLIUM_HUD_VISIBLE=false SCENES=$2
++timeout ${TIME:-108} xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --fixed-fps 30 --audio-driver Dummy --resolution ${RES:-1872x864} res://scenes/gpu_probe.tscn -- "$1" x > /tmp/claude-0/s/096590082139/scratchpad/perf/probe/log_${2//,/_}${COUNT:+_count$PACK}.txt 2>&1; ls -la $H >&2; tail -3 $H/ps_invocations; rm -rf "$XDG_DATA_HOME" "$H"

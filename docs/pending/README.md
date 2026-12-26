@@ -11,3 +11,6 @@ Neither patch has been reviewed or tested against the newest state. Read before 
 Also open: the second furniture set (`tools/art/prop_trade.py`, 25 pieces) is modelled but has no entry in
 `tools/world/kinds_room.json` and stands in no room yet. Round tops of `in_wheel`, `in_anvil`, `in_kegtable` and the stool of
 `in_harp` come to a point and must be made flat.
+
+- `perf/`: reviews of processor and graphics, the graphics prototype (env PACK=1, SIMPLE=1, TLAST=1), the script profiler and a native speed
+  test. Tests only, against 14cdf7c. The plan drawn from them is `docs/PERFORMANCE_PLAN.md`.

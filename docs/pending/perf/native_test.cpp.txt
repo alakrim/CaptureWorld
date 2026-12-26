@@ -1,0 +1,86 @@
+#include "gdextension_interface.h"
+#include <cmath>
+#include <vector>
+#include <cstring>
+static GDExtensionClassLibraryPtr lib;
+static GDExtensionInterfaceGetProcAddress gp;
+#define F(T,n) static T n;
+F(GDExtensionInterfaceStringNameNewWithLatin1Chars, sn_new)
+F(GDExtensionInterfaceStringNewWithLatin1Chars, str_new)
+F(GDExtensionInterfaceClassdbRegisterExtensionClass4, reg_class)
+F(GDExtensionInterfaceClassdbRegisterExtensionClassMethod, reg_method)
+F(GDExtensionInterfaceClassdbConstructObject2, construct)
+F(GDExtensionInterfaceObjectSetInstance, set_instance)
+F(GDExtensionInterfacePackedByteArrayOperatorIndexConst, pba_at)
+static GDExtensionVariantFromTypeConstructorFunc v_from_float;
+static GDExtensionTypeFromVariantConstructorFunc float_from_v;
+struct SN { void *p = nullptr; SN(const char *s) { sn_new(&p, s, 0); } };
+struct Nat { std::vector<uint8_t> h; };
+static uint16_t u16(const Nat *s, int i) { uint16_t v; memcpy(&v, s->h.data() + i, 2); return v; }
+static double _h(const Nat *s, int i, int j) { i = i < 0 ? 0 : i > 1600 ? 1600 : i; j = j < 0 ? 0 : j > 1600 ? 1600 : j; return u16(s, (j * 1601 + i) * 2) / 200.0 - 30.0; }
+static double land(const Nat *s, double x, double z) {
+  double gx = (x + 1600.0) * 0.5, gz = (z + 1600.0) * 0.5; int i = (int)std::floor(gx), j = (int)std::floor(gz); double fx = gx - i, fz = gz - j;
+  double b = _h(s, i + 1, j), c = _h(s, i, j + 1);
+  if (fx + fz < 1.0) { double a = _h(s, i, j); return a + (b - a) * fx + (c - a) * fz; }
+  double d = _h(s, i + 1, j + 1); return d + (c - d) * (1.0 - fx) + (b - d) * (1.0 - fz);
+}
+// a kernel shaped like beast posing: per bone a few trig/lerps and a quaternion from euler
+static double anim(double t) {
+  double acc = 0; float w[7] = {0,0,0,0,0,0,0};
+  for (int b = 0; b < 25; b++) {
+    double p = t * 3.1 + b * 0.7; double sl = std::fmin(1.0, std::fmax(0.0, w[b % 7] + 0.1)); w[b % 7] = sl;
+    double x = std::sin(p) * 0.3 * (1.0 - sl) + 0.1 * sl, y = std::sin(p * 0.7 + 1.0) * 0.2, z = std::cos(p * 1.3) * 0.1 * sl;
+    double cx = std::cos(x * .5), sx = std::sin(x * .5), cy = std::cos(y * .5), sy = std::sin(y * .5), cz = std::cos(z * .5), sz = std::sin(z * .5);
+    float qx = sx*cy*cz + cx*sy*sz, qy = cx*sy*cz - sx*cy*sz, qz = cx*cy*sz - sx*sy*cz, qw = cx*cy*cz + sx*sy*sz;
+    acc += qx + qy + qz + qw;
+  }
+  return acc;
+}
+typedef void (*PT)(Nat *, const GDExtensionConstTypePtr *, GDExtensionTypePtr);
+static void pt_load(Nat *s, const GDExtensionConstTypePtr *a, GDExtensionTypePtr) { const uint8_t *p = pba_at(a[0], 0); s->h.assign(p, p + 1601 * 1601 * 2); }
+static void pt_height(Nat *s, const GDExtensionConstTypePtr *a, GDExtensionTypePtr r) { *(double *)r = land(s, *(const double *)a[0], *(const double *)a[1]); }
+static void pt_heights(Nat *s, const GDExtensionConstTypePtr *a, GDExtensionTypePtr r) { int n = *(const int64_t *)a[0]; double acc = 0; for (int i = 0; i < n; i++) acc += land(s, -1500 + (i * 37 % 3000), -1500 + (i * 91 % 3000)); *(double *)r = acc; }
+static void pt_anim(Nat *, const GDExtensionConstTypePtr *a, GDExtensionTypePtr r) { *(double *)r = anim(*(const double *)a[0]); }
+static void ptc(void *ud, GDExtensionClassInstancePtr inst, const GDExtensionConstTypePtr *a, GDExtensionTypePtr r) { ((PT)ud)((Nat *)inst, a, r); }
+static GDExtensionTypeFromVariantConstructorFunc i_from_v, pba_from_v;
+typedef uint8_t *(*unused_t)();
+static void callv(void *ud, GDExtensionClassInstancePtr inst, const GDExtensionConstVariantPtr *a, GDExtensionInt n, GDExtensionVariantPtr ret, GDExtensionCallError *e) {
+  e->error = GDEXTENSION_CALL_OK; Nat *s = (Nat *)inst; PT fn = (PT)ud; double d[2]; int64_t k; void *pba[2] = {0, 0}; const void *args[2]; double r = 0;
+  if (fn == pt_load) { pba_from_v(pba, (GDExtensionVariantPtr)a[0]); args[0] = pba; fn(s, args, nullptr); return; }
+  if (fn == pt_heights) { i_from_v(&k, (GDExtensionVariantPtr)a[0]); args[0] = &k; }
+  else for (int i = 0; i < n; i++) { float_from_v(&d[i], (GDExtensionVariantPtr)a[i]); args[i] = &d[i]; }
+  fn(s, args, &r); v_from_float(ret, &r);
+}
+static GDExtensionObjectPtr create(void *, GDExtensionBool) { static SN base("RefCounted"), cls("Nat"); GDExtensionObjectPtr o = construct(&base.p); set_instance(o, &cls.p, new Nat()); return o; }
+static void destroy(void *, GDExtensionClassInstancePtr i) { delete (Nat *)i; }
+static void method(const char *name, PT fn, int argc, GDExtensionVariantType a0, GDExtensionVariantType ret) {
+  static SN empty(""), cls("Nat"); static void *es = nullptr; if (!es) str_new(&es, "");
+  SN *n = new SN(name);
+  GDExtensionPropertyInfo args[2], rv; GDExtensionClassMethodArgumentMetadata meta[2] = {GDEXTENSION_METHOD_ARGUMENT_METADATA_NONE, GDEXTENSION_METHOD_ARGUMENT_METADATA_NONE};
+  for (int i = 0; i < 2; i++) args[i] = {a0, &empty.p, &empty.p, 0, &es, 6};
+  rv = {ret, &empty.p, &empty.p, 0, &es, 6};
+  GDExtensionClassMethodInfo mi; memset(&mi, 0, sizeof mi); mi.name = &n->p; mi.method_userdata = (void *)fn; mi.ptrcall_func = ptc; mi.call_func = callv; mi.method_flags = GDEXTENSION_METHOD_FLAG_NORMAL;
+  mi.has_return_value = ret != GDEXTENSION_VARIANT_TYPE_NIL; mi.return_value_info = &rv; mi.argument_count = argc; mi.arguments_info = args; mi.arguments_metadata = meta;
+  reg_method(lib, &cls.p, &mi);
+}
+static void init(void *, GDExtensionInitializationLevel level) {
+  if (level != GDEXTENSION_INITIALIZATION_SCENE) return;
+  static SN cls("Nat"), base("RefCounted");
+  auto vft = (GDExtensionInterfaceGetVariantFromTypeConstructor)gp("get_variant_from_type_constructor");
+  auto tfv = (GDExtensionInterfaceGetVariantToTypeConstructor)gp("get_variant_to_type_constructor");
+  v_from_float = vft(GDEXTENSION_VARIANT_TYPE_FLOAT); float_from_v = tfv(GDEXTENSION_VARIANT_TYPE_FLOAT); i_from_v = tfv(GDEXTENSION_VARIANT_TYPE_INT); pba_from_v = tfv(GDEXTENSION_VARIANT_TYPE_PACKED_BYTE_ARRAY);
+  GDExtensionClassCreationInfo4 ci; memset(&ci, 0, sizeof ci); ci.is_exposed = 1; ci.create_instance_func = create; ci.free_instance_func = destroy;
+  reg_class(lib, &cls.p, &base.p, &ci);
+  method("load_heights", pt_load, 1, GDEXTENSION_VARIANT_TYPE_PACKED_BYTE_ARRAY, GDEXTENSION_VARIANT_TYPE_NIL);
+  method("height", pt_height, 2, GDEXTENSION_VARIANT_TYPE_FLOAT, GDEXTENSION_VARIANT_TYPE_FLOAT);
+  method("heights", pt_heights, 1, GDEXTENSION_VARIANT_TYPE_INT, GDEXTENSION_VARIANT_TYPE_FLOAT);
+  method("anim", pt_anim, 1, GDEXTENSION_VARIANT_TYPE_FLOAT, GDEXTENSION_VARIANT_TYPE_FLOAT);
+}
+static void deinit(void *, GDExtensionInitializationLevel) {}
+extern "C" GDExtensionBool nat_init(GDExtensionInterfaceGetProcAddress get, GDExtensionClassLibraryPtr l, GDExtensionInitialization *r) {
+  gp = get; lib = l;
+#define G(n,s) n = (decltype(n))get(s);
+  G(sn_new, "string_name_new_with_latin1_chars") G(str_new, "string_new_with_latin1_chars") G(reg_class, "classdb_register_extension_class4") G(reg_method, "classdb_register_extension_class_method")
+  G(construct, "classdb_construct_object2") G(set_instance, "object_set_instance") G(pba_at, "packed_byte_array_operator_index_const")
+  r->minimum_initialization_level = GDEXTENSION_INITIALIZATION_SCENE; r->initialize = init; r->deinitialize = deinit; return 1;
+}
