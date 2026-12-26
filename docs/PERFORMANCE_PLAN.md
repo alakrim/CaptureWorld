@@ -11,9 +11,9 @@ flagship, steady 30 on a 4 GB phone with eight weak cores, no visible freezes. C
 - Stops come from work in the middle of play: scenery (`stream_all`), people (`Folk.dress`), first use of a shader. The one at the sea is open.
 
 ## Order of work, a benchmark on the phone after each step
-1. **Measure right.** Mount before lifting; beasts alive in all; time of scripts, late work and draw apart; each stop with its cause; short
+1. **Measure right.** *(built; the phone has the word now)* Mount before lifting; beasts alive in all; time of scripts, late work and draw apart; each stop with its cause; short
    runs with 3D scale 0.4, without meadow, HUD, shadow; one capped at 30 to see whether the clock drops.
-2. **Plain faults.** Frozen far beasts; first detail level by graphics chip, not cores; adaptive resolution by frame time against the goal;
+2. **Plain faults.** *(done)* Frozen far beasts; first detail level by graphics chip, not cores; adaptive resolution by frame time against the goal;
    a frame cap; grid for `Towns.deck_at`; fight rings as ready meshes; terrain drawn last (prove it on the phone).
 3. **Less work a frame.** Beasts and people think and move by distance under a fixed budget, fighters always in full; far props packed
    (wood 439 -> 319 draws, same picture); HUD in far fewer draws (now 100, in fights 180).

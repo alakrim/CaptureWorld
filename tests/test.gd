@@ -171,6 +171,7 @@ func aiming() -> void:
 	await frames(2); ok(M.hud._b.unlock.visible, "the button to let go is there")
 	M.hud.act("lock"); ok(pl.lock != first and pl.lock in [a, b] and pl.companion.order_target == pl.lock, "again: the other one, and the companion follows")
 	M.hud.act("unlock"); ok(pl.lock == null and pl.companion.order_target == null and pl.companion.state == "follow", "letting go calls it back"); await frames(2); ok(not M.hud._b.unlock.visible, "and the button is gone")
+	M.hud.act("lock"); var held: Beast = pl.lock; pl.set_lock(null); M.order_move(0); ok(pl.companion.order_target == held, "a move goes to the one it is after, also when the hold is lost"); M.hud.act("unlock")
 	b.queue_free(); await frames(2); M.hud.act("lock"); M.hud.act("lock"); ok(pl.lock == a and pl.companion.order_target == a, "the only one there stays held")
 	M.hud.act("unlock"); a.set_process(true); a.global_position = pl.global_position - fw * 8.0; a._engage(pl); await frames(1); M.hud.act("lock"); ok(pl.lock == a, "whoever attacks from behind can be aimed at")
 

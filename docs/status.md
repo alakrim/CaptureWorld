@@ -5,7 +5,11 @@ The goal is the picture in `docs/art/style_reference.jpg`. Compare with `tools/p
 ## In the game
 - Ten houses can be entered (`src/world/rooms.gd`, `data/rooms.json`): six in Hearthwall, one of them the Warden's own, four in Amberquay. People are home at night; one can rest, cook, craft, read, trade.
 - Amberquay, Lanternford and Saltwell are areas of their own (`src/world/city.gd`): inside the ring the land far out is let go, finer things and more people come in.
-- A benchmark in the settings runs thirteen scenes from calm to busy (`src/ui/bench.gd`).
+- A benchmark in the settings runs thirteen scenes from calm to busy, then the wood eight times with something left out each time (sharpness, grass, shadows, interface, beasts, order of painting, held at 30), so that one sees what holds a device back. Every frame is split into scripts, late work, drawing and waiting; long stops are listed with their cause under "Copy" (`src/ui/bench.gd`).
+- Aim holds the next beast and sends the companion at once; a second button beside it lets go and calls it back (`aim`, `unaim` in `src/main.gd`; Q and Z, LB and LB held).
+- The Warden and all beasts not quick by nature go about an eighth slower (`Steering`, `Beast.pace_of`).
+- Nothing outruns a slow companion for good: each flight is shorter than the one before, flyers come down as they tire, and a companion strikes with whatever carries that far (tests `hunt_*`, `willing_*`).
+- A phone starts on the detail its graphics chip can bear, holds 60 frames a second (or 30, or no limit: Options) and gives up sharpness only where that helps (`first_quality`, `steady` in `src/core/game.gd`).
 - Not taken in yet: `docs/pending/README.md`.
 - Every spot of the island belongs to one of 70 hunting grounds with levels and beasts of its own (`data/zones.json`, `src/world/atlas.gd`); hunted grounds thin out and fill again. A round chart in the corner shows roads, beasts and levels (`src/ui/hud_map.gd`), the map shows all grounds.
 - The other beasts of the party stand as small faces at the edge: a tap (keys 5 to 8, or Y held on a controller, which takes the next one) changes them, in a fight too (`swap` in `src/main.gd`).

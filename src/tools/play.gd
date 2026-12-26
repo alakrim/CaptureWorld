@@ -41,7 +41,8 @@ func _ready() -> void:
 	if a[1] == "bench":
 		# bench : the page with a benchmark's results, filled with numbers made up for the picture
 		add_child(M); await w(6); var runs := []; var k := 0
-		for q in Bench.SCENES: var f: float = [60, 60, 58, 60, 55, 41, 38, 52, 36, 29, 27, 33, 26][k] * 1.0; runs.append({"id": q.id, "fps": f, "low": f * 0.7, "worst": 1000.0 / f * 2.3, "hitch": 0, "script": 3.1 + k * 0.4, "draw": 5.0 + k * 0.6, "gpu": 0.0, "tris": 180000.0 + k * 21000.0, "draws": 300 + k * 22, "mem": 210.0, "video": 140.0}); k += 1
+		for q in Bench.SCENES: var f: float = [60, 60, 58, 60, 55, 41, 38, 52, 36, 29, 27, 33, 26][k] * 1.0; runs.append({"id": q.id, "fps": f, "low": f * 0.7, "worst": 1000.0 / f * 2.3, "hitch": 0, "script": 3.1 + k * 0.4, "draw": 5.0 + k * 0.6, "wait": 4.0 + k * 0.3, "gpu": 0.0, "tris": 180000.0 + k * 21000.0, "draws": 300 + k * 22, "mem": 210.0, "video": 140.0}); k += 1
+		for q in Bench.LEFT_OUT: runs.append(runs[5].merged({"id": "wood_" + (q[0] if q[0] != "" else "all"), "fps": 41.0 + k}, true)); k += 1
 		Bench.page(get_tree(), {"when": "2026-01-01 12:00", "whole": true, "runs": runs, "quality": 1, "scale": 0.8, "device": "A phone, 8 cores", "chip": "Its picture chip", "screen": "2340×1080", "hz": 60.0, "build": "0.1.0"}); await w(3); shot(a[0]); return
 	if OS.has_environment("LEFTY"): Game.P.settings["lefty"] = true
 	if OS.has_environment("UI"): Game.P.settings["ui"] = float(OS.get_environment("UI"))

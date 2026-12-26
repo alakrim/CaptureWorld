@@ -290,7 +290,7 @@ static func page(tree: SceneTree, r: Dictionary) -> void:
 	for q in r.runs:
 		var s := scene(q.id); var good := func(f: float) -> Color: return UI.GOOD if f >= 50.0 else (UI.CREAM if f >= 29.0 else UI.BAD)
 		var was: Dictionary = past.get(q.id, {}); var d := roundi(q.fps) - roundi(was.fps) if not was.is_empty() else 0
-		_cell(table, "%s · %s" % [s.get("kind", ""), s.get("name", q.id)], UI.PARCH, 16, true); _cell(table, "%d%s" % [roundi(q.fps), "  (%+d)" % d if d != 0 else ""], good.call(q.fps), 17); _cell(table, "%d" % roundi(q.low), good.call(q.low), 16)
+		_cell(table, "%s · %s%s" % [s.get("kind", ""), s.get("name", q.id), "" if q.get("rode", true) else "  (did not ride, does not count)"], UI.PARCH, 16, true); _cell(table, "%d%s" % [roundi(q.fps), "  (%+d)" % d if d != 0 else ""], good.call(q.fps), 17); _cell(table, "%d" % roundi(q.low), good.call(q.low), 16)
 		_cell(table, "%d ms" % roundi(q.worst), UI.PARCH if q.worst < 60.0 else UI.BAD); _cell(table, num(q.script) + " ms", UI.PARCH); _cell(table, num(q.draw) + " ms", UI.PARCH); _cell(table, num(q.get("wait", 0.0)) + " ms", UI.PARCH); _cell(table, thousands(q.tris), UI.PARCH); _cell(table, "%d" % int(q.draws), UI.PARCH)
 	Kit.label(v, "Memory %d MB, of it pictures and shapes %d MB.%s" % [roundi(r.runs[-1].mem + r.runs[-1].video), roundi(r.runs[-1].video), " In brackets: against the run of %s." % older[-1].when if not older.is_empty() else ""], 13, UI.FADED, null, true)
 

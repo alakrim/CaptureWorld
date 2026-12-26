@@ -197,9 +197,11 @@ func unaim() -> void:
 func order_move(i: int) -> void:
 	var c := player.companion; if c == null or not is_instance_valid(c) or i >= c.data.moves.size() or player.riding: return
 	if not DB.moves[c.data.moves[i]].kind in ["buff", "heal"]:
-		if player.lock == null: player.cycle_lock()
-		if player.lock == null: return
-		if c.order_target != player.lock: _point(c, player.lock)
+		# far from the Warden the hold is lost; the companion still goes on with the one it is after
+		if player.lock == null and not (is_instance_valid(c.order_target) and not c.order_target.dead):
+			player.cycle_lock()
+			if player.lock == null: return
+		if player.lock and c.order_target != player.lock: _point(c, player.lock)
 	c.order_move = c.data.moves[i]; c._think = 0.0
 # The Warden points, the companion turns to the foe and answers; the chevrons on the ground follow.
 func _point(c: Beast, t: Beast) -> void:

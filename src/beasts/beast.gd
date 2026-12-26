@@ -379,7 +379,7 @@ func _decide() -> void:
 		if prey: target = prey; state = "hunt"; _st = 14.0; return
 	if _st > 0.0: return
 	var r := randf()
-	if hunger > 0.45 and def.ecology.diet in ["herbivore", "omnivore", "mineral"] and r < 0.6: state = "graze"; _st = randf_range(5, 11); hunger = maxf(0.0, hunger - 0.35)
+	if hunger > 0.45 and def.ecology.diet in ["herbivore", "omnivore", "mineral"] and r < 0.6: state = "graze"; _st = randf_range(5, 11); hunger = maxf(0.0, hunger - 0.35); alt_goal = rest_alt()      # there is nothing to graze up there
 	elif r < 0.35: state = "idle"; _st = randf_range(2, 5)
 	else:
 		state = "wander"; _st = randf_range(4, 9); var L := W.eco.leader_of(self); var c := L.global_position if L and L != self else home; var rad := 9.0 if L and L != self else (26.0 if loco != "flying" else 55.0); goal = _somewhere(c, rad); if L == self or L == null: home = home.lerp(goal, 0.35)
