@@ -163,7 +163,7 @@ void fragment() {
 #endif
 	// about open water the bank is painted like the meadow: lush turf, drifts of dry and of dark, bare earth, each with its own edge
 	float wd_ = shore_dist(shore_tex, uv);
-	if (wd_ < 17.0 && wp.y > 0.2) {
+	if (wd_ < 15.9 && wp.y > 0.2) {      // further off than the map knows there is no bank
 		float bank = bank_at(g0.rgb, wp.y, wd_, s2.g - 0.5 + (s1.r - 0.5) * 0.35 * near) * (1.0 - path) * (1.0 - smoothstep(3.5, 5.0, wp.y));
 		float p1 = texture(noise_tex, wp.xz * 0.043 + 0.2).r + (s1.r - 0.5) * 0.06 * near; float p2 = texture(noise_tex, wp.xz * 0.107 + 0.6).r + (s1.g - 0.5) * 0.07 * near;
 		vec3 turf = bank_green(g0.rgb) * (1.0 + (s1.g - 0.5) * 0.34 * near + (s2.r - 0.5) * 0.22);
