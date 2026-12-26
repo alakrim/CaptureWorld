@@ -27,6 +27,22 @@ flagship, steady 30 on a 4 GB phone with eight weak cores, no visible freezes. C
 6. **Native code** for posing, moving and placing, if 1 to 5 are not enough: about 5 times faster a call in a test, 80 times in batches.
    The web build then needs its own template, and the script version stays as a fallback.
 
+## Second run on the phone (26 Dec, medium)
+| scene | fps first | fps second |
+|---|---|---|
+| wood / ride / herd | 43 / 46 / - | 67 / 57 / 63 |
+| Hearthwall / Lanternford / Amberquay | 52 / 49 / 109 | 89 / 81 / 120 |
+| meadow / sea / cave | 61 / 105 / 120 | 84 / 120 / 120 |
+| fights | 44 to 52 | 76 to 90 |
+
+- The first ran at 80 % sharpness, the second at 60 %: part of the gain is only that. The benchmark now always takes the sharpness its quality starts with.
+- Stops of 130 to 258 ms are gone from all thirteen scenes (slowest frame 34 ms). The three left fell into "Without shadows".
+- Half the sharpness wins 5 ms of 19 in the turning wood: the graphics chip counts there, as scripts and drawing do (13 ms of processor time).
+- After some minutes the island shrank into a corner of a grey screen. Reading of the engine: with edges smoothed and `scaling_3d_scale` below 1 it makes a
+  frame buffer every frame on Android and frees none (`render_scene_buffers_gles3.cpp`, `_check_render_buffers`). `src/world/land.gd` draws the island into a
+  picture of its own size instead. **Never set `scaling_3d_scale`**; `Land.it.sharp` is the sharpness, `Land.bias` the distance of a lighter shape.
+- That phone drew a third more triangles than the tests here: the engine picks shapes by the dots of the whole screen. `Land.HIGH` makes it the same everywhere.
+
 ## Checked and left out
 - Keeping water from discarding: it is blended, so the depth test turns hidden water away before it is painted.
 - Tangents out of the models: four bytes a corner, and only the packed scenes are shipped.
