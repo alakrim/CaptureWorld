@@ -4,7 +4,7 @@ extends "res://src/tools/play.gd"
 func _ready() -> void:
 	Game.quality = int(OS.get_environment("QUALITY")) if OS.has_environment("QUALITY") else 1; seed(12345)
 	M = load("res://scenes/main.tscn").instantiate(); Game.new_profile("Aren", "ignis"); add_child(M); M.start(); await w(3)
-	Game.P.clock = 0.40; Game.P.weather = "clear"; var vp := get_viewport().get_viewport_rid(); RenderingServer.viewport_set_measure_render_time(vp, true)
+	Game.P.clock = 0.40; Game.P.weather = "clear"; var vp := Land.it.view.get_viewport_rid(); RenderingServer.viewport_set_measure_render_time(vp, true)
 	var eco = Game.world.eco; eco.set_process(false); eco.rng.seed = 12345
 	for place in (OS.get_environment("PLACES").split(",") if OS.has_environment("PLACES") else PackedStringArray(["village", "poster", "fight"])):
 		for b in eco.beasts.duplicate(): if is_instance_valid(b) and b.kind == Beast.WILD: eco.beasts.erase(b); b.queue_free()

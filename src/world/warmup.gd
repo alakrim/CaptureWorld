@@ -44,21 +44,19 @@ func _list(extra: Array) -> void:
 func _ready() -> void:
 	if done: return
 	process_mode = Node.PROCESS_MODE_ALWAYS; size = Vector2i(16, 16); render_target_update_mode = SubViewport.UPDATE_ALWAYS; handle_input_locally = false
-	msaa_3d = get_tree().root.msaa_3d; positional_shadow_atlas_size = 0
+	msaa_3d = Land.it.view.msaa_3d; positional_shadow_atlas_size = 0
 	var cam := Camera3D.new(); cam.far = 20.0; cam.fov = 60.0; add_child(cam); cam.global_position = AT; cam.make_current()
 	var lamp := OmniLight3D.new(); lamp.omni_range = 0.6; lamp.light_energy = 0.1; add_child(lamp); lamp.global_position = AT + Vector3(1.0, 0, -4)
-	get_tree().root.disable_3d = true      # the island behind the veil need not be drawn meanwhile
+	Land.rest(true)      # the island behind the veil need not be drawn meanwhile
 	_card = QuadMesh.new(); _card.size = Vector2(0.2, 0.2)
 	_crowd = MultiMesh.new(); _crowd.transform_format = MultiMesh.TRANSFORM_3D; _crowd.use_colors = true; _crowd.use_custom_data = true; _crowd.mesh = _card; _crowd.instance_count = 1
 	_crowd.set_instance_transform(0, Transform3D.IDENTITY); _crowd.set_instance_color(0, Color.WHITE)
 
 func _exit_tree() -> void:
-	if not done or _all > 0: get_tree().root.disable_3d = false
+	if not done or _all > 0: Land.rest(false)
 
 func _process(_dt: float) -> void:
 	if done: return
-	# the programs differ between a picture drawn at full size and one drawn smaller: the same as the game's own
-	scaling_3d_scale = 1.0 if get_tree().root.scaling_3d_scale == 1.0 else 0.5
 	var now := Time.get_ticks_msec(); var ms := now - _last if _last > 0 else 100; _last = now
 	_take = clampi(_take * 2, 1, 16) if ms < 34 else maxi(1, _take / 2 if ms > 90 else _take)
 	for n in _shown: n.queue_free()

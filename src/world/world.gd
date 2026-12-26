@@ -336,8 +336,8 @@ func _ready() -> void:
 	var job := WorkerThreadPool.add_group_task(func(i: int) -> void: ims[i] = _unpack(maps[i]), maps.size(), -1, true); WorkerThreadPool.wait_for_group_task_completion(job)
 	for i in maps.size(): _tex[maps[i]] = ImageTexture.create_from_image(ims[i])
 	for n in ["rockp", "groundp"]: BeastModel._paint[n] = _tex[n]      # the beasts are painted from the same two
-	get_viewport().msaa_3d = Viewport.MSAA_2X if Game.quality > 0 else Viewport.MSAA_DISABLED; RenderingServer.directional_shadow_atlas_set_size(2048 if Game.quality > 0 else 1024, true)
-	get_viewport().mesh_lod_threshold = [2.5, 2.0, 1.0][Game.quality]     # lighter meshes as soon as the change is two pixels small
+	Land.of(self).msaa_3d = Viewport.MSAA_2X if Game.quality > 0 else Viewport.MSAA_DISABLED; RenderingServer.directional_shadow_atlas_set_size(2048 if Game.quality > 0 else 1024, true)
+	Land.it.px = Land.PX[Game.quality]     # lighter meshes as soon as the change is two pixels small
 	_terrain_mat = _mat("terrain"); _terrain_mat.render_priority = 1      # after all that stands on it: what is hidden behind grass, trees and houses is then not painted at all
 	_water_mat = _mat("water"); _water_mat.set_shader_parameter("cloud_tex", _tex.clouds if _tex.has("clouds") else _tex.cloud)
 	for s in [2, 4, 8, 16]: _grids.append(_grid(s))
@@ -556,15 +556,11 @@ func place_many(n: String, at: Array, shadows := true) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = prop_mesh(n); mm.instance_count = at.size()
 	for i in at.size(): mm.set_instance_transform(i, at[i])
 	var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.material_override = prop_mat("solid"); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(mi); watch(mi); return mi
-## The bias with which a mesh changes to the shape whose edge length is `edge` once the lens is `metres` away, whatever
-## the screen and the quality. Its other shapes follow in proportion.
-static func lod_from(v: Viewport, metres: float, edge: float) -> float:
-	var s := v.get_visible_rect().size; return metres / edge * v.mesh_lod_threshold * 2.0 * tan(deg_to_rad(27.5)) * (s.x / maxf(1.0, s.y)) / maxf(320.0, s.x)
 ## A building by itself: out of sight it costs nothing, from 27 m on its plainer stand-in is drawn, from 72 m on the plainest,
 ## however wide the screen is.
 func place_building(n: String, p: Vector3, rot: float, sc := 1.0, parent: Node = null) -> MeshInstance3D:
 	var m := place_static(n, p, rot, sc, parent); m.visibility_range_end = 900.0
-	if not headless: m.lod_bias = lod_from(get_viewport(), 27.0, 0.075)
+	if not headless: m.lod_bias = Land.bias(27.0, 0.075)
 	return m
 func place_static(n: String, p: Vector3, rot: float, sc := 1.0, parent: Node = null) -> MeshInstance3D:
 	var m := MeshInstance3D.new(); m.mesh = prop_mesh(n) if not headless else null; m.material_override = prop_mat("solid") if not headless else null; m.position = p; m.rotation.y = rot; m.scale = Vector3.ONE * sc; (parent if parent else self).add_child(m); watch(m); return m
@@ -578,7 +574,6 @@ func _build_sky() -> void:
 	roof = Sky.new(); var plain := ShaderMaterial.new(); plain.shader = load("res://shaders/roof.gdshader"); roof.sky_material = plain; roof.radiance_size = Sky.RADIANCE_SIZE_32; roof.process_mode = Sky.PROCESS_MODE_INCREMENTAL
 	var sk := Sky.new(); sky = sk; sk.sky_material = sky_mat; sk.radiance_size = Sky.RADIANCE_SIZE_32; sk.process_mode = Sky.PROCESS_MODE_INCREMENTAL; env.sky = sk; env.background_mode = Environment.BG_SKY; env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	env.fog_enabled = true; env.fog_mode = Environment.FOG_MODE_DEPTH; env.fog_sky_affect = 0.0; env.fog_aerial_perspective = 0.0; env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
-	env.adjustment_enabled = Game.touch() and Game.quality == 2     # changes nothing to see: it keeps full sharpness on the programs of the lesser ones, so that a step down links nothing anew
 
 	sun = DirectionalLight3D.new(); sun.shadow_enabled = true; sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if Game.quality < 2 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS; sun.directional_shadow_max_distance = [40.0, 56.0, 110.0][Game.quality]; sun.shadow_bias = 0.06; sun.shadow_normal_bias = 1.5; sun.shadow_opacity = 0.85; add_child(sun)
 func _build_weather() -> void:

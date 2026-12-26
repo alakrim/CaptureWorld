@@ -36,7 +36,7 @@ func _near_or_far() -> void:
 	if l == _lod: return
 	_lod = l; mat.next_pass = _line if l == 0 else null
 	if _body == null: _body = model.get_node_or_null("Bones/Body")
-	if _body: _body.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if l < 2 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; _body.lod_bias = World.lod_from(get_viewport(), 1.5, Folk.LODS[0])
+	if _body: _body.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if l < 2 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; _body.lod_bias = Land.bias(1.5, Folk.LODS[0])
 
 func walking() -> bool: return not route.is_empty()
 

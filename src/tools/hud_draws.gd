@@ -16,7 +16,7 @@ func scene(name: String) -> void:
 		var f := foe("flora_grazor", 14, 9.0, 1.0); f.yaw = M.player.cam_yaw + PI * 0.8; await w(3); M.player.set_lock(f); M.order_toggle(); await w(75)
 	else: await w(110)
 	await grab(); M.process_mode = Node.PROCESS_MODE_DISABLED; Engine.time_scale = 0.0
-	get_viewport().disable_3d = true; RenderingServer.set_default_clear_color(Color("#7f9a86")); M.hud.visible = true
+	Land.rest(true); RenderingServer.set_default_clear_color(Color("#7f9a86")); M.hud.visible = true
 	var im := await grab(); im.save_png("%s/%s.png" % [out, name]); var all := draws(); print("HUD %s: %d calls" % [name, all])
 	var st: Array = [M.hud]; var list: Array = []
 	while not st.is_empty():
@@ -26,5 +26,5 @@ func scene(name: String) -> void:
 	for n in list:
 		n.visible = false; await grab(); var d := all - draws(); n.visible = true
 		if d > 0: print("HUD    %4d  %s" % [d, (n.get_script().get_global_name() if n.get_script() else n.get_class()) + (" " + n.key if n is HudButton else "")])
-	Engine.time_scale = 1.0; get_viewport().disable_3d = false; _beat = 0; M.queue_free(); M = null; Game.world = null
+	Engine.time_scale = 1.0; Land.rest(false); _beat = 0; M.queue_free(); M = null; Game.world = null
 	for i in 3: await get_tree().process_frame

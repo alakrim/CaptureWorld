@@ -62,8 +62,8 @@ func open() -> bool:
 	if not can_open(): return false
 	var pl: Player = main.player
 	var hud: HUD = main.hud
-	_was = {"busy": pl.busy, "hud": hud.visible, "cam": get_viewport().get_camera_3d(), "scale": get_viewport().scaling_3d_scale, "lod": get_viewport().mesh_lod_threshold}
-	get_viewport().mesh_lod_threshold = 0.4      # everything in its finest shape for the picture
+	_was = {"busy": pl.busy, "hud": hud.visible, "cam": get_viewport().get_camera_3d(), "lod": Land.it.px if Land.it else 0.0}
+	if Land.it: Land.it.px = 0.4      # everything in its finest shape for the picture
 	pl.busy = true
 	pl.move_in = Vector2.ZERO
 	pl.sprint = false
@@ -118,7 +118,7 @@ func close() -> void:
 		_beast.model.look_yaw = w.look
 		_beast.model.tilt = w.tilt
 	_beast = null
-	get_viewport().mesh_lod_threshold = _was.lod
+	if Land.it: Land.it.px = _was.lod
 	pl.busy = _was.busy
 	hud.visible = _was.hud
 	if is_instance_valid(hud._toasts) and _was.has("toasts"): hud._toasts.visible = _was.toasts
@@ -335,10 +335,10 @@ func take() -> void:
 	_busy_saving = true
 	_panel.visible = false
 	var vp := get_viewport()
-	vp.scaling_3d_scale = 1.0
+	var usual := Land.it.sharp; Land.it.sharp = 1.0
 	for i in 3: await RenderingServer.frame_post_draw
 	var img := vp.get_texture().get_image()
-	vp.scaling_3d_scale = _was.scale
+	Land.it.sharp = usual
 	_busy_saving = false
 	if not visible: return
 	_panel.visible = true

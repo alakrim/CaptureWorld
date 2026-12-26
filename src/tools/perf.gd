@@ -21,7 +21,7 @@ func _ready() -> void:
 		if W.has_method("late"): print("perf walk: steps with a tile in sight still in the making: %d" % late)
 		print("perf memory after: static %.0f MB, video %.0f MB" % [OS.get_static_memory_usage() / 1e6, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1e6])
 	if mode == "shadow":
-		get_viewport().scaling_3d_scale = 0.25; Game.render_scale = 0.25      # what is drawn does not hang on the sharpness, only how long the picture takes
+		Land.it.sharp = 0.25; Game.render_scale = 0.25      # what is drawn does not hang on the sharpness, only how long the picture takes
 		for q in OS.get_environment("ROUTE").split(";"):
 			var v := q.split(","); tp(float(v[0]), float(v[1]), float(v[2])); M.player.cam_pitch = -0.12; await w(2); M.process_mode = Node.PROCESS_MODE_DISABLED; await grab()
 			var R := RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME; var D := RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME

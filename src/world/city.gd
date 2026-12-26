@@ -152,7 +152,7 @@ func _let_go(on: bool) -> void:
 	if t.is_empty(): return
 	# this city's own houses keep their fine shapes longer
 	if not world.headless:
-		for n in main.towns.nodes.get(t.id, []): if n is MeshInstance3D and is_instance_valid(n) and n.lod_bias != 1.0: n.lod_bias = World.lod_from(get_viewport(), 45.0 if on else 27.0, 0.075)
+		for n in main.towns.nodes.get(t.id, []): if n is MeshInstance3D and is_instance_valid(n) and n.lod_bias != 1.0: n.lod_bias = Land.bias(45.0 if on else 27.0, 0.075)
 	# and twice as many strangers are about
 	var life: TownLife = main.towns.live.get(t.id)
 	if life: life.crowd(on, data(t.id).spots)

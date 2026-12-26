@@ -23,7 +23,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	if OS.has_feature("mobile"): quality = first_quality(RenderingServer.get_video_adapter_name(), float(OS.get_memory_info().get("physical", 0)) / 1e9)
 	journal.connect(_quest_event); apply_ui.call_deferred()
-	if touch(): render_scale = [0.62, 0.8, 1.0][quality]; sharpen()
+	Land.open(self); if touch(): render_scale = SHARP[quality]; sharpen()
 	new_profile("Warden", "")
 
 # ---- phones: interface size, screen cut-outs, adaptive resolution ----
@@ -66,14 +66,13 @@ static func first_quality(chip: String, gigabytes: float) -> int:
 ## How many frames a second are wanted: 60 on a phone unless the settings say otherwise, on a computer as many as its screen shows.
 func goal_fps() -> int: return int(P.settings.get("fps", 60 if touch() else 0)) if not P.is_empty() else 0
 func set_quality(q: int) -> void:
-	if q != quality and touch(): render_scale = [0.62, 0.8, 1.0][q]; sharpen()
+	if q != quality and touch(): render_scale = SHARP[q]; sharpen()
 	quality = q
 func apply_fps() -> void: Engine.max_fps = goal_fps()
 
-## From the first picture on: a picture at full size and a smaller one want every shader linked in two ways.
+const SHARP := [0.62, 0.8, 1.0]      # how much of the screen's sharpness a phone starts with, by quality
 func sharpen() -> void:
-	var v := get_tree().root
-	if not testing and absf(v.scaling_3d_scale - render_scale) > 0.01: v.scaling_3d_scale = render_scale
+	if Land.it and not testing and absf(Land.it.sharp - render_scale) > 0.01: Land.it.sharp = render_scale
 
 ## Holds that rate on slower devices by lowering the sharpness of the land, a step at a time. A step that wins nothing is
 ## taken back: then it is not the number of pixels that holds things up, and the picture need not suffer for it.
@@ -86,7 +85,7 @@ func steady(f: float) -> void:
 	var goal := float(goal_fps()); goal = minf(goal, 60.0) if goal > 0.0 else 60.0
 	_leave = maxf(0.0, _leave - 1.0); _slow = _slow + 1 if f < goal * 0.88 else 0; _fast = _fast + 1 if f > goal * 0.96 else 0
 	if f >= goal * 0.88: _was_fps = 0.0
-	var least := 0.5 if f < 33.0 else maxf(0.5, float([0.62, 0.8, 1.0][quality]) - 0.2)
+	var least := 0.5 if f < 33.0 else maxf(0.5, float(SHARP[quality]) - 0.2)
 	if _slow >= 3:
 		_slow = 0
 		if _was_fps > 0.0 and f < _was_fps * 1.04: render_scale = _was_scale; _cap = _was_scale; _leave = 90.0

@@ -79,13 +79,14 @@ static func _hand_back() -> void:
 
 func _ready() -> void:
 	layer = 60; process_mode = Node.PROCESS_MODE_ALWAYS; process_priority = -1000
-	if OS.has_environment("BENCH_SECONDS"): _dry = true; seconds = float(OS.get_environment("BENCH_SECONDS")); get_viewport().scaling_3d_scale = 0.25
+	if OS.has_environment("BENCH_SECONDS"): _dry = true; seconds = float(OS.get_environment("BENCH_SECONDS")); Land.it.sharp = 0.25
 	var wood: Dictionary = scene("wood"); var out: Array = []
 	for q in LEFT_OUT: out.append({"id": "wood_" + (q[0] if q[0] != "" else "all"), "name": q[1], "kind": "The wood", "at": wood.at, "yaw": wood.yaw, "clock": wood.clock, "do": "turn", "out": q[0]})
 	_list = (SCENES + out).filter(func(s): return only.is_empty() or s.id in only or s.has("out") and "wood_" in only)
 	var late := Late.new(); late.of = self; add_child(late); _warm = Warmup.begin(self, main.W.airs())      # else the scenes would show the building of shaders
 	_face = Control.new(); _face.set_anchors_preset(Control.PRESET_FULL_RECT); _face.mouse_filter = Control.MOUSE_FILTER_STOP; _face.draw.connect(_paint); add_child(_face)
-	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
+	if not _dry: Land.it.sharp = Game.SHARP[Game.quality] if Game.touch() else 1.0      # always the same, whatever the play before has turned it down to: or two runs could not be compared
+	for v in _views(): RenderingServer.viewport_set_measure_render_time(v, true)
 	RenderingServer.frame_pre_draw.connect(_before_draw); RenderingServer.frame_post_draw.connect(_after_draw); Engine.max_fps = 0
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)      # where the device lets us, past the pace of its screen
 	DisplayServer.screen_set_keep_on(true); _begun = Time.get_ticks_msec()
@@ -98,11 +99,13 @@ class Late extends Node:
 	func _process(_dt: float) -> void:
 		of._mark = Time.get_ticks_usec(); of._parts[0] = (of._mark - of._last) / 1000.0
 
+## The island and what lies over it are two pictures.
+func _views() -> Array: return [Land.it.view.get_viewport_rid(), get_viewport().get_viewport_rid()]
 func _before_draw() -> void:
 	var now := Time.get_ticks_usec(); _parts[1] = (now - _mark) / 1000.0; _mark = now
 func _after_draw() -> void:
-	var vp := get_viewport().get_viewport_rid(); var all := (Time.get_ticks_usec() - _mark) / 1000.0
-	_parts[2] = minf(all, RenderingServer.viewport_get_measured_render_time_cpu(vp) + RenderingServer.get_frame_setup_time_cpu()); _parts[3] = all - _parts[2]
+	var all := (Time.get_ticks_usec() - _mark) / 1000.0; var ours := RenderingServer.get_frame_setup_time_cpu(); for v in _views(): ours += RenderingServer.viewport_get_measured_render_time_cpu(v)
+	_parts[2] = minf(all, ours); _parts[3] = all - _parts[2]
 
 func _input(e: InputEvent) -> void:
 	var press: bool = e is InputEventScreenTouch and e.pressed or e is InputEventMouseButton and e.pressed
@@ -124,8 +127,8 @@ func _process(dt: float) -> void:
 			if _dry: RenderingServer.render_loop_enabled = _t > 1.7
 			if _t > 1.8 and _t > 0.0: _phase = "run"; _t = 0.0; _clear()
 		"run":
-			var vp := get_viewport().get_viewport_rid(); var R := RenderingServer
-			_frames.append(ms); _script += _parts[0]; _late += _parts[1]; _draw += _parts[2]; _wait += _parts[3]; _gpu += R.viewport_get_measured_render_time_gpu(vp)
+			var R := RenderingServer
+			_frames.append(ms); _script += _parts[0]; _late += _parts[1]; _draw += _parts[2]; _wait += _parts[3]; for v in _views(): _gpu += R.viewport_get_measured_render_time_gpu(v)
 			var p := R.get_rendering_info(R.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME); var d := R.get_rendering_info(R.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
 			_tris += p; _tris_top = maxi(_tris_top, p); _draws += d; _draws_top = maxi(_draws_top, d); _hold(dt)
 			var nodes := int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
@@ -161,13 +164,13 @@ func _next() -> void:
 
 ## The wood with one thing less.
 func _leave_out(what: String) -> void:
-	var W: World = main.W; var vp := get_viewport(); var at := main.player.global_position
+	var W: World = main.W; var at := main.player.global_position
 	# the same ten beasts each time, and no others, so that the runs can be held against each other
 	_saved.beasts = W.eco.quiet; W.eco.quiet = true
 	for b in W.eco.beasts: if is_instance_valid(b) and b.kind == Beast.WILD: b.queue_free()
 	if what != "beasts": for i in 10: var way := Vector3.FORWARD.rotated(Vector3.UP, i * TAU / 10.0) * (14.0 + 3.0 * (i % 5)); W.eco.spawn(["bramlet", "jerrik", "sootick", "ignis", "flora_grazor"][i % 5], 12, at + way)
 	match what:
-		"scale": _saved.scale = vp.scaling_3d_scale; vp.scaling_3d_scale *= 0.5
+		"scale": _saved.scale = Land.it.sharp; Land.it.sharp *= 0.5
 		"grass": if W.meadow: _saved.grass = W.meadow.visible; W.meadow.visible = false
 		"shadow": _saved.shadow = W.sun.shadow_enabled; W.sun.shadow_enabled = false
 		"hud": _saved.hud = true; main.hud.visible = false; main.hud.process_mode = Node.PROCESS_MODE_DISABLED
@@ -175,7 +178,7 @@ func _leave_out(what: String) -> void:
 		"cap": _saved.cap = true; Engine.max_fps = 30
 func _put_back() -> void:
 	var W: World = main.W
-	if _saved.has("scale"): get_viewport().scaling_3d_scale = _saved.scale
+	if _saved.has("scale"): Land.it.sharp = _saved.scale
 	if _saved.has("grass"): W.meadow.visible = _saved.grass
 	if _saved.has("shadow"): W.sun.shadow_enabled = _saved.shadow
 	if _saved.has("hud"): main.hud.visible = true; main.hud.process_mode = Node.PROCESS_MODE_INHERIT
@@ -224,11 +227,11 @@ func _end(whole: bool) -> void:
 	_put_back(); RenderingServer.frame_pre_draw.disconnect(_before_draw); RenderingServer.frame_post_draw.disconnect(_after_draw); Game.apply_fps()
 	if _dry: print("[bench] over")
 	_phase = "over"; DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED); DisplayServer.screen_set_keep_on(false)
-	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), false)
+	for v in _views(): RenderingServer.viewport_set_measure_render_time(v, false)
 	var px := get_window().size; var hz := DisplayServer.screen_get_refresh_rate()
-	result = {} if _runs.is_empty() else {"when": Time.get_datetime_string_from_system(false, true).left(16), "whole": whole, "runs": _runs, "quality": Game.quality, "scale": get_viewport().scaling_3d_scale,
+	result = {} if _runs.is_empty() else {"when": Time.get_datetime_string_from_system(false, true).left(16), "whole": whole, "runs": _runs, "quality": Game.quality, "scale": Land.it.sharp,
 		"device": device(), "chip": RenderingServer.get_video_adapter_name(), "screen": "%d×%d" % [int(px.x), int(px.y)], "hz": roundf(hz) if hz > 0.0 and hz < 1000.0 else 0.0, "build": ProjectSettings.get_setting("application/config/version", "")}
-	get_viewport().scaling_3d_scale = Game.render_scale
+	Land.it.sharp = Game.render_scale
 	if not result.is_empty(): _keep()
 	_hand_back()
 	if "--bench-print" in OS.get_cmdline_user_args(): print(words(result)); get_tree().quit(); return

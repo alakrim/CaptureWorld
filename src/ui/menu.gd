@@ -135,18 +135,17 @@ func _take_shot() -> void:
 	if _shot == null:
 		_shot = SubViewport.new(); _shot.disable_3d = true; _shot.render_target_update_mode = SubViewport.UPDATE_DISABLED; add_child(_shot)
 		var r := ColorRect.new(); r.material = ShaderMaterial.new(); r.material.shader = load("res://src/ui/blur_shot.gdshader")
-		r.material.set_shader_parameter("screen", get_tree().root.get_texture()); r.set_anchors_and_offsets_preset(PRESET_FULL_RECT); _shot.add_child(r)
+		r.material.set_shader_parameter("screen", Land.it.view.get_texture()); r.set_anchors_and_offsets_preset(PRESET_FULL_RECT); _shot.add_child(r)
 		(_bg.material as ShaderMaterial).set_shader_parameter("shot", _shot.get_texture())
 	var s := get_viewport_rect().size; _shot.size = Vector2i(112, maxi(16, roundi(112.0 * s.y / maxf(s.x, 1.0))))
-	await RenderingServer.frame_post_draw      # by now the buttons are gone from the screen and the pages not yet on it
-	_shot.render_target_update_mode = SubViewport.UPDATE_ONCE
+	_shot.render_target_update_mode = SubViewport.UPDATE_ONCE      # of the land alone, without the buttons over it
 	await RenderingServer.frame_post_draw
 func _rise() -> void:
 	if DisplayServer.get_name() != "headless": await _take_shot()
 	if not visible: return
 	var tw := create_tween(); tw.tween_property(self, "modulate:a", 1.0, 0.16); tw.tween_callback(func(): _draw_land(false))
 func _draw_land(on: bool) -> void:
-	if DisplayServer.get_name() != "headless": get_tree().root.disable_3d = not on and visible
+	Land.rest(not on and visible)
 
 func toggle() -> void:
 	visible = not visible

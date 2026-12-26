@@ -17,7 +17,7 @@ func _ready() -> void:
 func view(v: Array, out: String) -> void:
 	_beat = 0; Engine.time_scale = 1.0; seed(12345)
 	# nothing may hang on how busy the machine is: no sounds (they draw random numbers by what still plays), no easing of the sharpness
-	Sfx._on = false; Sfx.process_mode = Node.PROCESS_MODE_DISABLED; Game._fps_t = -1e9; Game.render_scale = 1.0; get_viewport().scaling_3d_scale = 1.0; Game.sky_test = "clear"
+	Sfx._on = false; Sfx.process_mode = Node.PROCESS_MODE_DISABLED; Game._fps_t = -1e9; Game.render_scale = 1.0; Land.it.sharp = 1.0; Game.sky_test = "clear"
 	M = load("res://scenes/main.tscn").instantiate(); Game.new_profile("Aren", "ignis"); add_child(M); M.start(); await w(2)
 	Game.P.hints = {"move": true, "look": true, "jump": true, "run": true}; M.hud.hints.visible = false; M.hud._still = -1000.0      # the buttons stay lit
 	var eco: Ecosystem = Game.world.eco; eco.set_process(false); eco.rng.seed = 12345
