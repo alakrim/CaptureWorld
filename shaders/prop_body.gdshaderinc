@@ -94,8 +94,9 @@ void fragment() {
 
 		c *= tx.rgb * 1.25 * mix(vec3(1.0), vec3(1.24, 1.21, 1.02), front);
 	} else if (UV2.x < 0.0) {
-		vec3 p = op * vec3(1.0, max(UV2.y, 0.05), 1.0) * 0.42; vec3 w = on * on; w /= (w.x + w.y + w.z + 0.001);
-		vec3 g = texture(paint_tex, p.zy).rgb * w.x + texture(paint_tex, p.xz).rgb * w.y + texture(paint_tex, p.xy + 0.37).rgb * w.z;
+		vec3 p = op * vec3(1.0, max(UV2.y, 0.05), 1.0) * 0.42; vec3 w = on * on; w /= (w.x + w.y + w.z + 0.001); w = max(w - 0.03, vec3(0.0)); w /= (w.x + w.y + w.z + 0.001);
+		vec3 g = vec3(0.0);     // most walls face one way only: one look instead of three
+		if (w.x > 0.0) g += texture(paint_tex, p.zy).rgb * w.x; if (w.y > 0.0) g += texture(paint_tex, p.xz).rgb * w.y; if (w.z > 0.0) g += texture(paint_tex, p.xy + 0.37).rgb * w.z;
 		c *= 1.0 + (g - 0.5) * (-UV2.x) * 2.0;
 	} else if (UV2.y > 0.5) {
 		// flower petals: every patch takes one colour, white most often

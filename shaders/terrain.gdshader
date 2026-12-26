@@ -64,8 +64,8 @@ void fragment() {
 	}
 	float lush = smoothstep(0.02, 0.14, g0.g - max(g0.b, g0.r * 0.96)); g = mix(g, g * vec3(1.17, 1.08, 0.72), smoothstep(0.48, 0.80, s2.a) * 0.55 * lush); g = mix(g, g * mix(vec3(0.90, 0.94, 0.98), vec3(0.76, 0.93, 0.90), lush), smoothstep(0.50, 0.18, s2.a) * 0.55);
 	// far drifts of flowers, too small to be plants
-	float bloom = smoothstep(0.56, 0.70, texture(noise_tex, wp.xz * 0.0085 + 0.3).r) * ax.r * step(0.55, g0.g / max(g0.r + g0.b, 0.01)); g = mix(g, mix(vec3(0.95, 0.95, 0.88), mix(vec3(0.98, 0.85, 0.35), vec3(0.93, 0.70, 0.84), step(0.52, s2.a)), step(0.44, s2.a)), step(0.02, texture(groundp_tex, wp.xz * 0.40 + 0.17).b) * bloom * 0.85 * smoothstep(170.0, 90.0, d));
-	g *= mix(vec3(1.0), mix(vec3(0.90, 0.93, 0.84), vec3(0.72, 0.80, 0.74), smoothstep(0.50, 0.66, texture(noise_tex, wp.xz * 0.021).r)), ax.r * lush * (1.0 - smoothstep(6.0, 26.0, d)));   // shade between the blades
+	if (d < 170.0 && ax.r > 0.002 && g0.g >= 0.55 * max(g0.r + g0.b, 0.01)) { float bloom = smoothstep(0.56, 0.70, texture(noise_tex, wp.xz * 0.0085 + 0.3).r) * ax.r; g = mix(g, mix(vec3(0.95, 0.95, 0.88), mix(vec3(0.98, 0.85, 0.35), vec3(0.93, 0.70, 0.84), step(0.52, s2.a)), step(0.44, s2.a)), step(0.02, texture(groundp_tex, wp.xz * 0.40 + 0.17).b) * bloom * 0.85 * smoothstep(170.0, 90.0, d)); }
+	if (d < 26.0 && ax.r * lush > 0.0) g *= mix(vec3(1.0), mix(vec3(0.90, 0.93, 0.84), vec3(0.72, 0.80, 0.74), smoothstep(0.50, 0.66, texture(noise_tex, wp.xz * 0.021).r)), ax.r * lush * (1.0 - smoothstep(6.0, 26.0, d)));   // shade between the blades
 	// a gust is seen crossing the meadow: the grass it bends shows its pale side
 	float front = wind_front(wind_gust(wp.xz + (s2.rg - 0.5) * 6.0)) * (1.0 - smoothstep(140.0, 340.0, d));
 	g *= mix(vec3(1.0), vec3(1.27, 1.23, 1.02), front * ax.r * lush) * (1.0 + front * sand * 0.10);
@@ -141,7 +141,7 @@ void fragment() {
 	}
 	// a strand of pale sand at the water's edge, and on the bed under the shallows (dull where the land itself is dark)
 	float strand = smoothstep(0.85, 0.30, wp.y + (s2.r - 0.5) * 0.45 + (s1.r - 0.5) * 0.12 * near) * smoothstep(-6.0, -1.0, wp.y) * (1.0 - snow) * (1.0 - smoothstep(0.05, 0.22, aux.g));
-	strand *= smoothstep(11.0, 6.0, textureLod(shore_tex, uv, 0.0).r * 15.94 + (s2.r - 0.5) * 4.0);     // a strand only where water is near
+	strand *= smoothstep(11.0, 6.0, wd_ + (s2.r - 0.5) * 4.0);     // a strand only where water is near
 	strand *= step(cave.z, distance(wp.xz, cave.xy));
 	g = mix(g, vec3(0.90, 0.81, 0.60) * clamp(dot(g0, vec3(0.3, 0.55, 0.15)) * 1.9 - 0.12, 0.22, 1.05) * (1.0 + (s1.g - 0.5) * 0.3 * near) * mix(1.0, 0.88, smoothstep(0.55, 0.05, wp.y)), strand * 0.85);
 	// cliffs: hewn blocks from two sides, larger ones for the distance
@@ -150,7 +150,7 @@ void fragment() {
 	float slope = 1.0 - smoothstep(0.60, 0.82, n.y);
 	vec3 tn = normalize(mix(normal_tex_n, abs(fn), 0.75 * (1.0 - smoothstep(120.0, 260.0, d)))); vec3 w3 = tn * tn; w3 *= w3; w3.y *= 1.6; w3 /= w3.x + w3.y + w3.z + 1e-5; vec2 w2 = w3.xz;
 	vec4 rt = texture(rock_tex, uv); vec3 rock = rt.rgb; vec3 nn = n; float ledge = 0.0;
-	if (slope > 0.001) { // the same stone as the cliff pieces, turned in the same broad facets
+	if (slope > 0.001 && n.y + (s2.r - 0.5) * 0.10 < 0.84) { // (above that none of it could show) the same stone as the cliff pieces, turned in the same broad facets
 		vec3 face = fn * (dot(fn, n) < 0.0 ? -1.0 : 1.0); face = normalize(mix(normalize(vec3(n.x, n.y, n.z)), face, 0.75 * (1.0 - smoothstep(140.0, 320.0, d))));
 		vec2 bump; vec3 plain = rock; rock = rock_paint(wp, face, plain, d, 0.88, bump); if (d < 60.0) { vec2 out_ = wp.xz + face.xz * 1.6; rock = rock_foot(rock, wp, wp.y - hgt(ivec2(round((out_ + 1600.0) / 2.0))), g); }
 		nn = normalize(face + (w2.x > w2.y ? vec3(0.0, 0.0, bump.x) : vec3(bump.x, 0.0, 0.0)) + vec3(0.0, -bump.y * 0.7, 0.0));

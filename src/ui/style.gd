@@ -18,9 +18,7 @@ const AIR := Color("#6fd0dc")
 const GOOD := Color("#a9e6a0")
 const BAD := Color("#ffb09a")
 
-const ICONS := "res://assets/ui/icons.png"
-const SHAPES := Vector2(0, 1664)      # where the shapes lie in the atlas, under the icons
-const GLOW := preload("res://assets/ui/glow.png")
+const SHEET := "res://assets/ui/sheet.png"      # icons, shapes and letters in one picture (tools/art/bake_sheet.py)
 const VIGNETTE := preload("res://assets/ui/vignette.png")
 
 static var _display: Font
@@ -64,11 +62,48 @@ static func text(ci: CanvasItem, p: Vector2, t: String, sz: int, c := CREAM, al 
 	if f == null: f = body()
 	var w := width(t, sz, f)
 	var o := (p - Vector2(w * (0.5 if al == 1 else (1.0 if al == 2 else 0.0)), 0)).round()
+	var set_: Array = _spell(t, sz, f) if lettered and ci is Pane else NONE
+	if not set_.is_empty():
+		if halo: _write(ci, o + Vector2(0, 1), set_, sz, Color(DEEP, c.a), true)
+		_write(ci, o, set_, sz, c, false)
+		return w
 	if halo:
 		ci.draw_string_outline(f, o + Vector2(0, 1), t, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, 7, Color(DEEP, 0.22 * c.a))
 		ci.draw_string_outline(f, o + Vector2(0, 1), t, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, 3, Color(DEEP, 0.55 * c.a))
 	ci.draw_string(f, o, t, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, c)
 	return w
+## Only the dark about the letters, for writing over a restless ground.
+static func shade(ci: CanvasItem, p: Vector2, t: String, sz: int, c: Color, f: Font) -> void:
+	var set_: Array = _spell(t, sz, f) if lettered and ci is Pane else NONE
+	if set_.is_empty(): ci.draw_string_outline(f, p, t, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, 5, c)
+	else: _write(ci, p.round(), set_, sz, c, true)
+
+# On a phone's fine screen the HUD writes with letters from the sheet: they join the run of shapes and icons, where the
+# font would need three calls for every face and size. On a coarse screen the font's own, sharper letters are worth that.
+static var lettered := false
+const NONE := []
+static var _spelled := {}      # "size text" by face -> [the letters' places in the sheet, how far along each one stands]
+static func _spell(t: String, sz: int, f: Font) -> Array:
+	var face := "display" if f == _display else ("bold" if f == _bold else "body")
+	var key := "%s%d %s" % [face, sz, t]; var got = _spelled.get(key)
+	if got != null: return got
+	if _spelled.size() > 400: _spelled.clear()
+	var T: Dictionary = SheetIndex.FACES[face]; var at := []; var xs := PackedFloat32Array(); var x := 0.0
+	var l := TextLine.new(); l.add_string(t, f, sz)
+	for g in TextServerManager.get_primary_interface().shaped_text_get_glyphs(l.get_rid()):
+		var y := x
+		for i in range(g.start, maxi(g.end, g.start + 1)):      # two letters may be joined in one
+			var code := t.unicode_at(i)
+			if T.has(code): at.append(T[code]); xs.append(y)
+			elif code != 32: _spelled[key] = NONE; return NONE
+			if g.end - g.start > 1: y += f.get_char_size(code, sz).x
+		x += g.advance
+	_spelled[key] = [at, xs]; return _spelled[key]
+static func _write(ci: CanvasItem, o: Vector2, set_: Array, sz: int, c: Color, halo: bool) -> void:
+	var id := _id(ci); var tex := atlas().get_rid(); var k := sz / SheetIndex.EM; var xs: PackedFloat32Array = set_[1]; var down := SheetIndex.HALOS if halo else SheetIndex.LETTERS
+	for i in xs.size():
+		var q: Array = set_[0][i]
+		RenderingServer.canvas_item_add_texture_rect_region(id, Rect2(o.x + xs[i] + q[4] * k, o.y + q[5] * k, q[2] * k, q[3] * k), tex, Rect2(q[0], q[1] + down, q[2], q[3]), c, false, true)
 
 ## Splits text into lines no wider than `w`.
 static func wrap(t: String, w: float, sz: int, f: Font = null) -> PackedStringArray:
@@ -85,6 +120,8 @@ static func wrap(t: String, w: float, sz: int, f: Font = null) -> PackedStringAr
 	return out
 
 # ---- pictures ----
+static var into := RID()      # a canvas item to draw on in place of the caller's own (Pane.under)
+static func _id(ci: CanvasItem) -> RID: return into if into.is_valid() else ci.get_canvas_item()
 static func has_icon(name: String) -> bool: return IconIndex.AT.has(name)
 
 ## One picture from the atlas, `s` units across, centred on `p`.
@@ -92,16 +129,16 @@ static func icon(ci: CanvasItem, name: String, p: Vector2, s: float, c := CREAM,
 	var i: int = IconIndex.AT.get(name, IconIndex.AT["diamond"])
 	var src := Rect2((i % IconIndex.COLS) * IconIndex.CELL, (i / IconIndex.COLS) * IconIndex.CELL, IconIndex.CELL, IconIndex.CELL)
 	var r := Rect2(p - Vector2(s, s) * 0.5, Vector2(s, s))
-	if shadow:
-		ci.draw_texture_rect_region(atlas(), Rect2(r.position + Vector2(0, maxf(1.0, s * 0.06)), r.size), src, Color(0, 0.03, 0.02, 0.45 * c.a))
-	ci.draw_texture_rect_region(atlas(), r, src, c)
+	var id := _id(ci); var tex := atlas().get_rid()
+	if shadow: RenderingServer.canvas_item_add_texture_rect_region(id, Rect2(r.position + Vector2(0, maxf(1.0, s * 0.06)), r.size), tex, src, Color(0, 0.03, 0.02, 0.45 * c.a), false, true)
+	RenderingServer.canvas_item_add_texture_rect_region(id, r, tex, src, c, false, true)
 
 ## The camera has no picture in the atlas; it is a box, a hump and a round glass.
 static func camera(ci: CanvasItem, p: Vector2, s: float, c: Color) -> void:
 	var w := s * 0.5
-	ci.draw_rect(Rect2(p + Vector2(-w, -w * 0.55), Vector2(w * 2.0, w * 1.35)), c, false, maxf(1.6, s * 0.09))
-	ci.draw_rect(Rect2(p + Vector2(-w * 0.45, -w * 0.9), Vector2(w * 0.9, w * 0.35)), c)
-	ci.draw_arc(p + Vector2(0, w * 0.12), w * 0.4, 0, TAU, 24, c, maxf(1.6, s * 0.09), true)
+	frame(ci, Rect2(p + Vector2(-w, -w * 0.55), Vector2(w * 2.0, w * 1.35)), c, maxf(1.6, s * 0.09))
+	block(ci, Rect2(p + Vector2(-w * 0.45, -w * 0.9), Vector2(w * 0.9, w * 0.35)), c)
+	arc(ci, p + Vector2(0, w * 0.12), w * 0.4, 0, TAU, c, maxf(1.6, s * 0.09))
 
 ## A picture as a texture of its own, for buttons and rich layouts.
 static func icon_texture(name: String) -> AtlasTexture:
@@ -111,14 +148,41 @@ static func icon_texture(name: String) -> AtlasTexture:
 	a.region = Rect2((i % IconIndex.COLS) * IconIndex.CELL, (i / IconIndex.COLS) * IconIndex.CELL, IconIndex.CELL, IconIndex.CELL)
 	return a
 
-## A small standalone copy of a picture, for controls that draw a texture at its own size.
-static func icon_texture_sized(name: String, s: int) -> ImageTexture:
-	var i: int = IconIndex.AT.get(name, IconIndex.AT["diamond"])
-	var im := atlas().get_image().get_region(Rect2i((i % IconIndex.COLS) * IconIndex.CELL, (i / IconIndex.COLS) * IconIndex.CELL, IconIndex.CELL, IconIndex.CELL))
-	if im.is_compressed(): im.decompress()
-	im.clear_mipmaps()
-	im.resize(s, s, Image.INTERPOLATE_LANCZOS)
+## The knob of a slider: a diamond `s` pixels across.
+static func knob(s: int) -> ImageTexture:
+	var im := Image.create(s, s, false, Image.FORMAT_RGBA8); var h := s * 0.5
+	for y in s: for x in s: im.set_pixel(x, y, Color(CREAM, clampf(h * 0.86 - absf(x + 0.5 - h) - absf(y + 0.5 - h) + 0.5, 0.0, 1.0)))
 	return ImageTexture.create_from_image(im)
+
+# The faces of the party, side by side in a picture of their own, so that all the portraits are one call as well.
+const FACE := 160
+static var _faces: ImageTexture
+static var _faced: Array = []      # whose face lies in which of the eight places
+static var _face_im: Image
+static var _hole: Image
+static func face(ci: CanvasItem, id: String, c: Vector2, r: float, tint: Color) -> void:
+	var at := _faced.find(id); if at < 0: at = _add_face(id)
+	if at < 0: return
+	r *= 80.0 / 75.0
+	RenderingServer.canvas_item_add_texture_rect_region(_id(ci), Rect2(c.x - r, c.y - r, r * 2.0, r * 2.0), _faces.get_rid(), Rect2(at % 4 * FACE, at / 4 * FACE, FACE, FACE), tint, false, true)
+static func _add_face(id: String) -> int:
+	var t := head(id); var im := t.get_image() if t else null; if im == null or im.is_empty(): return -1
+	if _face_im == null:
+		_face_im = Image.create(FACE * 4, FACE * 2, true, Image.FORMAT_RGBA8); _hole = Image.create(FACE, FACE, false, Image.FORMAT_RGBA8)
+		for y in FACE: var half := sqrt(maxf(0.0, 75.0 * 75.0 - (y + 0.5 - 80.0) * (y + 0.5 - 80.0))); _hole.fill_rect(Rect2i(int(80.0 - half), y, int(half * 2.0), 1), Color.WHITE)
+	im = im.duplicate(); if im.is_compressed(): im.decompress()
+	im.clear_mipmaps(); im.convert(Image.FORMAT_RGBA8); if im.get_width() != FACE or im.get_height() != FACE: im.resize(FACE, FACE, Image.INTERPOLATE_BILINEAR)
+	var at := _faced.size()
+	if at >= 8:      # nine kinds in one party's life: the oldest makes room, unless it is about
+		at = 0
+		var about: Array = Game.P.party.map(func(b): return b.id)
+		while at < 7 and _faced[at] in about: at += 1
+		_faced[at] = id
+	else: _faced.append(id)
+	var to := Vector2i(at % 4, at / 4) * FACE; _face_im.fill_rect(Rect2i(to, Vector2i(FACE, FACE)), Color(0, 0, 0, 0)); _face_im.blit_rect_mask(im, _hole, Rect2i(0, 0, FACE, FACE), to); _face_im.generate_mipmaps()
+	if _faces == null: _faces = ImageTexture.create_from_image(_face_im)
+	else: _faces.update(_face_im)
+	return at
 
 static func item_icon(ci: CanvasItem, id: String, p: Vector2, s: float, a := 1.0) -> void:
 	var n := "item:" + id
@@ -126,148 +190,110 @@ static func item_icon(ci: CanvasItem, id: String, p: Vector2, s: float, a := 1.0
 	icon(ci, n, p, s, Color(1, 1, 1, a), false)
 
 # ---- shapes ----
-static func glow(ci: CanvasItem, p: Vector2, rx: float, ry: float, c: Color) -> void:
-	if not _shapes(): ci.draw_texture_rect(GLOW, Rect2(p - Vector2(rx, ry), Vector2(rx, ry) * 2.0), false, c)
-	else: _cut(ci, Rect2(p - Vector2(rx, ry), Vector2(rx, ry) * 2.0), Rect2(1, 1, 126, 126), c)
-
-## Filled circles and fine rings as pictures from one sheet with the glow: the renderer draws a run of
-## them in one call, where each draw_circle or draw_arc is a call of its own.
-static func disc(ci: CanvasItem, p: Vector2, r: float, c: Color) -> void:
-	if not _shapes(): ci.draw_circle(p, r, c)
-	else: _cut(ci, Rect2(p - Vector2(r, r) * 64.0 / 61.0, Vector2(r, r) * 128.0 / 61.0), Rect2(128, 0, 128, 128), c)
-## `bold` picks the heavier of the two weights.
-static func ring(ci: CanvasItem, p: Vector2, r: float, c: Color, bold := false) -> void:
-	if not _shapes(): ci.draw_arc(p, r, 0, TAU, 48, c, 2.4 if bold else 1.0, true)
-	else: _cut(ci, Rect2(p - Vector2(r, r) * 64.0 / 60.0, Vector2(r, r) * 128.0 / 60.0), Rect2(384 if bold else 256, 0, 128, 128), c)
-
-## A diamond and a filled rectangle from the same sheet, so they join the run of discs and rings.
-static func gem(ci: CanvasItem, c: Vector2, r: float, fill: Color, edge := Color(0, 0, 0, 0)) -> void:
-	if not _shapes(): diamond(ci, c, r, fill, edge); return
-	var at := Rect2(c - Vector2(r, r) * 64.0 / 60.0, Vector2(r, r) * 128.0 / 60.0)
-	if fill.a > 0.0: _cut(ci, at, Rect2(0, 128, 128, 128), fill)
-	if edge.a > 0.0: _cut(ci, at, Rect2(128, 128, 128, 128), edge)
-static func block(ci: CanvasItem, r: Rect2, c: Color) -> void:
-	if not _shapes(): ci.draw_rect(r, c)
-	else: _cut(ci, r, Rect2(288, 160, 64, 64), c)
-## A hairline from `from`, `len` long (leftward if negative), that fades away at its far end.
-static func fade_line(ci: CanvasItem, from: Vector2, len: float, c: Color, w := 1.3) -> void:
-	if not _shapes(): ci.draw_line(from, from + Vector2(len, 0), c, w)
-	else: _cut(ci, Rect2(from + Vector2(0, -w * 0.5), Vector2(len, w)), Rect2(385, 160, 126, 64), c)
-static func hair_ring(ci: CanvasItem, p: Vector2, r: float, c: Color) -> void:
-	if not _shapes(): ci.draw_arc(p, r, 0, TAU, 48, c, 1.3, true)
-	else: _cut(ci, Rect2(p - Vector2(r, r) * 64.0 / 60.0, Vector2(r, r) * 128.0 / 60.0), Rect2(512, 128, 128, 128), c)
-## Several labels at once, [p, text, size, colour, font] each, centred: all the halos first, then all
-## the letters, so that labels of one face and size are drawn together.
-static func labels(ci: CanvasItem, items: Array) -> void:
-	for pass_ in 2:
-		for t in items:
-			var f: Font = t[4]
-			var c: Color = t[3]
-			var o: Vector2 = (t[0] - Vector2(width(t[1], t[2], f) * 0.5, 0)).round()
-			if pass_ == 0: ci.draw_string_outline(f, o + Vector2(0, 1), t[1], HORIZONTAL_ALIGNMENT_LEFT, -1, t[2], 4, Color(DEEP, 0.55 * c.a))
-			else: ci.draw_string(f, o, t[1], HORIZONTAL_ALIGNMENT_LEFT, -1, t[2], c)
-
+# All of them are rectangles from the sheet, so that a whole run of them, icons and letters between, is one call.
 static var _all: Texture2D
-static var _has := false
-## One picture for icons and shapes alike: the renderer then draws a run of them in one call, whichever they are.
 static func atlas() -> Texture2D:
-	if _all != null: return _all
-	var icons: Texture2D = load(ICONS)
-	_all = icons
-	var icons_im: Image = icons.get_image()
-	var glow_im: Image = GLOW.get_image()
-	if icons_im == null or icons_im.is_empty() or glow_im == null or glow_im.is_empty(): return _all
-	if glow_im.is_compressed(): glow_im.decompress()
-	glow_im.convert(Image.FORMAT_RGBA8); glow_im.resize(128, 128, Image.INTERPOLATE_BILINEAR)
-	var im := Image.create(640, 256, false, Image.FORMAT_RGBA8); im.fill(Color(1, 1, 1, 0))
-	im.blit_rect(glow_im, Rect2i(0, 0, 128, 128), Vector2i.ZERO)
-	for y in 128:
-		for x in 128:
-			var d := Vector2(x + 0.5 - 64.0, y + 0.5 - 64.0).length()
-			im.set_pixel(128 + x, y, Color(1, 1, 1, clampf((61.0 - d) / 1.6 + 0.5, 0.0, 1.0)))
-			im.set_pixel(256 + x, y, Color(1, 1, 1, clampf((1.9 - absf(d - 60.0)) / 1.4 + 0.3, 0.0, 1.0)))
-			im.set_pixel(384 + x, y, Color(1, 1, 1, clampf((3.6 - absf(d - 60.0)) / 1.4 + 0.3, 0.0, 1.0)))
-	# the lower row: a diamond, its edge, plain white, a line that fades out, a hairline ring
-	for y in 128:
-		for x in 128:
-			var q := Vector2(x + 0.5 - 64.0, y + 0.5 - 64.0)
-			var m := (absf(q.x) + absf(q.y) - 60.0) * 0.707
-			im.set_pixel(x, 128 + y, Color(1, 1, 1, clampf(0.5 - m, 0.0, 1.0)))
-			im.set_pixel(128 + x, 128 + y, Color(1, 1, 1, clampf((3.4 - absf(m)) / 1.4 + 0.3, 0.0, 1.0)))
-			im.set_pixel(256 + x, 128 + y, Color(1, 1, 1, 1))
-			im.set_pixel(384 + x, 128 + y, Color(1, 1, 1, clampf((127.0 - x) / 100.0, 0.0, 1.0)))
-			im.set_pixel(512 + x, 128 + y, Color(1, 1, 1, clampf((0.9 - absf(q.length() - 60.0)) / 1.4 + 0.3, 0.0, 1.0)))
-	if icons_im.is_compressed(): icons_im.decompress()
-	icons_im.clear_mipmaps(); icons_im.convert(Image.FORMAT_RGBA8)
-	var both := Image.create(maxi(icons_im.get_width(), 640), int(SHAPES.y) + 256, false, Image.FORMAT_RGBA8); both.fill(Color(1, 1, 1, 0))
-	both.blit_rect(icons_im, Rect2i(Vector2i.ZERO, icons_im.get_size()), Vector2i.ZERO)
-	both.blit_rect(im, Rect2i(Vector2i.ZERO, im.get_size()), Vector2i(SHAPES))
-	both.generate_mipmaps()
-	_all = ImageTexture.create_from_image(both); _has = true
+	if _all == null: _all = load(SHEET)
 	return _all
+enum {GLOW, DISC, RING, BOLD, GEM, EDGE, HAIR, WHITE, LINE, FADE, ARROW, FALL}
+## `n` is the shape, `part` what is cut from its cell: the shape itself fills 16..144 of 160.
+static func _cut(ci: CanvasItem, to: Rect2, n: int, c: Color, part := Rect2(16, 16, 128, 128)) -> void:
+	RenderingServer.canvas_item_add_texture_rect_region(_id(ci), to, atlas().get_rid(), Rect2(part.position + Vector2(n % 6 * 160, SheetIndex.SHAPES + n / 6 * 160), part.size), c, false, true)
+static func _round(ci: CanvasItem, p: Vector2, r: float, n: int, c: Color, of := 60.0) -> void: r *= 64.0 / of; _cut(ci, Rect2(p.x - r, p.y - r, r * 2.0, r * 2.0), n, c)
 
-static func _shapes() -> bool:
-	atlas()
-	return _has
+static func glow(ci: CanvasItem, p: Vector2, rx: float, ry: float, c: Color) -> void: _cut(ci, Rect2(p - Vector2(rx, ry), Vector2(rx, ry) * 2.0), GLOW, c)
+static func disc(ci: CanvasItem, p: Vector2, r: float, c: Color) -> void: _round(ci, p, r, DISC, c, 61.0)
+## `bold` picks the heavier of the two weights.
+static func ring(ci: CanvasItem, p: Vector2, r: float, c: Color, bold := false) -> void: _round(ci, p, r, BOLD if bold else RING, c)
+static func hair_ring(ci: CanvasItem, p: Vector2, r: float, c: Color) -> void: _round(ci, p, r, HAIR, c)
+## A filled diamond, with an edge that grows with it.
+static func gem(ci: CanvasItem, c: Vector2, r: float, fill: Color, edge := Color(0, 0, 0, 0)) -> void:
+	if fill.a > 0.0: _round(ci, c, r, GEM, fill)
+	if edge.a > 0.0: _round(ci, c, r, EDGE, edge)
+static func block(ci: CanvasItem, r: Rect2, c: Color) -> void: _cut(ci, r, WHITE, c, Rect2(48, 48, 64, 64))
+static func frame(ci: CanvasItem, r: Rect2, c: Color, w: float) -> void:
+	for q in [Rect2(r.position.x - w * 0.5, r.position.y - w * 0.5, r.size.x + w, w), Rect2(r.position.x - w * 0.5, r.end.y - w * 0.5, r.size.x + w, w),
+		Rect2(r.position.x - w * 0.5, r.position.y + w * 0.5, w, r.size.y - w), Rect2(r.end.x - w * 0.5, r.position.y + w * 0.5, w, r.size.y - w)]: block(ci, q, c)
+## A hairline from `from`, `len` long (leftward if negative), that fades away at its far end.
+static func fade_line(ci: CanvasItem, from: Vector2, len: float, c: Color, w := 1.3) -> void: _cut(ci, Rect2(from + Vector2(0, -w * 0.5), Vector2(len, w)), FADE, c, Rect2(8, 60, 136, 40))
+static var base := Transform2D.IDENTITY      # what a piece draws under, when it has set a transform of its own
+static func _tilted(ci: CanvasItem, t: Transform2D, to: Rect2, n: int, c: Color, part: Rect2) -> void:
+	var id := _id(ci)
+	RenderingServer.canvas_item_add_set_transform(id, base * t); _cut(ci, to, n, c, part); RenderingServer.canvas_item_add_set_transform(id, base)
+## As much of the stroke in the sheet as keeps its proportions, or a short one would be drawn from the blurred small copies.
+static func _stroke(ratio: float) -> Rect2: return Rect2(40, 76, clampf(8.0 * ratio, 1.0, 80.0), 8)
+static func line(ci: CanvasItem, a: Vector2, b: Vector2, c: Color, w := 1.4) -> void:
+	var d := b - a; w *= 8.0 / 7.0
+	if absf(d.x) > 0.01 or absf(d.y) > 0.01: _tilted(ci, Transform2D(d.angle(), a), Rect2(0, -w * 0.5, d.length(), w), LINE, c, _stroke(d.length() / w))
+static func path(ci: CanvasItem, pts: PackedVector2Array, c: Color, w := 1.4) -> void: for i in pts.size() - 1: line(ci, pts[i], pts[i + 1], c, w)
+## Part of a ring, from one angle to another.
+static func arc(ci: CanvasItem, p: Vector2, r: float, from: float, to: float, c: Color, w: float) -> void:
+	var n := maxi(1, ceili(absf(to - from) / TAU * 52.0)); var step := (to - from) / n; var half := (r + w * 0.3) * tan(absf(step) * 0.5) + 0.05; w *= 8.0 / 7.0
+	for i in n: _tilted(ci, Transform2D(from + step * (i + 0.5) + PI / 2, p), Rect2(-half, -r - w * 0.5, half * 2.0, w), LINE, c, _stroke(half * 2.0 / w))
+## A pointed head, `long` from its foot at p, `half` wide to either side.
+static func point(ci: CanvasItem, p: Vector2, dir: Vector2, long: float, half: float, c: Color) -> void:
+	var m := 64.0 / 60.0; _tilted(ci, Transform2D(dir.angle(), p), Rect2(0, -half * m, long * m, half * 2.0 * m), GEM, c, Rect2(80, 16, 64, 128))
+## What is left of a wait, 0..1, as a slice of a disc that shrinks towards the top.
+static func wedge(ci: CanvasItem, p: Vector2, r: float, left: float, c: Color) -> void:
+	var k := clampi(ceili(left * 40.0) - 1, 0, 39); r *= 48.0 / 44.0
+	RenderingServer.canvas_item_add_texture_rect_region(_id(ci), Rect2(p.x - r, p.y - r, r * 2.0, r * 2.0), atlas().get_rid(), Rect2(k % 10 * 96, SheetIndex.WEDGES + k / 10 * 96, 96, 96), c, false, true)
+## The Warden on a chart, 16 high, its tip towards `turn`.
+static func arrow(ci: CanvasItem, p: Vector2, turn: float, fill: Color, rim: Color) -> void:
+	for q in [[1.22, rim], [1.0, fill]]: _tilted(ci, Transform2D(turn, p), Rect2(Vector2(-13.33, -14.0) * q[0], Vector2(26.67, 26.67) * q[0]), ARROW, q[1], Rect2(0, 0, 160, 160))
+## Several labels at once, [p, text, size, colour, font] each, centred.
+static func labels(ci: CanvasItem, items: Array) -> void: for t in items: text(ci, t[0], t[1], t[2], t[3], 1, t[4])
 
-static func _cut(ci: CanvasItem, to: Rect2, from: Rect2, c: Color) -> void:
-	ci.draw_texture_rect_region(_all, to, Rect2(from.position + SHAPES, from.size), c)
-
-static func _cut_points(r: Rect2, cut: float) -> PackedVector2Array:
-	var a := r.position
-	var b := r.end
-	return PackedVector2Array([Vector2(a.x + cut, a.y), Vector2(b.x - cut, a.y), Vector2(b.x, a.y + cut), Vector2(b.x, b.y - cut),
-		Vector2(b.x - cut, b.y), Vector2(a.x + cut, b.y), Vector2(a.x, b.y - cut), Vector2(a.x, a.y + cut)])
+## A long shape with pointed ends, `tip` of its breadth at either side.
+static func _spindle(ci: CanvasItem, r: Rect2, tip: float, c: Color) -> void:
+	var m := 64.0 / 60.0; var y := r.position.y + r.size.y * 0.5 * (1.0 - m)
+	_cut(ci, Rect2(r.position.x + tip * (1.0 - m), y, tip * m, r.size.y * m), GEM, c, Rect2(16, 16, 64, 128))
+	_cut(ci, Rect2(r.end.x - tip, y, tip * m, r.size.y * m), GEM, c, Rect2(80, 16, 64, 128))
+	if r.size.x > tip * 2.0: block(ci, Rect2(r.position.x + tip, r.position.y, r.size.x - tip * 2.0, r.size.y), c)
 
 ## The kit's plate: a rectangle with trimmed corners and a fine brass edge.
 static func plate(ci: CanvasItem, r: Rect2, fill := Color(INK, 0.82), edge := Color(BRASS, 0.55), cut := 7.0) -> void:
-	var q := _cut_points(r, cut)
-	ci.draw_colored_polygon(q, fill)
-	if edge.a > 0.0:
-		q.append(q[0])
-		ci.draw_polyline(q, edge, 1.2, true)
+	var a := r.position; var b := r.end; var m := cut * 64.0 / 60.0; var o := m - cut
+	block(ci, Rect2(a.x + cut, a.y, r.size.x - cut * 2.0, cut), fill); block(ci, Rect2(a.x, a.y + cut, r.size.x, r.size.y - cut * 2.0), fill); block(ci, Rect2(a.x + cut, b.y - cut, r.size.x - cut * 2.0, cut), fill)
+	_cut(ci, Rect2(a.x - o, a.y - o, m, m), GEM, fill, Rect2(16, 16, 64, 64)); _cut(ci, Rect2(b.x - cut, a.y - o, m, m), GEM, fill, Rect2(80, 16, 64, 64))
+	_cut(ci, Rect2(a.x - o, b.y - cut, m, m), GEM, fill, Rect2(16, 80, 64, 64)); _cut(ci, Rect2(b.x - cut, b.y - cut, m, m), GEM, fill, Rect2(80, 80, 64, 64))
+	if edge.a <= 0.0: return
+	for y in [a.y, b.y]: block(ci, Rect2(a.x + cut, y - 0.6, r.size.x - cut * 2.0, 1.2), edge)
+	for x in [a.x, b.x]: block(ci, Rect2(x - 0.6, a.y + cut, 1.2, r.size.y - cut * 2.0), edge)
+	line(ci, Vector2(a.x, a.y + cut), Vector2(a.x + cut, a.y), edge, 1.2); line(ci, Vector2(b.x - cut, a.y), Vector2(b.x, a.y + cut), edge, 1.2)
+	line(ci, Vector2(b.x, b.y - cut), Vector2(b.x - cut, b.y), edge, 1.2); line(ci, Vector2(a.x + cut, b.y), Vector2(a.x, b.y - cut), edge, 1.2)
 
 ## A name ribbon with pointed ends.
 static func ribbon(ci: CanvasItem, c: Vector2, w: float, h: float, fill := Color(INK, 0.9), edge := Color(BRASS, 0.6)) -> void:
-	var q := PackedVector2Array([c + Vector2(-w / 2 - h * 0.45, 0), c + Vector2(-w / 2, -h / 2), c + Vector2(w / 2, -h / 2),
-		c + Vector2(w / 2 + h * 0.45, 0), c + Vector2(w / 2, h / 2), c + Vector2(-w / 2, h / 2)])
-	ci.draw_colored_polygon(q, fill)
-	q.append(q[0])
-	ci.draw_polyline(q, edge, 1.2, true)
+	var tip := h * 0.45; _spindle(ci, Rect2(c.x - w * 0.5 - tip, c.y - h * 0.5, w + tip * 2.0, h), tip, fill)
+	for s in [-1.0, 1.0]:
+		block(ci, Rect2(c.x - w * 0.5, c.y + s * h * 0.5 - 0.6, w, 1.2), edge)
+		for q in [-1.0, 1.0]: line(ci, c + Vector2(s * (w * 0.5 + tip), 0), c + Vector2(s * w * 0.5, q * h * 0.5), edge, 1.2)
 
+## A diamond with an edge of a given breadth, however large it is.
 static func diamond(ci: CanvasItem, c: Vector2, r: float, fill: Color, edge := Color(0, 0, 0, 0), lw := 1.4) -> void:
-	var q := PackedVector2Array([c + Vector2(-r, 0), c + Vector2(0, -r), c + Vector2(r, 0), c + Vector2(0, r)])
-	if fill.a > 0.0: ci.draw_colored_polygon(q, fill)
-	if edge.a > 0.0:
-		q.append(q[0])
-		ci.draw_polyline(q, edge, lw, true)
+	if fill.a > 0.0: _round(ci, c, r, GEM, fill)
+	if edge.a <= 0.0: return
+	for i in 4: line(ci, c + Vector2.from_angle(i * PI / 2) * r, c + Vector2.from_angle((i + 1) * PI / 2) * r, edge, lw)
 
 ## A hairline that fades out at both ends, with a diamond in the middle.
-static func rule(ci: CanvasItem, c: Vector2, half: float, col := Color(CREAM, 0.8), gem := 4.0) -> void:
+static func rule(ci: CanvasItem, c: Vector2, half: float, col := Color(CREAM, 0.8), gem_ := 4.0) -> void:
+	var from := gem_ + 3.0 if gem_ > 0.0 else 0.0
 	for s in [-1.0, 1.0]:
-		var a := c + Vector2(s * (gem + 3.0 if gem > 0.0 else 0.0), 0)
-		var m := c + Vector2(s * half * 0.55, 0)
-		var e := c + Vector2(s * half, 0)
-		ci.draw_line(a, m, col, 1.3)
-		ci.draw_polyline_colors(PackedVector2Array([m, e]), PackedColorArray([col, Color(col, 0.0)]), 1.3)
-	if gem > 0.0: diamond(ci, c, gem, col)
+		block(ci, Rect2(c.x + (from if s > 0.0 else -half * 0.55), c.y - 0.65, half * 0.55 - from, 1.3), col)
+		fade_line(ci, c + Vector2(s * half * 0.55, 0), s * half * 0.45, col)
+	if gem_ > 0.0: gem(ci, c, gem_, col)
 
 ## A slim bar with pointed ends; `trail` shows recently lost health in white.
 static func bar(ci: CanvasItem, r: Rect2, v: float, c: Color, trail := 0.0) -> void:
-	var tip := r.size.y * 0.5
-	var shape := func(k: float, grow: float) -> PackedVector2Array:
-		var x := r.position.x - grow
-		var e := r.position.x + maxf(tip * 2.0, r.size.x * k) + grow
-		var y := r.position.y - grow
-		var y2 := r.end.y + grow
-		var m := (y + y2) * 0.5
-		return PackedVector2Array([Vector2(x, m), Vector2(x + tip, y), Vector2(e - tip, y), Vector2(e, m), Vector2(e - tip, y2), Vector2(x + tip, y2)])
-	ci.draw_colored_polygon(shape.call(1.0, 1.5), Color(DEEP, 0.72))
+	var tip := r.size.y * 0.5; var g := r.grow(1.5)
+	_spindle(ci, g, tip, Color(DEEP, 0.72))
 	v = clampf(v, 0.0, 1.0)
-	if trail > v + 0.004: ci.draw_colored_polygon(shape.call(clampf(trail, 0.0, 1.0), 0.0), Color(1, 0.97, 0.9, 0.85))
-	if v > 0.001:
-		var q: PackedVector2Array = shape.call(v, 0.0)
-		ci.draw_polygon(q, PackedColorArray([c, c.lightened(0.28), c.lightened(0.28), c, c.darkened(0.2), c.darkened(0.2)]))
+	if trail > v + 0.004: _spindle(ci, Rect2(r.position, Vector2(maxf(tip * 2.0, r.size.x * clampf(trail, 0.0, 1.0)), r.size.y)), tip, Color(1, 0.97, 0.9, 0.85))
+	if v <= 0.001: return
+	var w := maxf(tip * 2.0, r.size.x * v); _spindle(ci, Rect2(r.position, Vector2(w, r.size.y)), tip, c)
+	if w > tip * 2.0:      # lit from above
+		_cut(ci, Rect2(r.position.x + tip * 0.6, r.position.y, w - tip * 1.2, tip), FALL, Color(1, 1, 1, 0.26), Rect2(48, 16, 64, 128))
+		_cut(ci, Rect2(r.position.x + tip * 0.6, r.end.y - tip, w - tip * 1.2, -tip), FALL, Color(0, 0, 0, 0.18), Rect2(48, 16, 64, 128))
 
 # ---- theme for menus and dialogs ----
 static func box(fill: Color, edge := Color(0, 0, 0, 0), r := 8, pad := 10, lw := 1) -> StyleBoxFlat:

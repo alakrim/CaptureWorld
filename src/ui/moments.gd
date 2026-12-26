@@ -173,7 +173,7 @@ class Scene extends Control:
 		b.setup(id)
 		b.pose = "alert"
 		# the lens comes closer here than it ever does in play
-		for mt in [b.mat, b.outline]: if mt: mt.set_shader_parameter("near_fade", 0.0001)
+		b.near_fade = 0.0001
 		return b
 
 	# far enough for all of it, wings, horns and tail

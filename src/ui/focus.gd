@@ -362,10 +362,14 @@ func _paint(c: Control) -> void:
 	if not r.has_area(): return
 	var breathe := 0.5 + 0.5 * sin(_t * 3.0)
 	var cut := 9.0
-	var ring := UI._cut_points(r, cut)
+	var ring := _trimmed(r, cut)
 	ring.append(ring[0])
-	var outer := UI._cut_points(r.grow(2.5), cut + 1.0)
+	var outer := _trimmed(r.grow(2.5), cut + 1.0)
 	outer.append(outer[0])
 	c.draw_polyline(outer, Color(0.02, 0.08, 0.06, 0.7), 2.0, true)
 	c.draw_polyline(ring, Color("#ffe2a0").lerp(UI.BRASS, 0.5 * (1.0 - breathe)), 2.0, true)
 	for x in [r.position.x, r.end.x]: UI.diamond(c, Vector2(x, r.get_center().y), 5.0 + breathe, UI.CREAM, Color(UI.DEEP, 0.9), 1.0)
+
+func _trimmed(r: Rect2, cut: float) -> PackedVector2Array:
+	var a := r.position; var b := r.end
+	return PackedVector2Array([Vector2(a.x + cut, a.y), Vector2(b.x - cut, a.y), Vector2(b.x, a.y + cut), Vector2(b.x, b.y - cut), Vector2(b.x - cut, b.y), Vector2(a.x + cut, b.y), Vector2(a.x, b.y - cut), Vector2(a.x, a.y + cut)])

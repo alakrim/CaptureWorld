@@ -58,6 +58,13 @@ var _intro := 0.0
 var _tip := []
 var _fight := 0.0              # seconds the controls stay bright after danger
 var _last_hp := 0.0
+var _edge := Vector4.ZERO
+var _edge_t := 0.0
+var _laid := []              # what the places of the buttons were last worked out for
+var _odd := false            # buttons one frame, making way for the fighters the next
+var _owed := Vector2.ZERO    # the time each of the two has not yet been told of
+var _was_held := []
+var _parted := false          # something of the HUD is sheer now
 
 const BANNER_ICONS := {"Verdance": "pin", "Morning": "campfire", "Rested": "campfire", "You wake by the fire": "campfire", "You fall": "heart", "The echo rests": "altar"}
 const MATES := ["p0", "p1", "p2", "p3"]
@@ -181,6 +188,18 @@ func _watch_banners(dt: float) -> void:
 	_done_n = n
 
 func _layout() -> void:
+	var now := [size, Game.lefty(), _mates.size()]
+	if now != _laid: _laid = now; _place_all()
+	else: btns.erase("info"); btns.erase("use")
+	if _strip != null and _strip.visible and _strip.more.is_finite():
+		btns["info"] = {"pos": _strip.position + _strip.more, "r": 32.0}
+	if hint != "":
+		# high on the right, clear of whoever stands in the middle of the screen
+		var at := size + Vector2(-20.0 - _touchp.pill_width() * 0.5 - 70.0, -350)
+		if Game.lefty(): at.x = 300.0 + _touchp.pill_width() * 0.5      # past the cluster, clear of the task above it
+		btns["use"] = {"pos": at, "r": 34.0, "rect": Rect2(at - Vector2(_touchp.pill_width() * 0.5, 30), Vector2(_touchp.pill_width(), 60))}
+
+func _place_all() -> void:
 	var R := size - Vector2(20, 16)
 	var B := func(x: float, y: float, r: float): return {"pos": R + Vector2(x, y), "r": r}
 	var P := Vector2(-76, -90)
@@ -194,26 +213,18 @@ func _layout() -> void:
 		"ride": B.call(-42, -334, 22.0), "tonic": B.call(-252, -266, 25.0), "menu": {"pos": Vector2(size.x - 42, 38), "r": 24.0},
 		"photo": {"pos": Vector2(size.x - 42, 94), "r": 21.0}})
 	# the rest of the party, one under the other at the edge above the thumb
-	for i in 4: btns["p%d" % i] = {"pos": Vector2(size.x - 38, 152 + i * 51), "r": 21.0}
+	# on a low, wide screen they would run into the thumb's buttons: there they stand side by side under the chart
+	var tall := size.y - 372.0 > 152.0 + (_mates.size() - 1) * 51.0 + 21.0
+	for i in 4: btns["p%d" % i] = {"pos": Vector2(size.x - 38, 152 + i * 51) if tall else Vector2(size.x - 102.0 - 2.0 * HudMap.R - i * 50.0, 138), "r": 21.0}
 	# left-handed: the action cluster changes sides, the satchel stays in its corner
-	var flip := Game.lefty()
-	if flip: for k in btns: if not k in ["menu", "photo"]: btns[k].pos.x = size.x - btns[k].pos.x
-	if _strip != null and _strip.visible and _strip.more.is_finite():
-		btns["info"] = {"pos": _strip.position + _strip.more, "r": 32.0}
-	if hint != "":
-		# high on the right, clear of whoever stands in the middle of the screen
-		var at: Vector2 = R + Vector2(-_touchp.pill_width() * 0.5 - 70.0, -334)
-		if flip: at.x = 300.0 + _touchp.pill_width() * 0.5      # past the cluster, clear of the task above it
-		btns["use"] = {"pos": at, "r": 34.0, "rect": Rect2(at - Vector2(_touchp.pill_width() * 0.5, 30), Vector2(_touchp.pill_width(), 60))}
+	if Game.lefty(): for k in btns: if not k in ["menu", "photo"]: btns[k].pos.x = size.x - btns[k].pos.x
+	_plate.beside = Vector2.INF if tall or _mates.is_empty() or Game.lefty() else Vector2(size.x - 102.0 - 2.0 * HudMap.R - _mates.size() * 50.0, 114)
 
-func _process(dt: float) -> void:
-	if _y_held >= 0.0:
-		_y_held += dt
-		if _y_held >= Y_HOLD: _y_held = -1.0; act("next")
-	if _lb_held >= 0.0:
-		_lb_held += dt
-		if _lb_held >= Y_HOLD: _lb_held = -1.0; act("unlock")
-	var edge := Game.safe_edges()
+## Clear of the notch and the bars; asked of the system twice a second, for the answer is slow in coming and seldom new.
+func _keep_clear(edge: Vector4) -> void:
+	UI.lettered = get_window().size.x >= size.x * 1.2
+	if edge == _edge: return
+	_edge = edge
 	offset_left = edge.x
 	offset_top = edge.y
 	offset_right = -edge.z
@@ -222,6 +233,16 @@ func _process(dt: float) -> void:
 	_hurt.offset_top = -edge.y
 	_hurt.offset_right = edge.z
 	_hurt.offset_bottom = edge.w
+
+func _process(dt: float) -> void:
+	if _y_held >= 0.0:
+		_y_held += dt
+		if _y_held >= Y_HOLD: _y_held = -1.0; act("next")
+	if _lb_held >= 0.0:
+		_lb_held += dt
+		if _lb_held >= Y_HOLD: _lb_held = -1.0; act("unlock")
+	_edge_t -= dt
+	if _edge_t <= 0.0 or not OS.has_feature("mobile"): _edge_t = 0.5; _keep_clear(Game.safe_edges())
 	_flash_t += dt
 	_watch_banners(dt)
 	if pl == null: return
@@ -259,9 +280,10 @@ func _process(dt: float) -> void:
 	if _chart.visible: _chart.refresh(main, pl, dt)
 	_plate.refresh(pl, size, dt)
 	_strip.refresh(pl, stone, size, size.x - (230.0 if Game.lefty() else 318.0), 318.0 if Game.lefty() else 230.0, bonding != null and is_instance_valid(bonding))
-	if is_instance_valid(_toasts): _toasts.lift = _strip.size.y + (48.0 if hints.current == "bond" else 4.0) if _strip.visible else 0.0      # a throwing tag stands in between
-	_feed_buttons(dt)
-	_make_way(dt)
+	if is_instance_valid(_toasts): _toasts.lift = _strip.size.y + (48.0 if hints.current != "" and hints.tag_box.position.x < size.x * 0.5 + 170.0 and hints.tag_box.end.y > size.y - _strip.size.y - 60.0 else 4.0) if _strip.visible else 0.0      # a hint's tag stands in between
+	_owed += Vector2(dt, dt); _odd = not _odd; var now := held.values()
+	if _odd or now != _was_held: _was_held = now; _feed_buttons(_owed.x); _owed.x = 0.0
+	if not _odd: _make_way(_owed.y); _owed.y = 0.0
 	_hush(dt)
 	_touchp.stick_on = stick_id != -1
 	_touchp.stick_o = stick_o
@@ -305,6 +327,8 @@ func _make_way(dt: float) -> void:
 			var box := Rect2(cam.unproject_position(b.global_position) - position, Vector2.ZERO)
 			for p in [b.mid() + side, b.mid() - side, b.global_position + Vector3(0, b.model.crown(), 0)]: box = box.expand(cam.unproject_position(p) - position)
 			boxes.append(box)
+	if boxes.is_empty() and not _parted: return
+	_parted = not boxes.is_empty()
 	var items: Array = [[_compass, Rect2(size.x * 0.5 - 230.0, 10, 460, 44)]]
 	if _strip.visible: items.append([_strip, Rect2(_strip.position, _strip.size)])
 	for k in _b:
@@ -314,7 +338,8 @@ func _make_way(dt: float) -> void:
 		var r: Rect2 = it[1]
 		var covers := boxes.any(func(box: Rect2): var both := box.intersection(r).get_area(); return both > 0.2 * r.get_area() or both > 0.07 * box.get_area())
 		var held_down: bool = n is HudButton and (n as HudButton).down
-		n.self_modulate.a = move_toward(n.self_modulate.a, 0.4 if covers and not held_down else 1.0, dt * 4.0)
+		n.sheer = move_toward(n.sheer, 0.4 if covers and not held_down else 1.0, dt * 4.0)
+		if n.sheer < 1.0: _parted = true
 
 # The slow beat of whatever asks to be pressed, 0..1.
 func _beat() -> float: return snappedf(fmod(_flash_t, 0.9) / 0.9, 0.05)
@@ -380,10 +405,7 @@ func _feed_buttons(dt: float) -> void:
 		_intro += dt
 		var d: Dictionary = DB.beasts[b.id]
 		var face := _b.beast as HudCompanion
-		var tex := UI.head(b.id)
-		if face.tex != tex:
-			face.tex = tex
-			face.queue_redraw()
+		if face.who != b.id: face.who = b.id; face.queue_redraw()
 		_put("beast", {"name": Game.bname(b), "level": int(b.level), "tint": DB.el_color(d.elements[0]), "hp": snappedf(b.hp / float(Rules.stat(b, "hp")), 0.01),
 			"bond": snappedf(float(b.bond) / 100.0, 0.02), "on": alive and c.order_target != null and is_instance_valid(c.order_target),
 			"trait": _trait_mark(c) if alive else "",
@@ -423,10 +445,7 @@ func _feed_buttons(dt: float) -> void:
 			continue
 		var m: Dictionary = P.party[_mates[i]]
 		var n: HudMate = _b[MATES[i]]
-		var tex := UI.head(m.id)
-		if n.tex != tex:
-			n.tex = tex
-			n.queue_redraw()
+		if n.who != m.id: n.who = m.id; n.queue_redraw()
 		_put(MATES[i], {"level": int(m.level), "tint": DB.el_color(DB.beasts[m.id].elements[0]), "hp": snappedf(m.hp / float(Rules.stat(m, "hp")), 0.02), "dim": m.hp <= 0.0,
 			"cd": swap_t / SWAP_WAIT, "cap": str(i + 5) if hints.device == "keys" else ""}, dt)
 	# a small camera once the Warden has stood still a moment, out of any fight

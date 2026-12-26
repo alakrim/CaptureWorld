@@ -48,6 +48,17 @@ func place(p: Vector3, face: float) -> void:
 func _process(dt: float) -> void:
 	var p: Player = Game.world.main.player
 	if p == null or indoors: return
+	# from some way off, or behind the lens, a few times a second is enough; between those moments they glide on as they went
+	if _pause > 0.0:
+		_due += dt
+		if _due < _pause:
+			if _drift != Vector3.ZERO:
+				if not _coasting: _at = global_position; _coasting = true
+				_coast = global_position + _drift * dt; global_position = _coast
+			return
+		dt = minf(_due, 0.25)
+		if _coasting and global_position == _coast: global_position = _at
+	_coasting = false; _due = 0.0; _pause = _rest_for(); _drift = Vector3.ZERO
 	_near_or_far()
 	_t += dt; var d := p.global_position - global_position
 	var far := d.length() > 70.0
@@ -77,15 +88,16 @@ func _process(dt: float) -> void:
 			_idle = randf_range(2.6, 4.2) if work == "feed" else randf_range(6.0, 11.0)
 			var g: String = {"feed": "scatter", "tend": "pick", "gaze": "brow"}.get(work, "")
 			if g != "": gesture(g)
-	# at a distance the limbs move at half the rate, and not at all behind the Warden's back
-	_owed += dt; _beat = not _beat
-	if d.length() > 22.0 and (_beat or d.length() > 9.0 and not _in_view()): return
-	pose(minf(_owed, 0.1)); _owed = 0.0
-var _owed := 0.0
-var _beat := false
-func _in_view() -> bool:
-	var cam := get_viewport().get_camera_3d()
-	return cam == null or cam.is_position_in_frustum(global_position + Vector3.UP) or cam.is_position_in_frustum(global_position + Vector3(0, 1.8, 0))
+	if _seen: pose(minf(dt, 0.1))      # nobody sees the limbs behind the lens
+var _pause := randf() * 0.1; var _due := 0.0; var _seen := true
+var _drift := Vector3.ZERO; var _coasting := false; var _at := Vector3.INF; var _coast := Vector3.INF      # as with the beasts
+func _rest_for() -> float:
+	var cam := get_viewport().get_camera_3d(); _seen = true
+	if cam == null: return 0.0
+	var to := global_position - cam.global_position; var far := to.length(); if far < 9.0: return 0.0
+	_seen = to.dot(-cam.global_basis.z) > far * 0.45
+	if not _seen: return 0.1 if far < 40.0 else 0.2
+	return 0.0 if far < 18.0 else (0.030 if far < 34.0 else 0.047 if far < 60.0 else 0.1) * Beast.SLOWER[Game.quality]
 
 func _walk(dt: float) -> void:
 	var to: Vector3 = route[0]
@@ -98,7 +110,7 @@ func _walk(dt: float) -> void:
 	# step round what stands in the way rather than into it
 	var steer := dir
 	for s in Game.world.solids_near(global_position, 1.4):
-		if is_same(s, solid): continue
+		if absf(s[0].x - global_position.x) > 5.0 + s[1] or is_same(s, solid): continue
 		var rel := Vector2(s[0].x - global_position.x, s[0].z - global_position.z)
 		var gap: float = rel.length() - s[1]
 		if gap < 1.4 and rel.dot(dir) > 0.0 and rel.length() < left + s[1]:
@@ -113,7 +125,7 @@ func _walk(dt: float) -> void:
 	next = Game.world.collide(next, 0.3)
 	if not solid.is_empty(): solid[0] = own
 	next.y = Game.world.height_at(next.x, next.z)
-	global_position = next
+	global_position = next; _drift = (next - was) / maxf(dt, 0.001)
 	var moved := Vector2(next.x - was.x, next.z - was.z)
 	speed_now = moved.length() / maxf(dt, 0.001)
 	if speed_now > 0.05: yaw = atan2(-moved.x, -moved.y)

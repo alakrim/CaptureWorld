@@ -58,7 +58,12 @@ var _warned := false
 var _still := 0.0
 var _far := false
 var _lag := 0.0
-var _beat := randi() % 3
+var _pause := randf() * 0.1   # seconds from one moment of its life to the next; 0 every frame
+var _turns := randi() % 3
+var _drift := Vector3.ZERO     # how it was going at the last of them
+var _coasting := false
+var _at := Vector3.INF         # where it stood then
+var _coast := Vector3.INF      # where it was put since
 var fight_t := 0.0           # long fights heat up, so none of them stalls
 var _dt := 0.016
 var _heel := INF              # which way the Warden was going, for the place beside them
@@ -187,12 +192,18 @@ func _process(dt: float) -> void:
 	if wary > 0:
 		settled += dt
 		if settled > 45.0: wary -= 1; settled = 0.0
-	# far away beasts live at a third of the frame rate; nobody can tell and phones stay cool
-	if _far and kind == WILD:
-		_lag += dt; _beat = (_beat + 1) % 3
-		if _beat != 0: return
-		dt = minf(_lag, 0.15)
-	_lag = 0.0; _dt = dt
+	# Far from the lens or behind it a wild beast lives a few times a second instead of in every frame, and between those
+	# moments coasts on the way it was going. A fight, a blow or a stone in the air wakes it at once.
+	if _pause > 0.0 and kind == WILD:
+		_lag += dt
+		if _lag < _pause and state != "fight" and stagger <= 0.0 and _cast <= 0.0 and not bonding:
+			if _drift != Vector3.ZERO:
+				if not _coasting: _at = global_position; _coasting = true
+				_coast = global_position + _drift * dt; global_position = _coast
+			return
+		dt = minf(_lag, 0.2)
+		if _coasting and global_position == _coast: global_position = _at      # unless something moved it
+	_coasting = false; _lag = 0.0; _dt = dt
 	if data.is_empty(): return
 	_tick += dt
 	if kind == PUPPET: _puppet(dt); return
@@ -556,7 +567,7 @@ func _steer() -> Vector3:
 var _veiled := 0.0
 var _ripple := randf()
 func hp_shallow(g: float) -> bool: return g > -model.height() * 0.6      # a swimmer whose back breaks the surface
-func unveil() -> void: _veiled = 0.0; model.mat.set_shader_parameter("veil", 0.0)
+func unveil() -> void: _veiled = 0.0; model.veil = 0.0
 ## How much to thin out: a flyer about to fill the lens, or a companion cut by the edge of the picture.
 func _veil(cam: Camera3D) -> float:
 	var flyer := loco in ["flying", "hover"] and kind != COMPANION
@@ -624,10 +635,13 @@ func _move(want: Vector3, dt: float) -> void:
 	if flying: alt = move_toward(alt, alt_goal, dt * (3.5 if alt < alt_goal else 5.0)); g = maxf(g, 0.0)
 	if flying and p.x > Caves.EAST: alt = minf(alt, maxf(0.35, Caves.roof_at(p.x, p.z) - model.height() - 0.5))
 	p.y = lerpf(p.y, g + alt, minf(1.0, dt * 12.0)) if absf(p.y - g - alt) < 6.0 else g + alt
+	_drift = (p - global_position) / maxf(dt, 0.001); if _drift.length_squared() < 0.0004 or _drift.length_squared() > 900.0: _drift = Vector3.ZERO
 	global_position = p; if kind == COMPANION: data.walked = float(data.walked) + vel.length() * dt
 	model.rotation.y = yaw
-	if not flying and not afloat and loco != "water" and not _far and (Engine.get_process_frames() + nid) % 3 == 0: _slope(W, p)
+	if not flying and not afloat and loco != "water" and not _far:
+		_turns = (_turns + 1) % 3; if _turns == 0: _slope(W, p)
 	var cam := get_viewport().get_camera_3d(); var cd := cam.global_position.distance_squared_to(p) if cam else 0.0; _far = cd > 3600.0 and state != "fight"
+	_pause = _rest_for(cam, p, cd) if kind == WILD and cam else 0.0
 	model.speed = Vector2(vel.x, vel.z).length(); _still = _still + dt if model.speed < 0.2 and state == "follow" else 0.0
 	if not dead: model.pose = "sleep" if asleep() else ("fly" if flying and alt > 1.0 else ("swim" if loco == "water" or afloat else ("graze" if state in ["graze", "eat"] else ("sit" if kind == COMPANION and _still > 5.0 else ("alert" if state in ["alert"] or _cast > 0.0 else "idle")))))
 	if is_instance_valid(target) and state in ["alert", "fight", "approach", "follow"]: var a := wrapf(atan2(-(target.global_position.x - p.x), -(target.global_position.z - p.z)) - yaw, -PI, PI); model.look_yaw = lerpf(model.look_yaw, clampf(a, -1.0, 1.0), minf(1.0, dt * 5.0))
@@ -635,7 +649,7 @@ func _move(want: Vector3, dt: float) -> void:
 	var veil := _veil(cam) if cam and not dead else 0.0
 	if veil != _veiled:
 		_veiled = move_toward(_veiled, veil, dt * 4.0)
-		model.mat.set_shader_parameter("veil", _veiled)
+		model.veil = _veiled; model._wait = 0
 	if model.outline: model.mat.next_pass = model.outline if cd < 2500.0 and _veiled < 0.25 else null
 	model.motion.near = cd < 1000.0
 	if cd < 900.0 and not dead and FX.one.on: FXElements.aura(FX.one, self, dt, 1.0 if kind == COMPANION else 0.5)
@@ -643,6 +657,14 @@ func _move(want: Vector3, dt: float) -> void:
 	_posed += dt
 	if cd < 900.0 or cd < 22500.0 and _posed >= (0.030 if cd < 3600.0 else (0.045 if cd < 10000.0 else 0.09)): model.animate(minf(_posed, 0.25)); _posed = 0.0
 var _posed := randf() * 0.03
+## How long nobody can tell that it does not move. `cd` is the square of the way to the lens.
+func _rest_for(cam: Camera3D, p: Vector3, cd: float) -> float:
+	var pl: Player = Game.world.main.player if Game.world and Game.world.main else null
+	if cd < 100.0 or state == "fight" or bonding or trial or pl and pl.lock == self: return 0.0
+	var seen := (p - cam.global_position).dot(-cam.global_basis.z) > sqrt(cd) * 0.45
+	if seen and cd < 484.0: return 0.0
+	return (0.030 if cd < 3600.0 else 0.063 if cd < 10000.0 else 0.09) * SLOWER[Game.quality] if seen else (0.063 if cd < 2500.0 else 0.13)
+const SLOWER := [1.7, 1.0, 0.8]
 # Leans the body into the hillside, so all feet touch the ground. Upright bodies stay mostly upright.
 func _slope(W: World, p: Vector3) -> void:
 	var r := maxf(0.5, model.radius() * 0.9); var f := facing() * r; var sd := Vector3(-f.z, 0, f.x); var k := 0.25 if model.body in BeastMotion.UPRIGHT or model.legs.size() == 2 else 0.9

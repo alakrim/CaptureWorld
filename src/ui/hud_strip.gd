@@ -9,6 +9,8 @@ var st := {}
 var open := false
 var more := Vector2.INF       # where the "i" is, in strip space, when there is more to read
 var _who := 0
+var _next := 0.0
+var _was := []
 
 func refresh(pl: Player, stone: String, view: Vector2, right: float, left: float, bonding: bool) -> void:
 	var t: Beast = pl.lock if is_instance_valid(pl.lock) else null
@@ -23,7 +25,11 @@ func refresh(pl: Player, stone: String, view: Vector2, right: float, left: float
 		open = false
 		modulate.a = 0.0
 		create_tween().tween_property(self, "modulate:a", 1.0, 0.18)
-	visible = true
+	var fresh := not visible; visible = true
+	# the odds and the reasons for them ten times a second; at once when something about the plate itself is new
+	var now := [_who, stone, open, view, right, left]; _next -= get_process_delta_time()
+	if not fresh and _next > 0.0 and now == _was: return
+	_next = 0.1; _was = now
 	var ctx := Bonding.context(t, stone)
 	var ch := Rules.bond_chance(t.data.id, t.data.level, ctx)
 	var known: bool = ctx.known

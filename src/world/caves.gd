@@ -197,8 +197,13 @@ func _indoors(on: bool) -> void:
 	if world.headless: return
 	for n in world.get_children(): if n is Meadow or n is Ambience or n is WindLines or n is Landmarks: n.visible = not on; n.process_mode = Node.PROCESS_MODE_DISABLED if on else Node.PROCESS_MODE_INHERIT
 	world._water.visible = not on; main.player.cam.far = 150.0 if on else 2600.0
-	world.env.background_mode = Environment.BG_COLOR if on else Environment.BG_SKY; world.sun.light_angular_distance = 0.0
-	if not on: _lamp = Color.BLACK; world.sun.shadow_opacity = 1.0
+	world.env.background_mode = Environment.BG_COLOR if on else Environment.BG_SKY
+	# the fog stays on everywhere: switching it off would have every material linked anew at the first door. With it on a sky is
+	# painted whatever the background says, so under a roof there is none to paint
+	if on: world.env.sky = null
+	elif world.env.sky == null: world.env.sky = world.sky
+	world.sun.light_angular_distance = 0.0
+	if not on: _lamp = Color.BLACK; world.sun.shadow_opacity = 1.0; if main.city and not City.here.is_empty(): main.city._let_go(true)      # out of a door in a city: its bare ground stays bare
 var _lamp := Color.BLACK
 var _lean := Vector2.ZERO
 ## The light on people and beasts is the light of the stones about them; called when the World has done its own sky.

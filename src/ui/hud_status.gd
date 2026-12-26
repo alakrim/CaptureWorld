@@ -32,7 +32,7 @@ func _diamond(c: Vector2, r: float, font: int) -> void:
 	var left := xp * 4.0
 	for i in 4:
 		if left <= 0.0: break
-		draw_line(c + corners[i], c + corners[i].lerp(corners[i + 1], minf(1.0, left)), UI.AIR, 2.4, true)
+		UI.line(self, c + corners[i], c + corners[i].lerp(corners[i + 1], minf(1.0, left)), UI.AIR, 2.4)
 		left -= 1.0
 	UI.text(self, c + Vector2(0, font * 0.36), str(st[1]), font, UI.CREAM, 1, UI.display(), false)
 

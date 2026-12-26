@@ -27,6 +27,7 @@ float range_h(float a, float seed, float base, float rise) {
 // a row of pointed summits round the horizon; returns the height and, in side, which flank of the summit a bearing is on
 float crag_h(float a, float y, float seed, float n, float base, float rise, out float side) {
 	float t = a * n; float h = base; side = 0.0; float best = -1.0; float jag = (texture(noise_tex, vec2(a * 23.0 + seed, 0.19)).r - 0.5) * rise * 0.22;
+	if (y > base + rise * 1.12) return h;      // over the highest of them
 	for (int k = -2; k <= 2; k++) {     // summits stand one in front of another: every edge between two follows a slope
 		float i = mod(floor(t) + float(k), n); float r = fract(sin(i * 91.7 + seed * 13.1) * 4375.85); float r2 = fract(r * 17.31);
 		float off = t - (floor(t) + float(k) + 0.25 + r2 * 0.5);
@@ -41,7 +42,7 @@ void sky() {
 	vec3 mid = mix(horizon.rgb, top.rgb, 0.62) * vec3(0.98, 1.02, 1.04); vec3 c = mix(mix(horizon.rgb, mid, smoothstep(0.0, 0.26, y)), top.rgb, smoothstep(0.16, 0.85, y));
 	float s = max(dot(d, sun_dir), 0.0); c += sun_col.rgb * (smoothstep(0.9988, 0.9993, s) * 1.2 * (1.0 - moon) + pow(s, 48.0) * 0.22 + pow(s, 6.0) * 0.07);
 	if (moon > 0.5) { float md = smoothstep(0.99930, 0.99945, s); vec2 q = (d - sun_dir).xz * 9.0; float mare = smoothstep(0.42, 0.62, texture(noise_tex, q * 0.9 + 0.2).r); c = mix(c, mix(vec3(0.95, 0.96, 0.90), vec3(0.74, 0.79, 0.86), mare), md); }
-	if (stars > 0.01) { // three sizes of star and a pale river of them across the vault
+	if (stars > 0.01 && y > 0.02) { // three sizes of star and a pale river of them across the vault
 		float river = dot(d, normalize(vec3(0.55, 0.28, -0.78))); float rn = texture(noise_tex, d.xz * 0.55 + 0.1).r; float band = exp(-river * river * 26.0) * (0.35 + rn); float up = smoothstep(0.02, 0.25, y); float st = 0.0;
 		for (int i = 0; i < 3; i++) { float sc = 95.0 + float(i) * 88.0; vec3 q = d * sc; vec3 id = floor(q); float r = fract(sin(dot(id, vec3(12.98, 78.23, 45.16)) + float(i)) * 43758.5); float at = length(fract(q) - 0.5); st += step(0.9935 - band * 0.016 * float(i), r) * smoothstep(0.42 - float(i) * 0.04, 0.08, at) * (1.15 - float(i) * 0.28) * (0.65 + 0.35 * sin(TIME * 1.6 + r * 900.0)); }
 		c += (vec3(0.92, 0.96, 1.0) * st + mix(vec3(0.10, 0.16, 0.34), vec3(0.30, 0.22, 0.42), rn) * smoothstep(0.30, 1.05, band) * 0.95) * stars * up;
@@ -49,7 +50,7 @@ void sky() {
 	if (aurora > 0.01) { float a = atan(d.x, d.z); float w = texture(noise_tex, vec2(a * 0.31831 + TIME * 0.006, TIME * 0.004)).r; float b = smoothstep(0.13, 0.0, abs(y - 0.22 - w * 0.5)) ; c += mix(vec3(0.2, 1.0, 0.65), vec3(0.6, 0.35, 1.0), smoothstep(0.3, 0.7, y + w * 0.3)) * b * aurora * 0.6 * (0.6 + 0.4 * sin(a * 60.0 + w * 20.0)); }
 	// baked cumulus stand around the horizon and drift past slowly; high wisps above them; bad weather closes the ceiling
 	float a = atan(d.x, d.z) / 6.28318; float el = asin(clamp(d.y, -1.0, 1.0)); float haze = exp(-max(d.y, 0.0) * 9.0);
-	if (d.y > 0.02) { vec2 h = d.xz / (d.y + 0.30) * vec2(0.16, 0.07); float w = cl(h + TIME * 0.0009); c = mix(c, cloud_lit.rgb, smoothstep(0.56, 0.86, w) * 0.42 * smoothstep(0.05, 0.40, d.y) * (1.0 - grey)); }
+	if (d.y > 0.05 && grey < 0.999) { vec2 h = d.xz / (d.y + 0.30) * vec2(0.16, 0.07); float w = cl(h + TIME * 0.0009); c = mix(c, cloud_lit.rgb, smoothstep(0.56, 0.86, w) * 0.42 * smoothstep(0.05, 0.40, d.y) * (1.0 - grey)); }
 	vec4 k = texture(cloud_tex, vec2(a * 3.0 + TIME * 0.0008, 1.0 - (el + 0.035) / 0.80)); float cov = k.r * step(-0.035, el) * smoothstep(0.765, 0.70, el) * (1.0 - grey * 0.75);
 	cov *= mix(1.0, smoothstep(0.30, 0.95, k.r - el * 0.75 + 0.18), stars * (1.0 - grey));      // at night only the lower heaps stay, so that the stars show
 	float lt = smoothstep(0.05, 0.62, k.g) * 0.50 + smoothstep(0.45, 1.0, k.g) * 0.50; float glow = pow(s, 5.0) * 0.25; vec3 cc = mix(cloud_dark.rgb, cloud_lit.rgb * vec3(0.955, 0.965, 0.97), lt) + sun_col.rgb * glow * lt * 0.35 + vec3(0.30, 0.38, 0.55) * smoothstep(0.62, 1.0, k.g) * stars * (0.45 + pow(s, 3.0));
@@ -58,7 +59,8 @@ void sky() {
 	if (ridges > 0.01 && d.y < 0.3) {
 		float a_ = atan(d.x, d.z) / 6.28318; vec3 air = horizon.rgb; vec3 deep = mix(top.rgb, horizon.rgb, 0.30) * vec3(0.62, 0.78, 0.90);
 		for (int i = 0; i < 3; i++) {     // far and pale first, each nearer one darker
-			float fi = float(i); float hh = range_h(a_, 0.13 + fi * 0.29, 0.165 - fi * 0.042, 0.095 - fi * 0.018); float foot = hh - (i == 2 ? 0.055 : 0.075);
+			float fi = float(i); if (d.y > 0.255 - fi * 0.0577) continue;      // none of its summits reaches so high
+			float hh = range_h(a_, 0.13 + fi * 0.29, 0.165 - fi * 0.042, 0.095 - fi * 0.018); float foot = hh - (i == 2 ? 0.055 : 0.075);
 			vec3 rc = mix(air, deep, 0.42 + fi * 0.24); rc = mix(rc, air * 1.04, smoothstep(hh - 0.012, foot, d.y) * (i == 2 ? 1.0 : 0.85));     // mist lies at its foot
 			c = mix(c, rc, smoothstep(hh + 0.0015, hh - 0.0015, d.y) * ridges * (1.0 - grey * 0.8));
 		}

@@ -26,8 +26,8 @@ static func _slider(p: Node, lo: float, hi: float, step: float, value: float, wi
 	sl.value = value
 	sl.custom_minimum_size = Vector2(wide, 44)
 	sl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	sl.add_theme_icon_override("grabber", UI.icon_texture_sized("diamond", 30))
-	sl.add_theme_icon_override("grabber_highlight", UI.icon_texture_sized("diamond", 34))
+	sl.add_theme_icon_override("grabber", UI.knob(30))
+	sl.add_theme_icon_override("grabber_highlight", UI.knob(34))
 	p.add_child(sl)
 	return sl
 

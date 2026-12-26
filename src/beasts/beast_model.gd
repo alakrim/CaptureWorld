@@ -178,15 +178,22 @@ func _cut(yes: bool) -> void:
 	if outline:
 		var o: Shader = _osh if yes else _osoft
 		if outline.shader != o: outline.shader = o
+var veil := 0.0:             # how far it is thinned out before the lens
+	set(v): veil = v; mat.set_shader_parameter("veil", v)
+var near_fade := 1.0:        # small where the lens is meant to come close
+	set(v): near_fade = v; for m in [mat, outline]: if m: m.set_shader_parameter("near_fade", v)
+var _gone := 0.0             # how far it is dissolved
+var _wait := 0               # frames until the lens is looked at again: far from it nothing changes at once
 func _process(_dt: float) -> void:
+	_wait -= 1; if _wait > 0: return
 	if mat == null or not is_visible_in_tree(): return
 	var cam := get_viewport().get_camera_3d(); if cam == null: return
-	var v = mat.get_shader_parameter("veil"); var d = mat.get_shader_parameter("dissolve"); var f = mat.get_shader_parameter("near_fade")
-	var r := maxf(radius(), height())
-	_cut((v != null and v > 0.0) or (d != null and d > 0.0) or cam.global_position.distance_to(global_position + Vector3(0, height() * 0.5, 0)) - r < 2.6 * (1.0 if f == null else float(f)))
+	var tall := height(); var gap := cam.global_position.distance_to(global_position + Vector3(0, tall * 0.5, 0)) - maxf(radius(), tall)
+	_wait = 1 if gap < 8.0 else (6 if gap < 40.0 else 20)
+	_cut(veil > 0.0 or _gone > 0.0 or gap < 2.6 * near_fade)
 
 func set_dissolve(v: float) -> void:
-	if v > 0.0: _cut(true)
+	_gone = v; _wait = 0; if v > 0.0: _cut(true)
 	mat.set_shader_parameter("dissolve", v)
 	if outline: outline.set_shader_parameter("fade", 0.0 if v > 0.02 else 1.0)
 func animate(dt: float) -> void:

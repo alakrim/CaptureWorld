@@ -36,6 +36,7 @@ func setup(all: Towns, town: Dictionary) -> void:
 	_lines = hash(t.id) + int(Game.P.day) * 5
 	if t.has("deck") and t.kind != "camp": var r := int(t.r) + 8; _grid = AStarGrid2D.new(); _grid.region = Rect2i(-r, -r, r * 2, r * 2); _grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES; _grid.update()
 
+var _goods: Array = []         # squares of the planks that only the finer things of the city block
 ## Inside a city's walls twice as many strangers are about, with more places to stand; outside they are gone again.
 func crowd(on: bool, spots: Array) -> void:
 	if on == not _extra.is_empty(): return
@@ -48,8 +49,10 @@ func crowd(on: bool, spots: Array) -> void:
 		if _grid:      # whoever finds a way over the planks goes round the goods too
 			for q in main.city._solids:
 				var at := Vector2(q[0].x - t.x, q[0].z - t.z); var r := float(q[1])
-				for k in 25: var v := Vector2i(at.round()) + Vector2i(k % 5 - 2, k / 5 - 2); if _grid.is_in_boundsv(v) and at.distance_to(v) <= r: _grid.set_point_solid(v)
+				for k in 25: var v := Vector2i(at.round()) + Vector2i(k % 5 - 2, k / 5 - 2); if _grid.is_in_boundsv(v) and at.distance_to(v) <= r and not _grid.is_point_solid(v): _grid.set_point_solid(v); _goods.append(v)
 		return
+	for v in _goods: _grid.set_point_solid(v, false)
+	_goods.clear()
 	for who in _extra:
 		if people.has(who): Game.world.movers.erase(people[who].solid); people[who].queue_free(); people.erase(who)
 		homes.erase(who); _spot.erase(who); _next.erase(who)
@@ -166,6 +169,7 @@ func _free_spot(id: String) -> int:
 	if free.is_empty(): return -1
 	var i: int = free.pick_random(); _spot[id] = i; return i
 
+var _turn := 0
 func _process(dt: float) -> void:
 	var main := towns.main
 	if main.player == null: return
@@ -173,8 +177,10 @@ func _process(dt: float) -> void:
 	if not _makes.is_empty() and _wait <= 0.0: _wait = 0.1; _make()
 	if _grid and not _surveyed(): _survey(SURVEY_USEC)
 	var clock: float = Game.P.clock; var jump: bool = _clock >= 0.0 and absf(wrapf(clock - _clock, -0.5, 0.5)) > 0.01; _clock = clock
-	for id in people:
-		if main.talking_to == id or people[id].within: continue
+	# a quarter of them in each frame: who stands about for minutes is in no hurry
+	var ids := people.keys(); _turn = (_turn + 1) % 4; if not jump: dt *= 4.0
+	for k in range(0 if jump else _turn, ids.size(), 1 if jump else 4):
+		var id: String = ids[k]; if main.talking_to == id or people[id].within: continue
 		var n: Villager = people[id]
 		if t.folk.has(id):
 			var ph := phase(id)
@@ -183,7 +189,8 @@ func _process(dt: float) -> void:
 			elif ph == "night" and not n.walking() and not n.indoors: _hide(id, homes[id]); Sfx.at("close", n.global_position, 0.8, -10.0, 28.0)
 		else: _stroll(id, n, dt, jump)
 		n.solid[0] = Villager.AWAY if n.indoors or n.walking() else n.global_position
-	for e in main.npcs: if people.has(e.id): e.pos = ground(homes[e.id]) if people[e.id].indoors else people[e.id].global_position
+	if not jump: dt *= 0.25
+	if _turn == 0 or jump: for e in main.npcs: if people.has(e.id): e.pos = ground(homes[e.id]) if people[e.id].indoors else people[e.id].global_position
 	if _lamp and main.talking_to == "":
 		_lamp.queue_free(); _lamp = null
 		for id in t.folk: if people.has(id) and phase(id) == "night": _hide(id, homes[id])

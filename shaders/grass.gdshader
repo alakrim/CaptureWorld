@@ -31,25 +31,32 @@ void vertex() {
 	vec2 o = MODEL_MATRIX[3].xz; vec2 fwd = -normalize(INV_VIEW_MATRIX[2].xz + vec2(1e-4)); vec2 ctr = player_pos.xz + fwd * area * mix(0.17, 0.30, smoothstep(28.0, 36.0, area));
 	o += floor((ctr - o) / area + 0.5) * area;
 	vec2 uv = (o + 1600.0) / 3202.0 + 0.5 / 1601.0;
-	float dens = textureLod(aux_tex, uv, 0.0).r; float r = hash12(floor(o * 3.0));
-	float edge = smoothstep(area * 0.5, area * mix(0.26, 0.36, smoothstep(28.0, 36.0, area)), distance(o, ctr) * mix(0.86, 1.14, r)); float gy = ground(o);
-	float tall = textureLod(noise_tex, o * 0.021, 0.0).r;
-	float bank = bank_at(textureLod(ground_tex, uv, 0.0).rgb, gy, shore_dist(shore_tex, uv), r - 0.5) * (1.0 - smoothstep(3.5, 5.0, gy));
-	dens = max(dens, bank * 0.85 * smoothstep(0.38, 0.47, textureLod(noise_tex, o * 0.107 + 0.6, 0.0).r));     // bare earth stays bare
+	float r = hash12(floor(o * 3.0)); float r2 = fract(r * 57.31);
+	float edge = smoothstep(area * 0.5, area * mix(0.26, 0.36, smoothstep(28.0, 36.0, area)), distance(o, ctr) * mix(0.86, 1.14, r));
+	// a blade that will not stand is found out as early as may be: a third of them are beyond the rim or on bare ground
+	float k = 0.0; float dens = 0.0; float gy = 0.0; float bank = 0.0; float stand = 0.0; float wk = 1.0; float cd = 0.0; vec3 land = vec3(0.0); vec4 ax = vec4(0.0);
+	if (edge > 0.0) { ax = textureLod(aux_tex, uv, 0.0); dens = ax.r; gy = ground(o); }
+	if (edge > 0.0 && (bloom > 1.5 || gy < 5.0 || dens >= r * 0.85 + 0.08)) {
+	float tall = textureLod(noise_tex, o * 0.021, 0.0).r; land = textureLod(ground_tex, uv, 0.0).rgb;
+	if (gy < 5.0) {
+		bank = bank_at(land, gy, shore_dist(shore_tex, uv), r - 0.5) * (1.0 - smoothstep(3.5, 5.0, gy));
+		dens = max(dens, bank * 0.85 * smoothstep(0.38, 0.47, textureLod(noise_tex, o * 0.107 + 0.6, 0.0).r));     // bare earth stays bare
+	}
 	// short turf that shows the paws of beasts, with stands of tall grass in it
-	float r2 = fract(r * 57.31); float stand = smoothstep(0.50, 0.66, tall + (r2 - 0.5) * 0.20); float hk = mix(mix(0.42, 0.60, r2), mix(1.0, 1.36, r2), stand);
-	float k = step(r * 0.85 + 0.08, dens) * edge * hk * mix(0.62, 1.0, smoothstep(0.1, 0.7, dens)); float wk = bloom > 0.5 ? 1.0 : mix(0.86, 1.04, stand) / hk;
+	stand = smoothstep(0.50, 0.66, tall + (r2 - 0.5) * 0.20); float hk = mix(mix(0.42, 0.60, r2), mix(1.0, 1.36, r2), stand);
+	k = step(r * 0.85 + 0.08, dens) * edge * hk * mix(0.62, 1.0, smoothstep(0.1, 0.7, dens)); wk = bloom > 0.5 ? 1.0 : mix(0.86, 1.04, stand) / hk;
 	if (bloom > 0.5) k = step(r * 0.85 + 0.08, dens) * edge * step(0.60 - r * 0.10, textureLod(noise_tex, o * 0.0085 + 0.3, 0.0).r) * mix(0.8, 1.2, r) * mix(0.72, 1.0, stand);
-	float ling = textureLod(rock_tex, uv, 0.0).a * heather_at(o, noise_tex);
-	if (bloom > 1.5) k = step(r * 0.8 + 0.15, ling) * step(0.3, dens + 0.25) * step(textureLod(aux_tex, uv, 0.0).b, 0.3) * edge * mix(0.75, 1.25, r2);
+	float ling = textureLod(rock_tex, uv, 0.0).a; if (ling > 0.0) ling *= heather_at(o, noise_tex);
+	if (bloom > 1.5) k = step(r * 0.8 + 0.15, ling) * step(0.3, dens + 0.25) * step(ax.b, 0.3) * edge * mix(0.75, 1.25, r2);
 	else k *= 1.0 - 0.55 * ling;     // the grass is short among the heather
-	float cd = distance(vec3(o.x, gy + 0.3, o.y), CAMERA_POSITION_WORLD);
+	cd = distance(vec3(o.x, gy + 0.3, o.y), CAMERA_POSITION_WORLD);
 	if (bloom < 0.5) k *= mix(0.62, 1.0, smoothstep(36.0, 41.0, distance(o, vec2(0.0, 360.0))));     // short turf within Hearthwall's walls
 	k *= smoothstep(0.7, 2.6, cd); // no blade may stand before the lens
 	// nor hide the Warden above the shins, nor fill the picture where the ground rises towards the lens
 	vec2 eye = CAMERA_POSITION_WORLD.xz; vec2 line = player_pos.xz - eye; float s_ = clamp(dot(o - eye, line) / max(dot(line, line), 0.01), 0.0, 1.0); float lane = smoothstep(1.5, 0.6, distance(o, eye + line * s_)) * step(s_, 0.97);
 	float room = (mix(CAMERA_POSITION_WORLD.y, player_pos.y + 0.30, s_) - gy) / 0.80; k = mix(k, min(k, max(room, 0.16)), lane);
 	k = mix(k, min(k, max((CAMERA_POSITION_WORLD.y - 0.32 * cd - gy) / 0.80, 0.22)), smoothstep(5.0, 3.0, cd));
+	}
 	if (k <= 0.001) { VERTEX = vec3(0.0); col = vec3(0.0); glow = vec3(0.0); cloud = 0.0; } else {     // a blade that is not there costs no more than that
 	vec3 v = mat3(MODEL_MATRIX) * VERTEX * k; vec3 grow = normalize(mat3(MODEL_MATRIX) * NORMAL);
 	float gust = wind_gust(o) * min(wind, 1.6); float t = TIME * (1.6 + wind * 0.4);
@@ -69,8 +76,8 @@ void vertex() {
 	wpos += side * UV.x * k * wk * (1.0 + cd * 0.022);
 	mat3 turn = mat3(MODEL_MATRIX); float sq = dot(turn[0], turn[0]);     // turned and evenly scaled: its inverse is its transpose
 	VERTEX = transpose(turn) * (wpos - MODEL_MATRIX[3].xyz) / sq; NORMAL = vec3(0.0, 1.0, 0.0);
-	vec3 g = soft_bright(textureLod(ground_tex, uv, 0.0).rgb);
-	g = mix(g, soft_bright(bank_green(textureLod(ground_tex, uv, 0.0).rgb)), bank * (1.0 - smoothstep(0.02, 0.35, dens - bank * 0.85)));
+	vec3 g = soft_bright(land);
+	g = mix(g, soft_bright(bank_green(land)), bank * (1.0 - smoothstep(0.02, 0.35, dens - bank * 0.85)));
 	// a soft continuous meadow: dark at the foot, sun-caught tips, drifts of olive and of cool green
 	float patchy = textureLod(noise_tex, o * 0.047 + 0.37, 0.0).r; float green = smoothstep(0.0, 0.10, g.g - max(g.r, g.b));
 	vec3 tone = mix(vec3(0.86, 0.97, 0.92), vec3(1.10, 1.03, 0.88), smoothstep(0.3, 0.7, patchy)) * mix(0.90, 1.10, COLOR.r);

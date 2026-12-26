@@ -58,7 +58,7 @@ func refresh(main: Node, pl: Player, dt: float) -> void:
 		var at := _to(b.global_position, pl)
 		if at.length() > R - 5.0: continue
 		_dots.append([at.snapped(Vector2.ONE), UI.HP if b.state == "fight" else Color("#fff3d6"), 3.4 if b.state == "fight" else 2.6, ""])
-	for m in main.markers():
+	for m in main.marks():
 		var at := _to(m[0], pl)
 		_dots.append([at.limit_length(R - 3.0).snapped(Vector2.ONE), m[1], 9.0, "talk" if m[1].is_equal_approx(Color("#c8f0a0")) else ("campfire" if m[1].is_equal_approx(Color("#ffd070")) or m[1].is_equal_approx(Color("#ffb070")) else "pin")])
 	_over.show_state([_dots, _here, _me, snappedf(_turn, 0.02)])
@@ -79,12 +79,7 @@ func _paint() -> void:
 	var n := c + Vector2(0, -R).rotated(-_turn)
 	UI.disc(_over, n, 8.5, Color(UI.INK, 0.95))
 	UI.text(_over, n + Vector2(0, 4.5), "N", 12, UI.BRASS.lightened(0.45), 1, UI.bold(), false)
-	var tip := PackedVector2Array()
-	for q in [Vector2(0, -9), Vector2(6.5, 7), Vector2(0, 3.5), Vector2(-6.5, 7)]: tip.append(c + q.rotated(_me))
-	var rim := tip.duplicate()
-	rim.append(tip[0])
-	_over.draw_colored_polygon(tip, UI.CREAM)
-	_over.draw_polyline(rim, UI.DEEP, 1.6, true)
+	UI.arrow(_over, c, _me, UI.CREAM, UI.DEEP)
 	var lv: String = "Lv %d-%d" % [_here[1], _here[2]] if int(_here[2]) > 0 else "Safe"
 	var tint: Color = [UI.GOOD, Color("#ffd27a"), Color("#ff8f78")][_here[3]] if int(_here[2]) > 0 else UI.AIR
 	UI.text(_over, Vector2(R, R * 2.0 + 17), _here[0], 14, UI.CREAM, 1, UI.display())

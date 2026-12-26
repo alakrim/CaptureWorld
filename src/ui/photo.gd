@@ -283,8 +283,8 @@ func _build() -> void:
 	_hour.step = 0.005
 	_hour.value = Game.P.clock
 	_hour.custom_minimum_size = Vector2(220, 64)
-	_hour.add_theme_icon_override("grabber", UI.icon_texture_sized("diamond", 30))
-	_hour.add_theme_icon_override("grabber_highlight", UI.icon_texture_sized("diamond", 34))
+	_hour.add_theme_icon_override("grabber", UI.knob(30))
+	_hour.add_theme_icon_override("grabber_highlight", UI.knob(34))
 	_hour.value_changed.connect(set_hour)
 	foot.add_child(_hour)
 	_frame_btn = Kit.thumb(Kit.button(foot, FRAMES[frame], next_frame))

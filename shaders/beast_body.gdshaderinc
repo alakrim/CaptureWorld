@@ -42,8 +42,10 @@ void fragment() {
 		vec3 w = abs(rn); w *= w; w *= w; w /= w.x + w.y + w.z + 1e-4; vec3 q = rest.xyz * paint.x; vec4 t;
 		bool hewn = paint.z > 0.5 && rest.w > 1.0; float take = min(rest.w, 1.0) * (rest.w > 1.0 ? min(rest.w - 1.0, 1.0) : 1.0);
 		if (!hewn && paint.z > 0.5) q *= 2.0;
-		if (hewn) t = texture(stone_tex, q.zy) * w.x + texture(stone_tex, q.xy) * w.z + texture(stone_tex, q.xz) * w.y;
-		else t = texture(paint_tex, q.zy) * w.x + texture(paint_tex, q.xy) * w.z + texture(paint_tex, q.zx) * w.y;
+		w = max(w - 0.03, vec3(0.0)); w /= w.x + w.y + w.z; t = vec4(0.0);     // a side that hardly counts is not looked up
+		if (w.x > 0.0) t += (hewn ? texture(stone_tex, q.zy) : texture(paint_tex, q.zy)) * w.x;
+		if (w.y > 0.0) t += (hewn ? texture(stone_tex, q.xz) : texture(paint_tex, q.zx)) * w.y;
+		if (w.z > 0.0) t += (hewn ? texture(stone_tex, q.xy) : texture(paint_tex, q.xy)) * w.z;
 		float v = hewn ? (t.r - 0.56) * 1.25 - (1.0 - t.g) * 0.55 : (t.r - 0.5) + (t.g - 0.5) * 0.45; float k = paint.y * take * (paint.z > 0.5 && !hewn ? 0.6 : 1.0);
 		c *= 1.0 + v * k * 2.0; c = mix(c, c * vec3(1.10, 1.0, 0.86), clamp(v * 2.0, 0.0, 1.0) * k); c = mix(c, c * vec3(0.90, 0.96, 1.12), clamp(-v * 2.0, 0.0, 1.0) * k);
 		n = normalize(n + vec3(v, v * 0.6, 0.0) * paint.w * take); NORMAL = n;

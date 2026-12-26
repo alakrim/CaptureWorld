@@ -1,4 +1,4 @@
-class_name HudFight extends Control
+class_name HudFight extends Pane
 ## The words and pointers of a fight: the name of each blow as it winds up, and an arrow at the edge of
 ## the screen for any attacker out of sight.
 
@@ -8,7 +8,7 @@ var _t := 0.0
 var _taken: Array = []      # what already stands on screen: the foe's plate and the tags drawn
 
 func _init() -> void:
-	mouse_filter = MOUSE_FILTER_IGNORE
+	super()
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 
 func _process(dt: float) -> void:
@@ -48,7 +48,7 @@ func _cast(b: Beast, fill: Color, rim: Color) -> void:
 	UI.icon(self, "el:" + m.element, Vector2(r.position.x + 15, at.y), 15.0, rim, false)
 	UI.text(self, Vector2(at.x + 9, at.y + 5), m.name, px, UI.CREAM, 1, UI.display())
 	var k := 1.0 - clampf(b._cast / maxf(0.05, float(m.windup)), 0.0, 1.0)
-	draw_rect(Rect2(r.position.x + 9, r.end.y + 2, (w - 18) * k, 3), rim)
+	UI.block(self, Rect2(r.position.x + 9, r.end.y + 2, (w - 18) * k, 3), rim)
 
 func _arrow(b: Beast) -> void:
 	var v := pl.cam.global_transform.affine_inverse() * b.mid()
@@ -68,7 +68,7 @@ func _arrow(b: Beast) -> void:
 	var col := Color("#ff5a40")
 	UI.glow(self, at, 44 * pulse, 44 * pulse, Color(col, 0.4 if casting else 0.22))
 	var side := Vector2(-d.y, d.x)
-	draw_colored_polygon(PackedVector2Array([at + d * 36 * pulse, at + d * 18 * pulse + side * 11, at + d * 18 * pulse - side * 11]), col)
+	UI.point(self, at + d * 18 * pulse, d, 18.0 * pulse, 11.0, col)
 	UI.diamond(self, at, 17.0 * pulse, Color(UI.DEEP, 0.92), col, 2.0)
 	if casting: UI.text(self, at + Vector2(0, 7), "!", 20, Color("#ffd0c0"), 1, UI.bold())
 	else: UI.icon(self, "paw", at, 17.0, Color("#ffc0b0"), false)

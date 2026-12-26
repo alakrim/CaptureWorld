@@ -5,6 +5,7 @@ class_name HudPlate extends Pane
 const H := 40.0
 var st := {}
 var trail := 1.0
+var beside := Vector2.INF      # where the row of small faces begins, on a low screen
 var _wait := 0.0
 var _who := 0
 
@@ -56,6 +57,7 @@ func refresh(pl: Player, view: Vector2, dt: float) -> void:
 	at.y = clampf(at.y, 62.0, view.y - 230.0)
 	if at.x < 290.0 and at.y < 130.0: at.x = 290.0              # not over the Warden's own bars
 	if at.x + w > view.x - 214.0 and at.y < 196.0: at.x = view.x - 214.0 - w      # nor over the chart and the satchel
+	if at.x + w > beside.x and at.y + h > beside.y and at.y < beside.y + 48.0: at.x = beside.x - w
 	position = at.round()
 	size = Vector2(w, h)
 	st = state
@@ -77,8 +79,8 @@ func _draw() -> void:
 	var x := 42.0 + UI.text(self, Vector2(42, 19), st.name, 19, rare.lerp(Color.WHITE, 0.72), 0, UI.display()) + 15.0
 	for e in st.els:
 		var col := DB.el_color(e)
-		draw_circle(Vector2(x, 13), 8.5, Color(UI.DEEP, 0.85))
-		draw_arc(Vector2(x, 13), 8.5, 0, TAU, 24, col, 1.3, true)
+		UI.disc(self, Vector2(x, 13), 8.5, Color(UI.DEEP, 0.85))
+		UI.ring(self, Vector2(x, 13), 8.5, col, true)
 		UI.icon(self, "el:" + e, Vector2(x, 13), 12.0, col.lightened(0.4), false)
 		x += 20.0
 	UI.bar(self, Rect2(42, 26, w - 46.0, 7), st.hp, UI.HP, st.trail)
@@ -90,11 +92,11 @@ func _draw() -> void:
 		UI.block(self, Rect2(44, 36, (w - 50.0) * clampf(air, 0.0, 1.0), 2), pale)
 	if st.winded:
 		# three short breaths and the word
-		for i in 3: draw_arc(Vector2(x + 1.0 + i * 4.5, 46), 3.5 + i * 1.2, -0.9, 0.9, 8, Color("#bfe6ff", 1.0 - i * 0.22), 1.4, true)
+		for i in 3: UI.arc(self, Vector2(x + 1.0 + i * 4.5, 46), 3.5 + i * 1.2, -0.9, 0.9, Color("#bfe6ff", 1.0 - i * 0.22), 1.4)
 		x += 24.0 + UI.text(self, Vector2(x + 20.0, 51), "winded", 14, Color("#d8f0ff"), 0, UI.bold())
 	for k in st.status:
 		var sc := Color(Beast.STATUS_COL[k])
-		draw_circle(Vector2(x + 8, 46), 8.5, Color(UI.DEEP, 0.9))
-		draw_arc(Vector2(x + 8, 46), 8.5, 0, TAU, 24, Color(sc, 0.9), 1.2, true)
+		UI.disc(self, Vector2(x + 8, 46), 8.5, Color(UI.DEEP, 0.9))
+		UI.ring(self, Vector2(x + 8, 46), 8.5, Color(sc, 0.9), true)
 		UI.icon(self, "st:" + k, Vector2(x + 8, 46), 12.0, sc.lightened(0.2), false)
 		x += 20.0

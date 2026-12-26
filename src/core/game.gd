@@ -57,7 +57,7 @@ static func first_quality(chip: String, gigabytes: float) -> int:
 	if gigabytes > 0.0 and gigabytes < 4.2: return 0
 	var family := digits.search(c.substr(c.find("adreno")) if "adreno" in c else (c.substr(c.find("-g")) if "mali-g" in c else ""))
 	if family: n = int(family.get_string())
-	if "adreno" in c: return 1 if n >= 630 and n != 702 or n > 0 and n < 100 else 0      # new ones may carry a letter and two figures
+	if "adreno" in c: return 1 if n >= 630 and n != 702 or n >= 30 and n < 100 else 0      # new ones may carry a letter and two figures
 	if "mali" in c: return 1 if n in [68, 76, 77, 78] or n >= 600 else 0
 	if "immortalis" in c or "xclipse" in c or "apple" in c: return 1
 	if "powervr" in c: return 0
@@ -84,7 +84,7 @@ func steady(f: float) -> void:
 	var least := 0.5 if f < 33.0 else maxf(0.5, float([0.62, 0.8, 1.0][quality]) - 0.2)
 	if _slow >= 3:
 		_slow = 0
-		if _was_fps > 0.0 and f < _was_fps * 1.04: render_scale = _was_scale; _leave = 90.0
+		if _was_fps > 0.0 and f < _was_fps * 1.04: render_scale = _was_scale; _cap = _was_scale; _leave = 90.0
 		_was_fps = 0.0
 		if _leave <= 0.0 and render_scale > least + 0.01: _was_fps = f; _was_scale = render_scale; _cap = render_scale - 0.05; render_scale = maxf(least, render_scale - 0.1)
 		elif f < 33.0 and world and world.meadow: world.meadow.thin()

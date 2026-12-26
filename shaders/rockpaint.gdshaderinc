@@ -3,6 +3,11 @@
 // near the lens the small cells would read as scales: there the wall is a few broad flat planes, hard in tone,
 // lit along their upper edges, with a long crack now and then, and damp and moss where it meets the ground
 vec2 rock_h2(vec2 i) { return hash22(i); }
+// the paint seen from two sides, by weight: a side that hardly counts is not looked up at all
+vec4 rock_two(vec2 a, vec2 b, vec2 w, float bias) {
+	vec4 s = vec4(0.0); if (w.x > 0.0) s += texture(rockp_tex, a, bias) * w.x; if (w.y > 0.0) s += texture(rockp_tex, b, bias) * w.y;
+	return s;
+}
 vec3 rock_planes(vec2 p, vec3 base, out vec2 bump) {
 	base *= mix(vec3(1.015, 1.0, 0.955), vec3(0.985, 1.0, 1.02), smoothstep(0.03, 0.08, base.b - base.r));       // the shade stays a warm grey under the blue sky, but for the cold lands
 	p += (vec2(texture(noise_tex, p * 0.047).r, texture(noise_tex, p * 0.053 + 0.41).r) - 0.5) * 1.3 + (texture(noise_tex, p * 0.6 + 0.13).r - 0.5) * 0.12;
@@ -70,6 +75,7 @@ vec3 rock_columns(float along, float y, float dist, out vec2 bump) {
 }
 vec3 rock_paint(vec3 at, vec3 nm, vec3 base, float dist, float lit, out vec2 bump) {
 	vec2 w = nm.xz * nm.xz; w = w * w + 1e-4; w /= w.x + w.y;     // never nothing: a level face was painted black
+	w = max(w - 0.04, vec2(0.0)); w /= w.x + w.y;
 	float top = step(0.80, abs(nm.y));     // the flat of a ledge is painted from above: seen from the side it smears into stripes
 	vec2 ux = mix(vec2(at.z, -at.y * 1.15), at.xz, top); vec2 uz = mix(vec2(at.x, -at.y * 1.15), at.xz, top);     // blocks a little taller than the tile's own
 	// the pale stone of the green lands is a quiet grey, warm only where light and washes make it so
@@ -82,12 +88,12 @@ vec3 rock_paint(vec3 at, vec3 nm, vec3 base, float dist, float lit, out vec2 bum
 	if (close_ < 1.0 && other > 0.5) {
 		float quiet = 1.0 - 0.6 * smoothstep(90.0, 400.0, dist); float near = 1.0 - smoothstep(25.0, 110.0, dist);
 		// big quiet planes, a few softer strokes inside them, hardly any grain
-		vec4 big = texture(rockp_tex, ux * 0.030 + 0.21) * w.x + texture(rockp_tex, uz * 0.030 + 0.21) * w.y;
-		vec4 mid = texture(rockp_tex, ux * 0.064 + 0.63, 0.8) * w.x + texture(rockp_tex, uz * 0.064 + 0.63, 0.8) * w.y;
+		vec4 big = rock_two(ux * 0.030 + 0.21, uz * 0.030 + 0.21, w, 0.0);
+		vec4 mid = rock_two(ux * 0.064 + 0.63, uz * 0.064 + 0.63, w, 0.8);
 		float val = (big.r - 0.55) * 0.80 * (0.5 + 0.5 * quiet) + (mid.r - 0.55) * 0.34 * quiet;
 		// within reach of a climber: chunks a hand or two across, painted over the large planes, never replacing them
 		float hand = 1.0 - smoothstep(7.0, 28.0, dist);
-		vec4 fine = texture(rockp_tex, ux * 0.21 + 0.4) * w.x + texture(rockp_tex, uz * 0.21 + 0.4) * w.y;
+		vec4 fine = hand > 0.0 ? rock_two(ux * 0.21 + 0.4, uz * 0.21 + 0.4, w, 0.0) : vec4(0.0);
 		val = val * (1.0 - 0.25 * hand) + (fine.r - 0.55) * 0.30 * hand;
 		s = base * (0.93 + val);
 		// broad upright facets, each its own tone, with a shaded cleft down one side of it
@@ -116,11 +122,11 @@ vec3 rock_paint(vec3 at, vec3 nm, vec3 base, float dist, float lit, out vec2 bum
 		}
 		// a thin dark crack now and then
 		float where = smoothstep(0.46, 0.62, texture(noise_tex, vec2(at.x - at.z, at.y) * 0.011 + 0.37).r);
-		float crack = (1.0 - (texture(rockp_tex, ux * 0.037).g * w.x + texture(rockp_tex, uz * 0.037).g * w.y)) * where * (1.0 - 0.6 * (1.0 - near));
+		float crack = (1.0 - rock_two(ux * 0.037, uz * 0.037, w, 0.0).g) * where * (1.0 - 0.6 * (1.0 - near));
 		s = mix(s, s * vec3(0.53, 0.50, 0.48), clamp(crack * 1.1, 0.0, 1.0));
 		// the chunks are parted by short dark joints
-		float split = smoothstep(0.38, 0.62, texture(noise_tex, vec2(at.x + at.z, at.y) * 0.05 + 0.71).r);
-		s = mix(s, s * vec3(0.60, 0.56, 0.52), clamp((1.0 - fine.g) * 1.1, 0.0, 1.0) * hand * split * 0.8 * mix(1.0, 0.45, smoothstep(8.0, 13.0, dist)));
+		if (hand > 0.0) { float split = smoothstep(0.38, 0.62, texture(noise_tex, vec2(at.x + at.z, at.y) * 0.05 + 0.71).r);
+		s = mix(s, s * vec3(0.60, 0.56, 0.52), clamp((1.0 - fine.g) * 1.1, 0.0, 1.0) * hand * split * 0.8 * mix(1.0, 0.45, smoothstep(8.0, 13.0, dist))); }
 		bump = (big.ba - 0.5) * 1.0 * (0.5 + 0.5 * quiet) + (mid.ba - 0.5) * 0.4 * quiet;
 		bump.y += (smoothstep(0.90, 0.98, course) * 0.35 - smoothstep(0.14, 0.02, course) * 0.55) * on;
 		bump *= 1.0 - 0.65 * hand;       // close by, the strokes are painted rather than lit, or the sun breaks them into blotches

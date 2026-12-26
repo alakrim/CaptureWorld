@@ -52,6 +52,8 @@ var pool_mat: ShaderMaterial   # the same water at the level of the pools under 
 var _chunks: Array = []
 var _lod: PackedByteArray
 var ground: Packs              # the land's tiles, put together
+var scatter: Packs             # the far trees, stones and cliffs: one pack to each shape and material
+var _strewn := {}              # far tile -> [[pack, square, middle, radius, low, high, transforms, the things]]
 var _grids: Array[Mesh] = []
 var _near := {}               # chunk -> {node, props:[{i,type,pos,scale,rot,mm,mi}]}
 var _far := {}
@@ -155,27 +157,64 @@ func chunk_props(c: int) -> Array:
 	return out
 func props_around(p: Vector3, r: float) -> Array:
 	if p.x > Caves.EAST: return caves.ores_near(p, r) if caves else []
+	var gone: Dictionary = Game.P.harvest; var some := not gone.is_empty()
 	var out := []; var x0 := int((p.x - r + HALF) / CHUNK); var x1 := int((p.x + r + HALF) / CHUNK); var z0 := int((p.z - r + HALF) / CHUNK); var z1 := int((p.z + r + HALF) / CHUNK)
 	for cz in range(maxi(z0, 0), mini(z1, NC - 1) + 1):
 		for cx in range(maxi(x0, 0), mini(x1, NC - 1) + 1):
 			var c := cz * NC + cx; var L: Array = _near[c].props if _near.has(c) else chunk_props(c)
-			for q in L: if Vector2(q.pos.x - p.x, q.pos.z - p.z).length_squared() < r * r and not Game.P.harvest.has(str(q.i)): out.append(q)
+			for q in L: if Vector2(q.pos.x - p.x, q.pos.z - p.z).length_squared() < r * r and not (some and gone.has(str(q.i))): out.append(q)
 	return out
+# Whoever walks asks in every step what stands there, and of all that grows only trunks and rocks are in the way. They lie in
+# squares of 8 m, each with all that reaches within WIDE of it, so one look is enough.
+const WIDE := 1.5
+var _stems := {}              # square -> [x, z, radius, height one stands above it from: four to a thing], their numbers
+var _stemmed := {}            # tiles whose things lie in the squares
+func _stems_at(x: float, z: float) -> Array:
+	var c := floori(z / 8.0) * 1000 + floori(x / 8.0); var got = _stems.get(c)
+	if got != null and got.size() > 2: return got
+	if _stemmed.size() > 90: _stems.clear(); _stemmed.clear()
+	var a := floori(x / 8.0) * 8.0; var b := floori(z / 8.0) * 8.0
+	for cz in range(maxi(int((b - 10.0 + HALF) / CHUNK), 0), mini(int((b + 18.0 + HALF) / CHUNK), NC - 1) + 1): for cx in range(maxi(int((a - 10.0 + HALF) / CHUNK), 0), mini(int((a + 18.0 + HALF) / CHUNK), NC - 1) + 1): _stem(cz * NC + cx)
+	if not _stems.has(c): _stems[c] = [PackedFloat32Array(), PackedStringArray()]
+	_stems[c].append(true); return _stems[c]      # the tiles about it are in: it is whole
+func _stem(tile: int) -> void:
+	if _stemmed.has(tile): return
+	_stemmed[tile] = true
+	for q in (_near[tile].props if _near.has(tile) else chunk_props(tile)):
+		var R: float = float(RADII.get(q.type, 0.0)) * q.scale; if R <= 0.0: continue
+		var over: float = q.pos.y + R * 1.7 + 1.0 if q.type.begins_with("rock") else INF; var w := R + WIDE
+		for j in range(floori((q.pos.z - w) / 8.0), floori((q.pos.z + w) / 8.0) + 1): for i in range(floori((q.pos.x - w) / 8.0), floori((q.pos.x + w) / 8.0) + 1):
+			var c := j * 1000 + i; if not _stems.has(c): _stems[c] = [PackedFloat32Array(), PackedStringArray()]
+			_stems[c][0].append_array([q.pos.x, q.pos.z, R, over]); _stems[c][1].append(str(q.i))
 ## pushes a circle out of trees, rocks and buildings
 func collide(p: Vector3, r: float) -> Vector3:
-	for q in props_around(p, 4.5):
-		var R: float = float(RADII.get(q.type, 0.0)) * q.scale
-		if R <= 0.0 or p.y > q.pos.y + R * 1.7 + 1.0 and q.type.begins_with("rock"): continue
-		var d := Vector2(p.x - q.pos.x, p.z - q.pos.z); var l := d.length()
-		if l < R + r and l > 0.001: d = d / l * (R + r); p.x = q.pos.x + d.x; p.z = q.pos.z + d.y
+	if p.x > Caves.EAST or r > WIDE:
+		for q in props_around(p, 4.5 + r):
+			var R: float = float(RADII.get(q.type, 0.0)) * q.scale
+			if R <= 0.0 or p.y > q.pos.y + R * 1.7 + 1.0 and q.type.begins_with("rock"): continue
+			var d := Vector2(p.x - q.pos.x, p.z - q.pos.z); var l := d.length()
+			if l < R + r and l > 0.001: d = d / l * (R + r); p.x = q.pos.x + d.x; p.z = q.pos.z + d.y
+	else:
+		var here := _stems_at(p.x, p.z); var F: PackedFloat32Array = here[0]
+		for i in range(0, F.size(), 4):
+			var x := p.x - F[i]; var z := p.z - F[i + 1]; var gap := F[i + 2] + r; var l := x * x + z * z
+			if l >= gap * gap or l < 0.000001 or p.y > F[i + 3] or Game.P.harvest.has(here[1][i >> 2]): continue
+			l = gap / sqrt(l); p.x = F[i] + x * l; p.z = F[i + 1] + z * l
 	low = []
-	for s in solids_near(p, r):
-		if s.size() > 2 and p.y > s[0].y + s[2] - 0.12: continue      # over the top of it
-		var d2 := Vector2(p.x - s[0].x, p.z - s[0].z); var l2 := d2.length()
-		if l2 < s[1] + r and l2 > 0.001:
-			d2 = d2 / l2 * (s[1] + r); p.x = s[0].x + d2.x; p.z = s[0].z + d2.y
-			if s.size() > 2: low = s
+	if _shelved != solids.size(): _put_away()
+	for s in movers: if absf(s[0].x - p.x) < 4.0 and absf(s[0].z - p.z) < 4.0: p = _press(p, r, s)
+	var w := r + _widest
+	for x in range(floori((p.x - w) / 16.0), floori((p.x + w) / 16.0) + 1): for z in range(floori((p.z - w) / 16.0), floori((p.z + w) / 16.0) + 1):
+		for s in _shelf.get(Vector2i(x, z), NONE): p = _press(p, r, s)
 	return _stone(p, r)
+const NONE := []
+func _press(p: Vector3, r: float, s: Array) -> Vector3:
+	var at: Vector3 = s[0]; var x := p.x - at.x; var z := p.z - at.z; var gap: float = s[1] + r; var l := x * x + z * z
+	if l >= gap * gap or l < 0.000001: return p
+	if s.size() > 2:
+		if p.y > at.y + s[2] - 0.12: return p      # over the top of it
+		low = s
+	l = gap / sqrt(l); p.x = at.x + x * l; p.z = at.z + z * l; return p
 var low := []                 # the low wall or fence last run into, if any: something to vault over
 ## Where a vault from p along `dir` comes down, or INF when something tall, a slope or water is in the way.
 func beyond(p: Vector3, dir: Vector3) -> Vector3:
@@ -183,7 +222,7 @@ func beyond(p: Vector3, dir: Vector3) -> Vector3:
 	for i in range(2, 15):
 		var q := p + dir * (0.3 * i); q.y = height_at(q.x, q.z)
 		if absf(q.y - p.y) > 1.5 or q.y < pool_level(q.x, q.z) - 0.8 or in_stone(q, 0.35): return Vector3.INF
-		for t in props_around(q, 4.5): if Vector2(q.x - t.pos.x, q.z - t.pos.z).length() < float(RADII.get(t.type, 0.0)) * t.scale + 0.35 and RADII.has(t.type): return Vector3.INF
+		if _in_stem(q, 0.35): return Vector3.INF
 		var here := false
 		for s in solids_near(q, 0.35):
 			if Vector2(q.x - s[0].x, q.z - s[0].z).length() < s[1] + 0.35:
@@ -194,18 +233,25 @@ func beyond(p: Vector3, dir: Vector3) -> Vector3:
 	return Vector3.INF
 ## The solids that reach within r of p. The standing ones lie in 16 m squares; those who walk are few and always looked at.
 func solids_near(p: Vector3, r: float) -> Array:
-	if _shelved != solids.size():
-		_shelved = solids.size(); _shelf.clear(); _widest = 0.0
-		for s in solids:
-			var k := Vector2i(floori(s[0].x / 16.0), floori(s[0].z / 16.0)); _widest = maxf(_widest, s[1])
-			if not _shelf.has(k): _shelf[k] = []
-			_shelf[k].append(s)
+	if _shelved != solids.size(): _put_away()
 	var out := movers.duplicate(); var w := r + _widest
 	for x in range(floori((p.x - w) / 16.0), floori((p.x + w) / 16.0) + 1):
 		for z in range(floori((p.z - w) / 16.0), floori((p.z + w) / 16.0) + 1):
 			if _shelf.has(Vector2i(x, z)): out.append_array(_shelf[Vector2i(x, z)])
 	return out
 func solids_moved() -> void: _shelved = -1
+func _put_away() -> void:
+	_shelved = solids.size(); _shelf.clear(); _widest = 0.0
+	for s in solids:
+		var k := Vector2i(floori(s[0].x / 16.0), floori(s[0].z / 16.0)); _widest = maxf(_widest, s[1])
+		if not _shelf.has(k): _shelf[k] = []
+		_shelf[k].append(s)
+## Is the spot within r of a trunk or a rock?
+func _in_stem(p: Vector3, r: float) -> bool:
+	if p.x > Caves.EAST: return props_around(p, 4.5).any(func(t): return RADII.has(t.type) and Vector2(p.x - t.pos.x, p.z - t.pos.z).length() < float(RADII[t.type]) * t.scale + r)
+	var here := _stems_at(p.x, p.z); var F: PackedFloat32Array = here[0]
+	for i in range(0, F.size(), 4): var x := p.x - F[i]; var z := p.z - F[i + 1]; var gap := F[i + 2] + r; if x * x + z * z < gap * gap and not Game.P.harvest.has(here[1][i >> 2]): return true
+	return false
 var _shelf := {}; var _shelved := -1; var _widest := 0.0
 var _faces := {}              # 16 m cell -> cliff pieces standing there: [foot, right, out, breadth, profile row, height of the brow, lean]
 var stone_out := Vector2.ZERO   # the way out of the face last touched, for climbers
@@ -292,7 +338,7 @@ func _ready() -> void:
 	for s in [2, 4, 8, 16]: _grids.append(_grid(s))
 	for s in [8, 16]: _super_mesh.append(_grid(s, 256.0))
 	_lod.resize(NC * NC); _lod.fill(255)
-	ground = Packs.new(); add_child(ground)
+	ground = Packs.new(); add_child(ground); scatter = Packs.new(); scatter.widen = 14.0; scatter.turn_ = 6.0; scatter.slack = 5.0; scatter.share = 14; add_child(scatter)
 	for c in NC * NC:
 		var lo := 999.0; var hi := -99.0
 		for i in 9: for j in 9: var v := _h((c % NC) * 32 + i * 4, (c / NC) * 32 + j * 4); lo = minf(lo, v); hi = maxf(hi, v)
@@ -433,19 +479,28 @@ func prop_mat(kind: String) -> ShaderMaterial:
 	return _mats[kind]
 # Hewn rock in front of the scarps: full detail near by, one light mesh per larger tile further away.
 func _build_cliffs() -> void:
-	var f := FileAccess.get_file_as_bytes("res://assets/world/cliffs.bin").to_float32_array(); var near := {}; var far := {}; var mat := _mat("rock"); var reach: float = [90.0, 130.0, 180.0][Game.quality]
+	var f := FileAccess.get_file_as_bytes("res://assets/world/cliffs.bin").to_float32_array(); var near := {}; var mat := _mat("rock"); var reach: float = [90.0, 130.0, 180.0][Game.quality]
 	for i in range(0, f.size(), 7):
 		var p := Vector3(f[i], f[i + 1], f[i + 2]); var t := Transform3D(Basis(Vector3.UP, f[i + 3]).scaled_local(Vector3(f[i + 4], f[i + 5], f[i + 4])), p); var k := int(f[i + 6])
-		var a := Vector3i(int((p.x + HALF) / 100.0), int((p.z + HALF) / 100.0), k); var b := Vector3i(int((p.x + HALF) / 200.0), int((p.z + HALF) / 200.0), k / 2)
+		var a := Vector3i(int((p.x + HALF) / 100.0), int((p.z + HALF) / 100.0), k)
 		if not near.has(a): near[a] = []
-		if not far.has(b): far[b] = []
-		near[a].append(t); far[b].append(t)
-	for set_ in [near, far]:
-		for k in set_:
-			var L: Array = set_[k]; var mid := Vector3.ZERO; for t in L: mid += t.origin
-			mid /= L.size(); var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = prop_mesh("cliff_%d_%d" % [[4, 8, 13][k.z / 2], k.z % 2] if set_ == near else "cliff_%d_0_far" % [4, 8, 13][k.z]); mm.instance_count = L.size()
-			for i in L.size(): mm.set_instance_transform(i, Transform3D(L[i].basis, L[i].origin - mid))
-			var m := MultiMeshInstance3D.new(); m.multimesh = mm; m.material_override = mat; m.position = mid; m.visibility_range_begin = 0.0 if set_ == near else reach; m.visibility_range_end = reach if set_ == near else [500.0, 800.0, 1200.0][Game.quality] * [0.38, 0.55, 1.0][k.z]; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if set_ == near else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(m); watch(m)
+		near[a].append(t)
+	var n := 0
+	for k in near:
+		var L: Array = near[k]; var mid := Vector3.ZERO; for t in L: mid += t.origin
+		mid /= L.size(); var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = prop_mesh("cliff_%d_%d" % [[4, 8, 13][k.z / 2], k.z % 2]); mm.instance_count = L.size()
+		var rows := PackedFloat32Array()
+		for i in L.size():
+			var B: Basis = L[i].basis; var o: Vector3 = L[i].origin; mm.set_instance_transform(i, Transform3D(B, o - mid))
+			rows.append_array(PackedFloat32Array([B.x.x, B.y.x, B.z.x, o.x, B.x.y, B.y.y, B.z.y, o.y, B.x.z, B.y.z, B.z.z, o.z]))
+		var m := MultiMeshInstance3D.new(); m.multimesh = mm; m.material_override = mat; m.position = mid; m.visibility_range_end = reach; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON; add_child(m); watch(m)
+		# the light shape of the very same pieces takes over where these end, a little early: never a gap in the wall
+		var far := prop_mesh("cliff_%d_0_far" % [4, 8, 13][k.z / 2]); var p := scatter.pack("cliff%d" % (k.z / 2), far, mat)
+		if p.near == 0.0:
+			p.near = reach - scatter.slack - 7.0; p.far = [500.0, 800.0, 1200.0][Game.quality] * [0.38, 0.55, 1.0][k.z / 2] - 60.0
+			p.node.visibility_range_begin = 0.1; watch(p.node); p.node.visibility_range_begin = 0.0      # never near the lens, so it need not open for it
+		var box := mm.get_aabb(); var at := mid + box.get_center(); n += 1
+		scatter.put(p, n, Vector2(at.x, at.z), Vector2(box.size.x, box.size.z).length() * 0.5, at.y - box.size.y * 0.5, at.y + box.size.y * 0.5, rows)
 func _build_altars() -> void:
 	for s in meta.sites:
 		if s == "hearthwall": continue
@@ -509,9 +564,10 @@ func place_building(n: String, p: Vector3, rot: float, sc := 1.0, parent: Node =
 func place_static(n: String, p: Vector3, rot: float, sc := 1.0, parent: Node = null) -> MeshInstance3D:
 	var m := MeshInstance3D.new(); m.mesh = prop_mesh(n) if not headless else null; m.material_override = prop_mat("solid") if not headless else null; m.position = p; m.rotation.y = rot; m.scale = Vector3.ONE * sc; (parent if parent else self).add_child(m); watch(m); return m
 
+var sky: Sky                  # the open one: under a roof the environment has none
 func _build_sky() -> void:
 	var we := WorldEnvironment.new(); env = Environment.new(); we.environment = env; add_child(we); sky_mat = ShaderMaterial.new(); sky_mat.shader = load("res://shaders/sky.gdshader"); sky_mat.set_shader_parameter("noise_tex", _tex.noise); sky_mat.set_shader_parameter("cloud_tex", _tex.clouds)
-	var sk := Sky.new(); sk.sky_material = sky_mat; sk.radiance_size = Sky.RADIANCE_SIZE_32; sk.process_mode = Sky.PROCESS_MODE_INCREMENTAL; env.sky = sk; env.background_mode = Environment.BG_SKY; env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
+	var sk := Sky.new(); sky = sk; sk.sky_material = sky_mat; sk.radiance_size = Sky.RADIANCE_SIZE_32; sk.process_mode = Sky.PROCESS_MODE_INCREMENTAL; env.sky = sk; env.background_mode = Environment.BG_SKY; env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	env.fog_enabled = true; env.fog_mode = Environment.FOG_MODE_DEPTH; env.fog_sky_affect = 0.0; env.fog_aerial_perspective = 0.0; env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 
 	sun = DirectionalLight3D.new(); sun.shadow_enabled = true; sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if Game.quality < 2 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS; sun.directional_shadow_max_distance = [40.0, 56.0, 110.0][Game.quality]; sun.shadow_bias = 0.06; sun.shadow_normal_bias = 1.5; sun.shadow_opacity = 0.85; add_child(sun)
@@ -593,13 +649,16 @@ const PIECE_USEC := 1000      # what a frame spends on it, one piece at least
 var _jobs: Array = []         # {key, far, d, todo, at, by, all, node}
 func _bring(have: Dictionary, ahead: Dictionary, want: Dictionary, far: bool) -> void:
 	for c in have.keys():
-		if not ahead.has(c): have[c].node.queue_free(); have.erase(c)
-		else: have[c].node.visible = want.has(c) and _wooded(c, far)
+		if not ahead.has(c):
+			have[c].node.queue_free(); have.erase(c)
+			if far: _show_far(c, false); _strewn.erase(c)
+		else: _show(c, have[c].node, want.has(c), far)
 	var coming := {}
 	for j in _jobs.duplicate():
 		if j.far != far: continue
 		if not ahead.has(j.key):
 			if j.node: j.node.queue_free()
+			if far: _strewn.erase(j.key)
 			_jobs.erase(j)
 		else: j.d = ahead[j.key]; j.show = want.has(j.key); coming[j.key] = true
 	for c in ahead:
@@ -618,7 +677,7 @@ func stream_step(_dt := 0.0) -> void:
 	while not _jobs.is_empty():
 		var j: Dictionary = _jobs.back()
 		if _piece(j):
-			_jobs.pop_back(); j.node.visible = j.show and _wooded(j.key, j.far)
+			_jobs.pop_back(); _show(j.key, j.node, j.show, j.far)
 			(_far if j.far else _near)[j.key] = {"node": j.node, "props": j.all}
 		if Time.get_ticks_usec() - t0 >= PIECE_USEC: return
 ## Everything waiting, at once: after a jump the picture is dark anyway.
@@ -626,7 +685,7 @@ func stream_all() -> void:
 	while not _jobs.is_empty():
 		var j: Dictionary = _jobs.pop_back()
 		while not _piece(j): pass
-		j.node.visible = j.show and _wooded(j.key, j.far); (_far if j.far else _near)[j.key] = {"node": j.node, "props": j.all}
+		_show(j.key, j.node, j.show, j.far); (_far if j.far else _near)[j.key] = {"node": j.node, "props": j.all}
 
 func _job(key: int, cs: Array, far: bool) -> Dictionary:
 	var todo: Array = []
@@ -650,9 +709,9 @@ func _piece(j: Dictionary) -> bool:
 				if not _meshes.has(shape): j.todo.append(["load", shape])
 				j.todo.append(["stand", t])
 		"load": _has_cards(prop_mesh(step[1]))
-		"stand": _stand(j.node, step[1], by[step[1]], j.far)
+		"stand": _stand(j.node, step[1], by[step[1]], j.far, j.key)
 	if j.at < j.todo.size(): return false
-	for q in j.all: if Game.P.harvest.has(str(q.i)): q.mm.set_instance_transform(q.mi, _xf(q))      # gathered while it was in the making
+	if not j.far: for q in j.all: if Game.P.harvest.has(str(q.i)): q.mm.set_instance_transform(q.mi, _xf(q))      # gathered while it was in the making
 	return true
 
 func _things(c: int, far: bool, by: Dictionary, all: Array) -> void:
@@ -671,7 +730,42 @@ func _shape(t: String, far: bool) -> String:
 	if not far: return t
 	if not _far_shapes.has(t): _far_shapes[t] = t + "_far" if ResourceLoader.exists("res://assets/props/%s_far.glb" % t) else t
 	return _far_shapes[t]
-func _stand(node: Node3D, t: String, L: Array, far: bool) -> void:
+func _show(key: int, node: Node3D, on: bool, far: bool) -> void:
+	node.visible = on and _wooded(key, far)
+	if far: _show_far(key, node.visible)
+func _show_far(tile: int, on: bool) -> void:
+	for e in _strewn.get(tile, []):
+		if not on: scatter.drop(e[0], e[1])
+		elif not e[0].cells.has(e[1]): scatter.put(e[0], e[1], e[2], e[3], e[4], e[5], e[6])
+## Far things of one kind go by squares of 64 m into the pack of their shape: only what lies in view is drawn, all of it at once.
+func _strew(t: String, L: Array, tile: int, mat: ShaderMaterial) -> void:
+	var mesh := prop_mesh(_shape(t, true)); var p := scatter.pack("%s|%d" % [mesh.resource_name, mat.get_instance_id()], mesh, mat)
+	if not p.node.has_meta("seen"): p.node.set_meta("seen", true); watch(p.node); p.far = mat.get_shader_parameter("far_limit")
+	var box := mesh.get_aabb(); var reach := box.size.length(); var squares := {}
+	for q in L:
+		var c := clampi(int((q.pos.z + HALF) / CHUNK), 0, NC - 1) * NC + clampi(int((q.pos.x + HALF) / CHUNK), 0, NC - 1)
+		if not squares.has(c): squares[c] = []
+		squares[c].append(q)
+	if not _strewn.has(tile): _strewn[tile] = []
+	for c in squares:
+		var lo := 1e9; var hi := -1e9; var wide := 0.0
+		for q in squares[c]: lo = minf(lo, q.pos.y - 2.0); hi = maxf(hi, q.pos.y + box.end.y * q.scale); wide = maxf(wide, reach * q.scale)
+		_strewn[tile].append([p, c, Vector2((c % NC + 0.5) * CHUNK - HALF, (c / NC + 0.5) * CHUNK - HALF), CHUNK * 0.72 + wide, lo, hi, _rows(squares[c]), squares[c]])
+func _rows(L: Array) -> PackedFloat32Array:
+	var data := PackedFloat32Array(); data.resize(L.size() * 12); var k := 0
+	for q in L:
+		var x := _xf(q); var B := x.basis; var o := x.origin
+		data[k] = B.x.x; data[k + 1] = B.y.x; data[k + 2] = B.z.x; data[k + 3] = o.x; data[k + 4] = B.x.y; data[k + 5] = B.y.y; data[k + 6] = B.z.y; data[k + 7] = o.y
+		data[k + 8] = B.x.z; data[k + 9] = B.y.z; data[k + 10] = B.z.z; data[k + 11] = o.z; k += 12
+	return data
+## Something was gathered or has grown back: the squares it stands in are written anew. `i` null: all of them.
+func _restrew(i: Variant) -> void:
+	for tile in _strewn: for e in _strewn[tile]:
+		if i != null and not e[7].any(func(q): return q.i == i): continue
+		e[6] = _rows(e[7])
+		if e[0].cells.has(e[1]): scatter.put(e[0], e[1], e[2], e[3], e[4], e[5], e[6])
+func _stand(node: Node3D, t: String, L: Array, far: bool, tile := -1) -> void:
+	if far: _strew(t, L, tile, prop_mat("fbush" if t in BUSHY or t in MIDWAY else (("rock" if t.begins_with("rock_") else "") + "far" + ("_still" if not t.begins_with("rock_") and _stony(t) else "")))); return
 	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = prop_mesh(_shape(t, far)); mm.instance_count = L.size()
 	for i in L.size(): var q: Dictionary = L[i]; q["mm"] = mm; q["mi"] = i; mm.set_instance_transform(i, _xf(q))
 	var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.material_override = prop_mat("fbush" if far and (t in BUSHY or t in MIDWAY) else (("rock" if t.begins_with("rock_") else "") + ("far" if far else ("small" if t in SMALL and not t in MIDWAY and not (t in BUSHY and biome_at(L[0].pos.x, L[0].pos.z) in DRESSED) else "near")) + ("_still" if not t.begins_with("rock_") and _stony(t) else ""))); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if far or t in ["fern", "reeds", "flowerpatch", "drytuft", "scree", "marram", "moorgrass", "glowfrond", "drift"] or (Game.quality == 0 and t in SMALL) else GeometryInstance3D.SHADOW_CASTING_SETTING_ON; node.add_child(mi); watch(mi)
@@ -761,11 +855,13 @@ func _xf(q: Dictionary) -> Transform3D:
 	return Transform3D(Basis(Vector3.UP, q.rot).scaled(Vector3.ONE * q.scale), q.pos - Vector3(0, 0.05, 0))
 func refresh_props() -> void:
 	stream_all()
-	for d in [_near, _far]: for c in d: for q in d[c].props: q.mm.set_instance_transform(q.mi, _xf(q))
+	for c in _near: for q in _near[c].props: q.mm.set_instance_transform(q.mi, _xf(q))
+	_restrew(null)
 func hide_prop(i: Variant) -> void:
 	if i is String: caves.take_ore(i)
 	Game.P.harvest[str(i)] = Game.P.day
-	for d in [_near, _far]: for c in d: for q in d[c].props: if q.i == i: q.mm.set_instance_transform(q.mi, _xf(q)); break
+	for c in _near: for q in _near[c].props: if q.i == i: q.mm.set_instance_transform(q.mi, _xf(q)); break
+	_restrew(i)
 func shake_prop(q: Dictionary) -> void:
 	if q.has("cave"): caves.shake(q); return
 	if q.has("mm"): var tw := create_tween(); tw.tween_method(func(a: float): q.mm.set_instance_transform(q.mi, _xf(q) * Transform3D(Basis(Vector3.FORWARD, sin(a * 30.0) * 0.05 * (1.0 - a)))), 0.0, 1.0, 0.35)

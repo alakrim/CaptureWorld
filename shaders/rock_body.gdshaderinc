@@ -41,16 +41,16 @@ void fragment() {
 
 	vec2 w2 = n.xz * n.xz; w2 /= w2.x + w2.y + 1e-5; bool side = w2.x > w2.y; vec2 uf = side ? vec2(wp.z, -wp.y) : vec2(wp.x, -wp.y);
 	if (n.y > 0.75) uf = wp.xz;
-	float near = 1.0 - smoothstep(25.0, 110.0, d); vec4 a = texture(rockp_tex, uf * 0.048 + 0.13); vec4 c = texture(rockp_tex, uf * 0.21 + 0.4);
+	float near = 1.0 - smoothstep(25.0, 110.0, d); vec4 a = boulder > 0.5 || soaked > 0.0 ? texture(rockp_tex, uf * 0.048 + 0.13) : vec4(0.5); vec4 c = texture(rockp_tex, uf * 0.21 + 0.4);
 	vec3 s; vec2 b;
 	if (boulder < 0.5) { s = rock_paint(wp, n, stone, d, vc.r, b); s = rock_foot(s, wp, above, grass); }
 	else {
 		// a boulder is painted from three sides so that nothing is ever pulled long: planes a stride wide, smaller
 		// ones a hand wide within reach, a lit rim where the block turns up to the sky, a dark mossy foot and cracks
-		vec3 w3 = n * n; w3 *= w3; w3 /= w3.x + w3.y + w3.z;
+		vec3 w3 = n * n; w3 *= w3; w3 /= w3.x + w3.y + w3.z; w3 = max(w3 - 0.03, vec3(0.0)); w3 /= w3.x + w3.y + w3.z;
 		float hand = 1.0 - smoothstep(6.0, 22.0, d);
-		vec4 A = texture(rockp_tex, wp.zy * 0.19) * w3.x + texture(rockp_tex, wp.xz * 0.19 + 0.31) * w3.y + texture(rockp_tex, wp.xy * 0.19 + 0.57) * w3.z;
-		vec4 C = texture(rockp_tex, wp.zy * 0.62 + 0.4) * w3.x + texture(rockp_tex, wp.xz * 0.62 + 0.13) * w3.y + texture(rockp_tex, wp.xy * 0.62 + 0.71) * w3.z;
+		vec4 A = rock_two(wp.zy * 0.19, wp.xz * 0.19 + 0.31, w3.xy, 0.0) + (w3.z > 0.0 ? texture(rockp_tex, wp.xy * 0.19 + 0.57) * w3.z : vec4(0.0));
+		vec4 C = rock_two(wp.zy * 0.62 + 0.4, wp.xz * 0.62 + 0.13, w3.xy, 0.0) + (w3.z > 0.0 ? texture(rockp_tex, wp.xy * 0.62 + 0.71) * w3.z : vec4(0.0));
 		float tone = (A.r - 0.55) * 0.70 + (C.r - 0.55) * 0.34 * hand;
 		float rag = texture(noise_tex, (wp.xz + wp.y * 0.7) * 0.31).r;
 		float warm = smoothstep(0.50, 0.58, texture(noise_tex, vec2(wp.x + wp.z, wp.y * 1.7) * 0.105 + 0.21).r + (A.r - 0.55) * 0.3);
@@ -73,17 +73,17 @@ void fragment() {
 	g = max(g, smoothstep(0.74, 0.90, n.y + (c.r - 0.5) * 0.2) * green0 * (1.0 - boulder));     // and every flat top of a ledge is grown over
 	// turf on the cliffs is the meadow of that place: dark underneath, sunlit on top, as the blades are
 	float green = smoothstep(0.0, 0.10, grass.g - max(grass.r, grass.b));
-	vec3 turf = boulder > 0.5 ? grass * (0.90 + (c.r - 0.5) * 0.6) * mix(vec3(0.76, 0.86, 0.72), vec3(1.14, 1.12, 0.90), smoothstep(0.46, 0.54, texture(noise_tex, wp.xz * 0.37 + 0.11).r + (texture(rockp_tex, wp.xz * 0.62).r - 0.55) * 0.5)) : soft_bright(grass) * (0.94 + (c.r - 0.5) * 0.22) * mix(mix(vec3(0.56), vec3(0.42, 0.58, 0.50), green), mix(vec3(1.06), vec3(1.10, 1.12, 1.0), green), smoothstep(0.20, 1.0, vc.r));
+	vec3 turf = s; if (g > 0.0) turf = boulder > 0.5 ? grass * (0.90 + (c.r - 0.5) * 0.6) * mix(vec3(0.76, 0.86, 0.72), vec3(1.14, 1.12, 0.90), smoothstep(0.46, 0.54, texture(noise_tex, wp.xz * 0.37 + 0.11).r + (texture(rockp_tex, wp.xz * 0.62).r - 0.55) * 0.5)) : soft_bright(grass) * (0.94 + (c.r - 0.5) * 0.22) * mix(mix(vec3(0.56), vec3(0.42, 0.58, 0.50), green), mix(vec3(1.06), vec3(1.10, 1.12, 1.0), green), smoothstep(0.20, 1.0, vc.r));
 	s = mix(s, vec3(0.42, 0.30, 0.19) * (0.65 + c.r * 0.65), (1.0 - smoothstep(0.12, 0.25, abs(vc.b - 0.5))) * (1.0 - boulder));   // soil and roots under the turf
 	s *= 1.0 + 0.07 * smoothstep(0.75, 1.0, vc.b) * (1.0 - boulder) * (0.6 + c.r);                                                   // the worn rims catch the light
-	if (boulder < 0.5) { vec2 along = vec2((wp.x + wp.z) * 0.85, wp.y * 0.22); turf *= 1.0 + (texture(noise_tex, along).r - 0.5) * 0.55 + (c.r - 0.55) * 0.35; }   // tufts hang in locks, lighter and darker
+	if (boulder < 0.5 && g > 0.0) { vec2 along = vec2((wp.x + wp.z) * 0.85, wp.y * 0.22); turf *= 1.0 + (texture(noise_tex, along).r - 0.5) * 0.55 + (c.r - 0.55) * 0.35; }   // tufts hang in locks, lighter and darker
 	turf *= 1.0 + (wind_gust(wp.xz) - 0.18) * min(wind, 1.6) * 0.16;
 	ALBEDO = calm(soft_bright(mix(s, turf, g))); stony = (1.0 - g) * (1.0 - boulder);
 	if (moss > 0.0) { float mk = smoothstep(0.40, 0.85, n.y * 0.62 + (texture(noise_tex, wp.xz * 0.31 + wp.y * 0.17).r - 0.5) * 1.9 + (c.r - 0.55) * 0.6) * moss; ALBEDO = mix(ALBEDO * vec3(0.74, 0.76, 0.78), vec3(0.19, 0.29, 0.10) * (0.7 + c.r * 0.6), mk * 0.85); }
 	vec3 nn = normalize(n + (1.0 - g) * ((side ? vec3(0.0, 0.0, b.x) : vec3(b.x, 0.0, 0.0)) + vec3(0.0, -b.y * 0.7, 0.0)));
 	nn = normalize(mix(nn, vec3(0.0, 1.0, 0.0), 0.55 * g * (1.0 - boulder)));
 	NORMAL = normalize((VIEW_MATRIX * vec4(nn, 0.0)).xyz); ROUGHNESS = 1.0;
-	float run = smoothstep(0.52, 0.72, texture(noise_tex, vec2((wp.x + wp.z) * 0.047, wp.y * 0.006)).r); float wk = soaked * (1.0 - g);
+	float wk = soaked * (1.0 - g); float run = wk > 0.0 ? smoothstep(0.52, 0.72, texture(noise_tex, vec2((wp.x + wp.z) * 0.047, wp.y * 0.006)).r) : 0.0;
 	ALBEDO *= 1.0 - wk * run * 0.28;     // rain: dark runs down the stone, and a cold sheen where it turns from the eye
 	EMISSION = vec3(0.30, 0.40, 0.58) * wk * (pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0) * 0.30 + run * smoothstep(0.55, 0.80, a.r) * 0.10);
 	EMISSION += ALBEDO * vec3(0.15, 0.14, 0.115) * stony * (1.0 - moonlit) * (1.0 - soaked);     // pale stone throws the day back into its own shade

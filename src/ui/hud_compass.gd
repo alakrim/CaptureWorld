@@ -14,7 +14,7 @@ func refresh(main: Node, pl: Player, dt: float) -> void:
 	_first = false
 	marks = []
 	locked = is_instance_valid(pl.lock)
-	for m in main.markers():
+	for m in main.marks():
 		var v: Vector3 = m[0] - pl.global_position
 		var c: Color = m[1]
 		var ic := "pin" if c.is_equal_approx(MenuMap.WAY) else "talk" if c.is_equal_approx(Color("#c8f0a0")) else ("campfire" if c.is_equal_approx(Color("#ffd070")) else "altar")

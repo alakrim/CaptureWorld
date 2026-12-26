@@ -561,8 +561,17 @@ func next_giver() -> String:
 ## What the compass and the charts point at. Under the ground everything outside lies beyond the way out.
 func markers() -> Array:
 	var out := _markers()
-	if Game.indoors: for m in out: if not Caves.inside(m[0]): m[0] = caves.via(m[0])
-	return out
+	if Game.indoors:
+		var way_out := Vector3.INF      # one way for all of it
+		for m in out:
+			if Caves.inside(m[0]): continue
+			if way_out == Vector3.INF: way_out = caves.via(m[0])
+			m[0] = way_out
+	_marks = out; _marks_t = _now + 0.2; return out
+## The same for the eye, looked up five times a second: compass, chart and beacons all ask in every frame.
+func marks() -> Array: return _marks if _now < _marks_t and _now > _marks_t - 0.3 else markers()
+var _marks: Array = []
+var _marks_t := -1.0
 func _markers() -> Array:
 	var out := []; var ng := next_giver()
 	for n in npcs:

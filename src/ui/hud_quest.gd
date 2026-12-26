@@ -61,7 +61,7 @@ func _draw() -> void:
 	for l in lines:
 		var at := Vector2(2.0 if l[0] == "title" else (21.0 if l[0] == "hint" else 17.0), l[3] + 14.0)
 		var f: Font = UI.display() if l[0] == "title" else UI.body()
-		draw_string_outline(f, at, l[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 17 if l[0] == "title" else 16, 5, Color(0.01, 0.07, 0.05, 0.62))
+		UI.shade(self, at, l[1], 17 if l[0] == "title" else 16, Color(0.01, 0.07, 0.05, 0.62), f)
 	for l in lines:
 		var p := Vector2(2, l[3] + 14.0)
 		var text_w := UI.width(l[1], 16)

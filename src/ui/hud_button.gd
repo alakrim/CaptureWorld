@@ -40,13 +40,13 @@ func refresh(state: Dictionary, dt: float) -> void:
 	_flash = maxf(0.0, _flash - dt * 2.4)
 	if not down: _glow = maxf(0.0, _glow - dt * 4.0)
 	var shown := state.duplicate()
-	shown["cd"] = ceili(now * 48.0)
+	shown["cd"] = ceili(now * 40.0)
 	show_state([shown, int(_flash * 16.0), int(_glow * 12.0), down, key])
 
 func _draw() -> void:
 	var c := size * 0.5
 	if st.get("off", false):        # an empty move slot
-		draw_arc(c, r * 0.8, 0, TAU, 32, Color(UI.CREAM, 0.13), 1.0, true)
+		UI.hair_ring(self, c, r * 0.8, Color(UI.CREAM, 0.13))
 		UI.diamond(self, c, 3.0, Color(UI.CREAM, 0.16))
 		return
 	var tint: Color = st.get("tint", UI.INK)
@@ -72,18 +72,14 @@ func _draw() -> void:
 	else: UI.icon(self, ic, c + Vector2(0, lift), s, Color(UI.CREAM, a))
 	if st.get("struck", false):      # the same sign, crossed out: let go
 		var e := Vector2(1, 1).normalized() * r * 0.66
-		draw_line(c - e, c + e, Color(tint, 0.95), 5.4, true)
-		draw_line(c - e, c + e, Color("#ff9a80"), 2.6, true)
+		UI.line(self, c - e, c + e, Color(tint, 0.95), 5.4)
+		UI.line(self, c - e, c + e, Color("#ff9a80"), 2.6)
 	if st.has("count"):
 		UI.text(self, c + Vector2(0, r * 0.78), str(st.count), 14, Color(UI.CREAM, 0.95 if st.count > 0 else 0.5), 1, UI.bold())
 	var cd: float = st.get("cd", 0.0)
 	if cd > 0.02:
-		var q := PackedVector2Array([c])
-		var top := minf(cd, 0.995)
-		for i in 33:
-			q.append(c + Vector2.from_angle(-PI / 2 - TAU * top * i / 32.0) * (r - 1.5))
-		draw_colored_polygon(q, Color(0, 0.02, 0.02, 0.62))
-		draw_line(c, q[q.size() - 1], Color(UI.CREAM, 0.5), 1.2, true)
+		UI.wedge(self, c, r - 1.5, cd, Color(0, 0.02, 0.02, 0.62))
+		UI.line(self, c, c + Vector2.from_angle(-PI / 2 - TAU * ceilf(cd * 40.0) / 40.0) * (r - 1.5), Color(UI.CREAM, 0.5), 1.2)
 		var left: float = st.get("secs", 0.0)
 		if left >= 0.95: UI.text(self, c + Vector2(0, 6), str(ceili(left)), 18, UI.CREAM, 1, UI.bold())
 	if st.has("el"):                # which element the move carries
@@ -94,7 +90,7 @@ func _draw() -> void:
 	var next: float = st.get("next", -1.0)
 	if next >= 0.0 and cd <= 0.02:      # this is the one to press
 		var grow := r + 2.0 + next * 7.0
-		draw_arc(c, grow, 0, TAU, 56, Color(1.0, 0.88, 0.5, 1.0 - next * 0.75), 3.0 - next * 1.5, true)
+		UI.ring(self, c, grow, Color(1.0, 0.88, 0.5, 1.0 - next * 0.75), next < 0.4)
 	var mark: int = st.get("mark", 0)
 	if mark != 0:                       # strong or weak against the locked foe
 		var m := c + Vector2(-r * 0.72, -r * 0.72)
@@ -102,7 +98,7 @@ func _draw() -> void:
 		UI.disc(self, m, 9.0, Color(UI.DEEP, 0.94))
 		UI.ring(self, m, 9.0, mc, true)
 		var dy := -1.0 if mark > 0 else 1.0
-		draw_polyline(PackedVector2Array([m + Vector2(-4.5, -2 * dy), m + Vector2(0, 3 * dy), m + Vector2(4.5, -2 * dy)]), mc, 2.4, true)
+		UI.path(self, PackedVector2Array([m + Vector2(-4.5, -2 * dy), m + Vector2(0, 3 * dy), m + Vector2(4.5, -2 * dy)]), mc, 2.4)
 	var cap: String = st.get("cap", "")
 	if cap != "":        # the key that does the same, for hands on keys or a controller
 		var k := c + Vector2(r * 0.72, -r * 0.72)
@@ -111,5 +107,5 @@ func _draw() -> void:
 		UI.text(self, k + Vector2(0, 5), cap, 14, UI.DEEP, 1, UI.bold(), false)
 	if _flash > 0.0:
 		var k := 1.0 - _flash
-		draw_arc(c, r + k * 12.0, 0, TAU, 48, Color(1, 0.95, 0.75, _flash), 3.0 * _flash + 0.5, true)
+		UI.ring(self, c, r + k * 12.0, Color(1, 0.95, 0.75, _flash), _flash > 0.5)
 		UI.glow(self, c, r * 1.3, r * 1.3, Color(1, 0.95, 0.8, _flash * 0.6))

@@ -14,6 +14,8 @@ var _pos := Vector3.INF
 var _show := 0.0
 var _t := 0.0
 var _sig := ""
+var _ask := 0.0
+var _wanted := ""
 var tag_box := Rect2()         # where the tag was last drawn
 var _marks: Array = []         # [screen point, colour, metres] of where the first tasks are done
 
@@ -111,7 +113,11 @@ func refresh(dt: float) -> void:
 	_marks = _beacons()
 	if had or not _marks.is_empty(): queue_redraw()
 	var want := ""
-	if not main.menu.visible and hud.is_visible_in_tree() and not hud.pl.busy and not hud.pl.downed: want = Guide.pick(_need())
+	if not main.menu.visible and hud.is_visible_in_tree() and not hud.pl.busy and not hud.pl.downed:
+		_ask -= dt
+		if _ask <= 0.0 or _wanted != "" and Guide.done(_wanted): _ask = 0.15; _wanted = Guide.pick(_need()) if Guide.on() else ""
+		want = _wanted
+	else: _ask = 0.0; _wanted = ""
 	if want != "":
 		var a := _anchor(want)
 		if a.is_empty(): want = ""
@@ -132,7 +138,7 @@ func _beacons() -> Array:
 	if not main.worn_out() and (not Game.P.get("tour", false) or "m02" in Game.P.done or hud._war): return out
 	var cam := get_viewport().get_camera_3d()
 	if cam == null: return out
-	for m in main.markers():
+	for m in main.marks():
 		var d: float = hud.pl.global_position.distance_to(m[0])
 		var head: Vector3 = m[0] + Vector3(0, 2.6, 0)
 		if d < 3.5 or d > 120.0 or cam.is_position_behind(head): continue
@@ -164,8 +170,8 @@ func _draw() -> void:
 		ring = around.size.y * 0.5
 	elif not free and current != "look":
 		UI.glow(self, at, ring * 1.7, ring * 1.7, Color(UI.BRASS, 0.16 * a))
-		draw_arc(at, ring, 0, TAU, 56, Color(0, 0.05, 0.03, 0.55 * a), 5.0, true)
-		draw_arc(at, ring, 0, TAU, 56, Color(UI.BRASS.lightened(0.25), (0.95 - breath * 0.35) * a), 2.6, true)
+		UI.arc(self, at, ring, 0, TAU, Color(0, 0.05, 0.03, 0.55 * a), 5.0)
+		UI.arc(self, at, ring, 0, TAU, Color(UI.BRASS.lightened(0.25), (0.95 - breath * 0.35) * a), 2.6)
 	if wide:      # the button already says it: the ring is enough
 		return
 	var words := Guide.words(current, _beast())
@@ -211,8 +217,8 @@ func _draw() -> void:
 	var from := Vector2(clampf(at.x, box.position.x, box.end.x), clampf(at.y, box.position.y, box.end.y))
 	if not free and from.distance_to(at) > ring + 8.0:
 		var to := at + (from - at).normalized() * (ring + 3.0)
-		draw_line(from, to, Color(0, 0.05, 0.03, 0.5 * a), 4.0, true)
-		draw_line(from, to, Color(UI.BRASS.lightened(0.2), 0.9 * a), 1.6, true)
+		UI.line(self, from, to, Color(0, 0.05, 0.03, 0.5 * a), 4.0)
+		UI.line(self, from, to, Color(UI.BRASS.lightened(0.2), 0.9 * a), 1.6)
 	UI.glow(self, p + Vector2(0, 5), w * 0.66, 34.0, Color(0, 0.04, 0.02, 0.45 * a))
 	UI.plate(self, box, Color(UI.PARCH, 0.96 * a), Color(UI.BRASS_DIM, a), 10.0)
 	var ic := Vector2(box.position.x + 22.0, p.y)
@@ -240,15 +246,15 @@ func warden_box() -> Rect2:
 func _finger(a: float, ring: float, breath: float) -> void:
 	if current == "look":
 		UI.glow(self, at, ring * 1.7, ring * 1.7, Color(UI.BRASS, 0.16 * a))
-		draw_arc(at, ring, 0, TAU, 56, Color(0, 0.05, 0.03, 0.55 * a), 5.0, true)
-		draw_arc(at, ring, 0, TAU, 56, Color(UI.BRASS.lightened(0.25), (0.95 - breath * 0.35) * a), 2.6, true)
+		UI.arc(self, at, ring, 0, TAU, Color(0, 0.05, 0.03, 0.55 * a), 5.0)
+		UI.arc(self, at, ring, 0, TAU, Color(UI.BRASS.lightened(0.25), (0.95 - breath * 0.35) * a), 2.6)
 	if current == "look" and device == "touch":
 		var x := sin(_t * 2.2) * 34.0
-		draw_line(at + Vector2(-34, 0), at + Vector2(34, 0), Color(UI.CREAM, 0.3 * a), 2.0, true)
-		draw_circle(at + Vector2(x, 0), 8.0, Color(UI.CREAM, 0.75 * a))
+		UI.line(self, at + Vector2(-34, 0), at + Vector2(34, 0), Color(UI.CREAM, 0.3 * a), 2.0)
+		UI.disc(self, at + Vector2(x, 0), 8.0, Color(UI.CREAM, 0.75 * a))
 	elif current in ["move", "run"] and device == "touch":
 		var up := fmod(_t * 0.9, 1.0) * (78.0 if current == "run" else 46.0)
-		draw_circle(at - Vector2(0, up), 15.0, Color(UI.CREAM, 0.7 * a * (1.0 - fmod(_t * 0.9, 1.0) * 0.5)))
+		UI.disc(self, at - Vector2(0, up), 15.0, Color(UI.CREAM, 0.7 * a * (1.0 - fmod(_t * 0.9, 1.0) * 0.5)))
 
 func _beast() -> String:
 	var b := Game.active_beast()

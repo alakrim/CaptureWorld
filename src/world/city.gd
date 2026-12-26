@@ -25,22 +25,29 @@ var _many := {}            # "kind#block" -> transforms
 var _by := {}              # kind -> transforms, for the lamps
 var _solids: Array = []
 
-static func ring(t: Dictionary) -> PackedVector2Array:
-	var out := PackedVector2Array(); for q in t.ring: out.append(Vector2(t.x + q[0], t.z + q[1]))
-	return out
+static var _rings := {}     # town -> [its ring, the box about it]
+static func ring(t: Dictionary) -> PackedVector2Array: return _ring(t)[0]
+static func _ring(t: Dictionary) -> Array:
+	if not _rings.has(t.id):
+		var out := PackedVector2Array(); for q in t.ring: out.append(Vector2(t.x + q[0], t.z + q[1]))
+		var box := Rect2(out[0], Vector2.ZERO); for q in out: box = box.expand(q)
+		_rings[t.id] = [out, box]
+	return _rings[t.id]
 ## Is the spot inside the ring of this city, or no more than `more` metres outside it?
 static func within(t: Dictionary, p: Vector3, more := 0.0) -> bool:
 	if not t.has("ring"): return false
-	var at := Vector2(p.x, p.z); var R := ring(t)
+	var at := Vector2(p.x, p.z); var its := _ring(t); if not (its[1] as Rect2).grow(more + 0.1).has_point(at): return false
+	var R: PackedVector2Array = its[0]
 	if Geometry2D.is_point_in_polygon(at, R): return true
 	if more <= 0.0: return false
 	for i in R.size(): if Geometry2D.get_closest_point_to_segment(at, R[i], R[(i + 1) % R.size()]).distance_to(at) <= more: return true
 	return false
 ## A spot of the city the Warden is in: nothing wild is born about somebody who stands there.
 static func holds(p: Vector3) -> bool: return not here.is_empty() and within(here, p, BEYOND)
+static var _read := ["", {}]      # the last one read: [id, what it holds]
 static func data(id: String) -> Dictionary:
-	var f := "res://data/cities/%s.json" % id
-	return JSON.parse_string(FileAccess.get_file_as_string(f)) if FileAccess.file_exists(f) else {"parts": [], "spots": []}
+	if _read[0] != id: var f := "res://data/cities/%s.json" % id; _read = [id, JSON.parse_string(FileAccess.get_file_as_string(f)) if FileAccess.file_exists(f) else {"parts": [], "spots": []}]
+	return _read[1]
 
 func build(m: Main) -> void:
 	main = m; world = Game.world; here = {}
