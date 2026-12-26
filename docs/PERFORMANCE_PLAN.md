@@ -15,13 +15,25 @@ flagship, steady 30 on a 4 GB phone with eight weak cores, no visible freezes. C
    runs with 3D scale 0.4, without meadow, HUD, shadow; one capped at 30 to see whether the clock drops.
 2. **Plain faults.** *(done)* Frozen far beasts; first detail level by graphics chip, not cores; adaptive resolution by frame time against the goal;
    a frame cap; grid for `Towns.deck_at`; fight rings as ready meshes; terrain drawn last (prove it on the phone).
-3. **Less work a frame.** Beasts and people think and move by distance under a fixed budget, fighters always in full; far props packed
-   (wood 439 -> 319 draws, same picture); HUD in far fewer draws (now 100, in fights 180).
-4. **No building in play.** Warm-up of every shader form under the title; people and scenery ready-made or a slice at a time.
-5. **Weak phones.** Simple terrain, rock, grass and sky for Low only (it costs ruts, pebbles, heather); caches that let go (caves, outfits, props);
-   compressed world textures, never icons or height.
+3. **Less work a frame.** *(mostly done)* Everything on the screen's upper layer is cut from one sheet (`src/ui/pane.gd`, `tools/art/bake_sheet.py`): 5 draws
+   in calm, 9 in a fight, where it was 103 and 229. Far props and cliffs in packs (`src/world/packs.gd`): village 454 -> 280 draws, wood 412 -> 239.
+   Ground, rock, grass and sky read only the pictures that show. The land rests while the journal is open (`menu.gd` `_draw_land`): the satchel
+   603 -> 137 draws, 378 000 -> 1 900 triangles. OPEN: beasts and people under one fixed budget by distance.
+4. **No building in play.** *(mostly done)* `src/world/warmup.gd` draws every shader in every form once behind the title; a new shader must be entered
+   there (`tests/run.sh rules` says so). `tools/programs.sh` lists what is still built late: none of the land's in nine scenes. People are sewn
+   on another thread (`Folk.ready`): 5.2 -> 1.4 ms each on the main one. OPEN: `World.stream_all` after a leap, in slices.
+5. **Weak phones.** Caches let go now (three caves, 64 outfits). OPEN: simple terrain, rock, grass and sky for Low only (it costs ruts, pebbles, heather);
+   compressed world textures, never icons or height; placed props are still kept for good.
 6. **Native code** for posing, moving and placing, if 1 to 5 are not enough: about 5 times faster a call in a test, 80 times in batches.
    The web build then needs its own template, and the script version stays as a fallback.
+
+## Checked and left out
+- Keeping water from discarding: it is blended, so the depth test turns hidden water away before it is painted.
+- Tangents out of the models: four bytes a corner, and only the packed scenes are shipped.
+- A second body for outline and shadow: it would have to be bent by the bones a second time. The engine's triangle count adds an outline twice; it is
+  drawn once and casts no shadow. The Warden wears the next lighter mesh from the usual distance instead (medium and low).
+- 30 frames a second in the journal: with the land at rest there is little left to save, and scrolling would stutter.
+- One material for all beasts of a kind: a phone draws them one by one either way. Worth a trial only if the phone says herds are held back by drawing.
 
 ## Not now
 Another renderer (looks pale, may be slower on old phones), tree impostors, a visible set worked out ahead, physics or animation-node tuning.
