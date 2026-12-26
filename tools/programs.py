@@ -18,7 +18,7 @@ for f in glob.glob(folder + "/*.shader_test"):
     if seen and len(names[best] & seen) < 1: best = "standard"
     if best in ("prop", "prop_solid", "prop_far", "prop_far_solid", "room"):
         best = "room" if "m_room_half" in s else ("prop" if "discard" in s[s.find("[fragment"):] else "prop_solid")
-    if best in ("beast", "beast_solid", "folk", "folk_solid", "rock", "rock_solid", "outline", "outline_solid", "folk_outline", "folk_outline_solid"):
+    if best in ("beast", "beast_solid", "folk", "folk_solid", "rock", "rock_solid", "cliff", "cliff_solid", "cliff_far", "outline", "outline_solid", "folk_outline", "folk_outline_solid"):
         best = best.replace("_solid", "") + ("" if "52.98" in s or "inked" in s and "discard" in s[s.find("[fragment"):] else "_solid")
     kind = "scene" if "MAX_FORWARD_LIGHTS" in head else ("canvas" if "canvas" in s.lower() else "other")
     flags = [w for k, w in KEEP.items() if k in have]

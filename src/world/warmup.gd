@@ -8,7 +8,8 @@ class_name Warmup extends SubViewport
 const AT := Vector3(-9000, 3000, -9000)
 ## shader -> drawn one by one (o), in crowds (m)
 const KINDS := {
-	"terrain": "m", "grass": "m", "prop": "om", "prop_solid": "om", "prop_far": "m", "prop_far_solid": "m", "rock": "om", "rock_solid": "om",
+	"terrain": "m", "terrain_green": "m", "terrain_open": "m", "terrain_town": "m", "terrain_stone": "m", "terrain_rough": "m", "terrain_far": "m", "cliff": "m", "cliff_solid": "m", "cliff_far": "m",
+	"grass": "m", "prop": "om", "prop_solid": "om", "prop_far": "m", "prop_far_solid": "m", "rock": "om", "rock_solid": "om",
 	"beast": "o", "beast_solid": "o", "outline": "o", "outline_solid": "o", "folk": "o", "folk_solid": "o", "folk_outline": "o", "folk_outline_solid": "o",
 	"water": "o", "fall": "o", "spray": "m", "rainbow": "o", "beacon": "o", "halo": "m", "flame": "m", "fx": "m", "flutter": "m", "mist": "m", "wind_line": "m",
 	"cave": "o", "shaft": "o", "room": "o"}

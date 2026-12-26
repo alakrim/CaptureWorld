@@ -523,3 +523,4 @@ L=np.clip((nrm@(np.array([-.5,.75,-.45])))/1.0,0,1.2)[...,None]; mp=(gaussian_fi
 json.dump(dict(size=3200,n=N,step=S,chunk=C,biomes=IDS,centers={b[0]:b[1] for b in B},sites=sites,towns=TOWN.sites,pools=pools+TOWN.pools,prop_types=TY,cave=dict(x=563,z=-243,r=112,lamps=sorted(lamps,key=lambda l:abs(np.hypot(l[0]-POOL[0],l[1]-POOL[1])-POOL[2]))[:16])),open(OUT/"world.json","w"),indent=1)
 print("height",h.min().round(1),h.max().round(1),"props",len(q),{TY[k]:int(v) for k,v in zip(*np.unique(q[:,0].astype(int),return_counts=True))}); print({b:round(float((bid==i)[h>0].mean()*100),1) for i,b in enumerate(IDS)},sites)
 import bake_shore; bake_shore.bake()
+import bake_kinds; bake_kinds.bake()

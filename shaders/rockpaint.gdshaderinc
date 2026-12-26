@@ -1,5 +1,6 @@
 // One stone for the whole island: the cliff pieces (rock.gdshader) and the steep ground between them
-// (terrain.gdshader) are painted by these, so that no seam shows between the two. Wants rockp_tex and noise_tex.
+// (terrain_body.gdshaderinc) are painted by these, so that no seam shows between the two. Wants rockp_tex and noise_tex.
+// FAR leaves out what fades away within 60 m, PALE the black stone of the Cinderlands and the snow of the heights.
 // near the lens the small cells would read as scales: there the wall is a few broad flat planes, hard in tone,
 // lit along their upper edges, with a long crack now and then, and damp and moss where it meets the ground
 vec2 rock_h2(vec2 i) { return hash22(i); }
@@ -82,9 +83,19 @@ vec3 rock_paint(vec3 at, vec3 nm, vec3 base, float dist, float lit, out vec2 bum
 	float chroma = max(base.r, max(base.g, base.b)) - min(base.r, min(base.g, base.b));
 	float cold = smoothstep(0.03, 0.12, base.b - base.r); float snowy = cold * smoothstep(0.58, 0.68, dot(base, vec3(0.3, 0.55, 0.15)));     // the blue stone of the heights stays cool; the palest of it is Frostveil's
 	base = mix(base, vec3(dot(base, vec3(0.3, 0.55, 0.15))) * mix(vec3(1.02, 1.0, 0.96), vec3(0.96, 1.0, 1.05), cold), 0.65 * (1.0 - smoothstep(0.14, 0.28, chroma)));
+
+#ifdef FAR
+	const float close_ = 0.0;
+#else
 	float close_ = (1.0 - smoothstep(15.0, 34.0, dist)) * (1.0 - top);
+#endif
 	// near the lens the far painting would be fetched only to be painted over, so each is done where it shows
-	vec3 s = base; bump = vec2(0.0); float ba = rock_basalt(base) * (1.0 - top); float other = step(ba, 0.999);
+	vec3 s = base; bump = vec2(0.0); 
+#ifdef PALE
+	const float ba = 0.0; const float other = 1.0;
+#else
+	float ba = rock_basalt(base) * (1.0 - top); float other = step(ba, 0.999);
+#endif
 	if (close_ < 1.0 && other > 0.5) {
 		float quiet = 1.0 - 0.6 * smoothstep(90.0, 400.0, dist); float near = 1.0 - smoothstep(25.0, 110.0, dist);
 		// big quiet planes, a few softer strokes inside them, hardly any grain
@@ -92,7 +103,12 @@ vec3 rock_paint(vec3 at, vec3 nm, vec3 base, float dist, float lit, out vec2 bum
 		vec4 mid = rock_two(ux * 0.064 + 0.63, uz * 0.064 + 0.63, w, 0.8);
 		float val = (big.r - 0.55) * 0.80 * (0.5 + 0.5 * quiet) + (mid.r - 0.55) * 0.34 * quiet;
 		// within reach of a climber: chunks a hand or two across, painted over the large planes, never replacing them
+
+#ifdef FAR
+		const float hand = 0.0;
+#else
 		float hand = 1.0 - smoothstep(7.0, 28.0, dist);
+#endif
 		vec4 fine = hand > 0.0 ? rock_two(ux * 0.21 + 0.4, uz * 0.21 + 0.4, w, 0.0) : vec4(0.0);
 		val = val * (1.0 - 0.25 * hand) + (fine.r - 0.55) * 0.30 * hand;
 		s = base * (0.93 + val);
@@ -108,6 +124,7 @@ vec3 rock_paint(vec3 at, vec3 nm, vec3 base, float dist, float lit, out vec2 bum
 		float wash = mix(texture(noise_tex, vec2(at.x + at.z, at.y * 2.0) * 0.0065).r, 0.5, 0.5 * hand);
 		s *= mix(vec3(0.97, 0.96, 0.95), vec3(1.07, 1.02, 0.92), smoothstep(0.30, 0.70, wash));
 		// near by, the stone breaks into blocks a step wide: each its own tone, a light worn rim above, a joint below
+#ifndef FAR
 		float blk = (1.0 - smoothstep(11.0, 46.0, dist)) * (1.0 - top);
 		if (blk > 0.0) {
 			vec2 p = vec2(w.x > w.y ? at.z : at.x, at.y);
@@ -120,31 +137,40 @@ vec3 rock_paint(vec3 at, vec3 nm, vec3 base, float dist, float lit, out vec2 bum
 			float near_joint = mix(1.0, 0.45, smoothstep(8.0, 13.0, dist)); open *= near_joint;    // further off the joints would read as scales
 			s *= 1.0 + blk * ((h - 0.5) * 0.24 + (f.y - 0.5) * 0.09 + open * (rim * 0.17 - under * 0.30 - seam * 0.20));
 		}
+#endif
 		// a thin dark crack now and then
 		float where = smoothstep(0.46, 0.62, texture(noise_tex, vec2(at.x - at.z, at.y) * 0.011 + 0.37).r);
 		float crack = (1.0 - rock_two(ux * 0.037, uz * 0.037, w, 0.0).g) * where * (1.0 - 0.6 * (1.0 - near));
 		s = mix(s, s * vec3(0.53, 0.50, 0.48), clamp(crack * 1.1, 0.0, 1.0));
 		// the chunks are parted by short dark joints
+#ifndef FAR
 		if (hand > 0.0) { float split = smoothstep(0.38, 0.62, texture(noise_tex, vec2(at.x + at.z, at.y) * 0.05 + 0.71).r);
 		s = mix(s, s * vec3(0.60, 0.56, 0.52), clamp((1.0 - fine.g) * 1.1, 0.0, 1.0) * hand * split * 0.8 * mix(1.0, 0.45, smoothstep(8.0, 13.0, dist))); }
+#endif
 		bump = (big.ba - 0.5) * 1.0 * (0.5 + 0.5 * quiet) + (mid.ba - 0.5) * 0.4 * quiet;
 		bump.y += (smoothstep(0.90, 0.98, course) * 0.35 - smoothstep(0.14, 0.02, course) * 0.55) * on;
 		bump *= 1.0 - 0.65 * hand;       // close by, the strokes are painted rather than lit, or the sun breaks them into blotches
 		bump += (fine.ba - 0.5) * 0.22 * hand;
 	}
+#ifndef FAR
 	if (close_ > 0.0 && other > 0.5) {
 		vec2 pb; float al = w.x > w.y ? at.z : at.x;
 		vec3 ps = rock_planes(vec2(al, at.y), base, pb);
 		ps = mix(ps, ps * mix(vec3(0.66, 0.51, 0.38), vec3(0.50, 0.53, 0.62), cold), rock_cracks(al, at.y));
 		s = mix(s, ps, close_); bump = mix(bump, pb, close_);
 	}
+#endif
+#ifndef PALE
 	if (snowy > 0.01) {     // snow lies on whatever leans back, and in a broken line along the ledges
 		float drift = texture(noise_tex, vec2(at.x + at.z, at.y * 1.6) * 0.055 + 0.17).r + (texture(rockp_tex, ux * 0.16).r - 0.55) * 0.35;
 		float lip = fract((at.y + (texture(noise_tex, vec2((at.x + at.z) * 0.009, 0.61)).r - 0.5) * 16.0) / 5.3); lip = smoothstep(0.74, 0.86, lip) * smoothstep(1.0, 0.965, lip);
 		float lies = smoothstep(0.60, 0.66, max(nm.y * 1.25, lip * 0.62) + (drift - 0.5) * 0.9) * (1.0 - smoothstep(-0.05, -0.25, nm.y));
 		s = mix(s, vec3(0.90, 0.94, 1.00) * (0.96 + (drift - 0.5) * 0.2), lies * snowy); bump *= 1.0 - lies * snowy;
 	}
+#endif
+#ifndef PALE
 	if (ba > 0.0) { vec2 cb; vec3 cs = rock_columns(w.x > w.y ? at.z : at.x, at.y, dist, cb); s = mix(s, cs, ba); bump = mix(bump, cb, ba); }
+#endif
 	s *= mix(vec3(0.84, 0.83, 0.81), vec3(1.05), smoothstep(0.15, 0.85, lit));      // hollows and feet fall cool
 	return s;
 }

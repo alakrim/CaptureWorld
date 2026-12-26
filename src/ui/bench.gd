@@ -174,7 +174,7 @@ func _leave_out(what: String) -> void:
 		"grass": if W.meadow: _saved.grass = W.meadow.visible; W.meadow.visible = false
 		"shadow": _saved.shadow = W.sun.shadow_enabled; W.sun.shadow_enabled = false
 		"hud": _saved.hud = true; main.hud.visible = false; main.hud.process_mode = Node.PROCESS_MODE_DISABLED
-		"order": _saved.order = W._terrain_mat.render_priority; W._terrain_mat.render_priority = 0
+		"order": _saved.order = 1; for m in W._soils.values(): m.render_priority = 0
 		"cap": _saved.cap = true; Engine.max_fps = 30
 func _put_back() -> void:
 	var W: World = main.W
@@ -183,7 +183,7 @@ func _put_back() -> void:
 	if _saved.has("shadow"): W.sun.shadow_enabled = _saved.shadow
 	if _saved.has("hud"): main.hud.visible = true; main.hud.process_mode = Node.PROCESS_MODE_INHERIT
 	if _saved.has("beasts"): W.eco.quiet = _saved.beasts
-	if _saved.has("order"): W._terrain_mat.render_priority = _saved.order
+	if _saved.has("order"): for m in W._soils.values(): m.render_priority = _saved.order
 	if _saved.has("cap"): Engine.max_fps = 0
 	_saved = {}
 

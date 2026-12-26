@@ -81,8 +81,22 @@ func warmed() -> void:
 		if not f.ends_with(".gdshader") or FileAccess.get_file_as_string("res://shaders/" + f).begins_with("shader_type sky"): continue
 		ok(Warmup.KINDS.has(f.get_basename()), f + " is warmed up")
 	for k in Warmup.KINDS: ok(ResourceLoader.exists("res://shaders/%s.gdshader" % k), k + " is there to be warmed up")
+	for k in World.SOILS: ok(Warmup.KINDS.has(k), k + " is warmed up")
+## The paint of each tile of the ground is chosen by a file made from the maps: it must be of the same day as they are.
+func soils() -> void:
+	var f := FileAccess.get_file_as_bytes("res://assets/world/kinds.bin"); var h := HashingContext.new(); h.start(HashingContext.HASH_MD5)
+	for n in ["ground", "aux", "rock", "normal", "shore", "wood", "height"]: h.update(FileAccess.get_file_as_bytes("res://assets/world/%s.bin" % n))
+	ok(f.size() == 4 * World.NC * World.NC + 16 and f.slice(-16) == h.finish(), "the tiles' kinds are of these maps (else: python3 tools/art/bake_kinds.py)")
+	for k in 128:
+		var has := {}
+		for off in [false, true]:
+			var n := World.ground_of(k, off); var code := FileAccess.get_file_as_string("res://shaders/%s.gdshader" % n)
+			for q in [["DRY", World.DRY], ["LAVA", World.LAVA], ["HEATH", World.HEATH], ["ROCK", World.STEEP], ["TOWN", World.TOWN], ["FALL", World.FALL]]: if k & q[1]: has[q[0]] = has.get(q[0], true) and not code.contains("#define NO_" + q[0] + "\n")
+			if k & World.DARK and k & World.STEEP: has["DARK"] = has.get("DARK", true) and not code.contains("#define PALE\n")
+			if not off: has["near"] = not code.contains("#define FAR\n")
+		ok(has.values().all(func(v): return v), "kind %d is painted with all it needs" % k)
 func rules() -> void:
-	warmed()
+	warmed(); soils()
 	landmarks()
 	trade()
 	names()

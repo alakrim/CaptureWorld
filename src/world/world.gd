@@ -46,7 +46,10 @@ var eco: Ecosystem
 var main: Node
 var headless := false
 var _tex := {}
-var _terrain_mat: ShaderMaterial
+var _soils := {}               # the ground's materials by shader, see ground_of
+var _kinds: PackedByteArray    # what each quarter of a tile could ever show: the bits of tools/art/bake_kinds.py, and TOWN and FALL
+var _laid: Array = []          # for each tile, near by and far off: the paint of the whole, or of its four quarters where that is lighter
+var _off := PackedByteArray()  # 1 where a tile is so far off that its pebbles, leaves and joints cannot be seen
 var _water_mat: ShaderMaterial
 var pool_mat: ShaderMaterial   # the same water at the level of the pools under the falls
 var _chunks: Array = []
@@ -55,6 +58,7 @@ var ground: Packs              # the land's tiles, put together
 var scatter: Packs             # the far trees, stones and cliffs: one pack to each shape and material
 var _strewn := {}              # far tile -> [[pack, square, middle, radius, low, high, transforms, the things]]
 var _grids: Array[Mesh] = []
+var _parts: Array[Mesh] = []  # a quarter of a tile, for the two finest
 var _near := {}               # chunk -> {node, props:[{i,type,pos,scale,rot,mm,mi}]}
 var _far := {}
 var _meshes := {}
@@ -338,9 +342,10 @@ func _ready() -> void:
 	for n in ["rockp", "groundp"]: BeastModel._paint[n] = _tex[n]      # the beasts are painted from the same two
 	Land.of(self).msaa_3d = Viewport.MSAA_2X if Game.quality > 0 else Viewport.MSAA_DISABLED; RenderingServer.directional_shadow_atlas_set_size(2048 if Game.quality > 0 else 1024, true)
 	Land.it.px = Land.PX[Game.quality]     # lighter meshes as soon as the change is two pixels small
-	_terrain_mat = _mat("terrain"); _terrain_mat.render_priority = 1      # after all that stands on it: what is hidden behind grass, trees and houses is then not painted at all
+	for k in SOILS: _soils[k] = _mat(k); _soils[k].render_priority = 1      # after all that stands on it: what is hidden behind grass, trees and houses is then not painted at all
 	_water_mat = _mat("water"); _water_mat.set_shader_parameter("cloud_tex", _tex.clouds if _tex.has("clouds") else _tex.cloud)
 	for s in [2, 4, 8, 16]: _grids.append(_grid(s))
+	for s in [2, 4]: _parts.append(_grid(s, CHUNK * 0.5))
 	for s in [8, 16]: _super_mesh.append(_grid(s, 256.0))
 	_lod.resize(NC * NC); _lod.fill(255)
 	ground = Packs.new(); add_child(ground); scatter = Packs.new(); scatter.widen = 14.0; scatter.turn_ = 6.0; scatter.slack = 5.0; scatter.share = 14; add_child(scatter)
@@ -351,11 +356,11 @@ func _ready() -> void:
 	_merge_far()
 	var falls := PackedVector4Array(); for q in meta.pools: if falls.size() < 3 and Towns.by_id(q.id).is_empty(): falls.append(Vector4(q.x, q.z, q.r, q.y))
 	var stone := PackedVector4Array(); for t in Towns.all(): if t.has("paved") and stone.size() < 4: stone.append(Vector4(t.x, t.z, float(t.r) + 6.0, float(t.paved) if t.paved is float else 0.0))
-	stone.resize(4); _terrain_mat.set_shader_parameter("paved", stone)
-	_terrain_mat.set_shader_parameter("fall_pools", falls); _terrain_mat.set_shader_parameter("cinder", Vector2(meta.centers.cinderlands[0], meta.centers.cinderlands[1]))
+	_know_ground(stone, falls); stone.resize(4)
+	for m in _soils.values(): m.set_shader_parameter("paved", stone); m.set_shader_parameter("fall_pools", falls); m.set_shader_parameter("cinder", Vector2(meta.centers.cinderlands[0], meta.centers.cinderlands[1]))
 	var cv: Dictionary = meta.cave; var lit := PackedVector4Array(); for l in cv.lamps: lit.append(Vector4(l[0], l[1], l[2], l[3]))
 	lit.resize(16); _water_mat.set_shader_parameter("lamps", lit)
-	for w in [_water_mat, _terrain_mat]: w.set_shader_parameter("cave", Vector3(cv.x, cv.z, cv.r))
+	for w in [_water_mat] + _soils.values(): w.set_shader_parameter("cave", Vector3(cv.x, cv.z, cv.r))
 	pool_mat = _water_mat.duplicate(); for k in [["tint_depth", 1.7], ["shore", 0.09], ["wave", 0.15], ["soft", 1.0], ["shallow", Color(0.34, 0.82, 0.82)], ["deep", Color(0.05, 0.34, 0.60)]]: pool_mat.set_shader_parameter(k[0], k[1])
 	_water = MeshInstance3D.new(); var pm := PlaneMesh.new(); pm.size = Vector2(2600, 2600); pm.subdivide_width = 60; pm.subdivide_depth = 60; _water.mesh = pm; _water.material_override = _water_mat; _water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(_water)
 	_build_cliffs(); meadow = Meadow.new(); add_child(meadow); meadow.build(self); _build_sky(); _build_weather(); _build_altars(); var marks := Landmarks.new(); add_child(marks); marks.build(self); add_child(Ambience.new()); add_child(WindLines.new())
@@ -369,13 +374,49 @@ func _merge_far() -> void:
 			if x >= NC or z >= NC or _chunks[z * NC + x] == null: continue
 			span.x = minf(span.x, _chunks[z * NC + x].x); span.y = maxf(span.y, _chunks[z * NC + x].y)
 		_super.append(span if span.x < INF else null)
-## The land is one pack for each fineness: a tile is one copy of a flat grid, which the shader lifts.
+## The ground's paint comes in several lengths (shaders/terrain_body.gdshaderinc); a tile takes the shortest that can paint
+## whatever may be seen on it. With the long one on every tile the chip of a phone was busier with the grass underfoot than
+## with all that stands on it.
+const SOILS := ["terrain", "terrain_green", "terrain_open", "terrain_town", "terrain_stone", "terrain_rough", "terrain_far"]
+const DRY := 1; const LAVA := 2; const HEATH := 4; const STEEP := 8; const DARK := 16; const TOWN := 32; const FALL := 64
+static func ground_of(k: int, off: bool) -> String:
+	if k & FALL or (k & TOWN and k & (LAVA | HEATH | STEEP)): return "terrain"
+	if k & TOWN: return "terrain_town"
+	if not k & STEEP: return "terrain_open" if k & (DRY | LAVA | HEATH) else "terrain_green"
+	if off: return "terrain_far"
+	return "terrain_rough" if k & (DRY | LAVA | HEATH | DARK) else "terrain_stone"
+func _know_ground(paved: PackedVector4Array, falls: PackedVector4Array) -> void:
+	var n := NC * 2; var w := CHUNK * 0.5; _kinds = FileAccess.get_file_as_bytes("res://assets/world/kinds.bin").slice(0, n * n); _off.resize(NC * NC)
+	var spots := [[Vector2(0, 360), 38.0, TOWN]]      # Hearthwall's square
+	for q in paved: spots.append([Vector2(q.x, q.y), q.z, TOWN])
+	for q in falls: spots.append([Vector2(q.x, q.y), q.z * 2.8, FALL])
+	for c in n * n:
+		var box := Rect2((c % n) * w - HALF, (c / n) * w - HALF, w, w).grow(1.0)
+		for q in spots: if q[0].distance_to(q[0].clamp(box.position, box.end)) < q[1]: _kinds[c] |= q[2]
+	for c in NC * NC:
+		var both := []
+		for off in [false, true]:
+			var soil := [ground_of(_kind(c, 1), off)]; var four := []
+			for q in 4: four.append(ground_of(_kinds[((c / NC) * 2 + q / 2) * n + (c % NC) * 2 + q % 2], off))
+			both.append(soil if four.count(soil[0]) == 4 else four)
+		_laid.append(both)
+## All that a square of `span` tiles could show, by its first tile.
+func _kind(c: int, span: int) -> int:
+	var k := 0; var n := NC * 2
+	for z in range((c / NC) * 2, mini((c / NC + span) * 2, n)): for x in range((c % NC) * 2, mini((c % NC + span) * 2, n)): k |= _kinds[z * n + x]
+	return k
+
+## The land is one pack for each fineness and each paint: a tile is one copy of a flat grid, which the shader lifts.
 func _lay_ground() -> void:
 	ground.clear()
 	for s in 169:
-		if _super[s] != null and _slod[s] < 9: _lay(ground.pack("super%d" % _slod[s], _super_mesh[_slod[s]], _terrain_mat), s, s % 13, s / 13, 256.0, _super[s])
+		if _super[s] == null or _slod[s] == 9: continue
+		var soil := ground_of(_kind((s / 13) * 4 * NC + (s % 13) * 4, 4), true); _lay(ground.pack("super%d%s" % [_slod[s], soil], _super_mesh[_slod[s]], _soils[soil]), s, s % 13, s / 13, 256.0, _super[s])
 	for c in NC * NC:
-		if _chunks[c] != null and _lod[c] < 9: _lay(ground.pack("tile%d" % _lod[c], _grids[_lod[c]], _terrain_mat), c, c % NC, c / NC, CHUNK, _chunks[c])
+		if _chunks[c] == null or _lod[c] == 9: continue
+		var soil: Array = _laid[c][_off[c]] if _lod[c] < 2 else [ground_of(_kind(c, 1), _off[c] == 1)]
+		if soil.size() == 1: _lay(ground.pack("tile%d%s" % [_lod[c], soil[0]], _grids[_lod[c]], _soils[soil[0]]), c, c % NC, c / NC, CHUNK, _chunks[c])
+		else: for q in 4: _lay(ground.pack("part%d%s" % [_lod[c], soil[q]], _parts[_lod[c]], _soils[soil[q]]), c * 4 + q, (c % NC) * 2 + q % 2, (c / NC) * 2 + q / 2, CHUNK * 0.5, _chunks[c])
 func _lay(p: Packs.Pack, id: int, i: int, j: int, size: float, span: Vector2) -> void:
 	var x := i * size - HALF; var z := j * size - HALF
 	ground.put(p, id, Vector2(x + size * 0.5, z + size * 0.5), size * 0.7072, span.x, span.y, PackedFloat32Array([1, 0, 0, x, 0, 1, 0, 0, 0, 0, 1, z]))
@@ -419,7 +460,7 @@ var _hide_t := 0
 var _nearby: Array = []
 func watch(mi: GeometryInstance3D) -> void:
 	var m := mi.material_override as ShaderMaterial; if m == null or m.shader == null: return
-	var path := m.shader.resource_path; var rock := path == "res://shaders/rock.gdshader"
+	var path := m.shader.resource_path; var rock := path in ["res://shaders/rock.gdshader", "res://shaders/cliff.gdshader"]
 	if not rock and not path in ["res://shaders/prop.gdshader", "res://shaders/prop_far.gdshader"]: return
 	var mesh: Mesh = (mi as MultiMeshInstance3D).multimesh.mesh if mi is MultiMeshInstance3D else (mi as MeshInstance3D).mesh
 	if mesh == null or (not rock and _has_cards(mesh)): return
@@ -467,7 +508,7 @@ func _unhide() -> void:
 func prop_mat(kind: String) -> ShaderMaterial:
 	if not _mats.has(kind):
 		if kind.begins_with("rock"):
-			var rk := _mat("rock"); rk.set_shader_parameter("boulder", 1.0); rk.set_shader_parameter("near_limit" if kind == "rockfar" else "far_limit", NEAR * 0.9 if kind == "rockfar" else NEAR); rk.set_shader_parameter("soft", {"rockfar": 0.92, "rocknear": 1.0}.get(kind, 0.62)); if kind == "rockfar": rk.set_shader_parameter("far_limit", [340.0, 520.0, 760.0][Game.quality])
+			var rk := _mat("rock"); rk.set_shader_parameter("near_limit" if kind == "rockfar" else "far_limit", NEAR * 0.9 if kind == "rockfar" else NEAR); rk.set_shader_parameter("soft", {"rockfar": 0.92, "rocknear": 1.0}.get(kind, 0.62)); if kind == "rockfar": rk.set_shader_parameter("far_limit", [340.0, 520.0, 760.0][Game.quality])
 			_mats[kind] = rk; return rk
 		var m := ShaderMaterial.new(); m.shader = load("res://shaders/prop_far.gdshader" if kind.trim_suffix("_still") in ["far", "fbush", "landfar"] else "res://shaders/prop.gdshader"); var far: float = [340.0, 520.0, 760.0][Game.quality]
 		m.set_shader_parameter("leaf_tex", load("res://assets/props/foliage.png")); m.set_shader_parameter("paint_tex", load("res://assets/props/paint.png"))
@@ -484,7 +525,7 @@ func prop_mat(kind: String) -> ShaderMaterial:
 	return _mats[kind]
 # Hewn rock in front of the scarps: full detail near by, one light mesh per larger tile further away.
 func _build_cliffs() -> void:
-	var f := FileAccess.get_file_as_bytes("res://assets/world/cliffs.bin").to_float32_array(); var near := {}; var mat := _mat("rock"); var reach: float = [90.0, 130.0, 180.0][Game.quality]
+	var f := FileAccess.get_file_as_bytes("res://assets/world/cliffs.bin").to_float32_array(); var near := {}; var mat := _mat("cliff"); var light := _mat("cliff_far") if Game.quality > 0 else mat; var reach: float = [90.0, 130.0, 180.0][Game.quality]
 	for i in range(0, f.size(), 7):
 		var p := Vector3(f[i], f[i + 1], f[i + 2]); var t := Transform3D(Basis(Vector3.UP, f[i + 3]).scaled_local(Vector3(f[i + 4], f[i + 5], f[i + 4])), p); var k := int(f[i + 6])
 		var a := Vector3i(int((p.x + HALF) / 100.0), int((p.z + HALF) / 100.0), k)
@@ -500,7 +541,7 @@ func _build_cliffs() -> void:
 			rows.append_array(PackedFloat32Array([B.x.x, B.y.x, B.z.x, o.x, B.x.y, B.y.y, B.z.y, o.y, B.x.z, B.y.z, B.z.z, o.z]))
 		var m := MultiMeshInstance3D.new(); m.multimesh = mm; m.material_override = mat; m.position = mid; m.visibility_range_end = reach; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON; add_child(m); watch(m)
 		# the light shape of the very same pieces takes over where these end, a little early: never a gap in the wall
-		var far := prop_mesh("cliff_%d_0_far" % [4, 8, 13][k.z / 2]); var p := scatter.pack("cliff%d" % (k.z / 2), far, mat)
+		var far := prop_mesh("cliff_%d_0_far" % [4, 8, 13][k.z / 2]); var p := scatter.pack("cliff%d" % (k.z / 2), far, light)
 		if p.near == 0.0:
 			p.near = reach - scatter.slack - 7.0; p.far = [500.0, 800.0, 1200.0][Game.quality] * [0.38, 0.55, 1.0][k.z / 2] - 60.0
 			p.node.visibility_range_begin = 0.1; watch(p.node); p.node.visibility_range_begin = 0.0      # never near the lens, so it need not open for it
@@ -614,7 +655,8 @@ func _stream() -> void:
 		# from inside Hearthwall's walls the land behind the houses is half hidden: the next coarser grid serves
 		if l == 0 and Vector2(focus.x, focus.z - 360.0).length() < 40.0 and Vector2(maxf(0.0, absf((c % NC + 0.5) * CHUNK - HALF) - CHUNK * 0.5), maxf(0.0, absf((c / NC + 0.5) * CHUNK - HALF - 360.0) - CHUNK * 0.5)).length() > 20.0: l = 1
 		if not _kept(c, CHUNK): l = 3
-		if l != _lod[c]: _lod[c] = l; relay = true
+		var off := int(d > 126.0)      # no spot of it nearer than sixty metres, wherever the lens hangs about the Warden
+		if l != _lod[c] or off != _off[c]: _lod[c] = l; _off[c] = off; relay = true
 	if relay: _lay_ground()
 	# what is to be seen now, and what is made ready a little further out, so that nothing is seen to appear
 	var want := {}; var ahead := {}; var R := NEAR + 10.0 + LEAD; var r := int(ceil(R / CHUNK)); var cx := int((focus.x + HALF) / CHUNK); var cz := int((focus.z + HALF) / CHUNK)
@@ -904,7 +946,8 @@ func _process(dt: float) -> void:
 	for q in [["crags", Game.biome in ["stormcrest", "frostveil"]], ["snowy", Game.biome == "frostveil"], ["volcano", Game.biome == "cinderlands"]]:
 		var was = sky_mat.get_shader_parameter(q[0]); sky_mat.set_shader_parameter(q[0], move_toward(0.0 if was == null else float(was), 1.0 if q[1] else 0.0, k))
 	sky_mat.set_shader_parameter("sea", env.fog_light_color.darkened(0.06)); sky_mat.set_shader_parameter("lava_haze", move_toward(float(sky_mat.get_shader_parameter("lava_haze") if sky_mat.get_shader_parameter("lava_haze") != null else 0.0), 1.0 if Game.biome == "cinderlands" else 0.0, k))
-	_wet = move_toward(_wet, 1.0 if weather in ["rain", "storm"] else 0.0, dt * 0.1); _terrain_mat.set_shader_parameter("wet", _wet); _terrain_mat.set_shader_parameter("sky_col", hor); for w in [_water_mat, pool_mat]: w.set_shader_parameter("sky_col", hor); w.set_shader_parameter("sky_top", top); for q in ["cloud_lit", "cloud_dark", "sun_dir", "sun_col", "grey"]: w.set_shader_parameter(q, sky_mat.get_shader_parameter(q))
+	_wet = move_toward(_wet, 1.0 if weather in ["rain", "storm"] else 0.0, dt * 0.1); for w in _soils.values(): w.set_shader_parameter("wet", _wet); w.set_shader_parameter("sky_col", hor)
+	for w in [_water_mat, pool_mat]: w.set_shader_parameter("sky_col", hor); w.set_shader_parameter("sky_top", top); for q in ["cloud_lit", "cloud_dark", "sun_dir", "sun_col", "grey"]: w.set_shader_parameter(q, sky_mat.get_shader_parameter(q))
 	_water_mat.set_shader_parameter("murk", lerpf(_water_mat.get_shader_parameter("murk") if _water_mat.get_shader_parameter("murk") != null else 0.0, 1.0 if Game.biome == "gloomfen" else 0.0, k))
 	if caves: caves.air(dt); main.rooms.air(dt)
 	Wind.advance(dt, c, weather, focus)

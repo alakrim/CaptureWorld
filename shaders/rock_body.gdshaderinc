@@ -1,4 +1,5 @@
-// the body of rock.gdshader (with the dither that lets the lens see past stone) and of rock_solid.gdshader
+// the body of rock.gdshader (boulders, with the dither that lets the lens see past stone) and cliff.gdshader (CLIFF), of the
+// two without that dither (SOLID), and of the cliffs far off (FAR)
 // Cliff faces and boulders: stone colour from the land around them, painted blocks projected from two sides,
 // grass or snow resting on whatever is flat. COLOR.r is baked light and occlusion, COLOR.g where turf may lie.
 #include "res://shaders/toon.gdshaderinc"
@@ -14,7 +15,11 @@ uniform float near_limit = 0.0;
 uniform float far_limit = 4000.0;
 uniform float soft = 0.92;     // as in prop_body
 uniform float moss = 0.0;      // wet rocks by the falls
-uniform float boulder = 0.0;   // 1: vertex colour is only light, turf creeps over the top by itself
+#ifdef CLIFF
+const float boulder = 0.0;
+#else
+const float boulder = 1.0;   // vertex colour is only light, turf creeps over the top by itself
+#endif
 #include "res://shaders/hash.gdshaderinc"
 #include "res://shaders/rockpaint.gdshaderinc"
 varying float ly; varying float above; varying vec3 wp; varying vec3 wn; varying vec3 stone; varying vec3 grass; varying vec4 vc; varying float cloud; varying float stony; varying vec3 gn; varying float soaked;
